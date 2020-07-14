@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
+-->
+<!-- <config xmlns="http://www.hybris.com/cockpit/config"> -->
+
+<config xmlns:y="http://www.hybris.com/cockpit/config/hybris"
+        xmlns:ea="http://www.hybris.com/cockpitng/component/editorArea"
+        xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config"
+        xmlns:list-view="http://www.hybris.com/cockpitng/component/listView"
+        xmlns:as="http://www.hybris.com/cockpitng/config/advancedsearch"
+        xmlns:ss="http://www.hybris.com/cockpitng/config/simplesearch"
+        xmlns:explorer-tree="http://www.hybris.com/cockpitng/config/explorertree"
+        xmlns:yss="http://www.hybris.com/cockpitng/config/simplesearch"
+        xmlns:df="http://www.hybris.com/cockpitng/component/dynamicForms"
+        xmlns:cb="http://www.hybris.com/cockpitng/config/collectionbrowser"
+        xmlns:na="http://www.hybris.com/cockpitng/config/notifications"
+        xmlns="http://www.hybris.com/cockpit/config">
+
+
+	<!-- webhookbackoffice UI configuration should be provided here -->
+	<!-- Explorer Tree configuration -->
+   	<context component="explorer-tree" parent="auto" merge-by="module" principal="admin,backofficeadmin" >
+      <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
+         <n:navigation-node id="webhooks" merge-mode="append">
+		    <n:type-node id="webhook" code="webhook"/>
+         </n:navigation-node>
+      </n:explorer-tree>
+   	</context>
+
+<!-- Listview configuration -->
+
+     <context type="Webhook" parent="GenericItem" component="listview" merge-by="type">
+        <list-view:list-view>
+            <list-view:column qualifier="Name" position="1" />
+            <list-view:column qualifier="Path" position="2"/>
+            <list-view:column qualifier="SSL" position="3"/>
+            <list-view:column qualifier="Method" position="4"/>
+            <list-view:column qualifier="Scope" position="5"/>
+<!-- 
+            <list-view:column qualifier="Format" position="6"/>
+            <list-view:column qualifier="Secret" position="7"/>
+            <list-view:column qualifier="Script" position="8"/>
+ -->
+        </list-view:list-view>
+     </context>
+
+<!-- Editor-area configuration -->
+<!--     <context type="Webhook" parent="GenericItem" component="editor-area" merge-by="type"> -->
+    <context type="Webhook" component="editor-area" merge-by="type">
+    	<ea:editorArea name="">
+    		<ea:essentials>
+    			<ea:essentialSection name="hmc.essential">
+    				<ea:attribute qualifier="Name"/>
+    				<ea:attribute qualifier="Path"/>
+    				<ea:attribute qualifier="SSL"/>
+    				<ea:attribute qualifier="Method"/>
+    				<ea:attribute qualifier="Scope"/>
+    				<ea:attribute qualifier="Format"/>
+    				<ea:attribute qualifier="Secret"/>
+
+<!--     				<ea:attribute editor="com.hybris.cockpitng.editor.localized(com.hybris.cockpitng.editor.wysiwyg)" 
+    					qualifier="Script"/> -->
+
+    					<ea:attribute qualifier="Script" >
+	    					<ea:editor-parameter>
+								<ea:name>rows</ea:name>
+								<ea:value>5</ea:value>
+							</ea:editor-parameter>
+						</ea:attribute>
+    			</ea:essentialSection>
+<!--     			<ea:customSection name="hmc.unbound" spring-bean="unboundSectionRenderer" merge-mode="remove"/> -->
+    			<ea:section name="hmc.unbound" spring-bean="unboundSectionRenderer" merge-mode="remove"/>
+    			<ea:section name="hmc.section.metadata" spring-bean="unboundSectionRenderer" merge-mode="remove"/>
+    			<ea:section name="hmc.changes" merge-mode="REMOVE"/>
+    			<ea:section name="hmc.section.copies" merge-mode="REMOVE"/>
+    			<ea:tab name="hmc.tab.common" merge-mode="REMOVE"/>
+    		</ea:essentials>
+    	</ea:editorArea>
+    </context>
+
+	<!--Advanced Search-->
+	<context type="Webhook" component="advanced-search" merge-by="type" parent="GenericItem" >
+		<as:advanced-search>
+			<as:field-list>
+				<as:field name="Name"/>
+				<as:field name="Path"/>
+				<as:field name="Method"/>
+				<as:field name="Scope"/>
+				<as:field name="Format"/>
+			</as:field-list>
+		</as:advanced-search>
+	</context>
+
+	<!-- Simple Search -->
+	<context type="Webhook" component="simple-search" merge-by="type" parent="GenericItem" >
+		<ss:simple-search>
+			<ss:field name="Name"/>
+			<ss:field name="Path" />
+		</ss:simple-search>
+	</context>
+
+
+<!-- Sample code start -->
+<!-- 
+	<context merge-by="type" parent="GenericItem" type="Product" component="editor-area">
+		<ea:editorArea name="">
+			<ea:essentials>
+				<ea:essentialSection name="hmc.essential">
+					<ea:attribute qualifier="code"/>
+					<ea:attribute qualifier="name"/>
+					<ea:attribute qualifier="catalogVersion"/>
+					<ea:attribute qualifier="approvalStatus"/>
+				</ea:essentialSection>
+			</ea:essentials>
+			<ea:tab name="hmc.tab.product.properties" position="2">
+				<ea:section name="hmc.section.catalog_and_validity">
+					<ea:attribute qualifier="onlineDate"/>
+					<ea:attribute qualifier="offlineDate"/>
+				</ea:section>
+				<ea:section name="hmc.product.descriptions">
+					<ea:attribute editor="com.hybris.cockpitng.editor.localized(com.hybris.cockpitng.editor.wysiwyg)"
+								  qualifier="description"/>
+					<ea:attribute qualifier="unit"/>
+				</ea:section>
+			</ea:tab>
+			<ea:customTab name="hmc.tab.attribute" spring-bean="classificationTabEditorAreaRenderer" position="6">
+				<ea:section name="hmc.section.product.untypedfeatures">
+					<ea:attribute qualifier="untypedFeatures" description="hmc.text.product.untypedfeatures"/>
+				</ea:section>
+			</ea:customTab>
+			<ea:tab name="hmc.tab.product.categorysystem" position="10">
+				<ea:section name="hmc.section.product.productincategory">
+					<ea:attribute qualifier="supercategories"/>
+					<ea:attribute qualifier="classificationClasses"/>
+				</ea:section>
+				<ea:section name="hmc.section.product.productreferences">
+					<ea:attribute qualifier="productReferences"/>
+				</ea:section>
+			</ea:tab>
+			<ea:tab name="hmc.tab.product.prices"
+					position="14">
+				<ea:section name="hmc.section.product.pricesdiscounts">
+					<ea:panel colspan="2" name="panel.europe1Prices" rowspan="2">
+						<ea:attribute qualifier="europe1Prices" description="hmc.text.product.pg"
+									  editor="com.hybris.cockpitng.editor.extendedmultireferenceeditor">
+							<ea:editor-parameter>
+								<ea:name>listConfigContext</ea:name>
+								<ea:value>europe1PricesListView</ea:value>
+							</ea:editor-parameter>
+							<ea:editor-parameter>
+								<ea:name>disableRemoveReference</ea:name>
+								<ea:value>product == null</ea:value>
+							</ea:editor-parameter>
+							<ea:editor-parameter>
+								<ea:name>configurableFlowConfigCtx</ea:name>
+								<ea:value>create-wizard-no-save</ea:value>
+							</ea:editor-parameter>
+						</ea:attribute>
+					</ea:panel>
+					<ea:attribute qualifier="minOrderQuantity"/>
+					<ea:attribute qualifier="maxOrderQuantity"/>
+					<ea:attribute qualifier="priceQuantity"/>
+					<ea:attribute qualifier="Europe1PriceFactory_PPG" description="hmc.text.product.pg"/>
+				</ea:section>
+                <ea:section name="hmc.section.product.discounts">
+					<ea:panel colspan="2" name="panel.europe1Discounts" rowspan="2">
+                        <ea:attribute qualifier="europe1Discounts" editor="com.hybris.cockpitng.editor.extendedmultireferenceeditor">
+							<ea:editor-parameter>
+								<ea:name>listConfigContext</ea:name>
+								<ea:value>europe1DiscountsListView</ea:value>
+							</ea:editor-parameter>
+						</ea:attribute>
+					</ea:panel>
+					<ea:attribute qualifier="Europe1PriceFactory_PDG" description="hmc.text.product.dg"/>
+					<ea:attribute qualifier="Europe1PriceFactory_PTG" description="hmc.text.product.dg"/>
+				</ea:section>
+			</ea:tab>
+			<ea:tab name="hmc.tab.product.multimedia" position="18">
+				<ea:section name="hmc.section.product.pictures">
+					<ea:attribute qualifier="picture"/>
+					<ea:attribute qualifier="thumbnail"/>
+				</ea:section>
+				<ea:section name="hmc.section.product.additionalmedias">
+					<ea:attribute qualifier="data_sheet"/>
+					<ea:attribute qualifier="detail"/>
+					<ea:attribute qualifier="logo"/>
+					<ea:attribute qualifier="normal"/>
+					<ea:attribute qualifier="others"/>
+					<ea:attribute qualifier="thumbnails"/>
+				</ea:section>
+			</ea:tab>
+			<ea:tab name="hmc.tab.product.variants" position="22">
+				<ea:section name="hmc.section.product.variants" description="hmc.text.variants">
+					<ea:attribute qualifier="variantType"/>
+					<ea:attribute qualifier="variants" description="hmc.attribute.product.variants.disabled.hint">
+						<ea:editor-parameter>
+							<ea:name>configurableFlowConfigCtx</ea:name>
+							<ea:value>create-wizard-no-save</ea:value>
+						</ea:editor-parameter>
+					</ea:attribute>
+				</ea:section>
+			</ea:tab>
+			<ea:tab name="hmc.tab.product.extendedattributes" position="26">
+				<ea:section name="hmc.section.product.ids">
+					<ea:attribute qualifier="ean"/>
+					<ea:attribute qualifier="manufacturerAID"/>
+					<ea:attribute qualifier="manufacturerName"/>
+					<ea:attribute qualifier="deliveryTime"/>
+					<ea:attribute qualifier="contentUnit"/>
+					<ea:attribute qualifier="numberContentUnits"/>
+				</ea:section>
+				<ea:section name="hmc.section.product.remarks">
+					<ea:attribute qualifier="remarks"/>
+				</ea:section>
+				<ea:section name="hmc.section.product.keywords">
+					<ea:attribute qualifier="keywords" description="hmc.text.product.keywords"/>
+				</ea:section>
+			</ea:tab>
+		</ea:editorArea>
+	</context>
+ -->
+<!-- Sample code end -->
+
+</config>
