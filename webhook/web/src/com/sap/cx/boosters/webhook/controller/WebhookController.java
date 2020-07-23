@@ -19,12 +19,14 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.webhook.dto.ProcessRequestWsDTO;
 import com.sap.cx.boosters.webhook.dto.ProcessResponseWsDTO;
 import com.sap.cx.boosters.webhook.dto.RequestWsDTO;
 import com.sap.cx.boosters.webhook.dto.ResponseWsDTO;
+import com.sap.cx.boosters.webhook.facade.WebhookFacade;
 import com.sap.cx.boosters.webhook.service.WebhookService;
 
 
@@ -45,9 +47,12 @@ public class WebhookController {
 	@Autowired
 	private WebhookService webhookService;
 
+	@Autowired
+	private WebhookFacade webhookFacade;
+
 	private static final Logger LOG = LoggerFactory.getLogger(WebhookController.class);
 
-	private static final int PARSE_ERROR = -1;
+	private static final int PARSE_ERROR = 1;
 
 
 	@RequestMapping(value = "/myget", method = RequestMethod.GET)
@@ -59,6 +64,54 @@ public class WebhookController {
 	}
 
 
+
+
+	@RequestMapping(value = "/get/{path}", method = RequestMethod.GET)
+	@ResponseStatus(value = HttpStatus.OK)
+	public String receiveGet(@PathVariable final String path,
+			@RequestParam final String requestBody) {
+
+	    LOG.debug("Webhook request received by doGet(), parameter:{}", requestBody);
+	    System.out.println("Received:" + requestBody);
+
+	    final ProcessResponseWsDTO responseDTO = prepareResponse(path, requestBody);
+
+		//Parse the String into a JSON object.
+		JsonNode jsonNode = null;
+		try {
+			jsonNode = extractJSON(requestBody);
+
+		} catch (final JsonProcessingException e) {
+
+			LOG.error("Error parsing JSON requestBody:{}", requestBody, e);
+			System.err.println("Error parsing JSON requestBody:" + requestBody
+					+ "," + e.getMessage());
+			e.printStackTrace();
+		}
+
+		//Invoke Facade, passing the path and JSON.
+		//webhookService.processRequest(path, jsonNode, responseDTO);
+		webhookFacade.processRequest(path, jsonNode, responseDTO);
+
+		responseDTO.setWebhookResponse(jsonNode == null? "Howdy!" :
+			"Howdy, " + jsonNode.asText());
+
+		final String responseString = convertResponseToJSON(responseDTO);
+
+	    return responseString;
+	}
+
+
+
+
+	/**
+	 * This method services https://<server:port>/webhook/ webhook URL. This may
+	 * be used internally by the Webhook extension. Detailed implementation to
+	 * be added.
+	 *
+	 * @param RequestWsDTO:
+	 *
+	 */
 	@Secured({ "ROLE_CUSTOMERGROUP", "ROLE_GUEST",
 	    "ROLE_CUSTOMERMANAGERGROUP", "ROLE_TRUSTED_CLIENT" })
 	@RequestMapping(value = "/", method = RequestMethod.POST,
@@ -88,8 +141,6 @@ public class WebhookController {
 
 	    LOG.debug("Webhook process(), path:{}", path);
 	    LOG.debug("Webhook process(), requestWsDTO:{}", request);
-		 System.out.println("Webhook process(), path:" + path);
-		 System.out.println("Webhook process(), requestWsDTO:" + request);
 
 	    final ProcessResponseWsDTO responseDTO = new ProcessResponseWsDTO();
 	    responseDTO.setWebhookResponse("Howdy, " + request.getRequest());
@@ -110,40 +161,129 @@ public class WebhookController {
 			@RequestParam final String requestBody) {
 
 
-		LOG.debug("Webhook process(), path:{}", path);
-		LOG.debug("Webhook process(), requestBody:{}", requestBody);
-		System.out.println("Webhook process(), path:" + path);
-		System.out.println("Webhook process(), requestBody:" + requestBody);
+		LOG.debug("Webhook processString(), path:{}", path);
+		LOG.debug("Webhook processString(), requestBody:{}", requestBody);
 
-		final ProcessResponseWsDTO responseDTO = new ProcessResponseWsDTO();
-		responseDTO.setPath(path);
-		responseDTO.setRequest(requestBody);
+		final ProcessResponseWsDTO responseDTO = prepareResponse(path, requestBody);
 
 		//Parse the String into a JSON object.
-		final ObjectMapper mapper = new ObjectMapper();
 		JsonNode jsonNode = null;
+		//String testString = "\"{ 'FirstName' : 'Ankur', 'LastName' : 'Palkar' }\"";
 		try {
-			jsonNode = mapper.readTree(requestBody);
-
-			//Invoke Service, passing the path and JSON.
-			webhookService.processRequest(path, jsonNode, responseDTO);
+			//jsonNode = extractJSON(testString);
+			jsonNode = extractJSON(requestBody);
 
 		} catch (final JsonProcessingException e) {
 
 			LOG.error("Error parsing JSON requestBody:{}", requestBody, e);
-			System.err.println("Error parsing JSON requestBody:" + requestBody
-					+ "," + e.getMessage());
-			e.printStackTrace();
 			responseDTO.setErrorCode(PARSE_ERROR);
 			responseDTO.setErrorMessage("Error parsing JSON requestBody:"
 					+ requestBody + ", " + e.getMessage());
 		}
 
+		//Invoke Facade, passing the path and JSON.
+		webhookFacade.processRequest(path, jsonNode, responseDTO);
+
+		//Invoke Service, passing the path and JSON.
+		//webhookService.processRequest(path, jsonNode, responseDTO);
+
+
+
 		responseDTO.setWebhookResponse(jsonNode == null? "Howdy!" :
-				"Howdy, " + jsonNode.asText());
+				"Howdy, " + extractedData(jsonNode));
 
 		return responseDTO;
 	}
+
+
+
+
+	/**
+	 *
+	 */
+	private String extractedData(final JsonNode jsonNode) {
+
+		final StringBuilder extractedData = new StringBuilder();
+		extractedData.append(jsonNode.at("/FirstName").asText()).append(" ");
+		extractedData.append(jsonNode.at("/LastName").asText());
+		LOG.warn("extractedData:" + extractedData);
+		return extractedData.toString();
+	}
+
+
+	@Secured({ "ROLE_CUSTOMERGROUP", "ROLE_GUEST",
+	    "ROLE_CUSTOMERMANAGERGROUP", "ROLE_TRUSTED_CLIENT" })
+	@RequestMapping(value = "/accept/{path}", method = RequestMethod.POST,
+		produces = { "application/json" })
+	@ResponseBody
+	@ResponseStatus(value = HttpStatus.OK)
+	public ProcessResponseWsDTO accept(@PathVariable("path") final String path,
+			@RequestParam final String data) {
+
+	    LOG.debug("Webhook accept(), path:{}", path);
+	    LOG.debug("Webhook accept(), requestWsDTO:{}", data);
+		 System.out.println("Webhook accept(), path:" + path);
+		 System.out.println("Webhook accept(), requestWsDTO:" + data);
+		 System.err.println("Webhook accept(), path:" + path);
+		 System.err.println("Webhook accept(), requestWsDTO:" + data);
+
+	    final ProcessResponseWsDTO responseDTO = new ProcessResponseWsDTO();
+//	    responseDTO.setWebhookResponse("Howdy, " + data.getRequest());
+	    responseDTO.setPath(path);
+		 responseDTO.setRequest(data);
+
+	    return responseDTO;
+	}
+
+
+
+	/**
+	 *
+	 */
+	private ProcessResponseWsDTO prepareResponse(final String path, final String requestBody) {
+		final ProcessResponseWsDTO responseDTO = new ProcessResponseWsDTO();
+		responseDTO.setPath(path);
+		responseDTO.setRequest(requestBody);
+		return responseDTO;
+	}
+
+
+	/**
+	 * Convert String to a JsonNode.
+	 */
+	private JsonNode extractJSON(final String requestBody) throws JsonProcessingException, JsonMappingException {
+		JsonNode jsonNode;
+		final ObjectMapper mapper = new ObjectMapper();
+		jsonNode = mapper.readTree(requestBody);
+		return jsonNode;
+	}
+
+
+	/**
+	 *
+	 */
+	private String convertResponseToJSON(final ProcessResponseWsDTO responseDTO) {
+
+		if (null == responseDTO) {
+			throw new IllegalArgumentException("ProcessResponseWsDTO cannnot be null!");
+		}
+
+		String responseString = null;
+
+		final ObjectMapper mapper = new ObjectMapper();
+
+		try {
+			responseString = mapper.writeValueAsString(responseDTO);
+		}
+		catch (final JsonProcessingException jpe) {
+			LOG.error("Error converting response object {} to String:{}", responseDTO, jpe);
+			jpe.printStackTrace();
+		}
+
+		return responseString;
+	}
+
+
 
 
 

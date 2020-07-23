@@ -59,8 +59,9 @@
 
 	-->
 
-	<bean class="com.sap.cx.boosters.webhook.dto.RequestWsDTO">
-		<property name="webhookPayload" type="String"/>
+	<bean class="com.sap.cx.boosters.webhook.dto.RequestWsDTO" >
+		<property name="webhookPayload" type="String" equals="true" />
+
 	</bean>
 
 	<bean class="com.sap.cx.boosters.webhook.dto.ResponseWsDTO">
@@ -68,8 +69,8 @@
 	</bean>
 
 	<bean class="com.sap.cx.boosters.webhook.dto.ProcessRequestWsDTO">
-		<property name="path" type="String" />
-		<property name="request" type="String" />
+		<property name="path" type="String" equals="true" />
+		<property name="request" type="String" equals="true" />
 	</bean>
 
 	<bean class="com.sap.cx.boosters.webhook.dto.ProcessResponseWsDTO">
