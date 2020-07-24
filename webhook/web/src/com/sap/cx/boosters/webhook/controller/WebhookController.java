@@ -68,7 +68,7 @@ public class WebhookController {
 
 	@RequestMapping(value = "/get/{path}", method = RequestMethod.GET)
 	@ResponseStatus(value = HttpStatus.OK)
-	public String receiveGet(@PathVariable final String path,
+	public void receiveGet(@PathVariable final String path,
 			@RequestParam final String requestBody) {
 
 	    LOG.debug("Webhook request received by doGet(), parameter:{}", requestBody);
@@ -79,29 +79,30 @@ public class WebhookController {
 		//Parse the String into a JSON object.
 		JsonNode jsonNode = null;
 		try {
-			jsonNode = extractJSON(requestBody);
+			jsonNode = validateJSON(requestBody);
 
 		} catch (final JsonProcessingException e) {
 
-			LOG.error("Error parsing JSON requestBody:{}", requestBody, e);
-			System.err.println("Error parsing JSON requestBody:" + requestBody
-					+ "," + e.getMessage());
-			e.printStackTrace();
+			LOG.error("Error parsing JSON:{}", requestBody, e);
+			//System.err.println("Error parsing JSON requestBody:" + requestBody
+			//		+ "," + e.getMessage());
+
+			final String responseString = "Error parsing JSON:" + requestBody;
+			//return responseString;
 		}
 
 		//Invoke Facade, passing the path and JSON.
 		//webhookService.processRequest(path, jsonNode, responseDTO);
-		webhookFacade.processRequest(path, jsonNode, responseDTO);
+		webhookFacade.processRequest(path, requestBody, responseDTO);
 
 		responseDTO.setWebhookResponse(jsonNode == null? "Howdy!" :
 			"Howdy, " + jsonNode.asText());
 
 		final String responseString = convertResponseToJSON(responseDTO);
+		System.out.println("ResponseString:" + responseString);
 
-	    return responseString;
+		//return responseString;
 	}
-
-
 
 
 	/**
@@ -170,8 +171,7 @@ public class WebhookController {
 		JsonNode jsonNode = null;
 		//String testString = "\"{ 'FirstName' : 'Ankur', 'LastName' : 'Palkar' }\"";
 		try {
-			//jsonNode = extractJSON(testString);
-			jsonNode = extractJSON(requestBody);
+			jsonNode = validateJSON(requestBody);
 
 		} catch (final JsonProcessingException e) {
 
@@ -182,20 +182,14 @@ public class WebhookController {
 		}
 
 		//Invoke Facade, passing the path and JSON.
-		webhookFacade.processRequest(path, jsonNode, responseDTO);
-
-		//Invoke Service, passing the path and JSON.
-		//webhookService.processRequest(path, jsonNode, responseDTO);
-
-
+		//webhookFacade.processRequest(path, jsonNode, responseDTO);
+		webhookFacade.processRequest(path, requestBody, responseDTO);
 
 		responseDTO.setWebhookResponse(jsonNode == null? "Howdy!" :
 				"Howdy, " + extractedData(jsonNode));
 
 		return responseDTO;
 	}
-
-
 
 
 	/**
@@ -236,7 +230,6 @@ public class WebhookController {
 	}
 
 
-
 	/**
 	 *
 	 */
@@ -251,7 +244,7 @@ public class WebhookController {
 	/**
 	 * Convert String to a JsonNode.
 	 */
-	private JsonNode extractJSON(final String requestBody) throws JsonProcessingException, JsonMappingException {
+	private JsonNode validateJSON(final String requestBody) throws JsonProcessingException, JsonMappingException {
 		JsonNode jsonNode;
 		final ObjectMapper mapper = new ObjectMapper();
 		jsonNode = mapper.readTree(requestBody);

@@ -3,15 +3,17 @@
  */
 package com.sap.cx.boosters.webhook.facade.impl;
 
+import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.sap.cx.boosters.webhook.dto.ProcessResponseWsDTO;
 import com.sap.cx.boosters.webhook.facade.WebhookFacade;
 import com.sap.cx.boosters.webhook.model.WebhookModel;
+import com.sap.cx.boosters.webhook.service.GroovyService;
 import com.sap.cx.boosters.webhook.service.WebhookService;
 
 /**
@@ -25,26 +27,36 @@ public class WebhookFacadeImpl implements WebhookFacade {
 	@Autowired
 	private WebhookService webhookService;
 
+	@Autowired
+	private GroovyService groovyService;
+
 	@Override
-	public void processRequest(final String path, final JsonNode jsonNode, final ProcessResponseWsDTO responseDTO) {
+	public void processRequest(final String path, final String requestJSON, final ProcessResponseWsDTO responseDTO)
+	{
 
 		try {
-			LOG.debug("Entering WebhookFacadeImpl.processRequest(), path:{}, jsonObject:{}", path, jsonNode);
+			LOG.debug("Entering WebhookFacadeImpl.processRequest(), path:{}, jsonObject:{}", path, requestJSON);
 			System.out.println("**** WebhookFacadeImpl.processRequest()");
 
-
-			//HARDCODED FOR TESTING. TO BE REMOVED. ###########
-//			final WebhookModel webhookModel = webhookService.getwebhookByPath("/paymentsuccess");
-//			if(webhookModel == null) {
-//				System.err.println("Model is null!");
-//			}
-
-			//HARDCODED FOR TESTING. TO BE REMOVED. ###########
-
 			//Call WebhookService to retrieve model for the provided path.
-			final WebhookModel webhookModel = webhookService.getwebhookByPath(path);
+			WebhookModel webhookModel;
+			try {
+				webhookModel = webhookService.getwebhookByPath(path);
+			}
+			catch (final ModelNotFoundException mnfe) {
+				final String errorMessage = "No model found for the webhook path:" + path;
+				LOG.error(errorMessage, mnfe);
+				responseDTO.setErrorCode(2);
+				responseDTO.setErrorMessage(errorMessage);
+				return;
+			}
+
 			if(webhookModel == null) {
-				System.err.println("Model is null!");
+				final String errorMessage = "Model is null for the webhook path:" + path;
+				LOG.error(errorMessage, path);
+				responseDTO.setErrorCode(3);
+				responseDTO.setErrorMessage(errorMessage);
+				return;
 			}
 
 			System.out.println("Retrieved Webhook, name:" + webhookModel.getName());
@@ -52,8 +64,13 @@ public class WebhookFacadeImpl implements WebhookFacade {
 			LOG.debug("Retrieved Webhook. Name:{}, Path:{}", webhookModel.getName(), webhookModel.getPath());
 			LOG.debug("Method:{}, Script:[{}]", webhookModel.getMethod(), webhookModel.getScript());
 
-			//TODO: Invoke Groovy passing the script, JSON and response DTO.
+			//Invoke Groovy passing the script, JSON and response DTO.
+			final String[] arguments = new String[] { requestJSON };
+			final Object returnValue = groovyService.executeGroovy(webhookModel.getScript(), arguments);
 
+			if (returnValue != null) {
+				responseDTO.setWebhookResponse(returnValue.toString());
+			}
 		}
 		finally {
 			LOG.debug("Exiting WebhookFacadeImpl.processRequest()");

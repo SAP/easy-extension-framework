@@ -41,6 +41,7 @@ public class DefaultWebhookService implements WebhookService {
 	@Autowired
 	private WebhookDao webhookDaoImpl;
 
+	//To be deleted.
 	@Override
 	public void processRequest(final String path, final JsonNode jsonObject,
 			final ProcessResponseWsDTO responseDTO) {
@@ -55,8 +56,6 @@ public class DefaultWebhookService implements WebhookService {
 			//Get WebhookModel using path
 			final WebhookModel webhookModel = getwebhookByPath(path);
 			System.out.println("Retrieved webhookModel, script:[" + webhookModel.getScript() + "]");
-
-			//To be implemented.
 
 		}
 		finally {
