@@ -36,7 +36,6 @@ public class WebhookFacadeImpl implements WebhookFacade {
 
 		try {
 			LOG.debug("Entering WebhookFacadeImpl.processRequest(), path:{}, jsonObject:{}", path, requestJSON);
-			System.out.println("**** WebhookFacadeImpl.processRequest()");
 
 			//Call WebhookService to retrieve model for the provided path.
 			WebhookModel webhookModel;
@@ -58,8 +57,6 @@ public class WebhookFacadeImpl implements WebhookFacade {
 				responseDTO.setErrorMessage(errorMessage);
 				return;
 			}
-
-			System.out.println("Retrieved Webhook, name:" + webhookModel.getName());
 
 			LOG.debug("Retrieved Webhook. Name:{}, Path:{}", webhookModel.getName(), webhookModel.getPath());
 			LOG.debug("Method:{}, Script:[{}]", webhookModel.getMethod(), webhookModel.getScript());

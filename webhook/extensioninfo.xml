@@ -16,10 +16,7 @@
                          
       
         
-        <!-- <requires-extension name="cms"/> -->
-                         
-      
-
+		<requires-extension name="platformservices"/> 
       
         
         <coremodule generated="true" manager="com.sap.cx.boosters.webhook.jalo.WebhookManager" packageroot="com.sap.cx.boosters.webhook"/>
