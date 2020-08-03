@@ -1,0 +1,21 @@
+# -----------------------------------------------------------------------
+#
+# Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+#
+# This software is the confidential and proprietary information of SAP
+# ("Confidential Information"). You shall not disclose such Confidential
+# Information and shall use it only in accordance with the terms of the
+# license agreement you entered into with SAP.
+#
+# This script creates the sample data for Webhooks testing
+#
+#
+# -----------------------------------------------------------------------
+INSERT_UPDATE Webhook; Name[unique=true];   Path[unique=true]; SSL;  Method; Scope;      Format; Script
+                     ; getOrders;           getOrders;         true; POST;   Basic_Auth; JSON;   println "Hello $args"
+                     ; checkDelete;         checkDelete;       true; DELETE; Basic_Auth; JSON;   println "Hello $args"
+                     ; checkPut;            checkPut;          true; PUT;    Basic_Auth; JSON;   println "Hello $args"
+                     ; checkPatch;          checkPatch;        true; PATCH;  Basic_Auth; JSON;   println "Hello $args"
+                     ; checkAnotherMethod;  checkGet;          true; GET;    Basic_Auth; JSON;   println "Hello $args"
+                     ; checkMethod;         checkPost;         true; POST;   Basic_Auth; JSON;   println "Hello $args"
+                     ; orders;              orders;            true; POST;   Basic_Auth; JSON;   println "Hello $args"

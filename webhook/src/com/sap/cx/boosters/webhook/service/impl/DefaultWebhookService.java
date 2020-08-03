@@ -49,13 +49,10 @@ public class DefaultWebhookService implements WebhookService {
 		try {
 			LOG.debug("Entering DefaultWebhookService.processRequest(), path:{}, jsonObject:{}",
 					path, jsonObject);
-			System.out.println("Entering DefaultWebhookService.processRequest(), path:"
-					+ path + ", jsonObject:[" + jsonObject + "]");
 			Config.setParameter("db.log.active", "true");
 
 			//Get WebhookModel using path
 			final WebhookModel webhookModel = getwebhookByPath(path);
-			System.out.println("Retrieved webhookModel, script:[" + webhookModel.getScript() + "]");
 
 		}
 		finally {

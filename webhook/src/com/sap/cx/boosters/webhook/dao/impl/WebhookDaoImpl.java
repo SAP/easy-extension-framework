@@ -36,7 +36,6 @@ public class WebhookDaoImpl extends AbstractItemDao implements WebhookDao {
 
 		validateParameterNotNull(path, "Path must not be null");
 
-		System.out.println("Querying DB for Webhook with path:" + path);
 		final Map<String, Object> queryParams = new HashMap<String, Object>();
 		queryParams.put("path", path);
 

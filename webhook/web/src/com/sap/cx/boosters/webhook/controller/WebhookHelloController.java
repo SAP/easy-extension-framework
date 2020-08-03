@@ -31,7 +31,6 @@ public class WebhookHelloController {
 	public String printWelcome(final ModelMap model) {
 
 		model.addAttribute("logoUrl", webhookService.getHybrisLogoUrl(WebhookConstants.PLATFORM_LOGO_CODE));
-		System.out.println("WebhookHelloController Received:" + model);
 		return "welcome from WebhookHelloController!";
 	}
 
