@@ -4,12 +4,16 @@
 
 package com.sap.cx.boosters.webhook.controller;
 
+import static com.sap.cx.boosters.webhook.util.ErrorMapper.INVALID_DATA_FORMAT;
+import static com.sap.cx.boosters.webhook.util.ErrorMapper.INVALID_DATA_FORMAT_ERROR;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +27,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.webhook.dto.ProcessResponseWsDTO;
+import com.sap.cx.boosters.webhook.dto.WebhookResponse;
 import com.sap.cx.boosters.webhook.facade.WebhookFacade;
 
 
@@ -43,9 +48,6 @@ public class WebhookController {
 	private WebhookFacade webhookFacade;
 
 	private static final Logger LOG = LoggerFactory.getLogger(WebhookController.class);
-
-	private static final int PARSE_ERROR = 1;
-
 
 	//Return a string received from Groovy.
 	@RequestMapping(value = "/get/{path}", method = RequestMethod.GET)
@@ -98,7 +100,7 @@ public class WebhookController {
 			} catch (final JsonProcessingException e) {
 
 				LOG.error("Error parsing JSON requestBody:{}", requestBody, e);
-				responseDTO.setErrorCode(PARSE_ERROR);
+				responseDTO.setErrorCode(INVALID_DATA_FORMAT);
 				responseDTO.setErrorMessage("Error parsing JSON requestBody:"
 						+ requestBody + ", " + e.getMessage());
 			}
@@ -134,7 +136,7 @@ public class WebhookController {
 		} catch (final JsonProcessingException e) {
 
 			LOG.error("Error parsing JSON requestBody:{}", requestBody, e);
-			responseDTO.setErrorCode(PARSE_ERROR);
+			responseDTO.setErrorCode(INVALID_DATA_FORMAT);
 			responseDTO.setErrorMessage("Error parsing JSON requestBody:"
 					+ requestBody + ", " + e.getMessage());
 		}
@@ -200,20 +202,48 @@ public class WebhookController {
 	}
 
 
+	/**
+	 * Returns varying response status from the method.
+	 */
 	@RequestMapping(value = "/accept/{path}", method = RequestMethod.POST,
 		produces = { "application/json" })
 	@ResponseBody
-	@ResponseStatus(value = HttpStatus.OK)
-	public ProcessResponseWsDTO accept(@PathVariable("path") final String path,
-			@RequestParam final String data) {
+	public ResponseEntity<Object> accept(@PathVariable("path") final String path,
+			final HttpServletRequest request, @RequestParam final String data) {
 
 		LOG.debug("Webhook accept(), path:{}, data:{}", path, data);
 
-	    final ProcessResponseWsDTO responseDTO = new ProcessResponseWsDTO();
-	    responseDTO.setPath(path);
-		 responseDTO.setRequest(data);
+		ResponseEntity responseEntity = null;
+		final WebhookResponse responseDTO = new WebhookResponse();
+		final ProcessResponseWsDTO processResponseDTO = prepareResponse(path, data);
 
-	    return responseDTO;
+		try {
+
+			final JsonNode jsonNode = validateJSON(data);
+
+			final String requestMethod = request.getMethod();
+
+			//Invoke Facade, passing the path and JSON.
+			webhookFacade.processRequest(path, data, processResponseDTO);
+
+			responseDTO.setHttpHeader(HttpStatus.OK.toString());
+			responseDTO.setResponseData(convertResponseToJSON(processResponseDTO));
+
+			responseEntity = new ResponseEntity(responseDTO, HttpStatus.OK);
+
+		} catch (final JsonProcessingException jpe) {
+			final StringBuilder errMessage = new StringBuilder("Error parsing JSON,")
+					.append(INVALID_DATA_FORMAT_ERROR).append(", ")
+					.append(data).append(", Exception:").append(jpe.getMessage());
+
+			LOG.error(errMessage.toString(), jpe);
+			responseEntity = new ResponseEntity<String>(errMessage.toString(),
+					HttpStatus.BAD_REQUEST);
+
+		} finally {
+			LOG.debug("Exiting accept(), responseEntity:{}", responseEntity);
+			return responseEntity;
+		}
 	}
 
 
