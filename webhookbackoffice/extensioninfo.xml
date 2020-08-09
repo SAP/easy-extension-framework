@@ -8,7 +8,7 @@
                 		
         
         <requires-extension name="backoffice"/>
-                		
+        <requires-extension name="platformbackoffice"/>             		
         
         <!--PLACEHOLDER_FOR_SASS_REGISTRATION-->
                 		

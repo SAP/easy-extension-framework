@@ -5,28 +5,15 @@
            
     
     <extension abstractclassprefix="Generated" classprefix="Webhook" jaloLogicFree="true" managername="WebhookManager" managersuperclass="de.hybris.platform.jalo.extension.Extension" name="webhook" usemaven="false">
-                  
-      
         
-        <!-- for more information on maven managed libraries please consult https://wiki.hybris.com/x/Nq8sDQ -->
-                               
-      
-        
-        <!-- you should add all required extensions to this list, except platform extensions which are automatically required -->
-                         
-      
-        
-		<requires-extension name="platformservices"/> 
+		<requires-extension name="platformservices"/>
+		<requires-extension name="webhookbackoffice"/> 		
       
         
         <coremodule generated="true" manager="com.sap.cx.boosters.webhook.jalo.WebhookManager" packageroot="com.sap.cx.boosters.webhook"/>
                       
         
-        <webmodule jspcompile="false" webroot="/webhook"/>
-                					
-	
-        
-           
+        <webmodule jspcompile="false" webroot="/webhook"/>     
     
     </extension>
               

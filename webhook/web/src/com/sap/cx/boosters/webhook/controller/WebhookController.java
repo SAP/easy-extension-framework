@@ -7,6 +7,8 @@ package com.sap.cx.boosters.webhook.controller;
 import static com.sap.cx.boosters.webhook.util.ErrorMapper.INVALID_DATA_FORMAT;
 import static com.sap.cx.boosters.webhook.util.ErrorMapper.INVALID_DATA_FORMAT_ERROR;
 
+import java.io.IOException;
+
 import javax.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
@@ -64,7 +66,7 @@ public class WebhookController {
 		try {
 			jsonNode = validateJSON(requestBody);
 
-		} catch (final JsonProcessingException e) {
+		} catch (final IOException e) {
 			LOG.error("Error parsing JSON:{}", requestBody, e);
 
 
@@ -97,7 +99,7 @@ public class WebhookController {
 			try {
 				jsonNode = validateJSON(requestBody);
 
-			} catch (final JsonProcessingException e) {
+			} catch (final IOException e) {
 
 				LOG.error("Error parsing JSON requestBody:{}", requestBody, e);
 				responseDTO.setErrorCode(INVALID_DATA_FORMAT);
@@ -133,7 +135,7 @@ public class WebhookController {
 		try {
 			jsonNode = validateJSON(requestBody);
 
-		} catch (final JsonProcessingException e) {
+		} catch (final IOException e) {
 
 			LOG.error("Error parsing JSON requestBody:{}", requestBody, e);
 			responseDTO.setErrorCode(INVALID_DATA_FORMAT);
@@ -164,8 +166,9 @@ public class WebhookController {
 
 	/**
 	 * Helper method to convert String to a JsonNode.
+	 * @throws IOException 
 	 */
-	private JsonNode validateJSON(final String requestBody) throws JsonProcessingException, JsonMappingException {
+	private JsonNode validateJSON(final String requestBody) throws IOException {
 		JsonNode jsonNode;
 		final ObjectMapper mapper = new ObjectMapper();
 		jsonNode = mapper.readTree(requestBody);
