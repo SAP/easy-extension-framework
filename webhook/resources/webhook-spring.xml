@@ -85,9 +85,6 @@
 
     <bean id="webhookService" class="com.sap.cx.boosters.webhook.service.impl.DefaultWebhookService">
         <!-- setter injection example -->
-        <property name="modelService" ref="modelService"/>
-        <property name="mediaService" ref="mediaService"/>
-        <property name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
 			
 </beans>

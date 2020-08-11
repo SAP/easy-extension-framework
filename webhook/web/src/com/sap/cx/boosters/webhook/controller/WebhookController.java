@@ -4,10 +4,10 @@
 
 package com.sap.cx.boosters.webhook.controller;
 
-import static com.sap.cx.boosters.webhook.util.ErrorMapper.INVALID_DATA_FORMAT;
-import static com.sap.cx.boosters.webhook.util.ErrorMapper.INVALID_DATA_FORMAT_ERROR;
-
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -18,253 +18,132 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sap.cx.boosters.webhook.dto.ProcessResponseWsDTO;
-import com.sap.cx.boosters.webhook.dto.WebhookResponse;
-import com.sap.cx.boosters.webhook.facade.WebhookFacade;
+import com.sap.cx.boosters.webhook.model.WebhookModel;
+import  com.sap.cx.boosters.webhook.enums.RequestDataFormat;
+import com.sap.cx.boosters.webhook.service.WebhookService;
 
-
-
-/**
- * Define multiple POST methods:
- * 1] Accepts the generic path /webhook with String parameter
- * 2] Accepts the generic path with JSON Object parameter
- * 3] Generic one that accepts PathVariable for further processing by the
- * Groovy script.
- *
- */
 
 @Controller
 public class WebhookController {
-
+	
 	@Autowired
-	private WebhookFacade webhookFacade;
+	private WebhookService webhookService;
 
 	private static final Logger LOG = LoggerFactory.getLogger(WebhookController.class);
-
-	//Return a string received from Groovy.
-	@RequestMapping(value = "/get/{path}", method = RequestMethod.GET)
-	@ResponseStatus(value = HttpStatus.OK)
-	public void receiveGet(@PathVariable final String path,
-			@RequestParam final String requestBody) {
-
-	    LOG.debug("Webhook request received by doGet(), parameter:{}", requestBody);
-
-	    final ProcessResponseWsDTO responseDTO = prepareResponse(path, requestBody);
-
-		//Parse the String into a JSON object.
-		JsonNode jsonNode = null;
-		try {
-			jsonNode = validateJSON(requestBody);
-
-		} catch (final IOException e) {
-			LOG.error("Error parsing JSON:{}", requestBody, e);
-
-
-			final String responseString = "Error parsing JSON:" + requestBody;
-		}
-
-		//Invoke Facade, passing the path and JSON.
-		webhookFacade.processRequest(path, requestBody, responseDTO);
-	}
-
-
-	//Generic method accepting GET, POST, PUT, PATCH and DELETE
-	@RequestMapping(value = "/{path}",
-			 produces = { "application/json" })
+	
+	@RequestMapping(value = "/{path}")
 	@ResponseBody
-	public ProcessResponseWsDTO processWebhook(@PathVariable("path") final String path,
-			final HttpServletRequest request, @RequestParam final String requestBody) {
+	public ResponseEntity<String> process(
+			@PathVariable("path") final String path, 
+			@RequestBody (required=false) String body,
+			final HttpServletRequest request) {
 
-		final ProcessResponseWsDTO responseDTO;
-		try {
-			LOG.debug("Entering processWebhook(), path:{}, request:{}", path, requestBody);
-
-			final String requestMethod = request.getMethod();
-			LOG.debug("Request method:{}", requestMethod);
-
-			responseDTO = prepareResponse(path, requestBody);
-
-			//Parse the String into a JSON object.
-			JsonNode jsonNode = null;
-			try {
-				jsonNode = validateJSON(requestBody);
-
-			} catch (final IOException e) {
-
-				LOG.error("Error parsing JSON requestBody:{}", requestBody, e);
-				responseDTO.setErrorCode(INVALID_DATA_FORMAT);
-				responseDTO.setErrorMessage("Error parsing JSON requestBody:"
-						+ requestBody + ", " + e.getMessage());
-			}
-
-			webhookFacade.processRequest(path, requestBody, responseDTO);
-
-			return responseDTO;
+		String method = request.getMethod().toUpperCase().trim();
+		Map<String, String[]> parameterMap = request.getParameterMap();
+		String contentType = request.getContentType();
+		if (request.getContentType() != null)
+			contentType = contentType.toLowerCase().trim();
+			
+		
+		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, body:{}", path, contentType, method, parameterMap, body);
+		
+		//Check webhook path
+		List<WebhookModel> webhooks = webhookService.getWebhooksByPath(path);
+		
+		if (webhooks.size() == 0)
+		{
+			return new ResponseEntity<String>("Webhook not found",
+					HttpStatus.NOT_FOUND);
 		}
-		finally {
-			LOG.debug("Exiting processWebhook()");
+		
+		//Check webhook method
+		WebhookModel webhook = null;		
+		for (WebhookModel localWebhook : webhooks) {
+			String localMethod = localWebhook.getMethod().toString();
+			LOG.debug("[process] webhook method:{}", localMethod);
+			
+            if (localMethod.equals(method))
+            {
+            	webhook = localWebhook;
+            	break;
+            }
+        }
+		
+		if (webhook == null)
+		{
+			return new ResponseEntity<String>("Invalid method",
+					HttpStatus.NOT_FOUND);
 		}
+		
+		//Check secure
+		if (webhook.isSSL() && !request.isSecure())
+			return new ResponseEntity<String>("Should be secured", HttpStatus.BAD_REQUEST);
+		
+		//Execute GET
+		if (method.equals(RequestMethod.GET.name()))
+			return doGet(webhook, parameterMap);
+		//Execute POST
+		if (method.equals(RequestMethod.POST.name()))
+			return doPost(webhook, contentType, body);
+		
+		return null;
 	}
-
-
-	//Handles POST Requests
-	@RequestMapping(value = "/processString/{path}", method = RequestMethod.POST,
-	produces = { "application/json" })
-	@ResponseBody
-	@ResponseStatus(value = HttpStatus.OK)
-	public ProcessResponseWsDTO processString(@PathVariable("path") final String path,
-			@RequestParam final String requestBody) {
-
-		LOG.debug("Webhook processString(), path:{}", path);
-		LOG.debug("Webhook processString(), requestBody:{}", requestBody);
-
-		final ProcessResponseWsDTO responseDTO = prepareResponse(path, requestBody);
-
-		//Parse the String into a JSON object.
-		JsonNode jsonNode = null;
-		try {
-			jsonNode = validateJSON(requestBody);
-
-		} catch (final IOException e) {
-
-			LOG.error("Error parsing JSON requestBody:{}", requestBody, e);
-			responseDTO.setErrorCode(INVALID_DATA_FORMAT);
-			responseDTO.setErrorMessage("Error parsing JSON requestBody:"
-					+ requestBody + ", " + e.getMessage());
+	
+	public ResponseEntity<String> doGet(WebhookModel webhookModel, Map<String, String[]> parameterMap)
+	{
+		Map<String, Object> ctx = new HashMap<String, Object>();
+        ctx.put("parameters", parameterMap);
+		String returnMessage = webhookService.execute(webhookModel.getScript(), ctx);
+		return new ResponseEntity<String>(returnMessage, HttpStatus.OK);
+	}
+	
+	public ResponseEntity<String> doPost(WebhookModel webhookModel, String contentType, String body)
+	{
+		//Check format
+		RequestDataFormat format = webhookModel.getFormat();
+		if (format.equals(RequestDataFormat.JSON))
+		{
+			if (!contentType.equals("application/json"))
+				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
+						
+			//check JSON format
+			if (!isValidJSON(body))
+				return new ResponseEntity<String>("Invalid JSON body format", HttpStatus.BAD_REQUEST);
+			
+			Map<String, Object> ctx = new HashMap<String, Object>();
+	        ctx.put("body", body);
+	        String returnMessage = webhookService.execute(webhookModel.getScript(), ctx);
+			return new ResponseEntity<String>(returnMessage, HttpStatus.OK);
 		}
-
-		//Invoke Facade, passing the path and JSON.
-		webhookFacade.processRequest(path, requestBody, responseDTO);
-
-		responseDTO.setWebhookResponse(jsonNode == null? "Howdy!" :
-				"Howdy, " + extractedData(jsonNode));
-
-		return responseDTO;
-	}
-
-
-	/**
-	 * Helper method to prepare response object.
-	 */
-	private ProcessResponseWsDTO prepareResponse(final String path, final String requestBody) {
-		final ProcessResponseWsDTO responseDTO = new ProcessResponseWsDTO();
-		responseDTO.setPath(path);
-		responseDTO.setRequest(requestBody);
-		return responseDTO;
-	}
-
-
-	/**
-	 * Helper method to convert String to a JsonNode.
-	 * @throws IOException 
-	 */
-	private JsonNode validateJSON(final String requestBody) throws IOException {
-		JsonNode jsonNode;
-		final ObjectMapper mapper = new ObjectMapper();
-		jsonNode = mapper.readTree(requestBody);
-		return jsonNode;
-	}
-
-
-
-	/* **************** TEST AREA **************** */
-
-
-	/**
-	 * Test method to convert an object to JDON String.
-	 */
-	private String convertResponseToJSON(final ProcessResponseWsDTO responseDTO) {
-
-		if (null == responseDTO) {
-			throw new IllegalArgumentException("ProcessResponseWsDTO cannnot be null!");
+		else if (format.equals(RequestDataFormat.FORM))
+		{
+			if (!contentType.equals("application/x-www-form-urlencoded"))
+				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST); 
+			
+			return new ResponseEntity<String>("FORM request data format not implemented yet", HttpStatus.BAD_REQUEST);
 		}
-
-		String responseString = null;
-
-		final ObjectMapper mapper = new ObjectMapper();
-
-		try {
-			responseString = mapper.writeValueAsString(responseDTO);
-		}
-		catch (final JsonProcessingException jpe) {
-			LOG.error("Error converting response object {} to String:{}", responseDTO, jpe);
-			jpe.printStackTrace();
-		}
-
-		return responseString;
+		
+		return null;
 	}
-
-
-	/**
-	 * Returns varying response status from the method.
-	 */
-	@RequestMapping(value = "/accept/{path}", method = RequestMethod.POST,
-		produces = { "application/json" })
-	@ResponseBody
-	public ResponseEntity<Object> accept(@PathVariable("path") final String path,
-			final HttpServletRequest request, @RequestParam final String data) {
-
-		LOG.debug("Webhook accept(), path:{}, data:{}", path, data);
-
-		ResponseEntity responseEntity = null;
-		final WebhookResponse responseDTO = new WebhookResponse();
-		final ProcessResponseWsDTO processResponseDTO = prepareResponse(path, data);
-
-		try {
-
-			final JsonNode jsonNode = validateJSON(data);
-
-			final String requestMethod = request.getMethod();
-
-			//Invoke Facade, passing the path and JSON.
-			webhookFacade.processRequest(path, data, processResponseDTO);
-
-			responseDTO.setHttpHeader(HttpStatus.OK.toString());
-			responseDTO.setResponseData(convertResponseToJSON(processResponseDTO));
-
-			responseEntity = new ResponseEntity(responseDTO, HttpStatus.OK);
-
-		} catch (final JsonProcessingException jpe) {
-			final StringBuilder errMessage = new StringBuilder("Error parsing JSON,")
-					.append(INVALID_DATA_FORMAT_ERROR).append(", ")
-					.append(data).append(", Exception:").append(jpe.getMessage());
-
-			LOG.error(errMessage.toString(), jpe);
-			responseEntity = new ResponseEntity<String>(errMessage.toString(),
-					HttpStatus.BAD_REQUEST);
-
-		} finally {
-			LOG.debug("Exiting accept(), responseEntity:{}", responseEntity);
-			return responseEntity;
-		}
+	
+	public boolean isValidJSON(String body)
+	{
+		ObjectMapper mapper = new ObjectMapper();
+	    try {	    	
+	    	mapper.readTree(body);
+	    } catch(JsonProcessingException e){
+	    	return false;
+	    } catch (IOException e) {
+	    	return false;
+		}	    
+		return true;
 	}
-
-
-	/**
-	 * Helper method for testing.
-	 */
-	private String extractedData(final JsonNode jsonNode) {
-
-		final StringBuilder extractedData = new StringBuilder();
-		extractedData.append(jsonNode.at("/FirstName").asText()).append(" ");
-		extractedData.append(jsonNode.at("/LastName").asText());
-		LOG.warn("extractedData:" + extractedData);
-		return extractedData.toString();
-	}
-
-
-
-
-
 
 }

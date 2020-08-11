@@ -3,134 +3,64 @@
  */
 package com.sap.cx.boosters.webhook.service.impl;
 
-import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
-
-import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
-import de.hybris.platform.core.model.media.MediaModel;
-import de.hybris.platform.servicelayer.exceptions.SystemException;
-import de.hybris.platform.servicelayer.media.MediaService;
-import de.hybris.platform.servicelayer.model.ModelService;
-import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
-import de.hybris.platform.servicelayer.search.FlexibleSearchService;
-import de.hybris.platform.util.Config;
-
-import java.io.InputStream;
-import java.util.Optional;
+import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Required;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.sap.cx.boosters.webhook.dao.WebhookDao;
-import com.sap.cx.boosters.webhook.dto.ProcessResponseWsDTO;
 import com.sap.cx.boosters.webhook.model.WebhookModel;
 import com.sap.cx.boosters.webhook.service.WebhookService;
 
+import de.hybris.platform.scripting.engine.ScriptExecutable;
+import de.hybris.platform.scripting.engine.ScriptExecutionResult;
+import de.hybris.platform.scripting.engine.ScriptingLanguagesService;
+import de.hybris.platform.scripting.engine.content.ScriptContent;
+import de.hybris.platform.scripting.engine.content.impl.SimpleScriptContent;
+import de.hybris.platform.scripting.enums.ScriptType;
 
 public class DefaultWebhookService implements WebhookService {
 
 	private static final Logger LOG = LoggerFactory.getLogger(DefaultWebhookService.class);
 
-	private MediaService mediaService;
-	private ModelService modelService;
-	private FlexibleSearchService flexibleSearchService;
-
-
 	@Autowired
 	private WebhookDao webhookDaoImpl;
-
-	//To be deleted.
-	@Override
-	public void processRequest(final String path, final JsonNode jsonObject,
-			final ProcessResponseWsDTO responseDTO) {
-
-		try {
-			LOG.debug("Entering DefaultWebhookService.processRequest(), path:{}, jsonObject:{}",
-					path, jsonObject);
-			Config.setParameter("db.log.active", "true");
-
-			//Get WebhookModel using path
-			final WebhookModel webhookModel = getwebhookByPath(path);
-
-		}
-		finally {
-			Config.setParameter("db.log.active", "false");
-			LOG.debug("Exiting DefaultWebhookService.processRequest()");
-		}
-
-	}
-
+	
+	@Autowired
+	private ScriptingLanguagesService scriptingLanguagesService;
 
 	@Override
-	public WebhookModel getwebhookByPath(final String path) {
+	public List<WebhookModel> getWebhooksByPath(final String path) {
 
-		validateParameterNotNull(path, "Path must not be null");
-
-		return webhookDaoImpl.getWebhookByPath(path);
+		return webhookDaoImpl.getWebhooksByPath(path);
 	}
-
-
+	
 	@Override
-	public String getHybrisLogoUrl(final String logoCode) {
-		final MediaModel media = mediaService.getMedia(logoCode);
+	public WebhookModel getWebhookByPathAndMethod(final String path, final String method) {
 
-		// Keep in mind that with Slf4j you don't need to check if debug is enabled, it is done under the hood.
-		LOG.debug("Found media [code: {}]", media.getCode());
-
-		return media.getURL();
+		return webhookDaoImpl.getWebhookByPathAndMethod(path, method);
 	}
-
-
+	
 	@Override
-	public void createLogo(final String logoCode) {
+	public String execute(final String script, final Map<String, Object> ctx) {        
+        
+		LOG.debug("Groovy Script:[{}]", script);
+		LOG.debug("Executing Groovy script with parameters:{}", ctx);
+		try {		
+			ScriptContent scriptContent = new SimpleScriptContent(ScriptType.GROOVY.getCode(), script);
+			ScriptExecutable executable = scriptingLanguagesService.getExecutableByContent(scriptContent);
+			ScriptExecutionResult result = executable.execute(ctx);
 
-		final Optional<CatalogUnawareMediaModel> existingLogo = findExistingLogo(logoCode);
-
-		final CatalogUnawareMediaModel media = existingLogo.isPresent() ? existingLogo.get()
-				: modelService.create(CatalogUnawareMediaModel.class);
-		media.setCode(logoCode);
-		media.setRealFileName("sap-hybris-platform.png");
-		modelService.save(media);
-
-		mediaService.setStreamForMedia(media, getImageStream());
-	}
-
-
-	private final static String FIND_LOGO_QUERY = "SELECT {" + CatalogUnawareMediaModel.PK + "} FROM {"
-			+ CatalogUnawareMediaModel._TYPECODE + "} WHERE {" + CatalogUnawareMediaModel.CODE + "}=?code";
-
-
-	private Optional<CatalogUnawareMediaModel> findExistingLogo(final String logoCode) {
-
-		final FlexibleSearchQuery fQuery = new FlexibleSearchQuery(FIND_LOGO_QUERY);
-		fQuery.addQueryParameter("code", logoCode);
-
-		try {
-			return Optional.of(flexibleSearchService.searchUnique(fQuery));
+			if (result.getScriptResult() != null)
+				return result.getScriptResult().toString();
+			else
+				return "";
+		} catch (Exception e) {
+			LOG.error("Script execution error: " + e.getMessage());
 		}
-		catch (final SystemException e) {
-			return Optional.empty();
-		}
-	}
+		return null;
+	}	
 
-	private InputStream getImageStream() {
-		return DefaultWebhookService.class.getResourceAsStream("/webhook/sap-hybris-platform.png");
-	}
-
-	@Required
-	public void setMediaService(final MediaService mediaService) {
-		this.mediaService = mediaService;
-	}
-
-	@Required
-	public void setModelService(final ModelService modelService) {
-		this.modelService = modelService;
-	}
-
-	@Required
-	public void setFlexibleSearchService(final FlexibleSearchService flexibleSearchService) {
-		this.flexibleSearchService = flexibleSearchService;
-	}
 }
