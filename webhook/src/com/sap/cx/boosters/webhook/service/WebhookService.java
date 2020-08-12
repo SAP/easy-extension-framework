@@ -15,6 +15,6 @@ public interface WebhookService {
 
 	List<WebhookModel> getWebhooksByPath(String path);
 
-	String execute(String script, Map<String, Object> ctx);
+	Map<String, Object> execute(String script, Map<String, Object> ctx);
 	
 }

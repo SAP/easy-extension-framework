@@ -3,6 +3,8 @@
  */
 package com.sap.cx.boosters.webhook.service.impl;
 
+import java.io.Writer;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -44,8 +46,10 @@ public class DefaultWebhookService implements WebhookService {
 	}
 	
 	@Override
-	public String execute(final String script, final Map<String, Object> ctx) {        
+	public Map<String, Object> execute(final String script, final Map<String, Object> ctx) {        
         
+		Map<String, Object> response = new HashMap<String, Object>();
+		
 		LOG.debug("Groovy Script:[{}]", script);
 		LOG.debug("Executing Groovy script with parameters:{}", ctx);
 		try {		
@@ -54,13 +58,35 @@ public class DefaultWebhookService implements WebhookService {
 			ScriptExecutionResult result = executable.execute(ctx);
 
 			if (result.getScriptResult() != null)
-				return result.getScriptResult().toString();
+			{
+				response = (Map<String, Object>) result.getScriptResult();
+				if (response.get("responseCode") == null)
+					response.put("responseCode", 200);
+				else
+				{
+					try {
+						Integer.parseInt((String) response.get("responseCode"));
+					} catch (NumberFormatException e) {
+						response.put("responseCode", 500);
+						response.put("body", "Invalid response code");
+					}
+				}
+								
+				if (response.get("body") == null)
+					response.put("body", "");
+			}
 			else
-				return "";
+			{
+				response.put("responseCode", 200);
+				response.put("body", "");
+			}
+
 		} catch (Exception e) {
 			LOG.error("Script execution error: " + e.getMessage());
+			response.put("responseCode", 500);
+			response.put("body", e.getMessage());
 		}
-		return null;
+		return response;
 	}	
 
 }

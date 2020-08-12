@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.webhook.model.WebhookModel;
 import  com.sap.cx.boosters.webhook.enums.RequestDataFormat;
@@ -100,8 +101,8 @@ public class WebhookController {
 	{
 		Map<String, Object> ctx = new HashMap<String, Object>();
         ctx.put("parameters", parameterMap);
-		String returnMessage = webhookService.execute(webhookModel.getScript(), ctx);
-		return new ResponseEntity<String>(returnMessage, HttpStatus.OK);
+        Map<String, Object> response = webhookService.execute(webhookModel.getScript(), ctx);
+		return new ResponseEntity<String>((String) response.get("body"), HttpStatus.valueOf((Integer) response.get("responseCode")));
 	}
 	
 	public ResponseEntity<String> doPost(WebhookModel webhookModel, String contentType, String body)
@@ -118,9 +119,9 @@ public class WebhookController {
 				return new ResponseEntity<String>("Invalid JSON body format", HttpStatus.BAD_REQUEST);
 			
 			Map<String, Object> ctx = new HashMap<String, Object>();
-	        ctx.put("body", body);
-	        String returnMessage = webhookService.execute(webhookModel.getScript(), ctx);
-			return new ResponseEntity<String>(returnMessage, HttpStatus.OK);
+	        ctx.put("body", convertToJSON(body));
+	        Map<String, Object> response = webhookService.execute(webhookModel.getScript(), ctx);
+			return new ResponseEntity<String>((String) response.get("body"), HttpStatus.valueOf((Integer) response.get("responseCode")));
 		}
 		else if (format.equals(RequestDataFormat.FORM))
 		{
@@ -145,5 +146,19 @@ public class WebhookController {
 		}	    
 		return true;
 	}
+	
+	public JsonNode convertToJSON(String body)
+	{
+		ObjectMapper mapper = new ObjectMapper();
+		JsonNode jsonBody = null;
+	    try {	    	
+	    	jsonBody = mapper.readTree(body);
+	    } catch(JsonProcessingException e){
+	    	return null;
+	    } catch (IOException e) {
+	    	return null;
+		}	    
+		return jsonBody;
+	}	
 
 }
