@@ -4,10 +4,9 @@
 package com.sap.cx.boosters.webhook.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static com.sap.cx.boosters.webhook.constants.WebhookConstants.PLATFORM_LOGO_CODE;
+
 
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.core.model.media.MediaModel;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
@@ -38,29 +37,7 @@ public class DefaultWebhookServiceIntegrationTest extends ServicelayerBaseTest
 	@Before
 	public void setUp() throws Exception
 	{
-		webhookService.createLogo(PLATFORM_LOGO_CODE);
-	}
 
-	@Test
-	public void shouldReturnProperUrlForLogo() throws Exception
-	{
-		// given
-		final String logoCode = "webhookPlatformLogo";
-
-		// when
-		final String logoUrl = webhookService.getHybrisLogoUrl(logoCode);
-
-		// then
-		assertThat(logoUrl).isNotNull();
-		assertThat(logoUrl).isEqualTo(findLogoMedia(logoCode).getURL());
-	}
-
-	private MediaModel findLogoMedia(final String logoCode)
-	{
-		final FlexibleSearchQuery fQuery = new FlexibleSearchQuery("SELECT {PK} FROM {Media} WHERE {code}=?code");
-		fQuery.addQueryParameter("code", logoCode);
-
-		return flexibleSearchService.searchUnique(fQuery);
 	}
 
 }

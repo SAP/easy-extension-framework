@@ -3,8 +3,6 @@
  */
 package com.sap.cx.boosters.webhook.setup;
 
-import static com.sap.cx.boosters.webhook.constants.WebhookConstants.PLATFORM_LOGO_CODE;
-
 import de.hybris.platform.core.initialization.SystemSetup;
 
 import java.io.InputStream;
@@ -26,11 +24,7 @@ public class WebhookSystemSetup
 	@SystemSetup(process = SystemSetup.Process.INIT, type = SystemSetup.Type.ESSENTIAL)
 	public void createEssentialData()
 	{
-		webhookService.createLogo(PLATFORM_LOGO_CODE);
+
 	}
 
-	private InputStream getImageStream()
-	{
-		return WebhookSystemSetup.class.getResourceAsStream("/webhook/sap-hybris-platform.png");
-	}
 }

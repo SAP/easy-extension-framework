@@ -40,14 +40,14 @@
 				<attributes>
 					<attribute type="java.lang.String" qualifier="Name">
 						<description>Name of the webhook. Should be unique.</description>
-						<modifiers read="true" write="false" search="true" optional="false" initial="true" unique="true" />
+						<modifiers read="true" write="true" search="true" optional="false" initial="true" unique="true" />
 						<persistence type="property" />
 					</attribute>
 					<attribute type="java.lang.String" qualifier="Path">
 						<description>Path to build the publicly accessible URL (endpoint) that the webhook provider can 
 							send HTTP requests to: https://xxxx/webhooks/[path] Should be unique and well-formed
 						</description>
-						<modifiers read="true" write="true" search="true" optional="false" initial="true" unique="true" />
+						<modifiers read="true" write="true" search="true" optional="false" initial="true" unique="false" />
 						<persistence type="property" />
 					</attribute>
 					<attribute type="boolean" qualifier="SSL">
@@ -70,20 +70,21 @@
 					</attribute>
 					<attribute type="PermissionScope" qualifier="Scope">
 						<description>Permission scope. No permission, OAuth, Basic Auth</description>
-						<modifiers read="true" write="true" search="true" optional="false" />
+						<modifiers read="true" write="true" search="true" optional="true" />
+						<defaultvalue>em().getEnumerationValue("RequestDataFormat", "No_Permission")</defaultvalue>
 						<persistence type="property" />
 					</attribute>
 					<attribute type="java.lang.String" qualifier="Secret">
 						<description>This is an optional free text field where you can put the secret or token of the webhook provider.
 							It is recommended you store the secret here rather than directly in the Grovvy script so you do not share the
 							secret in non-production environment.</description>
-<!-- 						<modifiers read="true" write="true" search="false" optional="true" encrypted="true"/> -->
 						<modifiers read="true" write="true" search="false" optional="true" />
 						<persistence type="property" />
 					</attribute>
 					<attribute type="java.lang.String" qualifier="Script">
 						<description>The Groovy script that processes the webhook request</description>
 						<modifiers read="true" write="true" search="true" optional="false" />
+						<defaultvalue>""</defaultvalue>
 						<persistence type="property">
 							<columntype>
 								<value>HYBRIS.LONG_STRING</value>
