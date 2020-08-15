@@ -14,21 +14,22 @@ import javax.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.webhook.model.WebhookModel;
 import  com.sap.cx.boosters.webhook.enums.RequestDataFormat;
 import com.sap.cx.boosters.webhook.service.WebhookService;
+
+import groovy.json.JsonSlurper;
 
 
 @Controller
@@ -39,27 +40,30 @@ public class WebhookController {
 
 	private static final Logger LOG = LoggerFactory.getLogger(WebhookController.class);
 	
-	@RequestMapping(value = "/{path}")
+	@RequestMapping(value = "/**")
 	@ResponseBody
 	public ResponseEntity<String> process(
-			@PathVariable("path") final String path, 
 			@RequestBody (required=false) String body,
 			final HttpServletRequest request) {
-
+			
 		String method = request.getMethod().toUpperCase().trim();
-		Map<String, String[]> parameterMap = request.getParameterMap();
+		String path = request.getServletPath();
+		if (path.startsWith("/"))
+			path = path.substring(1);
+		
+		Map<String, String[]> parameters = request.getParameterMap();
 		String contentType = request.getContentType();
 		if (request.getContentType() != null)
 			contentType = contentType.toLowerCase().trim();
-			
 		
-		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, body:{}", path, contentType, method, parameterMap, body);
+		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, body:{}", path, contentType, method, parameters, body);
 		
-		//Check webhook path
+		//check webhook path
 		List<WebhookModel> webhooks = webhookService.getWebhooksByPath(path);
 		
 		if (webhooks.size() == 0)
 		{
+			LOG.debug("[process] Webhook not found");
 			return new ResponseEntity<String>("Webhook not found",
 					HttpStatus.NOT_FOUND);
 		}
@@ -79,56 +83,76 @@ public class WebhookController {
 		
 		if (webhook == null)
 		{
-			return new ResponseEntity<String>("Invalid method",
-					HttpStatus.NOT_FOUND);
+			LOG.debug("[process] Invalid method");
+			return new ResponseEntity<String>("Invalid method", HttpStatus.NOT_FOUND);
 		}
 		
-		//Check secure
+		//check secure
 		if (webhook.isSSL() && !request.isSecure())
+		{
+			LOG.debug("[process] Should be secured");
 			return new ResponseEntity<String>("Should be secured", HttpStatus.BAD_REQUEST);
+		}
 		
-		//Execute GET
-		if (method.equals(RequestMethod.GET.name()))
-			return doGet(webhook, parameterMap);
-		//Execute POST
-		if (method.equals(RequestMethod.POST.name()))
-			return doPost(webhook, contentType, body);
+		//check content type
+		ResponseEntity<String> responseFormat = checkContentType(webhook, contentType,  body);
+		if (responseFormat != null)
+			return responseFormat;
 		
-		return null;
-	}
-	
-	public ResponseEntity<String> doGet(WebhookModel webhookModel, Map<String, String[]> parameterMap)
-	{
+		//execute Groovy
 		Map<String, Object> ctx = new HashMap<String, Object>();
-        ctx.put("parameters", parameterMap);
-        Map<String, Object> response = webhookService.execute(webhookModel.getScript(), ctx);
-		return new ResponseEntity<String>((String) response.get("body"), HttpStatus.valueOf((Integer) response.get("responseCode")));
+		ctx.put("path", path);
+        ctx.put("parameters", parameters);
+        
+        if (body != null && webhook.getFormat().equals(RequestDataFormat.JSON))
+        {
+        	JsonSlurper jsonSlurper = new JsonSlurper();
+        	ctx.put("body", jsonSlurper.parseText(body));
+        }
+        
+        ctx.put("secret", webhook.getSecret());
+           
+        LOG.debug("[process] Execute script");
+        Map<String, Object> response = webhookService.execute(webhook.getScript(), ctx);
+        
+        HttpHeaders responseHeaders = new HttpHeaders();
+        String responseContentType = (String) response.get("content-type");
+        if (responseContentType != null)
+        	responseHeaders.set("content-type", contentType);
+        
+        return (ResponseEntity<String>) ResponseEntity.status((Integer) response.get("responseCode")).headers(responseHeaders).body((String) response.get("body"));       
 	}
 	
-	public ResponseEntity<String> doPost(WebhookModel webhookModel, String contentType, String body)
+	public ResponseEntity<String> checkContentType(WebhookModel webhook, String contentType, String body)
 	{
-		//Check format
-		RequestDataFormat format = webhookModel.getFormat();
+		if (contentType == null || contentType.isEmpty())
+			return null;			
+		
+		//check format
+		RequestDataFormat format = webhook.getFormat();
 		if (format.equals(RequestDataFormat.JSON))
 		{
-			if (!contentType.equals("application/json"))
+			if (!contentType.startsWith("application/json"))
+			{
+				LOG.debug("[process] Invalid content type");
 				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
+			}
 						
 			//check JSON format
 			if (!isValidJSON(body))
-				return new ResponseEntity<String>("Invalid JSON body format", HttpStatus.BAD_REQUEST);
-			
-			Map<String, Object> ctx = new HashMap<String, Object>();
-	        ctx.put("body", convertToJSON(body));
-	        Map<String, Object> response = webhookService.execute(webhookModel.getScript(), ctx);
-			return new ResponseEntity<String>((String) response.get("body"), HttpStatus.valueOf((Integer) response.get("responseCode")));
+			{
+				LOG.debug("[process] Invalid JSON format");
+				return new ResponseEntity<String>("Invalid JSON format", HttpStatus.BAD_REQUEST);
+			}
+					
 		}
 		else if (format.equals(RequestDataFormat.FORM))
 		{
-			if (!contentType.equals("application/x-www-form-urlencoded"))
-				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST); 
-			
-			return new ResponseEntity<String>("FORM request data format not implemented yet", HttpStatus.BAD_REQUEST);
+			if (!contentType.startsWith("application/x-www-form-urlencoded"))
+			{
+				LOG.debug("[process] Invalid content type");
+				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
+			}
 		}
 		
 		return null;
@@ -146,19 +170,5 @@ public class WebhookController {
 		}	    
 		return true;
 	}
-	
-	public JsonNode convertToJSON(String body)
-	{
-		ObjectMapper mapper = new ObjectMapper();
-		JsonNode jsonBody = null;
-	    try {	    	
-	    	jsonBody = mapper.readTree(body);
-	    } catch(JsonProcessingException e){
-	    	return null;
-	    } catch (IOException e) {
-	    	return null;
-		}	    
-		return jsonBody;
-	}	
 
 }
