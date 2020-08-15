@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.webhook.controller;
 
 import java.io.IOException;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +56,9 @@ public class WebhookController {
 		if (request.getContentType() != null)
 			contentType = contentType.toLowerCase().trim();
 		
-		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, body:{}", path, contentType, method, parameters, body);
+		Map<String, String> header = getHeadersInfo(request);
+		
+		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, header:{}, body:{}", path, contentType, method, parameters, header, body);
 		
 		//check webhook path
 		List<WebhookModel> webhooks = webhookService.getWebhooksByPath(path);
@@ -110,6 +113,7 @@ public class WebhookController {
         }
         
         ctx.put("secret", webhook.getSecret());
+        ctx.put("header", header);
            
         LOG.debug("[process] Execute script");
         Map<String, Object> response = webhookService.execute(webhook.getScript(), ctx);
@@ -156,6 +160,20 @@ public class WebhookController {
 		
 		return null;
 	}
+	
+    private Map<String, String> getHeadersInfo(HttpServletRequest request) {
+
+        Map<String, String> map = new HashMap<String, String>();
+
+        Enumeration headerNames = request.getHeaderNames();
+        while (headerNames.hasMoreElements()) {
+            String key = (String) headerNames.nextElement();
+            String value = request.getHeader(key);
+            map.put(key, value);
+        }
+
+        return map;
+    }	
 	
 	public boolean isValidJSON(String body)
 	{
