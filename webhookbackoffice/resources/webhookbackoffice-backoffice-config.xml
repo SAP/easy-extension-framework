@@ -64,17 +64,6 @@
 	
 	    <context component="editor-area" merge-by="type" parent="GenericItem">
 	    	<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
-	    		<!--editorArea:essentials>
-	    			<editorArea:essentialSection name="hmc.essential">
-	    				<editorArea:attribute qualifier="Name"/>
-	    				<editorArea:attribute qualifier="Path"/>
-	    				<editorArea:attribute qualifier="SSL"/>
-	    				<editorArea:attribute qualifier="Method"/>
-	    				<editorArea:attribute qualifier="Scope"/>
-	    				<editorArea:attribute qualifier="Format"/>
-	    				<editorArea:attribute qualifier="Secret"/>
-	    			</editorArea:essentialSection>
-	    		</editorArea:essentials-->
 	    		<editorArea:tab name="hmc.tab.webhook.general">
 	    			<editorArea:section name="hmc.section.webhook">
 	    				<editorArea:attribute qualifier="Name"/>

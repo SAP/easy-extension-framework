@@ -5,8 +5,6 @@ package com.sap.cx.boosters.webhook.setup;
 
 import de.hybris.platform.core.initialization.SystemSetup;
 
-import java.io.InputStream;
-
 import com.sap.cx.boosters.webhook.constants.WebhookConstants;
 import com.sap.cx.boosters.webhook.service.WebhookService;
 

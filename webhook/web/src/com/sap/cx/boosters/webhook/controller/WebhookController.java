@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.webhook.model.WebhookModel;
+import com.sap.cx.boosters.webhook.enums.PermissionScope;
 import  com.sap.cx.boosters.webhook.enums.RequestDataFormat;
 import com.sap.cx.boosters.webhook.service.WebhookService;
 
@@ -94,6 +97,25 @@ public class WebhookController {
 		{
 			LOG.debug("[process] Should be secured");
 			return new ResponseEntity<String>("Should be secured", HttpStatus.BAD_REQUEST);
+		}
+			
+		//check oauth
+		PermissionScope permissionScope = webhook.getScope();	
+		if (permissionScope.equals(permissionScope.OAUTH))
+		{
+			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+			if (authentication==null || !authentication.isAuthenticated())
+			{
+				LOG.debug("[process] Not authenticated");
+				return new ResponseEntity<String>("Not authenticated", HttpStatus.UNAUTHORIZED);
+			}
+						
+			if (!request.isUserInRole("ROLE_WEBHOOK"))
+			{
+				LOG.debug("[process] Authorities: {}", authentication.getAuthorities());
+				LOG.debug("[process] User missing webhook role");
+				return new ResponseEntity<String>("User missing webhook role", HttpStatus.UNAUTHORIZED);
+			}
 		}
 		
 		//check content type
