@@ -45,12 +45,13 @@ public class DefaultWebhookService implements WebhookService {
 	}
 	
 	@Override
-	public Map<String, Object> execute(final String script, final Map<String, Object> ctx) {        
-        
-		Map<String, Object> response = new HashMap<String, Object>();
-		
+	public Map<String, Object> execute(final String script, final Map<String, Object> ctx) {        		
 		LOG.debug("Groovy Script:[{}]", script);
 		LOG.debug("Executing Groovy script with parameters:{}", ctx);
+		
+		Map<String, Object> response = new HashMap<String, Object>();
+		ctx.put("response", response);
+		
 		try {		
 			ScriptContent scriptContent = new SimpleScriptContent(ScriptType.GROOVY.getCode(), script);
 			ScriptExecutable executable = scriptingLanguagesService.getExecutableByContent(scriptContent);
