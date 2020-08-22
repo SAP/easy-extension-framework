@@ -64,8 +64,9 @@ public class DefaultWebhookService implements WebhookService {
 				else
 				{
 					try {
-						Integer.parseInt((String) response.get("responseCode"));
-					} catch (NumberFormatException e) {
+						int responseCode = ((Integer) response.get("responseCode"));
+						response.put("responseCode", responseCode);
+					} catch (ClassCastException e) {
 						response.put("responseCode", 500);
 						response.put("body", "Invalid response code");
 					}
