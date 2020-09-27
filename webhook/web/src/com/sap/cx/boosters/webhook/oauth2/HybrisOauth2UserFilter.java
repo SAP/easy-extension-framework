@@ -18,9 +18,13 @@ import java.io.IOException;
 import javax.annotation.Resource;
 import javax.servlet.*;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+
+import com.sap.cx.boosters.webhook.controller.WebhookController;
 
 
 /**
@@ -33,13 +37,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
  */
 public class HybrisOauth2UserFilter implements Filter
 {
-	private static final String ROLE_ANONYMOUS = "ROLE_ANONYMOUS";
-	private static final String ROLE_CUSTOMERGROUP = "ROLE_CUSTOMERGROUP";
-	private static final String ROLE_CUSTOMERMANAGERGROUP = "ROLE_CUSTOMERMANAGERGROUP";
 
 	@Resource(name = "userService")
 	private UserService userService;
 
+	private static final Logger LOG = LoggerFactory.getLogger(HybrisOauth2UserFilter.class);
 
 	@Override
 	public void doFilter(final ServletRequest request, final ServletResponse response, final FilterChain chain)
@@ -47,9 +49,8 @@ public class HybrisOauth2UserFilter implements Filter
 	{
 		final Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-		if (containsRole(auth, ROLE_ANONYMOUS) || containsRole(auth, ROLE_CUSTOMERGROUP)
-				|| containsRole(auth, ROLE_CUSTOMERMANAGERGROUP))
-		{
+		if (auth!=null && auth.isAuthenticated())
+		{			
 			final UserModel userModel = userService.getUserForUID((String) auth.getPrincipal());
 			userService.setCurrentUser(userModel);
 		}

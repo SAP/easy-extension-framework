@@ -3,20 +3,16 @@
  */
 package com.sap.cx.boosters.webhook.service.impl;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import javax.annotation.Resource;
 
+import org.junit.Before;
+
+import com.sap.cx.boosters.webhook.service.WebhookService;
 
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
-
-import javax.annotation.Resource;
-
-import org.junit.Before;
-import org.junit.Test;
-
-import com.sap.cx.boosters.webhook.service.WebhookService;
-import com.sap.cx.boosters.webhook.service.impl.DefaultWebhookService;
+import io.restassured.RestAssured;
 
 
 /**
@@ -36,7 +32,8 @@ public class DefaultWebhookServiceIntegrationTest extends ServicelayerBaseTest
 	@Before
 	public void setUp() throws Exception
 	{
-
+	    RestAssured.baseURI = "https://localhost";
+	    RestAssured.port = 9002;
 	}
-
+	
 }

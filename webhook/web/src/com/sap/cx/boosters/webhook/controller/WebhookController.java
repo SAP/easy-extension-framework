@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
@@ -103,17 +104,21 @@ public class WebhookController {
 		PermissionScope permissionScope = webhook.getScope();	
 		if (permissionScope.equals(permissionScope.OAUTH))
 		{
-			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-			if (authentication==null || !authentication.isAuthenticated())
+			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+			if (auth==null || !auth.isAuthenticated())
 			{
 				LOG.debug("[process] Not authenticated");
 				return new ResponseEntity<String>("Not authenticated", HttpStatus.UNAUTHORIZED);
 			}
 						
-			if (!request.isUserInRole("ROLE_WEBHOOK"))
+			//We should put the ROLE as an attribute of WEBHOOK item and check the roles 
+			if (!(request.isUserInRole("ROLE_WEBHOOK")
+					|| request.isUserInRole("ROLE_ADMINGROUP")
+					|| request.isUserInRole("ROLE_CUSTOMERGROUP")
+					))
 			{
-				LOG.debug("[process] Authorities: {}", authentication.getAuthorities());
-				LOG.debug("[process] User missing webhook role");
+				LOG.debug("[process] Authorities: {}", auth.getAuthorities());
+				LOG.debug("[process] User roles not authorized");
 				return new ResponseEntity<String>("User missing webhook role", HttpStatus.UNAUTHORIZED);
 			}
 		}

@@ -88,8 +88,11 @@
 	   <csrf disabled="true"/>
 	   
 	   <custom-filter ref="resourceServerFilter" before="PRE_AUTH_FILTER"/>
+	   <custom-filter ref="hybrisUserFilter" after="LAST" />
 	   <access-denied-handler ref="oauthAccessDeniedHandler"/>
 	</http>
+	
+	<beans:bean id="hybrisUserFilter" class="com.sap.cx.boosters.webhook.oauth2.HybrisOauth2UserFilter" />
 
 </beans:beans>
 	
