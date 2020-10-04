@@ -20,7 +20,7 @@
 
 	<!-- webhookbackoffice UI configuration should be provided here -->
 	<!-- Explorer Tree configuration -->
-   	<context component="explorer-tree" parent="auto" merge-by="module" principal="admin,backofficeadmin" >
+   	<context component="explorer-tree" parent="auto" merge-by="module" >
       <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
          <n:navigation-node id="webhook" merge-mode="append">
 		    <n:type-node id="webhooks" code="webhook"/>
