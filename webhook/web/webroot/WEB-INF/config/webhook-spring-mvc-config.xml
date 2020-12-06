@@ -9,12 +9,17 @@
 		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
 		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
 
+
+    <!-- Swagger resources-->
+	<mvc:resources mapping="**/swagger-ui.html" location="classpath:/META-INF/resources/" order = "-1"/>
+	<mvc:resources mapping="/webjars/**" location="classpath:/META-INF/resources/webjars/" order = "-1"/> 
+	
     <mvc:default-servlet-handler/>
     <mvc:annotation-driven/>
     <context:annotation-config/>
     <context:component-scan base-package="com.sap.cx.boosters.webhook"/>
     <context:property-placeholder properties-ref="hybrisProperties"/>
-
+	
     <bean class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter">
         <property name="messageConverters">
             <list>
@@ -51,4 +56,6 @@
         <property name="defaultEncoding" value="UTF-8"/>
         <property name="cacheSeconds" value="1"/>
     </bean>
+
+	
 </beans>

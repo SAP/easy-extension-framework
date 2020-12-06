@@ -78,6 +78,10 @@
 	  </beans:constructor-arg>
 	</beans:bean>
 	 
+	<!-- Swagger resources -->
+	<http pattern="/v2/api-docs" security="none"/>
+	<http pattern="/**/*swagger*/**" security="none"/>	
+		 
 	<!-- spring security. the pattern will be the one specific of your application -->
 	<http pattern="/**" create-session="never"
 	   entry-point-ref="oauthAuthenticationEntryPoint"
