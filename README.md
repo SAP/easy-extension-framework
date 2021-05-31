@@ -1,4 +1,4 @@
-# webhooks
-https://cxwiki.sap.com/pages/viewpage.action?spaceKey=ps&title=CX+Asia+Boosters+-+Incoming+webhook
+# Incoming Webhook
+https://cxwiki.sap.com/display/servportfolio/CX+Boosters+-+Incoming+Webhook
 
 
