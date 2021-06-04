@@ -1,0 +1,34 @@
+INSERT_UPDATE EasyRest; Name[unique=true];   Path[unique=true];	SSL;  Method(code);	Scope(code);		Format(code);	Script
+                     ; testGET;             testGet;			true; GET;   		No_Permission;  	JSON;			"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+log.info('parameters :' + parameters.toString());
+
+if (parameters.firstname == null)
+{
+   response.'responseCode' = 500
+   response.'body' = 'firstname parameter missing'
+}
+else {
+   firstname = parameters.firstname[0]
+   response.'body' = 'hello ' + firstname
+}
+
+return response"
+                     ; testPOST_JSON;       testPostJSON;       true; POST;   		No_Permission; 		JSON;   		"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+log.info('body :' + body);
+response.'body' = 'hello ' + body.firstname
+return response"
+					 ; testPOST_Form;       testPostForm;       true; POST;   		No_Permission; 		FORM;   		"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+log.info('parameters :' + parameters);
+response.'body' = 'hello ' + parameters.firstname[0];
+return response"
+                     ; testOAuth;			testOAuth;			true; GET;   		OAuth;  	JSON;			"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+log.info('parameters :' + parameters.toString());
+response.'body' = 'hello ' + parameters.firstname[0];
+return response"
+                     ; getcurrentuser;			getcurrentuser;			true; GET;   		OAuth;  	JSON;			"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+name = userService.getCurrentUser().getName()
+response.body = 'Current user name: ' + name
+return response"
+
+INSERT_UPDATE OAuthClientDetails;clientId[unique=true]	;resourceIds       ;scope        ;authorizedGrantTypes												;authorities             ;clientSecret
+                                ;easyrest				;hybris            ;basic        ;client_credentials, password                                     	;ROLE_WEBHOOK            ;123456

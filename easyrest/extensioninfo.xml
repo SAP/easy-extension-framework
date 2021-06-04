@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+--><extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+            
+    
+    <extension abstractclassprefix="Generated" classprefix="EasyRest" jaloLogicFree="true" managername="EasyRestManager" managersuperclass="de.hybris.platform.jalo.extension.Extension" name="easyrest" usemaven="false">
+                        
+        
+        <requires-extension name="platformservices"/>
+                        
+        
+         <requires-extension name="easyrestbackoffice"/>
+                        
+        
+        <coremodule generated="true" manager="com.sap.cx.boosters.easyrest.jalo.EasyRestManager" packageroot="com.sap.cx.boosters.easyrest"/>
+                        
+        
+        <webmodule jspcompile="false" webroot="/easyrest"/>
+                
+    
+    </extension>
+        
+
+</extensioninfo>
