@@ -1,4 +1,4 @@
-# Incoming Webhook
-https://cxwiki.sap.com/display/servportfolio/CX+Boosters+-+Incoming+Webhook
+# Easy Rest
+https://cxwiki.sap.com/display/ps/CX+Boosters+-+Easy+REST
 
 
