@@ -36,5 +36,5 @@ searchResult = flexibleSearchService.search(query);
 response.'body' = searchResult.getTotalCount().toString();
 return response";
 
-INSERT_UPDATE OAuthClientDetails;clientId[unique=true]	;resourceIds       ;scope        ;authorizedGrantTypes												;authorities             ;clientSecret
-                                ;easyrest				;hybris            ;basic        ;client_credentials, password                                     	;ROLE_WEBHOOK            ;123456
+INSERT_UPDATE OAuthClientDetails;clientId[unique=true];resourceIds;scope;authorizedGrantTypes;authorities;clientSecret
+                                ;easyrest;hybris;basic;client_credentials,password;ROLE_EASY_REST;123456

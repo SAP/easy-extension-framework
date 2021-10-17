@@ -70,7 +70,7 @@ public class EasyRestController {
 		if (easyrests.size() == 0)
 		{
 			LOG.debug("[process] EasyRest not found");
-			return new ResponseEntity<String>("EasyRest not found",
+			return new ResponseEntity<String>("Service not found",
 					HttpStatus.NOT_FOUND);
 		}
 		
@@ -111,8 +111,8 @@ public class EasyRestController {
 				return new ResponseEntity<String>("Not authenticated", HttpStatus.UNAUTHORIZED);
 			}
 						
-			//We should put the ROLE as an attribute of WEBHOOK item and check the roles 
-			if (!(request.isUserInRole("ROLE_WEBHOOK")
+			//We should put the ROLE as an attribute of EASYREST item and check the roles 
+			if (!(request.isUserInRole("ROLE_EASYREST")
 					|| request.isUserInRole("ROLE_ADMINGROUP")
 					|| request.isUserInRole("ROLE_CUSTOMERGROUP")
 					))

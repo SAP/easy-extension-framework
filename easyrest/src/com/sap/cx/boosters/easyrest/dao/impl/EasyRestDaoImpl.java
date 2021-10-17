@@ -26,11 +26,11 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 @Component("easyrestDao")
 public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
 
-	private static final String FIND_WEBHOOK_BY_PATH_QUERY = "SELECT {" +
+	private static final String FIND_EASY_REST_BY_PATH_QUERY = "SELECT {" +
 			EasyRestModel.PK + "} FROM {" + EasyRestModel._TYPECODE + "} WHERE {" + EasyRestModel.PATH
 			+ "} = ?path";
 	
-	private static final String FIND_WEBHOOK_BY_PATH_AND_METHOD_QUERY = "SELECT {" +
+	private static final String FIND_EASY_REST_BY_PATH_AND_METHOD_QUERY = "SELECT {" +
 			EasyRestModel.PK + "} FROM {" + EasyRestModel._TYPECODE + "} WHERE {" + EasyRestModel.PATH
 			+ "} = ?path AND {" + EasyRestModel.METHOD + "} = ?method";
 
@@ -46,7 +46,7 @@ public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
 		queryParams.put("path", path);
 
 		final FlexibleSearchQuery flexibleSearchQuery = new FlexibleSearchQuery(
-				FIND_WEBHOOK_BY_PATH_QUERY, queryParams);
+				FIND_EASY_REST_BY_PATH_QUERY, queryParams);
 		
 		return flexibleSearchService.<EasyRestModel> search(flexibleSearchQuery).getResult();
 	}
@@ -62,7 +62,7 @@ public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
 		queryParams.put("method", method);
 
 		final FlexibleSearchQuery flexibleSearchQuery = new FlexibleSearchQuery(
-				FIND_WEBHOOK_BY_PATH_AND_METHOD_QUERY, queryParams);
+				FIND_EASY_REST_BY_PATH_AND_METHOD_QUERY, queryParams);
 		
 		try {
 			return flexibleSearchService.searchUnique(flexibleSearchQuery);
