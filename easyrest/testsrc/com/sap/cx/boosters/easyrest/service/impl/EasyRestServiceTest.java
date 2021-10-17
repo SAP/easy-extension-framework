@@ -3,7 +3,7 @@
  */
 package com.sap.cx.boosters.easyrest.service.impl;
 
-import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.equalTo;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -45,16 +45,16 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		when()
             .get("https://localhost:9002/easyrest/testGet?firstname={firstname}", "Yannick")
         .then()
-        	.body(containsString("hello Yannick"))
+        	.body(equalTo("hello Yannick"))
             .statusCode(200);
 	}
  
 	@Test public void
-	test_easyrest_not_found() {
+	test_service_not_found() {
 		when()
             .get("http://localhost:9001/easyrest/testGet2")
         .then()
-            .body(containsString("EasyRest not found"))
+            .body(equalTo("Service not found"))
             .statusCode(404);
 	}
 	
@@ -63,7 +63,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		when()
             .get("http://localhost:9001/easyrest/testGet")
         .then()
-            .body(containsString("Should be secured"))
+            .body(equalTo("Should be secured"))
             .statusCode(400);
 	}
 	
@@ -79,7 +79,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		.when()
             .post("https://localhost:9002/easyrest/testPostJSON")
         .then()
-        	.body(containsString("hello Yannick"))
+        	.body(equalTo("hello Yannick"))
             .statusCode(200);
 	}
 	
@@ -92,7 +92,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		.when()
             .post("https://localhost:9002/easyrest/testPostForm")
         .then()
-        	.body(containsString("hello Yannick"))
+        	.body(equalTo("hello Yannick"))
             .statusCode(200);
 	}	
 
@@ -108,7 +108,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		.when()
             .post("https://localhost:9002/easyrest/testPostJSON")
         .then()
-        	.body(containsString("Invalid content type"))
+        	.body(equalTo("Invalid content type"))
             .statusCode(400);
 	}
 	
@@ -122,7 +122,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		.when()
             .post("https://localhost:9002/easyrest/testPostJSON")
         .then()
-        	.body(containsString("Invalid JSON format"))
+        	.body(equalTo("Invalid JSON format"))
             .statusCode(400);
 	}
 	
@@ -131,7 +131,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		when()
             .get("https://localhost:9002/easyrest/testOAuth?firstname=Yannick")
         .then()
-        	.body(containsString("Not authenticated"))
+        	.body(equalTo("Not authenticated"))
             .statusCode(401);
 	}
 	
@@ -171,7 +171,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		when()
         	.get("https://localhost:9002/easyrest/testOAuth?firstname=Yannick")
     	.then()
-    		.body(containsString("hello Yannick"))
+    		.body(equalTo("hello Yannick"))
     		.statusCode(200);  
 	}
 
@@ -195,8 +195,23 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		when()
         	.get("https://localhost:9002/easyrest/getcurrentuser")
     	.then()
-    		.body(containsString("Admin"))
+    		.body(equalTo("Current user name: Administrator"))
     		.statusCode(200);  
 	}
+	
+	@Test public void
+	test_flexible_search() {
+		Map<String,String> query = new HashMap<>();
+		query.put("query", "SELECT {pk} FROM {PRODUCT}");
+		
+		given()
+			.contentType(ContentType.JSON)
+			.body(query)
+		.when()
+            .post("https://localhost:9002/easyrest/flexsearchtotalcount")
+        .then()
+        	.body(equalTo("0"))
+            .statusCode(200);
+	}	
 	
 }
