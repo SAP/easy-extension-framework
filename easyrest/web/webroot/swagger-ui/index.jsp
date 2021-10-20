@@ -39,7 +39,7 @@
     window.onload = function() {
       // Begin Swagger UI call region
       const ui = SwaggerUIBundle({
-        url: "https://localhost:9002/easyrest/swagger",
+        url: "${pageContext.request.contextPath}/swagger",
         dom_id: '#swagger-ui',
         deepLinking: true,
         presets: [

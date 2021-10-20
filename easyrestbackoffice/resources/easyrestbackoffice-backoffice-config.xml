@@ -64,19 +64,20 @@
 	
 	    <context component="editor-area" merge-by="type" parent="GenericItem">
 	    	<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
-	    		<editorArea:tab name="hmc.tab.webhook.general">
-	    			<editorArea:section name="hmc.section.webhook">
+	    		<editorArea:tab name="hmc.tab.easyrest.general">
+	    			<editorArea:section name="hmc.section.easyrest">
 	    				<editorArea:attribute qualifier="Name"/>
 	    				<editorArea:attribute qualifier="Path"/>
 	    				<editorArea:attribute qualifier="SSL"/>
 	    				<editorArea:attribute qualifier="Method"/>
 	    				<editorArea:attribute qualifier="Scope"/>
 	    				<editorArea:attribute qualifier="Format"/>
+	    				<editorArea:attribute qualifier="ContentType"/>	    				
 	    				<editorArea:attribute qualifier="Secret"/>
 	    			</editorArea:section>
 	    		</editorArea:tab>
-	    		<editorArea:tab name="hmc.tab.webhook.script">
-                	<editorArea:section name="hmc.section.webhook.script">
+	    		<editorArea:tab name="hmc.tab.easyrest.script">
+                	<editorArea:section name="hmc.section.easyrest.script">
    						<editorArea:attribute qualifier="Script" >
 		    					<editorArea:editor-parameter>
 									<editorArea:name>rows</editorArea:name>
@@ -85,16 +86,32 @@
 							</editorArea:attribute>
                 	</editorArea:section>
             	</editorArea:tab>
+	    		<editorArea:tab name="hmc.tab.easyrest.swagger">
+                	<editorArea:section name="hmc.section.easyrest.swagger">
+   						<editorArea:attribute qualifier="SwaggerParameters" >
+		    					<editorArea:editor-parameter>
+									<editorArea:name>rows</editorArea:name>
+									<editorArea:value>10</editorArea:value>
+								</editorArea:editor-parameter>
+							</editorArea:attribute>
+   						<editorArea:attribute qualifier="SwaggerResponses" >
+		    					<editorArea:editor-parameter>
+									<editorArea:name>rows</editorArea:name>
+									<editorArea:value>10</editorArea:value>
+								</editorArea:editor-parameter>
+							</editorArea:attribute>							
+                	</editorArea:section>
+            	</editorArea:tab>            	
 	    	</editorArea:editorArea>		   	
 	    </context>   
 	
 		<context component="create-wizard" merge-by="type" parent="GenericItem">
-			<wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="as-webhook-create-wizard"
+			<wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="as-easyrest-create-wizard"
 				title="create.title(ctx.TYPE_CODE)">
 				<wz:prepare id="prepare">
 					<wz:initialize property="newItem" type="ctx.TYPE_CODE" />
 				</wz:prepare>
-				<wz:step id="step1" label="create.webhook.essential.label" sublabel="create.webhook.essential.sublabel">
+				<wz:step id="step1" label="create.easyrest.essential.label" sublabel="create.easyrest.essential.sublabel">
 					<wz:content id="step1.content">
 						<wz:property-list root="newItem">
 							<wz:property qualifier="Name" />
@@ -103,7 +120,7 @@
 							<wz:property qualifier="Method" />
 							<wz:property qualifier="Format" />
 							<wz:property qualifier="Script" />
-							<wz:property qualifier="creationtime" />																			
+							<wz:property qualifier="creationtime" />																		
 						</wz:property-list>
 					</wz:content>
 					<wz:navigation id="step1.navigation">
