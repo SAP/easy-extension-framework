@@ -12,11 +12,11 @@ import com.sap.cx.boosters.easyrest.service.EasyRestService;
 @SystemSetup(extension = EasyRestConstants.EXTENSIONNAME)
 public class EasyRestSystemSetup
 {
-	private final EasyRestService easyrestService;
+	private final EasyRestService easyRestService;
 
-	public EasyRestSystemSetup(final EasyRestService easyrestService)
+	public EasyRestSystemSetup(final EasyRestService easyRestService)
 	{
-		this.easyrestService = easyrestService;
+		this.easyRestService = easyRestService;
 	}
 
 	@SystemSetup(process = SystemSetup.Process.INIT, type = SystemSetup.Type.ESSENTIAL)

@@ -11,8 +11,9 @@
 
 
     <!-- Swagger resources-->
-	<mvc:resources mapping="**/swagger-ui.html" location="classpath:/META-INF/resources/" order = "-1"/>
-	<mvc:resources mapping="/webjars/**" location="classpath:/META-INF/resources/webjars/" order = "-1"/> 
+    <mvc:resources mapping="**/swagger-ui/**" location="swagger-ui" order = "-1"/>
+	<!--mvc:resources mapping="**/swagger-ui.html" location="classpath:/META-INF/resources/" order = "-1"/>
+	<mvc:resources mapping="/webjars/**" location="classpath:/META-INF/resources/webjars/" order = "-1"/--> 
 	
     <mvc:default-servlet-handler/>
     <mvc:annotation-driven/>

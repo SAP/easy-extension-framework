@@ -14,6 +14,7 @@ public interface EasyRestService {
 	EasyRestModel getEasyRestByPathAndMethod(String path, String method);
 
 	List<EasyRestModel> getEasyRestsByPath(String path);
+	List<EasyRestModel> getAllEasyRests();
 
 	Map<String, Object> execute(String script, Map<String, Object> ctx);
 	

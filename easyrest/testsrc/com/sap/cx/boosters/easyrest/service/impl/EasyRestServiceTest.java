@@ -30,7 +30,7 @@ import static org.hamcrest.Matchers.*;
 public class EasyRestServiceTest extends ServicelayerBaseTest
 {
 	@Resource
-	private EasyRestService easyrestService;
+	private EasyRestService easyRestService;
 	@Resource
 	private FlexibleSearchService flexibleSearchService;
 
@@ -198,6 +198,14 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
     		.body(equalTo("Current user name: Administrator"))
     		.statusCode(200);  
 	}
+	
+ 	@Test public void
+	test_headers() {
+		when()
+            .get("https://localhost:9002/easyrest/testHeaders")
+        .then()
+        	.header("key","value");
+	}	
 	
 	@Test public void
 	test_flexible_search() {

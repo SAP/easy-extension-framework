@@ -15,9 +15,10 @@
            http://www.springframework.org/schema/security/spring-security-oauth2.xsd"
 >
 
-    <http pattern="/500.jsp" security="none" />
-    <http pattern="/404.jsp" security="none" />
     <http pattern="/static/**" security="none" />
+	<!-- Swagger resources -->
+	<http pattern="/v2/api-docs" security="none"/>
+	<http pattern="/**/*swagger*/**" security="none"/>	    
 
     <beans:bean id="fixation" class="de.hybris.platform.servicelayer.security.spring.HybrisSessionFixationProtectionStrategy">
         <beans:property name="migrateSessionAttributes" value="false"/>
@@ -77,10 +78,6 @@
 	    </beans:list>
 	  </beans:constructor-arg>
 	</beans:bean>
-	 
-	<!-- Swagger resources -->
-	<http pattern="/v2/api-docs" security="none"/>
-	<http pattern="/**/*swagger*/**" security="none"/>	
 		 
 	<!-- spring security. the pattern will be the one specific of your application -->
 	<http pattern="/**" create-session="never"

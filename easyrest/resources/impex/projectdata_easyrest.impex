@@ -29,12 +29,80 @@ return response"
 name = userService.getCurrentUser().getName()
 response.body = 'Current user name: ' + name
 return response"
+                        ;testHeaders;testHeaders;true;GET;No_Permission;JSON;"def headers = [
+    'content-type':  'application/json',
+    key: 'value'
+]
+
+response.'headers'= headers;
+response.'responseCode' = 200;
+return response"
                         ;flexsearchtotalcount;flexsearchtotalcount;true;POST;No_Permission;JSON;"catVersion = catalogVersionService.getCatalogVersion('Default', 'Online');
 catalogVersionService.setSessionCatalogVersions(Collections.singleton(catVersion)); 
 query = body.query;
 searchResult = flexibleSearchService.search(query);
 response.'body' = searchResult.getTotalCount().toString();
 return response";
+                        ;swagger;swagger;true;GET;No_Permission;JSON;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+
+def swagger = [
+  swagger: '2.0',
+  host: 'localhost:9002',
+  basePath: '/easyrest',
+  schemes: [
+    'https',
+    'http'
+  ],
+  paths : [:]
+]
+
+easyRests = easyRestService.getAllEasyRests();
+
+easyRests.each {
+
+   log.info('easyRest - $it, path: $it.path');
+   path = it.path;
+   method=it.method.code.toLowerCase();
+   log.info(method)
+
+   path = [
+          (method) : [
+              'operationId' : ""$path"",
+              'summary': 'No summary',
+              'description': 'No description',
+              'produces': [],
+              'parameters': [],
+              'responses': [:]
+          ]
+      ];
+
+   path[method].produces.add('text/plain');
+
+   parameter = [
+               'in': 'query',
+               'name': 'firstname',
+               'description': 'Your firstname',
+               'required': true,
+               'type': 'string'
+            ]
+
+   path[method].parameters.add(parameter);
+
+   response = [
+            'description': 'Hello world'
+       ]
+
+   path[method].responses.put('200', response);
+
+   swagger.paths.put('/' + it.path, path);
+
+}
+
+response.headers = [
+  'Access-Control-Allow-Origin' : '*'
+];
+response.body = groovy.json.JsonOutput. toJson(swagger);
+return response;"
 
 INSERT_UPDATE OAuthClientDetails;clientId[unique=true];resourceIds;scope;authorizedGrantTypes;authorities;clientSecret
                                 ;easyrest;hybris;basic;client_credentials,password;ROLE_EASY_REST;123456

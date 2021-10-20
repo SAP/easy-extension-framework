@@ -78,12 +78,12 @@
 	       <aop:pointcut id="profiledMethods" expression="execution(* *(..))" />	
 	  -->
 	
-    <bean id="easyrestSystemSetup" class="com.sap.cx.boosters.easyrest.setup.EasyRestSystemSetup">
+    <bean id="easyRestSystemSetup" class="com.sap.cx.boosters.easyrest.setup.EasyRestSystemSetup">
         <!-- constructor arg injection example -->
-        <constructor-arg ref="easyrestService"/>
+        <constructor-arg ref="easyRestService"/>
     </bean>
 
-    <bean id="easyrestService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService">
+    <bean id="easyRestService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService">
         <!-- setter injection example -->
     </bean>
 			

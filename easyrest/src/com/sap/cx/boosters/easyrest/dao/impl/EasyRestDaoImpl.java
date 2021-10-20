@@ -26,6 +26,9 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 @Component("easyrestDao")
 public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
 
+	private static final String FIND_ALL_EASY_REST_QUERY = "SELECT {" +
+			EasyRestModel.PK + "} FROM {" + EasyRestModel._TYPECODE + "}";
+	
 	private static final String FIND_EASY_REST_BY_PATH_QUERY = "SELECT {" +
 			EasyRestModel.PK + "} FROM {" + EasyRestModel._TYPECODE + "} WHERE {" + EasyRestModel.PATH
 			+ "} = ?path";
@@ -36,9 +39,15 @@ public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
 
 	@Autowired
 	private FlexibleSearchService flexibleSearchService;
+	
+	@Override
+	public List<EasyRestModel> findAllEasyRests() {
+		final FlexibleSearchQuery flexibleSearchQuery = new FlexibleSearchQuery(FIND_ALL_EASY_REST_QUERY);
+		return flexibleSearchService.<EasyRestModel> search(flexibleSearchQuery).getResult();
+	}	
 
 	@Override
-	public List<EasyRestModel> getEasyRestsByPath(final String path) {
+	public List<EasyRestModel> findEasyRestsByPath(final String path) {
 
 		validateParameterNotNull(path, "Path must not be null");
 
@@ -52,7 +61,7 @@ public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
 	}
 	
 	@Override
-	public EasyRestModel getEasyRestByPathAndMethod(final String path, final String method) {
+	public EasyRestModel findEasyRestByPathAndMethod(final String path, final String method) {
 
 		validateParameterNotNull(path, "Path must not be null");
 		validateParameterNotNull(method, "Method must not be null");

@@ -40,7 +40,7 @@ import groovy.json.JsonSlurper;
 public class EasyRestController {
 	
 	@Autowired
-	private EasyRestService easyrestService;
+	private EasyRestService easyRestService;
 
 	private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
 	
@@ -60,12 +60,12 @@ public class EasyRestController {
 		if (request.getContentType() != null)
 			contentType = contentType.toLowerCase().trim();
 		
-		Map<String, String> header = getHeadersInfo(request);
+		Map<String, String> requestHeaders = getHeadersInfo(request);
 		
-		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, header:{}, body:{}", path, contentType, method, parameters, header, body);
+		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, headers:{}, body:{}", path, contentType, method, parameters, requestHeaders, body);
 		
 		//check easyrest path
-		List<EasyRestModel> easyrests = easyrestService.getEasyRestsByPath(path);
+		List<EasyRestModel> easyrests = easyRestService.getEasyRestsByPath(path);
 		
 		if (easyrests.size() == 0)
 		{
@@ -140,17 +140,24 @@ public class EasyRestController {
         }
         
         ctx.put("secret", easyrest.getSecret());
-        ctx.put("header", header);
+        ctx.put("headers", requestHeaders);
            
         LOG.debug("[process] Execute script");
-        Map<String, Object> response = easyrestService.execute(easyrest.getScript(), ctx);
+        Map<String, Object> response = easyRestService.execute(easyrest.getScript(), ctx);
         
-        HttpHeaders responseHeaders = new HttpHeaders();
-        String responseContentType = (String) response.get("content-type");
-        if (responseContentType != null)
-        	responseHeaders.set("content-type", contentType);
         
-        return (ResponseEntity<String>) ResponseEntity.status((Integer) response.get("responseCode")).headers(responseHeaders).body((String) response.get("body"));       
+             
+        //set custom header
+        HttpHeaders responseHttpHeaders = new HttpHeaders();
+        @SuppressWarnings("unchecked")
+		Map<String, String> responseHeaders = (Map<String, String>) response.get("headers");       
+        if (responseHeaders != null) {
+	        for (var entry : responseHeaders.entrySet()) {
+	        	responseHttpHeaders.set(entry.getKey(), entry.getValue());
+	        }
+        }
+        
+        return (ResponseEntity<String>) ResponseEntity.status((Integer) response.get("responseCode")).headers(responseHttpHeaders).body((String) response.get("body"));       
 	}
 	
 	public ResponseEntity<String> checkContentType(EasyRestModel easyrest, String contentType, String body)

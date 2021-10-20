@@ -33,15 +33,21 @@ public class DefaultEasyRestService implements EasyRestService {
 	private ScriptingLanguagesService scriptingLanguagesService;
 
 	@Override
+	public List<EasyRestModel> getAllEasyRests() {
+
+		return easyrestDaoImpl.findAllEasyRests();
+	}
+	
+	@Override
 	public List<EasyRestModel> getEasyRestsByPath(final String path) {
 
-		return easyrestDaoImpl.getEasyRestsByPath(path);
+		return easyrestDaoImpl.findEasyRestsByPath(path);
 	}
 	
 	@Override
 	public EasyRestModel getEasyRestByPathAndMethod(final String path, final String method) {
 
-		return easyrestDaoImpl.getEasyRestByPathAndMethod(path, method);
+		return easyrestDaoImpl.findEasyRestByPathAndMethod(path, method);
 	}
 	
 	@Override

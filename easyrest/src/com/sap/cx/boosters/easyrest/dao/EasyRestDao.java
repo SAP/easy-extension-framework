@@ -15,8 +15,10 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
  */
 public interface EasyRestDao extends Dao {
 
-	List<EasyRestModel> getEasyRestsByPath(String path);
+	List<EasyRestModel> findAllEasyRests();
+	
+	List<EasyRestModel> findEasyRestsByPath(String path);
 
-	EasyRestModel getEasyRestByPathAndMethod(String path, String method);
+	EasyRestModel findEasyRestByPathAndMethod(String path, String method);
 
 }
