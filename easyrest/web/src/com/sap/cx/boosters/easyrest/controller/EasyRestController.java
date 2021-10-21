@@ -10,13 +10,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.ws.rs.core.MediaType;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -30,7 +31,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.enums.PermissionScope;
-import  com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
+import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 
 import groovy.json.JsonSlurper;
@@ -69,9 +70,8 @@ public class EasyRestController {
 		
 		if (easyrests.size() == 0)
 		{
-			LOG.debug("[process] EasyRest not found");
-			return new ResponseEntity<String>("Service not found",
-					HttpStatus.NOT_FOUND);
+			LOG.debug("[process] Service not found");
+			return new ResponseEntity<String>("Service not found", HttpStatus.NOT_FOUND);
 		}
 		
 		//Check easyrest method
@@ -119,14 +119,14 @@ public class EasyRestController {
 			{
 				LOG.debug("[process] Authorities: {}", auth.getAuthorities());
 				LOG.debug("[process] User roles not authorized");
-				return new ResponseEntity<String>("User missing easyrest role", HttpStatus.UNAUTHORIZED);
+				return new ResponseEntity<String>("User missing ROLE_EASYREST role", HttpStatus.UNAUTHORIZED);
 			}
 		}
 		
-		//check content type
-		ResponseEntity<String> responseFormat = checkContentType(easyrest, contentType,  body);
-		if (responseFormat != null)
-			return responseFormat;
+		//check request format
+		ResponseEntity<String> responseError = checkRequestFormat(easyrest, contentType, method, body);
+		if (responseError != null)
+			return responseError;
 		
 		//execute Groovy
 		Map<String, Object> ctx = new HashMap<String, Object>();
@@ -144,11 +144,15 @@ public class EasyRestController {
            
         LOG.debug("[process] Execute script");
         Map<String, Object> response = easyRestService.execute(easyrest.getScript(), ctx);
+                    
         
-        
-             
-        //set custom header
         HttpHeaders responseHttpHeaders = new HttpHeaders();
+ 
+        //set content type
+        String responseContentType = easyrest.getContentTypeText();
+        responseHttpHeaders.set("content-type", responseContentType);        
+        
+        //set custom header
         @SuppressWarnings("unchecked")
 		Map<String, String> responseHeaders = (Map<String, String>) response.get("headers");       
         if (responseHeaders != null) {
@@ -160,16 +164,23 @@ public class EasyRestController {
         return (ResponseEntity<String>) ResponseEntity.status((Integer) response.get("responseCode")).headers(responseHttpHeaders).body((String) response.get("body"));       
 	}
 	
-	public ResponseEntity<String> checkContentType(EasyRestModel easyrest, String contentType, String body)
+	public ResponseEntity<String> checkRequestFormat(EasyRestModel easyrest, String contentType, String method, String body)
 	{
 		if (contentType == null || contentType.isEmpty())
 			return null;			
+		
+		//Ignore if this is not “create” or “update” operations
+		if (!(method.equals(HttpMethod.POST.toString()) || method.equals(HttpMethod.PUT.toString()) ||  method.equals(HttpMethod.PATCH.toString())))
+		{
+			
+			return null;
+		}
 		
 		//check format
 		RequestDataFormat format = easyrest.getFormat();
 		if (format.equals(RequestDataFormat.JSON))
 		{
-			if (!contentType.startsWith("application/json"))
+			if (!contentType.startsWith(MediaType.APPLICATION_JSON))
 			{
 				LOG.debug("[process] Invalid content type");
 				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
@@ -183,9 +194,23 @@ public class EasyRestController {
 			}
 					
 		}
+		else if (format.equals(RequestDataFormat.XML))
+		{
+			if (!contentType.startsWith(MediaType.APPLICATION_XML))
+			{
+				LOG.debug("[process] Invalid content type");
+				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
+			}
+			
+			if (!isValidXML(body))
+			{
+				LOG.debug("[process] Invalid XML format");
+				return new ResponseEntity<String>("Invalid XML format", HttpStatus.BAD_REQUEST);
+			}
+		}		
 		else if (format.equals(RequestDataFormat.FORM))
 		{
-			if (!contentType.startsWith("application/x-www-form-urlencoded"))
+			if (!contentType.startsWith(MediaType.APPLICATION_FORM_URLENCODED))
 			{
 				LOG.debug("[process] Invalid content type");
 				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
@@ -221,5 +246,11 @@ public class EasyRestController {
 		}	    
 		return true;
 	}
-
+	
+	//@TODO To implement
+	public boolean isValidXML(String body)
+	{
+		return true;
+	}
+	
 }

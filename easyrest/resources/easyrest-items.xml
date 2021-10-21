@@ -19,24 +19,26 @@
 			<value code="DELETE" />
 		</enumtype>
 		<enumtype code="RequestDataFormat" autocreate="true" generate="true" dynamic="false" >
-			<description>Format of the request data.
-				JSON (application/json), FORM (application/x-www-form-urlencoded)</description>
+			<description>Format of the request.
+				JSON (application/json), XML (application/xml), FORM (application/x-www-form-urlencoded)</description>
 			<value code="JSON" />
+			<value code="XML" />
 			<value code="FORM" />
-		</enumtype>			
+		</enumtype>
+		<enumtype code="ResponseContentType" autocreate="true" generate="true" dynamic="false" >
+			<description>Format of the response.
+				TEXT (text/plain), XML (application/xml), JSON (application/json), HTML (text/html)</description>
+			<value code="TEXT" />
+			<value code="JSON" />
+			<value code="XML" />
+			<value code="HTML" />			
+		</enumtype>				
 		<enumtype code="PermissionScope" autocreate="true" generate="true" dynamic="false" >
 			<description></description>
 			<value code="No_Permission" />
 			<value code="OAuth" />
 			<value code="Basic_Auth" />
-		</enumtype>
-		<enumtype code="ResponseContentType" autocreate="true" generate="true" dynamic="false" >
-			<description>Content type of the response.
-				TEXT (text/plain), JSON (application/json), HTML (text/html)</description>
-			<value code="TEXT" />
-			<value code="JSON" />
-			<value code="HTML" />			
-		</enumtype>		
+		</enumtype>	
 	</enumtypes>
 
 	<itemtypes>
@@ -69,17 +71,27 @@
 						<persistence type="property" />
 					</attribute>
 					<attribute type="RequestDataFormat" qualifier="Format">
-						<description>Request data format. Can be JSON (application/json), FORM (application/x-www-form-urlencoded)</description>
+						<description>Request data format. Can be JSON (application/json), XML (application/xml), FORM (application/x-www-form-urlencoded)</description>
 						<modifiers read="true" write="true" search="true" optional="false" />
 						<defaultvalue>em().getEnumerationValue("RequestDataFormat", "JSON")</defaultvalue>
 						<persistence type="property" />
 					</attribute>
+				    <attribute type="java.lang.String" qualifier="FormatText">
+				        <description>Request data format in full text (application/json, application/xml or application/x-www-form-urlencoded</description>
+				        <modifiers read="true" write="false" search="true" optional="true"/>
+				        <persistence type="dynamic" attributeHandler="easyRestRequestDataFormatTextHandler"/>
+				    </attribute>					
 					<attribute type="ResponseContentType" qualifier="ContentType">
-						<description>Content type of the response. TEXT (text/plain), JSON (application/json), HTML (text/html)</description>
-						<modifiers read="true" write="true" search="true" optional="true" />
+						<description>Content type of the response. TEXT (text/plain), JSON (application/json), XML (application/xml) or HTML (text/html)</description>
+						<modifiers read="true" write="true" search="false" optional="true" />
 						<defaultvalue>em().getEnumerationValue("ResponseContentType", "TEXT")</defaultvalue>
 						<persistence type="property" />
-					</attribute>					
+					</attribute>
+				    <attribute type="java.lang.String" qualifier="ContentTypeText">
+				        <description>Response content-type in full text format (text/plain, application/json, application/xml or text/html)</description>
+				        <modifiers read="true" write="false" search="false" optional="true"/>
+				        <persistence type="dynamic" attributeHandler="easyRestResponseContentTypeTextHandler"/>
+				    </attribute>										
 					<attribute type="PermissionScope" qualifier="Scope">
 						<description>Permission scope. No permission, OAuth, Basic Auth</description>
 						<modifiers read="true" write="true" search="true" optional="true" />
@@ -103,8 +115,18 @@
 							</columntype>
 						</persistence>
 					</attribute>
+					<attribute type="java.lang.String" qualifier="SwaggerSummary">
+						<description></description>
+						<modifiers read="true" write="true" search="false" optional="true" />
+						<persistence type="property" />
+					</attribute>
+					<attribute type="java.lang.String" qualifier="SwaggerDescription">
+						<description></description>
+						<modifiers read="true" write="true" search="false" optional="true" />
+						<persistence type="property" />
+					</attribute>								
 					<attribute type="java.lang.String" qualifier="SwaggerParameters">
-						<description>JSON representing Swagger Response</description>
+						<description>JSON representing Swagger Parameters</description>
 						<modifiers read="true" write="true" search="true" optional="true" />
 						<defaultvalue>""</defaultvalue>
 						<persistence type="property">
@@ -112,7 +134,17 @@
 								<value>HYBRIS.LONG_STRING</value>
 							</columntype>
 						</persistence>
-					</attribute>					
+					</attribute>
+					<attribute type="java.lang.String" qualifier="SwaggerRequestBody">
+						<description>JSON representing Swagger Request Body</description>
+						<modifiers read="true" write="true" search="true" optional="true" />
+						<defaultvalue>""</defaultvalue>
+						<persistence type="property">
+							<columntype>
+								<value>HYBRIS.LONG_STRING</value>
+							</columntype>
+						</persistence>
+					</attribute>										
 					<attribute type="java.lang.String" qualifier="SwaggerResponses">
 						<description>JSON representing Swagger Response</description>
 						<modifiers read="true" write="true" search="true" optional="true" />
@@ -122,7 +154,7 @@
 								<value>HYBRIS.LONG_STRING</value>
 							</columntype>
 						</persistence>
-					</attribute>					
+					</attribute>				
 				</attributes>
 		</itemtype>
 

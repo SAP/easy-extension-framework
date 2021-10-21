@@ -87,4 +87,7 @@
         <!-- setter injection example -->
     </bean>
 			
+	<bean id="easyRestRequestDataFormatTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestRequestDataFormatTextHandler"/>
+	<bean id="easyRestResponseContentTypeTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestResponseContentTypeTextHandler"/>
+
 </beans>

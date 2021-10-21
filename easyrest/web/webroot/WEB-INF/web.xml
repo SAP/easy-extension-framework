@@ -10,37 +10,6 @@
 
     <display-name>easyrest</display-name>
 
-    <login-config>
-        <auth-method>BASIC</auth-method>
-    </login-config>
-
-    <!-- Error pages -->
-
-    <error-page>
-        <error-code>500</error-code>
-        <location>/500.jsp</location>
-    </error-page>
-
-    <error-page>
-        <error-code>404</error-code>
-        <location>/404.jsp</location>
-    </error-page>
-
-    <error-page>
-        <error-code>405</error-code>
-        <location>/405.jsp</location>
-    </error-page>
-
-    <error-page>
-        <error-code>403</error-code>
-        <location>/login.jsp?login_error=1</location>
-    </error-page>
-
-    <error-page>
-        <error-code>401</error-code>
-        <location>/login.jsp?login_error=1</location>
-    </error-page>
-
     <filter>
         <filter-name>XSSFilter</filter-name>
         <filter-class>de.hybris.platform.servicelayer.web.XSSFilter</filter-class>

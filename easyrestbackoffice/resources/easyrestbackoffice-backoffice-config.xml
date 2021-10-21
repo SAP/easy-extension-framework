@@ -88,12 +88,20 @@
             	</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.swagger">
                 	<editorArea:section name="hmc.section.easyrest.swagger">
+		    			<editorArea:attribute qualifier="SwaggerSummary"/>
+		    			<editorArea:attribute qualifier="SwaggerDescription"/>              	
    						<editorArea:attribute qualifier="SwaggerParameters" >
 		    					<editorArea:editor-parameter>
 									<editorArea:name>rows</editorArea:name>
 									<editorArea:value>10</editorArea:value>
 								</editorArea:editor-parameter>
 							</editorArea:attribute>
+   						<editorArea:attribute qualifier="SwaggerRequestBody" >
+		    					<editorArea:editor-parameter>
+									<editorArea:name>rows</editorArea:name>
+									<editorArea:value>10</editorArea:value>
+								</editorArea:editor-parameter>
+							</editorArea:attribute>							
    						<editorArea:attribute qualifier="SwaggerResponses" >
 		    					<editorArea:editor-parameter>
 									<editorArea:name>rows</editorArea:name>
