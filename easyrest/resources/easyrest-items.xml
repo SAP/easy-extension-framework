@@ -21,6 +21,7 @@
 		<enumtype code="RequestDataFormat" autocreate="true" generate="true" dynamic="false" >
 			<description>Format of the request.
 				JSON (application/json), XML (application/xml), FORM (application/x-www-form-urlencoded)</description>
+			<value code="NONE" />
 			<value code="JSON" />
 			<value code="XML" />
 			<value code="FORM" />
@@ -71,9 +72,9 @@
 						<persistence type="property" />
 					</attribute>
 					<attribute type="RequestDataFormat" qualifier="Format">
-						<description>Request data format. Can be JSON (application/json), XML (application/xml), FORM (application/x-www-form-urlencoded)</description>
+						<description>Request data format. Can be NONE, JSON for 'application/json', XML for 'application/xml', FORM for 'application/x-www-form-urlencoded'</description>
 						<modifiers read="true" write="true" search="true" optional="false" />
-						<defaultvalue>em().getEnumerationValue("RequestDataFormat", "JSON")</defaultvalue>
+						<defaultvalue>em().getEnumerationValue("RequestDataFormat", "NONE")</defaultvalue>
 						<persistence type="property" />
 					</attribute>
 				    <attribute type="java.lang.String" qualifier="FormatText">

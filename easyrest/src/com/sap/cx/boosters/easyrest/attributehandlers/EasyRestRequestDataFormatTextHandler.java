@@ -18,6 +18,9 @@ public class EasyRestRequestDataFormatTextHandler implements DynamicAttributeHan
 			return null;
 		
 		switch (format) {
+        case NONE:
+        	formatText = null;
+            break;
         case JSON:
         	formatText = MediaType.APPLICATION_JSON;
             break;

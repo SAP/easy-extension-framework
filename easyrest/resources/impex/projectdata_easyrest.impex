@@ -1,5 +1,5 @@
 INSERT_UPDATE EasyRest  ;Name[unique=true];Path[unique=true];SSL;Method(code);Scope(code);Format(code);ContentType(code);Script;SwaggerSummary;SwaggerDescription;SwaggerParameters;SwaggerRequestSchema;SwaggerResponses
-                        ;testGET;testGet;true;GET;No_Permission;JSON;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testGET;testGet;true;GET;No_Permission;NONE;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 
 if (parameters.firstname == null)
@@ -65,15 +65,15 @@ return response";;;;"{
         },
     ""required"": [""firstname""] 
 }";;
-                        ;testOAuth;testOAuth;true;GET;OAuth;JSON;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testOAuth;testOAuth;true;GET;OAuth;NONE;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname[0];
 return response";;;;;;
-                        ;getcurrentuser;getcurrentuser;true;GET;OAuth;JSON;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;getcurrentuser;getcurrentuser;true;GET;OAuth;NONE;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 name = userService.getCurrentUser().getName()
 response.body = 'Current user name: ' + name
 return response";;;;;;
-                        ;testHeaders;testHeaders;true;GET;No_Permission;JSON;TEXT;"def headers = [
+                        ;testHeaders;testHeaders;true;GET;No_Permission;NONE;TEXT;"def headers = [
     key: 'value'
 ]
 
@@ -115,105 +115,3 @@ return response";;;;"{
         }
     }
 }";
-                        ;swagger;swagger;true;GET;No_Permission;JSON;JSON;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
-slurper = new groovy.json.JsonSlurper();
-
-def openAPI = [
-   openapi: '3.0.3',
-   servers: [ 
-      [
-          url: '/easyrest'
-      ]
-   ],
-   info: [
-      title: 'Easy REST API'
-   ],
-   paths: [:],
-   components: [
-      securitySchemes: [
-         oauth2_password: [
-            type: 'oauth2',
-            flows: [
-               password: [
-                  tokenUrl: 'https://localhost:9002/authorizationserver/oauth/token'
-               ],
-            ]
-         ],
-         oauth2_clientCredentials: [
-            type: 'oauth2',
-            flows: [
-               clientCredentials: [
-                  tokenUrl: 'https://localhost:9002/authorizationserver/oauth/token'
-               ]
-            ]
-         ]
-      ]
-   ]
-]
-
-easyRests = easyRestService.getAllEasyRests();
-
-easyRests.each {
-
-   path = it.path;
-   method=it.method.code.toLowerCase();
-
-   path = [
-          (method) : [
-              'operationId' : ""$path"",
-              'summary': '',
-              'description': '',
-              'security': [],
-              'parameters': [],
-              'requestBody': [
-                'content' : [:]
-              ],
-              'responses': [:]
-          ]
-      ];
-
-   path[method].summary = it.swaggerSummary;
-   path[method].description = it.swaggerDescription;
-
-   if (it.scope == com.sap.cx.boosters.easyrest.enums.PermissionScope.OAUTH)
-      path[method].security.add([oauth2_password: [], oauth2_clientCredentials: []]);
-
-   swaggerParameters = it.swaggerParameters;
-   if (swaggerParameters != null && swaggerParameters != '')
-   {
-      def jsonParameters = slurper.parseText(swaggerParameters);
-      path[method].parameters = jsonParameters;
-   }
-
-   swaggerRequestSchema = it.swaggerRequestSchema;
-   if (swaggerRequestSchema != null && swaggerRequestSchema != '')
-   {
-      def jsonRequestSchema = slurper.parseText(swaggerRequestSchema);
-      path[method].requestBody.content.put(it.formatText, [schema: jsonRequestSchema]);
-   }
-   else
-   {
-       path[method].requestBody.content.put(it.formatText, []);
-   }
-
-   response = [
-      'description': ''
-   ]
-
-   swaggerResponses = it.swaggerResponses;
-   if (swaggerResponses != null && swaggerResponses != '')
-   {
-      def jsonResponses = slurper.parseText(swaggerResponses);
-      path[method].responses = jsonResponses;
-   }
-
-   openAPI.paths.put('/' + it.path, path);
-}
-
-jsonSwagger = groovy.json.JsonOutput.toJson(openAPI);
-response.body = jsonSwagger;
-
-return response";;;;;;
-
-INSERT_UPDATE OAuthClientDetails;clientId[unique=true];resourceIds;scope;authorizedGrantTypes;authorities;clientSecret
-                                ;easyrest;hybris;basic;client_credentials,password;ROLE_EASY_REST;123456
