@@ -17,8 +17,7 @@
 
     <http pattern="/static/**" security="none" />
 	<!-- Swagger resources -->
-	<http pattern="/v2/api-docs" security="none"/>
-	<http pattern="/**/*swagger*/**" security="none"/>	    
+	<http pattern="/**/swagger-ui/**" security="none"/>	    
 
     <beans:bean id="fixation" class="de.hybris.platform.servicelayer.security.spring.HybrisSessionFixationProtectionStrategy">
         <beans:property name="migrateSessionAttributes" value="false"/>

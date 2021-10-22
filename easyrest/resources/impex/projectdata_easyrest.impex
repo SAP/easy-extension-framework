@@ -1,5 +1,5 @@
-INSERT_UPDATE EasyRest  ;Name[unique=true];Path[unique=true];SSL;Method(code);Scope(code);Format(code);Script;SwaggerParameters;SwaggerResponses
-                        ;testGET;testGet;true;GET;No_Permission;JSON;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+INSERT_UPDATE EasyRest  ;Name[unique=true];Path[unique=true];SSL;Method(code);Scope(code);Format(code);ContentType(code);Script;SwaggerSummary;SwaggerDescription;SwaggerParameters;SwaggerRequestSchema;SwaggerResponses
+                        ;testGET;testGet;true;GET;No_Permission;JSON;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 
 if (parameters.firstname == null)
@@ -12,7 +12,7 @@ else {
    response.'body' = 'hello ' + firstname
 }
 
-return response";"[
+return response";testGET summary;testGET description;"[
     {
         ""in"":""query"",
         ""name"":""firstname"",
@@ -20,54 +20,135 @@ return response";"[
         ""required"":true,
         ""type"":""string""
     }
-]";"{
+]";;"{
 ""200"":
     {
-        ""description"" : ""Hello world""
+        ""description"" : ""Hello message"",
+        ""content"" : {
+            ""text/plain"" : {
+                ""schema"" : {
+                    ""type"" : ""string""
+                }
     }
 }"
-                        ;testPOST_JSON;testPostJSON;true;POST;No_Permission;JSON;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testPOST_JSON;testPostJSON;true;POST;No_Permission;JSON;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('body :' + body);
 response.'body' = 'hello ' + body.firstname
-return response";"";""
-					   ;testPOST_Form;testPostForm;true;POST;No_Permission;FORM;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+return response";;;;"{
+    ""type"": ""object"",
+        ""properties"": {
+            ""firstname"": { 
+                ""description"": ""Your first name"",
+                ""type"": ""string""
+            },
+            ""lastname"": {
+                ""description"": ""Your last name"",
+                ""type"": ""string""
+            }
+        },
+    ""required"": [""firstname""] 
+}";;
+					   ;testPOST_Form;testPostForm;true;POST;No_Permission;FORM;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters);
 response.'body' = 'hello ' + parameters.firstname[0];
-return response";"";""
-                        ;testOAuth;testOAuth;true;GET;OAuth;JSON;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+return response";;;;"{
+    ""type"": ""object"",
+        ""properties"": {
+            ""firstname"": { 
+                ""description"": ""Your first name"",
+                ""type"": ""string""
+            },
+            ""lastname"": {
+                ""description"": ""Your last name"",
+                ""type"": ""string""
+            }
+        },
+    ""required"": [""firstname""] 
+}";;
+                        ;testOAuth;testOAuth;true;GET;OAuth;JSON;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname[0];
-return response";"";""
-                        ;getcurrentuser;getcurrentuser;true;GET;OAuth;JSON;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+return response";;;;;;
+                        ;getcurrentuser;getcurrentuser;true;GET;OAuth;JSON;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 name = userService.getCurrentUser().getName()
 response.body = 'Current user name: ' + name
-return response";"";""
-                        ;testHeaders;testHeaders;true;GET;No_Permission;JSON;"def headers = [
-    'content-type':  'application/json',
+return response";;;;;;
+                        ;testHeaders;testHeaders;true;GET;No_Permission;JSON;TEXT;"def headers = [
     key: 'value'
 ]
 
 response.'headers'= headers;
 response.'responseCode' = 200;
-return response";"";""
-                        ;flexsearchtotalcount;flexsearchtotalcount;true;POST;No_Permission;JSON;"catVersion = catalogVersionService.getCatalogVersion('Default', 'Online');
+return response";;;;;"{
+""200"":
+    {
+        ""description"" : ""Header with new <i>key</i> entry"",
+        ""content"" : {
+            ""text/plain"" : {}
+        }
+    }
+}";
+                        ;flexsearchtotalcount;flexsearchtotalcount;true;POST;No_Permission;JSON;TEXT;"catVersion = catalogVersionService.getCatalogVersion('Default', 'Online');
 catalogVersionService.setSessionCatalogVersions(Collections.singleton(catVersion)); 
 query = body.query;
 searchResult = flexibleSearchService.search(query);
 response.'body' = searchResult.getTotalCount().toString();
-return response";"";""
-                        ;swagger;swagger;true;GET;No_Permission;JSON;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+return response";;;;"{
+    ""type"": ""object"",
+        ""properties"": {
+            ""query"": { 
+                ""description"": ""Flexible search query"",
+                ""type"": ""string""
+            }
+        },
+    ""required"": [""query""] 
+}";"{
+""200"":
+    {
+        ""description"" : ""Return the total count of the query"",
+        ""content"" : {
+            ""text/plain"" : {
+	            ""schema"" : {
+	                    ""type"" : ""string""
+	                }
+            }
+        }
+    }
+}";
+                        ;swagger;swagger;true;GET;No_Permission;JSON;JSON;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 slurper = new groovy.json.JsonSlurper();
 
-def swagger = [
-  swagger: '2.0',
-  host: 'localhost:9002',
-  basePath: '/easyrest',
-  schemes: [
-    'https',
-    'http'
-  ],
-  paths : [:]
+def openAPI = [
+   openapi: '3.0.3',
+   servers: [ 
+      [
+          url: '/easyrest'
+      ]
+   ],
+   info: [
+      title: 'Easy REST API'
+   ],
+   paths: [:],
+   components: [
+      securitySchemes: [
+         oauth2_password: [
+            type: 'oauth2',
+            flows: [
+               password: [
+                  tokenUrl: 'https://localhost:9002/authorizationserver/oauth/token'
+               ],
+            ]
+         ],
+         oauth2_clientCredentials: [
+            type: 'oauth2',
+            flows: [
+               clientCredentials: [
+                  tokenUrl: 'https://localhost:9002/authorizationserver/oauth/token'
+               ]
+            ]
+         ]
+      ]
+   ]
 ]
 
 easyRests = easyRestService.getAllEasyRests();
@@ -80,15 +161,22 @@ easyRests.each {
    path = [
           (method) : [
               'operationId' : ""$path"",
-              'summary': 'No summary',
-              'description': 'No description',
-              'produces': [],
+              'summary': '',
+              'description': '',
+              'security': [],
               'parameters': [],
+              'requestBody': [
+                'content' : [:]
+              ],
               'responses': [:]
           ]
       ];
 
-   path[method].produces.add('text/plain');
+   path[method].summary = it.swaggerSummary;
+   path[method].description = it.swaggerDescription;
+
+   if (it.scope == com.sap.cx.boosters.easyrest.enums.PermissionScope.OAUTH)
+      path[method].security.add([oauth2_password: [], oauth2_clientCredentials: []]);
 
    swaggerParameters = it.swaggerParameters;
    if (swaggerParameters != null && swaggerParameters != '')
@@ -97,9 +185,20 @@ easyRests.each {
       path[method].parameters = jsonParameters;
    }
 
+   swaggerRequestSchema = it.swaggerRequestSchema;
+   if (swaggerRequestSchema != null && swaggerRequestSchema != '')
+   {
+      def jsonRequestSchema = slurper.parseText(swaggerRequestSchema);
+      path[method].requestBody.content.put(it.formatText, [schema: jsonRequestSchema]);
+   }
+   else
+   {
+       path[method].requestBody.content.put(it.formatText, []);
+   }
+
    response = [
-            'description': 'Hello world'
-       ]
+      'description': ''
+   ]
 
    swaggerResponses = it.swaggerResponses;
    if (swaggerResponses != null && swaggerResponses != '')
@@ -108,18 +207,13 @@ easyRests.each {
       path[method].responses = jsonResponses;
    }
 
-   swagger.paths.put('/' + it.path, path);
-
+   openAPI.paths.put('/' + it.path, path);
 }
 
-response.headers = [
-  'Access-Control-Allow-Origin' : '*'
-];
-
-jsonSwagger = groovy.json.JsonOutput.toJson(swagger);
+jsonSwagger = groovy.json.JsonOutput.toJson(openAPI);
 response.body = jsonSwagger;
 
-return response";"";""
+return response";;;;;;
 
 INSERT_UPDATE OAuthClientDetails;clientId[unique=true];resourceIds;scope;authorizedGrantTypes;authorities;clientSecret
                                 ;easyrest;hybris;basic;client_credentials,password;ROLE_EASY_REST;123456

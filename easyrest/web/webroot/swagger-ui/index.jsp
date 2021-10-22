@@ -42,6 +42,7 @@
         url: "${pageContext.request.contextPath}/swagger",
         dom_id: '#swagger-ui',
         deepLinking: true,
+        displayRequestDuration: true,
         presets: [
           SwaggerUIBundle.presets.apis,
           SwaggerUIStandalonePreset
