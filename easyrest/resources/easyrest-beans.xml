@@ -8,40 +8,4 @@
 
 <beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
 
-
-	<bean class="com.sap.cx.boosters.easyrest.dto.RequestWsDTO" >
-		<property name="easyrestPayload" type="String" equals="true" />
-
-	</bean>
-
-	<bean class="com.sap.cx.boosters.easyrest.dto.ResponseWsDTO">
-		<property name="easyrestResponse" type="String"/>
-	</bean>
-
-	<bean class="com.sap.cx.boosters.easyrest.dto.ProcessRequestWsDTO">
-		<property name="path" type="String" equals="true" />
-		<property name="request" type="String" equals="true" />
-	</bean>
-
-	<bean class="com.sap.cx.boosters.easyrest.dto.ProcessResponseWsDTO">
-		<property name="path" type="String" />
-		<property name="request" type="String" />
-		<property name="easyrestResponse" type="String"/>
-		<property name="errorCode" type="int" />
-		<property name="errorMessage" type="String" />
-	</bean>
-
-	<bean class="com.sap.cx.boosters.easyrest.dto.EasyRestRequest">
-		<property name="httpMethod" type="String" equals="true" />
-		<property name="jsonData" type="String" equals="true" />
-		<property name="formData" type="String" equals="true" />
-	</bean>
-
-	<bean class="com.sap.cx.boosters.easyrest.dto.EasyRestResponse">
-		<property name="httpResponseCode" type="String" equals="true" />
-		<property name="httpHeader" type="String" />
-		<property name="responseData" type="String" />
-	</bean>
-
-
 </beans>

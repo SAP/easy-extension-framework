@@ -90,4 +90,11 @@
 	<bean id="easyRestRequestDataFormatTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestRequestDataFormatTextHandler"/>
 	<bean id="easyRestResponseContentTypeTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestResponseContentTypeTextHandler"/>
 
+   <bean id="easyRestValidateInterceptorMapping" class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+		<property name="interceptor" ref="easyRestValidateInterceptor"/>
+		<property name="typeCode" value="EasyRest"/>
+	</bean>
+	
+	<bean id="easyRestValidateInterceptor" class="com.sap.cx.boosters.easyrest.interceptor.EasyRestValidateInterceptor"/>
+
 </beans>

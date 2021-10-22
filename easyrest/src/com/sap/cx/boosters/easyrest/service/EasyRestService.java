@@ -12,10 +12,12 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 public interface EasyRestService {
 
 	EasyRestModel getEasyRestByPathAndMethod(String path, String method);
-
 	List<EasyRestModel> getEasyRestsByPath(String path);
 	List<EasyRestModel> getAllEasyRests();
 
 	Map<String, Object> execute(String script, Map<String, Object> ctx);
+	
+	public boolean isValidJSON(String body);
+	public boolean isValidXML(String body);
 	
 }

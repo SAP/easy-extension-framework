@@ -3,6 +3,7 @@
  */
 package com.sap.cx.boosters.easyrest.service.impl;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easyrest.dao.EasyRestDao;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
@@ -94,6 +97,28 @@ public class DefaultEasyRestService implements EasyRestService {
 			response.put("body", e.getMessage());
 		}
 		return response;
+	}
+	
+	public boolean isValidJSON(String json)
+	{
+		if (json==null)
+			return true;
+		
+		ObjectMapper mapper = new ObjectMapper();
+	    try {	    	
+	    	mapper.readTree(json);
+	    } catch(JsonProcessingException e){
+	    	return false;
+	    } catch (IOException e) {
+	    	return false;
+		}	    
+		return true;
+	}
+	
+	//@TODO To implement
+	public boolean isValidXML(String body)
+	{
+		return true;
 	}	
 
 }

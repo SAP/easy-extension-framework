@@ -36,7 +36,7 @@
 		</enumtype>				
 		<enumtype code="PermissionScope" autocreate="true" generate="true" dynamic="false" >
 			<description></description>
-			<value code="No_Permission" />
+			<value code="NONE" />
 			<value code="OAuth" />
 			<value code="Basic_Auth" />
 		</enumtype>	
@@ -68,7 +68,7 @@
 					<attribute type="HTTPMethods" qualifier="Method">
 						<description>The HTTP Method to be used for this easyrest</description>
 						<modifiers read="true" write="true" search="true" optional="false" />
-						<defaultvalue>em().getEnumerationValue("HTTPMethod", "POST")</defaultvalue>
+						<defaultvalue>em().getEnumerationValue("HTTPMethod", "GET")</defaultvalue>
 						<persistence type="property" />
 					</attribute>
 					<attribute type="RequestDataFormat" qualifier="Format">

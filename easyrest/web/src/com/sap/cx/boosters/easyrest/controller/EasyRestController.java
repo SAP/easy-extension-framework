@@ -187,7 +187,7 @@ public class EasyRestController {
 			}
 						
 			//check JSON format
-			if (!isValidJSON(body))
+			if (!easyRestService.isValidJSON(body))
 			{
 				LOG.debug("[process] Invalid JSON format");
 				return new ResponseEntity<String>("Invalid JSON format", HttpStatus.BAD_REQUEST);
@@ -202,7 +202,7 @@ public class EasyRestController {
 				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
 			}
 			
-			if (!isValidXML(body))
+			if (!easyRestService.isValidXML(body))
 			{
 				LOG.debug("[process] Invalid XML format");
 				return new ResponseEntity<String>("Invalid XML format", HttpStatus.BAD_REQUEST);
@@ -234,23 +234,6 @@ public class EasyRestController {
         return map;
     }	
 	
-	public boolean isValidJSON(String body)
-	{
-		ObjectMapper mapper = new ObjectMapper();
-	    try {	    	
-	    	mapper.readTree(body);
-	    } catch(JsonProcessingException e){
-	    	return false;
-	    } catch (IOException e) {
-	    	return false;
-		}	    
-		return true;
-	}
-	
-	//@TODO To implement
-	public boolean isValidXML(String body)
-	{
-		return true;
-	}
+
 	
 }
