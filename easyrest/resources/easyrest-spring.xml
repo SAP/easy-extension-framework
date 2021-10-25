@@ -6,6 +6,7 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xmlns:context="http://www.springframework.org/schema/context"
 	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:c="http://www.springframework.org/schema/c"
 	xsi:schemaLocation="http://www.springframework.org/schema/beans
            http://www.springframework.org/schema/beans/spring-beans.xsd
            http://www.springframework.org/schema/context
@@ -86,7 +87,7 @@
     <bean id="easyRestService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService">
         <!-- setter injection example -->
     </bean>
-			
+    
 	<bean id="easyRestRequestDataFormatTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestRequestDataFormatTextHandler"/>
 	<bean id="easyRestResponseContentTypeTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestResponseContentTypeTextHandler"/>
 
@@ -94,7 +95,7 @@
 		<property name="interceptor" ref="easyRestValidateInterceptor"/>
 		<property name="typeCode" value="EasyRest"/>
 	</bean>
-	
+					
 	<bean id="easyRestValidateInterceptor" class="com.sap.cx.boosters.easyrest.interceptor.EasyRestValidateInterceptor"/>
 
 </beans>
