@@ -97,5 +97,9 @@
 	</bean>
 					
 	<bean id="easyRestValidateInterceptor" class="com.sap.cx.boosters.easyrest.interceptor.EasyRestValidateInterceptor"/>
+	
+	<bean id="easyRestAfterSaveListener" class="com.sap.cx.boosters.easyrest.event.EasyRestAfterSaveListener" >
+		<property name="cacheRegionProvider" ref="cacheRegionProvider" />
+	</bean>
 
 </beans>

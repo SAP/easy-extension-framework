@@ -16,8 +16,6 @@ public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRest
 	
 	@Override
 	public void onValidate(EasyRestModel easyRestModel, InterceptorContext ctx) throws InterceptorException {
-		System.out.println("easyRestModel: " + easyRestModel);
-		
 	
 		if (!easyRestService.isValidJSON(easyRestModel.getSwaggerParameters()))
 		{

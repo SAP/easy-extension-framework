@@ -18,4 +18,5 @@ public final class EasyRestConstants extends GeneratedEasyRestConstants
 	// implement here constants used by this extension
 
 	public static final String PLATFORM_LOGO_CODE = "easyrestPlatformLogo";
+	public static final int ITEM_TYPE_CODE_EASYREST = 21000;
 }
