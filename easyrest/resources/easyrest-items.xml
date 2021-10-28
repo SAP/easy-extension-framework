@@ -96,7 +96,7 @@
 					<attribute type="PermissionScope" qualifier="Scope">
 						<description>Permission scope. No permission, OAuth, Basic Auth</description>
 						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>em().getEnumerationValue("RequestDataFormat", "No_Permission")</defaultvalue>
+						<defaultvalue>em().getEnumerationValue("PermissionScope", "NONE")</defaultvalue>
 						<persistence type="property" />
 					</attribute>
 					<attribute type="java.lang.String" qualifier="Secret">
