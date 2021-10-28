@@ -8,7 +8,7 @@ if (parameters.firstname == null)
    response.'body' = 'firstname parameter missing'
 }
 else {
-   firstname = parameters.firstname[0]
+   firstname = parameters.firstname
    response.'body' = 'hello ' + firstname
 }
 
@@ -17,6 +17,44 @@ return response";testGET summary;testGET description;"[
         ""in"":""query"",
         ""name"":""firstname"",
         ""description"":""Your firstname"",
+        ""required"":true,
+        ""type"":""string""
+    }
+]";;"{
+""200"":
+    {
+        ""description"" : ""Hello message"",
+        ""content"" : {
+            ""text/plain"" : {
+                ""schema"" : {
+                    ""type"" : ""string""
+                }
+    }
+}"
+                        ;testPathParameters;testPathParameters/{firstname}/{lastname};true;GET;NONE;NONE;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+log.info('parameters :' + parameters.toString());
+
+if (parameters.firstname == null || parameters.lastname == null)
+{
+   response.'responseCode' = 500
+   response.'body' = 'parameter(s) missing'
+}
+else {
+   response.'body' = 'hello ' + parameters.firstname + ' ' + parameters.lastname
+}
+
+return response";;;"[
+    {
+        ""in"":""path"",
+        ""name"":""firstname"",
+        ""description"":""Your firstname"",
+        ""required"":true,
+        ""type"":""string""
+    },
+    {
+        ""in"":""path"",
+        ""name"":""lastname"",
+        ""description"":""Your lastname"",
         ""required"":true,
         ""type"":""string""
     }
@@ -50,7 +88,7 @@ return response";;;;"{
 }";;
 					   ;testPOST_Form;testPostForm;true;POST;NONE;FORM;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters);
-response.'body' = 'hello ' + parameters.firstname[0];
+response.'body' = 'hello ' + parameters.firstname;
 return response";;;;"{
     ""type"": ""object"",
         ""properties"": {
@@ -67,7 +105,7 @@ return response";;;;"{
 }";;
                         ;testOAuth;testOAuth;true;GET;OAuth;NONE;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
-response.'body' = 'hello ' + parameters.firstname[0];
+response.'body' = 'hello ' + parameters.firstname;
 return response";;;;;;
                         ;getcurrentuser;getcurrentuser;true;GET;OAuth;NONE;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 name = userService.getCurrentUser().getName()

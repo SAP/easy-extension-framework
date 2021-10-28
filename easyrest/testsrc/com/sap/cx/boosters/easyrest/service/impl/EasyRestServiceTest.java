@@ -68,6 +68,24 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 	}
 	
 	@Test public void
+	test_invalid_method() {
+		when()
+            .get("http://localhost:9001/easyrest/testPostJSON")
+        .then()
+            .body(equalTo("Invalid method"))
+            .statusCode(404);
+	}	
+	
+ 	@Test public void
+	test_path_parameters() {
+		when()
+            .get("https://localhost:9002/easyrest/testPathParameters/{firstname}/{lastname}", "Yannick", "Robin")
+        .then()
+        	.body(equalTo("hello Yannick Robin"))
+            .statusCode(200);
+	}	
+	
+	@Test public void
 	test_valid_post_json() {
 		Map<String,String> customer = new HashMap<>();
 		customer.put("firstname", "Yannick");

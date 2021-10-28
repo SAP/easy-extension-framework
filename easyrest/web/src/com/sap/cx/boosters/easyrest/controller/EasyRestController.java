@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easyrest.controller;
 
+import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.MediaType;
 
+import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +32,7 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.enums.PermissionScope;
 import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
+import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService.EasyRestPathMethod;
 
 import groovy.json.JsonSlurper;
 
@@ -53,7 +56,16 @@ public class EasyRestController {
 		if (path.startsWith("/"))
 			path = path.substring(1);
 		
-		Map<String, String[]> parameters = request.getParameterMap();
+		Map<String, String> parameters = new HashMap<String, String>();
+		
+		Map<String, String[]> parameterMap = request.getParameterMap();
+		for (var parameter : parameterMap.entrySet())
+		{
+			//For sake of simplicity in the Groovy script, let's consider we will have only one value
+			//@TODO Convert to comma-separated ('value1', 'value2') when we have multiple values 
+			parameters.put(parameter.getKey(), parameter.getValue()[0]);
+		}
+				
 		String contentType = request.getContentType();
 		if (request.getContentType() != null)
 			contentType = contentType.toLowerCase().trim();
@@ -63,9 +75,9 @@ public class EasyRestController {
 		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, headers:{}, body:{}", path, contentType, method, parameters, requestHeaders, body);
 		
 		//check easyrest path
-		List<EasyRestModel> easyrests = easyRestService.getEasyRestsByPath(path);
+		Map<EasyRestPathMethod, Map<String, String>> easyRestMatchingMethods = easyRestService.getEasyRestsByPath(path);
 		
-		if (easyrests.size() == 0)
+		if (easyRestMatchingMethods.size() == 0)
 		{
 			LOG.debug("[process] Service not found");
 			return new ResponseEntity<String>("Service not found", HttpStatus.NOT_FOUND);
@@ -73,13 +85,14 @@ public class EasyRestController {
 		
 		//Check easyrest method
 		EasyRestModel easyrest = null;
-		for (EasyRestModel localEasyRest : easyrests) {
-			String localMethod = localEasyRest.getMethod().toString();
+		for (Map.Entry<EasyRestPathMethod, Map<String, String>> easyRestMatchingMethod : easyRestMatchingMethods.entrySet()) {		
+			String localMethod = easyRestMatchingMethod.getKey().getMethod().toString();
 			LOG.debug("[process] easyrest method:{}", localMethod);
 			
             if (localMethod.equals(method))
             {
-            	easyrest = localEasyRest;
+            	easyrest = easyRestMatchingMethod.getKey().getEasyRestModel();
+            	parameters.putAll(easyRestMatchingMethod.getValue());
             	break;
             }
         }
@@ -129,6 +142,7 @@ public class EasyRestController {
 		Map<String, Object> ctx = new HashMap<String, Object>();
 		ctx.put("path", path);
         ctx.put("parameters", parameters);
+        //ctx.put("pathParameters", param);
         
         if (body != null && easyrest.getFormat().equals(RequestDataFormat.JSON))
         {
