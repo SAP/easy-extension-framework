@@ -37,7 +37,7 @@
 	            <list-view:column qualifier="Path" position="2"/>
 	            <list-view:column qualifier="SSL" position="3"/>
 	            <list-view:column qualifier="Method" position="4"/>
-	            <list-view:column qualifier="Scope" position="5"/>
+	            <list-view:column qualifier="AuthenticationMethod" position="5"/>
 	        </list-view:list-view>
 	     </context>
 	     
@@ -56,7 +56,7 @@
 					<as:field name="Name"/>
 					<as:field name="Path"/>
 					<as:field name="Method"/>
-					<as:field name="Scope"/>
+					<as:field name="AuthenticationMethod"/>
 					<as:field name="Format"/>
 				</as:field-list>
 			</as:advanced-search>
@@ -70,7 +70,7 @@
 	    				<editorArea:attribute qualifier="Path"/>
 	    				<editorArea:attribute qualifier="SSL"/>
 	    				<editorArea:attribute qualifier="Method"/>
-	    				<editorArea:attribute qualifier="Scope"/>
+	    				<editorArea:attribute qualifier="AuthenticationMethod"/>
 	    				<editorArea:attribute qualifier="Format"/>
 	    				<editorArea:attribute qualifier="ContentType"/>	    				
 	    				<editorArea:attribute qualifier="Secret"/>
