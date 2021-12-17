@@ -4,16 +4,12 @@
 
 package com.sap.cx.boosters.easyrest.controller;
 
-import java.util.ArrayList;
-import java.util.Enumeration;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.servlet.http.HttpServletRequest;
-import javax.ws.rs.core.MediaType;
-
-import org.apache.commons.lang3.tuple.Pair;
+import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
+import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
+import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+import com.sap.cx.boosters.easyrest.service.EasyRestService;
+import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService.EasyRestPathMethod;
+import groovy.json.JsonSlurper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,13 +24,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-import com.sap.cx.boosters.easyrest.enums.PermissionScope;
-import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
-import com.sap.cx.boosters.easyrest.service.EasyRestService;
-import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService.EasyRestPathMethod;
-
-import groovy.json.JsonSlurper;
+import javax.servlet.http.HttpServletRequest;
+import javax.ws.rs.core.MediaType;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Map;
 
 
 @Controller
@@ -111,8 +105,9 @@ public class EasyRestController {
 		}
 			
 		//check oauth
-		PermissionScope permissionScope = easyrest.getScope();	
-		if (permissionScope.equals(permissionScope.OAUTH))
+		//TODO - This last authentication check should happen in a filter instead of controller
+		AuthenticationMethod authenticationMethod = easyrest.getAuthenticationMethod();
+		if (!authenticationMethod.equals(authenticationMethod.NONE))
 		{
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 			if (auth==null || !auth.isAuthenticated())
@@ -122,7 +117,7 @@ public class EasyRestController {
 			}
 						
 			//We should put the ROLE as an attribute of EASYREST item and check the roles 
-			if (!(request.isUserInRole("ROLE_EASYREST")
+			/*if (!(request.isUserInRole("ROLE_EASYREST")
 					|| request.isUserInRole("ROLE_ADMINGROUP")
 					|| request.isUserInRole("ROLE_CUSTOMERGROUP")
 					))
@@ -130,7 +125,7 @@ public class EasyRestController {
 				LOG.debug("[process] Authorities: {}", auth.getAuthorities());
 				LOG.debug("[process] User roles not authorized");
 				return new ResponseEntity<String>("User missing ROLE_EASYREST role", HttpStatus.UNAUTHORIZED);
-			}
+			}*/
 		}
 		
 		//check request format

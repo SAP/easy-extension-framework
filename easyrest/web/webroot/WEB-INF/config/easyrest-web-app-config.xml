@@ -25,8 +25,10 @@
 		<constructor-arg>
 			<list>
 				<ref bean="log4jFilter"/>
-				<ref bean="sessionFilter"/>
+                <ref bean="restSessionFilter" />
                 <ref bean="easyrestMediaFilter"/>
+                <ref bean="easyrestItemFilter"/>
+                <ref bean="corsFilter"/>
 			</list>
 		</constructor-arg>
 	</bean>
@@ -43,6 +45,14 @@
         <!-- <property name="secureMediasResourcePathPrefix" value="__secure__"/> -->
     </bean>
 
+    <bean id="restSessionFilter" class="de.hybris.platform.webservicescommons.filter.RestSessionFilter">
+        <property name="sessionService" ref="sessionService" />
+    </bean>
+
+    <bean id="easyrestItemFilter" class="com.sap.cx.boosters.easyrest.security.EasyrestItemFilter">
+        <property name="sessionService" ref="sessionService" />
+        <property name="easyRestService" ref="easyRestService"/>
+    </bean>
 	<!--
 	 WARNING: 
 	 Do NOT override hybris managers or items within the web module!

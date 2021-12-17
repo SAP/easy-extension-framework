@@ -40,15 +40,22 @@
         <beans:lookup-method name="lookupUserDetailsService" bean="coreUserDetailsService" />
     </beans:bean>
 
-    <authentication-manager>
+    <authentication-manager id="easyrestAuthenticationManager">
         <authentication-provider ref="coreAuthenticationProvider"/>
+        <authentication-provider ref="jwtAuthenticationProvider"/>
     </authentication-manager>
 
+    <beans:bean id="easyrestOAuth2AuthenticationManager" class="org.springframework.security.oauth2.provider.authentication.OAuth2AuthenticationManager">
+        <beans:property name="tokenServices" ref="oauthTokenServices" />
+        <beans:property name="resourceId" value="hybris" />
+    </beans:bean>
+
     <beans:bean id="coreAuthenticationProvider" class="de.hybris.platform.spring.security.CoreAuthenticationProvider">
-        <beans:property name="preAuthenticationChecks" ref="corePreAuthenticationChecks" />
+        <!-- <beans:property name="preAuthenticationChecks" ref="corePreAuthenticationChecks" /> -->
         <beans:property name="userDetailsService" ref="coreUserDetailsService" />
     </beans:bean>
 
+    <!--
     <beans:bean id="corePreAuthenticationChecks" class="de.hybris.platform.spring.security.RejectUserPreAuthenticationChecks">
         <beans:property name="allowedUserGroups">
             <beans:list>
@@ -61,6 +68,7 @@
             </beans:list>
         </beans:property>
     </beans:bean>
+    -->
 
 
     <beans:bean id="coreUserDetailsService" class="de.hybris.platform.spring.security.CoreUserDetailsService" />
@@ -69,6 +77,7 @@
 	
 	<!-- load oauth2 definitions for resource server -->
 	<beans:import resource="classpath*:oauth2-resource-spring.xml"/>
+
 	<!-- specify the filter change, the 'id' must be the same on web.xml filter -->
 	<beans:bean id="oauth2SecurityFilterChain" class="de.hybris.platform.servicelayer.web.PlatformFilterChain">
 	  <beans:constructor-arg>
@@ -80,20 +89,63 @@
 		 
 	<!-- spring security. the pattern will be the one specific of your application -->
 	<http pattern="/**" create-session="never"
-	   entry-point-ref="oauthAuthenticationEntryPoint"
+	   entry-point-ref="easyrestAuthenticationEntryPoint"
 	   access-decision-manager-ref="accessDecisionManager"
 	   xmlns="http://www.springframework.org/schema/security" use-expressions="false">
 	   
 	   <anonymous enabled="false"/>
 	   <csrf disabled="true"/>
-	   
-	   <custom-filter ref="resourceServerFilter" before="PRE_AUTH_FILTER"/>
+
+       <!--<custom-filter ref="easyrestSecurityFilter" before="PRE_AUTH_FILTER"/> -->
+       <custom-filter ref="compositeEasyrestAuthFilter" before="PRE_AUTH_FILTER"/>
 	   <custom-filter ref="hybrisUserFilter" after="LAST" />
-	   <access-denied-handler ref="oauthAccessDeniedHandler"/>
-	</http>
+
+       <access-denied-handler ref="easyrestAccessDeniedHandler" />
+    </http>
 	
 	<beans:bean id="hybrisUserFilter" class="com.sap.cx.boosters.easyrest.oauth2.HybrisOauth2UserFilter" />
 
+    <beans:bean id="easyrestJwtAuthenticationFilter" class="com.sap.cx.boosters.easyrest.security.EasyrestJwtAuthenticationFilter">
+        <beans:property name="easyRestService" ref="easyRestService" />
+        <beans:property name="authenticationManager" ref="easyrestAuthenticationManager" />
+        <beans:property name="authenticationEntryPoint" ref="easyrestAuthenticationEntryPoint" />
+        <beans:property name="sessionService" ref="sessionService" />
+    </beans:bean>
+
+    <beans:bean id="easyrestBasicAuthenticationFilter" class="com.sap.cx.boosters.easyrest.security.EasyrestBasicAuthenticationFilter">
+        <beans:constructor-arg ref="easyrestAuthenticationManager" />
+        <beans:constructor-arg ref="easyrestAuthenticationEntryPoint" />
+        <beans:property name="sessionService" ref="sessionService" />
+    </beans:bean>
+
+    <beans:bean id="easyrestOauthAuthenticationFilter" class="com.sap.cx.boosters.easyrest.security.EasyrestOauthAuthenticationFilter">
+        <beans:property name="authenticationManager" ref="easyrestOAuth2AuthenticationManager" />
+        <beans:property name="authenticationEntryPoint" ref="oauthAuthenticationEntryPoint" />
+        <beans:property name="sessionService" ref="sessionService" />
+    </beans:bean>
+
+    <beans:bean id="easyrestAccessDeniedHandler" class="com.sap.cx.boosters.easyrest.security.EasyrestAccessDeniedHandler" />
+
+    <beans:bean id="easyrestAuthenticationEntryPoint"
+          class="com.sap.cx.boosters.easyrest.security.EasyrestAuthenticationEntryPoint"/>
+
+    <beans:bean id="jwtAuthenticationProvider" class="com.sap.cx.boosters.easyrest.security.JwtAuthenticationProvider">
+        <beans:property name="configurationService" ref="configurationService" />
+        <beans:property name="userService" ref="userService" />
+        <beans:property name="sessionService" ref="sessionService" />
+        <beans:property name="flexibleSearchService" ref="flexibleSearchService" />
+        <beans:property name="searchRestrictionService" ref="searchRestrictionService" />
+    </beans:bean>
+
+    <beans:bean id="compositeEasyrestAuthFilter" class="org.springframework.web.filter.CompositeFilter">
+        <beans:property name="filters">
+            <beans:list>
+                <beans:ref bean="easyrestBasicAuthenticationFilter"/>
+                <beans:ref bean="easyrestJwtAuthenticationFilter"/>
+                <beans:ref bean="easyrestOauthAuthenticationFilter"/>
+            </beans:list>
+        </beans:property>
+    </beans:bean>
 </beans:beans>
 	
 

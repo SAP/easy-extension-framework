@@ -34,11 +34,12 @@
 			<value code="XML" />
 			<value code="HTML" />			
 		</enumtype>				
-		<enumtype code="PermissionScope" autocreate="true" generate="true" dynamic="false" >
+		<enumtype code="AuthenticationMethod" autocreate="true" generate="true" dynamic="false" >
 			<description></description>
 			<value code="NONE" />
 			<value code="OAuth" />
 			<value code="Basic_Auth" />
+			<value code="JWT" />
 		</enumtype>	
 	</enumtypes>
 
@@ -93,10 +94,10 @@
 				        <modifiers read="true" write="false" search="false" optional="true"/>
 				        <persistence type="dynamic" attributeHandler="easyRestResponseContentTypeTextHandler"/>
 				    </attribute>										
-					<attribute type="PermissionScope" qualifier="Scope">
-						<description>Permission scope. No permission, OAuth, Basic Auth</description>
+					<attribute type="AuthenticationMethod" qualifier="AuthenticationMethod">
+						<description>Authentication Method. None, OAuth, Basic Auth, JWT</description>
 						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>em().getEnumerationValue("PermissionScope", "NONE")</defaultvalue>
+						<defaultvalue>em().getEnumerationValue("AuthenticationMethod", "NONE")</defaultvalue>
 						<persistence type="property" />
 					</attribute>
 					<attribute type="java.lang.String" qualifier="Secret">
