@@ -14,7 +14,7 @@ To configure your repo, add the following properties in your *local.properties* 
 easycore.javascript_modules.uri=
 easycore.javascript_modules.repoBranch=
 ```
-Here is an example of Repo that contains pre-built JS modules for SAP Commerce Cloud: (https://github.com/YannickRobin/hybris_modules.git)
+Here is an example of Repo that contains pre-built JS modules for SAP Commerce Cloud: https://github.com/YannickRobin/hybris_modules.git
 
 ### How to pull the repo
 
@@ -23,4 +23,4 @@ To pull your repo, execute the following command from HAC:
 gitService.pullRepo();
 ```
 ### Hello World
-See an Hello World module example here: (https://github.com/YannickRobin/hybris_modules/tree/main/helloworld)
+See an Hello World module example here: https://github.com/YannickRobin/hybris_modules/tree/main/helloworld
