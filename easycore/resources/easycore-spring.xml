@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/aop
+           http://www.springframework.org/schema/aop/spring-aop.xsd">
+
+    <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easycore.setup.EasyCoreSystemSetup">
+        <!-- constructor arg injection example -->
+        <constructor-arg ref="easyCoreService"/>
+    </bean>
+
+    <bean id="easyCoreService" class="com.sap.cx.boosters.easycore.service.impl.DefaultEasyCoreService">
+        <!-- setter injection example -->
+        <property name="modelService" ref="modelService"/>
+        <property name="mediaService" ref="mediaService"/>
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+    </bean>
+    
+    <alias name="defaultGitService" alias="gitService"/>
+    <bean id="defaultGitService"
+          class="com.sap.cx.boosters.easycore.service.impl.DefaultGitService">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+    
+    <alias name="easyCoreScriptingLanguagesService" alias="scriptingLanguagesService"/>
+    <bean id="easyCoreScriptingLanguagesService"
+          class="com.sap.cx.boosters.easycore.service.impl.EasyCoreScriptingLanguagesService">
+        <property name="scriptEnginesRegistry" ref="scriptEnginesRegistry"/>
+        <property name="scriptRepositoriesRegistry" ref="scriptRepositoriesRegistry"/>
+        <property name="cacheService" ref="scriptExecutableCacheService"/>
+    </bean>       
+			
+</beans>
