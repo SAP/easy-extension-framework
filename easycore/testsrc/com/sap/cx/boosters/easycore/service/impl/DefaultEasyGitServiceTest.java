@@ -22,49 +22,50 @@ import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import com.sap.cx.boosters.easycore.constants.EasyCoreConstants.GIT_STATUS;
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
+import com.sap.cx.boosters.easy.core.service.impl.DefaultEasyGitService;
 
 
 /**
  *
  */
 @UnitTest
-public class DefaultGitServiceTest
+public class DefaultEasyGitServiceTest
 {
 	private static final String GIT_SERVICE_TEST = "git_service_test";
-	private static final Logger LOG = Logger.getLogger(DefaultGitServiceTest.class);
+	private static final Logger LOG = Logger.getLogger(DefaultEasyGitServiceTest.class);
 
 	@Mock
 	private ConfigurationService configurationService;
 	@Mock
 	private Configuration configuration;
-	private DefaultGitService gitService;
+	private DefaultEasyGitService easyGitService;
 
 	@Before
 	public void setUp() throws Exception
 	{
 		MockitoAnnotations.initMocks(this);
 		when(configurationService.getConfiguration()).thenReturn(configuration);
-		when(configuration.getString("easycore.javascript_modules.uri")).thenReturn("https://github.com/eclipse/jgit.git");
-		when(configuration.getString("easycore.javascript_modules.branch")).thenReturn(getEmptyTempDir());
+		when(configuration.getString("easy.modules.repoURL")).thenReturn("https://github.com/YannickRobin/easy_modules.git");
+		when(configuration.getString("easy.modules.repoBranch")).thenReturn("");
 
-		gitService = new DefaultGitService();
-		gitService.setConfigurationService(configurationService);
+		easyGitService = new DefaultEasyGitService();
+		easyGitService.setConfigurationService(configurationService);
 	}
 
 	@Test
 	public void testPullRepo() throws Exception
 	{
 		// given
-		final String repoURI = "https://github.com/github/gitignore.git";
+		final String repoURL = "https://github.com/YannickRobin/easy_modules.git";
 		final String repoBranch = "";
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = gitService.pullRepo(repoURI, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
 
 		// then
-		assertEquals(status, GIT_STATUS.DONE);
+		assertEquals(GIT_STATUS.DONE, status);
 		assertTrue(new File(getTempDir(), "README.md").exists());
 	}
 
@@ -72,18 +73,18 @@ public class DefaultGitServiceTest
 	public void testCheckout() throws Exception
 	{
 		// given
-		final String repoURI = "https://github.com/eclipse/jgit.git";
+		final String repoURL = "https://github.com/YannickRobin/easy_modules.git";
 		final String repoBranch = "";
 		final String path = getEmptyTempDir();
 
 		// when
 		// First time
-		gitService.pullRepo(repoURI, repoBranch, path);
+		easyGitService.pullRepo(repoURL, repoBranch, path);
 		// Second time
-		final GIT_STATUS status = gitService.pullRepo(repoURI, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
 
 		// then
-		assertEquals(status, GIT_STATUS.DONE);
+		assertEquals(GIT_STATUS.DONE, status);
 		assertTrue(new File(getTempDir(), "README.md").exists());
 	}
 
@@ -94,10 +95,10 @@ public class DefaultGitServiceTest
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = gitService.pullRepo(path);
+		final GIT_STATUS status = easyGitService.pullRepo(path);
 
 		// then
-		assertEquals(status, GIT_STATUS.DONE);
+		assertEquals(GIT_STATUS.DONE, status);
 		assertTrue(new File(getTempDir(), "README.md").exists());
 	}
 
@@ -105,15 +106,15 @@ public class DefaultGitServiceTest
 	public void testPullRepoWithBranch() throws Exception
 	{
 		// given
-		final String repoURI = "https://github.com/eclipse/jgit.git";
-		final String repoBranch = "next";
+		final String repoURL = "https://github.com/YannickRobin/easy_modules.git";
+		final String repoBranch = "test";
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = gitService.pullRepo(repoURI, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
 
 		// then
-		assertEquals(status, GIT_STATUS.DONE);
+		assertEquals(GIT_STATUS.DONE, status);
 		assertTrue(new File(getTempDir(), "README.md").exists());
 	}
 
@@ -121,45 +122,45 @@ public class DefaultGitServiceTest
 	public void testInvalidURI() throws Exception
 	{
 		// given
-		final String repoURI = "InvalidURI";
+		final String repoURL = "InvalidURL";
 		final String repoBranch = "";
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = gitService.pullRepo(repoURI, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
 
 		// then
-		assertEquals(status, GIT_STATUS.INVALID_URI);
+		assertEquals(GIT_STATUS.INVALID_URL, status);
 	}
 
 	@Test
 	public void testAuthenticationRequired() throws Exception
 	{
 		// given
-		final String repoURI = "https://github.com/eclipse/jgit_auth_required.git";
+		final String repoURL = "https://github.com/eclipse/jgit_auth_required.git";
 		final String repoBranch = "";
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = gitService.pullRepo(repoURI, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
 
 		// then
-		assertEquals(status, GIT_STATUS.AUTHENTICATION_REQUIRED);
+		assertEquals(GIT_STATUS.AUTHENTICATION_REQUIRED, status);
 	}
 
 	@Test
 	public void testBranchNoFound() throws Exception
 	{
 		// given
-		final String repoURI = "https://github.com/eclipse/jgit.git";
+		final String repoURL = "https://github.com/YannickRobin/easy_modules.git";
 		final String repoBranch = "notfound";
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = gitService.pullRepo(repoURI, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
 
 		// then
-		assertEquals(status, GIT_STATUS.BRANCH_NOT_FOUND);
+		assertEquals(GIT_STATUS.BRANCH_NOT_FOUND, status);
 	}
 
 	private String getEmptyTempDir()

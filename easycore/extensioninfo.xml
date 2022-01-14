@@ -3,7 +3,7 @@
 --><extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
            
     
-    <extension abstractclassprefix="Generated" classprefix="Easycore" jaloLogicFree="true" managername="EasycoreManager" managersuperclass="de.hybris.platform.jalo.extension.Extension" name="easycore" usemaven="false">
+    <extension abstractclassprefix="Generated" classprefix="EasyCore" jaloLogicFree="true" managername="EasyCoreManager" managersuperclass="de.hybris.platform.jalo.extension.Extension" name="easycore" usemaven="false">
                   
       
         
@@ -21,7 +21,7 @@
 
       
         
-        <coremodule generated="true" manager="com.sap.cx.boosters.easycore.jalo.EasycoreManager" packageroot="com.sap.cx.boosters.easycore"/>
+        <coremodule generated="true" manager="com.sap.cx.boosters.easy.core.jalo.EasyCoreManager" packageroot="com.sap.cx.boosters.easy.core"/>
                       
         
         

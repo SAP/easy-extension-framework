@@ -16,7 +16,7 @@ import javax.annotation.Resource;
 import org.junit.Before;
 import org.junit.Test;
 
-import com.sap.cx.boosters.easycore.service.EasyCoreService;
+import com.sap.cx.boosters.easy.core.service.EasyCoreService;
 
 
 /**
@@ -26,7 +26,7 @@ import com.sap.cx.boosters.easycore.service.EasyCoreService;
  * in mind that by default it assumes that annotated field name matches the Spring Bean ID.
  */
 @IntegrationTest
-public class DefaultEasycoreServiceIntegrationTest extends ServicelayerBaseTest
+public class DefaultEasyCoreServiceIntegrationTest extends ServicelayerBaseTest
 {
 	@Resource
 	private EasyCoreService easyCoreService;

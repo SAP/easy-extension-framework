@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2021 SAP SE or an SAP affiliate company. All rights reserved.
  */
-package com.sap.cx.boosters.easycore.service.impl;
+package com.sap.cx.boosters.easy.core.service.impl;
 
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Utilities;
@@ -21,39 +21,32 @@ import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
 
-import com.sap.cx.boosters.easycore.constants.EasyCoreConstants;
-import com.sap.cx.boosters.easycore.constants.EasyCoreConstants.GIT_STATUS;
-import com.sap.cx.boosters.easycore.service.GitService;
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
+import com.sap.cx.boosters.easy.core.service.EasyGitService;
 
 
-public class DefaultGitService implements GitService
+public class DefaultEasyGitService implements EasyGitService
 {
-	private static final String JAVASCRIPT_MODULES_SUB_DIR = "javascript_modules";;
-	private static final Logger LOG = Logger.getLogger(DefaultGitService.class);
+	private static final String EASY_MODULES_SUB_DIR = "easy_modules";;
+	private static final Logger LOG = Logger.getLogger(DefaultEasyGitService.class);
 	private ConfigurationService configurationService;
-
-	@Override
-	public GIT_STATUS pullRepo() throws Exception
-	{
-		return pullRepo(getJavaScriptModulesDir());
-	}
 
 	@Override
 	public GIT_STATUS pullRepo(final String path) throws Exception
 	{
-		final String repoURI = configurationService.getConfiguration().getString("easycore.javascript_modules.uri");
-		final String repoBranch = configurationService.getConfiguration().getString("easycore.javascript_modules.repoBranch", "");
+		final String repoURL = configurationService.getConfiguration().getString("easy.modules.repoURL");
+		final String repoBranch = configurationService.getConfiguration().getString("easy.modules.repoBranch", "");
 
-		if (repoURI == null)
+		if (repoURL == null)
 		{
-			return GIT_STATUS.INVALID_URI;
+			return GIT_STATUS.INVALID_URL;
 		}
 
-		return pullRepo(repoURI, repoBranch, path);
+		return pullRepo(repoURL, repoBranch, path);
 	}
 
 	@Override
-	public GIT_STATUS pullRepo(final String repoURI, final String repoBranch, final String path) throws Exception
+	public GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String path) throws Exception
 	{
 		String myRepoBranch;
 
@@ -66,7 +59,7 @@ public class DefaultGitService implements GitService
 			myRepoBranch = repoBranch;
 		}
 
-		final Git git = getRepo(path, repoURI);
+		final Git git = getRepo(path, repoURL);
 		if (git != null)
 		{
 			git.checkout().setName(myRepoBranch).call();
@@ -78,25 +71,25 @@ public class DefaultGitService implements GitService
 
 			try
 			{
-				Git.cloneRepository().setURI(repoURI).setBranch(myRepoBranch).setDirectory(directory).call();
+				Git.cloneRepository().setURI(repoURL).setBranch(myRepoBranch).setDirectory(directory).call();
 			}
 			catch (final InvalidRemoteException ire)
 			{
-				return EasyCoreConstants.GIT_STATUS.INVALID_URI;
+				return GIT_STATUS.INVALID_URL;
 			}
 			catch (final TransportException te)
 			{
 				if (te.getMessage().contains("cannot open git-upload-pack"))
 				{
-					return EasyCoreConstants.GIT_STATUS.INVALID_URI;
+					return GIT_STATUS.INVALID_URL;
 				}
 				if (te.getMessage().contains("Authentication is required but no CredentialsProvider has been registered"))
 				{
-					return EasyCoreConstants.GIT_STATUS.AUTHENTICATION_REQUIRED;
+					return GIT_STATUS.AUTHENTICATION_REQUIRED;
 				}
 				if (te.getMessage().contains("Remote branch '" + repoBranch + "' not found in upstream origin"))
 				{
-					return EasyCoreConstants.GIT_STATUS.BRANCH_NOT_FOUND;
+					return GIT_STATUS.BRANCH_NOT_FOUND;
 				}
 				else
 				{
@@ -104,10 +97,10 @@ public class DefaultGitService implements GitService
 				}
 			}
 		}
-		return EasyCoreConstants.GIT_STATUS.DONE;
+		return GIT_STATUS.DONE;
 	}
 
-	public Git getRepo(final String path, final String repoURI) throws IOException, GitAPIException
+	public Git getRepo(final String path, final String repoURL) throws IOException, GitAPIException
 	{
 		Git git = null;
 		try
@@ -130,7 +123,7 @@ public class DefaultGitService implements GitService
 			final List<URIish> URIs = remote.getURIs();
 			for (final URIish URI : URIs)
 			{
-				if (URI.getRawPath().equals(repoURI))
+				if (URI.getRawPath().equals(repoURL))
 				{
 					validURI = true;
 					return git;
@@ -141,11 +134,11 @@ public class DefaultGitService implements GitService
 		return null;
 	}
 
-	public String getJavaScriptModulesDir()
+	public String getEasyModulesDir()
 	{
 		final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
 
-		final File tmpDir = new File(platformTempDir, JAVASCRIPT_MODULES_SUB_DIR);
+		final File tmpDir = new File(platformTempDir, EASY_MODULES_SUB_DIR);
 		if (!tmpDir.isDirectory() && !tmpDir.mkdirs())
 		{
 			LOG.warn("Failed to create tmp directory '" + tmpDir.getAbsolutePath() + "'.");

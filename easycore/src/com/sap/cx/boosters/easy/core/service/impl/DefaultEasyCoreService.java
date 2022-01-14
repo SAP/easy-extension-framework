@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
  */
-package com.sap.cx.boosters.easycore.service.impl;
+package com.sap.cx.boosters.easy.core.service.impl;
 
 import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
 import de.hybris.platform.core.model.media.MediaModel;
@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Required;
 
-import com.sap.cx.boosters.easycore.service.EasyCoreService;
+import com.sap.cx.boosters.easy.core.service.EasyCoreService;
 
 
 public class DefaultEasyCoreService implements EasyCoreService

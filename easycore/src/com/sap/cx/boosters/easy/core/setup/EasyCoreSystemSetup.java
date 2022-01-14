@@ -1,14 +1,14 @@
 /*
  * Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
  */
-package com.sap.cx.boosters.easycore.setup;
+package com.sap.cx.boosters.easy.core.setup;
 
 import de.hybris.platform.core.initialization.SystemSetup;
 
 import java.io.InputStream;
 
-import com.sap.cx.boosters.easycore.constants.EasyCoreConstants;
-import com.sap.cx.boosters.easycore.service.EasyCoreService;
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
+import com.sap.cx.boosters.easy.core.service.EasyCoreService;
 
 
 @SystemSetup(extension = EasyCoreConstants.EXTENSIONNAME)
