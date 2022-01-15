@@ -4,7 +4,7 @@
 This repo contains the core features of *Easy* extensibility framework, the new low-code extensibility suite for SAP Commerce Cloud.
 
 ## Git repository feature
-With *Easy Core*, you can implement your customizations as *Easy Modules*. Then, you can deploy your scripts at runtime from your Git repository. 
+With *Easy Core*, you can implement your customizations as *Easy Modules* and deploy at runtime on SAP Commerce Cloud from your Git repository. 
 
 ### How to configure
 
