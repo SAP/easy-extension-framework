@@ -1,0 +1,76 @@
+/*
+ * Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+package com.sap.cx.boosters.easy.core.service.impl;
+
+import de.hybris.platform.servicelayer.impex.ImportConfig;
+import de.hybris.platform.servicelayer.impex.ImportResult;
+import de.hybris.platform.servicelayer.impex.ImportService;
+import de.hybris.platform.servicelayer.impex.impl.StreamBasedImpExResource;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+
+import org.apache.log4j.Logger;
+
+import com.sap.cx.boosters.easy.core.service.EasyImportService;
+
+/**
+ *
+ */
+public class DefaultEasyImportService implements EasyImportService
+{
+	private static final Logger LOG = Logger.getLogger(DefaultEasyImportService.class);
+	private final String fileEncoding = "UTF-8";
+	private ImportService importService;
+
+	public void importImpexFile(final File file, final boolean legacyMode)
+	{
+		final String message = "Importing [" + file.getPath() + "]...";
+
+		try
+		{
+			final InputStream stream = new FileInputStream(file);
+
+			LOG.info(message);
+
+			final ImportConfig importConfig = new ImportConfig();
+			importConfig.setScript(new StreamBasedImpExResource(stream, getFileEncoding()));
+			importConfig.setLegacyMode(Boolean.valueOf(legacyMode));
+
+			final ImportResult importResult = getImportService().importData(importConfig);
+			if (importResult.isError())
+			{
+				LOG.error(message + " FAILED");
+			}
+		}
+		catch (final Exception e)
+		{
+			LOG.error(message + " FAILED", e);
+		}
+	}
+
+	protected String getFileEncoding()
+	{
+		return fileEncoding;
+	}
+
+	/**
+	 * @return the importService
+	 */
+	public ImportService getImportService()
+	{
+		return importService;
+	}
+
+	/**
+	 * @param importService
+	 *           the importService to set
+	 */
+	public void setImportService(final ImportService importService)
+	{
+		this.importService = importService;
+	}
+
+}

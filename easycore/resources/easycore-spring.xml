@@ -27,12 +27,18 @@
           class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyGitService">
         <property name="configurationService" ref="configurationService"/>
     </bean>
-    
-    
+       
     <alias name="defaultEasyModuleService" alias="easyModuleService"/>
     <bean id="defaultEasyModuleService"
           class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyModuleService">
         <property name="easyGitService" ref="easyGitService"/>
-    </bean>    
+        <property name="easyImportService" ref="easyImportService"/>
+    </bean>
+    
+    <alias name="defaultEasyImportService" alias="easyImportService"/>
+    <bean id="defaultEasyImportService"
+          class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyImportService">
+        <property name="importService" ref="importService"/>
+    </bean>       
 			
 </beans>
