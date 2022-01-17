@@ -13,6 +13,6 @@ public interface EasyGitService
 
 	GIT_STATUS pullRepo(String repoURL, String repoPath, String branch) throws Exception;
 
-	String getEasyModulesDir();
+	String getEasyExtensionsDir();
 
 }

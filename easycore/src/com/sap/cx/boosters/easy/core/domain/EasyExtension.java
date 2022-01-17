@@ -6,14 +6,14 @@ package com.sap.cx.boosters.easy.core.domain;
 /**
  *
  */
-public class EasyModule
+public class EasyExtension
 {
 	private String name;
 	private String version;
 	private String init;
 	private String path;
 
-	public EasyModule()
+	public EasyExtension()
 	{
 
 	}

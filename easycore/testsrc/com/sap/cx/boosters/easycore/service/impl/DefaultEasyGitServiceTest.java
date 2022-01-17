@@ -32,7 +32,7 @@ import com.sap.cx.boosters.easy.core.service.impl.DefaultEasyGitService;
 @UnitTest
 public class DefaultEasyGitServiceTest
 {
-	private static final String GIT_SERVICE_TEST = "git_service_test";
+	private static final String GIT_TEMP_DIR = "git_service_test";
 	private static final Logger LOG = Logger.getLogger(DefaultEasyGitServiceTest.class);
 
 	@Mock
@@ -46,8 +46,9 @@ public class DefaultEasyGitServiceTest
 	{
 		MockitoAnnotations.initMocks(this);
 		when(configurationService.getConfiguration()).thenReturn(configuration);
-		when(configuration.getString("easy.modules.repoURL")).thenReturn("https://github.com/YannickRobin/easy_modules.git");
-		when(configuration.getString("easy.modules.repoBranch")).thenReturn("");
+		when(configuration.getString("easy.extensions_repo.url"))
+				.thenReturn("https://github.com/YannickRobin/easy_extensions_demo.git");
+		when(configuration.getString("easy.extensions_repo.branch")).thenReturn("");
 
 		easyGitService = new DefaultEasyGitService();
 		easyGitService.setConfigurationService(configurationService);
@@ -57,7 +58,7 @@ public class DefaultEasyGitServiceTest
 	public void testPullRepo() throws Exception
 	{
 		// given
-		final String repoURL = "https://github.com/YannickRobin/easy_modules.git";
+		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
 		final String repoBranch = "";
 		final String path = getEmptyTempDir();
 
@@ -73,7 +74,7 @@ public class DefaultEasyGitServiceTest
 	public void testCheckout() throws Exception
 	{
 		// given
-		final String repoURL = "https://github.com/YannickRobin/easy_modules.git";
+		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
 		final String repoBranch = "";
 		final String path = getEmptyTempDir();
 
@@ -106,7 +107,7 @@ public class DefaultEasyGitServiceTest
 	public void testPullRepoWithBranch() throws Exception
 	{
 		// given
-		final String repoURL = "https://github.com/YannickRobin/easy_modules.git";
+		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
 		final String repoBranch = "test";
 		final String path = getEmptyTempDir();
 
@@ -152,7 +153,7 @@ public class DefaultEasyGitServiceTest
 	public void testBranchNoFound() throws Exception
 	{
 		// given
-		final String repoURL = "https://github.com/YannickRobin/easy_modules.git";
+		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
 		final String repoBranch = "notfound";
 		final String path = getEmptyTempDir();
 
@@ -182,7 +183,7 @@ public class DefaultEasyGitServiceTest
 	private File getTempDir()
 	{
 		final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
-		final File tmpDir = new File(platformTempDir, GIT_SERVICE_TEST);
+		final File tmpDir = new File(platformTempDir, GIT_TEMP_DIR);
 		return tmpDir;
 	}
 

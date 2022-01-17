@@ -27,15 +27,15 @@ import com.sap.cx.boosters.easy.core.service.EasyGitService;
 
 public class DefaultEasyGitService implements EasyGitService
 {
-	private static final String EASY_MODULES_SUB_DIR = "easy_modules";;
+	private static final String EASY_EXTENSIONS_SUB_DIR = "easy_extensions";;
 	private static final Logger LOG = Logger.getLogger(DefaultEasyGitService.class);
 	private ConfigurationService configurationService;
 
 	@Override
 	public GIT_STATUS pullRepo(final String path) throws Exception
 	{
-		final String repoURL = configurationService.getConfiguration().getString("easy.modules.repoURL");
-		final String repoBranch = configurationService.getConfiguration().getString("easy.modules.repoBranch", "");
+		final String repoURL = configurationService.getConfiguration().getString("easy.extensions_repo.url");
+		final String repoBranch = configurationService.getConfiguration().getString("easy.extensions_repo.branch", "");
 
 		if (repoURL == null)
 		{
@@ -134,11 +134,11 @@ public class DefaultEasyGitService implements EasyGitService
 		return null;
 	}
 
-	public String getEasyModulesDir()
+	public String getEasyExtensionsDir()
 	{
 		final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
 
-		final File tmpDir = new File(platformTempDir, EASY_MODULES_SUB_DIR);
+		final File tmpDir = new File(platformTempDir, EASY_EXTENSIONS_SUB_DIR);
 		if (!tmpDir.isDirectory() && !tmpDir.mkdirs())
 		{
 			LOG.warn("Failed to create tmp directory '" + tmpDir.getAbsolutePath() + "'.");

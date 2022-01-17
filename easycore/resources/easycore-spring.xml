@@ -28,9 +28,9 @@
         <property name="configurationService" ref="configurationService"/>
     </bean>
        
-    <alias name="defaultEasyModuleService" alias="easyModuleService"/>
-    <bean id="defaultEasyModuleService"
-          class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyModuleService">
+    <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
+    <bean id="defaultEasyExtensionService"
+          class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService">
         <property name="easyGitService" ref="easyGitService"/>
         <property name="easyImportService" ref="easyImportService"/>
     </bean>
