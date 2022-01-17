@@ -39,8 +39,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	private static final Logger LOG = Logger.getLogger(DefaultEasyExtensionService.class);
 	private EasyGitService easyGitService;
 	private EasyImportService easyImportService;
-
 	private List<EasyExtension> easyExtensions;
+
 	private GroovyScriptEngine engine;
 
 	@Override
@@ -78,14 +78,24 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			loadEasyExtension(easyExtension, initProperties, initScript, initImpex);
 		}
 
-		final String[] easyExtensionsPaths = new String[easyExtensions.size()];
+		final String[] easyGroovySrcExtensionsPaths = new String[easyExtensions.size()];
 		for (int i = 0; i < easyExtensions.size(); i++)
 		{
+
 			final EasyExtension easyExtension = easyExtensions.get(i);
-			easyExtensionsPaths[i] = easyExtension.getPath();
+			String groovySrcExtensionPath = easyExtension.getPath();
+			final String groovyMainPath = easyExtension.getGroovyMainPath();
+
+			if (groovyMainPath != null && !groovyMainPath.contentEquals(""))
+			{
+				groovySrcExtensionPath = groovySrcExtensionPath + File.separator + groovyMainPath;
+			}
+
+			easyGroovySrcExtensionsPaths[i] = groovySrcExtensionPath;
+			LOG.info("[" + easyExtension.getName() + "] Add Groovy source extension path " + groovySrcExtensionPath);
 		}
 
-		engine = new GroovyScriptEngine(easyExtensionsPaths);
+		engine = new GroovyScriptEngine(easyGroovySrcExtensionsPaths);
 	}
 
 	@Override
@@ -114,12 +124,15 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		LOG.info("Loading Easy Extension " + easyExtensionDir.getName());
 
 		final EasyExtension easyExtension = new EasyExtension();
-		easyExtension.setPath(easyExtensionDir.getAbsolutePath());
 		final JsonSlurper jsonSlurper = new JsonSlurper();
 		final LazyMap easyJsonMap = (LazyMap) jsonSlurper.parse(easyExtensionJsonFile);
+
 		easyExtension.setName((String) easyJsonMap.get("name"));
 		easyExtension.setVersion((String) easyJsonMap.get("version"));
+		easyExtension.setPath(easyExtensionDir.getAbsolutePath());
 		easyExtension.setInit((String) easyJsonMap.get("init"));
+		easyExtension.setGroovyMainPath((String) easyJsonMap.get("groovy_main_path"));
+		easyExtension.setGroovyTestPath((String) easyJsonMap.get("groovy_test_path"));
 
 		easyExtensions.add(easyExtension);
 
@@ -293,6 +306,23 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	public void setEasyImportService(final EasyImportService easyImportService)
 	{
 		this.easyImportService = easyImportService;
+	}
+
+	/**
+	 * @return the easyExtensions
+	 */
+	public List<EasyExtension> getEasyExtensions()
+	{
+		return easyExtensions;
+	}
+
+	/**
+	 * @param easyExtensions
+	 *           the easyExtensions to set
+	 */
+	public void setEasyExtensions(final List<EasyExtension> easyExtensions)
+	{
+		this.easyExtensions = easyExtensions;
 	}
 
 }

@@ -8,14 +8,23 @@ package com.sap.cx.boosters.easy.core.domain;
  */
 public class EasyExtension
 {
+
 	private String name;
 	private String version;
-	private String init;
 	private String path;
+	private String init;
+	private String groovyMainPath;
+	private String groovyTestPath;
 
 	public EasyExtension()
 	{
 
+	}
+
+	@Override
+	public String toString()
+	{
+		return "EasyExtension [name=" + name + ", version=" + version + "]";
 	}
 
 	/**
@@ -53,6 +62,23 @@ public class EasyExtension
 	}
 
 	/**
+	 * @return the path
+	 */
+	public String getPath()
+	{
+		return path;
+	}
+
+	/**
+	 * @param path
+	 *           the path to set
+	 */
+	public void setPath(final String path)
+	{
+		this.path = path;
+	}
+
+	/**
 	 * @return the init
 	 */
 	public String getInit()
@@ -70,19 +96,36 @@ public class EasyExtension
 	}
 
 	/**
-	 * @return the path
+	 * @return the groovySrcPath
 	 */
-	public String getPath()
+	public String getGroovyMainPath()
 	{
-		return path;
+		return groovyMainPath;
 	}
 
 	/**
-	 * @param path
-	 *           the path to set
+	 * @param groovyMainPath
+	 *           the groovyMainPath to set
 	 */
-	public void setPath(final String path)
+	public void setGroovyMainPath(final String groovyMainPath)
 	{
-		this.path = path;
+		this.groovyMainPath = groovyMainPath;
+	}
+
+	/**
+	 * @return the groovyTestPath
+	 */
+	public String getGroovyTestPath()
+	{
+		return groovyTestPath;
+	}
+
+	/**
+	 * @param groovyTestPath
+	 *           the groovyTestPath to set
+	 */
+	public void setGroovyTestPath(final String groovyTestPath)
+	{
+		this.groovyTestPath = groovyTestPath;
 	}
 }
