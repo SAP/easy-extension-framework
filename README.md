@@ -11,10 +11,10 @@ With *Easy Core*, you can implement your customizations as *Easy Modules* and de
 To configure your repo, add the following properties in your *local.properties* file
 
 ```
-easy.modules.repoUR=
-easy.modules.repoBranch.repoBranch=
+easy.extensions_repo.url=
+easy.extensions_repo.branch=
 ```
-Here is an example of Repo that contains pre-built *Easy Modules* for SAP Commerce Cloud: https://github.com/YannickRobin/easy_modules
+Here is an example of repo that contains pre-built *Easy Extensions* for SAP Commerce Cloud: https://github.com/YannickRobin/easy_extensions_demo
 
 ### Hello World
-See an Hello World module example here: https://github.com/YannickRobin/easy_modules/tree/main/helloworld
+See an Hello World extension here: https://github.com/YannickRobin/easy_extensions_demo/tree/main/helloworld
