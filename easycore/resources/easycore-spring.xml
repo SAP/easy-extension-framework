@@ -16,11 +16,16 @@
     </bean>
 
     <bean id="easyCoreService" class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyCoreService">
-        <!-- setter injection example -->
         <property name="modelService" ref="modelService"/>
         <property name="mediaService" ref="mediaService"/>
         <property name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.EasyExecuteOnStartup" init-method="execute">
+	   <constructor-arg ref="tenantFactory" />
+	   <constructor-arg ref="typeService" />
+	   <constructor-arg ref="easyExtensionService" />	   
+	</bean>    
     
     <alias name="defaultEasyGitService" alias="easyGitService"/>
     <bean id="defaultEasyGitService"
@@ -39,6 +44,11 @@
     <bean id="defaultEasyImportService"
           class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyImportService">
         <property name="importService" ref="importService"/>
-    </bean>       
+    </bean>
+    
+    <alias name="defaultEasyTestBeanService" alias="easyTestBeanService"/>    
+    <bean id="defaultEasyTestBeanService"
+          class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyTestBeanService">
+    </bean>          
 			
 </beans>

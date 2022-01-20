@@ -229,6 +229,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		{
 			engine = new GroovyScriptEngine(easyExtension.getPath());
 
+			LOG.info("Spring context: " + de.hybris.platform.core.Registry.getApplicationContext());
+
 			final Binding binding = new Binding();
 			binding.setVariable("spring", de.hybris.platform.core.Registry.getApplicationContext());
 			binding.setVariable("out", System.out);

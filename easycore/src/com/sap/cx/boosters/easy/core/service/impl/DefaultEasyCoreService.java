@@ -94,4 +94,5 @@ public class DefaultEasyCoreService implements EasyCoreService
 	{
 		this.flexibleSearchService = flexibleSearchService;
 	}
+
 }
