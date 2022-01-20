@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.util.List;
 
 import org.apache.commons.io.FileUtils;
-import org.apache.log4j.Logger;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
@@ -20,6 +19,8 @@ import org.eclipse.jgit.errors.RepositoryNotFoundException;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
@@ -27,8 +28,10 @@ import com.sap.cx.boosters.easy.core.service.EasyGitService;
 
 public class DefaultEasyGitService implements EasyGitService
 {
+	private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyGitService.class);
+
 	private static final String EASY_EXTENSIONS_SUB_DIR = "easy_extensions";;
-	private static final Logger LOG = Logger.getLogger(DefaultEasyGitService.class);
+
 	private ConfigurationService configurationService;
 
 	@Override

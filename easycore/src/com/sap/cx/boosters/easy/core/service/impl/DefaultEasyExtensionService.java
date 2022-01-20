@@ -17,7 +17,8 @@ import java.util.Map.Entry;
 import java.util.Properties;
 
 import org.apache.groovy.json.internal.LazyMap;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
@@ -33,10 +34,12 @@ import groovy.util.ScriptException;
 
 public class DefaultEasyExtensionService implements EasyExtensionService
 {
+	private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyExtensionService.class);
+
 	private static final String EASY_JSON_FILENAME = "easy.json";
 	private static final String EASY_PROPERTIES_FILENAME = "easy.properties";
 	private static final String EASY_IMPEX_FILENAME = "easy.impex";
-	private static final Logger LOG = Logger.getLogger(DefaultEasyExtensionService.class);
+
 	private EasyGitService easyGitService;
 	private EasyImportService easyImportService;
 	private List<EasyExtension> easyExtensions;

@@ -12,7 +12,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.sap.cx.boosters.easy.core.service.EasyImportService;
 
@@ -21,7 +22,7 @@ import com.sap.cx.boosters.easy.core.service.EasyImportService;
  */
 public class DefaultEasyImportService implements EasyImportService
 {
-	private static final Logger LOG = Logger.getLogger(DefaultEasyImportService.class);
+	private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyImportService.class);
 	private final String fileEncoding = "UTF-8";
 	private ImportService importService;
 
