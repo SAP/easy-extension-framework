@@ -13,12 +13,16 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
 
 import org.apache.groovy.json.internal.LazyMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader;
+import org.springframework.beans.factory.support.BeanDefinitionRegistry;
+import org.springframework.context.ApplicationContext;
 
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
@@ -45,6 +49,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	private List<EasyExtension> easyExtensions;
 
 	private GroovyScriptEngine engine;
+	private ApplicationContext applicationContext;
 
 	@Override
 	public GroovyScriptEngine getGroovyScriptEngine() throws Exception
@@ -58,9 +63,18 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	}
 
 	@Override
+	/**
+	 * Reload easy extensions: pull the extensions from the repository, initialize the properties, execute Init Groovy
+	 * script and initialize easy ImpEx file
+	 */
 	public synchronized void reloadEasyExtensions() throws Exception
 	{
 		reloadEasyExtensions(true, true, true, true);
+	}
+
+	public synchronized void reloadEasyBeans() throws Exception
+	{
+		reloadEasyExtensions(false, false, true, false);
 	}
 
 	@Override
@@ -120,7 +134,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		final File easyExtensionJsonFile = new File(easyExtensionDir, EASY_JSON_FILENAME);
 		if (!easyExtensionJsonFile.exists() || !easyExtensionJsonFile.isFile())
 		{
-			LOG.info("Loading Easy Extension " + easyExtensionDir.getAbsolutePath() + " failed. File 'easy.json' is missing.");
+			LOG.debug("Loading Easy Extension " + easyExtensionDir.getAbsolutePath() + " failed. File 'easy.json' is missing.");
 			return;
 		}
 
@@ -146,6 +160,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			final boolean initImpex) throws Exception
 	{
 		initProperties(easyExtension, initProperties);
+		loadBeans(easyExtension, false);
 		initScript(easyExtension, initScript);
 		initImpEx(easyExtension, initImpex);
 	}
@@ -206,6 +221,29 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 	}
 
+	private void loadBeans(final EasyExtension easyExtension, final boolean loadBeans)
+	{
+		if (!loadBeans)
+		{
+			return;
+		}
+
+		final File beansFile = new File(easyExtension.getPath() + File.separator + "EasyBeans.groovy");
+		if (!beansFile.exists())
+		{
+			LOG.info("Init Easy Extension " + easyExtension.getName() + " failed. File 'easy.beans' is missing.");
+			return;
+		}
+
+		LOG.info("Load beans for Easy Extension " + easyExtension.getName() + "...");
+
+		final GroovyBeanDefinitionReader reader = new GroovyBeanDefinitionReader(
+				(BeanDefinitionRegistry) de.hybris.platform.core.Registry.getApplicationContext());
+
+		reader.loadBeanDefinitions("file:" + beansFile.getAbsolutePath());
+	}
+
+
 	private void initScript(final EasyExtension easyExtension, final boolean initScript)
 	{
 		if (!initScript)
@@ -226,19 +264,20 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			return;
 		}
 
+
+
 		LOG.info("Initializing Easy Extension " + easyExtension.getName() + "...");
 		GroovyScriptEngine engine;
 		try
 		{
 			engine = new GroovyScriptEngine(easyExtension.getPath());
 
-			LOG.info("Spring context: " + de.hybris.platform.core.Registry.getApplicationContext());
-
 			final Binding binding = new Binding();
-			binding.setVariable("spring", de.hybris.platform.core.Registry.getApplicationContext());
+			binding.setVariable("spring", getApplicationContext());
 			binding.setVariable("out", System.out);
 			binding.setVariable("err", System.err);
-			engine.run(initRelativeFilePath, binding);
+
+			final Map easyResults = (Map) engine.run(initRelativeFilePath, binding);
 
 			LOG.info("Easy Extension " + easyExtension.getName() + " initialized");
 		}
@@ -328,6 +367,23 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	public void setEasyExtensions(final List<EasyExtension> easyExtensions)
 	{
 		this.easyExtensions = easyExtensions;
+	}
+
+	/**
+	 * @return the applicationContext
+	 */
+	public ApplicationContext getApplicationContext()
+	{
+		return applicationContext;
+	}
+
+	/**
+	 * @param applicationContext
+	 *           the applicationContext to set
+	 */
+	public void setApplicationContext(final ApplicationContext applicationContext)
+	{
+		this.applicationContext = applicationContext;
 	}
 
 }

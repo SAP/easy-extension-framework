@@ -5,6 +5,8 @@ package com.sap.cx.boosters.easy.core.service;
 
 import java.io.File;
 
+import org.springframework.context.ApplicationContext;
+
 import groovy.util.GroovyScriptEngine;
 
 
@@ -14,10 +16,14 @@ public interface EasyExtensionService
 
 	void reloadEasyExtensions() throws Exception;
 
+	void reloadEasyBeans() throws Exception;
+
 	void reloadEasyExtensions(boolean pullRepo, boolean initProperties, boolean initScript, boolean initImpex) throws Exception;
 
 	void loadEasyExtension(File easyExtension) throws Exception;
 
 	void loadEasyExtension(File easyExtensionDir, boolean initProperties, boolean initScript, boolean initImpex) throws Exception;
+
+	void setApplicationContext(final ApplicationContext applicationContext);
 
 }
