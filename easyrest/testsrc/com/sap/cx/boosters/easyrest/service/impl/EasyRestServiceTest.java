@@ -6,9 +6,9 @@ package com.sap.cx.boosters.easyrest.service.impl;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
-import com.auth0.jwt.exceptions.JWTCreationException;
-import com.sap.cx.boosters.easyrest.security.util.JwtUtil;
+import com.sap.cx.boosters.easyrest.constants.EasyRestConstants;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
+import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
@@ -20,6 +20,7 @@ import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.junit.Before;
 import org.junit.Test;
+import org.springframework.http.HttpHeaders;
 
 import javax.annotation.Resource;
 import java.io.IOException;
@@ -60,10 +61,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 	@Test public void
 	test_valid_get() {
 		when()
-				.get("https://localhost:9002/easyrest/testGet?firstname={firstname}", "Yannick")
-				.then()
-				.body(equalTo("hello Yannick"))
-				.statusCode(200);
+            .get("https://localhost:9002/easyrest/testGet?firstname={firstname}", "Yannick")
+        .then()
+        	.body(equalTo("hello Yannick"))
+			.header(HttpHeaders.CACHE_CONTROL, EasyRestConstants.DEFAULT_EASY_REST_HTTP_CACHE)
+            .statusCode(200);
 	}
 
 	@Test public void

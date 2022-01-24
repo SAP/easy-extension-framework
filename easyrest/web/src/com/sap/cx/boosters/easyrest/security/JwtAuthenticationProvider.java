@@ -1,7 +1,7 @@
 package com.sap.cx.boosters.easyrest.security;
 
 import com.auth0.jwt.interfaces.DecodedJWT;
-import com.sap.cx.boosters.easyrest.security.util.JwtUtil;
+import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
 import de.hybris.platform.catalog.model.CatalogVersionModel;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.core.model.user.UserModel;

@@ -8,6 +8,7 @@ gensrc
 lib
 **/lib/*
  
+**/eclipsebin/* 
 # Folders to ignore at the root of the repository
 log/
 temp/

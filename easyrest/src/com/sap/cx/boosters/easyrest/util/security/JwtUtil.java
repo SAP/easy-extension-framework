@@ -1,4 +1,4 @@
-package com.sap.cx.boosters.easyrest.security.util;
+package com.sap.cx.boosters.easyrest.util.security;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
