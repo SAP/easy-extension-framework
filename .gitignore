@@ -1,10 +1,12 @@
 # Folders to ignore, whatever the place they are
- 
+.DS_Store 
 .metadata
 classes
 hybris/bin/**/bin
 gensrc
 .settings
+lib
+**/lib/*
  
 # Folders to ignore at the root of the repository
 log/
