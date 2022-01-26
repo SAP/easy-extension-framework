@@ -4,6 +4,8 @@
 
 package com.sap.cx.boosters.easyrest.controller;
 
+import com.sap.cx.boosters.easyrest.EasyRestContext;
+import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.util.http.RequestHandler;
 import com.sap.cx.boosters.easyrest.util.http.ResponseHandler;
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
@@ -129,27 +131,22 @@ public class EasyRestController {
 			return responseError;
 		
 		//execute Groovy
-		Map<String, Object> ctx = getEasyRestContext(body, path, parameters, requestHeaders, easyrest);
+		final EasyRestContext ctx = buildContext(body, path, parameters, requestHeaders, easyrest);
 
 		LOG.debug("[process] Execute script");
-        Map<String, Object> response = easyRestService.execute(easyrest.getScript(), ctx);
-        return responseHandler.getResponse(easyrest, response);
+		final EasyRestResponse response = easyRestService.execute(ctx);
+		return responseHandler.getResponse(easyrest, response);
 	}
 
-	private Map<String, Object> getEasyRestContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, EasyRestModel easyrest) {
-		Map<String, Object> ctx = new HashMap<String, Object>();
-		ctx.put("path", path);
-		ctx.put("parameters", parameters);
-		//ctx.put("pathParameters", param);
-
-		if (body != null && easyrest.getFormat().equals(RequestDataFormat.JSON))
-		{
-			JsonSlurper jsonSlurper = new JsonSlurper();
-			ctx.put("body", jsonSlurper.parseText(body));
-		}
-
-		ctx.put("secret", easyrest.getSecret());
-		ctx.put("headers", requestHeaders);
+	private EasyRestContext buildContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, EasyRestModel easyrest) {
+		EasyRestContext ctx = new EasyRestContext();
+		ctx.setBody(body);
+		ctx.setPath(path);
+		ctx.setParameters(parameters);
+		ctx.setRequestHeaders(requestHeaders);
+		ctx.setSecret(easyrest.getSecret());
+		ctx.setScript(easyrest.getScript());
+		ctx.setEasyRest(easyrest);
 		return ctx;
 	}
 

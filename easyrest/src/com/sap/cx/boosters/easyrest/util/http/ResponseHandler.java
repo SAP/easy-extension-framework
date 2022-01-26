@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easyrest.util.http;
 
+import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.apache.commons.configuration.Configuration;
@@ -21,14 +22,15 @@ public class ResponseHandler {
     @Autowired
     private ConfigurationService configurationService;
 
-    public ResponseEntity<String> getResponse(EasyRestModel easyrest, Map<String, Object> easyRestResponse) {
-        return ResponseEntity.status((Integer) easyRestResponse.get("responseCode"))
+    public ResponseEntity<String> getResponse(EasyRestModel easyrest, EasyRestResponse easyRestResponse) {
+        return ResponseEntity.status(easyRestResponse.getResponseCode())
                              .headers(getResponseHeaders(easyrest, easyRestResponse))
-                             .body((String) easyRestResponse.get("body"));
+                             .body(easyRestResponse.getBody());
     }
 
-    private HttpHeaders getResponseHeaders(EasyRestModel easyrest, Map<String, Object> easyRestResponse) {
+    private HttpHeaders getResponseHeaders(EasyRestModel easyrest, EasyRestResponse easyRestResponse) {
         HttpHeaders responseHttpHeaders = new HttpHeaders();
+        final Map<String, Object> responseMap = easyRestResponse.toMap();
 
         //set content type
         responseHttpHeaders.set(HttpHeaders.CONTENT_TYPE, easyrest.getContentTypeText());
@@ -37,7 +39,7 @@ public class ResponseHandler {
 
         //set custom header
         @SuppressWarnings("unchecked")
-        Map<String, String> responseHeaders = (Map<String, String>) easyRestResponse.get("headers");
+        Map<String, String> responseHeaders = (Map<String, String>) responseMap.get("headers");
         if (responseHeaders != null) {
             for (var entry : responseHeaders.entrySet()) {
                 responseHttpHeaders.set(entry.getKey(), entry.getValue());
