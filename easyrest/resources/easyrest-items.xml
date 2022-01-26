@@ -44,7 +44,7 @@
 	</enumtypes>
 
 	<itemtypes>
-		<itemtype code="EasyRest" extends="GenericItem" autocreate="true" generate="true" >
+		<itemtype code="EasyRest" autocreate="true" generate="true" >
 			<description>EasyRest configuration</description>
 			<deployment table="EasyRest" typecode="21000"/>
 				<attributes>
