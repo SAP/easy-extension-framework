@@ -19,3 +19,5 @@ platformhome.properties
 **gensrc/
 **eclipsebin/
 **dist/
+.DS_Store
+easycore/build.xml
