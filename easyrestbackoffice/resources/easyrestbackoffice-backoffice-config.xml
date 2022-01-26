@@ -22,8 +22,10 @@
 	<!-- Explorer Tree configuration -->
    	<context component="explorer-tree" parent="auto" merge-by="module" >
       <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
-         <n:navigation-node id="EasyRest" merge-mode="append">
-		    <n:type-node id="EasyRest" code="EasyRest"/>
+         <n:navigation-node id="hmc_navnode_easy" merge-mode="append">
+		 	<n:navigation-node id="hmc_navnode_easyrest" merge-mode="append">
+		    	<n:type-node id="hmc_typenode_easyrestservice" code="EasyRest"/>
+			</n:navigation-node>
          </n:navigation-node>
       </n:explorer-tree>
    	</context>
@@ -113,7 +115,7 @@
 	    	</editorArea:editorArea>		   	
 	    </context>   
 	
-		<context component="create-wizard" merge-by="type" parent="GenericItem">
+		<context component="create-wizard">
 			<wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="as-easyrest-create-wizard"
 				title="create.title(ctx.TYPE_CODE)">
 				<wz:prepare id="prepare">
@@ -127,8 +129,7 @@
 							<wz:property qualifier="SSL" />
 							<wz:property qualifier="Method" />
 							<wz:property qualifier="Format" />
-							<wz:property qualifier="Script" />
-							<wz:property qualifier="creationtime" />																		
+							<wz:property qualifier="Script" />																		
 						</wz:property-list>
 					</wz:content>
 					<wz:navigation id="step1.navigation">
