@@ -29,6 +29,8 @@ return response";testGET summary;testGET description;"[
                 ""schema"" : {
                     ""type"" : ""string""
                 }
+            }
+        }
     }
 }"
                         ;testPathParameters;testPathParameters/{firstname}/{lastname};true;GET;NONE;NONE;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
@@ -67,6 +69,8 @@ return response";;;"[
                 ""schema"" : {
                     ""type"" : ""string""
                 }
+            }
+        }
     }
 }"
                         ;testPOST_JSON;testPostJSON;true;POST;NONE;JSON;TEXT;"log = org.slf4j.LoggerFactory.getLogger('easyrest');

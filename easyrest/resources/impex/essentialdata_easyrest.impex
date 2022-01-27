@@ -59,7 +59,7 @@ easyRests.each {
    path[method].summary = it.swaggerSummary;
    path[method].description = it.swaggerDescription;
 
-   if (it.scope == com.sap.cx.boosters.easyrest.enums.PermissionScope.OAUTH)
+   if (it.authenticationMethod == com.sap.cx.boosters.easyrest.enums.AuthenticationMethod.OAUTH)
       path[method].security.add([oauth2_password: [], oauth2_clientCredentials: []]);
 
    swaggerParameters = it.swaggerParameters;
