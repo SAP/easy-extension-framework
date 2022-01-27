@@ -98,12 +98,13 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 	@Test public void
 	test_path_parameters() {
 		when()
-				.get("https://localhost:9002/easyrest/testPathParameters/{firstname}/{lastname}", "Yannick", "Robin")
-				.then()
-				.body(equalTo("hello Yannick Robin"))
-				.statusCode(200);
-	}
-
+            .get("https://localhost:9002/easyrest/testPathParameters/{firstname}/{lastname}", "Yannick", "Robin")
+        .then()
+        	.body(equalTo("hello Yannick Robin"))
+			.header(HttpHeaders.CACHE_CONTROL, "no-cache")
+            .statusCode(200);
+	}	
+	
 	@Test public void
 	test_valid_post_json() {
 		Map<String,String> customer = new HashMap<>();
@@ -186,6 +187,18 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.then()
 				.body("access_token", not(isEmptyOrNullString()))
 				.statusCode(200);
+			.contentType(ContentType.URLENC)
+			.formParam("client_id", "easyrest")
+			.formParam("client_secret", "123456")
+			.formParam("grant_type","password")
+			.formParam("username","admin")
+			.formParam("password","nimda")
+		.when()
+            .post("https://localhost:9002/authorizationserver/oauth/token")
+        .then()
+        	.body("access_token", not(isEmptyOrNullString()))
+			.header(HttpHeaders.CACHE_CONTROL, "no-store")
+            .statusCode(200);
 	}
 
 	@Test public void
