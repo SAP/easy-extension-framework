@@ -32,7 +32,6 @@
 	</bean>
 
 	<bean id="easyRestResponseHandler" class="com.sap.cx.boosters.easyrest.util.http.ResponseHandler">
-		<property name="configurationService" ref="configurationService" />
 	</bean>
     
 	<bean id="easyRestRequestDataFormatTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestRequestDataFormatTextHandler"/>

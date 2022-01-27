@@ -19,8 +19,4 @@ public final class EasyRestConstants extends GeneratedEasyRestConstants
 
 	public static final String PLATFORM_LOGO_CODE = "easyrestPlatformLogo";
 	public static final int ITEM_TYPE_CODE_EASYREST = 21000;
-
-	public static final String EASY_REST_HTTP_CACHE = "easyrest.http.cache";
-	public static final String DEFAULT_EASY_REST_HTTP_CACHE = "no-cache";
-
 }

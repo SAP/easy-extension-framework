@@ -64,7 +64,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
             .get("https://localhost:9002/easyrest/testGet?firstname={firstname}", "Yannick")
         .then()
         	.body(equalTo("hello Yannick"))
-			.header(HttpHeaders.CACHE_CONTROL, EasyRestConstants.DEFAULT_EASY_REST_HTTP_CACHE)
+			.header(HttpHeaders.CACHE_CONTROL, "no-cache")
             .statusCode(200);
 	}
 
