@@ -51,4 +51,9 @@ base.properties
 **/tags/addons
 **/messages/addons
 *_bof.jar
-
+**eclipsebin/
+**dist/
+**gensrc/
+**classes/
+*.springBeans
+*.springBeans.new
