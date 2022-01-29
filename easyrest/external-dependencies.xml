@@ -27,5 +27,23 @@
 			<version>4.2.0</version>
 			<scope>test</scope>
 		</dependency>
+       <dependency>
+           <groupId>io.rest-assured</groupId>
+           <artifactId>rest-assured-common</artifactId>
+           <version>4.2.0</version>
+           <scope>test</scope>
+       </dependency>		
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-path</artifactId>
+            <version>4.2.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>xml-path</artifactId>
+            <version>4.2.0</version>
+            <scope>test</scope>
+        </dependency>
 	</dependencies>
 </project>
