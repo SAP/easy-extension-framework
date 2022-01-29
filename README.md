@@ -14,7 +14,11 @@ To configure your repo, add the following properties in your *local.properties* 
 easy.extensions_repo.url=
 easy.extensions_repo.branch=
 ```
-Here is an example of repo that contains pre-built *Easy Extensions* for SAP Commerce Cloud: https://github.com/YannickRobin/easy_extensions_demo
 
-### Hello World
-See an Hello World extension here: https://github.com/YannickRobin/easy_extensions_demo/tree/main/helloworld
+Here is an example of repo that contains pre-built *Easy Extensions* for SAP Commerce Cloud that you can use for testing purpose: 
+```
+easy.extensions_repo.url=https://github.com/YannickRobin/easy_extensions_demo
+easy.extensions_repo.branch=
+```
+
+Check the _Hello World_ extension here: https://github.com/YannickRobin/easy_extensions_demo/tree/main/helloworld
