@@ -12,7 +12,10 @@
     	            
         <coremodule generated="true" manager="com.sap.cx.boosters.easy.core.jalo.EasyCoreManager" 
         packageroot="com.sap.cx.boosters.easy.core"/>
-        
+ 
+     <!--<webmodule jspcompile="false" webroot="/easycore"/>-->
+        <meta key="hac-module" value="true"/>
+       
     </extension>
 
 </extensioninfo>

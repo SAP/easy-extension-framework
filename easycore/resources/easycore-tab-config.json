@@ -1,0 +1,13 @@
+[
+  {
+    "basePath": "/easyresthac",
+    "mainTabLabel": "EasyRest",
+    "subTabs": [
+      {
+        "path": "/extensions/",
+        "label": "Extensions",
+        "skipPrefix": false
+      }
+    ]
+  }
+]

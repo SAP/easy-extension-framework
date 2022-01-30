@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry kind="src" output="eclipsebin/classes" path="gensrc"/>
+	<classpathentry kind="src" output="hac/classes" path="hac/src"/>
+	<classpathentry kind="src" output="hac/testclasses" path="hac/testsrc"/>
 	<classpathentry kind="src" output="eclipsebin/classes" path="testsrc"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER">
 		<attributes>
@@ -9,7 +11,7 @@
 	</classpathentry>
 	<classpathentry kind="src" path="/platform"/>
 	<classpathentry exported="true" kind="lib" path="resources"/>
-	<classpathentry kind="src" output="eclipsebin/classes" path="src"/>
+	<classpathentry kind="src" output="classes" path="src"/>
 	<classpathentry exported="true" kind="lib" path="lib/nashorn-commonjs-modules-1.0.9.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/org.eclipse.jgit-5.11.0.202103091610-r.jar"/>
 	<classpathentry kind="output" path="eclipsebin/notused"/>
