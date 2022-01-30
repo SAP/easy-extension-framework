@@ -44,11 +44,13 @@ $(document).ready(function() {
                 'X-CSRF-TOKEN': token
             },
             success: function(data) {
+            	location.reload();
             	return true;
             },
             error: hac.global.err
         });
 
+    	location.reload();
 	});
 
 	$("#updateConfig-button").click(function(event) {
@@ -65,35 +67,15 @@ $(document).ready(function() {
                 'X-CSRF-TOKEN': token
             },
             success: function(data) {
+            	location.reload();
             	return true;
             },
             error: hac.global.err
         });
 		
 		location.reload();
-    	return true;
     });
 
-
-    var dataTable = $('#result-table').dataTable({
-        "processing": true,
-        "paging": false,
-        "ajax": {
-            "url": $('#result-table').attr('data-url'),
-            "dataSrc": "",
-            "data": function(data) {
-                data.uuid = scriptUid;
-            }
-        },
-        "columns": [
-            {"data": "node"},
-            {"data": "clusterGroupAndHostName"},
-            {"data": "executionResult"},
-            {"data": "outputText"},
-            {"data": "stacktraceText"}
-        ]
-    });
-    setInterval(function() { dataTable.api().ajax.reload();}, 60000);
 
 
 });

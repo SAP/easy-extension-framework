@@ -49,11 +49,9 @@
 					<div id="Refresh">
 					
 						<div>
-							<p><strong></strong> Click <strong>Refresh Extensions</strong> button to redeploy the latest extensions from Repo.</p>
 							<button id="redeployExtn-button" style="float:right" data-url="${redeployExtUrl}" >Refresh Extensions</button>
 						</div>
 						<div>
-							<p><strong></strong> Click <strong>Refresh Beans</strong> button to redeploy the latest beans from Repo.</p>
 							<button id="redeployBean-button" style="float:right" data-url="${redeployBeanUrl}" >Refresh Beans</button>
 						</div>
 
