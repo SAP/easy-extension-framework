@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
 	<classpathentry kind="src" output="eclipsebin/classes" path="gensrc"/>
+	<classpathentry kind="src" output="hac/classes" path="hac/src"/>
+	<classpathentry kind="src" output="hac/testclasses" path="hac/testsrc"/>
 	<classpathentry kind="src" output="eclipsebin/classes" path="testsrc"/>
 	<classpathentry exported="true" kind="lib" path="lib/org.eclipse.jgit-6.0.0.202111291000-r.jar"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER">
@@ -11,5 +13,6 @@
 	<classpathentry kind="src" path="/platform"/>
 	<classpathentry exported="true" kind="lib" path="resources"/>
 	<classpathentry kind="src" output="eclipsebin/classes" path="src"/>
+	<classpathentry kind="src" output="classes" path="src"/>
 	<classpathentry kind="output" path="eclipsebin/notused"/>
 </classpath>

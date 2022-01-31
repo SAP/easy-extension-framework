@@ -51,5 +51,16 @@
     <bean id="defaultEasyTestBeanService"
           class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyTestBeanService">
     </bean>          
+    
+   	<bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">
+		<property name="resource" value="classpath:easycore-tab-config.json"/>
+	</bean>
+    
+	<bean id="easyExtRedeployListener"
+		class="com.sap.cx.boosters.easy.core.listener.EasyExtRedeployListener"
+		parent="abstractEventListener">
+		<constructor-arg ref="configurationService"/>
+		<constructor-arg ref="easyExtensionService"/>
+	</bean>
 			
 </beans>
