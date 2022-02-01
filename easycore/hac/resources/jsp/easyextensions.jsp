@@ -5,21 +5,45 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="hac" uri="/WEB-INF/custom.tld" %>
 
-<c:url var="redeployExtUrl" value="/easyresthac/redeployExtns"/>
-<c:url var="redeployBeanUrl" value="/easyresthac/redeployBeans"/>
-<c:url var="configUpdateUrl" value="/easyresthac/configUpdate"/>
+<c:url var="redeployExtUrl" value="/easyhac/redeployExtns"/>
+<c:url var="redeployBeanUrl" value="/easyhac/redeployBeans"/>
+<c:url var="configUpdateUrl" value="/easyhac/configUpdate"/>
 
 <html>
 <head>
 	<title>${pageTitle}</title>
-	<link rel="stylesheet" href="<c:url value="/static/css/table.css"/>" type="text/css" media="screen, projection" />
-	<link rel="stylesheet" href="<c:url value="/static/css/onoff.css"/>" type="text/css" media="screen, projection" />
-	<link rel="stylesheet" href="<c:url value="/static/css/config/config.css"/>" type="text/css" media="screen, projection" />
 
 	<script type="text/javascript" src="<c:url value="/static/js/easyextensions.js"/>"></script>	
 </head>
 	<body>
 		<div class="prepend-top span-17 colborder" id="content">
+		
+			<div>		
+				<div id="configProps" >
+					<table id="Config-Params">
+							<tr>
+								<td><strong>Easy Extensions Repo URL :</strong></td>
+								<td><input type="text" id="repoURL" value= "${repoURL}" style="width:400px height:18px" /></td>
+							</tr>
+							<tr>
+								<td><strong>Easy Extensions Repo Branch :</strong></td>
+								<td><input type="text" id="repoBranch" value= "${repoBranch}" style="width:400px height:18px" /></td>
+							</tr>
+							<tr>
+								<td></td>
+								<td>
+									<div id="Config">
+										<div id="ConfigUpdate" >
+											<p><strong></strong> Click <strong>Update Configuration</strong> to update the config params &nbsp;
+										</div>
+										<button id="updateConfig-button" style="float:right" data-url="${configUpdateUrl}">Update Configuration</button>
+									</div>
+								</td>
+							</tr>
+					</table>
+				</div>			
+			</div>
+		
 			<div class="marginLeft">
 
 				<div>
@@ -60,31 +84,6 @@
 			
 			</div>		
 			
-			<div>		
-				<div id="configProps" >
-					<table id="Config-Params">
-							<tr>
-								<td><strong>Easy Extensions Repo URL :</strong></td>
-								<td><input type="text" id="repoURL" value= "${repoURL}" style="width:400px height:18px" /></td>
-							</tr>
-							<tr>
-								<td><strong>Easy Extensions Repo Branch :</strong></td>
-								<td><input type="text" id="repoBranch" value= "${repoBranch}" style="width:400px height:18px" /></td>
-							</tr>
-							<tr>
-								<td></td>
-								<td>
-									<div id="Config">
-										<div id="ConfigUpdate" >
-											<p><strong></strong> Click <strong>Update Configuration</strong> to update the config params &nbsp;
-										</div>
-										<button id="updateConfig-button" style="float:right" data-url="${configUpdateUrl}">Update Configuration</button>
-									</div>
-								</td>
-							</tr>
-					</table>
-				</div>			
-			</div>
 		</div>
 
 	</body>
