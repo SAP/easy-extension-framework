@@ -1,7 +1,7 @@
 [
   {
     "basePath": "/easyhac",
-    "mainTabLabel": "EasyCore",
+    "mainTabLabel": "Easy",
     "subTabs": [
       {
         "path": "/extensions/",

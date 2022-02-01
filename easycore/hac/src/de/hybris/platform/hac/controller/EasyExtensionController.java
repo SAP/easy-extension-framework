@@ -68,7 +68,6 @@ public class EasyExtensionController
 
 		if (StringUtils.isNotEmpty(repoURL) && StringUtils.isNotEmpty(repoBranch))
 		{
-			getExtensionService().getGroovyScriptEngine();
 			extensions.addAll(getExtensionService().getEasyExtensions());
 			model.addAttribute("easyExtensions", extensions);
 		}

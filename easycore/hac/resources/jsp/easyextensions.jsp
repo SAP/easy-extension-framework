@@ -55,7 +55,7 @@
 									<tr>
 										<th>Name</th>
 										<th>Version</th>
-										<th>Groovy</th>
+										<th>Init</th>
 									</tr>
 								</thead>	
 							<c:forEach items="${easyExtensions}" var="ext">
@@ -73,10 +73,10 @@
 					<div id="Refresh">
 					
 						<div>
-							<button id="redeployExtn-button" style="float:right" data-url="${redeployExtUrl}" >Refresh Extensions</button>
+							<button id="redeployExtn-button" style="float:right" data-url="${redeployExtUrl}">Redeploy Extensions</button>
 						</div>
 						<div>
-							<button id="redeployBean-button" style="float:right" data-url="${redeployBeanUrl}" >Refresh Beans</button>
+							<button id="redeployBean-button" style="float:right" data-url="${redeployBeanUrl}">Reload Beans</button>
 						</div>
 
 					</div>
