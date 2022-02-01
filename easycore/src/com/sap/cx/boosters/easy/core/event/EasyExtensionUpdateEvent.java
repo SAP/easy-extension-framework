@@ -7,6 +7,8 @@ import de.hybris.platform.servicelayer.event.ClusterAwareEvent;
 import de.hybris.platform.servicelayer.event.PublishEventContext;
 import de.hybris.platform.servicelayer.event.events.AbstractEvent;
 
+import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
+
 
 /**
  * Cluster Aware Event to hold repo configuration params
@@ -17,23 +19,26 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 
 	private String repoURL;
 	private String repoBranch;
+	private String ClusterId;
+	private UpdateEventType eventType;
 
 	/**
 	 * Empty constructor
 	 */
-	public EasyExtensionUpdateEvent()
+	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType)
 	{
 		super();
-		this.repoURL = repoURL;
-		this.repoBranch = repoBranch;
+		this.ClusterId = clusterId;
+		this.eventType = eventType;
 	}
 
 	/**
 	 * Default constructor
 	 */
-	public EasyExtensionUpdateEvent(final String repoURL, final String repoBranch)
+	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String repoURL,
+			final String repoBranch)
 	{
-		super();
+		this(clusterId, eventType);
 		this.repoURL = repoURL;
 		this.repoBranch = repoBranch;
 	}
@@ -78,6 +83,38 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 		return true;
 	}
 
+	/**
+	 * @return the clusterId
+	 */
+	public String getClusterId()
+	{
+		return ClusterId;
+	}
 
+	/**
+	 * @param clusterId
+	 *           the clusterId to set
+	 */
+	public void setClusterId(final String clusterId)
+	{
+		ClusterId = clusterId;
+	}
+
+	/**
+	 * @return the eventType
+	 */
+	public UpdateEventType getEventType()
+	{
+		return eventType;
+	}
+
+	/**
+	 * @param eventType
+	 *           the eventType to set
+	 */
+	public void setEventType(final UpdateEventType eventType)
+	{
+		this.eventType = eventType;
+	}
 
 }

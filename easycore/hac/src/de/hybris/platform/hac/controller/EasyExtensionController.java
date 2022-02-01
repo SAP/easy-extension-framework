@@ -24,12 +24,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 
 
 @Controller
-@RequestMapping(value = "/easyresthac/")
+@RequestMapping(value = "/easyhac/")
 public class EasyExtensionController
 {
 
@@ -39,6 +40,8 @@ public class EasyExtensionController
 	private static final String MAIN = "main";
 	private static final String EASY_EXTENSIONS_REPO_BRANCH = "easy.extensions_repo.branch";
 	private static final String EASY_EXTENSIONS_REPO_URL = "easy.extensions_repo.url";
+	private static final String DEFAULT_CLUSTER_ID = "0";
+	private static final String CLUSTER_ID = "cluster.id";
 
 	private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -60,10 +63,6 @@ public class EasyExtensionController
 
 		model.addAttribute("repoURL", repoURL);
 		model.addAttribute("repoBranch", repoBranch);
-
-		model.addAttribute("redeployExtUrl", "easyresthac/");
-		model.addAttribute("redeployBeanUrl", "");
-
 
 		final List<EasyExtension> extensions = new ArrayList<EasyExtension>();
 
@@ -87,7 +86,8 @@ public class EasyExtensionController
 		{
 			LOG.error("Reload Extensions Failed: ", ex);
 		}
-		eventService.publishEvent(new EasyExtensionUpdateEvent());
+		final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
+		eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYEXTENSIONS));
 	}
 
 	@RequestMapping(value = "/redeployBeans", method = RequestMethod.POST)
@@ -101,7 +101,8 @@ public class EasyExtensionController
 		{
 			LOG.error("Reload Extensions Failed: ", ex);
 		}
-		eventService.publishEvent(new EasyExtensionUpdateEvent());
+		final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
+		eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYBEANS));
 	}
 
 	@PostMapping("/configUpdate")
@@ -112,8 +113,10 @@ public class EasyExtensionController
 	{
 		configurationService.getConfiguration().setProperty(EASY_EXTENSIONS_REPO_URL, repoURL);
 		configurationService.getConfiguration().setProperty(EASY_EXTENSIONS_REPO_BRANCH, repoBranch);
+		getExtensionService().reloadEasyExtensions();
 		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
-		eventService.publishEvent(new EasyExtensionUpdateEvent(repoURL, repoBranch));
+		final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
+		eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, repoURL, repoBranch));
 		return listExtensions(model);
 	}
 
