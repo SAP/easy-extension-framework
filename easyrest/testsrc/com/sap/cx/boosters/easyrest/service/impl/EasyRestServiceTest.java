@@ -3,26 +3,39 @@
  */
 package com.sap.cx.boosters.easyrest.service.impl;
 
-import static org.hamcrest.Matchers.equalTo;
-
-import java.util.HashMap;
-import java.util.Map;
-
-import javax.annotation.Resource;
-
-import org.junit.Before;
-import org.junit.Test;
-
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.JWTCreator;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTCreationException;
+import com.sap.cx.boosters.easyrest.security.util.JwtUtil;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
-
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
+import de.hybris.platform.servicelayer.user.UserService;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import org.junit.Before;
+import org.junit.Test;
 
-import static io.restassured.RestAssured.*;
+import javax.annotation.Resource;
+import java.io.IOException;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+
+import static io.restassured.RestAssured.given;
+import static io.restassured.RestAssured.when;
+import static junit.framework.TestCase.assertNotNull;
+import static junit.framework.TestCase.fail;
 import static org.hamcrest.Matchers.*;
 
 
@@ -33,86 +46,90 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 	private EasyRestService easyRestService;
 	@Resource
 	private FlexibleSearchService flexibleSearchService;
+	@Resource
+	private ConfigurationService configurationService;
+	@Resource
+	private UserService userService;
 
 	@Before
 	public void setUp() throws Exception
 	{
 		RestAssured.useRelaxedHTTPSValidation();
 	}
-	
- 	@Test public void
+
+	@Test public void
 	test_valid_get() {
 		when()
-            .get("https://localhost:9002/easyrest/testGet?firstname={firstname}", "Yannick")
-        .then()
-        	.body(equalTo("hello Yannick"))
-            .statusCode(200);
+				.get("https://localhost:9002/easyrest/testGet?firstname={firstname}", "Yannick")
+				.then()
+				.body(equalTo("hello Yannick"))
+				.statusCode(200);
 	}
- 
+
 	@Test public void
 	test_service_not_found() {
 		when()
-            .get("http://localhost:9001/easyrest/testGet2")
-        .then()
-            .body(equalTo("Service not found"))
-            .statusCode(404);
+				.get("http://localhost:9001/easyrest/testGet2")
+				.then()
+				.body(equalTo("Service not found"))
+				.statusCode(404);
 	}
-	
+
 	@Test public void
 	test_should_be_secured() {
 		when()
-            .get("http://localhost:9001/easyrest/testGet")
-        .then()
-            .body(equalTo("Should be secured"))
-            .statusCode(400);
+				.get("http://localhost:9001/easyrest/testGet")
+				.then()
+				.body(equalTo("Should be secured"))
+				.statusCode(400);
 	}
-	
+
 	@Test public void
 	test_invalid_method() {
 		when()
-            .get("http://localhost:9001/easyrest/testPostJSON")
-        .then()
-            .body(equalTo("Invalid method"))
-            .statusCode(404);
-	}	
-	
- 	@Test public void
+				.get("http://localhost:9001/easyrest/testPostJSON")
+				.then()
+				.body(equalTo("Invalid method"))
+				.statusCode(404);
+	}
+
+	@Test public void
 	test_path_parameters() {
 		when()
-            .get("https://localhost:9002/easyrest/testPathParameters/{firstname}/{lastname}", "Yannick", "Robin")
-        .then()
-        	.body(equalTo("hello Yannick Robin"))
-            .statusCode(200);
-	}	
-	
+				.get("https://localhost:9002/easyrest/testPathParameters/{firstname}/{lastname}", "Yannick", "Robin")
+				.then()
+				.body(equalTo("hello Yannick Robin"))
+				.statusCode(200);
+	}
+
 	@Test public void
 	test_valid_post_json() {
 		Map<String,String> customer = new HashMap<>();
 		customer.put("firstname", "Yannick");
 		customer.put("lastname", "Robin");
-		
+
 		given()
-			.contentType(ContentType.JSON)
-			.body(customer)
-		.when()
-            .post("https://localhost:9002/easyrest/testPostJSON")
-        .then()
-        	.body(equalTo("hello Yannick"))
-            .statusCode(200);
+				.contentType(ContentType.JSON)
+				.body(customer)
+				.when()
+				.post("https://localhost:9002/easyrest/testPostJSON")
+				.then()
+				.body(equalTo("hello Yannick"))
+				.statusCode(200);
 	}
-	
+
 	@Test public void
-	test_valid_post_form() {		
+	test_valid_post_form() {
 		given()
-			.contentType(ContentType.URLENC)
-			.formParam("firstname", "Yannick")
-			.formParam("lastname", "Robin")
-		.when()
-            .post("https://localhost:9002/easyrest/testPostForm")
-        .then()
-        	.body(equalTo("hello Yannick"))
-            .statusCode(200);
-	}	
+				.contentType(ContentType.URLENC)
+				.formParam("firstname", "Yannick")
+				.formParam("lastname", "Robin")
+				.when()
+				.post("https://localhost:9002/easyrest/testPostForm")
+				.then()
+				.body(equalTo("hello Yannick"))
+				.statusCode(200);
+	}
 
 
 	@Test public void
@@ -120,124 +137,212 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		Map<String,String> customer = new HashMap<>();
 		customer.put("firstname", "Yannick");
 		customer.put("lastname", "Robin");
-		
+
 		given()
-			.contentType(ContentType.URLENC)
-		.when()
-            .post("https://localhost:9002/easyrest/testPostJSON")
-        .then()
-        	.body(equalTo("Invalid content type"))
-            .statusCode(400);
+				.contentType(ContentType.URLENC)
+				.when()
+				.post("https://localhost:9002/easyrest/testPostJSON")
+				.then()
+				.body(equalTo("Invalid content type"))
+				.statusCode(400);
 	}
-	
+
 	@Test public void
 	test_invalid_json_format() {
 		String invalidJSON = "{\"firstname\":\"Yannick\", \"lastname\":\"Robin}";
-		
+
 		given()
-			.contentType(ContentType.JSON)
-			.body(invalidJSON)
-		.when()
-            .post("https://localhost:9002/easyrest/testPostJSON")
-        .then()
-        	.body(equalTo("Invalid JSON format"))
-            .statusCode(400);
+				.contentType(ContentType.JSON)
+				.body(invalidJSON)
+				.when()
+				.post("https://localhost:9002/easyrest/testPostJSON")
+				.then()
+				.body(equalTo("Invalid JSON format"))
+				.statusCode(400);
 	}
-	
+
 	@Test public void
 	test_not_authenticated() {
 		when()
-            .get("https://localhost:9002/easyrest/testOAuth?firstname=Yannick")
-        .then()
-        	.body(equalTo("Not authenticated"))
-            .statusCode(401);
+				.get("https://localhost:9002/easyrest/testOAuth?firstname=Yannick")
+				.then()
+				.body(equalTo("Not authenticated"))
+				.statusCode(401);
 	}
-	
+
 	@Test public void
 	test_oauth_get_token() {
 		given()
-			.contentType(ContentType.URLENC)
-			.formParam("client_id", "easyrest")
-			.formParam("client_secret", "123456")
-			.formParam("grant_type","password")
-			.formParam("username","admin")
-			.formParam("password","nimda")
-		.when()
-            .post("https://localhost:9002/authorizationserver/oauth/token")
-        .then()
-        	.body("access_token", not(isEmptyOrNullString()))
-            .statusCode(200);
+				.contentType(ContentType.URLENC)
+				.formParam("client_id", "easyrest")
+				.formParam("client_secret", "123456")
+				.formParam("grant_type","password")
+				.formParam("username","admin")
+				.formParam("password","nimda")
+				.when()
+				.post("https://localhost:9002/authorizationserver/oauth/token")
+				.then()
+				.body("access_token", not(isEmptyOrNullString()))
+				.statusCode(200);
 	}
-	
+
 	@Test public void
 	test_valid_oauth() {
 		Response response =
-		given()
-			.contentType(ContentType.URLENC)
-			.formParam("client_id", "easyrest")
-			.formParam("client_secret", "123456")
-			.formParam("grant_type","password")
-			.formParam("username","admin")
-			.formParam("password","nimda")
-		.when()
-            .post("https://localhost:9002/authorizationserver/oauth/token");
-		
+				given()
+						.contentType(ContentType.URLENC)
+						.formParam("client_id", "easyrest")
+						.formParam("client_secret", "123456")
+						.formParam("grant_type","password")
+						.formParam("username","admin")
+						.formParam("password","nimda")
+						.when()
+						.post("https://localhost:9002/authorizationserver/oauth/token");
+
 		String accessToken = response.path("access_token");
-	
+
 		given()
-			.auth().preemptive().oauth2(accessToken).
-		when()
-        	.get("https://localhost:9002/easyrest/testOAuth?firstname=Yannick")
-    	.then()
-    		.body(equalTo("hello Yannick"))
-    		.statusCode(200);  
+				.auth().preemptive().oauth2(accessToken).
+				when()
+				.get("https://localhost:9002/easyrest/testOAuth?firstname=Yannick")
+				.then()
+				.body(equalTo("hello Yannick"))
+				.statusCode(200);
 	}
 
 	@Test public void
 	test_get_current_user() {
 		Response response =
-		given()
-			.contentType(ContentType.URLENC)
-			.formParam("client_id", "easyrest")
-			.formParam("client_secret", "123456")
-			.formParam("grant_type","password")
-			.formParam("username","admin")
-			.formParam("password","nimda")
-		.when()
-            .post("https://localhost:9002/authorizationserver/oauth/token");
-		
+				given()
+						.contentType(ContentType.URLENC)
+						.formParam("client_id", "easyrest")
+						.formParam("client_secret", "123456")
+						.formParam("grant_type","password")
+						.formParam("username","admin")
+						.formParam("password","nimda")
+						.when()
+						.post("https://localhost:9002/authorizationserver/oauth/token");
+
 		String accessToken = response.path("access_token");
-	
+
 		given()
-			.auth().preemptive().oauth2(accessToken).
-		when()
-        	.get("https://localhost:9002/easyrest/getcurrentuser")
-    	.then()
-    		.body(equalTo("Current user name: Administrator"))
-    		.statusCode(200);  
+				.auth().preemptive().oauth2(accessToken).
+				when()
+				.get("https://localhost:9002/easyrest/getcurrentuser")
+				.then()
+				.body(equalTo("Current user name: Administrator"))
+				.statusCode(200);
 	}
-	
- 	@Test public void
+
+	@Test public void
 	test_headers() {
 		when()
-            .get("https://localhost:9002/easyrest/testHeaders")
-        .then()
-        	.header("key","value");
-	}	
-	
+				.get("https://localhost:9002/easyrest/testHeaders")
+				.then()
+				.header("key","value");
+	}
+
 	@Test public void
 	test_flexible_search() {
 		Map<String,String> query = new HashMap<>();
 		query.put("query", "SELECT {pk} FROM {PRODUCT}");
-		
+
 		given()
-			.contentType(ContentType.JSON)
-			.body(query)
-		.when()
-            .post("https://localhost:9002/easyrest/flexsearchtotalcount")
-        .then()
-        	.body(equalTo("0"))
-            .statusCode(200);
-	}	
-	
+				.contentType(ContentType.JSON)
+				.body(query)
+				.when()
+				.post("https://localhost:9002/easyrest/flexsearchtotalcount")
+				.then()
+				.body(equalTo("0"))
+				.statusCode(200);
+	}
+
+	@Test public void
+	test_basic_auth() {
+		when()
+				.get("https://localhost:9002/easyrest/testBasicAuth?firstname={firstname}", "Yannick")
+				.then()
+				.body(equalTo("{\"message\":\"Not authenticated\"}"))
+				.statusCode(401);
+
+		given()
+				.auth()
+				.preemptive()
+				.basic("admin", "nimda")
+				.when()
+				.get("https://localhost:9002/easyrest/testBasicAuth?firstname={firstname}", "Yannick")
+				.then()
+				.body(equalTo("hello Yannick"))
+				.statusCode(200);
+	}
+
+	@Test public void
+	test_jwt_auth() {
+		when()
+				.get("https://localhost:9002/easyrest/testJwtAuth")
+				.then()
+				.body(equalTo("{\"message\":\"Not authenticated\"}"))
+				.statusCode(401);
+
+		try {
+			String jwtToken = createJwtToken();
+			assertNotNull(jwtToken);
+
+			given()
+					.header("Authorization", "Bearer "+jwtToken)
+					.when()
+					.get("https://localhost:9002/easyrest/testJwtAuth?firstname={firstname}", "Yannick")
+					.then()
+					.body(equalTo("hello Yannick"))
+					.statusCode(200);
+
+
+		} catch (IOException e) {
+			e.printStackTrace();
+			fail();
+		}
+	}
+
+	@Test public void
+	test_no_auth() {
+		when()
+				.get("https://localhost:9002/easyrest/testNoAuth?firstname={firstname}", "Yannick")
+				.then()
+				.body(equalTo("hello Yannick"))
+				.statusCode(200);
+	}
+
+	private String createJwtToken() throws IOException {
+		final String privateKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.private.key", "");
+		final String publicKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.public.key", "");
+		final String algorithm = configurationService.getConfiguration().getString("easyrest.jwt.algorithm", "RSA");
+		final int expirySeconds = 86400;
+
+		final PublicKey pubKey = JwtUtil.readPublicKeyFromFile(publicKeyPath, algorithm);
+
+		final PrivateKey priKey = JwtUtil.readPrivateKeyFromFile(privateKeyPath, algorithm);
+
+		if (priKey != null && pubKey != null) {
+			final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, (RSAPrivateKey) priKey);
+			final JWTCreator.Builder builder = JWT.create().withIssuer("toko");
+			for (final Map.Entry<String, String> claim : getUserClaims((EmployeeModel) userService.getUserForUID("admin")).entrySet()) {
+				builder.withClaim(claim.getKey(), claim.getValue());
+			}
+			builder.withIssuedAt(Calendar.getInstance().getTime());
+			final Date now = new Date();
+			final Calendar c = Calendar.getInstance();
+			c.setTime(now);
+			c.add(Calendar.SECOND, expirySeconds);
+			builder.withExpiresAt(c.getTime());
+			return builder.sign(rsa512);
+		}
+		return null;
+	}
+
+	private Map<String, String> getUserClaims(final EmployeeModel employeeModel) {
+		final Map<String, String> claims = new HashMap<>();
+		claims.put("uid", employeeModel.getUid());
+		return claims;
+	}
 }
+
