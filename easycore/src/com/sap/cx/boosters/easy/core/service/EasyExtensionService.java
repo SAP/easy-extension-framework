@@ -4,7 +4,9 @@
 package com.sap.cx.boosters.easy.core.service;
 
 import java.io.File;
+import java.util.List;
 
+import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 
 public interface EasyExtensionService
 {
@@ -20,5 +22,7 @@ public interface EasyExtensionService
 			throws Exception;
 
 	void loadEasyExtension(File easyExtension) throws Exception;
+
+	List<EasyExtension> getEasyExtensions();
 
 }
