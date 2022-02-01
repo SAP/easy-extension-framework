@@ -3,6 +3,9 @@
  */
 package com.sap.cx.boosters.easy.core.domain;
 
+import java.io.File;
+
+
 /**
  *
  */
@@ -103,6 +106,19 @@ public class EasyExtension
 		return groovyMainPath;
 	}
 
+	public String getGroovySrcExtensionPath()
+	{
+		String groovySrcExtensionPath = getPath();
+		final String groovyMainPath = getGroovyMainPath();
+
+		if (groovyMainPath != null && !groovyMainPath.contentEquals(""))
+		{
+			groovySrcExtensionPath = groovySrcExtensionPath + File.separator + groovyMainPath;
+		}
+
+		return groovySrcExtensionPath;
+	}
+
 	/**
 	 * @param groovyMainPath
 	 *           the groovyMainPath to set
@@ -128,4 +144,5 @@ public class EasyExtension
 	{
 		this.groovyTestPath = groovyTestPath;
 	}
+
 }
