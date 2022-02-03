@@ -7,7 +7,10 @@ import de.hybris.platform.servicelayer.session.SessionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Required;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
@@ -25,12 +28,23 @@ public class EasyrestItemFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, FilterChain filterChain) throws ServletException, IOException {
 
-        //retrieve the EasyRest item as query its configured AuthenticationMethod
-        EasyRestModel easyRestModel = findEasyRestByPath(httpServletRequest);
-        if(easyRestModel != null) {
-            sessionService.setAttribute("easyrestItem", easyRestModel);
+        String path = httpServletRequest.getServletPath();
+        if("/swagger-ui".equals(path)) {
+            ServletUriComponentsBuilder builder = ServletUriComponentsBuilder.fromRequest(httpServletRequest);
+            final String uri = String.format("%s/", builder.build().getPath());
+            builder.replacePath(uri);
+            httpServletResponse.setStatus(HttpStatus.MOVED_PERMANENTLY.value());
+            httpServletResponse.setHeader(HttpHeaders.LOCATION, builder.toUriString());
+            httpServletResponse.sendRedirect(uri);
+        } else {
+            //retrieve the EasyRest item as query its configured AuthenticationMethod
+            EasyRestModel easyRestModel = findEasyRestByPath(httpServletRequest);
+            if(easyRestModel != null) {
+                sessionService.setAttribute("easyrestItem", easyRestModel);
+            }
+            filterChain.doFilter(httpServletRequest, httpServletResponse);
         }
-        filterChain.doFilter(httpServletRequest, httpServletResponse);
+
     }
 
     private EasyRestModel findEasyRestByPath(HttpServletRequest httpServletRequest) {

@@ -4,16 +4,20 @@
 
 package com.sap.cx.boosters.easyrest.controller;
 
+import com.sap.cx.boosters.easyrest.EasyRestContext;
+import com.sap.cx.boosters.easyrest.EasyRestResponse;
+import com.sap.cx.boosters.easyrest.util.http.RequestHandler;
+import com.sap.cx.boosters.easyrest.util.http.ResponseHandler;
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService.EasyRestPathMethod;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import groovy.json.JsonSlurper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +30,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.MediaType;
-import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -37,6 +40,15 @@ public class EasyRestController {
 	@Autowired
 	private EasyRestService easyRestService;
 
+	@Autowired
+	private ConfigurationService configurationService;
+
+	@Autowired
+	private RequestHandler requestHandler;
+
+	@Autowired
+	private ResponseHandler responseHandler;
+
 	private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
 	
 	@RequestMapping(value = "/**")
@@ -45,26 +57,11 @@ public class EasyRestController {
 			@RequestBody (required=false) String body,
 			final HttpServletRequest request) {
 			
-		String method = request.getMethod().toUpperCase().trim();
-		String path = request.getServletPath();
-		if (path.startsWith("/"))
-			path = path.substring(1);
-		
-		Map<String, String> parameters = new HashMap<String, String>();
-		
-		Map<String, String[]> parameterMap = request.getParameterMap();
-		for (var parameter : parameterMap.entrySet())
-		{
-			//For sake of simplicity in the Groovy script, let's consider we will have only one value
-			//@TODO Convert to comma-separated ('value1', 'value2') when we have multiple values 
-			parameters.put(parameter.getKey(), parameter.getValue()[0]);
-		}
-				
-		String contentType = request.getContentType();
-		if (request.getContentType() != null)
-			contentType = contentType.toLowerCase().trim();
-		
-		Map<String, String> requestHeaders = getHeadersInfo(request);
+		String method = requestHandler.getMethod();
+		String path = requestHandler.getPath();
+		String contentType = requestHandler.getContentType();
+		Map<String, String> parameters = requestHandler.getParameters();
+		Map<String, String> requestHeaders = requestHandler.getHeaders();
 		
 		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, headers:{}, body:{}", path, contentType, method, parameters, requestHeaders, body);
 		
@@ -134,42 +131,25 @@ public class EasyRestController {
 			return responseError;
 		
 		//execute Groovy
-		Map<String, Object> ctx = new HashMap<String, Object>();
-		ctx.put("path", path);
-        ctx.put("parameters", parameters);
-        //ctx.put("pathParameters", param);
-        
-        if (body != null && easyrest.getFormat().equals(RequestDataFormat.JSON))
-        {
-        	JsonSlurper jsonSlurper = new JsonSlurper();
-        	ctx.put("body", jsonSlurper.parseText(body));
-        }
-        
-        ctx.put("secret", easyrest.getSecret());
-        ctx.put("headers", requestHeaders);
-           
-        LOG.debug("[process] Execute script");
-        Map<String, Object> response = easyRestService.execute(easyrest.getScript(), ctx);
-                    
-        
-        HttpHeaders responseHttpHeaders = new HttpHeaders();
- 
-        //set content type
-        String responseContentType = easyrest.getContentTypeText();
-        responseHttpHeaders.set("content-type", responseContentType);        
-        
-        //set custom header
-        @SuppressWarnings("unchecked")
-		Map<String, String> responseHeaders = (Map<String, String>) response.get("headers");       
-        if (responseHeaders != null) {
-	        for (var entry : responseHeaders.entrySet()) {
-	        	responseHttpHeaders.set(entry.getKey(), entry.getValue());
-	        }
-        }
-        
-        return (ResponseEntity<String>) ResponseEntity.status((Integer) response.get("responseCode")).headers(responseHttpHeaders).body((String) response.get("body"));       
+		final EasyRestContext ctx = buildContext(body, path, parameters, requestHeaders, easyrest);
+
+		LOG.debug("[process] Execute script");
+		final EasyRestResponse response = easyRestService.execute(ctx);
+		return responseHandler.getResponse(easyrest, response);
 	}
-	
+
+	private EasyRestContext buildContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, EasyRestModel easyrest) {
+		EasyRestContext ctx = new EasyRestContext();
+		ctx.setBody(body);
+		ctx.setPath(path);
+		ctx.setParameters(parameters);
+		ctx.setRequestHeaders(requestHeaders);
+		ctx.setSecret(easyrest.getSecret());
+		ctx.setScript(easyrest.getScript());
+		ctx.setEasyRest(easyrest);
+		return ctx;
+	}
+
 	public ResponseEntity<String> checkRequestFormat(EasyRestModel easyrest, String contentType, String method, String body)
 	{
 		if (contentType == null || contentType.isEmpty())
@@ -225,21 +205,4 @@ public class EasyRestController {
 		
 		return null;
 	}
-	
-    private Map<String, String> getHeadersInfo(HttpServletRequest request) {
-
-        Map<String, String> map = new HashMap<String, String>();
-
-        Enumeration headerNames = request.getHeaderNames();
-        while (headerNames.hasMoreElements()) {
-            String key = (String) headerNames.nextElement();
-            String value = request.getHeader(key);
-            map.put(key, value);
-        }
-
-        return map;
-    }	
-	
-
-	
 }
