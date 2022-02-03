@@ -325,6 +325,18 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.statusCode(200);
 	}
 
+	@Test public void
+	test_cached_results() {
+		Response response = when().get("https://localhost:9002/easyrest/testCacheDate");
+		String body = response.body().asString();
+
+		when()
+				.get("https://localhost:9002/easyrest/testCacheDate")
+				.then()
+				.header(HttpHeaders.CACHE_CONTROL, "max-age=604800")
+				.body(equalTo(body));
+	}
+
 	private String createJwtToken() throws IOException {
 		final String privateKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.private.key", "");
 		final String publicKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.public.key", "");
