@@ -1,5 +1,8 @@
-INSERT_UPDATE EasyRest  ;Name[unique=true];Path[unique=true];SSL;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestSchema[allownull=true];SwaggerResponses[allownull=true]
-                        ;swagger;swagger;true;GET;NONE;NONE;JSON;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+INSERT_UPDATE EasyRestGroup;Name[unique=true]
+                           ;Main
+
+INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestSchema[allownull=true];SwaggerResponses[allownull=true]
+                        ;swagger;Main;swagger;true;GET;NONE;NONE;JSON;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 slurper = new groovy.json.JsonSlurper();
 
 def openAPI = [

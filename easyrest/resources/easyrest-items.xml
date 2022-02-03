@@ -43,7 +43,26 @@
 		</enumtype>	
 	</enumtypes>
 
+	<relations>
+		<relation generate="true" localized="false" code="EasyRestGroup2EasyRest" autocreate="true">
+			<sourceElement type="EasyRestGroup" qualifier="easyRestGroup" cardinality="one"/>
+			<targetElement type="EasyRest" qualifier="easyRestServices" cardinality="many"/>
+		</relation>
+	</relations>
+
 	<itemtypes>
+		<itemtype code="EasyRestGroup" autocreate="true" generate="true">
+			<description>EasyRest configuration groups</description>
+			<deployment table="EasyRestGroup" typecode="21001"/>
+			<attributes>
+				<attribute qualifier="Name" type="java.lang.String">
+					<description>Name of the EasyRest group. Should be unique.</description>
+					<modifiers read="true" write="true" search="true" optional="false" initial="true" unique="true"/>
+					<persistence type="property"/>
+				</attribute>
+			</attributes>
+
+		</itemtype>
 		<itemtype code="EasyRest" autocreate="true" generate="true" >
 			<description>EasyRest configuration</description>
 			<deployment table="EasyRest" typecode="21000"/>
