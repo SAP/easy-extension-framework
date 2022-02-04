@@ -172,4 +172,5 @@ return response";;;;;;
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
 return response";;;;;;
-                        ;testCacheDate;testCacheDate;true;GET;NONE;NONE;TEXT;max-age=604800;"return new java.text.SimpleDateFormat('dd/MM/yyyy HH:mm:ss').format(new Date())";;;;;;
+                        ;testCacheDate;testCacheDate;true;GET;NONE;NONE;TEXT;max-age=604800;"response.body = new java.text.SimpleDateFormat('dd/MM/yyyy HH:mm:ss').format(new Date());
+return response";;;;;;
