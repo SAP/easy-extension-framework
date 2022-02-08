@@ -26,18 +26,18 @@
 					<table id="Config-Params">
 							<tr>
 								<td><strong>Easy Extensions Repo URL :</strong></td>
-								<td><input type="text" id="repoURL" value= "${repoURL}" style="width:400px height:18px" /></td>
+								<td><input type="text" id="repoURL" value= "${repoURL}" style="width:400px; height:18px" /></td>
 							</tr>
 							<tr>
 								<td><strong>Easy Extensions Repo Branch :</strong></td>
-								<td><input type="text" id="repoBranch" value= "${repoBranch}" style="width:400px height:18px" /></td>
+								<td><input type="text" id="repoBranch" value= "${repoBranch}" style="width:400px; height:18px" /></td>
 							</tr>
 							<tr>
 								<td></td>
 								<td>
 									<div id="Config">
 										<div id="ConfigUpdate" >
-											<p><strong></strong> Click <strong>Update Configuration</strong> to update the config params &nbsp;
+											<p><strong></strong> Click <strong>Update Configuration</strong> to connect to the Repo and deploy latest extensions &nbsp;
 										</div>
 										<button id="updateConfig-button" style="float:right" data-url="${configUpdateUrl}">Update Configuration</button>
 									</div>
