@@ -8,12 +8,15 @@
 <c:url var="redeployExtUrl" value="/easyhac/redeployExtns"/>
 <c:url var="redeployBeanUrl" value="/easyhac/redeployBeans"/>
 <c:url var="configUpdateUrl" value="/easyhac/configUpdate"/>
+<c:url var="resultsUrl" value="/easyhac/results"/>
 
 <html>
 <head>
 	<title>${pageTitle}</title>
 
-	<script type="text/javascript" src="<c:url value="/static/js/easyextensions.js"/>"></script>	
+	<script type="text/javascript" src="<c:url value="/static/js/easyextensions.js"/>"></script>
+	<script type="text/javascript" src="<c:url value="/static/js/jquery.dataTables.min.js"/>"></script>
+		
 </head>
 	<body>
 		<div class="prepend-top span-17 colborder" id="content">
@@ -50,21 +53,14 @@
 					
 					<div id="listExt">
 						<div id="configTableWrapper" style="margin-top: 10px;">
-							<table id="Extsn-List">
+							<table id="Extn-List" style="width:100%" config-data-url="${resultsUrl}">
 								<thead>
 									<tr>
 										<th>Name</th>
 										<th>Version</th>
-										<th>Init</th>
+										<th>Groovy</th>
 									</tr>
 								</thead>	
-							<c:forEach items="${easyExtensions}" var="ext">
-									<tr>
-										<td>${ext.name}</td>
-										<td>${ext.version}</td>
-										<td>${ext.init}</td>
-									</tr>
-							</c:forEach>
 							</table>
 						 </div>
 

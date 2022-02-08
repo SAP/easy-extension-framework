@@ -4,6 +4,7 @@
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import de.hybris.bootstrap.config.BootstrapConfigException;
+import de.hybris.platform.spring.HybrisContextLoaderListener;
 import de.hybris.platform.util.Config;
 
 import java.io.File;
@@ -11,7 +12,9 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -20,9 +23,9 @@ import java.util.Properties;
 import org.apache.groovy.json.internal.LazyMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader;
-import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.context.ApplicationContext;
+import org.springframework.web.context.ContextLoader;
+import org.springframework.web.context.WebApplicationContext;
 
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
@@ -34,7 +37,6 @@ import groovy.lang.Binding;
 import groovy.util.GroovyScriptEngine;
 import groovy.util.ResourceException;
 import groovy.util.ScriptException;
-
 
 public class DefaultEasyExtensionService implements EasyExtensionService
 {
@@ -48,38 +50,28 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	private EasyImportService easyImportService;
 	private List<EasyExtension> easyExtensions;
 
-	private GroovyScriptEngine engine;
-	private ApplicationContext applicationContext;
-
 	@Override
-	public GroovyScriptEngine getGroovyScriptEngine() throws Exception
+	/**
+	 * Reload easy extensions: pull the extensions from the repository, initialize the properties, load beans, initialize
+	 * easy ImpEx file and execute Init Groovy script
+	 */
+	public synchronized void reloadEasyExtensions() throws Exception
 	{
-		if (easyExtensions == null)
-		{
-			reloadEasyExtensions();
-		}
-
-		return engine;
+		reloadEasyExtensions(true, true, true, true, true);
 	}
 
 	@Override
 	/**
-	 * Reload easy extensions: pull the extensions from the repository, initialize the properties, execute Init Groovy
-	 * script and initialize easy ImpEx file
+	 * Reload beans define in all extensions and for all web application contexts
 	 */
-	public synchronized void reloadEasyExtensions() throws Exception
-	{
-		reloadEasyExtensions(true, true, true, true);
-	}
-
 	public synchronized void reloadEasyBeans() throws Exception
 	{
-		reloadEasyExtensions(false, false, true, false);
+		reloadEasyExtensions(false, false, true, false, false);
 	}
 
 	@Override
-	public synchronized void reloadEasyExtensions(final boolean pullRepo, final boolean initProperties, final boolean initScript,
-			final boolean initImpex) throws Exception
+	public synchronized void reloadEasyExtensions(final boolean pullRepo, final boolean initProperties, final boolean loadBeans,
+			final boolean initScript, final boolean initImpex) throws Exception
 	{
 		if (pullRepo)
 		{
@@ -88,42 +80,24 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 
 		final File easyExtensionsDir = new File(easyGitService.getEasyExtensionsDir());
-		easyExtensions = new ArrayList<EasyExtension>();
+		easyExtensions = Collections.synchronizedList(new ArrayList<EasyExtension>());
 
 		for (final File easyExtension : easyExtensionsDir.listFiles())
 		{
-			loadEasyExtension(easyExtension, initProperties, initScript, initImpex);
+			loadEasyExtension(easyExtension, initProperties, loadBeans, initImpex, initScript);
 		}
 
-		final String[] easyGroovySrcExtensionsPaths = new String[easyExtensions.size()];
-		for (int i = 0; i < easyExtensions.size(); i++)
-		{
-
-			final EasyExtension easyExtension = easyExtensions.get(i);
-			String groovySrcExtensionPath = easyExtension.getPath();
-			final String groovyMainPath = easyExtension.getGroovyMainPath();
-
-			if (groovyMainPath != null && !groovyMainPath.contentEquals(""))
-			{
-				groovySrcExtensionPath = groovySrcExtensionPath + File.separator + groovyMainPath;
-			}
-
-			easyGroovySrcExtensionsPaths[i] = groovySrcExtensionPath;
-			LOG.info("[" + easyExtension.getName() + "] Add Groovy source extension path " + groovySrcExtensionPath);
-		}
-
-		engine = new GroovyScriptEngine(easyGroovySrcExtensionsPaths);
 	}
 
 	@Override
 	public synchronized void loadEasyExtension(final File easyExtensionDir) throws Exception
 	{
-		loadEasyExtension(easyExtensionDir, true, true, true);
+		loadEasyExtension(easyExtensionDir, true, true, true, true);
 	}
 
 	@Override
-	public synchronized void loadEasyExtension(final File easyExtensionDir, final boolean initProperties, final boolean initScript,
-			final boolean initImpex) throws Exception
+	public synchronized void loadEasyExtension(final File easyExtensionDir, final boolean initProperties, final boolean loadBeans,
+			final boolean initImpex, final boolean initScript) throws Exception
 	{
 		if (!easyExtensionDir.exists() || !easyExtensionDir.isDirectory())
 		{
@@ -153,16 +127,16 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 		easyExtensions.add(easyExtension);
 
-		initExtension(easyExtension, initProperties, initScript, initImpex);
+		initExtension(easyExtension, initProperties, loadBeans, initImpex, initScript);
 	}
 
-	private void initExtension(final EasyExtension easyExtension, final boolean initProperties, final boolean initScript,
-			final boolean initImpex) throws Exception
+	private void initExtension(final EasyExtension easyExtension, final boolean initProperties, final boolean loadBeans,
+			final boolean initImpex, final boolean initScript) throws Exception
 	{
 		initProperties(easyExtension, initProperties);
-		loadBeans(easyExtension, false);
-		initScript(easyExtension, initScript);
+		loadBeans(easyExtension, loadBeans);
 		initImpEx(easyExtension, initImpex);
+		initScript(easyExtension, initScript);
 	}
 
 	private void initProperties(final EasyExtension easyExtension, final boolean initProperties)
@@ -221,28 +195,101 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 	}
 
-	private void loadBeans(final EasyExtension easyExtension, final boolean loadBeans)
+	private void loadBeans(final EasyExtension easyExtension, final boolean loadBeans) throws Exception
 	{
 		if (!loadBeans)
 		{
 			return;
 		}
 
-		final File beansFile = new File(easyExtension.getPath() + File.separator + "EasyBeans.groovy");
+		final Field f = ContextLoader.class.getDeclaredField("currentContextPerThread");
+		f.setAccessible(true);
+
+		final Map<ClassLoader, WebApplicationContext> contexts = (Map<ClassLoader, WebApplicationContext>) f
+				.get(HybrisContextLoaderListener.class);
+
+		for (final Entry<ClassLoader, WebApplicationContext> context : contexts.entrySet())
+		{
+			final String contextName = context.getKey().getName();
+			final ApplicationContext applicationContext = context.getValue();
+			loadBeans(easyExtension, applicationContext);
+		}
+
+		/*
+		 * final GroovyBeanDefinitionReader reader = new GroovyBeanDefinitionReader( (BeanDefinitionRegistry)
+		 * de.hybris.platform.core.Registry.getApplicationContext());
+		 *
+		 * reader.loadBeanDefinitions("file:" + beansFile.getAbsolutePath());
+		 */
+	}
+
+	private void loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext)
+	{
+
+		final File beansFile = new File(easyExtension.getGroovySrcExtensionPath() + File.separator + "EasyBeans.groovy");
 		if (!beansFile.exists())
 		{
-			LOG.info("Init Easy Extension " + easyExtension.getName() + " failed. File 'easy.beans' is missing.");
+			LOG.debug("Load beans for Easy Extension " + easyExtension.getName() + " failed. File 'EasyBeans.groovy' is missing.");
 			return;
 		}
 
-		LOG.info("Load beans for Easy Extension " + easyExtension.getName() + "...");
+		final String beanRelativeFilePath = beansFile.getAbsolutePath();
 
-		final GroovyBeanDefinitionReader reader = new GroovyBeanDefinitionReader(
-				(BeanDefinitionRegistry) de.hybris.platform.core.Registry.getApplicationContext());
+		LOG.debug("Load beans for Easy Extension " + easyExtension.getName() + "...");
+		GroovyScriptEngine engine;
+		try
+		{
+			engine = new GroovyScriptEngine(easyExtension.getGroovySrcExtensionPath());
 
-		reader.loadBeanDefinitions("file:" + beansFile.getAbsolutePath());
+			final Binding binding = new Binding();
+			binding.setVariable("spring", applicationContext);
+			engine.run("EasyBeans.groovy", binding);
+
+			LOG.debug("Easy Extension " + easyExtension.getName() + " loaded");
+		}
+
+		catch (final IOException e)
+		{
+			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
+		}
+		catch (final ResourceException e)
+		{
+			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
+		}
+		catch (final ScriptException e)
+		{
+			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
+		}
+		catch (final Exception e)
+		{
+			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
+		}
+
+		/*
+		 * final GroovyBeanDefinitionReader reader = new GroovyBeanDefinitionReader( (BeanDefinitionRegistry)
+		 * de.hybris.platform.core.Registry.getApplicationContext());
+		 *
+		 * reader.loadBeanDefinitions("file:" + beansFile.getAbsolutePath());
+		 */
 	}
 
+	private void initImpEx(final EasyExtension easyExtension, final boolean initImpex)
+	{
+		if (!initImpex)
+		{
+			return;
+		}
+
+		final String file = easyExtension.getPath() + File.separator + EASY_IMPEX_FILENAME;
+		final File impexFile = new File(file);
+
+		if (!impexFile.exists())
+		{
+			return;
+		}
+
+		easyImportService.importImpexFile(impexFile, false);
+	}
 
 	private void initScript(final EasyExtension easyExtension, final boolean initScript)
 	{
@@ -257,7 +304,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			return;
 		}
 
-		final File initFile = new File(easyExtension.getPath() + File.separator + initRelativeFilePath);
+		final File initFile = new File(easyExtension.getGroovySrcExtensionPath() + File.separator + initRelativeFilePath);
 		if (!initFile.exists())
 		{
 			LOG.error("Init Easy Extension " + easyExtension.getName() + " failed. File '" + initRelativeFilePath + "' is missing.");
@@ -270,10 +317,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		GroovyScriptEngine engine;
 		try
 		{
-			engine = new GroovyScriptEngine(easyExtension.getPath());
+			engine = new GroovyScriptEngine(easyExtension.getGroovySrcExtensionPath());
 
 			final Binding binding = new Binding();
-			binding.setVariable("spring", getApplicationContext());
+			binding.setVariable("spring", de.hybris.platform.core.Registry.getApplicationContext());
 			binding.setVariable("out", System.out);
 			binding.setVariable("err", System.err);
 
@@ -298,24 +345,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		{
 			LOG.error("Init Easy Extension " + easyExtension.getName() + " failed", e);
 		}
-	}
-
-	private void initImpEx(final EasyExtension easyExtension, final boolean initImpex)
-	{
-		if (!initImpex)
-		{
-			return;
-		}
-
-		final String file = easyExtension.getPath() + File.separator + EASY_IMPEX_FILENAME;
-		final File impexFile = new File(file);
-
-		if (!impexFile.exists())
-		{
-			return;
-		}
-
-		easyImportService.importImpexFile(impexFile, false);
 	}
 
 	/**
@@ -367,23 +396,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	public void setEasyExtensions(final List<EasyExtension> easyExtensions)
 	{
 		this.easyExtensions = easyExtensions;
-	}
-
-	/**
-	 * @return the applicationContext
-	 */
-	public ApplicationContext getApplicationContext()
-	{
-		return applicationContext;
-	}
-
-	/**
-	 * @param applicationContext
-	 *           the applicationContext to set
-	 */
-	public void setApplicationContext(final ApplicationContext applicationContext)
-	{
-		this.applicationContext = applicationContext;
 	}
 
 }

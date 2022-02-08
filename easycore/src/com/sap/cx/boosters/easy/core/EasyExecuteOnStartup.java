@@ -49,10 +49,8 @@ public class EasyExecuteOnStartup
 					try
 					{
 						LOG.info("Easy Core start");
-
-						easyExtensionService.setApplicationContext(de.hybris.platform.core.Registry.getApplicationContext());
 						easyExtensionService.reloadEasyExtensions();
-						LOG.info("Easy Core start - " + easyTestBeanService.sayHello("Yannick"));
+						//LOG.info("Easy Core start - " + easyTestBeanService.sayHello("Yannick"));
 					}
 					catch (final Exception e)
 					{
