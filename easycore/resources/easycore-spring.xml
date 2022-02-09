@@ -39,6 +39,7 @@
           class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService">
         <property name="easyGitService" ref="easyGitService"/>
         <property name="easyImportService" ref="easyImportService"/>
+         <property name="scriptingLanguagesService" ref="scriptingLanguagesService"/>
     </bean>
     
     <alias name="defaultEasyImportService" alias="easyImportService"/>

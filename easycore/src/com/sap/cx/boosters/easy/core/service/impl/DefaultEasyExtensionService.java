@@ -4,6 +4,12 @@
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import de.hybris.bootstrap.config.BootstrapConfigException;
+import de.hybris.platform.scripting.engine.ScriptExecutable;
+import de.hybris.platform.scripting.engine.ScriptExecutionResult;
+import de.hybris.platform.scripting.engine.ScriptingLanguagesService;
+import de.hybris.platform.scripting.engine.content.ScriptContent;
+import de.hybris.platform.scripting.engine.content.impl.SimpleScriptContent;
+import de.hybris.platform.scripting.enums.ScriptType;
 import de.hybris.platform.spring.HybrisContextLoaderListener;
 import de.hybris.platform.util.Config;
 
@@ -13,14 +19,22 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
 
 import org.apache.groovy.json.internal.LazyMap;
+import org.codehaus.groovy.control.CompilationFailedException;
+import org.codehaus.groovy.control.CompilerConfiguration;
+import org.codehaus.groovy.control.customizers.ImportCustomizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
@@ -34,6 +48,7 @@ import com.sap.cx.boosters.easy.core.service.EasyImportService;
 
 import groovy.json.JsonSlurper;
 import groovy.lang.Binding;
+import groovy.lang.GroovyShell;
 import groovy.util.GroovyScriptEngine;
 import groovy.util.ResourceException;
 import groovy.util.ScriptException;
@@ -49,6 +64,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	private EasyGitService easyGitService;
 	private EasyImportService easyImportService;
 	private List<EasyExtension> easyExtensions;
+
+	private ScriptingLanguagesService scriptingLanguagesService;
 
 	@Override
 	/**
@@ -113,6 +130,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 
 		LOG.info("Loading Easy Extension " + easyExtensionDir.getName());
+		final Instant start = Instant.now();
 
 		final EasyExtension easyExtension = new EasyExtension();
 		final JsonSlurper jsonSlurper = new JsonSlurper();
@@ -128,6 +146,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		easyExtensions.add(easyExtension);
 
 		initExtension(easyExtension, initProperties, loadBeans, initImpex, initScript);
+
+		final Instant end = Instant.now();
+		final Duration timeElapsed = Duration.between(start, end);
+		LOG.debug("Easy Extension " + easyExtensionDir.getName() + " loaded in " + timeElapsed.toMillis() + " ms");
 	}
 
 	private void initExtension(final EasyExtension easyExtension, final boolean initProperties, final boolean loadBeans,
@@ -215,12 +237,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			loadBeans(easyExtension, applicationContext);
 		}
 
-		/*
-		 * final GroovyBeanDefinitionReader reader = new GroovyBeanDefinitionReader( (BeanDefinitionRegistry)
-		 * de.hybris.platform.core.Registry.getApplicationContext());
-		 *
-		 * reader.loadBeanDefinitions("file:" + beansFile.getAbsolutePath());
-		 */
 	}
 
 	private void loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext)
@@ -229,25 +245,76 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		final File beansFile = new File(easyExtension.getGroovySrcExtensionPath() + File.separator + "EasyBeans.groovy");
 		if (!beansFile.exists())
 		{
-			LOG.debug("Load beans for Easy Extension " + easyExtension.getName() + " failed. File 'EasyBeans.groovy' is missing.");
+			LOG.debug(
+					"Loading beans for Easy Extension " + easyExtension.getName()
+							+ " failed. File 'EasyBeansScript.groovy' is missing.");
 			return;
 		}
 
 		final String beanRelativeFilePath = beansFile.getAbsolutePath();
 
-		LOG.debug("Load beans for Easy Extension " + easyExtension.getName() + "...");
-		GroovyScriptEngine engine;
+		LOG.debug("Loading beans for web application " + applicationContext.getApplicationName() + " and Easy Extension "
+				+ easyExtension.getName() + "...");
+
+		loadBeansWithGroovyEngine(easyExtension, applicationContext);
+
+	}
+
+	private void loadBeansWithGroovyShell(final EasyExtension easyExtension, final ApplicationContext applicationContext)
+	{
+		final Instant start = Instant.now();
+
+		final Binding binding = new Binding();
+		binding.setVariable("spring", applicationContext);
+
+		final CompilerConfiguration config = new CompilerConfiguration();
+		config.setClasspath(easyExtension.getGroovySrcExtensionPath());
+
+		final ImportCustomizer ic = new ImportCustomizer();
+		config.addCompilationCustomizers(ic);
+
+		final ClassLoader classloader = this.getClass().getClassLoader();
+		final GroovyShell shell = new GroovyShell(classloader, binding, config);
+		final File beansFile = new File(
+				easyExtension.getGroovySrcExtensionPath() + File.separator + "RegisterEasyBeansScript.groovy");
+
 		try
 		{
-			engine = new GroovyScriptEngine(easyExtension.getGroovySrcExtensionPath());
+			shell.evaluate(beansFile);
+		}
+		catch (final CompilationFailedException e)
+		{
+			LOG.error("RegisterEasyBeansScript.groovy compilation failed", e);
+		}
+		catch (final IOException e)
+		{
+			LOG.error("Error with RegisterEasyBeansScript.groovy", e);
+		}
+
+		final Instant end = Instant.now();
+		final Duration timeElapsed = Duration.between(start, end);
+		LOG.debug("Easy Extension " + easyExtension.getName() + " beans loaded in " + timeElapsed.toMillis() + " ms");
+	}
+
+	private void loadBeansWithGroovyEngine(final EasyExtension easyExtension, final ApplicationContext applicationContext)
+	{
+		final Instant start = Instant.now();
+		final GroovyScriptEngine engine;
+
+		try
+		{
 
 			final Binding binding = new Binding();
 			binding.setVariable("spring", applicationContext);
+
+			engine = new GroovyScriptEngine(easyExtension.getGroovySrcExtensionPath());
+			engine.loadScriptByName("EasyBeans.groovy");
 			engine.run("EasyBeans.groovy", binding);
 
-			LOG.debug("Easy Extension " + easyExtension.getName() + " loaded");
+			final Instant end = Instant.now();
+			final Duration timeElapsed = Duration.between(start, end);
+			LOG.debug("Easy Extension " + easyExtension.getName() + " beans loaded in " + timeElapsed.toMillis() + " ms");
 		}
-
 		catch (final IOException e)
 		{
 			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
@@ -260,17 +327,39 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		{
 			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
 		}
-		catch (final Exception e)
+	}
+
+
+	private void loadBeansWithScriptingLanguagesService(final EasyExtension easyExtension,
+			final ApplicationContext applicationContext)
+	{
+
+		final String beansFilePath = easyExtension.getGroovySrcExtensionPath() + File.separator + "EasyBeans.groovy";
+		String script = null;
+		try
 		{
-			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
+			script = Files.readString(Paths.get(beansFilePath));
+		}
+		catch (final IOException e)
+		{
+			LOG.error("EasyBeans.groovy cannot be read", e);
 		}
 
-		/*
-		 * final GroovyBeanDefinitionReader reader = new GroovyBeanDefinitionReader( (BeanDefinitionRegistry)
-		 * de.hybris.platform.core.Registry.getApplicationContext());
-		 *
-		 * reader.loadBeanDefinitions("file:" + beansFile.getAbsolutePath());
-		 */
+		final Map<String, Object> ctx = new HashMap<String, Object>();
+		ctx.put("spring", applicationContext);
+
+		try
+		{
+			final ScriptContent scriptContent = new SimpleScriptContent(ScriptType.GROOVY.getCode(), script);
+
+			final ScriptExecutable executable = scriptingLanguagesService.getExecutableByContent(scriptContent);
+			final ScriptExecutionResult result = executable.execute(ctx);
+		}
+		catch (final Exception e)
+		{
+			LOG.error("Script execution error: " + e.getMessage());
+		}
+
 	}
 
 	private void initImpEx(final EasyExtension easyExtension, final boolean initImpex)
@@ -314,6 +403,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 
 		LOG.info("Initializing Easy Extension " + easyExtension.getName() + "...");
+		final Instant start = Instant.now();
+
 		GroovyScriptEngine engine;
 		try
 		{
@@ -326,7 +417,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 			final Map easyResults = (Map) engine.run(initRelativeFilePath, binding);
 
-			LOG.info("Easy Extension " + easyExtension.getName() + " initialized");
+			final Instant end = Instant.now();
+			final Duration timeElapsed = Duration.between(start, end);
+			LOG.debug("Easy Extension " + easyExtension.getName() + " initialized in " + timeElapsed.toMillis() + " ms");
 		}
 
 		catch (final IOException e)
@@ -396,6 +489,23 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	public void setEasyExtensions(final List<EasyExtension> easyExtensions)
 	{
 		this.easyExtensions = easyExtensions;
+	}
+
+	/**
+	 * @return the scriptingLanguagesService
+	 */
+	public ScriptingLanguagesService getScriptingLanguagesService()
+	{
+		return scriptingLanguagesService;
+	}
+
+	/**
+	 * @param scriptingLanguagesService
+	 *           the scriptingLanguagesService to set
+	 */
+	public void setScriptingLanguagesService(final ScriptingLanguagesService scriptingLanguagesService)
+	{
+		this.scriptingLanguagesService = scriptingLanguagesService;
 	}
 
 }
