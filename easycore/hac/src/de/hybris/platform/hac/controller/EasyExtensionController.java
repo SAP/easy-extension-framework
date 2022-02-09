@@ -17,16 +17,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.service.EasyGitService;
 
 
 @Controller
@@ -52,6 +55,9 @@ public class EasyExtensionController
 	private EasyExtensionService extensionService;
 
 	@Resource
+	private EasyGitService easyGitService;
+
+	@Resource
 	private EventService eventService;
 
 	@RequestMapping(value = "extensions", method = RequestMethod.GET)
@@ -74,8 +80,9 @@ public class EasyExtensionController
 		return "easyextensions";
 	}
 
-	@RequestMapping(value = "/redeployExtns", method = RequestMethod.POST)
-	public void redeployExtensions(final Model model) throws Exception
+	@PostMapping("/redeployExtns")
+	@ResponseBody
+	public String redeployExtensions(final Model model) throws Exception
 	{
 		try
 		{
@@ -87,10 +94,13 @@ public class EasyExtensionController
 		}
 		final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
 		eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYEXTENSIONS));
+
+		return "";
 	}
 
-	@RequestMapping(value = "/redeployBeans", method = RequestMethod.POST)
-	public void redeployBeans(final Model model) throws Exception
+	@PostMapping("/redeployBeans")
+	@ResponseBody
+	public String redeployBeans(final Model model) throws Exception
 	{
 		try
 		{
@@ -102,6 +112,8 @@ public class EasyExtensionController
 		}
 		final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
 		eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYBEANS));
+
+		return "";
 	}
 
 	@PostMapping("/configUpdate")
@@ -110,15 +122,37 @@ public class EasyExtensionController
 	final String repoURL, @RequestParam
 	final String repoBranch, final Model model) throws Exception
 	{
-		configurationService.getConfiguration().setProperty(EASY_EXTENSIONS_REPO_URL, repoURL);
-		configurationService.getConfiguration().setProperty(EASY_EXTENSIONS_REPO_BRANCH, repoBranch);
-		getExtensionService().reloadEasyExtensions();
 		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
-		final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-		eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, repoURL, repoBranch));
-		return listExtensions(model);
+
+		final String currRepoURL = configurationService.getConfiguration().getString(EASY_EXTENSIONS_REPO_URL);
+		final String currRepoBranch = configurationService.getConfiguration().getString(EASY_EXTENSIONS_REPO_BRANCH);
+		if (currRepoURL.equals(repoURL) && currRepoBranch.equals(repoBranch))
+		{
+			return "configparam.gitrepo.nochange";
+		}
+		else if (easyGitService.pullRepo(easyGitService.getEasyExtensionsDir(), repoURL, repoBranch).equals(GIT_STATUS.DONE))
+		{
+			configurationService.getConfiguration().setProperty(EASY_EXTENSIONS_REPO_URL, repoURL);
+			configurationService.getConfiguration().setProperty(EASY_EXTENSIONS_REPO_BRANCH, repoBranch);
+			getExtensionService().reloadEasyExtensions();
+
+			final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
+			eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, repoURL, repoBranch));
+		}
+		else
+		{
+			return "configparam.gitrepo.error";
+		}
+
+		return "";
 	}
 
+	@GetMapping("results")
+	@ResponseBody
+	public List<EasyExtension> getEasyExtensions()
+	{
+		return getExtensionService().getEasyExtensions();
+	}
 
 
 	/**

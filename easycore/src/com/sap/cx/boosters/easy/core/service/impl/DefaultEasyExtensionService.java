@@ -67,6 +67,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 	private ScriptingLanguagesService scriptingLanguagesService;
 
+
 	@Override
 	/**
 	 * Reload easy extensions: pull the extensions from the repository, initialize the properties, load beans, initialize
@@ -236,7 +237,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			final ApplicationContext applicationContext = context.getValue();
 			loadBeans(easyExtension, applicationContext);
 		}
-
 	}
 
 	private void loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext)
@@ -358,6 +358,36 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		catch (final Exception e)
 		{
 			LOG.error("Script execution error: " + e.getMessage());
+		}
+
+		LOG.debug("Load beans for Easy Extension " + easyExtension.getName() + "...");
+		GroovyScriptEngine engine;
+		try
+		{
+			engine = new GroovyScriptEngine(easyExtension.getGroovySrcExtensionPath());
+
+			final Binding binding = new Binding();
+			binding.setVariable("spring", applicationContext);
+			engine.run("EasyBeans.groovy", binding);
+
+			LOG.debug("Easy Extension " + easyExtension.getName() + " loaded");
+		}
+
+		catch (final IOException e)
+		{
+			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
+		}
+		catch (final ResourceException e)
+		{
+			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
+		}
+		catch (final ScriptException e)
+		{
+			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
+		}
+		catch (final Exception e)
+		{
+			LOG.error("Load beans for Easy Extension " + easyExtension.getName() + " failed", e);
 		}
 
 	}

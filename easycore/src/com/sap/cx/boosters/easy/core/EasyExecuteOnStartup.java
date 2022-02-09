@@ -50,7 +50,6 @@ public class EasyExecuteOnStartup
 					{
 						LOG.info("Easy Core start");
 						easyExtensionService.reloadEasyExtensions();
-						LOG.info("Easy Core start - " + easyTestBeanService.sayHello("Yannick"));
 					}
 					catch (final Exception e)
 					{
