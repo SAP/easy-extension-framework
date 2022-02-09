@@ -50,7 +50,7 @@ $(document).ready(function() {
                 $('#redeployExtn-button').attr('disabled', false);
                 $('#redeployBean-button').attr('disabled', false);
 
-                hac.global.notify("Redeployed all Easy Extensions.");
+                hac.global.notify("All Easy Extensions redeployed.");
                 $('#redeployExtn-button').text(buttonRedeployExtn);
                 dataTable.api().clear();
                 setTimeout(function() {
@@ -85,7 +85,7 @@ $(document).ready(function() {
                 $('#redeployExtn-button').attr('disabled', false);
                 $('#redeployBean-button').attr('disabled', false);
                 
-                hac.global.notify("Reloaded Beans from all Easy Extensions.");
+                hac.global.notify("All Easy Beans reloaded.");
         		$('#redeployBean-button').text(buttonReloadBean);
 
                 dataTable.api().clear();
@@ -130,12 +130,12 @@ $(document).ready(function() {
                 
                 if(data == 'configparam.gitrepo.nochange')
                 {
-                    hac.global.error("Identified no change in configuration parameters!");
+                    hac.global.error("No change in configuration parameters!");
                     $('#updateConfig-button').text(buttonUpdateConfig);
                     return;
                 }
                 
-                hac.global.notify("Updated config params and deployed Easy Extensions.");
+                hac.global.notify("Updated config params and Easy Extensions deployed.");
         		$('#updateConfig-button').text(buttonUpdateConfig);
                 
                 dataTable.api().clear();

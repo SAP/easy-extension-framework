@@ -75,7 +75,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	 */
 	public synchronized void reloadEasyExtensions() throws Exception
 	{
+		LOG.info("Reloading Easy Extensions...");
 		reloadEasyExtensions(true, true, true, true, true);
+		LOG.info("Easy Extensions reloaded");
 	}
 
 	@Override
@@ -84,7 +86,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	 */
 	public synchronized void reloadEasyBeans() throws Exception
 	{
+		LOG.info("Reloading Easy Beans...");
 		reloadEasyExtensions(false, false, true, false, false);
+		LOG.info("Easy Beans reloaded");
 	}
 
 	@Override
@@ -104,7 +108,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		{
 			loadEasyExtension(easyExtension, initProperties, loadBeans, initImpex, initScript);
 		}
-
 	}
 
 	@Override

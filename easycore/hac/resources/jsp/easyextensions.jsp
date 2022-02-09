@@ -25,11 +25,11 @@
 				<div id="configProps" >
 					<table id="Config-Params">
 							<tr>
-								<td><strong>Easy Extensions Repo URL :</strong></td>
+								<td><strong>Repo URL :</strong></td>
 								<td><input type="text" id="repoURL" value= "${repoURL}" style="width:400px; height:18px" /></td>
 							</tr>
 							<tr>
-								<td><strong>Easy Extensions Repo Branch :</strong></td>
+								<td><strong>Repo Branch :</strong></td>
 								<td><input type="text" id="repoBranch" value= "${repoBranch}" style="width:400px; height:18px" /></td>
 							</tr>
 							<tr>
@@ -67,14 +67,12 @@
 					</div>
 
 					<div id="Refresh">
-					
+						<div>
+							<button id="redeployBean-button" style="float:right" data-url="${redeployBeanUrl}">Reload Beans</button>
+						</div>					
 						<div>
 							<button id="redeployExtn-button" style="float:right" data-url="${redeployExtUrl}">Redeploy Extensions</button>
 						</div>
-						<div>
-							<button id="redeployBean-button" style="float:right" data-url="${redeployBeanUrl}">Reload Beans</button>
-						</div>
-
 					</div>
 				</div>
 			
