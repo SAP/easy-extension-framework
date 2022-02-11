@@ -12,7 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
-import com.sap.cx.boosters.easy.core.service.EasyTestBeanService;
 
 
 /**
@@ -25,15 +24,13 @@ public class EasyExecuteOnStartup
 	private final Tenant currentTenant;
 	private final TypeService typeService;
 	private final EasyExtensionService easyExtensionService;
-	private final EasyTestBeanService easyTestBeanService;
 
 	public EasyExecuteOnStartup(final Tenant currentTenant, final TypeService typeService,
-			final EasyExtensionService easyExtensionService, final EasyTestBeanService easyTestBeanService)
+			final EasyExtensionService easyExtensionService)
 	{
 		this.currentTenant = currentTenant;
 		this.typeService = typeService;
 		this.easyExtensionService = easyExtensionService;
-		this.easyTestBeanService = easyTestBeanService;
 	}
 
 	public void execute() throws Exception

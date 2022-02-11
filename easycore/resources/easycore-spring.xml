@@ -25,7 +25,6 @@
 	   <constructor-arg ref="tenantFactory" />
 	   <constructor-arg ref="typeService" />
 	   <constructor-arg ref="easyExtensionService" />
-	   <constructor-arg ref="easyTestBeanService" />
 	</bean>    
     
     <alias name="defaultEasyGitService" alias="easyGitService"/>
@@ -46,12 +45,7 @@
     <bean id="defaultEasyImportService"
           class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyImportService">
         <property name="importService" ref="importService"/>
-    </bean>
-    
-    <alias name="defaultEasyTestBeanService" alias="easyTestBeanService"/>    
-    <bean id="defaultEasyTestBeanService"
-          class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyTestBeanService">
-    </bean>          
+    </bean>         
     
    	<bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">
 		<property name="resource" value="classpath:easycore-tab-config.json"/>
