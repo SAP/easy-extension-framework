@@ -3,30 +3,20 @@
  */
 package com.sap.cx.boosters.easyrest.service.impl;
 
-import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
-
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.util.UriTemplate;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.MoreObjects;
 import com.sap.cx.boosters.easyrest.controller.EasyServiceController;
+import com.sap.cx.boosters.easyrest.EasyRestContext;
+import com.sap.cx.boosters.easyrest.EasyRestResponse;
+import com.sap.cx.boosters.easyrest.cache.EastRestResponseCacheKey;
 import com.sap.cx.boosters.easyrest.dao.EasyRestDao;
 import com.sap.cx.boosters.easyrest.enums.HTTPMethods;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
-
 import de.hybris.platform.core.PK;
 import de.hybris.platform.core.Registry;
+import de.hybris.platform.regioncache.CacheValueLoadException;
 import de.hybris.platform.regioncache.CacheValueLoader;
 import de.hybris.platform.regioncache.key.CacheKey;
 import de.hybris.platform.regioncache.key.CacheUnitValueType;
@@ -40,6 +30,18 @@ import de.hybris.platform.scripting.engine.content.ScriptContent;
 import de.hybris.platform.scripting.engine.content.impl.SimpleScriptContent;
 import de.hybris.platform.scripting.enums.ScriptType;
 import de.hybris.platform.servicelayer.model.ModelService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.util.UriTemplate;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
 
 public class DefaultEasyRestService implements EasyRestService {
 
@@ -113,12 +115,40 @@ public class DefaultEasyRestService implements EasyRestService {
 		
 		return;
 	}
-	
+
 	@Override
-	public Map<String, Object> executeByScript(final String script, final Map<String, Object> ctx) {        		
+	public EasyRestResponse executeByScript(String script, final EasyRestContext ctx) {
 		LOG.debug("Groovy Script:[{}]", script);
-		LOG.debug("Executing Groovy script with parameters:{}", ctx);
-		
+		LOG.debug("Executing Groovy script with parameters:{}", ctx.toMap());
+
+        EHCacheRegion cache = (EHCacheRegion)cacheRegionProvider.getRegionByName("easyRestScriptExecutionCacheRegion").get(0);
+        EastRestResponseCacheKey key = new EastRestResponseCacheKey(Registry.getCurrentTenantNoFallback().getTenantID(), ctx);
+		if(cache.containsKey(key)) {
+			LOG.debug("Retrieving script response from cache:[{}]", key);
+			final EasyRestResponse cachedResponse = (EasyRestResponse)cache.get(key);
+			LOG.debug("Script response from cache:[{}]", cachedResponse);
+			return cachedResponse;
+		} else {
+			LOG.debug("Executing script...");
+			EasyRestResponse easyRestResponse = new EasyRestResponse();
+
+			final Map<String, Object> result = this.executeByScript(script, ctx.toMap());
+
+			easyRestResponse.setResponseCode((Integer) result.get("responseCode"));
+			easyRestResponse.setBody((String) result.get("body"));
+			LOG.debug("Adding script response to cache:[{}]", key);
+            cache.getWithLoader(key, new CacheValueLoader() {
+                @Override
+                public Object load(CacheKey cacheKey) throws CacheValueLoadException {
+                    return easyRestResponse;
+                }
+            });
+
+			return easyRestResponse;
+		}
+	}
+
+	private Map<String, Object> executeByScript(final String script, final Map<String, Object> ctx) {
 		Map<String, Object> response = new HashMap<String, Object>();
 		ctx.put("response", response);
 		
@@ -157,11 +187,12 @@ public class DefaultEasyRestService implements EasyRestService {
 			response.put("responseCode", 500);
 			response.put("body", e.getMessage());
 		}
+		
 		return response;
 	}
 	
 	@Override
-	public Map<String, Object> executeBySpring(final String springBean, final Map<String, Object> ctx) {        		
+	public EasyRestResponse executeBySpring(final String springBean, final EasyRestContext ctx) {        		
 		LOG.debug("Spring bean:[{}]", springBean);
 		LOG.debug("Executing Groovy script with parameters:{}", ctx);
 		
@@ -170,7 +201,7 @@ public class DefaultEasyRestService implements EasyRestService {
 		try {		
 			EasyServiceController easyRestController = (EasyServiceController) Registry.getApplicationContext().getBean(springBean);
 			
-			response = easyRestController.execute(ctx);
+			response = easyRestController.execute(ctx.toMap());
 
 			if (response != null)
 			{
@@ -201,7 +232,12 @@ public class DefaultEasyRestService implements EasyRestService {
 			response.put("responseCode", 500);
 			response.put("body", e.getMessage());
 		}
-		return response;
+		
+		EasyRestResponse easyRestResponse = new EasyRestResponse();
+		easyRestResponse.setResponseCode((Integer) response.get("responseCode"));
+		easyRestResponse.setBody((String) response.get("body"));
+		
+		return easyRestResponse;
 	}
 	
 	public boolean isValidJSON(String json)

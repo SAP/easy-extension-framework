@@ -1,4 +1,4 @@
-package com.sap.cx.boosters.easyrest.security.util;
+package com.sap.cx.boosters.easyrest.util.security;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
@@ -20,10 +20,12 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.security.KeyFactory;
 import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.EncodedKeySpec;
 import java.security.spec.InvalidKeySpecException;
+import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Collection;
 import java.util.Date;
@@ -85,6 +87,12 @@ public class JwtUtil {
         return getPublicKey(bytes, algorithm);
     }
 
+    public static PrivateKey readPrivateKeyFromFile(final String filepath, final String algorithm)
+            throws IOException {
+        byte[] bytes = parsePEMFile((new ClassPathResource(filepath)).getFile());
+        return getPrivateKey(bytes, algorithm);
+    }
+
     private static PublicKey getPublicKey(final byte[] keyBytes, final String algorithm) {
         PublicKey publicKey;
         try {
@@ -100,5 +108,22 @@ public class JwtUtil {
         }
 
         return publicKey;
+    }
+
+    public static PrivateKey getPrivateKey(final byte[] keyBytes, final String algorithm) {
+        PrivateKey privateKey = null;
+        try {
+            final KeyFactory kf = KeyFactory.getInstance(algorithm);
+            final EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(keyBytes);
+            privateKey = kf.generatePrivate(keySpec);
+        } catch (final NoSuchAlgorithmException e) {
+            LOG.error("Got exception while get private key, the given algorithm could not be found", e);
+            return null;
+        } catch (final InvalidKeySpecException e) {
+            LOG.error("Got exception while get private key", e);
+            return null;
+        }
+
+        return privateKey;
     }
 }

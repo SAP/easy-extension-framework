@@ -76,6 +76,7 @@
 	    				<editorArea:attribute qualifier="Format"/>
 	    				<editorArea:attribute qualifier="ContentType"/>	    				
 	    				<editorArea:attribute qualifier="Secret"/>
+						<editorArea:attribute qualifier="CacheControl"/>
 	    			</editorArea:section>
 	    		</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.script">
@@ -132,6 +133,7 @@
 							<wz:property qualifier="Path" />
 							<wz:property qualifier="SSL" />
 							<wz:property qualifier="Method" />
+							<wz:property qualifier="CacheControl" />
 							<wz:property qualifier="Format" />
 							<wz:property qualifier="Script" />																		
 						</wz:property-list>
