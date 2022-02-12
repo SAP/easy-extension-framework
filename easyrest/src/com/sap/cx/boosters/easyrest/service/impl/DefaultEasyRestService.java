@@ -19,6 +19,7 @@ import org.springframework.web.util.UriTemplate;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.MoreObjects;
+import com.sap.cx.boosters.easyrest.controller.EasyServiceController;
 import com.sap.cx.boosters.easyrest.dao.EasyRestDao;
 import com.sap.cx.boosters.easyrest.enums.HTTPMethods;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
@@ -114,7 +115,7 @@ public class DefaultEasyRestService implements EasyRestService {
 	}
 	
 	@Override
-	public Map<String, Object> execute(final String script, final Map<String, Object> ctx) {        		
+	public Map<String, Object> executeByScript(final String script, final Map<String, Object> ctx) {        		
 		LOG.debug("Groovy Script:[{}]", script);
 		LOG.debug("Executing Groovy script with parameters:{}", ctx);
 		
@@ -129,6 +130,50 @@ public class DefaultEasyRestService implements EasyRestService {
 			if (result.getScriptResult() != null)
 			{
 				response = (Map<String, Object>) result.getScriptResult();
+				if (response.get("responseCode") == null)
+					response.put("responseCode", 200);
+				else
+				{
+					try {
+						int responseCode = ((Integer) response.get("responseCode"));
+						response.put("responseCode", responseCode);
+					} catch (ClassCastException e) {
+						response.put("responseCode", 500);
+						response.put("body", "Invalid response code");
+					}
+				}
+								
+				if (response.get("body") == null)
+					response.put("body", "");
+			}
+			else
+			{
+				response.put("responseCode", 200);
+				response.put("body", "");
+			}
+
+		} catch (Exception e) {
+			LOG.error("Script execution error: " + e.getMessage());
+			response.put("responseCode", 500);
+			response.put("body", e.getMessage());
+		}
+		return response;
+	}
+	
+	@Override
+	public Map<String, Object> executeBySpring(final String springBean, final Map<String, Object> ctx) {        		
+		LOG.debug("Spring bean:[{}]", springBean);
+		LOG.debug("Executing Groovy script with parameters:{}", ctx);
+		
+		Map<String, Object> response = new HashMap<String, Object>();
+		
+		try {		
+			EasyServiceController easyRestController = (EasyServiceController) Registry.getApplicationContext().getBean(springBean);
+			
+			response = easyRestController.execute(ctx);
+
+			if (response != null)
+			{
 				if (response.get("responseCode") == null)
 					response.put("responseCode", 200);
 				else

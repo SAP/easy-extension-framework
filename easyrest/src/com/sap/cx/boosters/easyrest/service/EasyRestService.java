@@ -15,7 +15,8 @@ public interface EasyRestService {
 	Map<EasyRestPathMethod, Map<String, String>> getEasyRestsByPath(String path);
 	List<EasyRestModel> getAllEasyRests();
 
-	Map<String, Object> execute(String script, Map<String, Object> ctx);
+	Map<String, Object> executeByScript(String script, Map<String, Object> ctx);
+	Map<String, Object> executeBySpring(String spring, Map<String, Object> ctx);	
 	
 	public boolean isValidJSON(String body);
 	public boolean isValidXML(String body);

@@ -149,9 +149,19 @@ public class EasyRestController {
         ctx.put("headers", requestHeaders);
            
         LOG.debug("[process] Execute script");
-        Map<String, Object> response = easyRestService.execute(easyrest.getScript(), ctx);
-                    
+
+        Map<String, Object> response;
+        String springBean = easyrest.getSpringBean();
         
+        if (springBean != null && !springBean.equals(""))
+        {
+        	response = easyRestService.executeBySpring(easyrest.getSpringBean(), ctx);
+        }
+        else
+        {
+        	response = easyRestService.executeByScript(easyrest.getScript(), ctx);
+        }
+               
         HttpHeaders responseHttpHeaders = new HttpHeaders();
  
         //set content type
