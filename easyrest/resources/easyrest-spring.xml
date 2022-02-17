@@ -24,6 +24,8 @@
         <constructor-arg ref="easyRestService"/>
     </bean>
 
+	<bean id="easyRestScriptExecutionCacheManager" class="com.sap.cx.boosters.easyrest.cache.EasyRestScriptExecutionCacheManager"/>
+
     <bean id="easyRestService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService">
         <!-- setter injection example -->
     </bean>

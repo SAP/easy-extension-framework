@@ -76,9 +76,14 @@
 	    				<editorArea:attribute qualifier="Format"/>
 	    				<editorArea:attribute qualifier="ContentType"/>	    				
 	    				<editorArea:attribute qualifier="Secret"/>
-						<editorArea:attribute qualifier="CacheControl"/>
 	    			</editorArea:section>
 	    		</editorArea:tab>
+				<editorArea:tab name="hmc.tab.easyrest.cache">
+					<editorArea:section name="hmc.section.easyrest.cache">
+						<editorArea:attribute qualifier="CacheControl" label="type.EasyRest.CacheControl.name" description="easyrest.cachecontrol.description"/>
+						<editorArea:attribute qualifier="CacheTTL" label="type.EasyRest.CacheTTL.name" description="easyrest.cachettl.description"/>
+					</editorArea:section>
+				</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.script">
                 	<editorArea:section name="hmc.section.easyrest.script">
    						<editorArea:attribute qualifier="Script" >

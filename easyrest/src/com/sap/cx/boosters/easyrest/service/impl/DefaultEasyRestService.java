@@ -9,13 +9,13 @@ import com.google.common.base.MoreObjects;
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.cache.EastRestResponseCacheKey;
+import com.sap.cx.boosters.easyrest.cache.EasyRestScriptExecutionCacheManager;
 import com.sap.cx.boosters.easyrest.dao.EasyRestDao;
 import com.sap.cx.boosters.easyrest.enums.HTTPMethods;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import de.hybris.platform.core.PK;
 import de.hybris.platform.core.Registry;
-import de.hybris.platform.regioncache.CacheValueLoadException;
 import de.hybris.platform.regioncache.CacheValueLoader;
 import de.hybris.platform.regioncache.key.CacheKey;
 import de.hybris.platform.regioncache.key.CacheUnitValueType;
@@ -29,16 +29,15 @@ import de.hybris.platform.scripting.engine.content.ScriptContent;
 import de.hybris.platform.scripting.engine.content.impl.SimpleScriptContent;
 import de.hybris.platform.scripting.enums.ScriptType;
 import de.hybris.platform.servicelayer.model.ModelService;
+import net.sf.ehcache.*;
+import net.sf.ehcache.loader.CacheLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.util.UriTemplate;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
 
@@ -54,9 +53,12 @@ public class DefaultEasyRestService implements EasyRestService {
 	
 	@Autowired
 	private ScriptingLanguagesService scriptingLanguagesService;
-	
+
 	@Autowired
 	private CacheRegionProvider cacheRegionProvider;
+	
+	@Autowired
+	private EasyRestScriptExecutionCacheManager cacheManager;
 	
 	@Override
 	public List<EasyRestModel> getAllEasyRests() {
@@ -121,31 +123,40 @@ public class DefaultEasyRestService implements EasyRestService {
 		LOG.debug("Groovy Script:[{}]", script);
 		LOG.debug("Executing Groovy script with parameters:{}", ctx.toMap());
 
-        EHCacheRegion cache = (EHCacheRegion)cacheRegionProvider.getRegionByName("easyRestScriptExecutionCacheRegion").get(0);
-        EastRestResponseCacheKey key = new EastRestResponseCacheKey(Registry.getCurrentTenantNoFallback().getTenantID(), ctx);
-		if(cache.containsKey(key)) {
-			LOG.debug("Retrieving script response from cache:[{}]", key);
-			final EasyRestResponse cachedResponse = (EasyRestResponse)cache.get(key);
-			LOG.debug("Script response from cache:[{}]", cachedResponse);
-			return cachedResponse;
+		final Cache cache = getEasyRestServiceCache(ctx.getEasyRest());
+		final String key = new EastRestResponseCacheKey(ctx).getKey();
+		final boolean hasKey = cache.isKeyInCache(key);
+		LOG.debug("Key: "+key+" | Present: "+hasKey);
+		if(hasKey) {
+			final Element element = cache.get(key);
+			if(element != null && !element.isExpired()) {
+				return (EasyRestResponse)element.getObjectValue();
+			} else {
+				return runScript(ctx, script, cache, key);
+			}
 		} else {
-			LOG.debug("Executing script...");
-			EasyRestResponse easyRestResponse = new EasyRestResponse();
-
-			final Map<String, Object> result = this.execute(script, ctx.toMap());
-
-			easyRestResponse.setResponseCode((Integer) result.get("responseCode"));
-			easyRestResponse.setBody((String) result.get("body"));
-			LOG.debug("Adding script response to cache:[{}]", key);
-            cache.getWithLoader(key, new CacheValueLoader() {
-                @Override
-                public Object load(CacheKey cacheKey) throws CacheValueLoadException {
-                    return easyRestResponse;
-                }
-            });
-
-			return easyRestResponse;
+			return runScript(ctx, script, cache, key);
 		}
+	}
+
+	private EasyRestResponse runScript(EasyRestContext ctx, String script, Cache cache, String key) {
+		LOG.debug("Element not found in cache...");
+		LOG.debug("Executing script...");
+		EasyRestResponse easyRestResponse = new EasyRestResponse();
+		final EasyRestModel easyRest = ctx.getEasyRest();
+		final Map<String, Object> result = this.execute(script, ctx.toMap());
+
+		easyRestResponse.setResponseCode((Integer) result.get("responseCode"));
+		easyRestResponse.setBody((String) result.get("body"));
+		LOG.debug("Script executed. Results are: "+easyRestResponse);
+		LOG.debug("Adding script response to cache:[{}]", key);
+		final Element element = new Element(key, easyRestResponse, easyRest.getCacheTTL(), easyRest.getCacheTTL());
+		cache.put(element);
+		return easyRestResponse;
+	}
+
+	private Cache getEasyRestServiceCache(EasyRestModel easyRest) {
+		return cacheManager.getCache(easyRest);
 	}
 
 	private Map<String, Object> execute(final String script, final Map<String, Object> ctx) {

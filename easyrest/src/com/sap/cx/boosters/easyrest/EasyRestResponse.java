@@ -1,9 +1,10 @@
 package com.sap.cx.boosters.easyrest;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
-public class EasyRestResponse {
+public class EasyRestResponse implements Serializable {
 
     private Integer code;
 
@@ -33,5 +34,13 @@ public class EasyRestResponse {
         map.put("body", body);
         map.put("responseCode", code);
         return map;
+    }
+
+    @Override
+    public String toString() {
+        return "EasyRestResponse{" +
+                "code=" + code +
+                ", body='" + body + '\'' +
+                '}';
     }
 }

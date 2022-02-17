@@ -23,4 +23,6 @@ public final class EasyRestConstants extends GeneratedEasyRestConstants
 	public static final String EASY_REST_HTTP_CACHE = "easyrest.http.cache";
 	public static final String DEFAULT_EASY_REST_HTTP_CACHE = "no-cache";
 
+	public static final int DEFAULT_MAX_ELEMENTS_IN_CACHE = 100;
+
 }

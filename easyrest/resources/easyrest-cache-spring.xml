@@ -47,20 +47,21 @@
 	
     <bean id="easyRestPathCacheRegionRegistrar" class="de.hybris.platform.regioncache.region.CacheRegionRegistrar" c:region-ref="easyRestPathCacheRegion" />
 
-	<alias name="defaultEasyRestScriptExecutionCacheRegion" alias="easyRestScriptExecutionCacheRegion" />
-	<bean name="defaultEasyRestScriptExecutionCacheRegion" class="de.hybris.platform.regioncache.region.impl.EHCacheRegion">
-		<constructor-arg name="name" value="easyRestScriptExecutionCacheRegion" />
-		<constructor-arg name="maxEntries" value="${easyrestpath.cache.maxentries}" />
-		<constructor-arg name="evictionPolicy" value="${easyrestpath.cache.evictionpolicy}" />
-		<constructor-arg name="ttlSeconds" value="${easyrestpath.cache.ttl}"/>
-		<constructor-arg name="statsEnabled" value="${easyrestpath.cache.stats.enabled}" />
-		<constructor-arg name="exclusiveComputation" value="${easyrestpath.cache.exclusiveComputation}" />
-		<property name="handledTypes">
-			<array>
-			</array>
-		</property>
-	</bean>
+<!--	<alias name="defaultEasyRestScriptExecutionCacheRegion" alias="easyRestScriptExecutionCacheRegion" />-->
+<!--	<bean name="defaultEasyRestScriptExecutionCacheRegion" class="de.hybris.platform.regioncache.region.impl.EHCacheRegion">-->
+<!--		<constructor-arg name="name" value="easyRestScriptExecutionCacheRegion" />-->
+<!--		<constructor-arg name="maxEntries" value="${easyrest.script.cache.maxentries}" />-->
+<!--		<constructor-arg name="evictionPolicy" value="${easyrest.script.cache.evictionpolicy}" />-->
+<!--		<constructor-arg name="ttlSeconds" value="${easyrest.script.cache.ttl}"/>-->
+<!--		<constructor-arg name="statsEnabled" value="${easyrest.script.cache.stats.enabled}" />-->
+<!--		<constructor-arg name="exclusiveComputation" value="${easyrest.script.cache.exclusiveComputation}" />-->
+<!--		<property name="handledTypes">-->
+<!--			<array>-->
+<!--			</array>-->
+<!--		</property>-->
+<!--	</bean>-->
 
-	<bean id="easyRestScriptExecutionCacheRegionRegistrar" class="de.hybris.platform.regioncache.region.CacheRegionRegistrar" c:region-ref="easyRestScriptExecutionCacheRegion" />
+<!--	<bean id="easyRestScriptExecutionCacheRegionRegistrar" class="de.hybris.platform.regioncache.region.CacheRegionRegistrar" c:region-ref="easyRestScriptExecutionCacheRegion" />-->
+
 
 </beans>
