@@ -10,6 +10,7 @@ import de.hybris.platform.scripting.engine.ScriptingLanguagesService;
 import de.hybris.platform.scripting.engine.content.ScriptContent;
 import de.hybris.platform.scripting.engine.content.impl.SimpleScriptContent;
 import de.hybris.platform.scripting.enums.ScriptType;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.spring.HybrisContextLoaderListener;
 import de.hybris.platform.util.Config;
 
@@ -24,12 +25,14 @@ import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
+import java.util.stream.Stream;
 
 import org.apache.groovy.json.internal.LazyMap;
 import org.codehaus.groovy.control.CompilationFailedException;
@@ -63,6 +66,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 	private EasyGitService easyGitService;
 	private EasyImportService easyImportService;
+	private ConfigurationService configurationService;
 	private List<EasyExtension> easyExtensions;
 
 	private ScriptingLanguagesService scriptingLanguagesService;
@@ -236,9 +240,48 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 		for (final Entry<ClassLoader, WebApplicationContext> context : contexts.entrySet())
 		{
-			final String contextName = context.getKey().getName();
 			final ApplicationContext applicationContext = context.getValue();
-			loadBeans(easyExtension, applicationContext);
+
+			final String applicationName = applicationContext.getApplicationName();
+			if (isApplicationIncluded(applicationName))
+			{
+				loadBeans(easyExtension, applicationContext);
+			}
+		}
+	}
+
+	private boolean isApplicationIncluded(String applicationName)
+	{
+
+		final boolean easyApplicationContextIncludeEnabled = configurationService.getConfiguration()
+				.getBoolean("easy.applicationcontext.include.enabled");
+
+		//if include is not enabled, include all applications
+		if (easyApplicationContextIncludeEnabled == false)
+		{
+			return true;
+		}
+
+		//if application in the include list, include
+		final String easyApplicationContextIncludeList = configurationService.getConfiguration()
+				.getString("easy.applicationcontext.include.list");
+
+		//if no application name, replace by "default"
+		if (applicationName.equals(""))
+		{
+			applicationName = "default";
+		}
+
+		final Stream<String> streamEasyApplicationContextIncludeList = Arrays.stream(easyApplicationContextIncludeList.split(","));
+		final String myApplicationName = applicationName;
+
+		if (streamEasyApplicationContextIncludeList.anyMatch(name -> name.toString().equals(myApplicationName)))
+		{
+			return true;
+		}
+		else
+		{
+			return false;
 		}
 	}
 
@@ -539,6 +582,23 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	public void setScriptingLanguagesService(final ScriptingLanguagesService scriptingLanguagesService)
 	{
 		this.scriptingLanguagesService = scriptingLanguagesService;
+	}
+
+	/**
+	 * @return the configurationService
+	 */
+	public ConfigurationService getConfigurationService()
+	{
+		return configurationService;
+	}
+
+	/**
+	 * @param configurationService
+	 *           the configurationService to set
+	 */
+	public void setConfigurationService(final ConfigurationService configurationService)
+	{
+		this.configurationService = configurationService;
 	}
 
 }
