@@ -11,7 +11,7 @@ hmc.xsd
 beans.xsd
 items.xsd
 extensioninfo.xsd
-platformhome.properties
+*platformhome.properties
 *hmc.jar
 *-testclasses.xml
 *-webtestclasses.xml
@@ -21,4 +21,3 @@ platformhome.properties
 **dist/
 .DS_Store
 build.xml
-platformhome.properties
