@@ -90,7 +90,7 @@ public class EasyExtensionController
 		}
 		catch (final Exception ex)
 		{
-			LOG.error("Reload Extensions Failed: ", ex);
+			LOG.error("Redeploy Extensions Failed: ", ex);
 		}
 		final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
 		eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYEXTENSIONS));

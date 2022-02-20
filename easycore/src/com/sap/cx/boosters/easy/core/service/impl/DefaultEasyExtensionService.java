@@ -4,6 +4,9 @@
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import de.hybris.bootstrap.config.BootstrapConfigException;
+import de.hybris.platform.core.Registry;
+import de.hybris.platform.core.Tenant;
+import de.hybris.platform.jalo.JaloSession;
 import de.hybris.platform.scripting.engine.ScriptExecutable;
 import de.hybris.platform.scripting.engine.ScriptExecutionResult;
 import de.hybris.platform.scripting.engine.ScriptingLanguagesService;
@@ -32,6 +35,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.stream.Stream;
 
 import org.apache.groovy.json.internal.LazyMap;
@@ -64,23 +69,40 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	private static final String EASY_PROPERTIES_FILENAME = "easy.properties";
 	private static final String EASY_IMPEX_FILENAME = "easy.impex";
 
+	public static final boolean PULL_REPO_ENABLED = true;
+	public static final boolean PULL_REPO_DISABLED = false;
+	public static final boolean INIT_PROPERTIES_ENABLED = true;
+	public static final boolean INIT_PROPERTIES_DISABLED = false;
+	public static final boolean LOAD_BEANS_ENABLED = true;
+	public static final boolean LOAD_BEANS_DISABLED = false;
+	public static final boolean INIT_SCRIPTS_ENABLED = true;
+	public static final boolean INIT_SCRIPTS_DISABLED = false;
+	public static final boolean INIT_IMPEX_ENABLED = true;
+	public static final boolean INIT_IMPEX_DISABLED = false;
+
 	private EasyGitService easyGitService;
 	private EasyImportService easyImportService;
 	private ConfigurationService configurationService;
-	private List<EasyExtension> easyExtensions;
-
 	private ScriptingLanguagesService scriptingLanguagesService;
 
+	private List<EasyExtension> easyExtensions = new ArrayList<EasyExtension>();
+
+	@Override
+	public boolean loadEasyExtensionsAtStartup()
+	{
+		return configurationService.getConfiguration().getBoolean("easy.loadextensions.startup.enabled", true);
+	}
 
 	@Override
 	/**
 	 * Reload easy extensions: pull the extensions from the repository, initialize the properties, load beans, initialize
 	 * easy ImpEx file and execute Init Groovy script
 	 */
-	public synchronized void reloadEasyExtensions() throws Exception
+	public void reloadEasyExtensions() throws Exception
 	{
 		LOG.info("Reloading Easy Extensions...");
-		reloadEasyExtensions(true, true, true, true, true);
+		reloadEasyExtensions(PULL_REPO_ENABLED, INIT_PROPERTIES_ENABLED, LOAD_BEANS_ENABLED, INIT_SCRIPTS_ENABLED,
+				INIT_IMPEX_ENABLED);
 		LOG.info("Easy Extensions reloaded");
 	}
 
@@ -88,10 +110,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	/**
 	 * Reload beans define in all extensions and for all web application contexts
 	 */
-	public synchronized void reloadEasyBeans() throws Exception
+	public void reloadEasyBeans() throws Exception
 	{
 		LOG.info("Reloading Easy Beans...");
-		reloadEasyExtensions(false, false, true, false, false);
+		reloadEasyExtensions(PULL_REPO_DISABLED, INIT_PROPERTIES_DISABLED, LOAD_BEANS_ENABLED, INIT_SCRIPTS_DISABLED,
+				INIT_IMPEX_DISABLED);
 		LOG.info("Easy Beans reloaded");
 	}
 
@@ -108,21 +131,53 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		final File easyExtensionsDir = new File(easyGitService.getEasyExtensionsDir());
 		easyExtensions = Collections.synchronizedList(new ArrayList<EasyExtension>());
 
-		for (final File easyExtension : easyExtensionsDir.listFiles())
+		int parrallelism = ForkJoinPool.getCommonPoolParallelism();
+		final String sParrallelism = configurationService.getConfiguration().getString("easy.loadextensions.parrallelism");
+		if (sParrallelism != null && !sParrallelism.equals(""))
 		{
-			loadEasyExtension(easyExtension, initProperties, loadBeans, initImpex, initScript);
+			parrallelism = Integer.valueOf(sParrallelism).intValue();
 		}
+
+		final ForkJoinPool reloadEasyExtensionsThreadPool = new ForkJoinPool(parrallelism,
+				EasyForkJoinWorkerThread::new, null, false);
+
+		try
+		{
+			final Tenant currentTenant = Registry.getCurrentTenant();
+			reloadEasyExtensionsThreadPool
+					.submit(() -> Arrays.asList(easyExtensionsDir.listFiles()).stream().parallel().forEach(easyExtension -> {
+						loadEasyExtension(currentTenant, easyExtension, initProperties, loadBeans, initImpex, initScript);
+					}));
+		}
+		finally
+		{
+			reloadEasyExtensionsThreadPool.shutdown();
+		}
+
 	}
 
-	@Override
-	public synchronized void loadEasyExtension(final File easyExtensionDir) throws Exception
+	private void loadEasyExtension(final Tenant tenant, final File easyExtensionDir, final boolean initProperties,
+			final boolean loadBeans, final boolean initImpex, final boolean initScript)
 	{
-		loadEasyExtension(easyExtensionDir, true, true, true, true);
+		//As the method runs on its own thread, we need to activate the tenant first
+		try
+		{
+			Registry.setCurrentTenant(tenant);
+			JaloSession.getCurrentSession().activate();
+			loadEasyExtension(easyExtensionDir, initProperties, loadBeans, initImpex, initScript);
+		}
+		finally
+		{
+			//@TODO Create NullPointerException with DefaultTenantService.getCurrentTenantId() from the caller
+			JaloSession.deactivate();
+			JaloSession.getCurrentSession().close();
+			Registry.unsetCurrentTenant();
+		}
+
 	}
 
-	@Override
-	public synchronized void loadEasyExtension(final File easyExtensionDir, final boolean initProperties, final boolean loadBeans,
-			final boolean initImpex, final boolean initScript) throws Exception
+	private void loadEasyExtension(final File easyExtensionDir, final boolean initProperties, final boolean loadBeans,
+			final boolean initImpex, final boolean initScript)
 	{
 		if (!easyExtensionDir.exists() || !easyExtensionDir.isDirectory())
 		{
@@ -153,7 +208,14 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 		easyExtensions.add(easyExtension);
 
-		initExtension(easyExtension, initProperties, loadBeans, initImpex, initScript);
+		try
+		{
+			initExtension(easyExtension, initProperties, loadBeans, initImpex, initScript);
+		}
+		catch (final Exception e)
+		{
+			LOG.error("Error initializing Easy Extension " + easyExtensionDir.getName(), e);
+		}
 
 		final Instant end = Instant.now();
 		final Duration timeElapsed = Duration.between(start, end);
@@ -234,6 +296,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 		final Field f = ContextLoader.class.getDeclaredField("currentContextPerThread");
 		f.setAccessible(true);
+
+		//TODO Should we add Registry.getCoreApplicationContext()?
+		//final ApplicationContext coreApplicationContext = Registry.getCoreApplicationContext();
+		//loadBeans(easyExtension, coreApplicationContext);
 
 		final Map<ClassLoader, WebApplicationContext> contexts = (Map<ClassLoader, WebApplicationContext>) f
 				.get(HybrisContextLoaderListener.class);
@@ -599,6 +665,16 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	public void setConfigurationService(final ConfigurationService configurationService)
 	{
 		this.configurationService = configurationService;
+	}
+
+	private static class EasyForkJoinWorkerThread extends ForkJoinWorkerThread
+	{
+		EasyForkJoinWorkerThread(final ForkJoinPool pool)
+		{
+			super(pool);
+			//To prevent classloader issue with JAXB
+			setContextClassLoader(Thread.currentThread().getContextClassLoader());
+		}
 	}
 
 }
