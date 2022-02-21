@@ -30,13 +30,17 @@ To deploy *Easy Extensions*:
 - Go to *Easy* > *Extensions*
 - Click *Redeploy Extensions*
 
+
+## Easy Extension
+To be documented.
+
 ## Advanced properties
 
 You can configure the following properties in your *local.properties* file
 
 | Property      | Default       | Comments      |
 | ------------- | ------------- | ------------- |
-| easy.loadextensions.startup.enabled | true  |  If false, Easy extensions will not be deployed at startup |
-| easy.loadextensions.parrallelism  | Number of processors of the machine | Indicate the number of threads the server will use to deploy extensions |
-| easy.applicationcontext.include.enabled  | false  | By default, Easy beans are loaded for all web applications during deployment. By setting this property to true, only web applications indicated in *easy.applicationcontext.include.list* will have beans reloaded |
-| easy.applicationcontext.include.list  | No value | list of web application context separated by a coma.  |
+| **easy.loadextensions.startup.enabled** | **true**  |  If **false**, *Easy extensions* will not be deployed at startup |
+| **easy.loadextensions.parrallelism**  | Number of processors of the machine | Indicate the number of threads the server will use to deploy *Easy extensions* |
+| **easy.applicationcontext.include.enabled**  | **false**  | By default, *Easy beans* are loaded for all web applications during deployment. By setting this property to **true**, only web applications indicated in **easy.applicationcontext.include.list** will have beans reloaded |
+| **easy.applicationcontext.include.list**  | No value | List all web applications that should load *Easy beans* separated by a coma (ex: */easyrest,/easyreport*).  |
