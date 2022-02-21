@@ -22,34 +22,36 @@ import org.eclipse.jgit.transport.URIish;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
-
 
 public class DefaultEasyGitService implements EasyGitService
 {
 	private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyGitService.class);
 
-	private static final String EASY_EXTENSIONS_SUB_DIR = "easy_extensions";;
+
+	private static final String EASY_EXTENSIONS_SUB_DIR = "easy_extensions";
 
 	private ConfigurationService configurationService;
 
 	@Override
-	public GIT_STATUS pullRepo(final String path) throws Exception
+	public GIT_STATUS pullRepo(final String destFolder) throws Exception
 	{
-		final String repoURL = configurationService.getConfiguration().getString("easy.extensions_repo.url");
-		final String repoBranch = configurationService.getConfiguration().getString("easy.extensions_repo.branch", "");
+		final String repoURL = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
+		final String repoBranch = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH,
+				"");
 
 		if (repoURL == null)
 		{
 			return GIT_STATUS.INVALID_URL;
 		}
 
-		return pullRepo(repoURL, repoBranch, path);
+		return pullRepo(repoURL, repoBranch, destFolder);
 	}
 
 	@Override
-	public GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String path) throws Exception
+	public GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String destFolder) throws Exception
 	{
 		String myRepoBranch;
 
@@ -62,14 +64,14 @@ public class DefaultEasyGitService implements EasyGitService
 			myRepoBranch = repoBranch;
 		}
 
-		final Git git = getRepo(path, repoURL);
+		final Git git = getRepo(repoURL, destFolder);
 		if (git != null)
 		{
 			git.checkout().setName(myRepoBranch).call();
 		}
 		else
 		{
-			final File directory = new File(path);
+			final File directory = new File(destFolder);
 			FileUtils.deleteDirectory(directory);
 
 			try
@@ -103,12 +105,12 @@ public class DefaultEasyGitService implements EasyGitService
 		return GIT_STATUS.DONE;
 	}
 
-	public Git getRepo(final String path, final String repoURL) throws IOException, GitAPIException
+	public Git getRepo(final String repoURL, final String destFolder) throws IOException, GitAPIException
 	{
 		Git git = null;
 		try
 		{
-			final File directory = new File(path);
+			final File directory = new File(destFolder);
 			git = Git.open(directory);
 		}
 		catch (final RepositoryNotFoundException e)

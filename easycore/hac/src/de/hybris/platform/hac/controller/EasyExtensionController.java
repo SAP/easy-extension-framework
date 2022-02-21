@@ -24,13 +24,13 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
-
 
 @Controller
 @RequestMapping(value = "/easyhac/")
@@ -41,8 +41,6 @@ public class EasyExtensionController
 	 * String Constants
 	 */
 	private static final String MAIN = "main";
-	private static final String EASY_EXTENSIONS_REPO_BRANCH = "easy.extensions_repo.branch";
-	private static final String EASY_EXTENSIONS_REPO_URL = "easy.extensions_repo.url";
 	private static final String DEFAULT_CLUSTER_ID = "0";
 	private static final String CLUSTER_ID = "cluster.id";
 
@@ -64,8 +62,9 @@ public class EasyExtensionController
 	public String listExtensions(final Model model) throws Exception
 	{
 
-		final String repoURL = configurationService.getConfiguration().getString(EASY_EXTENSIONS_REPO_URL);
-		final String repoBranch = configurationService.getConfiguration().getString(EASY_EXTENSIONS_REPO_BRANCH, MAIN);
+		final String repoURL = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
+		final String repoBranch = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH,
+				MAIN);
 
 		model.addAttribute("repoURL", repoURL);
 		model.addAttribute("repoBranch", repoBranch);
@@ -124,16 +123,17 @@ public class EasyExtensionController
 	{
 		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
 
-		final String currRepoURL = configurationService.getConfiguration().getString(EASY_EXTENSIONS_REPO_URL);
-		final String currRepoBranch = configurationService.getConfiguration().getString(EASY_EXTENSIONS_REPO_BRANCH);
+		final String currRepoURL = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
+		final String currRepoBranch = configurationService.getConfiguration()
+				.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH);
 		if (currRepoURL.equals(repoURL) && currRepoBranch.equals(repoBranch))
 		{
 			return "configparam.gitrepo.nochange";
 		}
-		else if (easyGitService.pullRepo(easyGitService.getEasyExtensionsDir(), repoURL, repoBranch).equals(GIT_STATUS.DONE))
+		else if (easyGitService.pullRepo(repoURL, repoBranch, easyGitService.getEasyExtensionsDir()).equals(GIT_STATUS.DONE))
 		{
-			configurationService.getConfiguration().setProperty(EASY_EXTENSIONS_REPO_URL, repoURL);
-			configurationService.getConfiguration().setProperty(EASY_EXTENSIONS_REPO_BRANCH, repoBranch);
+			configurationService.getConfiguration().setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL, repoURL);
+			configurationService.getConfiguration().setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, repoBranch);
 			getExtensionService().reloadEasyExtensions();
 
 			final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);

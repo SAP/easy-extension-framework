@@ -49,6 +49,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.web.context.ContextLoader;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
@@ -90,7 +91,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	@Override
 	public boolean loadEasyExtensionsAtStartup()
 	{
-		return configurationService.getConfiguration().getBoolean("easy.loadextensions.startup.enabled", true);
+		return configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_STARTUP_ENABLED,
+				true);
 	}
 
 	@Override
@@ -125,6 +127,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		if (pullRepo)
 		{
 			LOG.info("Pulling Easy repository...");
+
 			easyGitService.pullRepo(easyGitService.getEasyExtensionsDir());
 		}
 
@@ -132,7 +135,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		easyExtensions = Collections.synchronizedList(new ArrayList<EasyExtension>());
 
 		int parrallelism = ForkJoinPool.getCommonPoolParallelism();
-		final String sParrallelism = configurationService.getConfiguration().getString("easy.loadextensions.parrallelism");
+		final String sParrallelism = configurationService.getConfiguration()
+				.getString(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM);
 		if (sParrallelism != null && !sParrallelism.equals(""))
 		{
 			parrallelism = Integer.valueOf(sParrallelism).intValue();
@@ -320,7 +324,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	{
 
 		final boolean easyApplicationContextIncludeEnabled = configurationService.getConfiguration()
-				.getBoolean("easy.applicationcontext.include.enabled");
+				.getBoolean(EasyCoreConstants.CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED);
 
 		//if include is not enabled, include all applications
 		if (easyApplicationContextIncludeEnabled == false)
@@ -330,7 +334,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 		//if application in the include list, include
 		final String easyApplicationContextIncludeList = configurationService.getConfiguration()
-				.getString("easy.applicationcontext.include.list");
+				.getString(EasyCoreConstants.CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_LIST);
 
 		//if no application name, replace by "default"
 		if (applicationName.equals(""))

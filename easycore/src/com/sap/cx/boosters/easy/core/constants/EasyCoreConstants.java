@@ -3,8 +3,6 @@
  */
 package com.sap.cx.boosters.easy.core.constants;
 
-import com.sap.cx.boosters.easy.core.constants.GeneratedEasyCoreConstants;
-
 /**
  * Global class for all Easycore constants. You can add global constants for your extension into this class.
  */
@@ -22,4 +20,10 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants
 		DONE, INVALID_URL, BRANCH_NOT_FOUND, AUTHENTICATION_REQUIRED
 	};
 
+	public static final String CONFIG_EASY_REPOSITORY_URL = "easy.repository.url";
+	public static final String CONFIG_EASY_REPOSITORY_BRANCH = "easy.repository.branch";
+	public static final String CONFIG_EASY_LOADEXTENSIONS_STARTUP_ENABLED = "easy.loadextensions.startup.enabled";
+	public static final String CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM = "easy.loadextensions.parrallelism";
+	public static final String CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED = "easy.applicationcontext.include.enabled";
+	public static final String CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_LIST = "easy.applicationcontext.include.list";
 }
