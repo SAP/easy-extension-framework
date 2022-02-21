@@ -38,7 +38,7 @@ Below is the structure expected for an *Easy extension*:
 
 <img src="/docs/easy_extension_structure.png"  width="600">
 
-### Easy definition file
+### 1 - Easy extension definition file
 
 **easy.json** is the definiton file of the *Easy extension*, it contains the information below.
 
@@ -60,8 +60,11 @@ Below is an example:
     "init" : "Init.groovy"
 }
 ```
+### 2 - Groovy folders
 
-### Easy beans
+The Groovy folders is where are located the Groovy code of the extension. By default, the Groovy code is expected at the root of the extension. This path can be changed in the *Easy extension definition file*.
+
+### 3 - Easy beans
 In **EasyBeans.groovy**, you indicate the *Easy beans* you want to configure. Once these Easy beans are defined, they are available in SAP Commerce Cloud platform as  any other Spring beans.  
 
 In the example below, we create **greeterService** and override **priceService**.
@@ -84,13 +87,13 @@ reader.beans {
 }
 ```
 
-### Easy properties
+### 4 - Easy property file
 In **easy.properties**, you indicate the SAP Commerce Cloud properties you want to configure. Once these properties are defined, they are available in the platform as any other properties called by **ConfigurationService**.
 
-### Easy Init script
-The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **/Init.groovy** and it is expected at the root of the extension. This path can be changed in the *Easy definition file*.
+### 5 - Easy Init script
+The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **/Init.groovy** and it is expected at the root of the extension. This path can be changed in the *Easy extension definition file*.
 
-### Easy ImpEx
+### 6 - Easy ImpEx
 **easy.impex** contains the ImpEx lines that will be imported each time the *Easy extension* is deployed. 
 
 ## Advanced properties
