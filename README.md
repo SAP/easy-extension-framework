@@ -1,12 +1,12 @@
 # Easy Core
 
 ## Overview
-This repo contains the core features of *Easy* extensibility framework, the new low-code extensibility suite for SAP Commerce Cloud.
+This repo contains the core features of *Easy* extensibility framework, the new extensibility suite for SAP Commerce Cloud.
+The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud projet by improving development productivity and developer experience.
 
-## Git repository feature
-With *Easy Core*, you can implement your customizations as *Easy Modules* and deploy at runtime on SAP Commerce Cloud from your Git repository. 
+With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your Git repository. 
 
-### How to configure
+## How to configure
 
 To configure your repo, add the following properties in your *local.properties* file
 
@@ -22,3 +22,21 @@ easy.extensions_repo.branch=
 ```
 
 Check the _Hello World_ extension here: https://github.com/YannickRobin/easy_extensions_demo/tree/main/helloworld
+
+## How to deploy
+
+To deploy *Easy Extensions*:
+- Connect to HAC
+- Go to *Easy* > *Extensions*
+- Click *Redeploy Extensions*
+
+## Advanced properties
+
+You can configure the following properties in your *local.properties* file
+
+| Property      | Default       | Comments      |
+| ------------- | ------------- | ------------- |
+| easy.loadextensions.startup.enabled | true  |  If false, Easy extensions will not be deployed at startup |
+| easy.loadextensions.parrallelism  | Number of processors of the machine | Indicate the number of threads the server will use to deploy extensions |
+| easy.applicationcontext.include.enabled  | false  | By default, Easy beans are loaded for all web applications during deployment. By setting this property to true, only web applications indicated in *easy.applicationcontext.include.list* will have beans reloaded |
+| easy.applicationcontext.include.list  | No value | list of web application context separated by a coma.  |
