@@ -30,13 +30,13 @@ To deploy *Easy Extensions*:
 - Go to *Easy* > *Extensions*
 - Click *Redeploy Extensions*
 
-![Easy tab in HAC](/docs/hac_easy_1.png)
+<img src="/docs/hac_easy_1.png"  width="600">
 
 ## Easy extension
 
 Below is the structure expected for an *Easy extension*:
 
-![Easy tab in HAC](/docs/easy_extension_structure.png)
+<img src="/docs/easy_extension_structure.png"  width="600">
 
 ### easy.json
 
