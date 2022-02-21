@@ -38,16 +38,17 @@ Below is the structure expected for an *Easy extension*:
 
 <img src="/docs/easy_extension_structure.png"  width="600">
 
-### easy.json
+### Easy definition file
 
-You can configure the following properties in **easy.json**:
+**easy.json** is the definiton file of the *Easy extension*, it contains the information below.
 
-| Property      | Default       | Comments      |
+| Property      | Mandatory       | Default       | Comments      |
 | ------------- | ------------- | ------------- |
-| **name** | No value | The name of the *Easy extension* |
-| **version**  | No value | The version of the *Easy extension* |
-| **groovy_main_path**  | The root folder of the extension | The folder were are localed the Groovy files. |
-| **groovy_test_path**  | The root folder of the extension | The folder were are localed the Groovy files for testing |
+| **name** | Yes | No value | The name of the *Easy extension* |
+| **version** | Yes | No value | The version of the *Easy extension* |
+| **groovy_main_path** | No | The root folder of the extension | The folder were are localed the Groovy files. |
+| **groovy_test_path** | No | The root folder of the extension | The folder were are localed the Groovy files for testing |
+| **Init** | No | **Init.groovy** | The name of the Groovy script to execute when the extension is loaded |
 
 Below is an example:
 ```
@@ -86,8 +87,11 @@ reader.beans {
 ### Easy properties
 In **easy.properties**, you indicate the SAP Commerce Cloud properties you want to configure. Once these properties are defined, they are available in the platform as any other properties called by **ConfigurationService**.
 
+### Easy Init script
+The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **/Init.groovy** and it is expected at the root of the extension. This path can be changed in the *Easy definition file*.
+
 ### Easy ImpEx
-**easy.impex** file contains the ImpEx rows that will be imported each time the *Easy extension* is deployed. 
+**easy.impex** contains the ImpEx lines that will be imported each time the *Easy extension* is deployed. 
 
 ## Advanced properties
 
