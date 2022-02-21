@@ -60,11 +60,14 @@ Below is an example:
     "init" : "Init.groovy"
 }
 ```
-### 2 - Groovy folders
 
+### 2 - Easy property file
+In **easy.properties**, you indicate the SAP Commerce Cloud properties you want to configure. Once these properties are defined, they are available in the platform as any other properties called by **ConfigurationService**.
+
+### 3 - Groovy folders
 The Groovy folders is where are located the Groovy code of the extension. By default, the Groovy code is expected at the root of the extension. This path can be changed in the *Easy extension definition file*.
 
-### 3 - Easy beans
+### 4 - Easy beans
 In **EasyBeans.groovy**, you indicate the *Easy beans* you want to configure. Once these Easy beans are defined, they are available in SAP Commerce Cloud platform as  any other Spring beans.  
 
 In the example below, we create **greeterService** and override **priceService**.
@@ -86,9 +89,6 @@ reader.beans {
     }
 }
 ```
-
-### 4 - Easy property file
-In **easy.properties**, you indicate the SAP Commerce Cloud properties you want to configure. Once these properties are defined, they are available in the platform as any other properties called by **ConfigurationService**.
 
 ### 5 - Easy Init script
 The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **/Init.groovy** and it is expected at the root of the extension. This path can be changed in the *Easy extension definition file*.
