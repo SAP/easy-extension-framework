@@ -30,12 +30,63 @@ To deploy *Easy Extensions*:
 - Go to *Easy* > *Extensions*
 - Click *Redeploy Extensions*
 
-## Easy extension
-To be documented.
 ![Easy tab in HAC](/docs/hac_easy_1.png)
 
-## Easy beans
-To be documented.
+## Easy extension
+
+Below is the structure expected for an *Easy extension*:
+
+![Easy tab in HAC](/docs/easy_extension_structure.png)
+
+### easy.json
+
+You can configure the following properties in **easy.json**:
+
+| Property      | Default       | Comments      |
+| ------------- | ------------- | ------------- |
+| **name** | No value | The name of the *Easy extension* |
+| **version**  | No value | The version of the *Easy extension* |
+| **groovy_main_path**  |   | The folder were are localed the Groovy files |
+| **groovy_test_path**  |  | The folder were are localed the Groovy files for testing |
+
+Below is an example:
+```
+{
+    "name" : "demo",
+    "version" :  "0.0.1",
+    "groovy_main_path" :  "lib/src/main/groovy",
+    "groovy_test_path" :  "lib/src/test/groovy"   
+}
+```
+
+### Easy beans
+In **EasyBeans.groovy**, you indicate the *Easy beans* you want to configure. Once these Easy beans are defined, they are available in SAP Commerce Cloud platform as  any other Spring beans.  
+
+In the example below, we create **greeterService** and override **priceService**.
+
+```
+import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader
+
+LOG = LoggerFactory.getLogger("helloworld");
+LOG.debug('Register Spring beans');
+
+def reader = new GroovyBeanDefinitionReader(spring.getBeanFactory())
+
+reader.beans {
+    greeterService(service.GreeterService) {
+        configurationService = spring.getBean("configurationService")
+    }
+    priceService(service.EasyPriceService) {
+    }
+}
+```
+
+### Easy properties
+In **easy.properties**, you indicate the SAP Commerce Cloud properties you want to configure. Once these properties are defined, they are available in the platform as any other properties called by **ConfigurationService**.
+
+### Easy Impex
+**easy.impex** file contains the ImpEx that will be imported when the *Easy extension* is deployed. 
 
 ## Advanced properties
 
