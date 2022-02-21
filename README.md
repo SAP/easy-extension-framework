@@ -15,7 +15,7 @@ easy.extensions_repo.url=
 easy.extensions_repo.branch=
 ```
 
-Here is an example of repo that contains pre-built *Easy Extensions* for SAP Commerce Cloud that you can use for testing purpose: 
+Here is an example of repo that contains pre-built *Easy extensions* for SAP Commerce Cloud that you can use for testing purpose: 
 ```
 easy.extensions_repo.url=https://github.com/YannickRobin/easy_extensions_demo
 easy.extensions_repo.branch=
@@ -30,8 +30,11 @@ To deploy *Easy Extensions*:
 - Go to *Easy* > *Extensions*
 - Click *Redeploy Extensions*
 
+## Easy extension
+To be documented.
 
-## Easy Extension
+
+## Easy beans
 To be documented.
 
 ## Advanced properties
@@ -42,5 +45,5 @@ You can configure the following properties in your *local.properties* file
 | ------------- | ------------- | ------------- |
 | **easy.loadextensions.startup.enabled** | **true**  |  If **false**, *Easy extensions* will not be deployed at startup |
 | **easy.loadextensions.parrallelism**  | Number of processors of the machine | Indicate the number of threads the server will use to deploy *Easy extensions* |
-| **easy.applicationcontext.include.enabled**  | **false**  | By default, *Easy beans* are loaded for all web applications during deployment. By setting this property to **true**, only web applications indicated in **easy.applicationcontext.include.list** will have beans reloaded |
+| **easy.applicationcontext.include.enabled**  | **false**  | By default, *Easy beans* are loaded for all web applications during deployment. By setting this property to **true**, only web applications indicated in **easy.applicationcontext.include.list** will have *Easy beans* reloaded |
 | **easy.applicationcontext.include.list**  | No value | List all web applications that should load *Easy beans* separated by a coma (ex: */easyrest,/easyreport*).  |
