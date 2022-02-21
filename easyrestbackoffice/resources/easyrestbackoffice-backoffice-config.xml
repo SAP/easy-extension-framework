@@ -8,6 +8,7 @@
         xmlns:ea="http://www.hybris.com/cockpitng/component/editorArea"
         xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config"
         xmlns:list-view="http://www.hybris.com/cockpitng/component/listView"
+		xmlns:tree="http://www.hybris.com/cockpitng/component/treeCollection"
         xmlns:as="http://www.hybris.com/cockpitng/config/advancedsearch"
         xmlns:ss="http://www.hybris.com/cockpitng/config/simplesearch"
         xmlns:explorer-tree="http://www.hybris.com/cockpitng/config/explorertree"
@@ -24,6 +25,7 @@
       <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
          <n:navigation-node id="hmc_navnode_easy" merge-mode="append">
 		 	<n:navigation-node id="hmc_navnode_easyrest" merge-mode="append">
+				<n:type-node id="hmc_typenode_easyrestgroup" code="EasyRestGroup"/>
 		    	<n:type-node id="hmc_typenode_easyrestservice" code="EasyRest"/>
 			</n:navigation-node>
          </n:navigation-node>
@@ -42,6 +44,16 @@
 	            <list-view:column qualifier="AuthenticationMethod" position="5"/>
 	        </list-view:list-view>
 	     </context>
+
+		<context component="tree-view" parent="GenericItem" type="EasyRest" tree-context="EasyRestGroup.easyRestServices">
+			<tree:tree-collection-nodes>
+				<tree:node attribute="Name" position="1"/>
+				<tree:node attribute="Path" position="2"/>
+				<tree:node attribute="SSL" position="3"/>
+				<tree:node attribute="Method" position="4"/>
+				<tree:node attribute="AuthenticationMethod" position="5"/>
+			</tree:tree-collection-nodes>
+		</context>
 	     
 		<!-- Simple Search -->
 		<context component="simple-search" merge-by="type" parent="GenericItem" >
@@ -152,7 +164,62 @@
 				</wz:step>
 			</wz:flow>
 		</context>
-	
+
+		<context component="base" merge-by="type" parent="GenericItem">
+			<y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+				<y:labels>
+					<y:label>Name</y:label>
+				</y:labels>
+			</y:base>
+		</context>
+
+		<context component="collection-browser-tree" type="EasyRest" tree-context="EasyRestGroup.easyRestServices">
+			<tree:tree-collection-nodes>
+				<tree:node attribute="Name"/>
+			</tree:tree-collection-nodes>
+		</context>
 	</context>
+
+	<context type="EasyRestGroup">
+		<context component="listview" parent="GenericItem"  merge-by="type">
+			<list-view:list-view>
+				<list-view:column qualifier="Name" position="1" label="EasyRestGroup.Name" />
+			</list-view:list-view>
+		</context>
+
+		<context component="collection-browser-tree" type="EasyRestGroup" tree-context="_root_">
+			<tree:tree-collection-nodes skip-only-attribute="true">
+				<tree:node attribute="easyRestServices"/>
+			</tree:tree-collection-nodes>
+		</context>
+
+		<context component="editor-area" merge-by="type" parent="GenericItem">
+			<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+				<editorArea:tab name="hmc.tab.easyrest.general">
+					<editorArea:section name="hmc.section.easyrest">
+						<editorArea:attribute qualifier="Name" label="EasyRestGroup.Name"/>
+						<editorArea:attribute qualifier="EasyRestServices" label="EasyRestGroup.EasyRestServices"/>
+					</editorArea:section>
+				</editorArea:tab>
+			</editorArea:editorArea>
+		</context>
+	</context>
+
+	<context component="base" parent="GenericItem" type="EasyRestGroup">
+		<y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+			<y:labels>
+				<y:label>Name</y:label>
+			</y:labels>
+		</y:base>
+	</context>
+
+	<context component="collection-browser" type="EasyRestGroup">
+		<cb:collection-browser>
+			<cb:available-molds>
+				<cb:mold spring-bean="treeViewCollectionBrowserMoldStrategy"/>
+			</cb:available-molds>
+		</cb:collection-browser>
+	</context>
+
 
 </config>
