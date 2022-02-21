@@ -43,12 +43,12 @@ Below is the structure expected for an *Easy extension*:
 **easy.json** is the definiton file of the *Easy extension*, it contains the information below.
 
 | Property      | Mandatory       | Default       | Comments      |
-| ------------- | ------------- | ------------- |
+| ------------- | ------------- | ------------- | ------------- |
 | **name** | Yes | No value | The name of the *Easy extension* |
 | **version** | Yes | No value | The version of the *Easy extension* |
-| **groovy_main_path** | No | The root folder of the extension | The folder were are localed the Groovy files. |
-| **groovy_test_path** | No | The root folder of the extension | The folder were are localed the Groovy files for testing |
-| **Init** | No | **Init.groovy** | The name of the Groovy script to execute when the extension is loaded |
+| **groovy_main_path** | No | The root folder of the extension | The folder where is localed the Groovy code for execution |
+| **groovy_test_path** | No | The root folder of the extension | The folder where is localed the Groovy files for testing |
+| **Init** | No | **Init.groovy** | The name of the Groovy script to execute each time the extension is deployed |
 
 Below is an example:
 ```
@@ -91,7 +91,7 @@ reader.beans {
 ```
 
 ### 5 - Easy Init script
-The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **/Init.groovy** and it is expected at the root of the extension. This path can be changed in the *Easy extension definition file*.
+The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **Init.groovy** and it is expected at the root of Groovy main folder. The name can be changed in the *Easy extension definition file*.
 
 ### 6 - Easy ImpEx
 **easy.impex** contains the ImpEx lines that will be imported each time the *Easy extension* is deployed. 
