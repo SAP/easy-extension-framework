@@ -32,7 +32,7 @@ To deploy *Easy Extensions*:
 
 ## Easy extension
 To be documented.
-
+![Easy tab in HAC](/docs/hac_easy_1.png)
 
 ## Easy beans
 To be documented.
