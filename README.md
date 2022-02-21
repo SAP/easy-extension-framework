@@ -25,12 +25,30 @@ Check the _Hello World_ extension here: https://github.com/YannickRobin/easy_ext
 
 ## How to deploy
 
-To deploy *Easy Extensions*:
+A deployment of an *Easy extension* consists on the following operations:
+- Pulling extensions from the repository
+- Loading each extensions
+    - Initialising properties
+    - Loading properties
+    - Loading *Easy beans*
+    - Running initialization script
+    - Loading ImpEx file
+
+To deploy *Easy extensions*:
 - Connect to HAC
 - Go to *Easy* > *Extensions*
 - Click *Redeploy Extensions*
 
 <img src="/docs/hac_easy_1.png"  width="600">
+
+## How to reload Easy beans
+To reload beans should be used only with a local installation where you have direct access to the files and where you want to directly reload Groovy code without committing your changes into the repository and redeploy the full extension.
+
+To reload *Easy beans*:
+- Connect to HAC
+- Go to *Easy* > *Extensions*
+- Click *Reload beans*
+
 
 ## Easy extension
 
