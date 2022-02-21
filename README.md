@@ -46,8 +46,8 @@ You can configure the following properties in **easy.json**:
 | ------------- | ------------- | ------------- |
 | **name** | No value | The name of the *Easy extension* |
 | **version**  | No value | The version of the *Easy extension* |
-| **groovy_main_path**  |   | The folder were are localed the Groovy files |
-| **groovy_test_path**  |  | The folder were are localed the Groovy files for testing |
+| **groovy_main_path**  | The root folder of the extension | The folder were are localed the Groovy files. |
+| **groovy_test_path**  | The root folder of the extension | The folder were are localed the Groovy files for testing |
 
 Below is an example:
 ```
@@ -85,8 +85,8 @@ reader.beans {
 ### Easy properties
 In **easy.properties**, you indicate the SAP Commerce Cloud properties you want to configure. Once these properties are defined, they are available in the platform as any other properties called by **ConfigurationService**.
 
-### Easy Impex
-**easy.impex** file contains the ImpEx that will be imported when the *Easy extension* is deployed. 
+### Easy ImpEx
+**easy.impex** file contains the ImpEx rows that will be imported each time the *Easy extension* is deployed. 
 
 ## Advanced properties
 
