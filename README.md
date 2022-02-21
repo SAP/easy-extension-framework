@@ -11,14 +11,14 @@ With *Easy*, you can implement your customizations as *Easy Extensions* and depl
 To configure your repo, add the following properties in your *local.properties* file
 
 ```
-easy.extensions_repo.url=
-easy.extensions_repo.branch=
+easy.repository.url=
+easy.repository.branch=
 ```
 
 Here is an example of repo that contains pre-built *Easy extensions* for SAP Commerce Cloud that you can use for testing purpose: 
 ```
-easy.extensions_repo.url=https://github.com/YannickRobin/easy_extensions_demo
-easy.extensions_repo.branch=
+easy.repository.url=https://github.com/YannickRobin/easy_extensions_demo
+easy.repository.branch=
 ```
 
 Check the _Hello World_ extension here: https://github.com/YannickRobin/easy_extensions_demo/tree/main/helloworld
