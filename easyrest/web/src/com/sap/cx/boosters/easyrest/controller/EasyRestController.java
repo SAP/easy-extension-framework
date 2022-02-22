@@ -71,7 +71,7 @@ public class EasyRestController {
 		if (easyRestMatchingMethods.size() == 0)
 		{
 			LOG.debug("[process] Service not found");
-			return new ResponseEntity<String>("Service not found", HttpStatus.NOT_FOUND);
+			return new ResponseEntity<String>("Service not found for " + path, HttpStatus.NOT_FOUND);
 		}
 		
 		//Check easyrest method

@@ -55,12 +55,12 @@ public class EasyrestItemFilter extends OncePerRequestFilter {
         if (path.startsWith("/"))
             path = path.substring(1);
 
-        //check easyrest path
+        //check Easy REST Service path
         Map<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRestMatchingMethods = easyRestService.getEasyRestsByPath(path);
 
         if (easyRestMatchingMethods.size() == 0)
         {
-            LOG.debug("[process] Service not found");
+            LOG.debug("[process] Service not found " + path);
             return easyRestModel;
         }
 

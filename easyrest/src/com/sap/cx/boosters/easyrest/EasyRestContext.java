@@ -1,8 +1,6 @@
 package com.sap.cx.boosters.easyrest;
 
-import com.sap.cx.boosters.easyrest.cache.EastRestResponseCacheKey;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-import de.hybris.platform.regioncache.key.CacheKey;
 import groovy.json.JsonSlurper;
 
 import java.util.HashMap;
@@ -17,6 +15,8 @@ public class EasyRestContext {
     private String secret;
 
     private String script;
+    
+    private String springBean;    
 
     private Map<String, String> parameters;
 
@@ -54,6 +54,14 @@ public class EasyRestContext {
     public void setScript(String script) {
         this.script = script;
     }
+    
+    public String getSpringBean() {
+        return springBean;
+    }
+
+    public void setSpringBean(String springBean) {
+        this.springBean = springBean;
+    }    
 
     public Map<String, String> getParameters() {
         return new TreeMap<>(parameters);
@@ -99,13 +107,13 @@ public class EasyRestContext {
         Map<String, Object> ctx = new HashMap<String, Object>();
         ctx.put("path", path);
         ctx.put("parameters", parameters);
-        //ctx.put("pathParameters", param);
 
         if (requestBody != null) {
             JsonSlurper jsonSlurper = new JsonSlurper();
             ctx.put("body", jsonSlurper.parseText(requestBody.toString()));
         }
 
+        ctx.put("script", script);
         ctx.put("secret", secret);
         ctx.put("headers", requestHeaders);
         ctx.put("response", response);
@@ -127,4 +135,9 @@ public class EasyRestContext {
     public int hashCode() {
         return Objects.hash(path, script, parameters, easyRest);
     }
+    
+    @Override
+    public String toString() {
+        return toMap().toString();
+    }    
 }

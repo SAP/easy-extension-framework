@@ -6,7 +6,7 @@ package com.sap.cx.boosters.easyrest.controller;
 import java.util.Map;
 
 
-public interface EasyServiceController
+public interface EasyRestServiceController
 {
 	Map<String, Object> execute(Map<String, Object> ctx);
 }
