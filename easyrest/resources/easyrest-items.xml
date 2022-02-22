@@ -107,25 +107,36 @@
 						<modifiers read="true" write="true" search="false" optional="true" />
 						<persistence type="property" />
 					</attribute>
+					<attribute type="java.lang.String" qualifier="SpringBean">
+						<description>Name of the Spring bean service</description>
+						<modifiers read="true" write="true" search="false" optional="true" />
+						<persistence type="property" />
+					</attribute>
 					<attribute type="java.lang.String" qualifier="Script">
 						<description>The Groovy script that processes the easyrest request</description>
-						<modifiers read="true" write="true" search="true" optional="false" />
+						<modifiers read="true" write="true" search="false" optional="true" />
 						<defaultvalue>"response.'responseCode' = 200;\nresponse.'body' = 'OK';\nreturn response"</defaultvalue>
 						<persistence type="property">
 							<columntype>
 								<value>HYBRIS.LONG_STRING</value>
 							</columntype>
 						</persistence>
-					</attribute>
+					</attribute>					
 					<attribute type="java.lang.String" qualifier="CacheControl">
 						<description>HTTP Cache-Control configuration for this EasyRest service</description>
-						<modifiers read="true" write="true" search="true" optional="false" />
+						<modifiers read="true" write="true" search="true" optional="true" />
 						<defaultvalue>"no-cache"</defaultvalue>
 						<persistence type="property">
 							<columntype>
 								<value>HYBRIS.LONG_STRING</value>
 							</columntype>
 						</persistence>
+					</attribute>
+					<attribute type="java.lang.Integer" qualifier="CacheTTL">
+						<description>Cache TTL for EasyRest service script execution result</description>
+						<modifiers read="true" write="true" search="true" optional="true" />
+						<defaultvalue>60</defaultvalue>
+						<persistence type="property"/>
 					</attribute>
 					<attribute type="java.lang.String" qualifier="SwaggerSummary">
 						<description></description>

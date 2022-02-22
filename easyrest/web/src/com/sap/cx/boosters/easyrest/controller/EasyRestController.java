@@ -73,7 +73,7 @@ public class EasyRestController {
 		if (easyRestMatchingMethods.size() == 0)
 		{
 			LOG.debug("[process] Service not found");
-			return new ResponseEntity<String>("Service not found", HttpStatus.NOT_FOUND);
+			return new ResponseEntity<String>("Service not found for " + path, HttpStatus.NOT_FOUND);
 		}
 		
 		//Check easyrest method
@@ -135,9 +135,19 @@ public class EasyRestController {
 		//execute Groovy
 		final EasyRestContext ctx = buildContext(body, path, parameters, requestHeaders, easyrest);
 
-		LOG.debug("[process] Execute script");
-		final EasyRestResponse response = easyRestService.execute(ctx);
-		return responseHandler.getResponse(easyrest, response);
+		EasyRestResponse response;
+        String springBean = easyrest.getSpringBean();
+        
+        if (springBean != null && !springBean.equals(""))
+        {
+        	response = easyRestService.executeBySpring(easyrest.getSpringBean(), ctx);
+        }
+        else
+        {
+        	response = easyRestService.executeByScript(easyrest.getScript(), ctx);
+        }
+		return responseHandler.getResponse(easyrest, response);       
+
 	}
 
 	private EasyRestContext buildContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, EasyRestModel easyrest) {

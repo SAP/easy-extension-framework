@@ -76,29 +76,38 @@
 	    				<editorArea:attribute qualifier="Format"/>
 	    				<editorArea:attribute qualifier="ContentType"/>	    				
 	    				<editorArea:attribute qualifier="Secret"/>
-						<editorArea:attribute qualifier="CacheControl"/>
 	    			</editorArea:section>
 	    		</editorArea:tab>
+				<editorArea:tab name="hmc.tab.easyrest.cache">
+					<editorArea:section name="hmc.section.easyrest.cache">
+						<editorArea:attribute qualifier="CacheControl" label="type.EasyRest.CacheControl.name" description="easyrest.cachecontrol.description"/>
+						<editorArea:attribute qualifier="CacheTTL" label="type.EasyRest.CacheTTL.name" description="easyrest.cachettl.description"/>
+					</editorArea:section>
+				</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.script">
-                	<editorArea:section name="hmc.section.easyrest.script">
+                	<editorArea:section name="hmc.section.easyrest.springBean">
+						<editorArea:attribute qualifier="SpringBean"/>
+                	</editorArea:section>	    		
+                	<editorArea:section name="hmc.section.easyrest.script" column="1">               	
    						<editorArea:attribute qualifier="Script" >
-		    					<editorArea:editor-parameter>
+		    				<editorArea:editor-parameter>
 									<editorArea:name>rows</editorArea:name>
 									<editorArea:value>20</editorArea:value>
-								</editorArea:editor-parameter>
+							</editorArea:editor-parameter>
 							</editorArea:attribute>
                 	</editorArea:section>
+                	
             	</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.swagger">
                 	<editorArea:section name="hmc.section.easyrest.swagger">
 		    			<editorArea:attribute qualifier="SwaggerSummary"/>
 		    			<editorArea:attribute qualifier="SwaggerDescription"/>              	
    						<editorArea:attribute qualifier="SwaggerParameters" >
-		    					<editorArea:editor-parameter>
+		    			<editorArea:editor-parameter>
 									<editorArea:name>rows</editorArea:name>
 									<editorArea:value>10</editorArea:value>
-								</editorArea:editor-parameter>
-							</editorArea:attribute>
+						</editorArea:editor-parameter>
+						</editorArea:attribute>
    						<editorArea:attribute qualifier="SwaggerRequestSchema" >
 		    					<editorArea:editor-parameter>
 									<editorArea:name>rows</editorArea:name>

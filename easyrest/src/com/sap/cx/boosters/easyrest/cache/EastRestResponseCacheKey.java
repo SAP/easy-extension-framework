@@ -7,30 +7,16 @@ import de.hybris.platform.regioncache.key.CacheUnitValueType;
 import java.util.Map;
 import java.util.Objects;
 
-public class EastRestResponseCacheKey implements CacheKey {
-
-    private String tenantId;
+public class EastRestResponseCacheKey  {
 
     private EasyRestContext context;
 
-    public EastRestResponseCacheKey(String tenantId, EasyRestContext context) {
-        this.tenantId = tenantId;
+    public EastRestResponseCacheKey(EasyRestContext context) {
         this.context = context;
     }
 
-    @Override
-    public CacheUnitValueType getCacheValueType() {
-        return CacheUnitValueType.SERIALIZABLE;
-    }
-
-    @Override
-    public Object getTypeCode() {
-        return null;
-    }
-
-    @Override
-    public String getTenantId() {
-        return this.tenantId;
+    public String getKey() {
+        return toString();
     }
 
     @Override
@@ -38,12 +24,12 @@ public class EastRestResponseCacheKey implements CacheKey {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EastRestResponseCacheKey that = (EastRestResponseCacheKey) o;
-        return tenantId.equals(that.tenantId) && context.equals(that.context);
+        return context.equals(that.context);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(tenantId, context);
+        return Objects.hash(context);
     }
 
     @Override
