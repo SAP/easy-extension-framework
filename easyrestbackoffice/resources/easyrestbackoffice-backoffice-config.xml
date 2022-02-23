@@ -25,15 +25,70 @@
       <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
          <n:navigation-node id="hmc_navnode_easy" merge-mode="append">
 		 	<n:navigation-node id="hmc_navnode_easyrest" merge-mode="append">
-				<n:type-node id="hmc_typenode_easyrestgroup" code="EasyRestGroup"/>
 		    	<n:type-node id="hmc_typenode_easyrestservice" code="EasyRest"/>
+				<n:type-node id="hmc_typenode_easyrestgroup" code="EasyRestGroup"/>		    	
 			</n:navigation-node>
          </n:navigation-node>
       </n:explorer-tree>
    	</context>
 
 	<context type="EasyRest">
-	
+
+		<context component="create-wizard" type="EasyRest">
+			<wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="as-easyrest-create-wizard"
+				title="create.easyrest.title">
+				<wz:prepare id="prepare">
+					<wz:initialize property="newItem" type="ctx.TYPE_CODE" />
+				</wz:prepare>
+				<wz:step id="step1" label="create.easyrest.essential.label" sublabel="create.easyrest.essential.sublabel">
+					<wz:content id="step1.content">
+						<wz:property-list root="newItem">
+							<wz:property qualifier="Name" />
+							<wz:property qualifier="Path" />
+							<wz:property qualifier="SSL" />
+							<wz:property qualifier="Method" />
+							<wz:property qualifier="Format" />
+							<wz:property qualifier="Script" />																		
+						</wz:property-list>
+					</wz:content>
+					<wz:navigation id="step1.navigation">
+						<wz:cancel />
+						<wz:done visible="newItem.Name != null AND newItem.Path != null AND newItem.Method != null">
+							<wz:save property="newItem" />
+						</wz:done>
+					</wz:navigation>
+				</wz:step>
+			</wz:flow>
+		</context>
+		
+		<!-- Simple Search -->
+		<context component="simple-search" merge-by="type" parent="GenericItem" >
+			<ss:simple-search>
+				<ss:field name="Name"/>
+				<ss:field name="Path" />
+			</ss:simple-search>
+		</context>		     
+	     
+		<!--Advanced Search-->
+		<context component="advanced-search" merge-by="type" parent="GenericItem" >
+			<as:advanced-search>
+				<as:field-list>
+					<as:field name="Name" selected="true" />
+					<as:field name="Path" selected="true" />
+					<as:field name="easyRestGroup" />
+					<as:field name="Method"/>
+					<as:field name="AuthenticationMethod"/>
+					<as:field name="Format"/>
+				</as:field-list>
+			</as:advanced-search>
+		</context>
+
+		<context component="collection-browser-tree" type="EasyRest" tree-context="EasyRestGroup.easyRestServices">
+			<tree:tree-collection-nodes>
+				<tree:node attribute="Name"/>
+			</tree:tree-collection-nodes>
+		</context>		
+			
 		<!-- Listview configuration -->
 	     <context component="listview" parent="GenericItem"  merge-by="type">
 	        <list-view:list-view>
@@ -54,34 +109,14 @@
 				<tree:node attribute="AuthenticationMethod" position="5"/>
 			</tree:tree-collection-nodes>
 		</context>
-	     
-		<!-- Simple Search -->
-		<context component="simple-search" merge-by="type" parent="GenericItem" >
-			<ss:simple-search>
-				<ss:field name="Name"/>
-				<ss:field name="Path" />
-			</ss:simple-search>
-		</context>		     
-	     
-		<!--Advanced Search-->
-		<context component="advanced-search" merge-by="type" parent="GenericItem" >
-			<as:advanced-search>
-				<as:field-list>
-					<as:field name="Name"/>
-					<as:field name="Path"/>
-					<as:field name="Method"/>
-					<as:field name="AuthenticationMethod"/>
-					<as:field name="Format"/>
-				</as:field-list>
-			</as:advanced-search>
-		</context>     
-	
+				
 	    <context component="editor-area" merge-by="type" parent="GenericItem">
 	    	<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
 	    		<editorArea:tab name="hmc.tab.easyrest.general">
 	    			<editorArea:section name="hmc.section.easyrest">
 	    				<editorArea:attribute qualifier="Name"/>
-	    				<editorArea:attribute qualifier="Path"/>
+	    				<editorArea:attribute qualifier="EasyRestGroup"/>	    				
+	    				<editorArea:attribute qualifier="Path"/>	    				
 	    				<editorArea:attribute qualifier="SSL"/>
 	    				<editorArea:attribute qualifier="Method"/>
 	    				<editorArea:attribute qualifier="AuthenticationMethod"/>
@@ -104,11 +139,13 @@
                 	</editorArea:section>
             	</editorArea:tab>
 				<editorArea:tab name="hmc.tab.easyrest.cache">
-					<editorArea:section name="hmc.section.easyrest.cache">
+					<editorArea:section name="hmc.section.easyrest.cache.client">
 						<editorArea:attribute qualifier="CacheControl" label="type.EasyRest.CacheControl.name" description="easyrest.cachecontrol.description"/>
 						<editorArea:attribute qualifier="CacheControlMaxAge" label="type.EasyRest.CacheControl.maxage" description="easyrest.cachecontrol.maxage.description"/>
-						<editorArea:attribute qualifier="CacheTTL" label="type.EasyRest.CacheTTL.name" description="easyrest.cachettl.description"/>
 					</editorArea:section>
+					<editorArea:section name="hmc.section.easyrest.cache.server">
+						<editorArea:attribute qualifier="CacheTTL" label="type.EasyRest.CacheTTL.name" description="easyrest.cachettl.description"/>
+					</editorArea:section>					
 				</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.swagger">
                 	<editorArea:section name="hmc.section.easyrest.swagger">
@@ -135,34 +172,7 @@
                 	</editorArea:section>
             	</editorArea:tab>            	
 	    	</editorArea:editorArea>		   	
-	    </context>   
-	
-		<context component="create-wizard">
-			<wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="as-easyrest-create-wizard"
-				title="create.title(ctx.TYPE_CODE)">
-				<wz:prepare id="prepare">
-					<wz:initialize property="newItem" type="ctx.TYPE_CODE" />
-				</wz:prepare>
-				<wz:step id="step1" label="create.easyrest.essential.label" sublabel="create.easyrest.essential.sublabel">
-					<wz:content id="step1.content">
-						<wz:property-list root="newItem">
-							<wz:property qualifier="Name" />
-							<wz:property qualifier="Path" />
-							<wz:property qualifier="SSL" />
-							<wz:property qualifier="Method" />
-							<wz:property qualifier="Format" />
-							<wz:property qualifier="Script" />																		
-						</wz:property-list>
-					</wz:content>
-					<wz:navigation id="step1.navigation">
-						<wz:cancel />
-						<wz:done visible="newItem.Name != null AND newItem.Path != null AND newItem.Method != null">
-							<wz:save property="newItem" />
-						</wz:done>
-					</wz:navigation>
-				</wz:step>
-			</wz:flow>
-		</context>
+	    </context>
 
 		<context component="base" merge-by="type" parent="GenericItem">
 			<y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
@@ -172,15 +182,41 @@
 			</y:base>
 		</context>
 
-		<context component="collection-browser-tree" type="EasyRest" tree-context="EasyRestGroup.easyRestServices">
-			<tree:tree-collection-nodes>
-				<tree:node attribute="Name"/>
-			</tree:tree-collection-nodes>
-		</context>
 	</context>
 
 	<context type="EasyRestGroup">
-		<context component="listview" parent="GenericItem"  merge-by="type">
+
+		<context component="create-wizard" type="EasyRestGroup">
+			<wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="as-easyrestgroup-create-wizard"
+				title="create.easyrestgroup.title">
+				<wz:prepare id="prepare">
+					<wz:initialize property="newItem" type="ctx.TYPE_CODE" />
+				</wz:prepare>
+				<wz:step id="step1" label="create.easyrestgroup.essential.label" sublabel="create.easyrestgroup.essential.sublabel">
+					<wz:content id="step1.content">
+						<wz:property-list root="newItem">
+							<wz:property qualifier="Name" />																		
+						</wz:property-list>
+					</wz:content>
+					<wz:navigation id="step1.navigation">
+						<wz:cancel />
+						<wz:done visible="newItem.Name != null">
+							<wz:save property="newItem" />
+						</wz:done>
+					</wz:navigation>
+				</wz:step>
+			</wz:flow>
+		</context>
+
+		<context component="collection-browser" type="EasyRestGroup">
+			<cb:collection-browser>
+				<cb:available-molds>
+					<cb:mold spring-bean="treeViewCollectionBrowserMoldStrategy"/>
+				</cb:available-molds>
+			</cb:collection-browser>
+		</context>
+				
+		<context component="listview" parent="GenericItem" merge-by="type">
 			<list-view:list-view>
 				<list-view:column qualifier="Name" position="1" label="EasyRestGroup.Name" />
 			</list-view:list-view>
@@ -211,14 +247,5 @@
 			</y:labels>
 		</y:base>
 	</context>
-
-	<context component="collection-browser" type="EasyRestGroup">
-		<cb:collection-browser>
-			<cb:available-molds>
-				<cb:mold spring-bean="treeViewCollectionBrowserMoldStrategy"/>
-			</cb:available-molds>
-		</cb:collection-browser>
-	</context>
-
 
 </config>
