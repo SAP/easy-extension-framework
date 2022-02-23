@@ -40,6 +40,7 @@
     
 	<bean id="easyRestRequestDataFormatTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestRequestDataFormatTextHandler"/>
 	<bean id="easyRestResponseContentTypeTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestResponseContentTypeTextHandler"/>
+	<bean id="easyRestResponseCacheControlConfigurationHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestResponseCacheControlConfigurationHandler"/>
 
    <bean id="easyRestValidateInterceptorMapping" class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
 		<property name="interceptor" ref="easyRestValidateInterceptor"/>

@@ -26,7 +26,7 @@ public class ResponseHandler {
         //set content type
         responseHttpHeaders.set(HttpHeaders.CONTENT_TYPE, easyrest.getContentTypeText());
         // set cache control
-        responseHttpHeaders.setCacheControl(easyrest.getCacheControl());
+        responseHttpHeaders.setCacheControl(easyrest.getCacheControlConfiguration());
 
         //set custom header
         @SuppressWarnings("unchecked")

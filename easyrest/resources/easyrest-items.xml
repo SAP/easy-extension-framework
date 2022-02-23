@@ -40,7 +40,14 @@
 			<value code="OAuth" />
 			<value code="Basic_Auth" />
 			<value code="JWT" />
-		</enumtype>	
+		</enumtype>
+		<enumtype code="CacheControl" autocreate="true" generate="true" dynamic="false" >
+			<description>Some of the supported Cache-Control directives.</description>
+			<value code="PRIVATE" />
+			<value code="PUBLIC" />
+			<value code="NO_STORE" />
+			<value code="NO_CACHE" />
+		</enumtype>
 	</enumtypes>
 
 	<relations>
@@ -141,15 +148,21 @@
 							</columntype>
 						</persistence>
 					</attribute>					
-					<attribute type="java.lang.String" qualifier="CacheControl">
+					<attribute type="CacheControl" qualifier="CacheControl">
 						<description>HTTP Cache-Control configuration for this EasyRest service</description>
 						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>"no-cache"</defaultvalue>
-						<persistence type="property">
-							<columntype>
-								<value>HYBRIS.LONG_STRING</value>
-							</columntype>
-						</persistence>
+						<defaultvalue>em().getEnumerationValue("CacheControl", "NO_CACHE")</defaultvalue>
+						<persistence type="property"/>
+					</attribute>
+					<attribute type="java.lang.Integer" qualifier="CacheControlMaxAge">
+						<description>HTTP Cache-Control max-age configuration for this EasyRest service</description>
+						<modifiers read="true" write="true" search="true" optional="true" />
+						<defaultvalue>0</defaultvalue>
+						<persistence type="property"/>
+					</attribute>
+					<attribute type="java.lang.String" qualifier="CacheControlConfiguration">
+						<persistence type="dynamic" attributeHandler="easyRestResponseCacheControlConfigurationHandler"/>
+						<modifiers read="true" write="false" search="false"/>
 					</attribute>
 					<attribute type="java.lang.Integer" qualifier="CacheTTL">
 						<description>Cache TTL for EasyRest service script execution result</description>
