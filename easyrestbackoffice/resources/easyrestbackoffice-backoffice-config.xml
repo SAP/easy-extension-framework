@@ -90,13 +90,6 @@
 	    				<editorArea:attribute qualifier="Secret"/>
 	    			</editorArea:section>
 	    		</editorArea:tab>
-				<editorArea:tab name="hmc.tab.easyrest.cache">
-					<editorArea:section name="hmc.section.easyrest.cache">
-						<editorArea:attribute qualifier="CacheControl" label="type.EasyRest.CacheControl.name" description="easyrest.cachecontrol.description"/>
-						<editorArea:attribute qualifier="CacheControlMaxAge" label="type.EasyRest.CacheControl.maxage" description="easyrest.cachecontrol.maxage.description"/>
-						<editorArea:attribute qualifier="CacheTTL" label="type.EasyRest.CacheTTL.name" description="easyrest.cachettl.description"/>
-					</editorArea:section>
-				</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.script">
                 	<editorArea:section name="hmc.section.easyrest.springBean">
 						<editorArea:attribute qualifier="SpringBean"/>
@@ -109,8 +102,14 @@
 							</editorArea:editor-parameter>
 							</editorArea:attribute>
                 	</editorArea:section>
-                	
             	</editorArea:tab>
+				<editorArea:tab name="hmc.tab.easyrest.cache">
+					<editorArea:section name="hmc.section.easyrest.cache">
+						<editorArea:attribute qualifier="CacheControl" label="type.EasyRest.CacheControl.name" description="easyrest.cachecontrol.description"/>
+						<editorArea:attribute qualifier="CacheControlMaxAge" label="type.EasyRest.CacheControl.maxage" description="easyrest.cachecontrol.maxage.description"/>
+						<editorArea:attribute qualifier="CacheTTL" label="type.EasyRest.CacheTTL.name" description="easyrest.cachettl.description"/>
+					</editorArea:section>
+				</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.swagger">
                 	<editorArea:section name="hmc.section.easyrest.swagger">
 		    			<editorArea:attribute qualifier="SwaggerSummary"/>
@@ -151,7 +150,6 @@
 							<wz:property qualifier="Path" />
 							<wz:property qualifier="SSL" />
 							<wz:property qualifier="Method" />
-							<wz:property qualifier="CacheControl" />
 							<wz:property qualifier="Format" />
 							<wz:property qualifier="Script" />																		
 						</wz:property-list>
