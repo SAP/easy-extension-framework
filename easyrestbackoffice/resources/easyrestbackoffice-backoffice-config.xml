@@ -103,13 +103,6 @@
 							</editorArea:attribute>
                 	</editorArea:section>
             	</editorArea:tab>
-				<editorArea:tab name="hmc.tab.easyrest.cache">
-					<editorArea:section name="hmc.section.easyrest.cache">
-						<editorArea:attribute qualifier="CacheControl" label="type.EasyRest.CacheControl.name" description="easyrest.cachecontrol.description"/>
-						<editorArea:attribute qualifier="CacheControlMaxAge" label="type.EasyRest.CacheControl.maxage" description="easyrest.cachecontrol.maxage.description"/>
-						<editorArea:attribute qualifier="CacheTTL" label="type.EasyRest.CacheTTL.name" description="easyrest.cachettl.description"/>
-					</editorArea:section>
-				</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.swagger">
                 	<editorArea:section name="hmc.section.easyrest.swagger">
 		    			<editorArea:attribute qualifier="SwaggerSummary"/>
@@ -133,7 +126,16 @@
 								</editorArea:editor-parameter>
 							</editorArea:attribute>							
                 	</editorArea:section>
-            	</editorArea:tab>            	
+            	</editorArea:tab>
+				<editorArea:tab name="hmc.tab.easyrest.cache">
+					<editorArea:section name="hmc.section.easyrest.cache">
+						<editorArea:attribute qualifier="CacheControl" label="type.EasyRest.CacheControl.name" description="easyrest.cachecontrol.description"/>
+						<editorArea:attribute qualifier="CacheControlMaxAge" label="type.EasyRest.CacheControl.maxage" description="easyrest.cachecontrol.maxage.description"/>
+					</editorArea:section>
+					<editorArea:section name="hmc.section.easyrest.cache.server_side">
+						<editorArea:attribute qualifier="CacheTTL" label="type.EasyRest.CacheTTL.name" description="easyrest.cachettl.description"/>
+					</editorArea:section>
+				</editorArea:tab>
 	    	</editorArea:editorArea>		   	
 	    </context>   
 	
