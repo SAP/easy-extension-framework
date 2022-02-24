@@ -64,7 +64,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
             .get("https://localhost:9002/easyrest/testGet?firstname={firstname}", "Yannick")
         .then()
         	.body(equalTo("hello Yannick"))
-			.header(HttpHeaders.CACHE_CONTROL, "no-cache")
             .statusCode(200);
 	}
 
@@ -73,7 +72,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 		when()
 				.get("http://localhost:9001/easyrest/testGet2")
 				.then()
-				.body(equalTo("Service not found"))
+				.body(startsWith("Service not found"))
 				.statusCode(404);
 	}
 
@@ -101,7 +100,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
             .get("https://localhost:9002/easyrest/testPathParameters/{firstname}/{lastname}", "Yannick", "Robin")
         .then()
         	.body(equalTo("hello Yannick Robin"))
-			.header(HttpHeaders.CACHE_CONTROL, "no-cache")
             .statusCode(200);
 	}	
 	
@@ -118,7 +116,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.post("https://localhost:9002/easyrest/testPostJSON")
 				.then()
 				.body(equalTo("hello Yannick"))
-				.header(HttpHeaders.CACHE_CONTROL, "no-cache")
 				.statusCode(200);
 	}
 
@@ -132,7 +129,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.post("https://localhost:9002/easyrest/testPostForm")
 				.then()
 				.body(equalTo("hello Yannick"))
-				.header(HttpHeaders.CACHE_CONTROL, "no-cache")
 				.statusCode(200);
 	}
 
@@ -149,7 +145,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.post("https://localhost:9002/easyrest/testPostJSON")
 				.then()
 				.body(equalTo("Invalid content type"))
-				.header(HttpHeaders.CACHE_CONTROL, "no-cache")
 				.statusCode(400);
 	}
 
@@ -214,7 +209,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.get("https://localhost:9002/easyrest/testOAuth?firstname=Yannick")
 				.then()
 				.body(equalTo("hello Yannick"))
-				.header(HttpHeaders.CACHE_CONTROL, "no-cache")
 				.statusCode(200);
 	}
 
@@ -239,7 +233,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.get("https://localhost:9002/easyrest/getcurrentuser")
 				.then()
 				.body(equalTo("Current user name: Administrator"))
-				.header(HttpHeaders.CACHE_CONTROL, "no-cache")
 				.statusCode(200);
 	}
 
@@ -263,7 +256,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.post("https://localhost:9002/easyrest/flexsearchtotalcount")
 				.then()
 				.body(equalTo("0"))
-				.header(HttpHeaders.CACHE_CONTROL, "no-cache")
 				.statusCode(200);
 	}
 
@@ -283,7 +275,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.get("https://localhost:9002/easyrest/testBasicAuth?firstname={firstname}", "Yannick")
 				.then()
 				.body(equalTo("hello Yannick"))
-				.header(HttpHeaders.CACHE_CONTROL, "no-cache")
 				.statusCode(200);
 	}
 
@@ -305,7 +296,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 					.get("https://localhost:9002/easyrest/testJwtAuth?firstname={firstname}", "Yannick")
 					.then()
 					.body(equalTo("hello Yannick"))
-					.header(HttpHeaders.CACHE_CONTROL, "no-cache")
 					.statusCode(200);
 
 
@@ -321,21 +311,29 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.get("https://localhost:9002/easyrest/testNoAuth?firstname={firstname}", "Yannick")
 				.then()
 				.body(equalTo("hello Yannick"))
-				.header(HttpHeaders.CACHE_CONTROL, "no-cache")
 				.statusCode(200);
 	}
 
 	@Test public void
-	test_cached_results() {
-		Response response = when().get("https://localhost:9002/easyrest/testCacheDate");
+	test_cache_control() {
+		when()
+				.get("https://localhost:9002/easyrest/testCacheControl")
+				.then()
+				.body(startsWith("Date:"))
+				.header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600");
+	}
+	
+	@Test public void
+	test_cache_ttl() {
+		Response response = when().get("https://localhost:9002/easyrest/testCacheTTL");
 		String body = response.body().asString();
 
 		when()
-				.get("https://localhost:9002/easyrest/testCacheDate")
+				.get("https://localhost:9002/easyrest/testCacheTTL")
 				.then()
-				.header(HttpHeaders.CACHE_CONTROL, "max-age=604800")
+				.body(startsWith("Date:"))
 				.body(equalTo(body));
-	}
+	}	
 
 	private String createJwtToken() throws IOException {
 		final String privateKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.private.key", "");

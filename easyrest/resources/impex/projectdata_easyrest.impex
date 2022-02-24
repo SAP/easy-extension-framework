@@ -2,7 +2,7 @@ INSERT_UPDATE EasyRestGroup;Name[unique=true]
                            ;Test
                            
 INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestSchema[allownull=true];SwaggerResponses[allownull=true]
-                        ;testGET;Test;testGet;true;GET;NONE;NONE;TEXT;NO_CACHE;0;-1;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testGET;Test;testGet;true;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 
 if (parameters.firstname == null)
@@ -36,7 +36,7 @@ return response";testGET summary;testGET description;"[
         }
     }
 }"
-                        ;testPathParameters;Test;testPathParameters/{firstname}/{lastname};true;GET;NONE;NONE;TEXT;NO_CACHE;0;-1;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testPathParameters;Test;testPathParameters/{firstname}/{lastname};true;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 
 if (parameters.firstname == null || parameters.lastname == null)
@@ -76,7 +76,7 @@ return response";;;"[
         }
     }
 }"
-                        ;testPOST_JSON;Test;testPostJSON;true;POST;NONE;JSON;TEXT;NO_CACHE;0;-1;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testPOST_JSON;Test;testPostJSON;true;POST;NONE;JSON;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('body :' + body);
 response.'body' = 'hello ' + body.firstname
 return response";;;;"{
@@ -93,7 +93,7 @@ return response";;;;"{
         },
     ""required"": [""firstname""] 
 }";;
-					   ;testPOST_Form;Test;testPostForm;true;POST;NONE;FORM;TEXT;NO_CACHE;0;-1;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+					   ;testPOST_Form;Test;testPostForm;true;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters);
 response.'body' = 'hello ' + parameters.firstname;
 return response";;;;"{
@@ -110,15 +110,15 @@ return response";;;;"{
         },
     ""required"": [""firstname""] 
 }";;
-                        ;testOAuth;Test;testOAuth;true;GET;OAuth;NONE;TEXT;NO_CACHE;0;-1;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testOAuth;Test;testOAuth;true;GET;OAuth;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
 return response";;;;;;
-                        ;getcurrentuser;Test;getcurrentuser;true;GET;OAuth;NONE;TEXT;NO_CACHE;0;-1;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;getcurrentuser;Test;getcurrentuser;true;GET;OAuth;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 name = userService.getCurrentUser().getName()
 response.body = 'Current user name: ' + name
 return response";;;;;;
-                        ;testHeaders;Test;testHeaders;true;GET;NONE;NONE;TEXT;NO_CACHE;0;-1;"def headers = [
+                        ;testHeaders;Test;testHeaders;true;GET;NONE;NONE;TEXT;;;;"def headers = [
     key: 'value'
 ]
 
@@ -133,7 +133,7 @@ return response";;;;;"{
         }
     }
 }";
-                        ;flexsearchtotalcount;Test;flexsearchtotalcount;true;POST;NONE;JSON;TEXT;NO_CACHE;0;-1;"catVersion = catalogVersionService.getCatalogVersion('Default', 'Online');
+                        ;flexsearchtotalcount;Test;flexsearchtotalcount;true;POST;NONE;JSON;TEXT;;;;"catVersion = catalogVersionService.getCatalogVersion('Default', 'Online');
 catalogVersionService.setSessionCatalogVersions(Collections.singleton(catVersion)); 
 query = body.query;
 searchResult = flexibleSearchService.search(query);
@@ -161,25 +161,29 @@ return response";;;;"{
     }
 }";
 
-                        ;testBasicAuth;Test;testBasicAuth;true;GET;Basic_Auth;NONE;TEXT;NO_CACHE;0;-1;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testBasicAuth;Test;testBasicAuth;true;GET;Basic_Auth;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
 return response";;;;;;
 
-                        ;testJwtAuth;Test;testJwtAuth;true;GET;JWT;NONE;TEXT;NO_CACHE;0;-1;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testJwtAuth;Test;testJwtAuth;true;GET;JWT;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
 return response";;;;;;
 
-                        ;testNoAuth;Test;testNoAuth;true;GET;NONE;NONE;TEXT;NO_CACHE;0;-1;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testNoAuth;Test;testNoAuth;true;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
 return response";;;;;;
-                        ;testCacheDate;Test;testCacheDate;true;GET;NONE;NONE;TEXT;PUBLIC;3600;-1;"response.'responseCode' = 200
-response.'body' = new java.text.SimpleDateFormat('dd/MM/yyyy HH:mm:ss').format(new Date())
+                       ;testCacheControl;Test;testCacheControl;true;GET;NONE;NONE;TEXT;PUBLIC;3600;-1;"response.'responseCode' = 200
+response.'body' = 'Date: ' + new java.text.SimpleDateFormat('dd/MM/yyyy HH:mm:ss').format(new Date())
 
 return response";;;;;;
-                        ;cacheStats;Test;cacheStats;true;GET;NONE;NONE;TEXT;NO_CACHE;0;-1;"response.'responseCode' = 200;
+                        ;testCacheTTL;Test;testCacheTTL;true;GET;NONE;NONE;TEXT;;0;20;"response.'responseCode' = 200
+response.'body' = 'Date: ' + new java.text.SimpleDateFormat('dd/MM/yyyy HH:mm:ss').format(new Date())
+
+return response";;;;;;
+                         ;cacheStats;Test;cacheStats;true;GET;NONE;NONE;TEXT;NO_CACHE;0;-1;"response.'responseCode' = 200;
 responseBody = new StringBuilder('Cache stats:');
 responseBody.append('\n');
 cacheManager = net.sf.ehcache.CacheManager.getInstance();
