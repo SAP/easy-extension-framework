@@ -118,7 +118,22 @@ return response";;;;;;
 name = userService.getCurrentUser().getName()
 response.body = 'Current user name: ' + name
 return response";;;;;;
-                        ;testHeaders;Test;testHeaders;true;GET;NONE;NONE;TEXT;;;;"def headers = [
+                        ;testHeadersParameters;Test;testHeadersParameters;true;GET;NONE;NONE;TEXT;;;;"def headers = [
+    key: 'value'
+]
+
+response.'headers'= headers;
+response.'responseCode' = 200;
+return response";;;"[
+    {
+        ""in"":""header"",
+        ""name"":""key"",
+        ""description"":""key"",
+        ""required"":true,
+        ""type"":""string""
+    }
+]";;;
+                        ;testHeadersResponse;Test;testHeadersResponse;true;GET;NONE;NONE;TEXT;;;;"def headers = [
     key: 'value'
 ]
 

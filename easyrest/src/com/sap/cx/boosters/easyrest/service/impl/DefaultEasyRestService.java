@@ -164,6 +164,7 @@ public class DefaultEasyRestService implements EasyRestService {
 		return easyRestResponse;
 	}	
 	
+	@SuppressWarnings("unchecked")
 	private EasyRestResponse populateResponse(Map<String, Object> response)
 	{
 		if (response != null)
@@ -194,6 +195,7 @@ public class DefaultEasyRestService implements EasyRestService {
 		EasyRestResponse easyRestResponse = new EasyRestResponse();
 		easyRestResponse.setResponseCode((Integer) response.get("responseCode"));
 		easyRestResponse.setBody((String) response.get("body"));
+		easyRestResponse.setHeaders((Map<String, String>) response.get("headers"));
 		
 		return easyRestResponse;
 	}

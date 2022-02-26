@@ -237,12 +237,22 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 	}
 
 	@Test public void
-	test_headers() {
+	test_headers_response() {
 		when()
-				.get("https://localhost:9002/easyrest/testHeaders")
+				.get("https://localhost:9002/easyrest/testHeadersResponse")
 				.then()
 				.header("key","value");
 	}
+	
+	@Test public void
+	test_headers_parameters() {
+		given()
+			.header("key","value")
+		.when()
+			.get("https://localhost:9002/easyrest/testHeadersParameters")
+		.then()
+			.body(equalTo("key: value"));	
+	}	
 
 	@Test public void
 	test_flexible_search() {
