@@ -152,9 +152,16 @@ public class EasyRestController {
 
 	private EasyRestContext buildContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, EasyRestModel easyrest) {
 		EasyRestContext ctx = new EasyRestContext();
-		ctx.setBody(body);
+		
 		ctx.setPath(path);
 		ctx.setParameters(parameters);
+
+		if (body != null && easyrest.getFormat().equals(RequestDataFormat.JSON))
+        {
+        	JsonSlurper jsonSlurper = new JsonSlurper();
+        	ctx.setBody(jsonSlurper.parseText(body));
+        }
+			
 		ctx.setRequestHeaders(requestHeaders);
 		ctx.setSecret(easyrest.getSecret());
 		ctx.setScript(easyrest.getScript());
