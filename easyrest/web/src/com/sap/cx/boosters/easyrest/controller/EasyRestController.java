@@ -164,6 +164,7 @@ public class EasyRestController {
 			
 		ctx.setRequestHeaders(requestHeaders);
 		ctx.setSecret(easyrest.getSecret());
+		ctx.setSpringBean(easyrest.getSpringBean());
 		ctx.setScript(easyrest.getScript());
 		ctx.setEasyRest(easyrest);
 		return ctx;

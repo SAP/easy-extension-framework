@@ -22,7 +22,7 @@ public class EasyRestContext {
 
     private Map<String, String> requestHeaders;
 
-    private Object requestBody;
+    private Object body;
 
     private Map<String, Object> response;
 
@@ -80,11 +80,11 @@ public class EasyRestContext {
     }
 
     public Object getBody() {
-        return requestBody;
+        return body;
     }
 
     public void setBody(Object body) {
-        this.requestBody = body;
+        this.body = body;
     }
 
     public Map<String, Object> getResponse() {
@@ -107,12 +107,8 @@ public class EasyRestContext {
         Map<String, Object> ctx = new HashMap<String, Object>();
         ctx.put("path", path);
         ctx.put("parameters", parameters);
-
-        if (requestBody != null) {
-            JsonSlurper jsonSlurper = new JsonSlurper();
-            ctx.put("body", jsonSlurper.parseText(requestBody.toString()));
-        }
-
+        ctx.put("body", body);
+        ctx.put("springBean", springBean);
         ctx.put("script", script);
         ctx.put("secret", secret);
         ctx.put("headers", requestHeaders);
@@ -126,14 +122,16 @@ public class EasyRestContext {
         if (o == null || getClass() != o.getClass()) return false;
         EasyRestContext that = (EasyRestContext) o;
         return path.equals(that.path)
+                && springBean.equals(that.springBean)        		
                 && script.equals(that.script)
                 && parameters.equals(that.parameters)
+                && body.equals(that.body)
                 && easyRest.equals(that.easyRest);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(path, script, parameters, easyRest);
+        return Objects.hash(path, springBean, script, parameters, body, easyRest);
     }
     
     @Override
