@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<!--
+	ATTENTION: This is just an example file. You have to edit it according to your needs.
+-->
+
+<items 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+			xsi:noNamespaceSchemaLocation="items.xsd">
+
+	<enumtypes>
+		<enumtype code="HTTPMethods" autocreate="true" generate="true" dynamic="false" >
+			<description>HTTP Methods supported by the easyrests booster</description>
+			<value code="GET" />
+			<value code="POST" />
+			<value code="PUT" />
+			<value code="PATCH" />
+			<value code="DELETE" />
+		</enumtype>
+		<enumtype code="RequestDataFormat" autocreate="true" generate="true" dynamic="false" >
+			<description>Format of the request.
+				JSON (application/json), XML (application/xml), FORM (application/x-www-form-urlencoded)</description>
+			<value code="NONE" />
+			<value code="JSON" />
+			<value code="XML" />
+			<value code="FORM" />
+		</enumtype>
+		<enumtype code="ResponseContentType" autocreate="true" generate="true" dynamic="false" >
+			<description>Format of the response.
+				TEXT (text/plain), XML (application/xml), JSON (application/json), HTML (text/html)</description>
+			<value code="TEXT" />
+			<value code="JSON" />
+			<value code="XML" />
+			<value code="HTML" />			
+		</enumtype>				
+		<enumtype code="AuthenticationMethod" autocreate="true" generate="true" dynamic="false" >
+			<description></description>
+			<value code="NONE" />
+			<value code="OAuth" />
+			<value code="Basic_Auth" />
+			<value code="JWT" />
+		</enumtype>	
+	</enumtypes>
+
+	<itemtypes>
+		<itemtype code="EasyRest" autocreate="true" generate="true" >
+			<description>EasyRest configuration</description>
+			<deployment table="EasyRest" typecode="21000"/>
+				<attributes>
+					<attribute type="java.lang.String" qualifier="Name">
+						<description>Name of the Easy Rest service. Should be unique.</description>
+						<modifiers read="true" write="true" search="true" optional="false" initial="true" unique="true" />
+						<persistence type="property" />
+					</attribute>
+					<attribute type="java.lang.String" qualifier="Path">
+						<description>Path to build the publicly accessible URL (endpoint) that the easyrest provider can 
+							send HTTP requests to: https://xxxx/easyrest/[path] Should be unique and well-formed
+						</description>
+						<modifiers read="true" write="true" search="true" optional="false" initial="true" unique="false" />
+						<persistence type="property" />
+					</attribute>
+					<attribute type="boolean" qualifier="SSL">
+						<description>Whether this entry requires SSL</description>
+						<modifiers read="true" write="true" search="true" optional="false" />
+						<defaultvalue>java.lang.Boolean.TRUE</defaultvalue>
+						<persistence type="property" />
+					</attribute>
+					<attribute type="HTTPMethods" qualifier="Method">
+						<description>The HTTP Method to be used for this easyrest</description>
+						<modifiers read="true" write="true" search="true" optional="false" />
+						<defaultvalue>em().getEnumerationValue("HTTPMethod", "GET")</defaultvalue>
+						<persistence type="property" />
+					</attribute>
+					<attribute type="RequestDataFormat" qualifier="Format">
+						<description>Request data format. Can be NONE, JSON for 'application/json', XML for 'application/xml', FORM for 'application/x-www-form-urlencoded'</description>
+						<modifiers read="true" write="true" search="true" optional="false" />
+						<defaultvalue>em().getEnumerationValue("RequestDataFormat", "NONE")</defaultvalue>
+						<persistence type="property" />
+					</attribute>
+				    <attribute type="java.lang.String" qualifier="FormatText">
+				        <description>Request data format in full text (application/json, application/xml or application/x-www-form-urlencoded</description>
+				        <modifiers read="true" write="false" search="true" optional="true"/>
+				        <persistence type="dynamic" attributeHandler="easyRestRequestDataFormatTextHandler"/>
+				    </attribute>					
+					<attribute type="ResponseContentType" qualifier="ContentType">
+						<description>Content type of the response. TEXT (text/plain), JSON (application/json), XML (application/xml) or HTML (text/html)</description>
+						<modifiers read="true" write="true" search="false" optional="true" />
+						<defaultvalue>em().getEnumerationValue("ResponseContentType", "TEXT")</defaultvalue>
+						<persistence type="property" />
+					</attribute>
+				    <attribute type="java.lang.String" qualifier="ContentTypeText">
+				        <description>Response content-type in full text format (text/plain, application/json, application/xml or text/html)</description>
+				        <modifiers read="true" write="false" search="false" optional="true"/>
+				        <persistence type="dynamic" attributeHandler="easyRestResponseContentTypeTextHandler"/>
+				    </attribute>										
+					<attribute type="AuthenticationMethod" qualifier="AuthenticationMethod">
+						<description>Authentication Method. None, OAuth, Basic Auth, JWT</description>
+						<modifiers read="true" write="true" search="true" optional="true" />
+						<defaultvalue>em().getEnumerationValue("AuthenticationMethod", "NONE")</defaultvalue>
+						<persistence type="property" />
+					</attribute>
+					<attribute type="java.lang.String" qualifier="Secret">
+						<description>This is an optional free text field where you can put the secret or token of the easyrest provider.
+							It is recommended you store the secret here rather than directly in the Grovvy script so you do not share the
+							secret in non-production environment.</description>
+						<modifiers read="true" write="true" search="false" optional="true" />
+						<persistence type="property" />
+					</attribute>
+					<attribute type="java.lang.String" qualifier="Script">
+						<description>The Groovy script that processes the easyrest request</description>
+						<modifiers read="true" write="true" search="true" optional="false" />
+						<defaultvalue>"response.'responseCode' = 200;\nresponse.'body' = 'OK';\nreturn response"</defaultvalue>
+						<persistence type="property">
+							<columntype>
+								<value>HYBRIS.LONG_STRING</value>
+							</columntype>
+						</persistence>
+					</attribute>
+					<attribute type="java.lang.String" qualifier="SwaggerSummary">
+						<description></description>
+						<modifiers read="true" write="true" search="false" optional="true" />
+						<persistence type="property" />
+					</attribute>
+					<attribute type="java.lang.String" qualifier="SwaggerDescription">
+						<description></description>
+						<modifiers read="true" write="true" search="false" optional="true" />
+						<persistence type="property" />
+					</attribute>								
+					<attribute type="java.lang.String" qualifier="SwaggerParameters">
+						<description>JSON representing Swagger Parameters</description>
+						<modifiers read="true" write="true" search="true" optional="true" />
+						<defaultvalue>""</defaultvalue>
+						<persistence type="property">
+							<columntype>
+								<value>HYBRIS.LONG_STRING</value>
+							</columntype>
+						</persistence>
+					</attribute>
+					<attribute type="java.lang.String" qualifier="SwaggerRequestSchema">
+						<description>JSON representing Swagger Request Schema</description>
+						<modifiers read="true" write="true" search="true" optional="true" />
+						<defaultvalue>""</defaultvalue>
+						<persistence type="property">
+							<columntype>
+								<value>HYBRIS.LONG_STRING</value>
+							</columntype>
+						</persistence>
+					</attribute>										
+					<attribute type="java.lang.String" qualifier="SwaggerResponses">
+						<description>JSON representing Swagger Response</description>
+						<modifiers read="true" write="true" search="true" optional="true" />
+						<defaultvalue>""</defaultvalue>
+						<persistence type="property">
+							<columntype>
+								<value>HYBRIS.LONG_STRING</value>
+							</columntype>
+						</persistence>
+					</attribute>				
+				</attributes>
+		</itemtype>
+
+	</itemtypes>
+</items>
