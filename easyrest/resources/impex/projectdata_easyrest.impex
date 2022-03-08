@@ -266,3 +266,29 @@ return response";fileupload test;fileupload test;;"
     ""required"": [""file""]
 }
 ";
+
+                        ;createmedia;Test;createmedia;true;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"import de.hybris.platform.core.model.media.MediaModel;
+import de.hybris.platform.servicelayer.media.MediaService;
+import de.hybris.platform.servicelayer.model.ModelService;
+
+
+files.each {it -> media = modelService.create(MediaModel.class);
+media.code = it.submittedFileName;
+mediaService.addVersionStreamForMedia(media, 'EasyRestVersion', it.getInputStream());
+}
+
+response.'responseCode' = 200;
+response.'body' = 'OK';
+return response";create media test;create media test;;"
+{
+""type"": ""object"",
+        ""properties"": {
+            ""file"": {
+                ""description"": ""Media"",
+                ""type"": ""string"",
+                ""format"": ""binary""
+            }
+        },
+    ""required"": [""file""]
+}
+";
