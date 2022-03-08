@@ -3,10 +3,8 @@ package com.sap.cx.boosters.easyrest;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import groovy.json.JsonSlurper;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-import java.util.TreeMap;
+import javax.servlet.http.Part;
+import java.util.*;
 
 public class EasyRestContext {
 
@@ -25,6 +23,8 @@ public class EasyRestContext {
     private Object body;
 
     private Map<String, Object> response;
+
+    private Collection<Part> parts;
 
     private EasyRestModel easyRest;
 
@@ -95,6 +95,14 @@ public class EasyRestContext {
         this.response = response;
     }
 
+    public Collection<Part> getParts() {
+        return parts;
+    }
+
+    public void setParts(Collection<Part> parts) {
+        this.parts = parts;
+    }
+
     public EasyRestModel getEasyRest() {
         return easyRest;
     }
@@ -112,6 +120,7 @@ public class EasyRestContext {
         ctx.put("script", script);
         ctx.put("secret", secret);
         ctx.put("headers", requestHeaders);
+        ctx.put("files", parts);
         ctx.put("response", response);
         return ctx;
     }

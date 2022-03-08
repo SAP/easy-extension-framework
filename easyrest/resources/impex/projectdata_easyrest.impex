@@ -247,3 +247,22 @@ return response";Test Stream;Test Stream;"[
         }
     }
 }";
+
+                        ;fileupload;Test;fileupload;true;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"msg = ''
+files.each {it -> msg += it.submittedFileName + ' : '+it.size +' bytes'}
+
+response.'responseCode' = 200;
+response.'body' = msg;
+return response";fileupload test;fileupload test;;"
+{
+""type"": ""object"",
+        ""properties"": {
+            ""file"": {
+                ""description"": ""File to be uploaded"",
+                ""type"": ""string"",
+                ""format"": ""binary""
+            }
+        },
+    ""required"": [""file""]
+}
+";

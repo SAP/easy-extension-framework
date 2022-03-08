@@ -5,8 +5,12 @@ import org.springframework.web.context.annotation.RequestScope;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.Part;
+import java.io.IOException;
 import java.io.Serializable;
+import java.util.Collection;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
@@ -59,6 +63,18 @@ public class RequestHandler implements Serializable {
         }
 
         return map;
+    }
+
+    public Collection<Part> getParts() {
+        Collection<Part> parts = null;
+        try {
+            parts = getRequest().getParts();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (ServletException e) {
+            e.printStackTrace();
+        }
+        return parts;
     }
 
     private HttpServletRequest getRequest() {
