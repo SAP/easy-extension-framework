@@ -343,7 +343,25 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.then()
 				.body(startsWith("Date:"))
 				.body(equalTo(body));
-	}	
+	}
+
+	@Test public void
+	test_stream() {
+		Response response = when().get("https://localhost:9002/easyrest/stream?media={mediaCode}", "00000001");
+		try {
+			final byte[] fileContent = response.asInputStream().readAllBytes();
+			when()
+					.get("https://localhost:9002/easyrest/stream?media={mediaCode}", "00000001")
+					.then()
+					.statusCode(200)
+					.body(equalTo(new String(fileContent)))
+					.header("content-type", startsWith("application/octet-stream"))
+					.header("content-length", String.valueOf(fileContent.length));
+
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
 
 	private String createJwtToken() throws IOException {
 		final String privateKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.private.key", "");

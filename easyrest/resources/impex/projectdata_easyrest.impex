@@ -211,3 +211,39 @@ cacheNames.each {it ->
 }
 response.'body' = responseBody.toString();
 return response";;;;;;
+                        ;testStream;Test;stream;true;GET;NONE;NONE;STREAM;NO_CACHE;0;-1;"media = mediaService.getMedia(parameters.media);
+stream = mediaService.getStreamFromMedia(media);
+size = media.getSize();
+mime = media.getMime();
+
+def headers = [
+    'content-length': String.valueOf(size),
+    'content-type': mime
+]
+
+response.'headers'= headers;
+
+response.'stream' = stream;
+response.'responseCode' = 200;
+response.'body' = 'OK';
+return response";Test Stream;Test Stream;"[
+    {
+        ""in"":""query"",
+        ""name"":""media"",
+        ""description"":""Media Code"",
+        ""required"":true,
+        ""type"":""string""
+    }
+]";;"{
+""200"":
+    {
+        ""description"" : ""Hello message"",
+        ""content"" : {
+            ""application/octet-stream"" : {
+                ""schema"" : {
+                    ""type"" : ""binary""
+                }
+            }
+        }
+    }
+}";
