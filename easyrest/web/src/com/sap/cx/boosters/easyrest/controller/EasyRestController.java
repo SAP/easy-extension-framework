@@ -55,7 +55,7 @@ public class EasyRestController {
 	@CrossOrigin
 	@RequestMapping(value = "/**")
 	@ResponseBody
-	public ResponseEntity<String> process(
+	public ResponseEntity process(
 			@RequestBody (required=false) String body,
 			final HttpServletRequest request) {
 			
