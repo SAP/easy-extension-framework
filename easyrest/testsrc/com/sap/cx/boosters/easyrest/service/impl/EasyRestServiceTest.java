@@ -399,6 +399,19 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+    }
+    
+	@Test
+	public void
+	test_create_media() {
+		File file = uploadFile();
+
+		given().multiPart("file", file, "text/plain")
+				.when().post("https://localhost:9002/easyrest/createmedia")
+				.then()
+				.statusCode(200)
+				.body(equalTo("OK"));
+
 	}
 
     private String createJwtToken() throws IOException {
