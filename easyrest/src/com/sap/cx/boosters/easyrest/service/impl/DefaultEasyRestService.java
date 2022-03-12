@@ -17,12 +17,14 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import de.hybris.platform.core.PK;
 import de.hybris.platform.core.Registry;
+import de.hybris.platform.core.model.media.MediaModel;
 import de.hybris.platform.regioncache.CacheValueLoader;
 import de.hybris.platform.regioncache.key.CacheKey;
 import de.hybris.platform.regioncache.key.CacheUnitValueType;
 import de.hybris.platform.regioncache.region.CacheRegion;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
 import de.hybris.platform.regioncache.region.impl.EHCacheRegion;
+import de.hybris.platform.servicelayer.media.MediaService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import net.sf.ehcache.*;
 import org.slf4j.Logger;
@@ -31,6 +33,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.util.UriTemplate;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.*;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
@@ -196,7 +199,8 @@ public class DefaultEasyRestService implements EasyRestService {
 		easyRestResponse.setResponseCode((Integer) response.get("responseCode"));
 		easyRestResponse.setBody((String) response.get("body"));
 		easyRestResponse.setHeaders((Map<String, String>) response.get("headers"));
-		
+		easyRestResponse.setStream((InputStream) response.get("stream"));
+
 		return easyRestResponse;
 	}
 	

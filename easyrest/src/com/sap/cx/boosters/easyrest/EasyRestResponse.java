@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easyrest;
 
+import java.io.InputStream;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
@@ -11,6 +12,8 @@ public class EasyRestResponse implements Serializable {
     private String body;
     
     private Map<String, String> headers;
+
+    private InputStream stream;
 
     public EasyRestResponse() {
     }
@@ -39,12 +42,20 @@ public class EasyRestResponse implements Serializable {
         this.headers = headers;
     }
 
+    public void setStream(InputStream stream) {
+        this.stream = stream;
+    }
+
+    public InputStream getStream() {
+        return stream;
+    }
+
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         map.put("headers", headers);
         map.put("body", body);
         map.put("responseCode", code);
-        map.put("responseCode", code);
+        map.put("stream", stream);
         return map;
     }
 
