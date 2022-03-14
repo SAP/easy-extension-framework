@@ -29,7 +29,10 @@ public class EasyRestResponseContentTypeTextHandler implements DynamicAttributeH
             break;
         case HTML:
         	contentTypeText = MediaType.TEXT_HTML;
-            break;            
+            break;
+		case STREAM:
+			contentTypeText = MediaType.APPLICATION_OCTET_STREAM;
+			break;
 		}
 		
 		return contentTypeText;

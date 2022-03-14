@@ -28,11 +28,12 @@
 		</enumtype>
 		<enumtype code="ResponseContentType" autocreate="true" generate="true" dynamic="false" >
 			<description>Format of the response.
-				TEXT (text/plain), XML (application/xml), JSON (application/json), HTML (text/html)</description>
+				TEXT (text/plain), XML (application/xml), JSON (application/json), HTML (text/html), STREAM (application/octet-stream)</description>
 			<value code="TEXT" />
 			<value code="JSON" />
 			<value code="XML" />
-			<value code="HTML" />			
+			<value code="HTML" />
+			<value code="STREAM" />
 		</enumtype>				
 		<enumtype code="AuthenticationMethod" autocreate="true" generate="true" dynamic="false" >
 			<description></description>

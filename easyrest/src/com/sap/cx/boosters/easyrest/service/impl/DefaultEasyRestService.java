@@ -6,11 +6,11 @@ package com.sap.cx.boosters.easyrest.service.impl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.MoreObjects;
-import com.sap.cx.boosters.easyrest.controller.EasyRestServiceController;
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.cache.EastRestResponseCacheKey;
 import com.sap.cx.boosters.easyrest.cache.EasyRestExecutionCacheManager;
+import com.sap.cx.boosters.easyrest.controller.EasyRestServiceController;
 import com.sap.cx.boosters.easyrest.dao.EasyRestDao;
 import com.sap.cx.boosters.easyrest.enums.HTTPMethods;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
@@ -24,14 +24,19 @@ import de.hybris.platform.regioncache.region.CacheRegion;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
 import de.hybris.platform.regioncache.region.impl.EHCacheRegion;
 import de.hybris.platform.servicelayer.model.ModelService;
-import net.sf.ehcache.*;
+import net.sf.ehcache.Cache;
+import net.sf.ehcache.Element;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.util.UriTemplate;
 
 import java.io.IOException;
-import java.util.*;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
 
@@ -196,7 +201,8 @@ public class DefaultEasyRestService implements EasyRestService {
 		easyRestResponse.setResponseCode((Integer) response.get("responseCode"));
 		easyRestResponse.setBody((String) response.get("body"));
 		easyRestResponse.setHeaders((Map<String, String>) response.get("headers"));
-		
+		easyRestResponse.setStream((InputStream) response.get("stream"));
+
 		return easyRestResponse;
 	}
 	

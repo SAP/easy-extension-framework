@@ -6,13 +6,13 @@ package com.sap.cx.boosters.easyrest.controller;
 
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
-import com.sap.cx.boosters.easyrest.util.http.RequestHandler;
-import com.sap.cx.boosters.easyrest.util.http.ResponseHandler;
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService.EasyRestPathMethod;
+import com.sap.cx.boosters.easyrest.util.http.RequestHandler;
+import com.sap.cx.boosters.easyrest.util.http.ResponseHandler;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import groovy.json.JsonSlurper;
 import org.slf4j.Logger;
@@ -31,7 +31,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.MediaType;
-import java.util.HashMap;
 import java.util.Map;
 
 
@@ -55,7 +54,7 @@ public class EasyRestController {
 	@CrossOrigin
 	@RequestMapping(value = "/**")
 	@ResponseBody
-	public ResponseEntity<String> process(
+	public ResponseEntity process(
 			@RequestBody (required=false) String body,
 			final HttpServletRequest request) {
 			
