@@ -11,11 +11,16 @@ public class EasyRestResponseCacheControlConfigurationHandler implements Dynamic
 
         final CacheControl cacheControl = model.getCacheControl();
         if (cacheControl == null)
-            return null;
-
+            return "no-cache";
+        
+        final Integer cacheControlMaxAge = model.getCacheControlMaxAge();
         switch (cacheControl) {
             case PRIVATE:
-                formatText = "private";
+                if(cacheControlMaxAge != null && cacheControlMaxAge > 0) {
+                    formatText = "private, max-age="+cacheControlMaxAge;
+                } else {
+                    formatText = "private";
+                }
                 break;
             case NO_CACHE:
                 formatText = "no-cache";
@@ -24,7 +29,6 @@ public class EasyRestResponseCacheControlConfigurationHandler implements Dynamic
                 formatText = "no-store";
                 break;
             case PUBLIC:
-                final Integer cacheControlMaxAge = model.getCacheControlMaxAge();
                 if(cacheControlMaxAge != null && cacheControlMaxAge > 0) {
                     formatText = "public, max-age="+cacheControlMaxAge;
                 } else {
