@@ -123,6 +123,7 @@
 	    				<editorArea:attribute qualifier="Format"/>
 	    				<editorArea:attribute qualifier="ContentType"/>	    				
 	    				<editorArea:attribute qualifier="Secret"/>
+						<editorArea:attribute qualifier="CSRF"/>
 	    			</editorArea:section>
 	    		</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.script">

@@ -81,6 +81,12 @@
 						<defaultvalue>java.lang.Boolean.TRUE</defaultvalue>
 						<persistence type="property" />
 					</attribute>
+					<attribute type="boolean" qualifier="CSRF">
+						<description>Whether this entry requires CSRF validation</description>
+						<modifiers read="true" write="true" search="true" optional="false" />
+						<defaultvalue>java.lang.Boolean.FALSE</defaultvalue>
+						<persistence type="property" />
+					</attribute>
 					<attribute type="HTTPMethods" qualifier="Method">
 						<description>The HTTP Method to be used for this easyrest</description>
 						<modifiers read="true" write="true" search="true" optional="false" />
