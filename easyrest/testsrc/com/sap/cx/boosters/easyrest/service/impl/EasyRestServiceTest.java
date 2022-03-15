@@ -20,6 +20,7 @@ import io.restassured.response.Response;
 import org.junit.Before;
 import org.junit.Test;
 import org.springframework.http.HttpHeaders;
+import org.springframework.test.context.ContextConfiguration;
 
 import javax.annotation.Resource;
 import java.io.IOException;
@@ -31,13 +32,13 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import org.springframework.http.HttpHeaders;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static junit.framework.TestCase.assertNotNull;
 import static junit.framework.TestCase.fail;
 import static org.hamcrest.Matchers.*;
+//import static .csrf;
 
 
 @UnitTest
@@ -121,6 +122,38 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 
 	@Test public void
 	test_valid_post_form() {
+		String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
+		given()
+				.cookie("XSRF-TOKEN", uuid)
+				.contentType(ContentType.URLENC)
+				.formParam("firstname", "Yannick")
+				.formParam("lastname", "Robin")
+				.formParam("_csrf", uuid)
+				.when()
+				.post("https://localhost:9002/easyrest/testPostForm")
+				.then()
+				.body(equalTo("hello Yannick"))
+				.statusCode(200);
+	}
+
+	@Test public void
+	test_invalid_post_form_csrf_token_mismatch() {
+		String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
+		given()
+				.cookie("XSRF-TOKEN", uuid)
+				.contentType(ContentType.URLENC)
+				.formParam("firstname", "Yannick")
+				.formParam("lastname", "Robin")
+				.formParam("_csrf", "1234abcd-0000-1111-2222-1234567890ab")
+				.when()
+				.post("https://localhost:9002/easyrest/testPostForm")
+				.then()
+				.body(equalTo("Invalid CSRF token"))
+				.statusCode(403);
+	}
+
+	@Test public void
+	test_invalid_post_form_without_csrf_token() {
 		given()
 				.contentType(ContentType.URLENC)
 				.formParam("firstname", "Yannick")
@@ -128,8 +161,8 @@ public class EasyRestServiceTest extends ServicelayerBaseTest
 				.when()
 				.post("https://localhost:9002/easyrest/testPostForm")
 				.then()
-				.body(equalTo("hello Yannick"))
-				.statusCode(200);
+				.body(equalTo("Invalid CSRF token"))
+				.statusCode(403);
 	}
 
 
