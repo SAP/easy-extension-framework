@@ -247,3 +247,48 @@ return response";Test Stream;Test Stream;"[
         }
     }
 }";
+
+                        ;fileupload;Test;fileupload;true;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"msg = ''
+files.each {it -> msg += it.submittedFileName + ' : '+it.size +' bytes'}
+
+response.'responseCode' = 200;
+response.'body' = msg;
+return response";fileupload test;fileupload test;;"
+{
+""type"": ""object"",
+        ""properties"": {
+            ""file"": {
+                ""description"": ""File to be uploaded"",
+                ""type"": ""string"",
+                ""format"": ""binary""
+            }
+        },
+    ""required"": [""file""]
+}
+";
+
+                        ;createmedia;Test;createmedia;true;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"import de.hybris.platform.core.model.media.MediaModel;
+import de.hybris.platform.servicelayer.media.MediaService;
+import de.hybris.platform.servicelayer.model.ModelService;
+
+
+files.each {it -> media = modelService.create(MediaModel.class);
+media.code = it.submittedFileName;
+mediaService.addVersionStreamForMedia(media, 'EasyRestVersion', it.getInputStream());
+}
+
+response.'responseCode' = 200;
+response.'body' = 'OK';
+return response";create media test;create media test;;"
+{
+""type"": ""object"",
+        ""properties"": {
+            ""file"": {
+                ""description"": ""Media"",
+                ""type"": ""string"",
+                ""format"": ""binary""
+            }
+        },
+    ""required"": [""file""]
+}
+";

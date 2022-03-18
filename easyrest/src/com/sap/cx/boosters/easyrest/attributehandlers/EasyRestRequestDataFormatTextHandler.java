@@ -29,7 +29,10 @@ public class EasyRestRequestDataFormatTextHandler implements DynamicAttributeHan
             break;
         case FORM:
         	formatText = MediaType.APPLICATION_FORM_URLENCODED;
-            break;		
+            break;
+		case MULTIPART:
+			formatText = MediaType.MULTIPART_FORM_DATA;
+			break;
 		}
 		
 		return formatText;

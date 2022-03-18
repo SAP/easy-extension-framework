@@ -20,11 +20,12 @@
 		</enumtype>
 		<enumtype code="RequestDataFormat" autocreate="true" generate="true" dynamic="false" >
 			<description>Format of the request.
-				JSON (application/json), XML (application/xml), FORM (application/x-www-form-urlencoded)</description>
+				JSON (application/json), XML (application/xml), FORM (application/x-www-form-urlencoded), MULTIPART (multipart/form-data)</description>
 			<value code="NONE" />
 			<value code="JSON" />
 			<value code="XML" />
 			<value code="FORM" />
+			<value code="MULTIPART" />
 		</enumtype>
 		<enumtype code="ResponseContentType" autocreate="true" generate="true" dynamic="false" >
 			<description>Format of the response.
