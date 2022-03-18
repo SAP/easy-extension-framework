@@ -26,9 +26,9 @@
 			<list>
 				<ref bean="log4jFilter"/>
                 <ref bean="restSessionFilter" />
+                <ref bean="corsFilter"/>				
                 <ref bean="easyrestMediaFilter"/>
                 <ref bean="easyrestItemFilter"/>
-                <ref bean="corsFilter"/>
 			</list>
 		</constructor-arg>
 	</bean>

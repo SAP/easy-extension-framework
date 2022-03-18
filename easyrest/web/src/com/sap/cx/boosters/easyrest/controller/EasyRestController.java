@@ -36,7 +36,9 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.Part;
 import javax.ws.rs.core.MediaType;
+import java.util.Collection;
 import java.util.Map;
 
 
@@ -66,14 +68,13 @@ public class EasyRestController {
 	public ResponseEntity process(
 			@RequestBody (required=false) String body,
 			final HttpServletRequest request) {
-			
+
 		String method = requestHandler.getMethod();
 		String path = requestHandler.getPath();
 		String contentType = requestHandler.getContentType();
 		Map<String, String> parameters = requestHandler.getParameters();
 		Map<String, String> requestHeaders = requestHandler.getHeaders();
-
-		
+		final Collection<Part> parts = requestHandler.getParts();
 		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, headers:{}, body:{}", path, contentType, method, parameters, requestHeaders, body);
 		
 		//check easyrest path
@@ -148,7 +149,7 @@ public class EasyRestController {
 			return responseError;
 		
 		//execute Groovy
-		final EasyRestContext ctx = buildContext(body, path, parameters, requestHeaders, easyrest);
+		final EasyRestContext ctx = buildContext(body, path, parameters, requestHeaders, parts, easyrest);
 
 		EasyRestResponse response;
         String springBean = easyrest.getSpringBean();
@@ -170,7 +171,7 @@ public class EasyRestController {
 		return valid;
 	}
 
-	private EasyRestContext buildContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, EasyRestModel easyrest) {
+	private EasyRestContext buildContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, Collection<Part> parts, EasyRestModel easyrest) {
 		EasyRestContext ctx = new EasyRestContext();
 		
 		ctx.setPath(path);
@@ -187,6 +188,7 @@ public class EasyRestController {
 		ctx.setSpringBean(easyrest.getSpringBean());
 		ctx.setScript(easyrest.getScript());
 		ctx.setEasyRest(easyrest);
+		ctx.setParts(parts);
 		return ctx;
 	}
 
@@ -237,6 +239,15 @@ public class EasyRestController {
 		else if (format.equals(RequestDataFormat.FORM))
 		{
 			if (!contentType.startsWith(MediaType.APPLICATION_FORM_URLENCODED))
+			{
+				LOG.debug("[process] Invalid content type");
+				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
+			}
+		}
+
+		else if (format.equals(RequestDataFormat.MULTIPART))
+		{
+			if (!contentType.startsWith(MediaType.MULTIPART_FORM_DATA))
 			{
 				LOG.debug("[process] Invalid content type");
 				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);

@@ -11,14 +11,14 @@
 
 
     <!-- Swagger resources-->
-    <mvc:resources mapping="**/swagger-ui/**" location="swagger-ui" order = "-1"/>
-	
+    <mvc:resources mapping="**/swagger-ui/**" location="swagger-ui" order="-1"/>
+
     <mvc:default-servlet-handler/>
     <mvc:annotation-driven/>
     <context:annotation-config/>
     <context:component-scan base-package="com.sap.cx.boosters.easyrest"/>
     <context:property-placeholder properties-ref="hybrisProperties"/>
-	
+
     <bean class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter">
         <property name="messageConverters">
             <list>
@@ -62,4 +62,7 @@
         <property name="tokenRepository" ref="easyrestTokenRepository"/>
     </bean>
 	
+    <bean id="multipartResolver"
+          class="org.springframework.web.multipart.support.StandardServletMultipartResolver"/>
+
 </beans>
