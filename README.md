@@ -9,7 +9,7 @@ Add **easyspabackoffice** extension to **localextensions.xml** and copy the cont
 ```
 easy.backoffice.jwt.private.key=easyspabackoffice/jwt/test/rsa-private.pem
 easy.backoffice.jwt.public.key=easyspabackoffice/jwt/test/rsa-public.pem
-easy.backoffice.jwt.token.expiry= 86400
+easy.backoffice.jwt.token.expiry=86400
 easyspabackoffice.url=http://localhost:4200/login
 ```
 Public-private key pair is used to create the jwt token.
