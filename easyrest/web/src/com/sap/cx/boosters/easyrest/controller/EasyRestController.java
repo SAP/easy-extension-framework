@@ -6,6 +6,9 @@ package com.sap.cx.boosters.easyrest.controller;
 
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
+import com.sap.cx.boosters.easyrest.security.EasyrestCSRFTokenValidator;
+import com.sap.cx.boosters.easyrest.util.http.RequestHandler;
+import com.sap.cx.boosters.easyrest.util.http.ResponseHandler;
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
@@ -28,8 +31,11 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
 import javax.ws.rs.core.MediaType;
 import java.util.Collection;
@@ -51,6 +57,9 @@ public class EasyRestController {
 	@Autowired
 	private ResponseHandler responseHandler;
 
+	@Autowired
+	private EasyrestCSRFTokenValidator csrfTokenValidator;
+
 	private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
 
 	@CrossOrigin
@@ -66,7 +75,6 @@ public class EasyRestController {
 		Map<String, String> parameters = requestHandler.getParameters();
 		Map<String, String> requestHeaders = requestHandler.getHeaders();
 		final Collection<Part> parts = requestHandler.getParts();
-
 		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, headers:{}, body:{}", path, contentType, method, parameters, requestHeaders, body);
 		
 		//check easyrest path
@@ -96,6 +104,12 @@ public class EasyRestController {
 		{
 			LOG.debug("[process] Invalid method");
 			return new ResponseEntity<String>("Invalid method", HttpStatus.NOT_FOUND);
+		}
+		HttpServletResponse httpResponse = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getResponse();
+
+		if (easyrest.isCSRF() && !isCSRFTokenValidForRequest(request, httpResponse)) {
+			LOG.debug("Checking CSRF token for this request at {}", easyrest.getName());
+			return new ResponseEntity<String>("Invalid CSRF token", HttpStatus.FORBIDDEN);
 		}
 		
 		//check secure
@@ -149,7 +163,12 @@ public class EasyRestController {
         	response = easyRestService.executeByScript(easyrest.getScript(), ctx);
         }
 		return responseHandler.getResponse(easyrest, response);       
+	}
 
+	private boolean isCSRFTokenValidForRequest(HttpServletRequest request, HttpServletResponse response) {
+		Boolean valid = csrfTokenValidator.validate(request, response);
+		LOG.debug("CSRF token validation returned with {}", valid);
+		return valid;
 	}
 
 	private EasyRestContext buildContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, Collection<Part> parts, EasyRestModel easyrest) {
