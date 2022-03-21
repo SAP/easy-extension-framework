@@ -22,7 +22,6 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.springframework.http.HttpHeaders;
-import org.springframework.test.context.ContextConfiguration;
 
 import javax.annotation.Resource;
 import java.io.File;
@@ -55,7 +54,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     private UserService userService;
 
     @Rule
-    public TemporaryFolder folder = new TemporaryFolder();
+    public TemporaryFolder tempFolder = new TemporaryFolder();
 
     @Before
     public void setUp() throws Exception {
@@ -129,39 +128,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .statusCode(200);
     }
     
-  @Test public void
-  test_valid_post_form() {
-    String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
-    given()
-        .cookie("XSRF-TOKEN", uuid)
-        .contentType(ContentType.URLENC)
-        .formParam("firstname", "Yannick")
-        .formParam("lastname", "Robin")
-        .formParam("_csrf", uuid)
-        .when()
-        .post("https://localhost:9002/easyrest/testPostForm")
-        .then()
-        .body(equalTo("hello Yannick"))
-        .statusCode(200);
-  }
-
-  @Test public void
-  test_invalid_post_form_csrf_token_mismatch() {
-    String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
-    given()
-        .cookie("XSRF-TOKEN", uuid)
-        .contentType(ContentType.URLENC)
-        .formParam("firstname", "Yannick")
-        .formParam("lastname", "Robin")
-        .formParam("_csrf", "1234abcd-0000-1111-2222-1234567890ab")
-        .when()
-        .post("https://localhost:9002/easyrest/testPostForm")
-        .then()
-        .body(equalTo("Invalid CSRF token"))
-        .statusCode(403);
-  }    
-
-/*
     @Test
     public void
     test_valid_post_form() {
@@ -174,8 +140,39 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
+    }     
+    
+    @Test public void
+    test_valid_post_form_csrf_token() {
+	    String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
+	given()
+	    .cookie("XSRF-TOKEN", uuid)
+	    .contentType(ContentType.URLENC)
+	    .formParam("firstname", "Yannick")
+	    .formParam("lastname", "Robin")
+	    .formParam("_csrf", uuid)
+	    .when()
+	    .post("https://localhost:9002/easyrest/testPostFormCSRF")
+	    .then()
+	    .body(equalTo("hello Yannick"))
+	        .statusCode(200);
     }
-*/    
+
+    @Test public void
+    test_invalid_post_form_csrf_token_mismatch() {
+	    String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
+	    given()
+	        .cookie("XSRF-TOKEN", uuid)
+	        .contentType(ContentType.URLENC)
+	        .formParam("firstname", "Yannick")
+	        .formParam("lastname", "Robin")
+	        .formParam("_csrf", "1234abcd-0000-1111-2222-1234567890ab")
+	        .when()
+	        .post("https://localhost:9002/easyrest/testPostFormCSRF")
+	        .then()
+	        .body(equalTo("Invalid CSRF token"))
+	        .statusCode(403);
+    }    
 
     @Test
     public void
@@ -483,7 +480,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     private File uploadFile() {
         File file = null;
         try {
-            file = folder.newFile("test_upload.txt");
+            file = tempFolder.newFile("test_upload.txt");
             FileWriter fw = new FileWriter(file);
             fw.write("This is the content of the file");
             fw.close();
