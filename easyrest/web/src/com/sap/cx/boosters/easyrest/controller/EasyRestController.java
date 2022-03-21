@@ -74,8 +74,12 @@ public class EasyRestController {
 		String contentType = requestHandler.getContentType();
 		Map<String, String> parameters = requestHandler.getParameters();
 		Map<String, String> requestHeaders = requestHandler.getHeaders();
-		final Collection<Part> parts = requestHandler.getParts();
-		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, headers:{}, body:{}", path, contentType, method, parameters, requestHeaders, body);
+		Collection<Part> parts = null;
+				
+		if (contentType != null && contentType.startsWith("multipart/form-data")) {
+			parts = requestHandler.getParts();
+		}
+		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, headers:{}, parts: {}, body:{}", path, contentType, method, parameters, requestHeaders, parts, body);
 		
 		//check easyrest path
 		Map<EasyRestPathMethod, Map<String, String>> easyRestMatchingMethods = easyRestService.getEasyRestsByPath(path);
