@@ -118,11 +118,11 @@ return response";;;;;;
 name = userService.getCurrentUser().getName()
 response.body = 'Current user name: ' + name
 return response";;;;;;
-                        ;testHeadersParameters;Test;testHeadersParameters;true;false;GET;NONE;NONE;TEXT;;;;"def headers = [
-    key: 'value'
-]
+                        ;testHeadersParameters;Test;testHeadersParameters;true;false;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+log.info('headers :' + headers);
 
-response.'headers'= headers;
+def value = headers.key;
+response.'body'= 'key: ' + value;
 response.'responseCode' = 200;
 return response";;;"[
     {
