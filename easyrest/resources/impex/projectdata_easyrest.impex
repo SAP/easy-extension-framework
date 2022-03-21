@@ -110,7 +110,7 @@ return response";;;;"{
         },
     ""required"": [""firstname""] 
 }";;
-					   ;testPOST_FormCSRF;Test;testPostForm;true;true;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+					   ;testPOST_FormCSRF;Test;testPostFormCSRF;true;true;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters);
 response.'body' = 'hello ' + parameters.firstname;
 return response";;;;"{
@@ -230,7 +230,7 @@ response.'body' = responseBody.toString();
 return response";;;;;;
 
 
-                        ;testStream;Test;stream;true;false;GET;NONE;NONE;STREAM;NO_CACHE;0;-1;"media = mediaService.getMedia(parameters.media);
+                        ;testStream;Test;testStream;true;false;GET;NONE;NONE;STREAM;NO_CACHE;0;-1;"media = mediaService.getMedia(parameters.media);
 stream = mediaService.getStreamFromMedia(media);
 size = media.getSize();
 mime = media.getMime();
@@ -267,7 +267,7 @@ return response";Test Stream;Test Stream;"[
     }
 }";
 
-                        ;fileupload;Test;fileupload;true;false;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"msg = ''
+                        ;testFileupload;Test;testFileupload;true;false;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"msg = ''
 files.each {it -> msg += it.submittedFileName + ' : '+it.size +' bytes'}
 
 response.'responseCode' = 200;
@@ -286,7 +286,7 @@ return response";fileupload test;fileupload test;;"
 }
 ";
 
-                        ;createmedia;Test;createmedia;true;false;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"import de.hybris.platform.core.model.media.MediaModel;
+                        ;testCreatemedia;Test;testCreatemedia;true;false;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"import de.hybris.platform.core.model.media.MediaModel;
 import de.hybris.platform.servicelayer.media.MediaService;
 import de.hybris.platform.servicelayer.model.ModelService;
 

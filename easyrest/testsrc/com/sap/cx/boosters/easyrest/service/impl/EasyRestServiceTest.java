@@ -406,7 +406,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         File file = uploadFile();
 
         given().multiPart("file", file, "text/plain")
-                .when().post("https://localhost:9002/easyrest/fileupload")
+                .when().post("https://localhost:9002/easyrest/testFileupload")
                 .then()
                 .statusCode(200)
                 .body(startsWith(file.getName()));
@@ -415,7 +415,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Test public void
     test_stream() {
-		Response response = when().get("https://localhost:9002/easyrest/stream?media={mediaCode}", "00000001");
+		Response response = when().get("https://localhost:9002/easyrest/testStream?media={mediaCode}", "00000001");
 		try {
 			final byte[] fileContent = response.asInputStream().readAllBytes();
 			when()
@@ -437,7 +437,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 		File file = uploadFile();
 
 		given().multiPart("file", file, "text/plain")
-				.when().post("https://localhost:9002/easyrest/createmedia")
+				.when().post("https://localhost:9002/easyrest/testCreatemedia")
 				.then()
 				.statusCode(200)
 				.body(equalTo("OK"));
