@@ -161,6 +161,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         .statusCode(403);
   }    
 
+/*
     @Test
     public void
     test_valid_post_form() {
@@ -174,6 +175,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
     }
+*/    
 
     @Test
     public void

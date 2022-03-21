@@ -2,7 +2,7 @@ INSERT_UPDATE EasyRestGroup;Name[unique=true]
                            ;Test
                            
 INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestSchema[allownull=true];SwaggerResponses[allownull=true]
-                        ;testGET;Test;testGet;true;false;GET;false;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testGET;Test;testGet;true;false;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 
 if (parameters.firstname == null)
@@ -198,7 +198,7 @@ return response";;;;;;
 response.'body' = 'Date: ' + new java.text.SimpleDateFormat('dd/MM/yyyy HH:mm:ss').format(new Date())
 
 return response";;;;;;
-                         ;cacheStats;Test;cacheStats;true;false;GET;NONE;NONE;TEXT;NO_CACHE;0;-1;"response.'responseCode' = 200;
+                        ;cacheStats;Test;cacheStats;true;false;GET;NONE;NONE;TEXT;NO_CACHE;0;-1;"response.'responseCode' = 200;
 responseBody = new StringBuilder('Cache stats:');
 responseBody.append('\n');
 cacheManager = net.sf.ehcache.CacheManager.getInstance();
@@ -211,7 +211,9 @@ cacheNames.each {it ->
 }
 response.'body' = responseBody.toString();
 return response";;;;;;
-                        ;testStream;Test;stream;true;GET;NONE;NONE;STREAM;NO_CACHE;0;-1;"media = mediaService.getMedia(parameters.media);
+
+
+                        ;testStream;Test;stream;true;false;GET;NONE;NONE;STREAM;NO_CACHE;0;-1;"media = mediaService.getMedia(parameters.media);
 stream = mediaService.getStreamFromMedia(media);
 size = media.getSize();
 mime = media.getMime();
@@ -248,7 +250,7 @@ return response";Test Stream;Test Stream;"[
     }
 }";
 
-                        ;fileupload;Test;fileupload;true;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"msg = ''
+                        ;fileupload;Test;fileupload;true;false;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"msg = ''
 files.each {it -> msg += it.submittedFileName + ' : '+it.size +' bytes'}
 
 response.'responseCode' = 200;
@@ -267,7 +269,7 @@ return response";fileupload test;fileupload test;;"
 }
 ";
 
-                        ;createmedia;Test;createmedia;true;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"import de.hybris.platform.core.model.media.MediaModel;
+                        ;createmedia;Test;createmedia;true;false;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"import de.hybris.platform.core.model.media.MediaModel;
 import de.hybris.platform.servicelayer.media.MediaService;
 import de.hybris.platform.servicelayer.model.ModelService;
 
