@@ -31,10 +31,7 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
@@ -480,7 +477,8 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     private File uploadFile() {
         File file = null;
         try {
-            file = tempFolder.newFile("test_upload.txt");
+            final UUID uuid = UUID.randomUUID();
+            file = tempFolder.newFile("test-easyrest_"+uuid.toString()+".txt");
             FileWriter fw = new FileWriter(file);
             fw.write("This is the content of the file");
             fw.close();
