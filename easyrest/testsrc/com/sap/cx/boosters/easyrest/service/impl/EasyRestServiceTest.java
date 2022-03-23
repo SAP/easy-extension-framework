@@ -456,7 +456,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
         if (priKey != null && pubKey != null) {
             final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, (RSAPrivateKey) priKey);
-            final JWTCreator.Builder builder = JWT.create().withIssuer("toko");
+            final JWTCreator.Builder builder = JWT.create().withIssuer("easy");
             for (final Map.Entry<String, String> claim : getUserClaims((EmployeeModel) userService.getUserForUID("admin")).entrySet()) {
                 builder.withClaim(claim.getKey(), claim.getValue());
             }

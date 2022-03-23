@@ -40,7 +40,7 @@ public class JwtUtil {
             final PublicKey pubKey = readPublicKeyFromFile(publicKeyPath, algorithm);
             if (pubKey != null) {
                 final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, null);
-                final JWTVerifier verifier = JWT.require(rsa512).withIssuer("toko").build();
+                final JWTVerifier verifier = JWT.require(rsa512).withIssuer("easy").build();
                 return verifier.verify(authToken);
             } else {
                 LOG.error("The private key or public key is wrong");
