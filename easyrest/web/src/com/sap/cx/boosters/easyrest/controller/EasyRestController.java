@@ -4,19 +4,17 @@
 
 package com.sap.cx.boosters.easyrest.controller;
 
+import com.hybris.charon.annotations.Http;
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
-import com.sap.cx.boosters.easyrest.security.EasyrestCSRFTokenValidator;
-import com.sap.cx.boosters.easyrest.util.http.RequestHandler;
-import com.sap.cx.boosters.easyrest.util.http.ResponseHandler;
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+import com.sap.cx.boosters.easyrest.security.EasyrestCSRFTokenValidator;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
-import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService.EasyRestPathMethod;
 import com.sap.cx.boosters.easyrest.util.http.RequestHandler;
 import com.sap.cx.boosters.easyrest.util.http.ResponseHandler;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.session.SessionService;
 import groovy.json.JsonSlurper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,11 +31,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
 import javax.ws.rs.core.MediaType;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.util.Collection;
 import java.util.Map;
 
@@ -49,7 +50,7 @@ public class EasyRestController {
 	private EasyRestService easyRestService;
 
 	@Autowired
-	private ConfigurationService configurationService;
+	private SessionService sessionService;
 
 	@Autowired
 	private RequestHandler requestHandler;
@@ -80,30 +81,9 @@ public class EasyRestController {
 			parts = requestHandler.getParts();
 		}
 		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, headers:{}, parts: {}, body:{}", path, contentType, method, parameters, requestHeaders, parts, body);
-		
-		//check easyrest path
-		Map<EasyRestPathMethod, Map<String, String>> easyRestMatchingMethods = easyRestService.getEasyRestsByPath(path);
-		
-		if (easyRestMatchingMethods.size() == 0)
-		{
-			LOG.debug("[process] Service not found");
-			return new ResponseEntity<String>("Service not found for " + path, HttpStatus.NOT_FOUND);
-		}
-		
-		//Check easyrest method
-		EasyRestModel easyrest = null;
-		for (Map.Entry<EasyRestPathMethod, Map<String, String>> easyRestMatchingMethod : easyRestMatchingMethods.entrySet()) {		
-			String localMethod = easyRestMatchingMethod.getKey().getMethod().toString();
-			LOG.debug("[process] easyrest method:{}", localMethod);
-			
-            if (localMethod.equals(method))
-            {
-            	easyrest = easyRestMatchingMethod.getKey().getEasyRestModel();
-            	parameters.putAll(easyRestMatchingMethod.getValue());
-            	break;
-            }
-        }
-		
+
+		EasyRestModel easyrest = sessionService.getAttribute("easyrestItem");
+
 		if (easyrest == null)
 		{
 			LOG.debug("[process] Invalid method");
@@ -157,16 +137,16 @@ public class EasyRestController {
 
 		EasyRestResponse response;
         String springBean = easyrest.getSpringBean();
-        
-        if (springBean != null && !springBean.equals(""))
-        {
-        	response = easyRestService.executeBySpring(easyrest.getSpringBean(), ctx);
-        }
-        else
-        {
-        	response = easyRestService.executeByScript(easyrest.getScript(), ctx);
-        }
-		return responseHandler.getResponse(easyrest, response);       
+
+		if (springBean != null && !springBean.equals(""))
+		{
+			response = easyRestService.executeBySpring(easyrest.getSpringBean(), ctx);
+		}
+		else
+		{
+			response = easyRestService.executeByScript(easyrest.getScript(), ctx);
+		}
+		return responseHandler.getResponse(easyrest, response);
 	}
 
 	private boolean isCSRFTokenValidForRequest(HttpServletRequest request, HttpServletResponse response) {
