@@ -3,14 +3,27 @@
  Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
 -->
 <widgets xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widgets.xsd">
-
+         xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widgets.xsd">
     <widget-extension widgetId="backofficeMainSlot">
-        <widget id="easyspabackoffice-perspective" widgetDefinitionId="com.sap.cx.boosters.easy.easyspabackoffice.widgets.easyspabackofficewidget"
-            template="false" slotId="perspectives" title="Easy Backoffice Extension">
+        <widget id="easyspabackoffice-perspective"
+                widgetDefinitionId="com.sap.cx.boosters.easy.easyspabackoffice.widgets.easyspabackofficewidget"
+                template="false" slotId="perspectives" title="Easy Backoffice">
             <setting key="perspectiveImageUrl" value="/cng/images/perspective.png"
-                type="String" />
+                     type="String"/>
         </widget>
     </widget-extension>
-
+    <widget-extension widgetId="mainSlot">
+        <widget id="archivedOrders"
+                widgetDefinitionId="com.sap.cx.boosters.easy.easyspabackoffice.widgets.archivedOrders"
+                slotId="cockpitWidgetChildrenInvisible" title="Archived Orders" template="true">
+            <setting key="_width" type="String">500px</setting>
+            <setting key="_height" type="String">auto</setting>
+            <virtual-sockets/>
+        </widget>
+    </widget-extension>
+    <widget-connection
+            sourceWidgetId="STUB_com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.archivedOrdersAction"
+            outputId="currentCustomer"
+            targetWidgetId="archivedOrders"
+            inputId="currentCustomer"/>
 </widgets>
