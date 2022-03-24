@@ -5,21 +5,29 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Map;
 
 @Component
 @RequestScope
 public class ResponseHandler {
 
-    public ResponseEntity<String> getResponse(EasyRestModel easyrest, EasyRestResponse easyRestResponse) {
+    public ResponseEntity getResponse(EasyRestModel easyrest, EasyRestResponse easyRestResponse) {
         if(easyRestResponse.getStream() != null) {
-            InputStreamResource in = new InputStreamResource(easyRestResponse.getStream());
             HttpHeaders headers = getResponseHeaders(easyrest, easyRestResponse);
-            return new ResponseEntity(in, headers, HttpStatus.OK);
+            final StreamingResponseBody srb = out -> {
+              final InputStream in = easyRestResponse.getStream();
+              in.transferTo(out);
+            };
+            return new ResponseEntity(srb, headers, easyRestResponse.getResponseCode());
         } else {
             return ResponseEntity.status(easyRestResponse.getResponseCode())
                     .headers(getResponseHeaders(easyrest, easyRestResponse))

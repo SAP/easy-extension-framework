@@ -22,6 +22,7 @@
     <bean class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter">
         <property name="messageConverters">
             <list>
+                <bean class="com.sap.cx.boosters.easyrest.messageconverters.OctetStreamMessageConverter"/>
                 <bean class="org.springframework.http.converter.ByteArrayHttpMessageConverter"/>
                 <bean class="org.springframework.http.converter.StringHttpMessageConverter">
                     <property name="writeAcceptCharset" value="false"/>
@@ -64,5 +65,4 @@
 	
     <bean id="multipartResolver"
           class="org.springframework.web.multipart.support.StandardServletMultipartResolver"/>
-
 </beans>
