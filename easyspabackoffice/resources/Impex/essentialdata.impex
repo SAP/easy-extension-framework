@@ -1,0 +1,7 @@
+INSERT_UPDATE CorsConfigurationProperty;key[unique=true];value;context[default=easyrest,unique=true]
+                                       ;allowedOrigins;http://localhost:4200
+                                       ;allowedMethods;GET POST OPTIONS
+                                       ;allowedHeaders;*
+                                       ;allowCredentials;true;
+
+
