@@ -2,7 +2,7 @@
 
 ## Overview
 This repo contains the core features of *Easy* extensibility framework, the new extensibility suite for SAP Commerce Cloud.
-The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud projet by improving development productivity and developer experience.
+The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud project by improving development productivity and developer experience.
 
 With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your Git repository. 
 
@@ -10,7 +10,7 @@ With *Easy*, you can implement your customizations as *Easy Extensions* and depl
 
 To configure your repo, add the following properties in your *local.properties* file
 
-```
+```properties
 easy.repository.url=
 easy.repository.branch=
 ```
@@ -39,7 +39,7 @@ To deploy *Easy extensions*:
 - Go to *Easy* > *Extensions*
 - Click *Redeploy Extensions*
 
-<img src="/docs/hac_easy_1.png"  width="600">
+<img src="docs/hac_easy_1.png"  width="600">
 
 ## How to reload Easy beans
 To reload beans should be used only with a local installation where you have direct access to the files and where you want to directly reload Groovy code without committing your changes into the repository and redeploy the full extension.
@@ -54,7 +54,7 @@ To reload *Easy beans*:
 
 Below is the structure expected for an *Easy extension*:
 
-<img src="/docs/easy_extension_structure.png"  width="600">
+<img src="docs/easy_extension_structure.png"  width="600">
 
 ### 1 - Easy extension definition file
 
@@ -90,7 +90,7 @@ In **EasyBeans.groovy**, you indicate the *Easy beans* you want to configure. On
 
 In the example below, we create **greeterService** and override **priceService**.
 
-```
+```groovy
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader
 
