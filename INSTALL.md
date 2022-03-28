@@ -1,4 +1,4 @@
-# Dev setup for Easy REST Backoffice extension
+# Dev setup for Easy Backoffice extension
 
 ## Prerequisites
 
@@ -10,7 +10,7 @@
 
 - [Easy REST](https://github.tools.sap/cx-boosters/easyrest/tree/master/easyrest)
 - [Easy REST Backoffice](https://github.tools.sap/cx-boosters/easyrest/tree/master/easyrestbackoffice)
-- [Easy REST Backoffice Facade](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easybackofficefacade)
+- [Easy Backoffice Facade](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easybackofficefacade)
 - [Easy SPA Backoffice](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easyspabackoffice)
 
 2. Add all the above folders into the `/hybris/bin/custom` folder within Commerce Cloud.
