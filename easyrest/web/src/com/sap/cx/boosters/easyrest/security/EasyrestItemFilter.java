@@ -25,6 +25,7 @@ import javax.servlet.http.Part;
 import javax.ws.rs.core.MediaType;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 
@@ -102,9 +103,9 @@ public class EasyrestItemFilter extends OncePerRequestFilter {
 
             sessionService.setAttribute("easyrestItem", easyrest);
             sessionService.setAttribute("easyrestContext", ctx);
+            LOG.debug("Inspecting Servlet Response BEFORE.\n Status: {}\n Content-Type: {}\n Buffer Size: {}\n Header Names: {}\n", httpServletResponse.getStatus(), httpServletResponse.getContentType(), httpServletResponse.getBufferSize(), Arrays.toString(httpServletResponse.getHeaderNames().toArray()));
             filterChain.doFilter(httpServletRequest, httpServletResponse);
         }
-
     }
 
     private void redirectToSwaggerUI(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws IOException {

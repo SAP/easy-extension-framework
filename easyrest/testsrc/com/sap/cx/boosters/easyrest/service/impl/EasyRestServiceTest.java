@@ -416,7 +416,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 		try {
 			final byte[] fileContent = response.asInputStream().readAllBytes();
 			when()
-					.get("https://localhost:9002/easyrest/stream?media={mediaCode}", "00000001")
+					.get("https://localhost:9002/easyrest/testStream?media={mediaCode}", "00000001")
 					.then()
 					.statusCode(200)
 					.body(equalTo(new String(fileContent)))
