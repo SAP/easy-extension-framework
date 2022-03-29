@@ -49,9 +49,17 @@
         <property name="sessionService" ref="sessionService" />
     </bean>
 
+    <bean id="easyrestTokenRepository" class="org.springframework.security.web.csrf.CookieCsrfTokenRepository"/>
+
+    <bean id="easyrestCSRFTokenValidator" class="com.sap.cx.boosters.easyrest.security.EasyrestCSRFTokenValidator">
+        <property name="tokenRepository" ref="easyrestTokenRepository"/>
+    </bean>
+
     <bean id="easyrestItemFilter" class="com.sap.cx.boosters.easyrest.security.EasyrestItemFilter">
         <property name="sessionService" ref="sessionService" />
         <property name="easyRestService" ref="easyRestService"/>
+        <property name="csrfTokenValidator" ref="easyrestCSRFTokenValidator"/>
+        <property name="requestHandler" ref="easyRestRequestHandler"/>
     </bean>
 	<!--
 	 WARNING: 

@@ -66,43 +66,9 @@ public class EasyRestController {
 	@CrossOrigin
 	@RequestMapping(value = "/**")
 	@ResponseBody
-	public ResponseEntity process(
-			@RequestBody (required=false) String body,
-			final HttpServletRequest request) {
-
-		String method = requestHandler.getMethod();
-		String path = requestHandler.getPath();
-		String contentType = requestHandler.getContentType();
-		Map<String, String> parameters = requestHandler.getParameters();
-		Map<String, String> requestHeaders = requestHandler.getHeaders();
-		Collection<Part> parts = null;
-				
-		if (contentType != null && contentType.startsWith("multipart/form-data")) {
-			parts = requestHandler.getParts();
-		}
-		LOG.debug("[process] path:{}, content-type:{}, method:{}, parameterMap:{}, headers:{}, parts: {}, body:{}", path, contentType, method, parameters, requestHeaders, parts, body);
-
+	public ResponseEntity process() {
 		EasyRestModel easyrest = sessionService.getAttribute("easyrestItem");
-
-		if (easyrest == null)
-		{
-			LOG.debug("[process] Invalid method");
-			return new ResponseEntity<String>("Invalid method", HttpStatus.NOT_FOUND);
-		}
-		HttpServletResponse httpResponse = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getResponse();
-
-		if (easyrest.isCSRF() && !isCSRFTokenValidForRequest(request, httpResponse)) {
-			LOG.debug("Checking CSRF token for this request at {}", easyrest.getName());
-			return new ResponseEntity<String>("Invalid CSRF token", HttpStatus.FORBIDDEN);
-		}
-		
-		//check secure
-		if (easyrest.isSSL() && !request.isSecure())
-		{
-			LOG.debug("[process] Should be secured");
-			return new ResponseEntity<String>("Should be secured", HttpStatus.BAD_REQUEST);
-		}
-			
+		final EasyRestContext ctx = sessionService.getAttribute("easyrestContext");
 		//check oauth
 		//TODO - This last authentication check should happen in a filter instead of controller
 		AuthenticationMethod authenticationMethod = easyrest.getAuthenticationMethod();
@@ -126,18 +92,10 @@ public class EasyRestController {
 				return new ResponseEntity<String>("User missing ROLE_EASYREST role", HttpStatus.UNAUTHORIZED);
 			}*/
 		}
-		
-		//check request format
-		ResponseEntity<String> responseError = checkRequestFormat(easyrest, contentType, method, body);
-		if (responseError != null)
-			return responseError;
-		
-		//execute Groovy
-		final EasyRestContext ctx = buildContext(body, path, parameters, requestHeaders, parts, easyrest);
 
+		//execute Groovy
 		EasyRestResponse response;
         String springBean = easyrest.getSpringBean();
-
 		if (springBean != null && !springBean.equals(""))
 		{
 			response = easyRestService.executeBySpring(easyrest.getSpringBean(), ctx);
@@ -147,97 +105,5 @@ public class EasyRestController {
 			response = easyRestService.executeByScript(easyrest.getScript(), ctx);
 		}
 		return responseHandler.getResponse(easyrest, response);
-	}
-
-	private boolean isCSRFTokenValidForRequest(HttpServletRequest request, HttpServletResponse response) {
-		Boolean valid = csrfTokenValidator.validate(request, response);
-		LOG.debug("CSRF token validation returned with {}", valid);
-		return valid;
-	}
-
-	private EasyRestContext buildContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, Collection<Part> parts, EasyRestModel easyrest) {
-		EasyRestContext ctx = new EasyRestContext();
-		
-		ctx.setPath(path);
-		ctx.setParameters(parameters);
-
-		if (body != null && easyrest.getFormat().equals(RequestDataFormat.JSON))
-        {
-        	JsonSlurper jsonSlurper = new JsonSlurper();
-        	ctx.setBody(jsonSlurper.parseText(body));
-        }
-			
-		ctx.setRequestHeaders(requestHeaders);
-		ctx.setSecret(easyrest.getSecret());
-		ctx.setSpringBean(easyrest.getSpringBean());
-		ctx.setScript(easyrest.getScript());
-		ctx.setEasyRest(easyrest);
-		ctx.setParts(parts);
-		return ctx;
-	}
-
-	public ResponseEntity<String> checkRequestFormat(EasyRestModel easyrest, String contentType, String method, String body)
-	{
-		if (contentType == null || contentType.isEmpty())
-			return null;			
-		
-		//Ignore if this is not “create” or “update” operations
-		if (!(method.equals(HttpMethod.POST.toString()) || method.equals(HttpMethod.PUT.toString()) ||  method.equals(HttpMethod.PATCH.toString())))
-		{
-			
-			return null;
-		}
-		
-		//check format
-		RequestDataFormat format = easyrest.getFormat();
-		if (format.equals(RequestDataFormat.JSON))
-		{
-			if (!contentType.startsWith(MediaType.APPLICATION_JSON))
-			{
-				LOG.debug("[process] Invalid content type");
-				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
-			}
-						
-			//check JSON format
-			if (!easyRestService.isValidJSON(body))
-			{
-				LOG.debug("[process] Invalid JSON format");
-				return new ResponseEntity<String>("Invalid JSON format", HttpStatus.BAD_REQUEST);
-			}
-					
-		}
-		else if (format.equals(RequestDataFormat.XML))
-		{
-			if (!contentType.startsWith(MediaType.APPLICATION_XML))
-			{
-				LOG.debug("[process] Invalid content type");
-				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
-			}
-			
-			if (!easyRestService.isValidXML(body))
-			{
-				LOG.debug("[process] Invalid XML format");
-				return new ResponseEntity<String>("Invalid XML format", HttpStatus.BAD_REQUEST);
-			}
-		}		
-		else if (format.equals(RequestDataFormat.FORM))
-		{
-			if (!contentType.startsWith(MediaType.APPLICATION_FORM_URLENCODED))
-			{
-				LOG.debug("[process] Invalid content type");
-				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
-			}
-		}
-
-		else if (format.equals(RequestDataFormat.MULTIPART))
-		{
-			if (!contentType.startsWith(MediaType.MULTIPART_FORM_DATA))
-			{
-				LOG.debug("[process] Invalid content type");
-				return new ResponseEntity<String>("Invalid content type", HttpStatus.BAD_REQUEST);
-			}
-		}
-		
-		return null;
 	}
 }
