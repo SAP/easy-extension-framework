@@ -17,3 +17,36 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                             return response";
 
                         ;easybackofficeauth;Default;easybackofficeauth;true;false;GET;JWT;NONE;TEXT;;;;"return response";
+
+                        ;easybackofficegetorders;Default;easybackofficegetorders/{customerUID};true;false;GET;JWT;NONE;JSON;;;;"
+                            import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
+                            import de.hybris.platform.core.enums.OrderStatus
+                            import com.sap.cx.boosters.easy.easyspabackoffice.data.ArchivedOrdersData
+                            import java.util.stream.Collectors
+                            import com.google.gson.Gson
+
+                            impersonationService.executeInContext(new ImpersonationContext(), {
+                              customerUID = parameters.customerUID
+                              customerModel = userService.getUserForUID(customerUID)
+
+                              customerData = customerFacade.getUserForUID(customerUID)
+                              customerData.setDefaultBillingAddress(addressConverter.convert(customerModel.getDefaultPaymentAddress()))
+                              customerData.setDefaultShippingAddress(addressConverter.convert(customerModel.getDefaultShipmentAddress()))
+
+                              orderDataList = customerAccountService.getOrderList(
+                                  customerModel,
+                                  baseStoreService.getBaseStoreForUid('base store 1'),
+                                  [] as OrderStatus[])
+                                  .stream()
+                                  .map({orderConverter.convert(it)})
+                                  .collect(Collectors.toList())
+
+                              archivedOrdersData = new ArchivedOrdersData()
+                              archivedOrdersData.setCustomerData(customerData)
+                              archivedOrdersData.setOrderDataList(orderDataList)
+
+                              response.body = new Gson().toJson(archivedOrdersData)
+                            })
+
+                            return response
+                        ";

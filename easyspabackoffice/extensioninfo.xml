@@ -6,6 +6,7 @@
     <extension abstractclassprefix="Generated" classprefix="Easyspabackoffice" name="easyspabackoffice" usemaven="true">
         <requires-extension name="backoffice"/>
         <requires-extension name="basecommerce"/>
+        <requires-extension name="basecommercebackoffice"/>
         <requires-extension name="commerceservices"/>
         <requires-extension name="commercefacades"/>
 

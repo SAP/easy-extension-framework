@@ -48,6 +48,6 @@ public class EasyspabackofficeController extends DefaultWidgetController
 	public String getSpaBackofficeLink()
 	{
 		String encodedJwtToken = URLEncoder.encode(getJwtToken(), StandardCharsets.UTF_8);
-		return configurationService.getConfiguration().getString(URL) + "?jwtToken=" + encodedJwtToken;
+		return configurationService.getConfiguration().getString(URL) + "/login?jwtToken=" + encodedJwtToken;
 	}
 }
