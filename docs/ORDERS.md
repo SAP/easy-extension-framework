@@ -235,11 +235,3 @@ Another thing to highlight is the use of `impersonationService`. While the scrip
 ## Result
 
 ![Result](img/result.png)
-
-## Potential Issues
-
-If the iframe fails to load the SPA URL due to `default-src` policy, add the following configuration to your `local.properties` file:
-
-```
-backoffice.response.header.Content-Security-Policy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src * data: blob: localhost:
-```
