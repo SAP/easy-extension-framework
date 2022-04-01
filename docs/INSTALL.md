@@ -21,9 +21,9 @@
 
 - `<extension name='easyspabackoffice' />`
 
-3. Move the modules folder available [here](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/customize) into the `/hybris/config/customize` folder of Commerce Cloud. More details on security and authentication can be found [here](https://github.tools.sap/cx-boosters/easybackoffice/blob/main/BACKOFFICE_AUTH.md).
+4. Move the modules folder available [here](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/customize) into the `/hybris/config/customize` folder of Commerce Cloud. More details on security and authentication can be found [here](./BACKOFFICE_AUTH.md).
 
-4. Run inside `/hybris/bin/platform` the following commands:
+5. Run inside `/hybris/bin/platform` the following commands:
 
 ```
 ant customize
