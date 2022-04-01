@@ -5,7 +5,7 @@ import de.hybris.platform.commercefacades.user.data.CustomerData;
 
 import java.util.List;
 
-public class ArchivedOrdersData {
+public class OrdersData {
     private CustomerData customerData;
     private List<OrderData> orderDataList;
 

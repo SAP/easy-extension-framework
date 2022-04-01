@@ -21,7 +21,7 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                         ;easybackofficegetorders;Default;easybackofficegetorders/{customerUID};true;false;GET;JWT;NONE;JSON;;;;"
                             import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
                             import de.hybris.platform.core.enums.OrderStatus
-                            import com.sap.cx.boosters.easy.easyspabackoffice.data.ArchivedOrdersData
+                            import com.sap.cx.boosters.easy.easyspabackoffice.data.OrdersData
                             import java.util.stream.Collectors
                             import com.google.gson.Gson
 
@@ -41,11 +41,11 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                   .map({orderConverter.convert(it)})
                                   .collect(Collectors.toList())
 
-                              archivedOrdersData = new ArchivedOrdersData()
-                              archivedOrdersData.setCustomerData(customerData)
-                              archivedOrdersData.setOrderDataList(orderDataList)
+                              ordersData = new OrdersData()
+                              ordersData.setCustomerData(customerData)
+                              ordersData.setOrderDataList(orderDataList)
 
-                              response.body = new Gson().toJson(archivedOrdersData)
+                              response.body = new Gson().toJson(ordersData)
                             })
 
                             return response

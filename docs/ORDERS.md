@@ -54,16 +54,16 @@ The button is represented by an action; the action, among other things, has an o
 
 ```xml
 <action-definition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                   id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.archivedOrdersAction"
+                   id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.ordersAction"
                    xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
     <sockets>
         <output id="currentCustomer" type="java.lang.Object"/>
     </sockets>
-    <name>Archived Orders</name>
-    <description>Archived orders</description>
+    <name>Orders</name>
+    <description>Orders</description>
     <author>I536116</author>
     <version>1.0</version>
-    <actionClassName>com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.ArchivedOrdersAction</actionClassName>
+    <actionClassName>com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.OrdersAction</actionClassName>
     <inputType>java.lang.Object</inputType>
     <outputType>java.lang.Object</outputType>
 </action-definition>
@@ -76,14 +76,14 @@ The action has to be registered in `easyspabackoffice-backoffice-config.xml`:
     <y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
         <y:group qualifier="common">
             <y:label>actiongroup.common</y:label>
-            <y:action action-id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.archivedOrdersAction"
+            <y:action action-id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.ordersAction"
                       property="currentObject"/>
         </y:group>
     </y:actions>
 </context>
 ```
 
-When clicked, it sends the context data (the customer object) to its output (see `ArchivedOrdersAction`):
+When clicked, it sends the context data (the customer object) to its output (see `OrdersAction`):
 
 ```java
 public ActionResult<Object> perform(ActionContext<Object> ctx) {
@@ -102,9 +102,9 @@ For this to work, the widget definition for the popup needs to declare an input 
 
 ```xml
 <widget-connection
-        sourceWidgetId="STUB_com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.archivedOrdersAction"
+        sourceWidgetId="STUB_com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.ordersAction"
         outputId="currentCustomer"
-        targetWidgetId="archivedOrders"
+        targetWidgetId="orders"
         inputId="currentCustomer"/>
 ```
 
@@ -115,15 +115,15 @@ Similar to step 1, the popup needs a definition, a controller, and an instance r
 The definition:
 
 ```xml
-<widget-definition id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.archivedOrders"
+<widget-definition id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.orders"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widget-definition.xsd">
-    <name>Archived Orders</name>
-    <description>Archived Orders</description>
-    <defaultTitle>Archived Orders</defaultTitle>
+    <name>Orders</name>
+    <description>Orders</description>
+    <defaultTitle>Orders</defaultTitle>
     <author>I536116</author>
     <version>0.1</version>
-    <controller class="com.sap.cx.boosters.easy.easyspabackoffice.widgets.ArchivedOrdersController"/>
+    <controller class="com.sap.cx.boosters.easy.easyspabackoffice.widgets.OrdersController"/>
     <sockets>
         <input id="currentCustomer" type="java.lang.Object"/>
     </sockets>
@@ -145,7 +145,7 @@ The `zul` template is rather simple:
 This simply defines an `iframe`, the source of which is acquired from the controller:
 
 ```java
-public class ArchivedOrdersController extends AbstractWidgetViewModel {
+public class OrdersController extends AbstractWidgetViewModel {
     private String iframeSrc;
 
     public String getIframeSrc() {
@@ -169,9 +169,9 @@ As with the perspective button, the widget has to be instantiated in `easyspabac
 
 ```xml
 <widget-extension widgetId="mainSlot">
-    <widget id="archivedOrders"
-            widgetDefinitionId="com.sap.cx.boosters.easy.easyspabackoffice.widgets.archivedOrders"
-            slotId="cockpitWidgetChildrenInvisible" title="Archived Orders" template="true">
+    <widget id="orders"
+            widgetDefinitionId="com.sap.cx.boosters.easy.easyspabackoffice.widgets.orders"
+            slotId="cockpitWidgetChildrenInvisible" title="Orders" template="true">
         <setting key="_width" type="String">500px</setting>
         <setting key="_height" type="String">auto</setting>
         <virtual-sockets/>
@@ -193,7 +193,7 @@ The final piece of the puzzle is the backend endpoint to provide the SPA with th
 ```groovy
 import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
 import de.hybris.platform.core.enums.OrderStatus
-import com.sap.cx.boosters.easy.easyspabackoffice.data.ArchivedOrdersData
+import com.sap.cx.boosters.easy.easyspabackoffice.data.OrdersData
 import java.util.stream.Collectors
 import com.google.gson.Gson
 
@@ -213,11 +213,11 @@ impersonationService.executeInContext(new ImpersonationContext(), {
       .map({orderConverter.convert(it)})
       .collect(Collectors.toList())
 
-  archivedOrdersData = new ArchivedOrdersData()
-  archivedOrdersData.setCustomerData(customerData)
-  archivedOrdersData.setOrderDataList(orderDataList)
+  ordersData = new OrdersData()
+  ordersData.setCustomerData(customerData)
+  ordersData.setOrderDataList(orderDataList)
 
-  response.body = new Gson().toJson(archivedOrdersData)
+  response.body = new Gson().toJson(ordersData)
 })
 
 return response
@@ -227,7 +227,7 @@ This is of course very specific to our use case, but the general approach is:
 
 - read the unique key for the resource from the parameters
 - acquire the matching _model_ object from the services OR the _data_ from the facades (there are plenty of both in the platform extensions), but make sure that in the end you have a _data_ object (which can be serialized)
-- if necessary, create a custom data object to hold all relevant pieces of information (`ArchivedOrdersData` in our case)
+- if necessary, create a custom data object to hold all relevant pieces of information (`OrdersData` in our case)
 - serialize the object into the response body (use `gson` or `jackson`)
 
 Another thing to highlight is the use of `impersonationService`. While the script may work without it if invoked from the HAC scripting console, in our case it was necessary with the easy rest framework (it wouldn't know of the catalogs otherwise). The `ImpersonationContext` can be freely customized, but its default values proved sufficient for us.

@@ -5,7 +5,7 @@ import com.hybris.cockpitng.actions.ActionResult;
 import com.hybris.cockpitng.actions.CockpitAction;
 import com.hybris.cockpitng.engine.impl.AbstractComponentWidgetAdapterAware;
 
-public class ArchivedOrdersAction extends AbstractComponentWidgetAdapterAware implements CockpitAction<Object, Object> {
+public class OrdersAction extends AbstractComponentWidgetAdapterAware implements CockpitAction<Object, Object> {
     private static final String SOCKET_OUT_CURRENT_CUSTOMER = "currentCustomer";
 
     @Override

@@ -13,17 +13,17 @@
         </widget>
     </widget-extension>
     <widget-extension widgetId="mainSlot">
-        <widget id="archivedOrders"
-                widgetDefinitionId="com.sap.cx.boosters.easy.easyspabackoffice.widgets.archivedOrders"
-                slotId="cockpitWidgetChildrenInvisible" title="Archived Orders" template="true">
-            <setting key="_width" type="String">500px</setting>
-            <setting key="_height" type="String">auto</setting>
+        <widget id="orders"
+                widgetDefinitionId="com.sap.cx.boosters.easy.easyspabackoffice.widgets.orders"
+                slotId="cockpitWidgetChildrenInvisible" title="Orders" template="true">
+            <setting key="_width" type="String">600px</setting>
+            <setting key="_height" type="String">500px</setting>
             <virtual-sockets/>
         </widget>
     </widget-extension>
     <widget-connection
-            sourceWidgetId="STUB_com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.archivedOrdersAction"
+            sourceWidgetId="STUB_com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.ordersAction"
             outputId="currentCustomer"
-            targetWidgetId="archivedOrders"
+            targetWidgetId="orders"
             inputId="currentCustomer"/>
 </widgets>

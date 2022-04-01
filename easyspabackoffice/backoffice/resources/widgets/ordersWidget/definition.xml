@@ -2,15 +2,15 @@
 <!--
     Copyright (c) 2021 SAP SE or an SAP affiliate company. All rights reserved.
 -->
-<widget-definition id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.archivedOrders"
+<widget-definition id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.orders"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widget-definition.xsd">
-    <name>Archived Orders</name>
-    <description>Archived Orders</description>
-    <defaultTitle>Archived Orders</defaultTitle>
+    <name>Orders</name>
+    <description>Orders</description>
+    <defaultTitle>Orders</defaultTitle>
     <author>I536116</author>
     <version>0.1</version>
-    <controller class="com.sap.cx.boosters.easy.easyspabackoffice.widgets.ArchivedOrdersController"/>
+    <controller class="com.sap.cx.boosters.easy.easyspabackoffice.widgets.OrdersController"/>
     <sockets>
         <input id="currentCustomer" type="java.lang.Object"/>
     </sockets>

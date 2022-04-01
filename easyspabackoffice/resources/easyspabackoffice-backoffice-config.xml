@@ -7,7 +7,7 @@
         <y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
             <y:group qualifier="common">
                 <y:label>actiongroup.common</y:label>
-                <y:action action-id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.archivedOrdersAction"
+                <y:action action-id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.ordersAction"
                           property="currentObject"/>
             </y:group>
         </y:actions>

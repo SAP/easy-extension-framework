@@ -5,7 +5,7 @@ import de.hybris.platform.core.model.user.CustomerModel;
 import de.hybris.platform.util.Config;
 import org.zkoss.bind.BindUtils;
 
-public class ArchivedOrdersController extends AbstractWidgetViewModel {
+public class OrdersController extends AbstractWidgetViewModel {
     private String iframeSrc;
 
     public String getIframeSrc() {
