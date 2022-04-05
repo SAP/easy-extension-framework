@@ -33,7 +33,7 @@ import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 
 @Controller
-@RequestMapping(value = "/easyhac/")
+@RequestMapping(value = "/easyhac")
 public class EasyExtensionController
 {
 
@@ -79,7 +79,7 @@ public class EasyExtensionController
 		return "easyextensions";
 	}
 
-	@PostMapping("/redeployExtns")
+	@PostMapping("redeployExtns")
 	@ResponseBody
 	public String redeployExtensions(final Model model) throws Exception
 	{
@@ -97,7 +97,7 @@ public class EasyExtensionController
 		return "";
 	}
 
-	@PostMapping("/redeployBeans")
+	@PostMapping("redeployBeans")
 	@ResponseBody
 	public String redeployBeans(final Model model) throws Exception
 	{
@@ -115,7 +115,7 @@ public class EasyExtensionController
 		return "";
 	}
 
-	@PostMapping("/configUpdate")
+	@PostMapping("configUpdate")
 	@ResponseBody
 	public String execute(@RequestParam
 	final String repoURL, @RequestParam
