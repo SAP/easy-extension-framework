@@ -19,15 +19,16 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 
 	private String repoURL;
 	private String repoBranch;
-	private String ClusterId;
-	private UpdateEventType eventType;
+	private String userId;
+	private String password;
+	private final String ClusterId;
+	private final UpdateEventType eventType;
 
-	/**
-	 * Empty constructor
-	 */
 	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType)
 	{
 		super();
+		this.userId = null;
+		this.password = null;
 		this.ClusterId = clusterId;
 		this.eventType = eventType;
 	}
@@ -36,11 +37,13 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	 * Default constructor
 	 */
 	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String repoURL,
-			final String repoBranch)
+			final String repoBranch, final String userId, final String secret)
 	{
 		this(clusterId, eventType);
 		this.repoURL = repoURL;
 		this.repoBranch = repoBranch;
+		this.userId = userId;
+		this.password = secret;
 	}
 
 	/**
@@ -92,15 +95,6 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	}
 
 	/**
-	 * @param clusterId
-	 *           the clusterId to set
-	 */
-	public void setClusterId(final String clusterId)
-	{
-		ClusterId = clusterId;
-	}
-
-	/**
 	 * @return the eventType
 	 */
 	public UpdateEventType getEventType()
@@ -109,12 +103,18 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	}
 
 	/**
-	 * @param eventType
-	 *           the eventType to set
+	 * @return the userId
 	 */
-	public void setEventType(final UpdateEventType eventType)
+	public String getUserId()
 	{
-		this.eventType = eventType;
+		return userId;
 	}
 
+	/**
+	 * @return the password
+	 */
+	public String getPassword()
+	{
+		return password;
+	}
 }

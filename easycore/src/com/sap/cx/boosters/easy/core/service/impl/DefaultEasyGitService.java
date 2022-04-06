@@ -9,8 +9,11 @@ import de.hybris.platform.util.Utilities;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
+import org.apache.commons.configuration.Configuration;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
@@ -19,12 +22,14 @@ import org.eclipse.jgit.errors.RepositoryNotFoundException;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
+import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
+
 
 public class DefaultEasyGitService implements EasyGitService
 {
@@ -36,32 +41,41 @@ public class DefaultEasyGitService implements EasyGitService
 	private ConfigurationService configurationService;
 
 	@Override
-	public GIT_STATUS pullRepo(final String destFolder) throws Exception
+	public GIT_STATUS pullRepo(final String destFolder, final String secret) throws Exception
 	{
-		final String repoURL = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
-		final String repoBranch = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH,
-				"");
+		final Configuration c = configurationService.getConfiguration();
+		final String repoURL = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
+		final String repoBranch = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, "");
+		final String userId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID, "");
+		// fallback to configuration. if secret is null (case for EasyExecuteOnStartup), then try to fetch it from configuration.
+		final String currSecret = Optional.ofNullable(secret)
+				.orElse(c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET, null));
+
+
 
 		if (repoURL == null)
 		{
 			return GIT_STATUS.INVALID_URL;
 		}
 
-		return pullRepo(repoURL, repoBranch, destFolder);
+		return pullRepo(repoURL, repoBranch, destFolder, userId, currSecret);
 	}
 
 	@Override
-	public GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String destFolder) throws Exception
+	public GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String destFolder, final String userId,
+			final String secret) throws Exception
 	{
-		String myRepoBranch;
+		String myRepoBranch = null;
+		UsernamePasswordCredentialsProvider authentication = null;
 
-		if (repoBranch == null || repoBranch.equals(""))
-		{
-			myRepoBranch = null;
-		}
-		else
+		if (StringUtils.isNotBlank(repoBranch))
 		{
 			myRepoBranch = repoBranch;
+		}
+		// create authentication for cloning
+		if (StringUtils.isNotEmpty(userId))
+		{
+			authentication = new UsernamePasswordCredentialsProvider(userId, secret);
 		}
 
 		final Git git = getRepo(repoURL, destFolder);
@@ -76,7 +90,8 @@ public class DefaultEasyGitService implements EasyGitService
 
 			try
 			{
-				Git.cloneRepository().setURI(repoURL).setBranch(myRepoBranch).setDirectory(directory).call();
+				Git.cloneRepository().setURI(repoURL).setBranch(myRepoBranch).setDirectory(directory)
+						.setCredentialsProvider(authentication).call();
 			}
 			catch (final InvalidRemoteException ire)
 			{
@@ -88,13 +103,17 @@ public class DefaultEasyGitService implements EasyGitService
 				{
 					return GIT_STATUS.INVALID_URL;
 				}
-				if (te.getMessage().contains("Authentication is required but no CredentialsProvider has been registered"))
+				if (te.getMessage().contains("Authentication is required"))
 				{
 					return GIT_STATUS.AUTHENTICATION_REQUIRED;
 				}
-				if (te.getMessage().contains("Remote branch '" + repoBranch + "' not found in upstream origin"))
+				if (te.getMessage().contains("not found in upstream"))
 				{
 					return GIT_STATUS.BRANCH_NOT_FOUND;
+				}
+				if (te.getMessage().contains("not authorized"))
+				{
+					return GIT_STATUS.NOT_AUTHORIZED;
 				}
 				else
 				{

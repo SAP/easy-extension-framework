@@ -1,17 +1,24 @@
-var repoURL;
-var repoBranch;
 
-var buttonRedeployExtn = 'Redeploy Extensions';
-var buttonReloadBean = 'Reload Beans';
-var buttonUpdateConfig = 'Update Configuration';
+const enableAuthForm = function(enable) {
+    const userId = document.querySelector("#userId");
+    const secret = document.querySelector("#secret");
+
+    userId.disabled = !enable;
+    secret.disabled = !enable;
+
+    if (!enable) {
+        userId.value = "";
+        secret.value = "";
+    }
+}
 
 $(document).ready(function() {
-    var token = $("meta[name='_csrf']").attr("content");
-    
-    repoURL = document.getElementById("repoURL");
-    repoBranch = document.getElementById("repoBranch");
+    const authCheck = document.querySelector("#add-authentication");
+    authCheck.addEventListener("change", function() {
+        enableAuthForm(this.checked);
+    });
 
-    var dataTable = $('#Extn-List').dataTable({
+    const dataTable = $('#Extn-List').dataTable({
         "processing": true,
         "paging": false,
         "ajax": {
@@ -27,127 +34,114 @@ $(document).ready(function() {
         ]
     });
 
-	$("#redeployExtn-button").click(function(event) {
-        
-        $('#redeployExtn-button').attr('disabled', true);
-        $('#redeployBean-button').attr('disabled', true);
-        
-		$('#redeployExtn-button').text(buttonRedeployExtn + '  ').append(hac.global.getSpinnerImg());
-
-        $.ajax({
-            type: "POST",
-            url: $('#redeployExtn-button').attr('data-url'),
-            data: {
-            	repoURL: repoURL.value, repoBranch: repoBranch.value
-            },
-            dataType: 'text',
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': token
-            },
-            success: function(data) {
-
-                $('#redeployExtn-button').attr('disabled', false);
-                $('#redeployBean-button').attr('disabled', false);
-
-                hac.global.notify("All Easy Extensions redeployed.");
-                $('#redeployExtn-button').text(buttonRedeployExtn);
-                dataTable.api().clear();
-                setTimeout(function() {
-                    dataTable.api().ajax.reload(function(){
-                        $('#spinnerWrapper').hide();
-                    });
-                }, 800);
-            },
-            error: hac.global.err
+    const vbt = document.querySelector("#validate-button");
+    vbt.addEventListener("click", function(e) {
+        const f = document.querySelector("#gitDetails");
+        const actionUrl = this.getAttribute('data-url');
+        fetch(actionUrl, {
+			method: f.method,
+			body: new FormData(f),
+        }).then(res =>  res.text()).then(data => {
+            if (data == 'DONE') {
+                hac.global.notify("Git settings are valid.");
+            } else {
+                hac.global.err("Error in Git settings " + data, 2000);
+            }
+        }).catch((error) => {
+            console.err(error);
+            hac.global.err("Error in communication with server", 2000);
         });
-        
     });
 
-	$("#redeployBean-button").click(function(event) {
-        $('#redeployExtn-button').attr('disabled', true);
-        $('#redeployBean-button').attr('disabled', true);
-        
-		$('#redeployBean-button').text(buttonReloadBean + '  ').append(hac.global.getSpinnerImg());
-        
-        $.ajax({
-            type: "POST",
-            url: $('#redeployBean-button').attr('data-url'),
-            data: {
-            	repoURL: repoURL.value, repoBranch: repoBranch.value
-            },
-            dataType: 'text',
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': token
-            },
-            success: function(data) {
-                $('#redeployExtn-button').attr('disabled', false);
-                $('#redeployBean-button').attr('disabled', false);
-                
-                hac.global.notify("All Easy Beans reloaded.");
-        		$('#redeployBean-button').text(buttonReloadBean);
+    const rdEBtn = document.querySelector("#redeployExtn-button");
+    rdEBtn.addEventListener("click", function(event) {
+        const f = document.querySelector("#gitDetails");
+        const actionUrl = f.getAttribute('redeploy-ext-url');
 
-                dataTable.api().clear();
-                setTimeout(function() {
-                    dataTable.api().ajax.reload(function(){
-                        $('#spinnerWrapper').hide();
-                    });
-                }, 800);
-            },
-            error: hac.global.err
+        fetch(actionUrl, {
+			method: f.method,
+			body: new FormData(f),
+        }).then(res => {
+            return res.text();
+        }).then(data => {
+            if (data == 'configparam.redeploy.ext.error') {
+                hac.global.err("Error in redeploying extensions", 1000);
+            }
+            if (data == 'configparam.redeploy.ext.event.success') {
+                hac.global.notify("Redeploying Extensions successfull.");
+            }
+            dataTable.api().clear();
+            setTimeout(function() {
+                dataTable.api().ajax.reload(function(){
+                    $('#spinnerWrapper').hide();
+                });
+            }, 800);
+        }).catch((error) => {
+            console.err(error);
+            hac.global.err("Error in communication with server", 1000);
         });
+    });
 
-	});
-
-	$("#updateConfig-button").click(function(event) {
-        $('#redeployExtn-button').attr('disabled', true);
-        $('#redeployBean-button').attr('disabled', true);
+    const rdBBtn = document.querySelector("#redeployBean-button");
+    rdBBtn.addEventListener("click", function(event) {
+        const f = document.querySelector("#gitDetails");
+        const actionUrl = f.getAttribute('redeploy-bean-url');
         
-		$('#updateConfig-button').text(buttonUpdateConfig + '  ').append(hac.global.getSpinnerImg());
+        fetch(actionUrl, {
+			method: f.method,
+			body: new FormData(f),
+        }).then(res => {
+            return res.text();
+        }).then(data => {
+            if (data == 'configparam.redeploy.beans.error') {
+                hac.global.err("Error in redeploying beans", 1000);
+            }
+            if (data == 'configparam.redeploy.beans.event.success') {
+                hac.global.notify("Redeploying Easy Beans successfull.");
+            }
+            dataTable.api().clear();
+            setTimeout(function() {
+                dataTable.api().ajax.reload(function(){
+                    $('#spinnerWrapper').hide();
+                });
+            }, 800);
+        }).catch((error) => {
+            console.err(error);
+            hac.global.err("Error in communication with server", 1000);
+        });
+    });
 
-        $.ajax({
-            type: "POST",
-            url: $('#updateConfig-button').attr('data-url'),
-            data: {
-            	repoURL: repoURL.value, repoBranch: repoBranch.value
-            },
-            dataType: 'text',
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': token
-            },
-            success: function(data) {
-                $('#redeployExtn-button').attr('disabled', false);
-                $('#redeployBean-button').attr('disabled', false);
+	const updBtn = document.querySelector("#updateConfig-button");
+	updBtn.addEventListener("click", function(event) {
+        
+        const f = document.querySelector("#gitDetails");
+        event.preventDefault();
+        const oldTxt = updBtn.textContent;
+        console.log(f);
+        updBtn.textContent = oldTxt + '  ' + hac.global.getSpinnerImg();
 
-                if(data == 'configparam.gitrepo.error')
-                {
-                    hac.global.error("Could not connect to the Repo. Invalid configuration parameters!");
-                    $('#updateConfig-button').text(buttonUpdateConfig);
-                    return;
-                }
-                
-                if(data == 'configparam.gitrepo.nochange')
-                {
-                    hac.global.error("No change in configuration parameters!");
-                    $('#updateConfig-button').text(buttonUpdateConfig);
-                    return;
-                }
-                
+		fetch(f.action, {
+			method: f.method,
+			body: new FormData(f),
+		}).then(res => {
+                return res.text();
+        }).then(data => {
+            if(data == 'configparam.gitrepo.error') {
+                hac.global.error("Could not connect to the Repo. Invalid configuration parameters!");
+                return;
+            }
+            if(data == 'configparam.gitrepo.nochange') {
+                hac.global.error("No change in configuration parameters!");
+                return;
+            }
+            if(data == 'configparam.gitrepo.update.success') {
                 hac.global.notify("Updated config params and Easy Extensions deployed.");
-        		$('#updateConfig-button').text(buttonUpdateConfig);
-                
-                dataTable.api().clear();
-                setTimeout(function() {
-                    dataTable.api().ajax.reload(function(){
-                        $('#spinnerWrapper').hide();
-                    });
-                }, 800);
-            },
-            error: hac.global.err
-        });
-		
+            }
+            dataTable.api().clear();
+		}).catch((error) => {
+            console.error(error);
+			hac.global.err("Error in communication with server", 1000);
+		});
+        updBtn.textContent = oldTxt;
     });
-
 });

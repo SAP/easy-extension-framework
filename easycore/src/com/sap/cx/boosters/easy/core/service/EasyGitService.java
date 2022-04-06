@@ -9,10 +9,9 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 public interface EasyGitService
 {
 
-	GIT_STATUS pullRepo(String destFolder) throws Exception;
+	GIT_STATUS pullRepo(String destFolder, String secret) throws Exception;
 
-	GIT_STATUS pullRepo(String repoURL, final String repoBranch, final String path) throws Exception;
+	GIT_STATUS pullRepo(String repoURL, String repoBranch, String destFolder, String userId, String secret) throws Exception;
 
 	String getEasyExtensionsDir();
-
 }

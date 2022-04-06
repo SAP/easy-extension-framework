@@ -49,7 +49,7 @@ public class EasyExecuteOnStartup
 						if (loadEasyExtensionsAtStartup)
 						{
 							LOG.info("Easy Core start");
-							easyExtensionService.reloadEasyExtensions();
+							easyExtensionService.reloadEasyExtensions(null);
 						}
 					}
 					catch (final Exception e)

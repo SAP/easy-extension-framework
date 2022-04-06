@@ -23,7 +23,6 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
-import com.sap.cx.boosters.easy.core.service.impl.DefaultEasyGitService;
 
 
 /**
@@ -40,6 +39,9 @@ public class DefaultEasyGitServiceTest
 	@Mock
 	private Configuration configuration;
 	private DefaultEasyGitService easyGitService;
+
+	final String userId = "";
+	final String secret = "";
 
 	@Before
 	public void setUp() throws Exception
@@ -63,7 +65,7 @@ public class DefaultEasyGitServiceTest
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
 		// then
 		assertEquals(GIT_STATUS.DONE, status);
@@ -80,9 +82,9 @@ public class DefaultEasyGitServiceTest
 
 		// when
 		// First time
-		easyGitService.pullRepo(repoURL, repoBranch, path);
+		easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 		// Second time
-		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
 		// then
 		assertEquals(GIT_STATUS.DONE, status);
@@ -96,7 +98,7 @@ public class DefaultEasyGitServiceTest
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = easyGitService.pullRepo(path);
+		final GIT_STATUS status = easyGitService.pullRepo(path, secret);
 
 		// then
 		assertEquals(GIT_STATUS.DONE, status);
@@ -112,7 +114,7 @@ public class DefaultEasyGitServiceTest
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
 		// then
 		assertEquals(GIT_STATUS.DONE, status);
@@ -128,7 +130,7 @@ public class DefaultEasyGitServiceTest
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
 		// then
 		assertEquals(GIT_STATUS.INVALID_URL, status);
@@ -143,7 +145,7 @@ public class DefaultEasyGitServiceTest
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
 		// then
 		assertEquals(GIT_STATUS.AUTHENTICATION_REQUIRED, status);
@@ -158,7 +160,7 @@ public class DefaultEasyGitServiceTest
 		final String path = getEmptyTempDir();
 
 		// when
-		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path);
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
 		// then
 		assertEquals(GIT_STATUS.BRANCH_NOT_FOUND, status);

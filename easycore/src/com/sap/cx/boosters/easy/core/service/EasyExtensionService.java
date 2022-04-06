@@ -7,17 +7,18 @@ import java.util.List;
 
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 
+
 public interface EasyExtensionService
 {
 
 	boolean loadEasyExtensionsAtStartup();
 
-	void reloadEasyExtensions() throws Exception;
+	void reloadEasyExtensions(String secret) throws Exception;
 
-	void reloadEasyBeans() throws Exception;
+	void reloadEasyBeans(String secret) throws Exception;
 
-	void reloadEasyExtensions(boolean pullRepo, boolean initProperties, boolean loadBeans, boolean initImpex, boolean initScript)
-			throws Exception;
+	void reloadEasyExtensions(boolean pullRepo, boolean initProperties, boolean loadBeans, boolean initImpex, boolean initScript,
+			String secret) throws Exception;
 
 	List<EasyExtension> getEasyExtensions();
 

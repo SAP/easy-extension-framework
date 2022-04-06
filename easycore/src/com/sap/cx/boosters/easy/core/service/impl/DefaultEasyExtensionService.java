@@ -100,11 +100,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	 * Reload easy extensions: pull the extensions from the repository, initialize the properties, load beans, initialize
 	 * easy ImpEx file and execute Init Groovy script
 	 */
-	public void reloadEasyExtensions() throws Exception
+	public void reloadEasyExtensions(final String secret) throws Exception
 	{
 		LOG.info("Reloading Easy Extensions...");
 		reloadEasyExtensions(PULL_REPO_ENABLED, INIT_PROPERTIES_ENABLED, LOAD_BEANS_ENABLED, INIT_SCRIPTS_ENABLED,
-				INIT_IMPEX_ENABLED);
+				INIT_IMPEX_ENABLED, secret);
 		LOG.info("Easy Extensions reloaded");
 	}
 
@@ -112,23 +112,23 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	/**
 	 * Reload beans define in all extensions and for all web application contexts
 	 */
-	public void reloadEasyBeans() throws Exception
+	public void reloadEasyBeans(final String secret) throws Exception
 	{
 		LOG.info("Reloading Easy Beans...");
 		reloadEasyExtensions(PULL_REPO_DISABLED, INIT_PROPERTIES_DISABLED, LOAD_BEANS_ENABLED, INIT_SCRIPTS_DISABLED,
-				INIT_IMPEX_DISABLED);
+				INIT_IMPEX_DISABLED, secret);
 		LOG.info("Easy Beans reloaded");
 	}
 
 	@Override
 	public synchronized void reloadEasyExtensions(final boolean pullRepo, final boolean initProperties, final boolean loadBeans,
-			final boolean initScript, final boolean initImpex) throws Exception
+			final boolean initScript, final boolean initImpex, final String secret) throws Exception
 	{
 		if (pullRepo)
 		{
 			LOG.info("Pulling Easy repository...");
 
-			easyGitService.pullRepo(easyGitService.getEasyExtensionsDir());
+			easyGitService.pullRepo(easyGitService.getEasyExtensionsDir(), secret);
 		}
 
 		final File easyExtensionsDir = new File(easyGitService.getEasyExtensionsDir());

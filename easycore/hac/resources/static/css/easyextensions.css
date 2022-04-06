@@ -1,4 +1,13 @@
-#Config-Params {
-	table-layout:auto;
-	width: 60%;
+@font-face {
+    font-family: SAP-icons;
+    src: url(/static/SAP-icons.ttf) format("truetype");
+}
+
+.icon-refresh {
+    content: '\uE00A';
+    font-family: SAP-icons;
+    text-align: center;
+    text-decoration: inherit;
+    text-transform: none;
+    text-rendering: optimizeLegibility;
 }

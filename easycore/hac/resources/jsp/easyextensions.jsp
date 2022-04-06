@@ -7,6 +7,7 @@
 <c:url var="redeployExtUrl" value="/easyhac/redeployExtns" />
 <c:url var="redeployBeanUrl" value="/easyhac/redeployBeans" />
 <c:url var="configUpdateUrl" value="/easyhac/configUpdate" />
+<c:url var="validateUrl" value="/easyhac/validate" />
 <c:url var="resultsUrl" value="/easyhac/results" />
 <html>
 <head>
@@ -14,37 +15,69 @@
 <script type="text/javascript" src="<c:url value="/static/js/easyextensions.js"/>"></script>
 <script type="text/javascript" src="<c:url value="/static/js/jquery.dataTables.min.js"/>"></script>
 <link href="<c:url value="/static/css/easyextensions.css"/>" rel="stylesheet">
+<link href='https://unpkg.com/@sap-theming/theming-base-content/content/Base/baseLib/sap_fiori_3/css_variables.css' rel='stylesheet'>
+<link href='https://unpkg.com/fundamental-styles@latest/dist/theming/sap_fiori_3.css' rel='stylesheet'>
 <link href='https://unpkg.com/fundamental-styles@latest/dist/fundamental-styles.css' rel='stylesheet'>
 </head>
 <body>
 	<div class="prepend-top span-17 colborder" id="content">
-		<div>
+		<div class="fd-col fd-col--6">
 			<div id="configProps">
-				<form id="gitDetails" action="${configUpdateUrl}" method="POST">
-				<table id="Config-Params">
-					<tr>
-						<td><strong>Repo URL:</strong></td>
-						<td><input type="text" id="repoURL" value="${repoURL}" /></td>
-					</tr>
-					<tr>
-						<td><strong>Repo Branch:</strong></td>
-						<td><input type="text" id="repoBranch" value="${repoBranch}" /></td>
-					</tr>
-					<tr>
-						<td><strong>User name (optional):</strong></td>
-						<td><input type="text" id="userId" value="${userId}" /></td>
-					</tr>
-					<tr>
-						<td><strong>Secret (optional):</strong></td>
-						<td><input type="password" id="secret" value="${secret}" /></td>
-					</tr>
-				</table>
+				<form id="gitDetails" action="${configUpdateUrl}" redeploy-bean-url="${redeployBeanUrl}" redeploy-ext-url="${redeployExtUrl}" method="POST">
+					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
+					<div class="fd-form-item">
+						<label class="fd-form-label" for="repoURL">Repo URL</label>
+						<input class="fd-input" type="text" id="repoURL" name="repoURL" value="${repoURL}" placeholder="Git repository URL">
+
+						<label class="fd-form-label" for="repoBranch">Repo Branch</label>
+						<input class="fd-input" type="text" id="repoBranch" name="repoBranch" value="${repoBranch}"  placeholder="Git branch">
+						
+						<fieldset class="fd-fieldset">
+							<legend class="fd-fieldset__legend">Authentication</legend>
+  							<div class="fd-form-group">
+	    						<div class="fd-form-item">
+      								<input type="checkbox" class="fd-checkbox" id="add-authentication">
+	      								<label class="fd-checkbox__label" for="add-authentication">
+        									<div class="fd-checkbox__label-container">
+          										<span class="fd-checkbox__text">Add user/password authentication</span>
+        									</div>
+      									</label>
+    							</div>
+
+								<div class="fd-form-item">
+									<label class="fd-form-label" for="userId">User name (optional)</label>
+									<input class="fd-input" type="text" id="userId" name="userId" value="${userId}" placeholder="User name" disabled>
+								</div>
+
+								<div class="fd-form-item">
+									<label class="fd-form-label" for="secret">Secret (optional)</label>
+									<input class="fd-input" type="password" id="secret" name="secret" value="${secret}" placeholder="Secret / password" disabled>
+								</div>
+							</div>
+						</fieldset>
+					</div>
 				</form>
 			</div>
 			<div>
-				<div id="Config">Click <strong>Update Configuration</strong> to connect to the Repo and deploy latest extensions</div>
-				<div>
-					<button id="updateConfig-button" data-url="${configUpdateUrl}">Update Configuration</button>
+				<div class="prepend-top">Click <strong>Update Configuration</strong> to connect to the Repo and deploy latest extensions</div>
+				<c:if test="${!shouldStoreSecret}">
+				<div class="fd-message-strip fd-message-strip--warning fd-message-strip--dismissible" role="alert" id="fwYq4606">
+  					<p class="fd-message-strip__text">
+    					System property is set to not store password in-memory configuration map, but use it every time from input field above. To change "easy.repository.secret.store" to <strong>true</strong>.
+  					</p>
+					<button class="fd-button fd-button--transparent fd-button--compact fd-message-strip__close" aria-controls="fwYq4606" aria-label="Close">
+						<i class="sap-icon--decline"></i>
+					</button>
+				</div>
+				</c:if>
+				<div class="prepend-top append-bottom">
+					<button class="fd-button fd-button--emphasized" id="validate-button" data-url="${validateUrl}">
+						<span class="fn-button__text">Validate</span>
+						<span class="sap-icon icon-refresh"></span>
+					</button>
+					<button class="fd-button fd-button--emphasized" id="updateConfig-button" data-url="${configUpdateUrl}">Update Configuration</button>
+					<button class="fd-button fd-button--emphasized" id="redeployBean-button" data-url="${redeployBeanUrl}">Reload Beans</button>
+					<button class="fd-button fd-button--emphasized" id="redeployExtn-button" data-url="${redeployExtUrl}">Redeploy Extensions</button>
 				</div>
 			</div>
 		</div>
@@ -65,10 +98,10 @@
 				</div>
 				<div id="Refresh">
 					<div>
-						<button id="redeployBean-button" style="float: right" data-url="${redeployBeanUrl}">Reload Beans</button>
+						
 					</div>
 					<div>
-						<button id="redeployExtn-button" style="float: right" data-url="${redeployExtUrl}">Redeploy Extensions</button>
+						
 					</div>
 				</div>
 			</div>
