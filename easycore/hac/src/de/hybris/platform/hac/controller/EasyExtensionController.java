@@ -91,7 +91,7 @@ public class EasyExtensionController
 
 	@PostMapping("redeployExtns")
 	@ResponseBody
-	public String redeployExtensions(@RequestParam
+	public String redeployExtensions(@RequestParam(required = false)
 	final String secret, final Model model)
 	{
 		try
@@ -111,7 +111,7 @@ public class EasyExtensionController
 
 	@PostMapping("redeployBeans")
 	@ResponseBody
-	public String redeployBeans(@RequestParam
+	public String redeployBeans(@RequestParam(required = false)
 	final String secret, final Model model)
 	{
 		try
@@ -133,8 +133,8 @@ public class EasyExtensionController
 	@ResponseBody
 	public String validate(@RequestParam
 	final String repoURL, @RequestParam
-	final String repoBranch, @RequestParam
-	final String userId, @RequestParam
+	final String repoBranch, @RequestParam(required = false)
+	final String userId, @RequestParam(required = false)
 	final String secret) throws Exception
 	{
 		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
@@ -151,8 +151,8 @@ public class EasyExtensionController
 	@ResponseBody
 	public String execute(@RequestParam
 	final String repoURL, @RequestParam
-	final String repoBranch, @RequestParam
-	final String userId, @RequestParam
+	final String repoBranch, @RequestParam(required = false)
+	final String userId, @RequestParam(required = false)
 	final String secret) throws Exception
 	{
 		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
