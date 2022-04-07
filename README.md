@@ -11,17 +11,45 @@ With *Easy*, you can implement your customizations as *Easy Extensions* and depl
 To configure your repo, add the following properties in your *local.properties* file
 
 ```properties
+# git repository URL
 easy.repository.url=
+# git repository branch
 easy.repository.branch=
+# git authorization login
+easy.repository.login=
+# git authorization secret/token
+easy.repository.secret=
+# flag if secret should be stored in-memory configuration map. By default it is false. 
+# ATTENTION: then secret can be exposed through listing configuration in hac/groovy
+easy.repository.secret.store=false
 ```
 
 Here is an example of repo that contains pre-built *Easy extensions* for SAP Commerce Cloud that you can use for testing purpose: 
-```
+```properties
 easy.repository.url=https://github.com/YannickRobin/easy_extensions_demo
 easy.repository.branch=
 ```
 
 Check the _Hello World_ extension here: https://github.com/YannickRobin/easy_extensions_demo/tree/main/helloworld
+
+| Property      | Default       | Comments      |
+| ------------- | ------------- | ------------- |
+| **easy.repository.url**| (empty) | Git repository URL starting from `https`|
+| **easy.repository.branch** | main | Git repository branch, which will be cloned |
+| **easy.repository.login** | (empty) | Git repository authentication, login field |
+| **easy.repository.secret** | (empty) | Git repository authentication, password field |
+| **easy.repository.secret.store**| false | Security flag, which by default set to `false` and doesn't allow to store password in project configuration, and it will not allow to sniff password from e.g. groovy scripts | 
+
+## Git repository configuration
+
+Git configuration form contains 3 fields:
+ - **checkbox**: Add user/password authentication
+ - **input field**: User name
+ - **input password field**: Secret
+
+To enable user/password configuration it is required to enable checkbox, set up user credentials fields and click **Validate** to check if configuration is correct.
+
+If configuration is correct, it is required to click **Update Configuration** to propagate settings to nodes in cluster.
 
 ## How to deploy
 
@@ -39,7 +67,7 @@ To deploy *Easy extensions*:
 - Go to *Easy* > *Extensions*
 - Click *Redeploy Extensions*
 
-<img src="docs/hac_easy_1.png"  width="600">
+<img src="docs/hac_easy_2.png"  width="600">
 
 ## How to reload Easy beans
 To reload beans should be used only with a local installation where you have direct access to the files and where you want to directly reload Groovy code without committing your changes into the repository and redeploy the full extension.

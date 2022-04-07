@@ -21,9 +21,9 @@
 <link href='https://unpkg.com/fundamental-styles@latest/dist/fundamental-styles.css' rel='stylesheet'>
 </head>
 <body>
-	<div class="prepend-top span-17 colborder" id="content">
-		<div class="fd-col fd-col--6">
-			<div id="configProps">
+	<div class="prepend-top fd-container" id="content">
+		<div class="fd-row">
+			<div class="fd-col fd-col--12 fd-col-md--6 fd-col-lg--6" id="configProps">
 				<form id="gitDetails" action="${configUpdateUrl}" redeploy-bean-url="${redeployBeanUrl}" redeploy-ext-url="${redeployExtUrl}" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
 					<div class="fd-form-item">
@@ -59,7 +59,9 @@
 					</div>
 				</form>
 			</div>
-			<div>
+		</div>
+		<div class="fd-row">
+			<div class="fd-col">
 				<div class="prepend-top">Click <strong>Update Configuration</strong> to connect to the Repo and deploy latest extensions</div>
 				<c:if test="${!shouldStoreSecret}">
 				<div class="fd-message-strip fd-message-strip--warning fd-message-strip--dismissible" role="alert" id="fwYq4606">
@@ -71,19 +73,21 @@
 					</button>
 				</div>
 				</c:if>
-				<div class="prepend-top append-bottom">
-					<button class="fd-button fd-button--emphasized" id="validate-button" data-url="${validateUrl}">
-						<span class="fn-button__text">Validate</span>
-						<span class="sap-icon icon-refresh"></span>
-					</button>
-					<button class="fd-button fd-button--emphasized" id="updateConfig-button" data-url="${configUpdateUrl}">Update Configuration</button>
-					<button class="fd-button fd-button--emphasized" id="redeployBean-button" data-url="${redeployBeanUrl}">Reload Beans</button>
-					<button class="fd-button fd-button--emphasized" id="redeployExtn-button" data-url="${redeployExtUrl}">Redeploy Extensions</button>
-				</div>
 			</div>
 		</div>
-		<div class="marginLeft">
-			<div>
+		<div class="fd-row">
+			<div class="prepend-top append-bottom fd-col">
+				<button class="fd-button fd-button--emphasized" id="validate-button" data-url="${validateUrl}">
+					<span class="fn-button__text">Validate</span>
+					<span class="sap-icon icon-refresh"></span>
+				</button>
+				<button class="fd-button fd-button--emphasized" id="updateConfig-button" data-url="${configUpdateUrl}">Update Configuration</button>
+				<button class="fd-button fd-button--emphasized" id="redeployBean-button" data-url="${redeployBeanUrl}">Reload Beans</button>
+				<button class="fd-button fd-button--emphasized" id="redeployExtn-button" data-url="${redeployExtUrl}">Redeploy Extensions</button>
+			</div>
+		</div>
+		<div class="fd-row">
+			<div class="fd-col">
 				<div id="listExt">
 					<div id="configTableWrapper" style="margin-top: 10px;">
 						<table id="Extn-List" style="width: 100%" config-data-url="${resultsUrl}">
