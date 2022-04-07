@@ -3,11 +3,6 @@
     src: url(/static/SAP-icons.ttf) format("truetype");
 }
 
-.icon-refresh {
-    content: '\uE00A';
-    font-family: SAP-icons;
-    text-align: center;
-    text-decoration: inherit;
-    text-transform: none;
-    text-rendering: optimizeLegibility;
+.icon-refresh:before {
+    content: '\e00a';
 }

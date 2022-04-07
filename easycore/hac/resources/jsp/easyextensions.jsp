@@ -9,12 +9,13 @@
 <c:url var="configUpdateUrl" value="/easyhac/configUpdate" />
 <c:url var="validateUrl" value="/easyhac/validate" />
 <c:url var="resultsUrl" value="/easyhac/results" />
+<c:url var="eacss" value="/static/css/easyextensions.css"/>
 <html>
 <head>
 <title>${pageTitle}</title>
 <script type="text/javascript" src="<c:url value="/static/js/easyextensions.js"/>"></script>
 <script type="text/javascript" src="<c:url value="/static/js/jquery.dataTables.min.js"/>"></script>
-<link href="<c:url value="/static/css/easyextensions.css"/>" rel="stylesheet">
+<link href="${eacss}" rel="stylesheet">
 <link href='https://unpkg.com/@sap-theming/theming-base-content/content/Base/baseLib/sap_fiori_3/css_variables.css' rel='stylesheet'>
 <link href='https://unpkg.com/fundamental-styles@latest/dist/theming/sap_fiori_3.css' rel='stylesheet'>
 <link href='https://unpkg.com/fundamental-styles@latest/dist/fundamental-styles.css' rel='stylesheet'>

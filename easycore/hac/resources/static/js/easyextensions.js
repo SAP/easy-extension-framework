@@ -41,15 +41,21 @@ $(document).ready(function() {
         fetch(actionUrl, {
 			method: f.method,
 			body: new FormData(f),
-        }).then(res =>  res.text()).then(data => {
+        }).then(async res => {
+			const data = await res.text();
+
+			if (!res.ok) {
+                const error = data || res.status;
+                return Promise.reject(error);
+			}
             if (data == 'DONE') {
                 hac.global.notify("Git settings are valid.");
             } else {
-                hac.global.err("Error in Git settings " + data, 2000);
+                hac.global.error("Error in Git settings " + data, 2000);
             }
         }).catch((error) => {
-            console.err(error);
-            hac.global.err("Error in communication with server", 2000);
+            console.error(error);
+            hac.global.error("Error in communication with server", 2000);
         });
     });
 
@@ -61,11 +67,15 @@ $(document).ready(function() {
         fetch(actionUrl, {
 			method: f.method,
 			body: new FormData(f),
-        }).then(res => {
-            return res.text();
-        }).then(data => {
+        }).then(async res => {
+			const data = await res.text();
+
+			if (!res.ok) {
+                const error = data || res.status;
+                return Promise.reject(error);
+			}
             if (data == 'configparam.redeploy.ext.error') {
-                hac.global.err("Error in redeploying extensions", 1000);
+                hac.global.error("Error in redeploying extensions", 1000);
             }
             if (data == 'configparam.redeploy.ext.event.success') {
                 hac.global.notify("Redeploying Extensions successfull.");
@@ -77,8 +87,8 @@ $(document).ready(function() {
                 });
             }, 800);
         }).catch((error) => {
-            console.err(error);
-            hac.global.err("Error in communication with server", 1000);
+            console.error(error);
+            hac.global.error("Error in communication with server", 1000);
         });
     });
 
@@ -90,11 +100,15 @@ $(document).ready(function() {
         fetch(actionUrl, {
 			method: f.method,
 			body: new FormData(f),
-        }).then(res => {
-            return res.text();
-        }).then(data => {
+        }).then(async res => {
+			const data = await res.text();
+
+			if (!res.ok) {
+                const error = data || res.status;
+                return Promise.reject(error);
+			}
             if (data == 'configparam.redeploy.beans.error') {
-                hac.global.err("Error in redeploying beans", 1000);
+                hac.global.error("Error in redeploying beans", 1000);
             }
             if (data == 'configparam.redeploy.beans.event.success') {
                 hac.global.notify("Redeploying Easy Beans successfull.");
@@ -106,8 +120,8 @@ $(document).ready(function() {
                 });
             }, 800);
         }).catch((error) => {
-            console.err(error);
-            hac.global.err("Error in communication with server", 1000);
+            console.error(error);
+            hac.global.error("Error in communication with server", 1000);
         });
     });
 
@@ -123,9 +137,13 @@ $(document).ready(function() {
 		fetch(f.action, {
 			method: f.method,
 			body: new FormData(f),
-		}).then(res => {
-                return res.text();
-        }).then(data => {
+		}).then(async res => {
+			const data = await res.text();
+
+			if (!res.ok) {
+                const error = data || res.status;
+                return Promise.reject(error);
+			}
             if(data == 'configparam.gitrepo.error') {
                 hac.global.error("Could not connect to the Repo. Invalid configuration parameters!");
                 return;
@@ -140,7 +158,7 @@ $(document).ready(function() {
             dataTable.api().clear();
 		}).catch((error) => {
             console.error(error);
-			hac.global.err("Error in communication with server", 1000);
+			hac.global.error("Error in communication with server", 1000);
 		});
         updBtn.textContent = oldTxt;
     });
