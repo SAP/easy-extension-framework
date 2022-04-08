@@ -11,7 +11,7 @@
 	<div style="height: 100%; background-color: #cccccc; display: flex; align-items: center; justify-content: center;">
 		<div style="width: 500px; background-color: rgb(255,255,255); padding: 30px 30px 30px 30px; line-height: 1.5; display: flex; flex-direction: column; row-gap: 35px;">
 			<div style="font-size: 25px">Easy Backoffice Extension is opened in a new window.  To open again, please click on the link below</div>
-			<a style="font-size: 19px" href="${widgetController.getSpaBackofficeLink()}"  target="easy_backoffice_extension" label="Click Here to Open Easy Backoffice Extension"/>
+			<a style="font-size: 19px" href="${widgetController.getSpaBackofficeLink()}"  target="easy_backoffice_extension" label="Click Here to Open Easy Backoffice"/>
 
 		</div>
 
