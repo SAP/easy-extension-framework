@@ -66,6 +66,10 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                 {
                                     ""text"": ""ADDONS"",
                                     ""items"": [""charts"", ""tables""]
+                                },
+                                {
+                                    ""text"": ""CUSTOM"",
+                                    ""items"": [""widget""]
                                 }
                             ],
                             ""sideNavItems"": {
@@ -137,6 +141,11 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                     ""icon"": ""table"",
                                     ""text"": ""Tables"",
                                     ""link"": ""/tables""
+                                },
+                                ""widget"": {
+                                    ""icon"": ""columns"",
+                                    ""text"": ""Widget"",
+                                    ""link"": ""/widget""
                                 }
                             }
                         }
