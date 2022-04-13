@@ -5,9 +5,10 @@
 <beans xmlns="http://www.springframework.org/schema/beans" xmlns:mvc="http://www.springframework.org/schema/mvc"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:task="http://www.springframework.org/schema/task"
        xsi:schemaLocation="http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc.xsd
 		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task.xsd">
 
 
     <!-- Swagger resources-->
@@ -19,9 +20,13 @@
     <context:component-scan base-package="com.sap.cx.boosters.easyrest"/>
     <context:property-placeholder properties-ref="hybrisProperties"/>
 
+    <task:annotation-driven executor="easyrestExecutor" />
+    <task:executor id="easyrestExecutor" pool-size="5-10" queue-capacity="5"/>
+
     <bean class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter">
         <property name="messageConverters">
             <list>
+                <bean class="com.sap.cx.boosters.easyrest.messageconverters.OctetStreamMessageConverter"/>
                 <bean class="org.springframework.http.converter.ByteArrayHttpMessageConverter"/>
                 <bean class="org.springframework.http.converter.StringHttpMessageConverter">
                     <property name="writeAcceptCharset" value="false"/>
@@ -56,13 +61,6 @@
         <property name="cacheSeconds" value="1"/>
     </bean>
 
-    <bean id="easyrestTokenRepository" class="org.springframework.security.web.csrf.CookieCsrfTokenRepository"/>
-
-    <bean id="easyrestCSRFTokenValidator" class="com.sap.cx.boosters.easyrest.security.EasyrestCSRFTokenValidator">
-        <property name="tokenRepository" ref="easyrestTokenRepository"/>
-    </bean>
-	
     <bean id="multipartResolver"
           class="org.springframework.web.multipart.support.StandardServletMultipartResolver"/>
-
 </beans>
