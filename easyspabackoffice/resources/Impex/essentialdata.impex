@@ -4,21 +4,24 @@ INSERT_UPDATE CorsConfigurationProperty;key[unique=true];value;context[default=e
                                        ;allowedHeaders;*
                                        ;allowCredentials;true;
 
+INSERT_UPDATE EasyRestGroup;Name[unique=true]
+                           ;EasyBackoffice
+
 
 INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestSchema[allownull=true];SwaggerResponses[allownull=true]
-                        ;easybackofficegetuser;Default;easybackofficegetuser;true;false;GET;JWT;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;easybackofficegetuser;EasyBackoffice;easybackofficegetuser;true;false;GET;JWT;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
                             name = userService.getCurrentUser().getName()
                             response.body =  name
                             return response";
 
-                        ;easybackofficemessage;Default;easybackofficemessage;true;false;GET;JWT;JSON;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;easybackofficemessage;EasyBackoffice;easybackofficemessage;true;false;GET;JWT;JSON;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
                             log.info('parameters :' + parameters.toString());
                             response.'body' =  parameters.message
                             return response";
 
-                        ;easybackofficeauth;Default;easybackofficeauth;true;false;GET;JWT;NONE;TEXT;;;;"return response";
+                        ;easybackofficeauth;EasyBackoffice;easybackofficeauth;true;false;GET;JWT;NONE;TEXT;;;;"return response";
 
-                        ;easybackofficegetorders;Default;easybackofficegetorders/{customerUID};true;false;GET;JWT;NONE;JSON;;;;"
+                        ;easybackofficegetorders;EasyBackoffice;easybackofficegetorders/{customerUID};true;false;GET;JWT;NONE;JSON;;;;"
                             import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
                             import de.hybris.platform.core.enums.OrderStatus
                             import com.sap.cx.boosters.easy.easyspabackoffice.data.OrdersData
@@ -50,7 +53,7 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
 
                             return response
                         "
-                        ;easybackofficesidenav;Default;easybackofficesidenav;true;false;GET;JWT;NONE;JSON;;;;"
+                        ;easybackofficesidenav;EasyBackoffice;easybackofficesidenav;true;false;GET;JWT;NONE;JSON;;;;"
                         response.""responseCode"" = 200;
                         response.""body"" = """"""
                         {
