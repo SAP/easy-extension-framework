@@ -14,7 +14,7 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                             response.body =  name
                             return response";
 
-                        ;easybackofficemessage;EasyBackoffice;easybackofficemessage;true;false;GET;JWT;JSON;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;easybackofficemessage;EasyBackoffice;easybackofficemessage;true;false;GET;JWT;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
                             log.info('parameters :' + parameters.toString());
                             response.'body' =  parameters.message
                             return response";
