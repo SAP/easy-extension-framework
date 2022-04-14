@@ -146,7 +146,7 @@ public class EasyExtensionController
 
 		final String tmpdir = Files.createTempDirectory("gitValidations").toFile().getAbsolutePath();
 
-		final GIT_STATUS result = easyGitService.pullRepo(repoURL, repoBranch, tmpdir, userId, secret, credentials);
+		final GIT_STATUS result = easyGitService.pullRepo(repoURL, repoBranch, tmpdir, userId, secret, creds);
 		FileSystemUtils.deleteRecursively(Paths.get(tmpdir));
 		return result.name();
 	}
@@ -167,6 +167,7 @@ public class EasyExtensionController
 		final String currUserId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID);
 		final String currSecret = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET);
 		final boolean shouldStoreSecret = c.getBoolean(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET_STORE_FLAG, false);
+		final Boolean creds = StringUtils.isNotEmpty(Optional.ofNullable(credentials).orElse(null));
 
 		if (currRepoURL.equals(repoURL) && currRepoBranch.equals(repoBranch) && Objects.equals(currUserId, userId)
 				&& Objects.equals(currSecret, secret))
@@ -176,7 +177,7 @@ public class EasyExtensionController
 		else
 		{
 			final GIT_STATUS pullRepoStatus = easyGitService.pullRepo(repoURL, repoBranch, easyGitService.getEasyExtensionsDir(),
-					userId, secret);
+					userId, secret, creds);
 			if (pullRepoStatus.equals(GIT_STATUS.DONE))
 			{
 				// storing in configuration in-memory
@@ -198,7 +199,7 @@ public class EasyExtensionController
 			{
 				LOG.warn("could not pull repository with given credentials. Error: {}, URL: {}, branch: {}, ", pullRepoStatus,
 						repoURL, repoBranch, userId);
-				return "configparam.gitrepo.error+" + pullRepoStatus;
+				return "configparam.gitrepo.error";
 			}
 		}
 
