@@ -12,6 +12,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import javax.annotation.Resource;
 
@@ -135,14 +136,17 @@ public class EasyExtensionController
 	final String repoURL, @RequestParam
 	final String repoBranch, @RequestParam(required = false)
 	final String userId, @RequestParam(required = false)
-	final String secret) throws Exception
+	final String secret, @RequestParam(name = "add-authentication", required = false)
+	final String credentials) throws Exception
 	{
 		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
 		final Configuration c = configurationService.getConfiguration();
 
+		final Boolean creds = StringUtils.isNotEmpty(Optional.ofNullable(credentials).orElse(null));
+
 		final String tmpdir = Files.createTempDirectory("gitValidations").toFile().getAbsolutePath();
 
-		final GIT_STATUS result = easyGitService.pullRepo(repoURL, repoBranch, tmpdir, userId, secret);
+		final GIT_STATUS result = easyGitService.pullRepo(repoURL, repoBranch, tmpdir, userId, secret, credentials);
 		FileSystemUtils.deleteRecursively(Paths.get(tmpdir));
 		return result.name();
 	}
@@ -153,7 +157,8 @@ public class EasyExtensionController
 	final String repoURL, @RequestParam
 	final String repoBranch, @RequestParam(required = false)
 	final String userId, @RequestParam(required = false)
-	final String secret) throws Exception
+	final String secret, @RequestParam(name = "add-authentication", required = false)
+	final String credentials) throws Exception
 	{
 		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
 		final Configuration c = configurationService.getConfiguration();
@@ -168,27 +173,33 @@ public class EasyExtensionController
 		{
 			return "configparam.gitrepo.nochange";
 		}
-		else if (easyGitService.pullRepo(repoURL, repoBranch, easyGitService.getEasyExtensionsDir(), userId, secret)
-				.equals(GIT_STATUS.DONE))
-		{
-			// storing in configuration in-memory
-			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL, repoURL);
-			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, repoBranch);
-			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID, userId);
-			if (shouldStoreSecret)
-			{
-				LOG.info("GIT credentials have been stored in memory and broadcasted.");
-				c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET, secret);
-			}
-			getExtensionService().reloadEasyExtensions(secret);
-
-			final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-			eventService.publishEvent(
-					new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, repoURL, repoBranch, userId, secret));
-		}
 		else
 		{
-			return "configparam.gitrepo.error";
+			final GIT_STATUS pullRepoStatus = easyGitService.pullRepo(repoURL, repoBranch, easyGitService.getEasyExtensionsDir(),
+					userId, secret);
+			if (pullRepoStatus.equals(GIT_STATUS.DONE))
+			{
+				// storing in configuration in-memory
+				c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL, repoURL);
+				c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, repoBranch);
+				c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID, userId);
+				if (shouldStoreSecret)
+				{
+					LOG.info("GIT credentials have been stored in memory and broadcasted.");
+					c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET, secret);
+				}
+				getExtensionService().reloadEasyExtensions(secret);
+
+				final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
+				eventService.publishEvent(
+						new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, repoURL, repoBranch, userId, secret));
+			}
+			else
+			{
+				LOG.warn("could not pull repository with given credentials. Error: {}, URL: {}, branch: {}, ", pullRepoStatus,
+						repoURL, repoBranch, userId);
+				return "configparam.gitrepo.error+" + pullRepoStatus;
+			}
 		}
 
 		return "configparam.gitrepo.update.success";

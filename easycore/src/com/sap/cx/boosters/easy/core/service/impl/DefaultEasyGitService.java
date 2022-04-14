@@ -58,12 +58,14 @@ public class DefaultEasyGitService implements EasyGitService
 			return GIT_STATUS.INVALID_URL;
 		}
 
-		return pullRepo(repoURL, repoBranch, destFolder, userId, currSecret);
+		final boolean setSecret = StringUtils.isNotBlank(userId) || StringUtils.isNotBlank(currSecret);
+
+		return pullRepo(repoURL, repoBranch, destFolder, userId, currSecret, setSecret);
 	}
 
 	@Override
 	public GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String destFolder, final String userId,
-			final String secret) throws Exception
+			final String secret, final Boolean creds) throws Exception
 	{
 		String myRepoBranch = null;
 		UsernamePasswordCredentialsProvider authentication = null;
@@ -73,7 +75,7 @@ public class DefaultEasyGitService implements EasyGitService
 			myRepoBranch = repoBranch;
 		}
 		// create authentication for cloning
-		if (StringUtils.isNotEmpty(userId))
+		if (creds)
 		{
 			authentication = new UsernamePasswordCredentialsProvider(userId, secret);
 		}

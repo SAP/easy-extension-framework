@@ -11,7 +11,8 @@ public interface EasyGitService
 
 	GIT_STATUS pullRepo(String destFolder, String secret) throws Exception;
 
-	GIT_STATUS pullRepo(String repoURL, String repoBranch, String destFolder, String userId, String secret) throws Exception;
+	GIT_STATUS pullRepo(String repoURL, String repoBranch, String destFolder, String userId, String secret, Boolean creds)
+			throws Exception;
 
 	String getEasyExtensionsDir();
 }

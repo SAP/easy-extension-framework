@@ -145,7 +145,7 @@ $(document).ready(function() {
                 return Promise.reject(error);
 			}
             if(data == 'configparam.gitrepo.error') {
-                hac.global.error("Could not connect to the Repo. Invalid configuration parameters!");
+                hac.global.error("Could not connect to the Repo. Invalid configuration parameters! Click 'Validate' first");
                 return;
             }
             if(data == 'configparam.gitrepo.nochange') {

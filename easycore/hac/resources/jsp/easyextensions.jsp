@@ -37,7 +37,7 @@
 							<legend class="fd-fieldset__legend">Authentication</legend>
   							<div class="fd-form-group">
 	    						<div class="fd-form-item">
-      								<input type="checkbox" class="fd-checkbox" id="add-authentication">
+      								<input type="checkbox" class="fd-checkbox" id="add-authentication" name="add-authentication">
 	      								<label class="fd-checkbox__label" for="add-authentication">
         									<div class="fd-checkbox__label-container">
           										<span class="fd-checkbox__text">Add user/password authentication</span>
