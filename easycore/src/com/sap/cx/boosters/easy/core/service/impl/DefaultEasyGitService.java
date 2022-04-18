@@ -77,7 +77,16 @@ public class DefaultEasyGitService implements EasyGitService
 		// create authentication for cloning
 		if (creds)
 		{
-			authentication = new UsernamePasswordCredentialsProvider(userId, secret);
+			if (StringUtils.isBlank(userId) && StringUtils.isNotBlank(secret))
+			{
+				// case for GitHub just authentication token
+				authentication = new UsernamePasswordCredentialsProvider(secret, "");
+			}
+			else
+			{
+				authentication = new UsernamePasswordCredentialsProvider(userId, secret);
+
+			}
 		}
 
 		final Git git = getRepo(repoURL, destFolder);
