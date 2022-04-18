@@ -61,6 +61,7 @@
         <property name="csrfTokenValidator" ref="easyrestCSRFTokenValidator"/>
         <property name="requestHandler" ref="easyRestRequestHandler"/>
     </bean>
+    
 	<!--
 	 WARNING: 
 	 Do NOT override hybris managers or items within the web module!

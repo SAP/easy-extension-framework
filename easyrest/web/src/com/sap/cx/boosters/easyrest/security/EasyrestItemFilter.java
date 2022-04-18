@@ -11,7 +11,6 @@ import groovy.json.JsonSlurper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Required;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -38,82 +37,89 @@ public class EasyrestItemFilter extends OncePerRequestFilter {
     private RequestHandler requestHandler;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, FilterChain filterChain) throws ServletException, IOException {
-
+    protected void doFilterInternal(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, FilterChain filterChain) throws ServletException, IOException {           
         String path = httpServletRequest.getServletPath();
-        if("/swagger-ui".equals(path)) {
-            redirectToSwaggerUI(httpServletRequest, httpServletResponse);
-        } else {
-            //retrieve the EasyRest item as query its configured AuthenticationMethod
-            String method = requestHandler.getMethod();
-            String ctxPath = requestHandler.getPath();
-            String contentType = requestHandler.getContentType();
-            Map<String, String> parameters = requestHandler.getParameters();
-            Map<String, String> requestHeaders = requestHandler.getHeaders();
-            String body = getBody(httpServletRequest);
-            Collection<Part> parts = null;
 
-            if (contentType != null && contentType.startsWith("multipart/form-data")) {
-                parts = requestHandler.getParts();
-            }
-            final Map<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRestByPath = findEasyRestByPath(httpServletRequest);
+        //Redirect to /swagger-ui/
+        if(path.equals("/swagger-ui")) {
+        	redirectToSwaggerUI(httpServletRequest,httpServletResponse);
+        	return;
+        }      
+        
+        //Do not handle with this filter
+    	if(path.contains("/swagger-ui/")) {
+            super.doFilter(httpServletRequest, httpServletResponse, filterChain);
+            return;
+    	}
+    	
+        //Retrieve the EasyRest item as query its configured AuthenticationMethod
+        String method = requestHandler.getMethod();
+        String ctxPath = requestHandler.getPath();
+        String contentType = requestHandler.getContentType();
+        Map<String, String> parameters = requestHandler.getParameters();
+        Map<String, String> requestHeaders = requestHandler.getHeaders();
+        String body = getBody(httpServletRequest);
+        Collection<Part> parts = null;
 
-            // Check if service exists
-            if (easyRestByPath.size() == 0)
-            {
-                LOG.debug("[Item Filter] Service not found " + path);
-                sendError(httpServletResponse, HttpStatus.NOT_FOUND.value(), "Service not found");
-                return;
-            }
-            final EasyRestModel easyrest = findEasyRestByPathAndMethod(easyRestByPath, method, parameters);
-
-            // Check if service can be invoked with the current HTTP method
-            if (easyrest == null)
-            {
-                LOG.debug("[Item Filter] Invalid method");
-                sendError(httpServletResponse, HttpStatus.NOT_FOUND.value(), "Invalid method");
-                return;
-            }
-
-            // Check if CSRF is enabled for this service and if CSRF token is valid
-            if (easyrest.isCSRF() && !isCSRFTokenValidForRequest(httpServletRequest, httpServletResponse)) {
-                LOG.debug("[Item Filter] Checking CSRF token for this request at {}", easyrest.getName());
-                sendError(httpServletResponse, HttpStatus.FORBIDDEN.value(), "Invalid CSRF token");
-                return;
-            }
-
-            //check secure
-            if (easyrest.isSSL() && !httpServletRequest.isSecure())
-            {
-                LOG.debug("[Item Filter] Should be secured");
-                sendError(httpServletResponse, HttpStatus.BAD_REQUEST.value(), "Should be secured");
-                return;
-            }
-
-            // Check if request format matches the content
-            String formatError = checkRequestFormat(easyrest, contentType, method, body);
-            if (formatError != null) {
-                sendError(httpServletResponse, HttpStatus.BAD_REQUEST.value(), formatError);
-                return;
-            }
-
-            LOG.debug("[Item Filter] path:{}\n content-type:{}\n method:{}\n parameterMap:{}\n headers:{}\n parts: {}\n body:{}\n", ctxPath, contentType, method, parameters, requestHeaders, parts, body);
-            //execute Groovy
-            final EasyRestContext ctx = buildContext(body, ctxPath, parameters, requestHeaders, parts, easyrest);
-
-            sessionService.setAttribute("easyrestItem", easyrest);
-            sessionService.setAttribute("easyrestContext", ctx);
-            LOG.debug("Inspecting Servlet Response BEFORE.\n Status: {}\n Content-Type: {}\n Buffer Size: {}\n Header Names: {}\n", httpServletResponse.getStatus(), httpServletResponse.getContentType(), httpServletResponse.getBufferSize(), Arrays.toString(httpServletResponse.getHeaderNames().toArray()));
-            filterChain.doFilter(httpServletRequest, httpServletResponse);
+        if (contentType != null && contentType.startsWith("multipart/form-data")) {
+            parts = requestHandler.getParts();
         }
+        final Map<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRestByPath = findEasyRestByPath(httpServletRequest);
+
+        // Check if service exists
+        if (easyRestByPath.size() == 0)
+        {
+            LOG.debug("[Item Filter] Service not found " + path);
+            sendError(httpServletResponse, HttpStatus.NOT_FOUND.value(), "Service not found");
+            return;
+        }
+        final EasyRestModel easyrest = findEasyRestByPathAndMethod(easyRestByPath, method, parameters);
+
+        // Check if service can be invoked with the current HTTP method
+        if (easyrest == null)
+        {
+            LOG.debug("[Item Filter] Invalid method");
+            sendError(httpServletResponse, HttpStatus.NOT_FOUND.value(), "Invalid method");
+            return;
+        }
+
+        // Check if CSRF is enabled for this service and if CSRF token is valid
+        if (easyrest.isCSRF() && !isCSRFTokenValidForRequest(httpServletRequest, httpServletResponse)) {
+            LOG.debug("[Item Filter] Checking CSRF token for this request at {}", easyrest.getName());
+            sendError(httpServletResponse, HttpStatus.FORBIDDEN.value(), "Invalid CSRF token");
+            return;
+        }
+
+        //check secure
+        if (easyrest.isSSL() && !httpServletRequest.isSecure())
+        {
+            LOG.debug("[Item Filter] Should be secured");
+            sendError(httpServletResponse, HttpStatus.BAD_REQUEST.value(), "Should be secured");
+            return;
+        }
+
+        // Check if request format matches the content
+        String formatError = checkRequestFormat(easyrest, contentType, method, body);
+        if (formatError != null) {
+            sendError(httpServletResponse, HttpStatus.BAD_REQUEST.value(), formatError);
+            return;
+        }
+
+        LOG.debug("[Item Filter] path:{}\n content-type:{}\n method:{}\n parameterMap:{}\n headers:{}\n parts: {}\n body:{}\n", ctxPath, contentType, method, parameters, requestHeaders, parts, body);
+        //execute Groovy
+        final EasyRestContext ctx = buildContext(body, ctxPath, parameters, requestHeaders, parts, easyrest);
+
+        sessionService.setAttribute("easyrestItem", easyrest);
+        sessionService.setAttribute("easyrestContext", ctx);
+        LOG.debug("Inspecting Servlet Response BEFORE.\n Status: {}\n Content-Type: {}\n Buffer Size: {}\n Header Names: {}\n", httpServletResponse.getStatus(), httpServletResponse.getContentType(), httpServletResponse.getBufferSize(), Arrays.toString(httpServletResponse.getHeaderNames().toArray()));
+        filterChain.doFilter(httpServletRequest, httpServletResponse);
+
     }
 
     private void redirectToSwaggerUI(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws IOException {
         ServletUriComponentsBuilder builder = ServletUriComponentsBuilder.fromRequest(httpServletRequest);
         final String uri = String.format("%s/", builder.build().getPath());
         builder.replacePath(uri);
-        httpServletResponse.setStatus(HttpStatus.MOVED_PERMANENTLY.value());
-        httpServletResponse.setHeader(HttpHeaders.LOCATION, builder.toUriString());
         httpServletResponse.sendRedirect(uri);
     }
 
