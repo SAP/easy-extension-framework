@@ -3,27 +3,26 @@ package com.sap.cx.boosters.easyrest.event;
 import java.util.Collection;
 
 import org.springframework.beans.factory.annotation.Autowired;
-
-import com.sap.cx.boosters.easyrest.cache.EasyRestExecutionCacheManager;
 import com.sap.cx.boosters.easyrest.constants.EasyRestConstants;
-import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+
 
 import de.hybris.platform.core.PK;
 import de.hybris.platform.tx.AfterSaveEvent;
 import de.hybris.platform.tx.AfterSaveListener;
 
-import de.hybris.platform.regioncache.region.CacheRegion;
-import de.hybris.platform.regioncache.region.CacheRegionProvider;
-import de.hybris.platform.servicelayer.model.ModelService;
+import de.hybris.platform.servicelayer.event.EventService;
 
+/**
+ * 
+ * This is an AfterSaveListener listener for EasyRest type code that publishes an <i>EasyRestClearCacheEvent</i> event to clear EasyRest caches
+ * 
+ * @author Yannick Robin
+ *
+ */
 public class EasyRestAfterSaveListener implements AfterSaveListener {
-    private CacheRegionProvider cacheRegionProvider;
     
     @Autowired
-	private EasyRestExecutionCacheManager cacheManager;
-    
-    @Autowired
-    private ModelService modelService;
+    private EventService eventService;
 
     @Override
     public void afterSave(final Collection<AfterSaveEvent> events)
@@ -33,18 +32,10 @@ public class EasyRestAfterSaveListener implements AfterSaveListener {
 			final PK pk = event.getPk();				
 			if (pk.getTypeCode() == EasyRestConstants.ITEM_TYPE_CODE_EASYREST)
 			{
-				CacheRegion region = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
-				region.clearCache();
-				
-				EasyRestModel easyRest = modelService.get(pk);
-				cacheManager.removeCache(easyRest);
+				EasyRestRequestToClearCacheEvent easyRestClearCacheEvent = new EasyRestRequestToClearCacheEvent(pk);
+				eventService.publishEvent(easyRestClearCacheEvent);
 			}
 		}
 	}
-    
-    public void setCacheRegionProvider(final CacheRegionProvider cacheRegionProvider)
-    {
-        this.cacheRegionProvider = cacheRegionProvider;
-    }
     
 }

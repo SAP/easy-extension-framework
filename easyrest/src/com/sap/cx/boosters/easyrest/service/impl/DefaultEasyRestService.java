@@ -71,15 +71,15 @@ public class DefaultEasyRestService implements EasyRestService {
 		
 		Map<EasyRestPathMethod, Map<String, String>> easyRestModels = new HashMap<EasyRestPathMethod, Map<String, String>>();
 		
-		CacheRegion cacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
+		CacheRegion easyRestPathCacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
 		
 		//If cache is empty, populate cache
 		synchronized(this){		    
-			if (cacheRegion.getAllKeys().size() == 0)
+			if (easyRestPathCacheRegion.getAllKeys().size() == 0)
 				populateEasyRestPath();
 		}
 				
-		for (CacheKey cacheKey  : cacheRegion.getAllKeys())
+		for (CacheKey cacheKey  : easyRestPathCacheRegion.getAllKeys())
 		{
 			if (cacheKey.getTenantId() != Registry.getCurrentTenantNoFallback().getTenantID())
 				break;
@@ -87,7 +87,7 @@ public class DefaultEasyRestService implements EasyRestService {
 			UriTemplate uriTemplate = ((EasyRestPathCacheKey)cacheKey).getPath();
 			if (uriTemplate.matches(path))
 			{
-				EasyRestPathMethod easyRestMethod = (EasyRestPathMethod) cacheRegion.get(cacheKey);
+				EasyRestPathMethod easyRestMethod = (EasyRestPathMethod) easyRestPathCacheRegion.get(cacheKey);
 				Map<String, String> pathParameters = uriTemplate.match(path);
 				LOG.debug("EasyRestPathCacheKey found with key: {}, value: {}, pathParameters: {}", path, easyRestMethod, pathParameters);
 						
@@ -98,8 +98,7 @@ public class DefaultEasyRestService implements EasyRestService {
 		return easyRestModels;
 	}
 	
-	private void populateEasyRestPath() {
-		
+	private void populateEasyRestPath() {		
 		EHCacheRegion cacheRegion = (EHCacheRegion) cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
 		List<EasyRestModel> easyRests =  easyrestDaoImpl.findAllEasyRests();
 		

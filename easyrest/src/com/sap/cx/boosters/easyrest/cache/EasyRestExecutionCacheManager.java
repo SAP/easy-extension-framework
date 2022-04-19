@@ -23,7 +23,7 @@ public class EasyRestExecutionCacheManager {
     	
         final CacheManager cacheManager = CacheManager.getInstance();
         final String name = CACHE_NAME_PREFIX + easyRest.getName();
-        LOG.info("Getting cache " + name);
+        LOG.debug("Getting cache " + name);
         Cache cache = cacheManager.getCache(name);
 
         if (cache == null) {
@@ -47,7 +47,7 @@ public class EasyRestExecutionCacheManager {
     public void removeCache(EasyRestModel easyRest) {
     	final CacheManager cacheManager = CacheManager.getInstance();
         final String name = CACHE_NAME_PREFIX + easyRest.getName();
-        LOG.info("Removing cache " + name + "if exists");
+        LOG.debug("Removing cache " + name + " if exists");
         cacheManager.removeCache(name);
     }
 
