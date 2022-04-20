@@ -159,4 +159,63 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                         }
                         """""";
                         return response
-                        ";
+                        "
+                        ;easybackofficesearchorders;EasyBackoffice;easybackofficesearchorders;true;false;GET;JWT;NONE;JSON;;;;"
+                            import de.hybris.platform.core.enums.OrderStatus
+                            import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
+                            import java.util.stream.Collectors
+                            import com.google.gson.Gson
+
+                            query = ""SELECT {pk}, {creationtime}, {code} FROM {Order}""
+                            queryParams = new HashMap<String, Object>()
+
+                            query += "" WHERE {store} = ?store""
+                            queryParams.put(""store"", baseStoreService.getBaseStoreForUid(""base store 1""))
+
+                            customerUID = parameters.customerUID
+                            if (customerUID != null) {
+                                query += "" AND {user} = ?customer""
+                                queryParams.put(""customer"", userService.getUserForUID(customerUID))
+                            }
+
+                            orderGUID = parameters.orderGUID
+                            if (orderGUID != null) {
+                                query += "" AND {guid} LIKE CONCAT('%', CONCAT(?guid, '%'))""
+                                queryParams.put(""guid"", orderGUID)
+                            }
+
+                            orderStatus = parameters.orderStatus
+                            if (orderStatus != null) {
+                                query += "" AND {status} = ?orderStatus""
+                                queryParams.put(""orderStatus"", OrderStatus.valueOf(orderStatus))
+                            }
+
+                            fromDate = parameters.fromDate
+                            if (fromDate != null) {
+                                query += "" AND {creationtime} >= ?fromDate""
+                                queryParams.put(""fromDate"", fromDate)
+                            }
+
+                            toDate = parameters.toDate
+                            if (toDate != null) {
+                                query += "" AND {creationtime} <= ?toDate""
+                                queryParams.put(""toDate"", toDate)
+                            }
+
+                            impersonationService.executeInContext(new ImpersonationContext(), {
+                                pageableData = new PageableData()
+                                pageableData.setPageSize(parameters.pageSize)
+                                pageableData.setCurrentPage(parameters.currentPage)
+                                searchPagedData = pagedFlexibleSearchService.search(query, queryParams, pageableData)
+                                response.body = """"""{
+                                    ""results"": ${new Gson().toJson(
+                                        searchPagedData
+                                            .getResults()
+                                            .stream()
+                                            .map({orderConverter.convert(it)})
+                                            .collect(Collectors.toList()))},
+                                    ""pagination"": ${new Gson().toJson(searchPagedData.getPagination())}
+                                }""""""
+                            })
+                            return response
+                        "
