@@ -163,8 +163,11 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                         ;easybackofficesearchorders;EasyBackoffice;easybackofficesearchorders;true;false;GET;JWT;NONE;JSON;;;;"
                             import de.hybris.platform.core.enums.OrderStatus
                             import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
+                            import de.hybris.platform.commerceservices.search.pagedata.PageableData
                             import java.util.stream.Collectors
                             import com.google.gson.Gson
+
+                            log = org.slf4j.LoggerFactory.getLogger('easyrest')
 
                             query = ""SELECT {pk}, {creationtime}, {code} FROM {Order}""
                             queryParams = new HashMap<String, Object>()
@@ -202,20 +205,36 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                 queryParams.put(""toDate"", toDate)
                             }
 
+                            pageSize = parameters.pageSize
+                            currentPage = parameters.currentPage
+                            PageableData pageableData2 = null
+                            if (pageSize != null && currentPage != null) {
+                                pageableData2 = new PageableData()
+                                pageableData2.setPageSize(pageSize)
+                                pageableData2.setCurrentPage(currentPage)
+                            }
+
                             impersonationService.executeInContext(new ImpersonationContext(), {
-                                pageableData = new PageableData()
-                                pageableData.setPageSize(parameters.pageSize)
-                                pageableData.setCurrentPage(parameters.currentPage)
-                                searchPagedData = pagedFlexibleSearchService.search(query, queryParams, pageableData)
-                                response.body = """"""{
-                                    ""results"": ${new Gson().toJson(
-                                        searchPagedData
-                                            .getResults()
-                                            .stream()
-                                            .map({orderConverter.convert(it)})
-                                            .collect(Collectors.toList()))},
-                                    ""pagination"": ${new Gson().toJson(searchPagedData.getPagination())}
-                                }""""""
+                                if (pageableData2 == null) {
+                                    response.body = new Gson().toJson([
+                                        results: flexibleSearchService
+                                                    .search(query, queryParams)
+                                                    .getResult()
+                                                    .stream()
+                                                    .map({orderConverter.convert(it)})
+                                                    .collect(Collectors.toList())
+                                    ])
+                                } else {
+                                    searchPagedData = pagedFlexibleSearchService.search(query, queryParams, pageableData2)
+                                    response.body = new Gson().toJson([
+                                        results: searchPagedData
+                                                    .getResults()
+                                                    .stream()
+                                                    .map({orderConverter.convert(it)})
+                                                    .collect(Collectors.toList()),
+                                        pagination: searchPagedData.getPagination()
+                                    ])
+                                }
                             })
                             return response
                         "
