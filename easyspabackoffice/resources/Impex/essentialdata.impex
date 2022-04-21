@@ -168,6 +168,8 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                             import de.hybris.platform.core.enums.OrderStatus
                             import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
                             import de.hybris.platform.commerceservices.search.pagedata.PageableData
+                            import de.hybris.platform.jalo.JaloItemNotFoundException
+                            import de.hybris.platform.jalo.enumeration.EnumerationManager
 
                             log = org.slf4j.LoggerFactory.getLogger('easyrest')
 
@@ -191,10 +193,12 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
 
                             orderStatus = parameters.orderStatus
                             if (orderStatus != null) {
+                                orderStatusEnum = OrderStatus.valueOf(orderStatus)
                                 try {
-                                    queryParams.put(""orderStatus"", OrderStatus.valueOf(orderStatus))
+                                    EnumerationManager.getInstance().getEnumerationValue(orderStatusEnum.getType(), orderStatusEnum.getCode())
+                                    queryParams.put(""orderStatus"", orderStatusEnum)
                                     query += "" AND {status} = ?orderStatus""
-                                } catch (IllegalArgumentException ex) {
+                                } catch (JaloItemNotFoundException e) {
                                     // Do nothing
                                 }
                             }
