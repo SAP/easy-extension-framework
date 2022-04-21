@@ -161,11 +161,13 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                         return response
                         "
                         ;easybackofficesearchorders;EasyBackoffice;easybackofficesearchorders;true;false;GET;JWT;NONE;JSON;;;;"
+                            import java.util.stream.Collectors
+                            import java.time.LocalDate
+                            import java.time.format.DateTimeParseException
+                            import com.google.gson.Gson
                             import de.hybris.platform.core.enums.OrderStatus
                             import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
                             import de.hybris.platform.commerceservices.search.pagedata.PageableData
-                            import java.util.stream.Collectors
-                            import com.google.gson.Gson
 
                             log = org.slf4j.LoggerFactory.getLogger('easyrest')
 
@@ -176,7 +178,7 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                             queryParams.put(""store"", baseStoreService.getBaseStoreForUid(""base store 1""))
 
                             customerUID = parameters.customerUID
-                            if (customerUID != null) {
+                            if (customerUID != null && userService.isUserExisting(customerUID)) {
                                 query += "" AND {user} = ?customer""
                                 queryParams.put(""customer"", userService.getUserForUID(customerUID))
                             }
@@ -189,18 +191,31 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
 
                             orderStatus = parameters.orderStatus
                             if (orderStatus != null) {
-                                query += "" AND {status} = ?orderStatus""
-                                queryParams.put(""orderStatus"", OrderStatus.valueOf(orderStatus))
+                                try {
+                                    queryParams.put(""orderStatus"", OrderStatus.valueOf(orderStatus))
+                                    query += "" AND {status} = ?orderStatus""
+                                } catch (IllegalArgumentException ex) {
+                                    // Do nothing
+                                }
+                            }
+
+                            def isValidDate(date) {
+                                try {
+                                    LocalDate.parse(date)
+                                    return true
+                                } catch (DateTimeParseException e) {
+                                    return false
+                                }
                             }
 
                             fromDate = parameters.fromDate
-                            if (fromDate != null) {
+                            if (fromDate != null && isValidDate(fromDate)) {
                                 query += "" AND {creationtime} >= ?fromDate""
                                 queryParams.put(""fromDate"", fromDate)
                             }
 
                             toDate = parameters.toDate
-                            if (toDate != null) {
+                            if (toDate != null && isValidDate(toDate)) {
                                 query += "" AND {creationtime} <= ?toDate""
                                 queryParams.put(""toDate"", toDate)
                             }
