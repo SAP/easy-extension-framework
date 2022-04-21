@@ -1,16 +1,10 @@
 package com.sap.cx.boosters.easyrest.security;
 
-import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.log.LogMessage;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.codec.Utf8;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
-import org.springframework.security.web.csrf.InvalidCsrfTokenException;
-import org.springframework.security.web.csrf.MissingCsrfTokenException;
-import org.springframework.security.web.util.UrlUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
@@ -20,10 +14,10 @@ import java.security.MessageDigest;
 
 @Component
 @RequestScope
-public class EasyrestCSRFTokenValidator {
+public class EasyRestCSRFTokenValidator {
     private CsrfTokenRepository tokenRepository;
 
-    private static final Logger LOG = LoggerFactory.getLogger(EasyrestCSRFTokenValidator.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestCSRFTokenValidator.class);
 
     public Boolean validate(final HttpServletRequest request, final HttpServletResponse response) {
         Boolean valid = Boolean.FALSE;

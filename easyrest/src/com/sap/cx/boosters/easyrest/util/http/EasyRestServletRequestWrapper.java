@@ -1,4 +1,4 @@
-package com.sap.cx.boosters.easyrest.security;
+package com.sap.cx.boosters.easyrest.util.http;
 
 import javax.servlet.ReadListener;
 import javax.servlet.ServletInputStream;
@@ -10,13 +10,20 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
-class EasyRestServletRequestWrapper extends HttpServletRequestWrapper {
-    private final String body;
+public class EasyRestServletRequestWrapper extends HttpServletRequestWrapper {
+
+	private final String body;
+    
     public EasyRestServletRequestWrapper(HttpServletRequest request) throws IOException {
         super(request);
         body = new String(request.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
     }
 
+    @Override
+    public BufferedReader getReader() throws IOException {
+        return new BufferedReader(new InputStreamReader(this.getInputStream()));
+    }
+    
     @Override
     public ServletInputStream getInputStream() throws IOException {
         final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(body.getBytes());
@@ -41,14 +48,10 @@ class EasyRestServletRequestWrapper extends HttpServletRequestWrapper {
             }
         };
         return servletInputStream;
-    }
-
-    @Override
-    public BufferedReader getReader() throws IOException {
-        return new BufferedReader(new InputStreamReader(this.getInputStream()));
-    }
+    }   
 
     public String getBody() {
         return this.body;
     }
+    
 }

@@ -30,13 +30,7 @@
     </bean>
     
     <bean id="easyRestServiceScriptController" class="com.sap.cx.boosters.easyrest.controller.impl.EasyRestServiceScriptController">
-    </bean>    
-
-	<bean id="easyRestRequestHandler" class="com.sap.cx.boosters.easyrest.util.http.RequestHandler">
-	</bean>
-
-	<bean id="easyRestResponseHandler" class="com.sap.cx.boosters.easyrest.util.http.ResponseHandler">
-	</bean>
+    </bean>
     
 	<bean id="easyRestRequestDataFormatTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestRequestDataFormatTextHandler"/>
 	<bean id="easyRestResponseContentTypeTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestResponseContentTypeTextHandler"/>
@@ -51,8 +45,12 @@
 	
 	<bean id="easyRestAfterSaveListener" class="com.sap.cx.boosters.easyrest.event.EasyRestAfterSaveListener" />
 	
-	<bean id="easyRestCacheRefreshEventListener" class="com.sap.cx.boosters.easyrest.event.EasyRestCacheRefreshEventListener">
+	<bean id="easyRestRequestToClearCacheEventListener" class="com.sap.cx.boosters.easyrest.event.EasyRestRequestToClearCacheEventListener">
 		<property name="cacheRegionProvider" ref="cacheRegionProvider" />
 	</bean>
+
+	<bean id="easyRestRequestHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler"/>
+	<bean id="easyRestResponseHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler"/>
+
 	
 </beans>

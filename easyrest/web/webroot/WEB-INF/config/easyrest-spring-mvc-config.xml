@@ -20,8 +20,8 @@
     <context:component-scan base-package="com.sap.cx.boosters.easyrest"/>
     <context:property-placeholder properties-ref="hybrisProperties"/>
 
-    <task:annotation-driven executor="easyrestExecutor" />
-    <task:executor id="easyrestExecutor" pool-size="5-10" queue-capacity="5"/>
+    <task:annotation-driven executor="easyRestExecutor" />
+    <task:executor id="easyRestExecutor" pool-size="5-10" queue-capacity="5"/>
 
     <bean class="org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter">
         <property name="messageConverters">

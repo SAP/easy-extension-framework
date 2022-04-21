@@ -1,11 +1,11 @@
-package com.sap.cx.boosters.easyrest.security;
+package com.sap.cx.boosters.easyrest.filter;
 
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-import de.hybris.platform.servicelayer.session.SessionService;
+import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Required;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -21,15 +21,15 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-public class EasyrestBasicAuthenticationFilter extends BasicAuthenticationFilter {
+public class EasyRestBasicAuthenticationFilter extends BasicAuthenticationFilter {
 
-    private static final Logger LOG = LoggerFactory.getLogger(EasyrestBasicAuthenticationFilter.class);
-    private SessionService sessionService;
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestBasicAuthenticationFilter.class);
+    
+	private EasyRestRequestHandler requestHandler;
 
-    public EasyrestBasicAuthenticationFilter(AuthenticationManager authenticationManager, AuthenticationEntryPoint authenticationEntryPoint) {
+    public EasyRestBasicAuthenticationFilter(AuthenticationManager authenticationManager, AuthenticationEntryPoint authenticationEntryPoint) {
         super(authenticationManager, authenticationEntryPoint);
     }
-
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -39,7 +39,7 @@ public class EasyrestBasicAuthenticationFilter extends BasicAuthenticationFilter
         try {
 
             //retrieve the EasyRest item as query its configured AuthenticationMethod
-            EasyRestModel easyRestModel = sessionService.getAttribute("easyrestItem");
+            EasyRestModel easyRestModel = requestHandler.getEasyRest();
 
             if (easyRestModel != null && easyRestModel.getAuthenticationMethod().equals(AuthenticationMethod.BASIC_AUTH)) {
                 //if BasicAuth Header is not found, then it should throw exception and fail the authentication
@@ -60,10 +60,9 @@ public class EasyrestBasicAuthenticationFilter extends BasicAuthenticationFilter
             return;
         }
     }
-
-    @Required
-    public void setSessionService(SessionService sessionService) {
-        this.sessionService = sessionService;
-    }
+    
+    public void setRequestHandler(EasyRestRequestHandler requestHandler) {
+        this.requestHandler = requestHandler;
+    }   
 
 }

@@ -14,9 +14,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.InputStream;
 import java.util.Map;
 
-@Component
-@RequestScope
-public class ResponseHandler {
+public class EasyRestResponseHandler {
 
     public Object getResponse(EasyRestModel easyrest, EasyRestResponse easyRestResponse) {
         if(easyRestResponse.getStream() != null) {

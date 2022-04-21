@@ -10,7 +10,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-public class EasyrestAuthenticationEntryPoint implements AuthenticationEntryPoint {
+public class EasyRestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     public static final String AUTH_FAILURE_MESSAGE = "Not authenticated";
 

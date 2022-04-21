@@ -98,6 +98,11 @@ public class DefaultEasyRestService implements EasyRestService {
 		return easyRestModels;
 	}
 	
+	/**
+	 * Populate easyRestPathCacheRegion with:
+	 * - Key: TenantID, URI template(path), Method
+	 * - Value: EasyRestPathMethod (method and pk)
+	 */
 	private void populateEasyRestPath() {		
 		EHCacheRegion cacheRegion = (EHCacheRegion) cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
 		List<EasyRestModel> easyRests =  easyrestDaoImpl.findAllEasyRests();
@@ -111,8 +116,6 @@ public class DefaultEasyRestService implements EasyRestService {
 			    }
 			});		
 		}
-		
-		return;
 	}
 
 	@Override

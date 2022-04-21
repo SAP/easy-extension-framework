@@ -7,12 +7,21 @@ package com.sap.cx.boosters.easyrest.controller;
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
+import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-import com.sap.cx.boosters.easyrest.security.EasyrestCSRFTokenValidator;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
-import com.sap.cx.boosters.easyrest.util.http.RequestHandler;
-import com.sap.cx.boosters.easyrest.util.http.ResponseHandler;
-import de.hybris.platform.servicelayer.session.SessionService;
+import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
+import com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler;
+
+import groovy.json.JsonSlurper;
+
+import java.util.Collection;
+import java.util.Map;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.Part;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,27 +42,21 @@ public class EasyRestController {
 	private EasyRestService easyRestService;
 
 	@Autowired
-	private SessionService sessionService;
+    private EasyRestRequestHandler easyRestRequestHandler;	
 
 	@Autowired
-	private RequestHandler requestHandler;
-
-	@Autowired
-	private ResponseHandler responseHandler;
-
-	@Autowired
-	private EasyrestCSRFTokenValidator csrfTokenValidator;
+	private EasyRestResponseHandler easyRestResponseHandler;
 
 	private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
 
 	@CrossOrigin
 	@RequestMapping(value = "/**")
 	@ResponseBody
-	public Object process() {
-		EasyRestModel easyrest = sessionService.getAttribute("easyrestItem");
-		final EasyRestContext ctx = sessionService.getAttribute("easyrestContext");
-		//check oauth
-		//TODO - This last authentication check should happen in a filter instead of controller
+	public Object process(final HttpServletRequest request) {
+		
+		final EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
+		
+		//TODO - This last authentication check should happen in a dedicated filter
 		AuthenticationMethod authenticationMethod = easyrest.getAuthenticationMethod();
 		if (!authenticationMethod.equals(authenticationMethod.NONE))
 		{
@@ -63,20 +66,10 @@ public class EasyRestController {
 				LOG.debug("[process] Not authenticated");
 				return new ResponseEntity<String>("Not authenticated", HttpStatus.UNAUTHORIZED);
 			}
-						
-			//We should put the ROLE as an attribute of EASYREST item and check the roles 
-			/*if (!(request.isUserInRole("ROLE_EASYREST")
-					|| request.isUserInRole("ROLE_ADMINGROUP")
-					|| request.isUserInRole("ROLE_CUSTOMERGROUP")
-					))
-			{
-				LOG.debug("[process] Authorities: {}", auth.getAuthorities());
-				LOG.debug("[process] User roles not authorized");
-				return new ResponseEntity<String>("User missing ROLE_EASYREST role", HttpStatus.UNAUTHORIZED);
-			}*/
 		}
 
 		//execute Groovy
+	    final EasyRestContext ctx = buildContext(easyRestRequestHandler.getBody(), easyRestRequestHandler.getPath(), easyRestRequestHandler.getParameters(), easyRestRequestHandler.getHeaders(), easyRestRequestHandler.getParts(), easyrest);
 		EasyRestResponse response;
         String springBean = easyrest.getSpringBean();
 		if (springBean != null && !springBean.equals(""))
@@ -87,6 +80,28 @@ public class EasyRestController {
 		{
 			response = easyRestService.executeByScript(easyrest.getScript(), ctx);
 		}
-		return responseHandler.getResponse(easyrest, response);
+		return easyRestResponseHandler.getResponse(easyrest, response);
 	}
+	
+    private EasyRestContext buildContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, Collection<Part> parts, EasyRestModel easyrest) {
+        EasyRestContext ctx = new EasyRestContext();
+
+        ctx.setPath(path);
+        ctx.setParameters(parameters);
+
+        if (body != null && easyrest.getFormat().equals(RequestDataFormat.JSON))
+        {
+            JsonSlurper jsonSlurper = new JsonSlurper();
+            ctx.setBody(jsonSlurper.parseText(body));
+        }
+
+        ctx.setRequestHeaders(requestHeaders);
+        ctx.setSecret(easyrest.getSecret());
+        ctx.setSpringBean(easyrest.getSpringBean());
+        ctx.setScript(easyrest.getScript());
+        ctx.setEasyRest(easyrest);
+        ctx.setParts(parts);
+        LOG.debug("Context built: {}", ctx);
+        return ctx;
+    }	
 }

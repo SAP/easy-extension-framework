@@ -1,19 +1,21 @@
-package com.sap.cx.boosters.easyrest.security;
+package com.sap.cx.boosters.easyrest.filter;
 
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-import com.sap.cx.boosters.easyrest.service.EasyRestService;
-import de.hybris.platform.servicelayer.session.SessionService;
+import com.sap.cx.boosters.easyrest.security.EasyRestAuthenticationDetails;
+import com.sap.cx.boosters.easyrest.security.JwtAuthenticationConverter;
+import com.sap.cx.boosters.easyrest.security.JwtAuthenticationToken;
+import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.AuthenticationEntryPoint;
-import org.springframework.security.web.authentication.www.BasicAuthenticationConverter;
 import org.springframework.util.Assert;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -23,28 +25,25 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-public class EasyrestJwtAuthenticationFilter extends OncePerRequestFilter {
+public class EasyRestJwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private static final Logger LOG = LoggerFactory.getLogger(EasyrestJwtAuthenticationFilter.class);
-    private EasyRestService easyRestService;
-    private BasicAuthenticationConverter basicAuthenticationConverter = new BasicAuthenticationConverter();
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestJwtAuthenticationFilter.class);
     private JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
     private AuthenticationEntryPoint authenticationEntryPoint;
     private AuthenticationManager authenticationManager;
-    private SessionService sessionService;
-
+    
+	private EasyRestRequestHandler requestHandler;
 
     public void afterPropertiesSet() {
         Assert.notNull(this.authenticationManager, "An AuthenticationManager is required");
         Assert.notNull(this.authenticationEntryPoint, "An AuthenticationEntryPoint is required");
-        Assert.notNull(this.sessionService, "An SessionService is required");
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, FilterChain filterChain) throws ServletException, IOException {
 
-        //retrieve the EasyRest item as query its configured AuthenticationMethod
-        EasyRestModel easyRestModel = sessionService.getAttribute("easyrestItem");
+        //Retrieve the EasyRest item as query its configured AuthenticationMethod
+        EasyRestModel easyRestModel = requestHandler.getEasyRest();
 
         if(easyRestModel != null && easyRestModel.getAuthenticationMethod().equals(AuthenticationMethod.JWT)) {
             try {
@@ -54,7 +53,7 @@ public class EasyrestJwtAuthenticationFilter extends OncePerRequestFilter {
                     throw new AuthenticationCredentialsNotFoundException("JWT Token Required");
                 }
 
-                authRequest.setDetails(new EasyrestAuthenticationDetails(easyRestModel));
+                authRequest.setDetails(new EasyRestAuthenticationDetails(easyRestModel));
                 LOG.debug("JWT Authorization header found for user '" + authRequest.getDetails() + "'");
 
                 Authentication authResult = this.authenticationManager.authenticate(authRequest);
@@ -83,14 +82,6 @@ public class EasyrestJwtAuthenticationFilter extends OncePerRequestFilter {
                                                 HttpServletResponse response, AuthenticationException failed) throws IOException {
     }
 
-    public EasyRestService getEasyRestService() {
-        return easyRestService;
-    }
-
-    public void setEasyRestService(EasyRestService easyRestService) {
-        this.easyRestService = easyRestService;
-    }
-
     public AuthenticationManager getAuthenticationManager() {
         return authenticationManager;
     }
@@ -106,8 +97,8 @@ public class EasyrestJwtAuthenticationFilter extends OncePerRequestFilter {
     public void setAuthenticationEntryPoint(AuthenticationEntryPoint authenticationEntryPoint) {
         this.authenticationEntryPoint = authenticationEntryPoint;
     }
-
-    public void setSessionService(SessionService sessionService) {
-        this.sessionService = sessionService;
-    }
+    
+    public void setRequestHandler(EasyRestRequestHandler requestHandler) {
+        this.requestHandler = requestHandler;
+    }    
 }

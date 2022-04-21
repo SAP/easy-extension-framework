@@ -2,11 +2,11 @@ package com.sap.cx.boosters.easyrest.security;
 
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 
-public class EasyrestAuthenticationDetails {
+public class EasyRestAuthenticationDetails {
 
     private EasyRestModel easyRestModel;
 
-    public EasyrestAuthenticationDetails(EasyRestModel easyRestModel) {
+    public EasyRestAuthenticationDetails(EasyRestModel easyRestModel) {
         this.easyRestModel = easyRestModel;
     }
 }
