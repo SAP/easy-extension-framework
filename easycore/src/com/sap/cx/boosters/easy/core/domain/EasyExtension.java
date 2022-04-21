@@ -5,6 +5,8 @@ package com.sap.cx.boosters.easy.core.domain;
 
 import java.io.File;
 
+import javax.annotation.Generated;
+
 
 /**
  *
@@ -18,6 +20,17 @@ public class EasyExtension
 	private String init;
 	private String groovyMainPath;
 	private String groovyTestPath;
+
+	@Generated("SparkTools")
+	private EasyExtension(final Builder builder)
+	{
+		this.name = builder.name;
+		this.version = builder.version;
+		this.path = builder.path;
+		this.init = builder.init;
+		this.groovyMainPath = builder.groovyMainPath;
+		this.groovyTestPath = builder.groovyTestPath;
+	}
 
 	public EasyExtension()
 	{
@@ -143,6 +156,68 @@ public class EasyExtension
 	public void setGroovyTestPath(final String groovyTestPath)
 	{
 		this.groovyTestPath = groovyTestPath;
+	}
+
+	@Generated("SparkTools")
+	public static Builder builder()
+	{
+		return new Builder();
+	}
+
+	@Generated("SparkTools")
+	public static final class Builder
+	{
+		private String name;
+		private String version;
+		private String path;
+		private String init;
+		private String groovyMainPath;
+		private String groovyTestPath;
+
+		private Builder()
+		{
+		}
+
+		public Builder withName(final String name)
+		{
+			this.name = name;
+			return this;
+		}
+
+		public Builder withVersion(final String version)
+		{
+			this.version = version;
+			return this;
+		}
+
+		public Builder withPath(final String path)
+		{
+			this.path = path;
+			return this;
+		}
+
+		public Builder withInit(final String init)
+		{
+			this.init = init;
+			return this;
+		}
+
+		public Builder withGroovyMainPath(final String groovyMainPath)
+		{
+			this.groovyMainPath = groovyMainPath;
+			return this;
+		}
+
+		public Builder withGroovyTestPath(final String groovyTestPath)
+		{
+			this.groovyTestPath = groovyTestPath;
+			return this;
+		}
+
+		public EasyExtension build()
+		{
+			return new EasyExtension(this);
+		}
 	}
 
 }

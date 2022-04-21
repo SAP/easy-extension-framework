@@ -20,10 +20,9 @@ import de.hybris.platform.util.Config;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
@@ -62,6 +61,7 @@ import groovy.util.GroovyScriptEngine;
 import groovy.util.ResourceException;
 import groovy.util.ScriptException;
 
+
 public class DefaultEasyExtensionService implements EasyExtensionService
 {
 	private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyExtensionService.class);
@@ -86,7 +86,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	private ConfigurationService configurationService;
 	private ScriptingLanguagesService scriptingLanguagesService;
 
-	private List<EasyExtension> easyExtensions = new ArrayList<EasyExtension>();
+	private List<EasyExtension> easyExtensions = new ArrayList<>();
 
 	@Override
 	public boolean loadEasyExtensionsAtStartup()
@@ -142,14 +142,26 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			parrallelism = Integer.valueOf(sParrallelism).intValue();
 		}
 
-		final ForkJoinPool reloadEasyExtensionsThreadPool = new ForkJoinPool(parrallelism,
-				EasyForkJoinWorkerThread::new, null, false);
+		final ForkJoinPool reloadEasyExtensionsThreadPool = new ForkJoinPool(parrallelism, EasyForkJoinWorkerThread::new, null,
+				false);
 
 		try
 		{
 			final Tenant currentTenant = Registry.getCurrentTenant();
 			reloadEasyExtensionsThreadPool
-					.submit(() -> Arrays.asList(easyExtensionsDir.listFiles()).stream().parallel().forEach(easyExtension -> {
+					.submit(
+							() -> Arrays.asList(easyExtensionsDir.listFiles()).stream().filter(fold -> Files.isDirectory(fold.toPath()))
+									.filter(fold -> {
+										try
+										{
+											return !Files.isHidden(fold.toPath());
+										}
+										catch (final IOException e)
+										{
+											LOG.warn(String.format("skipping file: %s. Could not read", fold));
+											return false;
+										}
+									}).parallel().forEach(easyExtension -> {
 						loadEasyExtension(currentTenant, easyExtension, initProperties, loadBeans, initImpex, initScript);
 					}));
 		}
@@ -170,6 +182,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			JaloSession.getCurrentSession().activate();
 			loadEasyExtension(easyExtensionDir, initProperties, loadBeans, initImpex, initScript);
 		}
+		catch (final IOException e)
+		{
+			LOG.warn(String.format("could not read extensions from directory %s", easyExtensionDir), e);
+		}
 		finally
 		{
 			//@TODO Create NullPointerException with DefaultTenantService.getCurrentTenantId() from the caller
@@ -181,34 +197,31 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	}
 
 	private void loadEasyExtension(final File easyExtensionDir, final boolean initProperties, final boolean loadBeans,
-			final boolean initImpex, final boolean initScript)
+			final boolean initImpex, final boolean initScript) throws IOException
 	{
-		if (!easyExtensionDir.exists() || !easyExtensionDir.isDirectory())
+		if (!easyExtensionDir.exists())
 		{
-			LOG.debug("Loading Easy Extension " + easyExtensionDir.getAbsolutePath() + " failed. The path is not a directory.");
-			return;
+			Files.createDirectories(easyExtensionDir.toPath());
 		}
 
 		final File easyExtensionJsonFile = new File(easyExtensionDir, EASY_JSON_FILENAME);
 		if (!easyExtensionJsonFile.exists() || !easyExtensionJsonFile.isFile())
 		{
-			LOG.debug("Loading Easy Extension " + easyExtensionDir.getAbsolutePath() + " failed. File 'easy.json' is missing.");
-			return;
+			final String message = String.format("Loading Easy Extension %s failed. File 'easy.json' is missing.",
+					easyExtensionDir.getAbsolutePath());
+			LOG.debug(message);
+			throw new IOException(message);
 		}
 
 		LOG.info("Loading Easy Extension " + easyExtensionDir.getName());
 		final Instant start = Instant.now();
-
-		final EasyExtension easyExtension = new EasyExtension();
 		final JsonSlurper jsonSlurper = new JsonSlurper();
 		final LazyMap easyJsonMap = (LazyMap) jsonSlurper.parse(easyExtensionJsonFile);
 
-		easyExtension.setName((String) easyJsonMap.get("name"));
-		easyExtension.setVersion((String) easyJsonMap.get("version"));
-		easyExtension.setPath(easyExtensionDir.getAbsolutePath());
-		easyExtension.setInit((String) easyJsonMap.get("init"));
-		easyExtension.setGroovyMainPath((String) easyJsonMap.get("groovy_main_path"));
-		easyExtension.setGroovyTestPath((String) easyJsonMap.get("groovy_test_path"));
+		final EasyExtension easyExtension = EasyExtension.builder().withName((String) easyJsonMap.get("name"))
+				.withVersion((String) easyJsonMap.get("version")).withPath(easyExtensionDir.getAbsolutePath())
+				.withInit((String) easyJsonMap.get("init")).withGroovyMainPath((String) easyJsonMap.get("groovy_main_path"))
+				.withGroovyTestPath((String) easyJsonMap.get("groovy_test_path")).build();
 
 		easyExtensions.add(easyExtension);
 
@@ -242,16 +255,14 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			return;
 		}
 
-		final String file = easyExtension.getPath() + File.separator + EASY_PROPERTIES_FILENAME;
-		final File propertiesFile = new File(file);
+		final Path propertiesFile = Paths.get(easyExtension.getPath(), EASY_PROPERTIES_FILENAME);
 
-		if (!propertiesFile.exists())
+		if (!Files.exists(propertiesFile))
 		{
 			return;
 		}
 
-		final Properties envProps = new Properties();
-		loadProperties(envProps, propertiesFile);
+		final Properties envProps = loadProperties(propertiesFile.toFile());
 
 		for (final Entry<Object, Object> envProp : envProps.entrySet())
 		{
@@ -260,30 +271,17 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 	}
 
-	private static void loadProperties(final Properties props, final File resource)
+	private Properties loadProperties(final File resource)
 	{
-		try
+		if (!resource.exists())
 		{
-			if (!resource.exists())
-			{
-				throw new BootstrapConfigException("Can not load properties from " + resource.getAbsolutePath());
-			}
-			InputStream inpuStream = null;
-			try
-			{
-				inpuStream = new FileInputStream(resource);
-				try (InputStreamReader reader = new InputStreamReader(inpuStream))
-				{
-					props.load(reader);
-				}
-			}
-			finally
-			{
-				if (inpuStream != null)
-				{
-					inpuStream.close();
-				}
-			}
+			throw new BootstrapConfigException("Can not load properties from " + resource.getAbsolutePath());
+		}
+		try (FileInputStream reader = new FileInputStream(resource))
+		{
+			final Properties props = new Properties();
+			props.load(reader);
+			return props;
 		}
 		catch (final IOException e)
 		{
@@ -361,9 +359,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		final File beansFile = new File(easyExtension.getGroovySrcExtensionPath() + File.separator + "EasyBeans.groovy");
 		if (!beansFile.exists())
 		{
-			LOG.debug(
-					"Loading beans for Easy Extension " + easyExtension.getName()
-							+ " failed. File 'EasyBeansScript.groovy' is missing.");
+			LOG.debug("Loading beans for Easy Extension " + easyExtension.getName()
+					+ " failed. File 'EasyBeansScript.groovy' is missing.");
 			return;
 		}
 

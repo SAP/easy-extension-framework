@@ -77,7 +77,7 @@
 		</div>
 		<div class="fd-row">
 			<div class="prepend-top append-bottom fd-col">
-				<button class="fd-button fd-button--emphasized" id="validate-button" data-url="${validateUrl}">
+				<button class="fd-button fd-button--negative fd-button--toggled" id="validate-button" data-url="${validateUrl}">
 					<span class="fn-button__text">Validate</span>
 					<span class="sap-icon icon-refresh"></span>
 				</button>

@@ -51,6 +51,9 @@ To enable user/password configuration it is required to enable checkbox, set up 
 
 If configuration is correct, it is required to click **Update Configuration** to propagate settings to nodes in cluster.
 
+> GitHub allows to generate **Personal Access Token** to access repositories. That should be used in a way that `username` is empty and token is inserted to `secret` field.
+
+
 ## How to deploy
 
 A deployment of an *Easy extension* consists on the following operations:

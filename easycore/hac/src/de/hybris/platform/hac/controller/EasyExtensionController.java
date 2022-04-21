@@ -64,6 +64,7 @@ public class EasyExtensionController
 	@Resource
 	private EventService eventService;
 
+
 	@GetMapping(value = "extensions")
 	public String listExtensions(final Model model)
 	{
