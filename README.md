@@ -36,18 +36,18 @@ Check the _Hello World_ extension here: https://github.com/YannickRobin/easy_ext
 | ------------- | ------------- | ------------- |
 | **easy.repository.url**| (empty) | Git repository URL starting from `https`|
 | **easy.repository.branch** | main | Git repository branch, which will be cloned |
-| **easy.repository.login** | (empty) | Git repository authentication, login field |
-| **easy.repository.secret** | (empty) | Git repository authentication, password field |
+| **easy.repository.login** | (empty) | Git repository credential, login field |
+| **easy.repository.secret** | (empty) | Git repository credential, secret field |
 | **easy.repository.secret.store**| false | Security flag, which by default set to `false` and doesn't allow to store password in project configuration, and it will not allow to sniff password from e.g. groovy scripts | 
 
 ## Git repository configuration
 
 Git configuration form contains 3 fields:
- - **checkbox**: Add user/password authentication
- - **input field**: User name
+ - **checkbox**: Add user/secret authentication
+ - **input field**: Username
  - **input password field**: Secret
 
-To enable user/password configuration it is required to enable checkbox, set up user credentials fields and click **Validate** to check if configuration is correct.
+To enable user/secret configuration it is required to enable checkbox, set up user credentials fields and click **Validate** to check if configuration is correct.
 
 If configuration is correct, it is required to click **Update Configuration** to propagate settings to nodes in cluster.
 
@@ -79,7 +79,6 @@ To reload *Easy beans*:
 - Connect to HAC
 - Go to *Easy* > *Extensions*
 - Click *Reload beans*
-
 
 ## Easy extension
 
@@ -153,5 +152,5 @@ You can configure the following properties in your *local.properties* file
 | ------------- | ------------- | ------------- |
 | **easy.loadextensions.startup.enabled** | **true**  |  If **false**, *Easy extensions* will not be deployed at startup |
 | **easy.loadextensions.parrallelism**  | Number of processors of the machine | Indicate the number of threads the server will use to deploy *Easy extensions* |
-| **easy.applicationcontext.include.enabled**  | **false**  | By default, *Easy beans* are loaded for all web applications during deployment. By setting this property to **true**, only web applications indicated in **easy.applicationcontext.include.list** will have *Easy beans* reloaded. Restricting the lost of web application is recommended to reduce the time of deployment. |
+| **easy.applicationcontext.include.enabled**  | **false**  | By default, *Easy beans* are loaded for all web applications during deployment. By setting this property to **true**, only web applications indicated in **easy.applicationcontext.include.list** will have *Easy beans* reloaded. Restricting the list of web application is recommended to reduce the time of deployment. |
 | **easy.applicationcontext.include.list**  | No value | List all web applications separated by a coma that should load *Easy beans* (ex: */easyrest,/easyreport*).  |
