@@ -171,8 +171,6 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                             import de.hybris.platform.jalo.JaloItemNotFoundException
                             import de.hybris.platform.jalo.enumeration.EnumerationManager
 
-                            log = org.slf4j.LoggerFactory.getLogger('easyrest')
-
                             query = ""SELECT {pk}, {creationtime}, {code} FROM {Order}""
                             queryParams = new HashMap<String, Object>()
 
@@ -180,15 +178,20 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                             queryParams.put(""store"", baseStoreService.getBaseStoreForUid(""base store 1""))
 
                             customerUID = parameters.customerUID
-                            if (customerUID != null && userService.isUserExisting(customerUID)) {
-                                query += "" AND {user} = ?customer""
-                                queryParams.put(""customer"", userService.getUserForUID(customerUID))
+                            if (customerUID != null) {
+                                if (!userService.isUserExisting(customerUID)) {
+                                    response.body = new Gson().toJson([results: []])
+                                    return response
+                                } else {
+                                    query += "" AND {user} = ?customer""
+                                    queryParams.put(""customer"", userService.getUserForUID(customerUID))
+                                }
                             }
 
-                            orderGUID = parameters.orderGUID
-                            if (orderGUID != null) {
-                                query += "" AND {guid} LIKE CONCAT('%', CONCAT(?guid, '%'))""
-                                queryParams.put(""guid"", orderGUID)
+                            orderCode = parameters.orderCode
+                            if (orderCode != null) {
+                                query += "" AND {code} LIKE CONCAT('%', CONCAT(?code, '%'))""
+                                queryParams.put(""code"", orderCode)
                             }
 
                             orderStatus = parameters.orderStatus
@@ -199,7 +202,8 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                     queryParams.put(""orderStatus"", orderStatusEnum)
                                     query += "" AND {status} = ?orderStatus""
                                 } catch (JaloItemNotFoundException e) {
-                                    // Do nothing
+                                    response.body = new Gson().toJson([results: []])
+                                    return response
                                 }
                             }
 

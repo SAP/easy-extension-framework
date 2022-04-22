@@ -28,10 +28,10 @@ if (customerUID != null) {
 }
 
 // Filter by order number
-orderGUID = parameters.orderGUID
-if (orderGUID != null) {
-    query += " AND {guid} LIKE CONCAT('%', CONCAT(?guid, '%'))"
-    queryParams.put("guid", orderGUID)
+orderCode = parameters.orderCode
+if (orderCode != null) {
+    query += " AND {code} LIKE CONCAT('%', CONCAT(?code, '%'))"
+    queryParams.put("code", orderCode)
 }
 
 // Filter by order status (a bit messy..)
