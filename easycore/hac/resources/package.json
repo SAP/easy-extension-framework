@@ -12,7 +12,7 @@
   "scripts": {
     "ywatch": "node ../../node/platform.js",
     "prettier": "npx prettier -w src/*/*.{js,html,scss}",
-    "clean": "rimraf static/*",
+    "clean": "rimraf static/css/* static/bundle.*",
     "css:autoprefixer": "postcss -u autoprefixer -r static/css/*.css",
     "css:scss": "node-sass --output-style compressed -o static/css src/scss",
     "css:lint": "stylelint src/scss/*.scss --custom-syntax postcss-scss --fix",
@@ -27,42 +27,48 @@
     "watch:images": "onchange \"src/images\" -- npm run build:images",
     "watch:js": "onchange \"src/js\" -- webpack --mode=development",
     "watch": "run-p serve watch:*",
-    "wa": "run-p ywatch watch"
+    "wa": "run-p ywatch watch:*",
+    "lint": "eslint .",
+    "lint-fix": "npm run lint -- --fix"
   },
   "dependencies": {
-    "lit": "^2.0.2"
+    "core-js": "^3.22.2",
+    "datatables.net": "^1.11.5",
+    "jquery": "^3.5.1",
+    "lit": "^2.0.2",
+    "regenerator-runtime": "^0.13.9"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.16.11",
     "@open-wc/eslint-config": "^4.3.0",
     "autoprefixer": "^10.4.4",
     "babel-loader": "^8.2.3",
-    "browser-sync": "^2.27.9",
+    "browser-sync": "^1.9.2",
+    "chalk": "^5.0.1",
+    "child_process": "^1.0.2",
+    "chokidar": "^3.5.3",
     "eslint": "^8.13.0",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-plugin-import": "^2.26.0",
     "eslint-webpack-plugin": "^3.1.1",
     "htmlnano": "^2.0.0",
-    "imagemin-cli": "^7.0.0",
+    "imagemin-cli": "^2.1.0",
     "node-sass": "^7.0.1",
     "npm-run-all": "^4.1.5",
     "onchange": "^7.1.0",
+    "open": "^8.4.0",
+    "ora": "^6.1.0",
     "postcss-cli": "^9.1.0",
     "postcss-scss": "^4.0.3",
     "posthtml": "^0.16.6",
     "posthtml-cli": "^0.10.0",
     "posthtml-modules": "^0.8.0",
     "prettier": "^2.4.1",
+    "properties-reader": "^2.2.0",
     "stylelint": "^14.6.0",
     "stylelint-config-standard": "^25.0.0",
     "webpack": "^5.70.0",
-    "webpack-cli": "^4.9.2",
-    "chalk": "^5.0.1",
-    "child_process": "^1.0.2",
-    "chokidar": "^3.5.3",
-    "open": "^8.4.0",
-    "ora": "^6.1.0",
-    "properties-reader": "^2.2.0"
+    "webpack-cli": "^4.9.2"
   },
   "prettier": {
     "useTabs": false,
@@ -81,6 +87,27 @@
     "env": {
       "browser": true,
       "es6": true
+    },
+    "rules": {
+      "semi": [
+        "warn",
+        "always"
+      ],
+      "quotes": [
+        "error",
+        "single"
+      ],
+      "no-console": "off",
+      "no-restricted-syntax": [
+        "error",
+        {
+          "selector": "CallExpression[callee.object.name='console'][callee.property.name!=/^(log|warn|error|info|trace)$/]",
+          "message": "Unexpected property on console object was called"
+        }
+      ]
     }
+  },
+  "stylelint": {
+    "rules": {}
   }
 }

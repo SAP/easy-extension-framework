@@ -1,5 +1,4 @@
-import { LitElement, html, css } from 'lit';
-
+import { LitElement, html } from 'lit';
 export default class EasyExtensions extends LitElement {
   static get properties() {
     return {
@@ -12,12 +11,8 @@ export default class EasyExtensions extends LitElement {
     this.resultsUrl = '';
   }
 
-  static get styles() {
-    return css`
-      @import 'https://unpkg.com/fundamental-styles@latest/dist/fundamental-styles.css';
-      @import 'https://unpkg.com/@sap-theming/theming-base-content/content/Base/baseLib/sap_fiori_3/css_variables.css';
-      @import 'https://unpkg.com/fundamental-styles@latest/dist/theming/sap_fiori_3.css';
-    `;
+  createRenderRoot() {
+    return this;
   }
 
   render() {
@@ -47,4 +42,4 @@ export default class EasyExtensions extends LitElement {
   }
 }
 
-customElements.define('hac-extensions', EasyExtensions);
+customElements.define('easy-extensions', EasyExtensions);

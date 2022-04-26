@@ -154,3 +154,65 @@ You can configure the following properties in your *local.properties* file
 | **easy.loadextensions.parrallelism**  | Number of processors of the machine | Indicate the number of threads the server will use to deploy *Easy extensions* |
 | **easy.applicationcontext.include.enabled**  | **false**  | By default, *Easy beans* are loaded for all web applications during deployment. By setting this property to **true**, only web applications indicated in **easy.applicationcontext.include.list** will have *Easy beans* reloaded. Restricting the list of web application is recommended to reduce the time of deployment. |
 | **easy.applicationcontext.include.list**  | No value | List all web applications separated by a coma that should load *Easy beans* (ex: */easyrest,/easyreport*).  |
+
+
+## Errors
+
+Found error while running validate, reload beans, redeploy extensions
+
+```
+INFO  [ForkJoinPool-9-worker-27] [DefaultImportService] Starting import synchronous using cronjob with code=0000099F
+INFO  [ForkJoinPool-9-worker-27] (0000099F) [ImpExImportJob] Starting ImpEx cronjob "ImpEx-Import"
+INFO  [ForkJoinPool-9-worker-27] (0000099F) [Importer] Finished 1 pass in 0d 00h:00m:00s:015ms - processed: 5, no lines dumped (last pass 0)
+INFO  [ForkJoinPool-9-worker-27] [DefaultImportService] Import was successful (using cronjob with code=0000099F)
+ERROR [ForkJoinPool-9-worker-13] [DefaultEasyExtensionService] Load beans for Easy Extension flexiblesearch failed
+groovy.util.ResourceException: Cannot open URL: file:/Users/i303764/SAPDevelop/src/cx-boosters/env/commerce-cloud-emea-sandbox/core-customize/hybris/temp/hybris/easy_extensions/flexiblesearch/EasyBeans.groovy
+	at groovy.util.GroovyScriptEngine.getResourceConnection(GroovyScriptEngine.java:406) ~[groovy-2.5.5.jar:2.5.5]
+	at groovy.util.GroovyScriptEngine.loadScriptByName(GroovyScriptEngine.java:541) ~[groovy-2.5.5.jar:2.5.5]
+	at groovy.util.GroovyScriptEngine.createScript(GroovyScriptEngine.java:601) ~[groovy-2.5.5.jar:2.5.5]
+	at groovy.util.GroovyScriptEngine.run(GroovyScriptEngine.java:588) ~[groovy-2.5.5.jar:2.5.5]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.loadBeansWithGroovyEngine(DefaultEasyExtensionService.java:425) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.loadBeans(DefaultEasyExtensionService.java:372) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.loadBeans(DefaultEasyExtensionService.java:316) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.initExtension(DefaultEasyExtensionService.java:246) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.loadEasyExtension(DefaultEasyExtensionService.java:230) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.loadEasyExtension(DefaultEasyExtensionService.java:183) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.lambda$4(DefaultEasyExtensionService.java:165) ~[classes/:?]
+	at java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183) [?:?]
+	at java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:177) [?:?]
+	at java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:177) [?:?]
+	at java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:948) [?:?]
+	at java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:484) [?:?]
+	at java.util.stream.ForEachOps$ForEachTask.compute(ForEachOps.java:290) [?:?]
+	at java.util.concurrent.CountedCompleter.exec(CountedCompleter.java:746) [?:?]
+	at java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:290) [?:?]
+	at java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1020) [?:?]
+	at java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1656) [?:?]
+	at java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1594) [?:?]
+	at java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:183) [?:?]
+ERROR [ForkJoinPool-9-worker-13] [DefaultEasyExtensionService] Load beans for Easy Extension flexiblesearch failed
+groovy.util.ResourceException: Cannot open URL: file:/Users/i303764/SAPDevelop/src/cx-boosters/env/commerce-cloud-emea-sandbox/core-customize/hybris/temp/hybris/easy_extensions/flexiblesearch/EasyBeans.groovy
+	at groovy.util.GroovyScriptEngine.getResourceConnection(GroovyScriptEngine.java:406) ~[groovy-2.5.5.jar:2.5.5]
+	at groovy.util.GroovyScriptEngine.loadScriptByName(GroovyScriptEngine.java:541) ~[groovy-2.5.5.jar:2.5.5]
+	at groovy.util.GroovyScriptEngine.createScript(GroovyScriptEngine.java:601) ~[groovy-2.5.5.jar:2.5.5]
+	at groovy.util.GroovyScriptEngine.run(GroovyScriptEngine.java:588) ~[groovy-2.5.5.jar:2.5.5]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.loadBeansWithGroovyEngine(DefaultEasyExtensionService.java:425) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.loadBeans(DefaultEasyExtensionService.java:372) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.loadBeans(DefaultEasyExtensionService.java:316) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.initExtension(DefaultEasyExtensionService.java:246) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.loadEasyExtension(DefaultEasyExtensionService.java:230) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.loadEasyExtension(DefaultEasyExtensionService.java:183) ~[classes/:?]
+	at com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService.lambda$4(DefaultEasyExtensionService.java:165) ~[classes/:?]
+	at java.util.stream.ForEachOps$ForEachOp$OfRef.accept(ForEachOps.java:183) [?:?]
+	at java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:177) [?:?]
+	at java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:177) [?:?]
+	at java.util.Spliterators$ArraySpliterator.forEachRemaining(Spliterators.java:948) [?:?]
+	at java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:484) [?:?]
+	at java.util.stream.ForEachOps$ForEachTask.compute(ForEachOps.java:290) [?:?]
+	at java.util.concurrent.CountedCompleter.exec(CountedCompleter.java:746) [?:?]
+	at java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:290) [?:?]
+	at java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1020) [?:?]
+	at java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1656) [?:?]
+	at java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1594) [?:?]
+	at java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:183) [?:?]
+```

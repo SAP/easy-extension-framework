@@ -1,4 +1,8 @@
 /* eslint-disable no-unused-vars */
-import ee from './easy-extensions';
-import eh from './easy-hac';
-import er from './easy-repoform';
+import './easyextensions';
+import './easy-extensions';
+import './easy-hac';
+import './easy-repoform';
+
+import 'core-js/stable';
+import 'regenerator-runtime/runtime';
