@@ -147,7 +147,7 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                 },
                                 ""widget"": {
                                     ""icon"": ""columns"",
-                                    ""text"": ""Widget"",
+                                    ""text"": ""Hello World"",
                                     ""link"": ""/widget""
                                 },
                                  ""search-widget"": {
