@@ -273,7 +273,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .formParam("name", "Yannick")
                 .formParam("name", "Robin")
                 .when()
-                .post("https://localhost:9002/easyrest/testPOST_Form_ParametersValues")
+                .post("https://localhost:9002/easyrest/testPostFormParametersValues")
                 .then()
                 .body(equalTo("hello Yannick Robin"))
                 .statusCode(200);
@@ -298,7 +298,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         given()
                 .auth().preemptive().oauth2(accessToken).
                 when()
-                .get("https://localhost:9002/easyrest/getcurrentuser")
+                .get("https://localhost:9002/easyrest/testGetCurrentUser")
                 .then()
                 .body(equalTo("Current user name: Administrator"))
                 .statusCode(200);
@@ -334,7 +334,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .contentType(ContentType.JSON)
                 .body(query)
                 .when()
-                .post("https://localhost:9002/easyrest/flexsearchtotalcount")
+                .post("https://localhost:9002/easyrest/testFlexsearchtotalcount")
                 .then()
                 .body(equalTo("0"))
                 .statusCode(200);

@@ -149,7 +149,7 @@
 									<editorArea:value>10</editorArea:value>
 						</editorArea:editor-parameter>
 						</editorArea:attribute>
-   						<editorArea:attribute qualifier="SwaggerRequestSchema" >
+   						<editorArea:attribute qualifier="SwaggerRequestBody" >
 		    					<editorArea:editor-parameter>
 									<editorArea:name>rows</editorArea:name>
 									<editorArea:value>10</editorArea:value>

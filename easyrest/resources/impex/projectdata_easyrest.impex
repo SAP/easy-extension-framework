@@ -1,8 +1,8 @@
 INSERT_UPDATE EasyRestGroup;Name[unique=true]
                            ;Test
                            
-INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestSchema[allownull=true];SwaggerResponses[allownull=true]
-;testGET;Test;testGet;true;false;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestBody[allownull=true];SwaggerResponses[allownull=true]
+;testGet;Test;testGet;true;false;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 
 if (parameters.firstname == null)
@@ -15,7 +15,7 @@ else {
    response.'body' = 'hello ' + firstname
 }
 
-return response";testGET summary;testGET description;"[
+return response";testGet summary;testGet description;"[
     {
         ""in"":""query"",
         ""name"":""firstname"",
@@ -76,63 +76,98 @@ return response";;;"[
         }
     }
 }"
-                        ;testPOST_JSON;Test;testPostJSON;true;false;POST;NONE;JSON;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testPostJSON;Test;testPostJSON;true;false;POST;NONE;JSON;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('body :' + body);
 response.'body' = 'hello ' + body.firstname
 return response";;;;"{
-    ""type"": ""object"",
-        ""properties"": {
-            ""firstname"": { 
-                ""description"": ""Your first name"",
-                ""type"": ""string""
+   ""content"":{
+      ""application/json"":{
+         ""schema"":{
+            ""type"":""object"",
+            ""properties"":{
+               ""firstname"":{
+                  ""description"":""Your first name"",
+                  ""type"":""string""
+               },
+               ""lastname"":{
+                  ""description"":""Your last name"",
+                  ""type"":""string""
+               }
             },
-            ""lastname"": {
-                ""description"": ""Your last name"",
-                ""type"": ""string""
-            }
-        },
-    ""required"": [""firstname""] 
+            ""required"":[
+               ""firstname""
+            ]
+         }
+      }
+   }
 }";;
-					   ;testPOST_Form;Test;testPostForm;true;false;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+					   ;testPostForm;Test;testPostForm;true;false;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+log.info('parameters :' + parameters);
+response.'body' = 'hello ' + parameters.firstname;
+return response";;;;"{
+    ""content"":{
+       ""application/x-www-form-urlencoded"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""firstname"":{
+                   ""description"":""Your first name"",
+                   ""type"":""string""
+                },
+                ""lastname"":{
+                   ""description"":""Your last name"",
+                   ""type"":""string""
+                }
+             },
+             ""required"":[
+                ""firstname""
+             ]
+          }
+       }
+    }
+ }";;
+					   ;testPostFormCSRF;Test;testPostFormCSRF;true;true;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters);
 response.'body' = 'hello ' + parameters.firstname;
 return response";;;"[
     {
-        ""in"":""form"",
-        ""name"":""firstname"",
-        ""description"":""Your firstname"",
+        ""in"":""cookie"",
+        ""name"":""XSRF-TOKEN"",
+        ""description"":""CSRF token"",
         ""required"":true,
         ""type"":""string""
-    },
-    {
-        ""in"":""form"",
-        ""name"": ""lastname"",
-        ""description"": ""Your last name"",
-        ""type"": ""string""
     }
-]";;;
-					   ;testPOST_FormCSRF;Test;testPostFormCSRF;true;true;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
-log.info('parameters :' + parameters);
-response.'body' = 'hello ' + parameters.firstname;
-return response";;;;"{
-    ""type"": ""object"",
-        ""properties"": {
-            ""firstname"": { 
-                ""description"": ""Your first name"",
-                ""type"": ""string""
-            },
-            ""lastname"": {
-                ""description"": ""Your last name"",
-                ""type"": ""string""
-            }
-        },
-    ""required"": [""firstname""] 
-}";;
+]";"{
+    ""content"":{
+       ""application/x-www-form-urlencoded"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""firstname"":{
+                   ""description"":""Your first name"",
+                   ""type"":""string""
+                },
+                ""lastname"":{
+                   ""description"":""Your last name"",
+                   ""type"":""string""
+                },
+                ""_csrf"":{
+                   ""description"":""CSRF token"",
+                   ""type"":""string""
+                }
+             },
+             ""required"":[
+                ""firstname""
+             ]
+          }
+       }
+    }
+ }";;
                         ;testOAuth;Test;testOAuth;true;false;GET;OAuth;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
 return response";;;;;;
-                        ;getcurrentuser;Test;getcurrentuser;true;false;GET;OAuth;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                        ;testGetCurrentUser;Test;testGetCurrentUser;true;false;GET;OAuth;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 name = userService.getCurrentUser().getName()
 response.body = 'Current user name: ' + name
 return response";;;;;;
@@ -166,21 +201,29 @@ return response";;;;;"{
         }
     }
 }";
-                        ;flexsearchtotalcount;Test;flexsearchtotalcount;true;false;POST;NONE;JSON;TEXT;;;;"catVersion = catalogVersionService.getCatalogVersion('Default', 'Online');
+                        ;testFlexsearchtotalcount;Test;testFlexsearchtotalcount;true;false;POST;NONE;JSON;TEXT;;;;"catVersion = catalogVersionService.getCatalogVersion('Default', 'Online');
 catalogVersionService.setSessionCatalogVersions(Collections.singleton(catVersion)); 
 query = body.query;
 searchResult = flexibleSearchService.search(query);
 response.'body' = searchResult.getTotalCount().toString();
 return response";;;;"{
-    ""type"": ""object"",
-        ""properties"": {
-            ""query"": { 
-                ""description"": ""Flexible search query"",
-                ""type"": ""string""
-            }
-        },
-    ""required"": [""query""] 
-}";"{
+    ""content"":{
+       ""application/json"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""query"":{
+                   ""description"":""Flexible search query"",
+                   ""type"":""string""
+                }
+             },
+             ""required"":[
+                ""query""
+             ]
+          }
+       }
+    }
+ }";"{
 ""200"":
     {
         ""description"" : ""Return the total count of the query"",
@@ -216,21 +259,6 @@ return response";;;;;;
 response.'body' = 'Date: ' + new java.text.SimpleDateFormat('dd/MM/yyyy HH:mm:ss').format(new Date())
 
 return response";;;;;;
-                        ;cacheStats;Test;cacheStats;true;false;GET;NONE;NONE;TEXT;NO_CACHE;0;-1;"response.'responseCode' = 200;
-responseBody = new StringBuilder('Cache stats:');
-responseBody.append('\n');
-cacheManager = net.sf.ehcache.CacheManager.getInstance();
-cacheNames = cacheManager.getCacheNames().sort();
-cacheNames.each {it ->
-      cc = cacheManager.getCache(it);
-      responseBody.append('\t');
-      responseBody.append(it + ' | Size: '+cc.getSize());
-      responseBody.append('\n');
-}
-response.'body' = responseBody.toString();
-return response";;;;;;
-
-
                         ;testStream;Test;testStream;true;false;GET;NONE;NONE;STREAM;NO_CACHE;0;-1;"media = mediaService.getMedia(parameters.media);
 stream = mediaService.getStreamFromMedia(media);
 size = media.getSize();
@@ -273,19 +301,25 @@ files.each {it -> msg += it.submittedFileName + ' : '+it.size +' bytes'}
 
 response.'responseCode' = 200;
 response.'body' = msg;
-return response";fileupload test;fileupload test;;"
-{
-""type"": ""object"",
-        ""properties"": {
-            ""file"": {
-                ""description"": ""File to be uploaded"",
-                ""type"": ""string"",
-                ""format"": ""binary""
-            }
-        },
-    ""required"": [""file""]
-}
-";
+return response";fileupload test;fileupload test;;"{
+    ""content"":{
+       ""multipart/form-data"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""file"":{
+                   ""description"":""File to be uploaded"",
+                   ""type"":""string"",
+                   ""format"":""binary""
+                }
+             },
+             ""required"":[
+                ""file""
+             ]
+          }
+       }
+    }
+ }";
 
                         ;testCreatemedia;Test;testCreatemedia;true;false;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"import de.hybris.platform.core.model.media.MediaModel;
 import de.hybris.platform.servicelayer.media.MediaService;
@@ -299,19 +333,26 @@ mediaService.addVersionStreamForMedia(media, 'EasyRestVersion', it.getInputStrea
 
 response.'responseCode' = 200;
 response.'body' = 'OK';
-return response";create media test;create media test;;"
-{
-""type"": ""object"",
-        ""properties"": {
-            ""file"": {
-                ""description"": ""Media"",
-                ""type"": ""string"",
-                ""format"": ""binary""
-            }
-        },
-    ""required"": [""file""]
-}";
-INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestSchema[allownull=true];SwaggerResponses[allownull=true]
+return response";create media test;create media test;;"{
+    ""content"":{
+       ""multipart/form-data"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""file"":{
+                   ""description"":""Media"",
+                   ""type"":""string"",
+                   ""format"":""binary""
+                }
+             },
+             ""required"":[
+                ""file""
+             ]
+          }
+       }
+    }
+ }";
+INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestBody[allownull=true];SwaggerResponses[allownull=true]
 ;testGetParametersValues;Test;testGetParametersValues;true;false;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 log.info('parameters :' + parametersValues.toString());
@@ -351,8 +392,8 @@ return response";;;"[
         }
     }
 }";
-INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestSchema[allownull=true];SwaggerResponses[allownull=true]
-;testPOST_Form_ParametersValues;Test;testPOST_Form_ParametersValues;true;false;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestBody[allownull=true];SwaggerResponses[allownull=true]
+;testPostFormParametersValues;Test;testPostFormParametersValues;true;false;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 log.info('parameters :' + parametersValues.toString());
 
@@ -368,17 +409,26 @@ else {
       }
 }
 
-return response";;;"[
-    {
-        ""in"":""form"",
-        ""name"":""name"",
-        ""description"":""Your names"",
-        ""required"":true,
-        ""schema"":{
-           ""type"":""array""
-        }
+return response";;;;"{
+    ""content"":{
+       ""application/x-www-form-urlencoded"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""name"":{
+                   ""description"":""Your  names"",
+                   ""type"":""array""
+                }
+             }
+          },
+          ""encoding"":{
+             ""name"":{
+                ""style"":""form""
+             }
+          }
+       }
     }
-]";;"{
+ }";"{
 ""200"":
     {
         ""description"" : ""Hello message"",

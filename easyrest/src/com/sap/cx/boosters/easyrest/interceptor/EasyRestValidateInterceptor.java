@@ -22,9 +22,9 @@ public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRest
 			InterceptorException ie = new InterceptorException("Swagger Parameters is not a valid JSON format");
 			throw ie;
 		}
-		if (!easyRestService.isValidJSON(easyRestModel.getSwaggerRequestSchema()))
+		if (!easyRestService.isValidJSON(easyRestModel.getSwaggerRequestBody()))
 		{
-			InterceptorException ie = new InterceptorException("Swagger Request schema is not a valid JSON format");
+			InterceptorException ie = new InterceptorException("Swagger Request body is not a valid JSON format");
 			throw ie;
 		}
 		if (!easyRestService.isValidJSON(easyRestModel.getSwaggerResponses()))
