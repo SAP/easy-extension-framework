@@ -16,7 +16,9 @@ import com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler;
 import groovy.json.JsonSlurper;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -69,7 +71,7 @@ public class EasyRestController {
 		}
 
 		//execute Groovy
-	    final EasyRestContext ctx = buildContext(easyRestRequestHandler.getBody(), easyRestRequestHandler.getPath(), easyRestRequestHandler.getParameters(), easyRestRequestHandler.getHeaders(), easyRestRequestHandler.getParts(), easyrest);
+	    final EasyRestContext ctx = buildContext(easyRestRequestHandler.getPath(), easyRestRequestHandler.getParameters(), easyRestRequestHandler.getPathParameters(), easyRestRequestHandler.getBody(), easyRestRequestHandler.getHeaders(), easyRestRequestHandler.getParts(), easyrest);
 		EasyRestResponse response;
         String springBean = easyrest.getSpringBean();
 		if (springBean != null && !springBean.equals(""))
@@ -83,11 +85,19 @@ public class EasyRestController {
 		return easyRestResponseHandler.getResponse(easyrest, response);
 	}
 	
-    private EasyRestContext buildContext(String body, String path, Map<String, String> parameters, Map<String, String> requestHeaders, Collection<Part> parts, EasyRestModel easyrest) {
+    private EasyRestContext buildContext(String path, Map<String, String[]> parameters, Map<String, String> pathParameters, String body, Map<String, String> requestHeaders, Collection<Part> parts, EasyRestModel easyrest) {
         EasyRestContext ctx = new EasyRestContext();
 
         ctx.setPath(path);
-        ctx.setParameters(parameters);
+        
+        Map<String, String> myParameters = new HashMap<String, String>();
+        for(Entry<String, String[]> parameter : parameters.entrySet()) {
+        	myParameters.put(parameter.getKey(), parameter.getValue()[0]);
+        }
+        ctx.setParameters(myParameters);
+        
+        ctx.setParametersValues(parameters);        
+        ctx.setPathParameters(pathParameters);        
 
         if (body != null && easyrest.getFormat().equals(RequestDataFormat.JSON))
         {

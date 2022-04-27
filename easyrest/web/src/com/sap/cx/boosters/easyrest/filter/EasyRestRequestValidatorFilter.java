@@ -83,12 +83,12 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
         String method = requestHandler.getMethod();
         String ctxPath = requestHandler.getPath();
         String contentType = requestHandler.getContentType();
-        Map<String, String> parameters = requestHandler.getParameters();
+        Map<String, String[]> parameters = requestHandler.getParameters();
         Map<String, String> requestHeaders = requestHandler.getHeaders();
         String body = requestHandler.getBody();
         Collection<Part> parts = requestHandler.getParts();
         
-        LOG.debug("path:{}\n content-type:{}\n method:{}\n parameterMap:{}\n headers:{}\n parts: {}\n body:{}\n", ctxPath, contentType, method, parameters, requestHeaders, parts, body);
+        LOG.debug("path:{}\n content-type:{}\n method:{}\n parameters:{}\n headers:{}\n parts: {}\n body:{}\n", ctxPath, contentType, method, parameters, requestHeaders, parts, body);
     }
     
     private void logResponse(HttpServletResponse httpServletResponse) {

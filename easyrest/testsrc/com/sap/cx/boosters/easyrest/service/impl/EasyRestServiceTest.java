@@ -66,7 +66,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
-    }
+    } 
 
     @Test
     public void
@@ -96,17 +96,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .then()
                 .body(equalTo("Invalid method"))
                 .statusCode(404);
-    }
-
-    @Test
-    public void
-    test_path_parameters() {
-        when()
-                .get("https://localhost:9002/easyrest/testPathParameters/{firstname}/{lastname}", "Yannick", "Robin")
-                .then()
-                .body(equalTo("hello Yannick Robin"))
-                .statusCode(200);
-    }
+    } 
 
     @Test
     public void
@@ -169,7 +159,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 	        .then()
 	        .body(equalTo("Invalid CSRF token"))
 	        .statusCode(403);
-    }    
+    }  
 
     @Test
     public void
@@ -254,7 +244,41 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
     }
+    
+    @Test
+    public void
+    test_path_parameters() {
+        when()
+                .get("https://localhost:9002/easyrest/testPathParameters/{firstname}/{lastname}", "Yannick", "Robin")
+                .then()
+                .body(equalTo("hello Yannick Robin"))
+                .statusCode(200);
+    }
+    
+    @Test
+    public void
+    test_get_parametersValues() {
+        when()
+                .get("https://localhost:9002/easyrest/testGetParametersValues?name={name1}&name={name2}", "Yannick", "Robin")
+                .then()
+                .body(equalTo("hello Yannick Robin"))
+                .statusCode(200);
+    }  
 
+    @Test
+    public void
+    test_post_form_parametersValues() {
+        given()
+                .contentType(ContentType.URLENC)
+                .formParam("name", "Yannick")
+                .formParam("name", "Robin")
+                .when()
+                .post("https://localhost:9002/easyrest/testPOST_Form_ParametersValues")
+                .then()
+                .body(equalTo("hello Yannick Robin"))
+                .statusCode(200);
+    }  
+    
     @Test
     public void
     test_get_current_user() {
@@ -396,6 +420,26 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .body(startsWith("Date:"))
                 .body(equalTo(body));
     }
+    
+    @Test
+    public void
+    test_cache_over_ttl() {
+        Response response = when().get("https://localhost:9002/easyrest/testCacheTTL");
+        String body = response.body().asString();
+
+        try {
+        	//More than 5 sec defaultTTL
+			Thread.sleep(6000);
+		} catch (InterruptedException e) {
+			e.printStackTrace();
+		}
+        
+        when()
+                .get("https://localhost:9002/easyrest/testCacheTTL")
+                .then()
+                .body(startsWith("Date:"))
+                .body(not(equalTo(body)));
+    }    
 
     @Test
     public void

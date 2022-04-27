@@ -44,29 +44,14 @@ public class EasyRestRequestHandler {
         return contentType;
     }
 
-    @SuppressWarnings("unchecked")
-	public Map<String, String> getParameters() {
-        Map<String, String> parameters = new HashMap<String, String>();
-
-        Map<String, String[]> parameterMap = getRequest().getParameterMap();
-        LOG.info("parameters :" + parameterMap.size());      
-        
-        for (var parameter : parameterMap.entrySet())
-        {
-        	LOG.info("parameter :" + parameter);
-        	LOG.info("parameter value :" + parameter.getValue());
-            //For sake of simplicity in the Groovy script, let's consider we will have only one value
-            //@TODO Convert to comma-separated ('value1', 'value2') when we have multiple values
-            parameters.put(parameter.getKey(), parameter.getValue()[0]);
-        }
-
-        //Add path parameters
-        Map<String, String> pathParameters = (Map<String, String>) getRequest().getAttribute("EasyRestRequestHandlerPathParameters");
-        if (pathParameters != null)
-        	parameters.putAll(pathParameters);
-        
-        return parameters;
+	public Map<String, String[]> getParameters() {
+        return getRequest().getParameterMap();
     }
+    
+	@SuppressWarnings("unchecked")
+	public Map<String, String> getPathParameters() {        
+        return (Map<String, String>) getRequest().getAttribute("EasyRestRequestHandlerPathParameters");
+    }    
 
     public Map<String, String> getHeaders() {
         Map<String, String> map = new HashMap<String, String>();

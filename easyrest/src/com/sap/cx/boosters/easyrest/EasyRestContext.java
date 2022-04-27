@@ -17,6 +17,10 @@ public class EasyRestContext {
     private String springBean;    
 
     private Map<String, String> parameters;
+    
+    private Map<String, String[]> parametersValues;    
+   
+    private Map<String, String> pathParameters;
 
     private Map<String, String> requestHeaders;
 
@@ -70,6 +74,22 @@ public class EasyRestContext {
     public void setParameters(Map<String, String> parameters) {
         this.parameters = parameters;
     }
+    
+    public Map<String, String[]> getParametersValues() {
+        return new TreeMap<>(parametersValues);
+    }
+
+    public void setParametersValues(Map<String, String[]> parametersValues) {
+        this.parametersValues = parametersValues;
+    }    
+    
+	public Map<String, String> getPathParameters() {
+		return pathParameters;
+	}
+
+	public void setPathParameters(Map<String, String> pathParameters) {
+		this.pathParameters = pathParameters;
+	}    
 
     public Map<String, String> getRequestHeaders() {
         return requestHeaders;
@@ -115,6 +135,8 @@ public class EasyRestContext {
         Map<String, Object> ctx = new HashMap<String, Object>();
         ctx.put("path", path);
         ctx.put("parameters", parameters);
+        ctx.put("parametersValues", parametersValues);
+        ctx.put("pathParameters", pathParameters);        
         ctx.put("body", body);
         ctx.put("springBean", springBean);
         ctx.put("script", script);
@@ -133,18 +155,22 @@ public class EasyRestContext {
         return path.equals(that.path)
                 && springBean.equals(that.springBean)        		
                 && script.equals(that.script)
+                //@TODO Need to change the comparison so it does not consider the order
                 && parameters.equals(that.parameters)
+                && pathParameters.equals(that.pathParameters)                
                 && body.equals(that.body)
                 && easyRest.equals(that.easyRest);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(path, springBean, script, parameters, body, easyRest);
+        return Objects.hash(path, springBean, script, parameters, pathParameters, body, easyRest);
     }
     
     @Override
     public String toString() {
         return toMap().toString();
-    }    
+    }
+
+  
 }
