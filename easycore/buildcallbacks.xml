@@ -123,20 +123,9 @@
 			</sequential>
 	</macrodef>
 	
-    <!-- 
-	    Called whenever 'ant ear' is used. this callback can be used to modify the content of the ear file
-	
-	     ${ear.path}: 			path to ear
-	 -->
-    	
-    <macrodef name="easycore_before_ear">
-        		
-        <sequential>
-            			
-            <!-- you can do anything before the EAR file is being packed -->
-            		
-        </sequential>
-        	
-    </macrodef>
+	<patternset id="easycore.localization.pattern">
+		<patternset refid="localization.defaultpattern" />
+		<include name="**/labels_*.properties" />
+	</patternset>
     
 </project>

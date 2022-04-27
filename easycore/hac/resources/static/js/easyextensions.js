@@ -1,5 +1,3 @@
-import jQuery from 'jquery';
-
 jQuery(() => {
   const dataUrl = jQuery('#Extn-List').attr('config-data-url');
   const dataTable = jQuery('#Extn-List').dataTable({

@@ -27,14 +27,11 @@
     "watch:images": "onchange \"src/images\" -- npm run build:images",
     "watch:js": "onchange \"src/js\" -- webpack --mode=development",
     "watch": "run-p serve watch:*",
-    "wa": "run-p ywatch watch:*",
-    "lint": "eslint .",
-    "lint-fix": "npm run lint -- --fix"
+    "wa": "run-p ywatch watch:*"
   },
   "dependencies": {
     "core-js": "^3.22.2",
-    "datatables.net": "^1.11.5",
-    "jquery": "^3.5.1",
+    "fiori-fundamentals": "^1.7.9",
     "lit": "^2.0.2",
     "regenerator-runtime": "^0.13.9"
   },
