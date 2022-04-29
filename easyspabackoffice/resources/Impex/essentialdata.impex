@@ -245,7 +245,8 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                             if(sortingDirection != null){
                                 if(sortingDirection == ""Ascending""){
                                     query += "" ASC""
-                                 }if(sortingDirection == ""Descending""){
+                                 }
+                                if(sortingDirection == ""Descending""){
                                     query += "" DESC""
                                  }
                             }
