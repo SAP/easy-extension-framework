@@ -70,6 +70,29 @@ if (toDate != null && isValidDate(toDate)) {
     queryParams.put("toDate", toDate)
 }
 
+orderBy = parameters.sortingType
+if (orderBy != null){
+    if(orderBy == "Order Number"){
+           query += " ORDER BY {code} "
+        }
+     if(orderBy == "Customer UID"){
+           query += " ORDER BY {user}"
+        }
+     if(orderBy == "Order Date"){
+           query += " ORDER BY {creationtime} "
+        }
+ }
+
+ sortingDirection = parameters.sortingDirection
+ if (sortingDirection != null){
+     if (sortingDirection == "Ascending"){
+         query += " ASC"
+     }
+ if (sortingDirection == "Descending"){
+     query += " DESC"
+    }
+}
+
 // Optional pagination
 pageSize = parameters.pageSize
 currentPage = parameters.currentPage
