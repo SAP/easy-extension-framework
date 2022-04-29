@@ -8,7 +8,7 @@ INSERT_UPDATE EasyRestGroup;Name[unique=true]
                            ;EasyBackoffice
 
 
-INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestSchema[allownull=true];SwaggerResponses[allownull=true]
+INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestBody[allownull=true];SwaggerResponses[allownull=true]
                         ;easybackofficegetuser;EasyBackoffice;easybackofficegetuser;true;false;GET;JWT;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
                             name = userService.getCurrentUser().getName()
                             response.body =  name
