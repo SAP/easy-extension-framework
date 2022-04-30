@@ -8,6 +8,7 @@ module.exports = {
   output: {
     path: `${__dirname}/static`,
     filename: 'bundle.js',
+    clean: true,
   },
   module: {
     rules: [{

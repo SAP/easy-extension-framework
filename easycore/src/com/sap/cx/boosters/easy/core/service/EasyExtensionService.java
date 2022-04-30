@@ -15,8 +15,6 @@ public interface EasyExtensionService
 
 	void reloadEasyExtensions(String secret) throws Exception;
 
-	void reloadEasyBeans(String secret) throws Exception;
-
 	void reloadEasyExtensions(boolean pullRepo, boolean initProperties, boolean loadBeans, boolean initImpex, boolean initScript,
 			String secret) throws Exception;
 

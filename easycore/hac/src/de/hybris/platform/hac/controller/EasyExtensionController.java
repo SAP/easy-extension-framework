@@ -12,7 +12,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 import javax.annotation.Resource;
 
@@ -68,18 +67,16 @@ public class EasyExtensionController
 	@GetMapping(value = "extensions")
 	public String listExtensions(final Model model)
 	{
-		final Configuration c = configurationService.getConfiguration();
+		final Configuration c = getConfigurationService().getConfiguration();
 		final String repoURL = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
 		final String repoBranch = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, MAIN);
 		final String userId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID);
 		final String secret = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET);
-		final boolean shouldStoreSecret = c.getBoolean(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET_STORE_FLAG, false);
 
 		model.addAttribute("repoURL", repoURL);
 		model.addAttribute("repoBranch", repoBranch);
 		model.addAttribute("userId", userId);
-		model.addAttribute("secret", "");
-		model.addAttribute("shouldStoreSecret", shouldStoreSecret);
+		model.addAttribute("secret", secret);
 
 		final List<EasyExtension> extensions = new ArrayList<>();
 
@@ -99,7 +96,7 @@ public class EasyExtensionController
 		try
 		{
 			getExtensionService().reloadEasyExtensions(secret);
-			final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
+			final String clusterId = getConfigurationService().getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
 			eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYEXTENSIONS));
 		}
 		catch (final Exception ex)
@@ -111,45 +108,15 @@ public class EasyExtensionController
 		return "configparam.redeploy.ext.event.success";
 	}
 
-	@PostMapping("redeployBeans")
-	@ResponseBody
-	public String redeployBeans(@RequestParam(required = false)
-	final String secret, final Model model)
-	{
-		try
-		{
-			getExtensionService().reloadEasyBeans(secret);
-			final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-			eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYBEANS));
-		}
-		catch (final Exception ex)
-		{
-			LOG.error("Reload Extensions Failed: ", ex);
-			return "configparam.redeploy.beans.error";
-		}
-
-		return "configparam.redeploy.beans.event.success";
-	}
-
-	@PostMapping("validate")
-	@ResponseBody
-	public String validate(@RequestParam
-	final String repoURL, @RequestParam
-	final String repoBranch, @RequestParam(required = false)
-	final String userId, @RequestParam(required = false)
-	final String secret, @RequestParam(name = "add-authentication", required = false)
-	final String credentials) throws Exception
+	protected GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret)
+			throws Exception
 	{
 		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
-		final Configuration c = configurationService.getConfiguration();
-
-		final Boolean creds = StringUtils.isNotEmpty(Optional.ofNullable(credentials).orElse(null));
-
 		final String tmpdir = Files.createTempDirectory("gitValidations").toFile().getAbsolutePath();
 
-		final GIT_STATUS result = easyGitService.pullRepo(repoURL, repoBranch, tmpdir, userId, secret, creds);
+		final GIT_STATUS result = easyGitService.pullRepo(repoURL, repoBranch, tmpdir, userId, secret);
 		FileSystemUtils.deleteRecursively(Paths.get(tmpdir));
-		return result.name();
+		return result;
 	}
 
 	@PostMapping("configUpdate")
@@ -158,18 +125,25 @@ public class EasyExtensionController
 	final String repoURL, @RequestParam
 	final String repoBranch, @RequestParam(required = false)
 	final String userId, @RequestParam(required = false)
-	final String secret, @RequestParam(name = "add-authentication", required = false)
-	final String credentials) throws Exception
+	final String secret) throws Exception
 	{
 		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
-		final Configuration c = configurationService.getConfiguration();
+		final Configuration c = getConfigurationService().getConfiguration();
 		final String currRepoURL = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
 		final String currRepoBranch = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH);
 		final String currUserId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID);
 		final String currSecret = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET);
-		final boolean shouldStoreSecret = c.getBoolean(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET_STORE_FLAG, false);
-		final Boolean creds = StringUtils.isNotEmpty(Optional.ofNullable(credentials).orElse(null));
 
+		final GIT_STATUS result = validate(repoURL, repoBranch, userId, secret);
+
+		// wrong repo configuration
+		if (!GIT_STATUS.DONE.equals(result))
+		{
+			LOG.warn("could not pull repository with given credentials. Error: {}, URL: {}, branch: {}, ", result, repoURL,
+					repoBranch, userId);
+			return result.name();
+		}
+		// send successful information when it is validated and data haven't been changed
 		if (currRepoURL.equals(repoURL) && currRepoBranch.equals(repoBranch) && Objects.equals(currUserId, userId)
 				&& Objects.equals(currSecret, secret))
 		{
@@ -178,33 +152,24 @@ public class EasyExtensionController
 		else
 		{
 			final GIT_STATUS pullRepoStatus = easyGitService.pullRepo(repoURL, repoBranch, easyGitService.getEasyExtensionsDir(),
-					userId, secret, creds);
+					userId, secret);
 			if (pullRepoStatus.equals(GIT_STATUS.DONE))
 			{
 				// storing in configuration in-memory
 				c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL, repoURL);
 				c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, repoBranch);
 				c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID, userId);
-				if (shouldStoreSecret)
-				{
-					LOG.info("GIT credentials have been stored in memory and broadcasted.");
-					c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET, secret);
-				}
+				LOG.info("GIT credentials have been stored in memory and broadcasted.");
+				c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET, secret);
 				getExtensionService().reloadEasyExtensions(secret);
 
-				final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
+				final String clusterId = getConfigurationService().getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
 				eventService.publishEvent(
 						new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, repoURL, repoBranch, userId, secret));
+				return "configparam.gitrepo.update.success";
 			}
-			else
-			{
-				LOG.warn("could not pull repository with given credentials. Error: {}, URL: {}, branch: {}, ", pullRepoStatus,
-						repoURL, repoBranch, userId);
-				return "configparam.gitrepo.error";
-			}
+			return pullRepoStatus.name();
 		}
-
-		return "configparam.gitrepo.update.success";
 	}
 
 	@GetMapping("results")
@@ -230,6 +195,23 @@ public class EasyExtensionController
 	public void setExtensionService(final EasyExtensionService extensionService)
 	{
 		this.extensionService = extensionService;
+	}
+
+	/**
+	 * @return the configurationService
+	 */
+	public ConfigurationService getConfigurationService()
+	{
+		return configurationService;
+	}
+
+	/**
+	 * @param configurationService
+	 *           the configurationService to set
+	 */
+	public void setConfigurationService(final ConfigurationService configurationService)
+	{
+		this.configurationService = configurationService;
 	}
 
 }

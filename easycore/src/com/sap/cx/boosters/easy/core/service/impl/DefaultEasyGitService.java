@@ -3,11 +3,14 @@
  */
 package com.sap.cx.boosters.easy.core.service.impl;
 
+import static org.eclipse.jgit.api.Git.open;
+
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Utilities;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +22,6 @@ import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
 import org.eclipse.jgit.api.errors.TransportException;
 import org.eclipse.jgit.errors.RepositoryNotFoundException;
-import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
@@ -41,7 +43,7 @@ public class DefaultEasyGitService implements EasyGitService
 	private ConfigurationService configurationService;
 
 	@Override
-	public GIT_STATUS pullRepo(final String destFolder, final String secret) throws Exception
+	public GIT_STATUS pullRepo(final String destFolder, final String secret) throws IOException, GitAPIException
 	{
 		final Configuration c = configurationService.getConfiguration();
 		final String repoURL = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
@@ -51,50 +53,37 @@ public class DefaultEasyGitService implements EasyGitService
 		final String currSecret = Optional.ofNullable(secret)
 				.orElse(c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET, null));
 
-
-
 		if (repoURL == null)
 		{
 			return GIT_STATUS.INVALID_URL;
 		}
 
-		final boolean setSecret = StringUtils.isNotBlank(userId) || StringUtils.isNotBlank(currSecret);
-
-		return pullRepo(repoURL, repoBranch, destFolder, userId, currSecret, setSecret);
+		return pullRepo(repoURL, repoBranch, destFolder, userId, currSecret);
 	}
 
 	@Override
 	public GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String destFolder, final String userId,
-			final String secret, final Boolean creds) throws Exception
+			final String secret) throws IOException, GitAPIException
 	{
-		String myRepoBranch = null;
+		final String myRepoBranch = Optional.ofNullable(repoBranch).filter(StringUtils::isNotBlank).orElse(null);
 		UsernamePasswordCredentialsProvider authentication = null;
 
-		if (StringUtils.isNotBlank(repoBranch))
-		{
-			myRepoBranch = repoBranch;
-		}
 		// create authentication for cloning
-		if (creds)
+		if (StringUtils.isNoneBlank(userId, secret))
 		{
-			if (StringUtils.isBlank(userId) && StringUtils.isNotBlank(secret))
-			{
-				// case for GitHub just authentication token
-				authentication = new UsernamePasswordCredentialsProvider(secret, "");
-			}
-			else
-			{
-				authentication = new UsernamePasswordCredentialsProvider(userId, secret);
-
-			}
-		}
-
-		final Git git = getRepo(repoURL, destFolder);
-		if (git != null)
-		{
-			git.checkout().setName(myRepoBranch).call();
+			authentication = new UsernamePasswordCredentialsProvider(userId, secret);
 		}
 		else
+		{
+			// if secret is not filled, maybe user name is filled. used as fallback
+			final String token = Optional.ofNullable(StringUtils.trimToNull(secret)).filter(StringUtils::isNotBlank)
+					.orElse(StringUtils.trimToNull(userId));
+			// case for GitHub just authentication token
+			authentication = new UsernamePasswordCredentialsProvider(token, "");
+		}
+
+		final Git git = getRepo(repoURL, myRepoBranch, destFolder);
+		if (git == null)
 		{
 			final File directory = new File(destFolder);
 			FileUtils.deleteDirectory(directory);
@@ -110,73 +99,103 @@ public class DefaultEasyGitService implements EasyGitService
 			}
 			catch (final TransportException te)
 			{
-				if (te.getMessage().contains("cannot open git-upload-pack"))
-				{
-					return GIT_STATUS.INVALID_URL;
+				if (LOG.isInfoEnabled()) {
+					LOG.info(String.format("could not fetch git repository from URL %s, and branch %s", repoURL, repoBranch), te);
 				}
-				if (te.getMessage().contains("Authentication is required"))
-				{
-					return GIT_STATUS.AUTHENTICATION_REQUIRED;
-				}
-				if (te.getMessage().contains("not found in upstream"))
-				{
-					return GIT_STATUS.BRANCH_NOT_FOUND;
-				}
-				if (te.getMessage().contains("not authorized"))
-				{
-					return GIT_STATUS.NOT_AUTHORIZED;
-				}
-				else
-				{
-					throw te;
-				}
+				return printGitStatus(te);
 			}
 		}
 		return GIT_STATUS.DONE;
 	}
 
-	public Git getRepo(final String repoURL, final String destFolder) throws IOException, GitAPIException
+	/**
+	 * @throws TransportException
+	 *            passing original exception higher
+	 *
+	 */
+	private GIT_STATUS printGitStatus(final TransportException te) throws TransportException
 	{
-		Git git = null;
-		try
+		final String msg = te.getMessage();
+		if (msg.contains("cannot open git-upload-pack"))
 		{
-			final File directory = new File(destFolder);
-			git = Git.open(directory);
+			return GIT_STATUS.INVALID_URL;
+		}
+		if (msg.contains("Authentication is required"))
+		{
+			return GIT_STATUS.AUTHENTICATION_REQUIRED;
+		}
+		if (msg.contains("not found in upstream"))
+		{
+			return GIT_STATUS.BRANCH_NOT_FOUND;
+		}
+		if (msg.contains("not authorized"))
+		{
+			return GIT_STATUS.NOT_AUTHORIZED;
+		}
+		throw te;
+	}
+
+	/**
+	 * Returns {@link Git} instance only when contains {@link repoURL} in remote list.
+	 *
+	 * @param repoURL
+	 *           searched URL in remote urls
+	 * @param destFolder
+	 *           directory where Git repository is looked for
+	 * @param destFolder2
+	 * @return returns {@link Git} instance if exists and matches URL from {@link repoURL}.
+	 */
+	public Git getRepo(final String repoURL, final String branch, final String destFolder) throws IOException, GitAPIException
+	{
+		final File directory = Paths.get(destFolder).toFile();
+		try (final Git git = open(directory);)
+		{
+			if (!branch.equals(git.getRepository().getBranch()))
+			{
+				git.checkout().setName(branch).call();
+			}
+			//Check URI
+			final List<RemoteConfig> remoteList = git.remoteList().call();
+			for (final RemoteConfig remote : remoteList)
+			{
+				final List<URIish> uris = remote.getURIs();
+				for (final URIish URI : uris)
+				{
+					if (URI.getRawPath().equals(repoURL))
+					{
+						return git;
+					}
+				}
+			}
+
+
+			if (LOG.isInfoEnabled())
+			{
+				LOG.info(String.format("could not find in GIT repo in dir: %s, URL %s. Found only (%s)", destFolder, repoURL,
+						remoteList));
+			}
+
 		}
 		catch (final RepositoryNotFoundException e)
 		{
+			LOG.info(String.format("There is no GIT repository in folder %s", destFolder), e);
 			return null;
 		}
-
-		final Repository repo = git.getRepository();
-
-		//Check URI
-		boolean validURI = false;
-		final List<RemoteConfig> remoteList = git.remoteList().call();
-		for (final RemoteConfig remote : remoteList)
-		{
-			final List<URIish> URIs = remote.getURIs();
-			for (final URIish URI : URIs)
-			{
-				if (URI.getRawPath().equals(repoURL))
-				{
-					validURI = true;
-					return git;
-				}
-			}
-		}
-
 		return null;
 	}
 
+	/**
+	 * Returns root easy-extensions absolute path.
+	 *
+	 * @return Returns root easy-extensions absolute path.
+	 */
 	public String getEasyExtensionsDir()
 	{
 		final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
-
 		final File tmpDir = new File(platformTempDir, EASY_EXTENSIONS_SUB_DIR);
-		if (!tmpDir.isDirectory() && !tmpDir.mkdirs())
+		if (!tmpDir.isDirectory() && !tmpDir.mkdirs() && LOG.isWarnEnabled())
 		{
-			LOG.warn("Failed to create tmp directory '" + tmpDir.getAbsolutePath() + "'.");
+			LOG.warn(String.format("Failed to create tmp directory '%s'.", tmpDir.getAbsolutePath()));
 		}
 
 		return tmpDir.getAbsolutePath();
