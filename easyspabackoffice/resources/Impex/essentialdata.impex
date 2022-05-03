@@ -72,7 +72,7 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                 },
                                 {
                                     ""text"": ""CUSTOM"",
-                                    ""items"": [""widget"", ""search-widget""]
+                                    ""items"": [""widget"", ""search-widget"", ""configurable-search""]
                                 }
                             ],
                             ""sideNavItems"": {
@@ -154,6 +154,11 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                     ""icon"": ""columns"",
                                     ""text"": ""Search Orders"",
                                     ""link"": ""/search-orders""
+                                },
+                                 ""configurable-search"": {
+                                    ""icon"": ""columns"",
+                                    ""text"": ""Configurable Search"",
+                                    ""link"": ""/configurable-search""
                                 }
                             }
                         }
