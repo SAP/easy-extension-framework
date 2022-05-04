@@ -38,6 +38,10 @@ export default class EasyRepoForm extends LitElement {
   }
 
   firstUpdated() {
+    const uidInput = document.querySelector('#userId');
+    const pwdInput = document.querySelector('#secret');
+    uidInput.addEventListener('change', this.clearValidation);
+    pwdInput.addEventListener('change', this.clearValidation);
     this.renderRoot.querySelectorAll('ui5-message-strip').forEach((messageStrip) => {
       messageStrip.addEventListener('close', () => {
         messageStrip.parentNode.removeChild(messageStrip);
@@ -154,6 +158,7 @@ export default class EasyRepoForm extends LitElement {
                 .value=${this.inRepoUrl}
                 placeholder="Git repository URL"
                 style="width: 100%"
+                @change=${this.clearValidation}
                 @input=${this.clearValidation}
               ></ui5-input>
 
@@ -165,15 +170,33 @@ export default class EasyRepoForm extends LitElement {
                 .value=${this.inRepoBranch}
                 placeholder="Git branch"
                 style="width: 100%"
+                @change=${this.clearValidation}
                 @input=${this.clearValidation}
               ></ui5-input>
 
               <ui5-panel accessible-role="Complementary" header-text="Git User Credentials (optional)" class="full-width">
                 <ui5-label for="userId" show-colon>User name</ui5-label>
-                <ui5-input id="userId" name="userId" .value=${this.inRepoUsername} placeholder="User name" style="width: 100%"></ui5-input>
+                <ui5-input
+                  id="userId"
+                  name="userId"
+                  @change=${this.clearValidation}
+                  .value=${this.inRepoUsername}
+                  placeholder="User name"
+                  style="width: 100%"
+                  @input=${this.clearValidation}
+                ></ui5-input>
 
                 <ui5-label for="secret" show-colon>Secret / GitHub token</ui5-label>
-                <ui5-input type="Password" id="secret" name="secret" .value=${this.inRepoPwd} placeholder="Secret / password" style="width: 100%"></ui5-input>
+                <ui5-input
+                  type="Password"
+                  id="secret"
+                  @change=${this.clearValidation}
+                  name="secret"
+                  .value=${this.inRepoPwd}
+                  placeholder="Secret / password"
+                  style="width: 100%"
+                  @input=${this.clearValidation}
+                ></ui5-input>
               </ui5-panel>
             </div>
           </form>
