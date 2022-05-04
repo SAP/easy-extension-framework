@@ -102,25 +102,12 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	}
 
 	@Override
-	/**
-	 * Reload beans define in all extensions and for all web application contexts
-	 */
-	public void reloadEasyBeans(final String secret) throws Exception
-	{
-		LOG.info("Reloading Easy Beans...");
-		reloadEasyExtensions(PULL_REPO_DISABLED, INIT_PROPERTIES_DISABLED, LOAD_BEANS_ENABLED, INIT_SCRIPTS_DISABLED,
-				INIT_IMPEX_DISABLED, secret);
-		LOG.info("Easy Beans reloaded");
-	}
-
-	@Override
 	public synchronized void reloadEasyExtensions(final boolean pullRepo, final boolean initProperties, final boolean loadBeans,
 			final boolean initScript, final boolean initImpex, final String secret) throws Exception
 	{
 		if (pullRepo)
 		{
 			LOG.info("Pulling Easy repository...");
-
 			easyGitService.pullRepo(easyGitService.getEasyExtensionsDir(), secret);
 		}
 
@@ -181,7 +168,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 		finally
 		{
-			//@TODO Create NullPointerException with DefaultTenantService.getCurrentTenantId() from the caller
 			JaloSession.deactivate();
 			JaloSession.getCurrentSession().close();
 			Registry.unsetCurrentTenant();
@@ -202,11 +188,16 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		{
 			final String message = String.format("Loading Easy Extension %s failed. File 'easy.json' is missing.",
 					easyExtensionDir.getAbsolutePath());
-			LOG.debug(message);
+			if (LOG.isInfoEnabled())
+			{
+				LOG.info(message);
+			}
 			throw new IOException(message);
 		}
-
-		LOG.info("Loading Easy Extension " + easyExtensionDir.getName());
+		if (LOG.isDebugEnabled())
+		{
+			LOG.debug(String.format("Loading Easy Extension %s", easyExtensionDir.getName()));
+		}
 		final Instant start = Instant.now();
 		final JsonSlurper jsonSlurper = new JsonSlurper();
 		final LazyMap easyJsonMap = (LazyMap) jsonSlurper.parse(easyExtensionJsonFile);
@@ -292,9 +283,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		final Field f = ContextLoader.class.getDeclaredField("currentContextPerThread");
 		f.setAccessible(true);
 
-		//TODO Should we add Registry.getCoreApplicationContext()?
-		//final ApplicationContext coreApplicationContext = Registry.getCoreApplicationContext();
-		//loadBeans(easyExtension, coreApplicationContext);
 
 		final Map<ClassLoader, WebApplicationContext> contexts = (Map<ClassLoader, WebApplicationContext>) f
 				.get(HybrisContextLoaderListener.class);
@@ -318,7 +306,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 				.getBoolean(EasyCoreConstants.CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED);
 
 		//if include is not enabled, include all applications
-		if (easyApplicationContextIncludeEnabled == false)
+		if (!easyApplicationContextIncludeEnabled)
 		{
 			return true;
 		}

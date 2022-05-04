@@ -55,7 +55,7 @@
 				</attribute>
 				<attribute type="Authentication" qualifier="credentials">
 					<description>Repository authentication</description>
-					<modifiers write="false" partof="true" initial="true"/>
+					<modifiers write="false" partof="true"/>
 					<persistence type="property" />
 				</attribute>
 			</attributes>

@@ -24,7 +24,6 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants
 	public static final String CONFIG_EASY_REPOSITORY_BRANCH = "easy.repository.branch";
 	public static final String CONFIG_EASY_REPOSITORY_USERID = "easy.repository.login";
 	public static final String CONFIG_EASY_REPOSITORY_SECRET = "easy.repository.secret";
-	public static final String CONFIG_EASY_REPOSITORY_SECRET_STORE_FLAG = "easy.repository.secret.store";
 	public static final String CONFIG_EASY_LOADEXTENSIONS_STARTUP_ENABLED = "easy.loadextensions.startup.enabled";
 	public static final String CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM = "easy.loadextensions.parrallelism";
 	public static final String CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED = "easy.applicationcontext.include.enabled";

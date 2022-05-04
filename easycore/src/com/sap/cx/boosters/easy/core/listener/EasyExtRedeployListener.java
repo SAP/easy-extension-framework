@@ -66,13 +66,9 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 			c.setProperty(EASY_EXTENSIONS_REPO_URL, event.getRepoURL());
 			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID,
 					Optional.ofNullable(event.getUserId()).orElse(StringUtils.EMPTY));
-			final boolean shouldStoreSecret = c.getBoolean(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET_STORE_FLAG, false);
-			if (shouldStoreSecret)
-			{
-				LOG.info("GIT credentials have been stored in memory and broadcasted.");
-				c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET,
-						Optional.ofNullable(event.getPassword()).orElse(StringUtils.EMPTY));
-			}
+			LOG.info("GIT credentials have been stored in memory and broadcasted.");
+			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET,
+					Optional.ofNullable(event.getPassword()).orElse(StringUtils.EMPTY));
 		}
 
 		try
@@ -83,10 +79,6 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 			{
 
 				getEasyExtensionService().reloadEasyExtensions(secret);
-			}
-			else if (event.getEventType().equals(UpdateEventType.REDEPLOYBEANS))
-			{
-				getEasyExtensionService().reloadEasyBeans(secret);
 			}
 		}
 		catch (final Exception ex)
