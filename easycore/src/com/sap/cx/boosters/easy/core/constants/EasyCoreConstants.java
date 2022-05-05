@@ -28,4 +28,7 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants
 	public static final String CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM = "easy.loadextensions.parrallelism";
 	public static final String CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED = "easy.applicationcontext.include.enabled";
 	public static final String CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_LIST = "easy.applicationcontext.include.list";
+	public static final String CONFIG_EASY_BO_VALIDATION = "easy.repository.validation";
+	public static final String CONFIG_EASY_BO_VALIDATION_ERROR = "easy.repository.validation.error";
+	public static final String CONFIG_EASY_BO_VALIDATION_OK = "easy.repository.validation.ok";
 }

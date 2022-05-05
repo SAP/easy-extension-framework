@@ -33,7 +33,7 @@
 	<context type="Repository">
 		<context component="create-wizard" type="Repository">
 			<wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="as-repository-create-wizard"
-				title="create.repository.title">
+				title="create.title(ctx.TYPE_CODE)">
 				<wz:prepare id="prepare">
 					<wz:initialize property="newItem" type="ctx.TYPE_CODE" />
 				</wz:prepare>
@@ -51,7 +51,7 @@
 					<wz:navigation id="step1.navigation">
 						<wz:cancel />
 						<wz:custom align="left" label="create.repository.validate" handler="repositoryValidationHandler"/>
-						<wz:done visible="!#empty(newItem.code) AND !#empty(newItem.name) AND !#empty(newItem.URL) AND !#empty(newItem.branch) AND newItem.validated">
+						<wz:done visible="newItem.validated">
 							<wz:save property="newItem" />
 						</wz:done>
 					</wz:navigation>

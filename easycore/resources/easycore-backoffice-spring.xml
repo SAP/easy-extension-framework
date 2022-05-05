@@ -13,8 +13,8 @@
   	</bean>
   	
     <bean id="repositoryValidationHandler" class="de.hybris.platform.easycore.cng.validation.RepositoryValidationHandler">
-        <property name="notificationService" ref="notificationService"/>
-        <property name="easyGitService" ref="easyGitService"/>
+        <constructor-arg name="notificationService" ref="notificationService"></constructor-arg>
+        <constructor-arg name="easyGitService" ref="easyGitService"></constructor-arg>
     </bean>
 
 </beans>
