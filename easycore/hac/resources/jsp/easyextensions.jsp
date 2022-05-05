@@ -9,6 +9,7 @@
 <c:url var="resultsUrl" value="/easyhac/results" />
 <c:url var="eacss" value="/static/css/index.css"/>
 <c:url var="eajs" value="/static/js/easyextensions.js"/>
+<c:url var="bundlejs" value="/static/bundle.js"/>
 <c:url var="jqDtjs" value="/static/js/jquery.dataTables.min.js"/>
 <html>
 <head>
@@ -21,7 +22,7 @@
 
 <link href="${eacss}" rel="stylesheet">
 
-<script src="/static/bundle.js"></script>
+<script src="${bundlejs}"></script>
 
 </head>
 <body>
