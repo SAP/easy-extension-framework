@@ -11,5 +11,10 @@
   		<property name="location" value="/easycore-backoffice-labels/"/>
   		<property name="name" value="labels"/>
   	</bean>
+  	
+    <bean id="repositoryValidationHandler" class="de.hybris.platform.easycore.cng.validation.RepositoryValidationHandler">
+        <property name="notificationService" ref="notificationService"/>
+        <property name="easyGitService" ref="easyGitService"/>
+    </bean>
 
 </beans>

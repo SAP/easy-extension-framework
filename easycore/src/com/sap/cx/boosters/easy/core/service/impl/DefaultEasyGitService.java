@@ -10,6 +10,7 @@ import de.hybris.platform.util.Utilities;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +28,7 @@ import org.eclipse.jgit.transport.URIish;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.FileSystemUtils;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
@@ -209,6 +211,18 @@ public class DefaultEasyGitService implements EasyGitService
 	public void setConfigurationService(final ConfigurationService configurationService)
 	{
 		this.configurationService = configurationService;
+	}
+
+	@Override
+	public GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret)
+			throws IOException, GitAPIException
+	{
+		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
+		final String tmpdir = Files.createTempDirectory("gitValidations").toFile().getAbsolutePath();
+
+		final GIT_STATUS result = this.pullRepo(repoURL, repoBranch, tmpdir, userId, secret);
+		FileSystemUtils.deleteRecursively(Paths.get(tmpdir));
+		return result;
 	}
 
 }

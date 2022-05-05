@@ -158,6 +158,7 @@ export default class EasyRepoForm extends LitElement {
                 .value=${this.inRepoUrl}
                 placeholder="Git repository URL"
                 style="width: 100%"
+                type="URL"
                 @change=${this.clearValidation}
                 @input=${this.clearValidation}
               ></ui5-input>

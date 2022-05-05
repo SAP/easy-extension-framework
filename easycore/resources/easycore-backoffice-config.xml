@@ -44,22 +44,14 @@
 							<wz:property qualifier="name" />
 							<wz:property qualifier="URL" />
 							<wz:property qualifier="branch" />
+							<wz:property qualifier="login" />
+							<wz:property qualifier="secret" />
 						</wz:property-list>
 					</wz:content>
 					<wz:navigation id="step1.navigation">
 						<wz:cancel />
-						<wz:next visible="newItem.code != null AND newItem.name != null AND newItem.URL != null AND newItem.branch != null" />
-					</wz:navigation>
-				</wz:step>
-				<wz:step id="step2" label="create.repository.essential.label" sublabel="create.easyrest.essential.sublabel">
-					<wz:content id="step2.content">
-						<wz:property-list root="newItem">
-							<wz:property qualifier="credentials" />
-						</wz:property-list>
-					</wz:content>
-					<wz:navigation id="step2.navigation">
-						<wz:cancel />
-						<wz:done>
+						<wz:custom align="left" label="create.repository.validate" handler="repositoryValidationHandler"/>
+						<wz:done visible="!#empty(newItem.code) AND !#empty(newItem.name) AND !#empty(newItem.URL) AND !#empty(newItem.branch) AND newItem.validated">
 							<wz:save property="newItem" />
 						</wz:done>
 					</wz:navigation>
@@ -72,6 +64,7 @@
 			<ss:simple-search>
 				<ss:field name="code"/>
 				<ss:field name="name" />
+				<ss:field name="login" />
 			</ss:simple-search>
 		</context>		     
 	     
@@ -83,6 +76,7 @@
 					<as:field name="name" selected="true" />
 					<as:field name="URL" />
 					<as:field name="branch"/>
+					<as:field name="login" />
 				</as:field-list>
 			</as:advanced-search>
 		</context>
@@ -116,8 +110,8 @@
 				</editorArea:essentials>
 				<editorArea:tab name="credential_tab" tooltipText="credential_tab">
 					<editorArea:section name="credential_section_auth">
-						<editorArea:attribute qualifier="credentials.login" readonly="true" description="field.basiccredentail.username.description"/>
-						<editorArea:attribute qualifier="credentials.secret" readonly="true" description="field.basiccredentail.password.description" editor="com.hybris.cockpitng.editor.defaultpassword"/>
+						<editorArea:attribute qualifier="login" readonly="true" description="field.basiccredentail.username.description"/>
+						<editorArea:attribute qualifier="secret" readonly="true" description="field.basiccredentail.password.description" editor="com.hybris.cockpitng.editor.defaultpassword"/>
 					</editorArea:section>
 				</editorArea:tab>
 	    	</editorArea:editorArea>		   	

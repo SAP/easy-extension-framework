@@ -9,37 +9,19 @@
 <items 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
 			xsi:noNamespaceSchemaLocation="items.xsd">
 
-	<itemtypes>
-	
-		<itemtype code="Authentication" generate="true" autocreate="true">
-			<description>authentication holder for Git repository login/password credentials</description>
-			<deployment table="auths" typecode="22200" />
-			<attributes>
-				<attribute type="java.lang.String" qualifier="login">
-					<description>username used for git authentication</description>
-					<modifiers initial="true"/>
-					<persistence type="property" />
-				</attribute>
-				<attribute type="java.lang.String" qualifier="secret">
-					<description>secret/password used for git authentication</description>
-					<modifiers encrypted="true" initial="true"/>
-					<persistence type="property" />
-				</attribute>
-			</attributes>
-		</itemtype>
-		
+	<itemtypes>		
 		<itemtype code="Repository" generate="true" autocreate="true">
 			<description>Repository for easy extension holder</description>
 			<deployment table="easyrepos" typecode="22201"/>
 			<attributes>
 				<attribute type="java.lang.String" qualifier="code">
 					<description>repository code</description>
-					<modifiers initial="true"/>
+					<modifiers initial="true" write="false"/>
 					<persistence type="property" />
 				</attribute>
 				<attribute type="java.lang.String" qualifier="name">
 					<description>repository name</description>
-					<modifiers initial="true"/>
+					<modifiers initial="true" write="false"/>
 					<persistence type="property" />
 				</attribute>
 
@@ -53,41 +35,24 @@
 					<modifiers write="false" initial="true"/>
 					<persistence type="property" />
 				</attribute>
-				<attribute type="Authentication" qualifier="credentials">
-					<description>Repository authentication</description>
-					<modifiers write="false" partof="true"/>
+				<!-- authentication -->
+				<attribute type="java.lang.String" qualifier="login">
+					<description>username used for git authentication</description>
+					<modifiers initial="true" write="false" />
+					<persistence type="property" />
+				</attribute>
+				<attribute type="java.lang.String" qualifier="secret">
+					<description>secret/password used for git authentication</description>
+					<modifiers encrypted="true" initial="true" write="false" />
+					<persistence type="property" />
+				</attribute>
+				<!-- state -->
+				<attribute type="java.lang.Boolean" qualifier="validated">
+					<description>validation flag for configuration</description>
+					<modifiers initial="true" />
 					<persistence type="property" />
 				</attribute>
 			</attributes>
 		</itemtype>
-		
-		
-	
-<!--
-		<itemtype generate="true"
-		   code="MyProduct"
-		   jaloclass="com.sap.cx.boosters.easycore.jalo.MyProduct"
-		   extends="Product"
-		   autocreate="true"
-	   >
-			<attributes>
-				<attribute qualifier="myExampleInitialStringField" type="java.lang.String">
-					<description>My Example Initial String Value</description>
-					<modifiers initial="true"/>
-					<persistence type="property"/>
-				</attribute>
-
-				<attribute qualifier="myExampleBooleanField" type="java.lang.Boolean">
-					<description>Example Initial Boolean Field</description>
-               <persistence type="property"/>
-				</attribute>
-
-				<attribute qualifier="media" type="Media">
-					<persistence type="property"/>
-				</attribute>
-
-			</attributes>
-		</itemtype>
--->
 	</itemtypes>
 </items>

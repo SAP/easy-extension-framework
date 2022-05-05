@@ -19,4 +19,10 @@ public interface EasyGitService
 			throws IOException, GitAPIException;
 
 	String getEasyExtensionsDir();
+
+	/**
+	 * Validates repository configuration and check if it is possible to connect and pull data from remote.
+	 */
+	GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret)
+			throws IOException, GitAPIException;
 }
