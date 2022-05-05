@@ -105,7 +105,7 @@
 		</sequential>
 	</macrodef>
 	
-<!--
+    <!--
 	<macrodef name="easycore_before_clean">
         <sequential>
             <exec-node dir="${ext.easycore.path}/hac/resources" module="yarn">
@@ -121,7 +121,7 @@
             </exec-node>
         </sequential>
 	</macrodef>
--->
+    -->
 	
 	<patternset id="easycore.localization.pattern">
 		<patternset refid="localization.defaultpattern" />
