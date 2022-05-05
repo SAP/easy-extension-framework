@@ -106,19 +106,21 @@
 	</macrodef>
 	
 	<macrodef name="easycore_before_clean">
-			<sequential>
-				<exec-node dir="${ext.easycore.path}/hac/resources" module="yarn">
-					<arg value="install" />
-				</exec-node>
-				<exec-node dir="${ext.easycore.path}/hac/resources" module="yarn">
-					<arg value="run" />
-					<arg value="clean" />
-				</exec-node>
-                <exec-node dir="${ext.easycore.path}/hac/resources" module="yarn">
-					<arg value="run" />
-					<arg value="build" />
-				</exec-node>
-			</sequential>
+<!--
+        <sequential>
+            <exec-node dir="${ext.easycore.path}/hac/resources" module="yarn">
+                <arg value="install" />
+            </exec-node>
+            <exec-node dir="${ext.easycore.path}/hac/resources" module="yarn">
+                <arg value="run" />
+                <arg value="clean" />
+            </exec-node>
+            <exec-node dir="${ext.easycore.path}/hac/resources" module="yarn">
+                <arg value="run" />
+                <arg value="build" />
+            </exec-node>
+        </sequential>
+-->
 	</macrodef>
 	
 	<patternset id="easycore.localization.pattern">
