@@ -169,22 +169,25 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                         response.""responseCode"" = 200;
                         response.""body"" = """"""
                         {
-                                ""controls"": [
+                                  ""controls"": [
                                     {
                                         ""label"": ""Customer UID"",
-                                        ""name"": ""uid"",
+                                        ""name"": ""customerUID"",
+                                        ""field"": ""customerUID"",
                                         ""type"": ""text"",
-                                        ""comparator"": ""contains""
+                                        ""comparator"": ""equals""
                                     },
                                     {
                                         ""label"": ""Order Nr"",
-                                        ""name"": ""code"",
+                                        ""name"": ""orderCode"",
+                                        ""field"": ""orderCode"",
                                         ""type"": ""text"",
-                                        ""comparator"": ""contains""
+                                        ""comparator"": ""equals""
                                     },
                                     {
                                         ""label"": ""Order Status"",
                                         ""name"": ""orderStatus"",
+                                        ""field"": ""orderStatus"",
                                         ""type"": ""select"",
                                         ""options"": [
                                             ""n/a"",
@@ -215,26 +218,30 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                     {
                                         ""label"": ""To date"",
                                         ""name"": ""toDate"",
+                                        ""field"": ""date"",
                                         ""type"": ""date"",
                                         ""comparator"": ""less""
                                     },
                                     {
                                         ""label"": ""From date"",
                                         ""name"": ""fromDate"",
+                                        ""field"": ""date"",
                                         ""type"": ""date"",
                                         ""comparator"": ""greater""
                                     },
                                     {
-                                        ""label"": ""Sort By"",
-                                        ""name"": ""sortingType"",
+                                        ""label"": ""Order By"",
+                                        ""name"": ""orderBy"",
+                                        ""field"": ""orderBy"",
                                         ""type"": ""select"",
                                         ""options"": [""Order Number"", ""Customer UID"", ""Order Date""],
                                         ""comparator"": ""equals""
                                     },
                                     {
-                                        ""label"": ""Order By"",
+                                        ""label"": ""Sort By"",
                                         ""type"": ""select"",
-                                        ""name"": ""sortingType"",
+                                        ""name"": ""order"",
+                                        ""field"": ""order"",
                                         ""options"": [""Ascending"", ""Descending""],
                                         ""comparator"": ""equals""
                                     },
@@ -242,6 +249,7 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                         ""label"": ""Page Size"",
                                         ""type"": ""select"",
                                         ""name"": ""pageSize"",
+                                        ""field"": ""pageSize"",
                                         ""options"": [3, 10, 20],
                                         ""comparator"": ""equals""
                                     }
