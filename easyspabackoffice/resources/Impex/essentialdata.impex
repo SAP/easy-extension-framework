@@ -250,7 +250,6 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                         """""";
                         return response
                         "
-
                 ;easybackofficesearchorders;EasyBackoffice;easybackofficesearchorders;true;false;GET;JWT;NONE;JSON;;;;"
                             import java.util.stream.Collectors
                             import java.time.LocalDate
@@ -374,4 +373,212 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                 }
                             })
                             return response
+                        "
+                ;easybackofficesearchordersdynamic;EasyBackoffice;easybackofficesearchordersdynamic;true;false;GET;JWT;JSON;JSON;;;;"
+                        import java.util.stream.Collectors
+                        import java.time.LocalDate
+                        import java.time.format.DateTimeParseException
+                        import com.google.gson.Gson
+                        import de.hybris.platform.core.enums.OrderStatus
+                        import de.hybris.platform.core.servicelayer.data.PaginationData
+                        import de.hybris.platform.core.servicelayer.data.SearchPageData
+                        import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
+                        import de.hybris.platform.servicelayer.search.paginated.PaginatedFlexibleSearchParameter
+                        import de.hybris.platform.jalo.JaloItemNotFoundException
+                        import de.hybris.platform.jalo.enumeration.EnumerationManager
+
+                        class SearchFilter {
+                            String field
+                            String value
+                            String comparator
+                        }
+
+                        class Pagination {
+                            Integer pageSize
+                            Integer currentPage
+                        }
+
+                        class Ordering {
+                            String orderBy
+                            String order
+                        }
+
+                        class RequestBody {
+                            SearchFilter[] searchFilters
+                            Pagination pagination
+                            Ordering ordering
+                        }
+
+                        def isValidDate(date) {
+                            try {
+                                LocalDate.parse(date)
+                                return true
+                            } catch (DateTimeParseException e) {
+                                return false
+                            }
+                        }
+
+                        requestBody = null
+                        try {
+                            requestBody = new Gson().fromJson(body, RequestBody.class)
+                        } catch (Exception e) {
+                            response.responseCode = 400
+                            return response
+                        }
+
+                        globalQueryParamId = 0
+
+                        query = ""SELECT {pk}, {creationtime}, {code} FROM {Order}""
+                        queryParams = new HashMap<String, Object>()
+
+                        query += "" WHERE {store} = ?store""
+                        queryParams.put(""store"", baseStoreService.getBaseStoreForUid(""base store 1""))
+
+                        for (searchFilter in requestBody.searchFilters) {
+                            switch (searchFilter.field) {
+                                case ""customerUID"":
+                                    if (searchFilter.comparator != ""equals"") {
+                                        response.responseCode = 400
+                                        return response
+                                    }
+
+                                    customerUID = searchFilter.value
+                                    if (!userService.isUserExisting(customerUID)) {
+                                        response.body = new Gson().toJson([results: []])
+                                        return response
+                                    }
+
+                                    queryParamId = ""customer${globalQueryParamId++}""
+                                    queryParams.put(queryParamId, userService.getUserForUID(customerUID))
+                                    query += "" AND {user} = ?${queryParamId}""
+                                    break
+                                case ""orderCode"":
+                                    query += "" AND {code}""
+                                    orderCode = searchFilter.value
+                                    queryParamId = ""code${globalQueryParamId++}""
+                                    queryParams.put(queryParamId, orderCode)
+                                    switch (searchFilter.comparator) {
+                                        case ""equals"":
+                                            query += "" = ?${queryParamId}""
+                                            break
+                                        case ""contains"":
+                                            query += "" LIKE CONCAT('%', CONCAT(?${queryParamId}, '%'))""
+                                        default:
+                                            response.responseCode = 400
+                                            return response
+                                    }
+
+                                    break
+                                case ""orderStatus"":
+                                    if (searchFilter.comparator != ""equals"") {
+                                        response.responseCode = 400
+                                        return response
+                                    }
+
+                                    orderStatus = searchFilter.value
+                                    orderStatusEnum = OrderStatus.valueOf(orderStatus)
+                                    try {
+                                        EnumerationManager.getInstance().getEnumerationValue(orderStatusEnum.getType(), orderStatusEnum.getCode())
+                                        queryParamId = ""orderStatus${globalQueryParamId++}""
+                                        queryParams.put(queryParamId, orderStatus)
+                                        query += "" AND {status} = ?${queryParamId}""
+                                    } catch (JaloItemNotFoundException e) {
+                                        response.body = new Gson().toJson([results: []])
+                                        return response
+                                    }
+
+                                    break
+                                case ""date"":
+                                    date = searchFilter.value
+                                    if (!isValidDate(date)) {
+                                        response.responseCode = 400
+                                        return response
+                                    }
+
+                                    queryParamId = ""date${globalQueryParamId++}""
+                                    queryParams.put(queryParamId, date)
+                                    query += "" AND {creationtime}""
+                                    switch (searchFilter.comparator) {
+                                        case ""equals"":
+                                            query += "" = ?${queryParamId}""
+                                            break
+                                        case ""less"":
+                                            query += "" < ?${queryParamId}""
+                                            break
+                                        case ""greater"":
+                                            query += "" > ?${queryParamId}""
+                                            break
+                                        default:
+                                            response.responseCode = 400
+                                            return response
+                                    }
+
+                                    break
+                                default:
+                                    response.responseCode = 400
+                                    return response
+                            }
+                        }
+
+                        ordering = requestBody.ordering
+                        if (ordering != null) {
+                            switch (ordering.orderBy) {
+                                case ""Order Number"":
+                                    query += "" ORDER BY {code}""
+                                    break
+                                case ""Customer UID"":
+                                    query += "" ORDER BY {user}""
+                                    break
+                                case ""Order Date"":
+                                    query += "" ORDER BY {creationtime}""
+                                    break
+                                default:
+                                    response.responseCode = 400
+                                    return response
+                            }
+
+                            if (ordering.order == ""Ascending"") {
+                                query += "" ASC""
+                            } else if (ordering.order == ""Descending"") {
+                                query += "" DESC""
+                            } else {
+                                response.responseCode = 400
+                                return response
+                            }
+                        }
+
+                        impersonationService.executeInContext(new ImpersonationContext(), {
+                            pagination = requestBody.pagination
+                            if (pagination != null) {
+                                searchParameter = new PaginatedFlexibleSearchParameter()
+                                searchParameter.setFlexibleSearchQuery(new FlexibleSearchQuery(query, queryParams))
+
+                                inputSearchPageData = new SearchPageData()
+                                paginationData = new PaginationData()
+                                paginationData.setPageSize(pagination.pageSize)
+                                paginationData.setCurrentPage(parameters.currentPage)
+                                inputSearchPageData.setPagination(paginationData)
+                                searchParameter.setSearchPageData(inputSearchPageData)
+
+                                outputSearchPagedData = paginatedFlexibleSearchService.search(searchParameter)
+                                response.body = new Gson().toJson([
+                                    results: outputSearchPagedData
+                                                .getResults()
+                                                .stream()
+                                                .map({orderConverter.convert(it)})
+                                                .collect(Collectors.toList()),
+                                    pagination: outputSearchPagedData.getPagination()
+                                ])
+                            } else {
+                                response.body = new Gson().toJson([
+                                    results: flexibleSearchService
+                                                .search(query, queryParams)
+                                                .getResult()
+                                                .stream()
+                                                .map({orderConverter.convert(it)})
+                                                .collect(Collectors.toList())
+                                ])
+                            }
+                        })
+                        return response
                         "
