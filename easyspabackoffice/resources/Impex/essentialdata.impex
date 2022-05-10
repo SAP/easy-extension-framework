@@ -496,7 +496,7 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                     try {
                                         EnumerationManager.getInstance().getEnumerationValue(orderStatusEnum.getType(), orderStatusEnum.getCode())
                                         queryParamId = ""orderStatus${globalQueryParamId++}"".toString()
-                                        queryParams.put(queryParamId, orderStatus)
+                                        queryParams.put(queryParamId, orderStatusEnum)
                                         query += "" AND {status} = ?${queryParamId}""
                                     } catch (JaloItemNotFoundException e) {
                                         response.body = new Gson().toJson([results: []])

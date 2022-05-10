@@ -8,11 +8,13 @@ The purpose of this story was to:
 
 Each control is described by up to 6 fields:
  - `name`: a unique identifier 
- - `label`: the displayed text for the front end
+ - `label`: the displayed text for the frontend
  - `field`: the corresponding field for the backend
- - `type`: the type of the widget (text or select)
- - `options`: the options if the widget is a select
+ - `type`: the type of the widget (`text` or `select`)
+ - `options`: the options if the widget is a `select`
  - `comparator`: the comparator to use in the query (`<`, `>`, or `==`)
+
+Additionally, the results table is also dynamic and its columns and field accessors are retrieved from the backend.
 
 A new easyrest endpoint thus returns the following JSON structure:
 
@@ -34,24 +36,10 @@ A new easyrest endpoint thus returns the following JSON structure:
             "comparator": "equals"
         },
         {
-            "label": "To date",
-            "name": "toDate",
-            "type": "date",
-            "field": "date",
-            "comparator": "less"
-        },
-        {
-            "label": "From date",
-            "name": "fromDate",
-            "type": "date",
-            "field": "date",
-            "comparator": "greater"
-        },
-        {
             "label": "Order Status",
             "name": "orderStatus",
-            "type": "select",
             "field": "orderStatus",
+            "type": "select",
             "options": [
                 "n/a",
                 "Cancelled",
@@ -79,11 +67,29 @@ A new easyrest endpoint thus returns the following JSON structure:
             "comparator": "equals"
         },
         {
+            "label": "To date",
+            "name": "toDate",
+            "field": "date",
+            "type": "date",
+            "comparator": "less"
+        },
+        {
+            "label": "From date",
+            "name": "fromDate",
+            "field": "date",
+            "type": "date",
+            "comparator": "greater"
+        },
+        {
             "label": "Order By",
             "name": "orderBy",
-            "type": "select",
             "field": "orderBy",
-            "options": ["Order Number", "Customer UID", "Order Date"],
+            "type": "select",
+            "options": [
+                "Order Number",
+                "Customer UID",
+                "Order Date"
+            ],
             "comparator": "equals"
         },
         {
@@ -91,7 +97,10 @@ A new easyrest endpoint thus returns the following JSON structure:
             "type": "select",
             "name": "order",
             "field": "order",
-            "options": ["Ascending", "Descending"],
+            "options": [
+                "Ascending",
+                "Descending"
+            ],
             "comparator": "equals"
         },
         {
@@ -99,10 +108,34 @@ A new easyrest endpoint thus returns the following JSON structure:
             "type": "select",
             "name": "pageSize",
             "field": "pageSize",
-            "options": [3, 10, 20],
+            "options": [
+                3,
+                10,
+                20
+            ],
             "comparator": "equals"
         }
-    ]
+    ],
+    "results": {
+        "columns": [
+            {
+                "label": "Order Nr",
+                "attribute": "code"
+            },
+            {
+                "label": "Date",
+                "attribute": "created"
+            },
+            {
+                "label": "Total Price",
+                "attribute": "totalPrice.formattedValue"
+            },
+            {
+                "label": "User",
+                "attribute": "user.uid"
+            }
+        ]
+    }
 }
 ```
 
@@ -217,7 +250,7 @@ for (searchFilter in requestBody.searchFilters) {
             try {
                 EnumerationManager.getInstance().getEnumerationValue(orderStatusEnum.getType(), orderStatusEnum.getCode())
                 queryParamId = "orderStatus${globalQueryParamId++}".toString()
-                queryParams.put(queryParamId, orderStatus)
+                queryParams.put(queryParamId, orderStatusEnum)
                 query += " AND {status} = ?${queryParamId}"
             } catch (JaloItemNotFoundException e) {
                 response.body = new Gson().toJson([results: []])
