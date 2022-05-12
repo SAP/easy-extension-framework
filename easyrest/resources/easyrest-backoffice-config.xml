@@ -18,15 +18,13 @@
         xmlns:na="http://www.hybris.com/cockpitng/config/notifications"
         xmlns="http://www.hybris.com/cockpit/config">
 
-
-	<!-- easyrestbackoffice UI configuration should be provided here -->
 	<!-- Explorer Tree configuration -->
    	<context component="explorer-tree" parent="auto" merge-by="module" >
       <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
          <n:navigation-node id="hmc_navnode_easy" merge-mode="append">
 		 	<n:navigation-node id="hmc_navnode_easyrest" merge-mode="append">
 		    	<n:type-node id="hmc_typenode_easyrestservice" code="EasyRest"/>
-				<n:type-node id="hmc_typenode_easyrestgroup" code="EasyRestGroup"/>		    	
+			<n:type-node id="hmc_typenode_easyrestgroup" code="EasyRestGroup"/>		    	
 			</n:navigation-node>
          </n:navigation-node>
       </n:explorer-tree>

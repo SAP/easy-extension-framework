@@ -6,10 +6,11 @@
 	<classpathentry exported="true" kind="src" path="/webservicescommons"/>
 	<classpathentry exported="true" kind="lib" path="lib/gson-2.8.5.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/json-path-4.2.0.jar"/>
-	<classpathentry exported="true" kind="src" path="/easyrestbackoffice"/>
+	<classpathentry exported="true" kind="src" path="/easyrest"/>
 	<classpathentry exported="true" kind="lib" path="lib/rest-assured-4.2.0.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/xml-path-4.2.0.jar"/>
 	<classpathentry kind="src" output="eclipsebin/classes" path="testsrc"/>
+	<classpathentry kind="src" output="eclipsebin/backoffice/classes" path="backoffice/src"/>	
 	<classpathentry exported="true" kind="lib" path="web/webroot/WEB-INF/lib/spring-plugin-metadata-1.2.0.RELEASE.jar"/>
 	<classpathentry kind="src" output="eclipsebin/web/classes" path="web/src"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER">
@@ -22,5 +23,7 @@
 	<classpathentry exported="true" kind="lib" path="resources"/>
 	<classpathentry kind="src" output="eclipsebin/classes" path="src"/>
 	<classpathentry exported="true" kind="lib" path="lib/rest-assured-common-4.2.0.jar"/>
+        <classpathentry exported="true" kind="lib" path="resources/backoffice/easyrest_bof.jar"/>
+        <classpathentry exported="true" kind="src" path="/backoffice"/>
 	<classpathentry kind="output" path="eclipsebin/notused"/>
 </classpath>

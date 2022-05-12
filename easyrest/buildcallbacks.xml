@@ -80,41 +80,127 @@
  
 --><project name="easyrest_buildcallbacks">
                 	
-    
-    
-    
-    <!-- 
-	    Called whenever 'ant ear' is used. this callback can be used to modify the content of the ear file
+    <property name="easyrestWebFragmentSrc" value="${ext.easyrest.path}/resources/web-fragment.xml"/>
+    	
+    <property name="easyrestWebFragmentDestJar" value="${ext.backoffice.path}/web/webroot/WEB-INF/lib/webfragmentExt_easyrest.jar"/>
+    	
+
 	
-	     ${ear.path}: 			path to ear
-	 -->
-                	
-    
-    
-    
-    <macrodef name="easyrest_before_ear">
-                                		
-        
-        
-        
+
+	
+    <macrodef name="easyrest_after_clean">
+        		
         <sequential>
-                                                			
-            
-            
-            
-            <!-- you can do anything before the EAR file is being packed -->
-                                                		
-        
-        
-        
+            			
+            <easyrest_remove_web_fragment/>
+            		
         </sequential>
-                                	
-    
-    
-    
+        	
+    </macrodef>
+    	
+    <macrodef name="easyrest_after_build">
+        		
+        <sequential>
+            			
+            <easyrest_remove_web_fragment/>
+            			
+            <easyrest_create_web_fragment/>
+            		
+        </sequential>
+        	
+    </macrodef>
+    	
+    <macrodef name="easyrest_remove_web_fragment">
+        		
+        <sequential>
+            			
+            <if>
+                				
+                <available file="${easyrestWebFragmentDestJar}"/>
+                				
+                <then>
+                    					
+                    <delete file="${easyrestWebFragmentDestJar}"/>
+                    				
+                </then>
+                			
+            </if>
+            		
+        </sequential>
+        	
+    </macrodef>
+    	
+    <macrodef name="easyrest_create_web_fragment">
+        		
+        <sequential>
+            			
+            <if>
+                				
+                <available file="${easyrestWebFragmentSrc}"/>
+                				
+                <then>
+                    					
+                    <sequential>
+                        						
+                        <jar destfile="${easyrestWebFragmentDestJar}">
+                            							
+                            <metainf file="${easyrestWebFragmentSrc}"/>
+                            						
+                        </jar>
+                        					
+                    </sequential>
+                    				
+                </then>
+                			
+            </if>
+            		
+        </sequential>
+        	
     </macrodef>
                 
-
+    <patternset id="easyrest.localization.pattern">
+        		
+        <!-- core and hmc  -->
+        		
+        <include name="**/*locales*_en.properties"/>
+        		
+        <exclude name="**/hmc/web/webroot/WEB-INF/classes/**/*"/>
+        		
+        <exclude name="**/unittest/**/*"/>
+        		
+        <!-- cockpit (ng) -->
+        		
+        <include name="**/i3-label_en.properties"/>
+        		
+        <include name="**/labels_en.properties"/>
+        		
+        <!-- messages -->
+        		
+        <include name="**/*messages_en.properties"/>
+        		
+        <include name="**/*messages.properties"/>
+        		
+        <!-- frontend properties files in WEB-INF/messages folder -->
+        		
+        <include name="**/WEB-INF/messages/*_en.properties"/>
+        		
+        <!-- csv and impex -->
+        		
+        <include name="**/*_en.csv"/>
+        		
+        <include name="**/*_en.impex"/>
+        		
+        <include name="**/lang-en.properties"/>
+        		
+        <!-- email localizations from yacceleratorcore -->
+        		
+        <include name="resources/**/messages/*_en.properties"/>
+        		
+        <!-- include validation messages -->
+        		
+        <include name="resources/**/ValidationMessages.properties"/>
+        	
+    </patternset>
 
 
 </project>
