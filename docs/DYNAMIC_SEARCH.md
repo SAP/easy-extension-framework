@@ -167,15 +167,28 @@ class RequestBody {
     Ordering ordering
 }
 
-def isValidDate(date) {
+def parseCustomerUID(customerUIDString) {
+    return !userService.isUserExisting(customerUIDString) ? null : userService.getUserForUID(customerUIDString)
+}
+
+def parseOrderStatus(orderStatusString) {
+    orderStatus = OrderStatus.valueOf(orderStatusString)
     try {
-        LocalDate.parse(date)
-        return true
-    } catch (DateTimeParseException e) {
-        return false
+        EnumerationManager.getInstance().getEnumerationValue(orderStatus.getType(), orderStatus.getCode())
+        return orderStatus
+    } catch (JaloItemNotFoundException e) {
+        return null
     }
 }
 
+def parseDate(dateString) {
+    try {
+        LocalDate.parse(dateString)
+        return dateString
+    } catch (DateTimeParseException e) {
+        return null
+    }
+}
 
 log = org.slf4j.LoggerFactory.getLogger('easyrest')
 
@@ -184,8 +197,14 @@ requestBody = null
 try {
     requestBody = new Gson().fromJson(new Gson().toJson(body), RequestBody.class)
 } catch (Exception e) {
+    errorMessage = "Invalid request body".toString()
+    log.info(errorMessage)
     log.info(e.getMessage())
     response.responseCode = 400
+    response.body = new Gson().toJson([[
+        code: "invalid_request_body",
+        message: errorMessage
+    ]])
     return response
 }
 
@@ -205,19 +224,24 @@ for (searchFilter in requestBody.searchFilters) {
     switch (searchFilter.field) {
         case "customerUID":
             if (searchFilter.comparator != "equals") {
-                log.info("Invalid searchFilter.field: ${searchFilter.field}")
+                errorMessage = "Invalid comparator '${searchFilter.comparator}' for field '${searchFilter.field}'.".toString()
+                log.info(errorMessage)
                 response.responseCode = 400
+                response.body = new Gson().toJson([[
+                    code: "invalid_comparator",
+                    message: errorMessage
+                ]])
                 return response
             }
 
-            customerUID = searchFilter.value
-            if (!userService.isUserExisting(customerUID)) {
+            customerUID = parseCustomerUID(searchFilter.value)
+            if (customerUID == null) {
                 response.body = new Gson().toJson([results: []])
                 return response
             }
             
             queryParamId = "customer${globalQueryParamId++}".toString()
-            queryParams.put(queryParamId, userService.getUserForUID(customerUID))
+            queryParams.put(queryParamId, customerUID)
             query += " AND {user} = ?${queryParamId}"
             break
         case "orderCode":
@@ -232,38 +256,50 @@ for (searchFilter in requestBody.searchFilters) {
                 case "contains":
                     query += " LIKE CONCAT('%', CONCAT(?${queryParamId}, '%'))"
                 default:
-                    log.info("Invalid searchFilter.comparator: ${searchFilter.comparator}")
+                    errorMessage = "Invalid comparator '${searchFilter.comparator}' for field '${searchFilter.field}'.".toString()
+                    log.info(errorMessage)
                     response.responseCode = 400
-                    return response
+                    response.body = new Gson().toJson([[
+                        code: "invalid_comparator",
+                        message: errorMessage
+                    ]])
+                    return response                
             }
 
             break
         case "orderStatus":
             if (searchFilter.comparator != "equals") {
-                log.info("Invalid searchFilter.comparator: ${searchFilter.comparator}")
+                errorMessage = "Invalid comparator '${searchFilter.comparator}' for field '${searchFilter.field}'.".toString()
+                log.info(errorMessage)
                 response.responseCode = 400
+                response.body = new Gson().toJson([[
+                    code: "invalid_comparator",
+                    message: errorMessage
+                ]])
                 return response
             }
 
-            orderStatus = searchFilter.value
-            orderStatusEnum = OrderStatus.valueOf(orderStatus)
-            try {
-                EnumerationManager.getInstance().getEnumerationValue(orderStatusEnum.getType(), orderStatusEnum.getCode())
-                queryParamId = "orderStatus${globalQueryParamId++}".toString()
-                queryParams.put(queryParamId, orderStatusEnum)
-                query += " AND {status} = ?${queryParamId}"
-            } catch (JaloItemNotFoundException e) {
+            orderStatus = parseOrderStatus(searchFilter.value)
+            if (orderStatus == null) {
                 response.body = new Gson().toJson([results: []])
                 return response
             }
 
+            queryParamId = "orderStatus${globalQueryParamId++}".toString()
+            queryParams.put(queryParamId, orderStatus)
+            query += " AND {status} = ?${queryParamId}"
             break
         case "date":
-            date = searchFilter.value
-            if (!isValidDate(date)) {
-                log.info("Invalid date: ${date}")
+            date = parseDate(searchFilter.value)
+            if (date == null) {
+                errorMessage = "Invalid date '${date}'.".toString()
+                log.info(errorMessage)
                 response.responseCode = 400
-                return response
+                response.body = new Gson().toJson([[
+                    code: "invalid_date",
+                    message: errorMessage
+                ]])
+                return response                
             }
 
             queryParamId = "date${globalQueryParamId++}".toString()
@@ -280,16 +316,26 @@ for (searchFilter in requestBody.searchFilters) {
                     query += " > ?${queryParamId}"
                     break
                 default:
-                    log.info("Invalid searchFilter.comparator: ${searchFilter.comparator}")
+                    errorMessage = "Invalid comparator '${searchFilter.comparator}' for field '${searchFilter.field}'.".toString()
+                    log.info(errorMessage)
                     response.responseCode = 400
+                    response.body = new Gson().toJson([[
+                        code: "invalid_comparator",
+                        message: errorMessage
+                    ]])
                     return response
             }
 
             break
         default:
-            log.info("Invalid field: ${searchFilter.field}")
+            errorMessage = "Invalid field '${searchFilter.field}'.".toString()
+            log.info(errorMessage)
             response.responseCode = 400
-            return response
+            response.body = new Gson().toJson([[
+                code: "invalid_field",
+                message: errorMessage
+            ]])
+            return response            
     }
 }
 
@@ -307,9 +353,14 @@ if (ordering != null) {
             query += " ORDER BY {creationtime}"
             break                                
         default:
-            log.info("Invalid ordering.orderBy: ${ordering.orderBy}")
+            errorMessage = "Invalid orderBy '${ordering.orderBy}'.".toString()
+            log.info(errorMessage)
             response.responseCode = 400
-            return response
+            response.body = new Gson().toJson([[
+                code: "invalid_order_by",
+                message: errorMessage
+            ]])
+            return response   
     }
 
     if (ordering.order == "Ascending") {
@@ -317,9 +368,14 @@ if (ordering != null) {
     } else if (ordering.order == "Descending") {
         query += " DESC"
     } else {
-        log.info("Invalid ordering.order: ${ordering.order}")
+        errorMessage = "Invalid order '${ordering.order}'.".toString()
+        log.info(errorMessage)
         response.responseCode = 400
-        return response
+        response.body = new Gson().toJson([[
+            code: "invalid_order",
+            message: errorMessage
+        ]])
+        return response   
     }
 }
 
@@ -334,6 +390,7 @@ impersonationService.executeInContext(new ImpersonationContext(), {
         paginationData = new PaginationData()
         paginationData.setPageSize(pagination.pageSize)
         paginationData.setCurrentPage(pagination.currentPage)
+        paginationData.setNeedsTotal(true)
         inputSearchPageData.setPagination(paginationData)
         searchParameter.setSearchPageData(inputSearchPageData)
 
