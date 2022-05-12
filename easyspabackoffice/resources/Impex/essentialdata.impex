@@ -253,8 +253,29 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                                         ""options"": [3, 10, 20],
                                         ""comparator"": ""equals""
                                     }
-                                ]
-                        }
+                                ],
+                                 ""results"": {
+                                        ""columns"": [
+                                            {
+                                                ""label"": ""Order Nr"",
+                                                ""attribute"": ""code""
+                                            },
+                                            {
+                                                ""label"": ""Date"",
+                                                ""attribute"": ""created""
+                                            },
+                                            {
+                                                ""label"": ""Total Price"",
+                                                ""attribute"": ""totalPrice.formattedValue""
+                                            },
+                                            {
+                                                ""label"": ""User"",
+                                                ""attribute"": ""user.uid""
+                                            }
+                                        ]
+                               }
+                         }
+
                         """""";
                         return response
                         "
