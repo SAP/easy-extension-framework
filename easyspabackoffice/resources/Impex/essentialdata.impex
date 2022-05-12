@@ -382,7 +382,7 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                             })
                             return response
                         "
-                ;easybackofficesearchordersdynamic;EasyBackoffice;easybackofficesearchordersdynamic;true;false;GET;JWT;JSON;JSON;;;;"
+                ;easybackofficesearchordersdynamic;EasyBackoffice;easybackofficesearchordersdynamic;true;false;POST;JWT;JSON;JSON;;;;"
                         import java.util.stream.Collectors
                         import java.time.LocalDate
                         import java.time.format.DateTimeParseException
