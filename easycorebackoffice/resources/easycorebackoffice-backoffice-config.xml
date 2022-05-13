@@ -2,22 +2,14 @@
 <!--
  Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
 -->
-<!-- <config xmlns="http://www.hybris.com/cockpit/config"> -->
-
-<config xmlns:y="http://www.hybris.com/cockpit/config/hybris"
-        xmlns:ea="http://www.hybris.com/cockpitng/component/editorArea"
-        xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config"
-        xmlns:list-view="http://www.hybris.com/cockpitng/component/listView"
+<config xmlns:as="http://www.hybris.com/cockpitng/config/advancedsearch"
+        xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea"
 		xmlns:tree="http://www.hybris.com/cockpitng/component/treeCollection"
-        xmlns:as="http://www.hybris.com/cockpitng/config/advancedsearch"
+		xmlns:list-view="http://www.hybris.com/cockpitng/component/listView"
         xmlns:ss="http://www.hybris.com/cockpitng/config/simplesearch"
-        xmlns:explorer-tree="http://www.hybris.com/cockpitng/config/explorertree"
-        xmlns:yss="http://www.hybris.com/cockpitng/config/simplesearch"
-        xmlns:df="http://www.hybris.com/cockpitng/component/dynamicForms"
-        xmlns:cb="http://www.hybris.com/cockpitng/config/collectionbrowser"
-        xmlns:na="http://www.hybris.com/cockpitng/config/notifications"
+		xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config"
+		xmlns:n="http://www.hybris.com/cockpitng/config/explorertree"
         xmlns="http://www.hybris.com/cockpit/config">
-
 
 	<!-- Explorer Tree configuration -->
    	<context component="explorer-tree" parent="auto" merge-by="module" >
