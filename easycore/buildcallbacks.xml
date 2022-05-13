@@ -178,9 +178,5 @@
 			<register_sass_extension destination="" extensionname="easycore" resources="resources" />
 		</sequential>
 	</macrodef>
-	
-	<patternset id="easycore.localization.pattern">
-
-	</patternset>
-    
+	    
 </project>
