@@ -24,7 +24,7 @@
       <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
          <n:navigation-node id="hmc_navnode_easy" merge-mode="append">
 		 	<n:navigation-node id="hmc_navnode_easycore" merge-mode="append">
-		    	<n:type-node id="hmc_typenode_repository" code="Repository"/>		    	
+		    	<n:type-node id="hmc_typenode_repository" code="Repository"/>
 			</n:navigation-node>
          </n:navigation-node>
       </n:explorer-tree>
@@ -116,14 +116,5 @@
 				</editorArea:tab>
 	    	</editorArea:editorArea>		   	
 	    </context>
-
-		<context component="base" merge-by="type" parent="GenericItem">
-			<y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
-				<y:labels>
-					<y:label>Name</y:label>
-				</y:labels>
-			</y:base>
-		</context>
-
 	</context>
 </config>

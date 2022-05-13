@@ -72,11 +72,13 @@ public class EasyExtensionController
 		final String repoBranch = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, MAIN);
 		final String userId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID);
 		final String secret = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET);
+		final Boolean validated = c.getBoolean(EasyCoreConstants.CONFIG_EASY_REPOSITORY_VALIDATED);
 
 		model.addAttribute("repoURL", repoURL);
 		model.addAttribute("repoBranch", repoBranch);
 		model.addAttribute("userId", userId);
 		model.addAttribute("secret", secret);
+		model.addAttribute("validated", validated);
 
 		final List<EasyExtension> extensions = new ArrayList<>();
 
@@ -139,10 +141,13 @@ public class EasyExtensionController
 		// wrong repo configuration
 		if (!GIT_STATUS.DONE.equals(result))
 		{
+			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_VALIDATED, Boolean.FALSE);
 			LOG.warn("could not pull repository with given credentials. Error: {}, URL: {}, branch: {}, ", result, repoURL,
 					repoBranch, userId);
 			return result.name();
 		}
+
+		c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_VALIDATED, Boolean.TRUE);
 		// send successful information when it is validated and data haven't been changed
 		if (currRepoURL.equals(repoURL) && currRepoBranch.equals(repoBranch) && Objects.equals(currUserId, userId)
 				&& Objects.equals(currSecret, secret))
