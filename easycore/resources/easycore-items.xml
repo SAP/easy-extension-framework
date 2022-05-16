@@ -52,6 +52,12 @@
 					<modifiers initial="true" />
 					<persistence type="property" />
 				</attribute>
+				<!-- repository location -->
+				<attribute type="java.lang.String" qualifier="location">
+					<description>validation flag for configuration</description>
+					<persistence type="property" />
+				</attribute>
+				
 			</attributes>
 		</itemtype>
 	</itemtypes>

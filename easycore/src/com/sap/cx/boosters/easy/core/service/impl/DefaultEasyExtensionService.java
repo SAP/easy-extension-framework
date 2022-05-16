@@ -9,6 +9,7 @@ import de.hybris.platform.core.Tenant;
 import de.hybris.platform.jalo.JaloSession;
 import de.hybris.platform.scripting.engine.ScriptingLanguagesService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.spring.HybrisContextLoaderListener;
 import de.hybris.platform.util.Config;
 
@@ -30,17 +31,21 @@ import java.util.Map.Entry;
 import java.util.Properties;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.apache.groovy.json.internal.LazyMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.web.context.ContextLoader;
 import org.springframework.web.context.WebApplicationContext;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.domain.Repository;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easy.core.service.EasyImportService;
@@ -74,10 +79,30 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	public static final boolean INIT_IMPEX_ENABLED = true;
 	public static final boolean INIT_IMPEX_DISABLED = false;
 
-	private EasyGitService easyGitService;
-	private EasyImportService easyImportService;
-	private ConfigurationService configurationService;
-	private ScriptingLanguagesService scriptingLanguagesService;
+	private final EasyGitService easyGitService;
+	private final EasyImportService easyImportService;
+	private final ConfigurationService configurationService;
+	private final ScriptingLanguagesService scriptingLanguagesService;
+	private final DefaultGenericDao<RepositoryModel> repositoryGenericDao;
+	private final ConversionService conversionService;
+
+
+
+	/**
+	 *
+	 */
+	public DefaultEasyExtensionService(final EasyGitService easyGitService, final EasyImportService easyImportService,
+			final ConfigurationService configurationService, final ScriptingLanguagesService scriptingLanguagesService,
+			final DefaultGenericDao<RepositoryModel> repositoryGenericDao, final ConversionService conversionService)
+	{
+		super();
+		this.easyGitService = easyGitService;
+		this.easyImportService = easyImportService;
+		this.configurationService = configurationService;
+		this.scriptingLanguagesService = scriptingLanguagesService;
+		this.repositoryGenericDao = repositoryGenericDao;
+		this.conversionService = conversionService;
+	}
 
 	private List<EasyExtension> easyExtensions = new ArrayList<>();
 
@@ -448,29 +473,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	}
 
 	/**
-	 * @param easyGitService
-	 *           the easyGitService to set
-	 */
-	public void setEasyGitService(final EasyGitService easyGitService)
-	{
-		this.easyGitService = easyGitService;
-	}
-
-	/**
 	 * @return the easyImportService
 	 */
 	public EasyImportService getEasyImportService()
 	{
 		return easyImportService;
-	}
-
-	/**
-	 * @param easyImportService
-	 *           the easyImportService to set
-	 */
-	public void setEasyImportService(final EasyImportService easyImportService)
-	{
-		this.easyImportService = easyImportService;
 	}
 
 	/**
@@ -482,29 +489,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	}
 
 	/**
-	 * @param easyExtensions
-	 *           the easyExtensions to set
-	 */
-	public void setEasyExtensions(final List<EasyExtension> easyExtensions)
-	{
-		this.easyExtensions = easyExtensions;
-	}
-
-	/**
 	 * @return the scriptingLanguagesService
 	 */
 	public ScriptingLanguagesService getScriptingLanguagesService()
 	{
 		return scriptingLanguagesService;
-	}
-
-	/**
-	 * @param scriptingLanguagesService
-	 *           the scriptingLanguagesService to set
-	 */
-	public void setScriptingLanguagesService(final ScriptingLanguagesService scriptingLanguagesService)
-	{
-		this.scriptingLanguagesService = scriptingLanguagesService;
 	}
 
 	/**
@@ -515,15 +504,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		return configurationService;
 	}
 
-	/**
-	 * @param configurationService
-	 *           the configurationService to set
-	 */
-	public void setConfigurationService(final ConfigurationService configurationService)
-	{
-		this.configurationService = configurationService;
-	}
-
 	private static class EasyForkJoinWorkerThread extends ForkJoinWorkerThread
 	{
 		EasyForkJoinWorkerThread(final ForkJoinPool pool)
@@ -532,6 +512,14 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			//To prevent classloader issue with JAXB
 			setContextClassLoader(Thread.currentThread().getContextClassLoader());
 		}
+	}
+
+	@Override
+	public List<Repository> getRepositories()
+	{
+		final List<RepositoryModel> repos = this.repositoryGenericDao.find();
+		return repos.stream().map(m -> conversionService.convert(m, Repository.class)).collect(Collectors.toList());
+
 	}
 
 }

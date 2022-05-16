@@ -33,12 +33,13 @@
     </bean>
        
     <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
-    <bean id="defaultEasyExtensionService"
-          class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService">
-        <property name="easyGitService" ref="easyGitService"/>
-        <property name="easyImportService" ref="easyImportService"/>
-        <property name="scriptingLanguagesService" ref="scriptingLanguagesService"/>
-        <property name="configurationService" ref="configurationService"/>
+    <bean id="defaultEasyExtensionService" class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService">
+        <constructor-arg ref="easyGitService"/>
+        <constructor-arg ref="easyImportService"/>
+        <constructor-arg ref="configurationService"/>
+        <constructor-arg ref="scriptingLanguagesService"/>
+        <constructor-arg ref="repositoryGenericDao"/>
+        <constructor-arg ref="conversionService"/>
     </bean>
     
     <alias name="defaultEasyImportService" alias="easyImportService"/>
@@ -57,5 +58,19 @@
 		<constructor-arg ref="configurationService"/>
 		<constructor-arg ref="easyExtensionService"/>
 	</bean>
+	
+	<bean name="repositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }"/>
+    </bean>
+    
+    <bean name="repositoryModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.RepositoryModelToEntityConverter"></bean>
+    
+    <bean id="conversionService" class="org.springframework.context.support.ConversionServiceFactoryBean">
+        <property name="converters">
+            <set>
+                <ref bean="repositoryModelToEntityConverter"/>
+            </set>
+        </property>
+    </bean>
 			
 </beans>

@@ -12,13 +12,15 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 import javax.annotation.Resource;
 
 import org.apache.commons.configuration.Configuration;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.FileSystemUtils;
@@ -31,6 +33,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.domain.Repository;
 import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
@@ -63,6 +66,13 @@ public class EasyExtensionController
 	@Resource
 	private EventService eventService;
 
+	@GetMapping(value = "repositories", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
+	public List<Repository> getRepositories()
+	{
+		return extensionService.getRepositories();
+	}
+
 
 	@GetMapping(value = "extensions")
 	public String listExtensions(final Model model)
@@ -72,7 +82,9 @@ public class EasyExtensionController
 		final String repoBranch = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, MAIN);
 		final String userId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID);
 		final String secret = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET);
-		final Boolean validated = c.getBoolean(EasyCoreConstants.CONFIG_EASY_REPOSITORY_VALIDATED);
+		// if repoURL is set, then it is validated. otherwise 'false'
+		final Boolean validated = c.getBoolean(EasyCoreConstants.CONFIG_EASY_REPOSITORY_VALIDATED,
+				Optional.ofNullable(repoURL).map(StringUtils::isNotBlank).orElse(Boolean.FALSE));
 
 		model.addAttribute("repoURL", repoURL);
 		model.addAttribute("repoBranch", repoBranch);
