@@ -33,7 +33,7 @@ export default class EasyRepoForm extends LitElement {
     this.configUpdateUrl = '';
     this.csrf = '';
     this.credentials = false;
-    this.validated = false;
+    this.validated = true;
     this.busy = undefined;
   }
 
