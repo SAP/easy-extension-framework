@@ -86,11 +86,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	private final DefaultGenericDao<RepositoryModel> repositoryGenericDao;
 	private final ConversionService conversionService;
 
-
-
-	/**
-	 *
-	 */
 	public DefaultEasyExtensionService(final EasyGitService easyGitService, final EasyImportService easyImportService,
 			final ConfigurationService configurationService, final ScriptingLanguagesService scriptingLanguagesService,
 			final DefaultGenericDao<RepositoryModel> repositoryGenericDao, final ConversionService conversionService)

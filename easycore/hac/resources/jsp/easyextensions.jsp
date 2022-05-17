@@ -11,6 +11,7 @@
 <c:url var="eajs" value="/static/js/easyextensions.js"/>
 <c:url var="bundlejs" value="/static/bundle.js"/>
 <c:url var="jqDtjs" value="/static/js/jquery.dataTables.min.js"/>
+<c:url var="repoUrl" value="/easyhac/repositories" />
 <html>
 <head>
 <title>${pageTitle}</title>
@@ -31,6 +32,7 @@
 			csrfParam="${_csrf.parameterName}" csrf="${_csrf.token}" 
 			inRepoUrl="${repoURL}" inRepoBranch="${repoBranch}" inRepoUsername="${userId}" inRepoPwd="${secret}"></easy-repoform>
 		<easy-extensions resultsUrl="${resultsUrl}"></easy-extensions>
+		<repo-tabs repoUrl="${repoUrl}"></repo-tabs>
 	</easy-hac>
 <script type="text/javascript" src="${eajs}"></script>
 </body>

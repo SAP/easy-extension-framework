@@ -14,10 +14,12 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.apache.commons.configuration.Configuration;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
@@ -173,8 +175,9 @@ public class DefaultEasyGitService implements EasyGitService
 
 			if (LOG.isInfoEnabled())
 			{
-				LOG.info(String.format("could not find in GIT repo in dir: %s, URL %s. Found only (%s)", destFolder, repoURL,
-						remoteList));
+				LOG.info(String.format("could not find in GIT repo in dir: %s, URL: %s, branch: %s. Found only (%s)", destFolder,
+						repoURL, branch,
+						remoteList.stream().map(ToStringBuilder::reflectionToString).collect(Collectors.joining(", "))));
 			}
 
 		}
