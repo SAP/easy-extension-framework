@@ -1,4 +1,4 @@
-# Dev setup for Easy Backoffice extension
+# Commerce Easy Backoffice installation
 
 ## Prerequisites
 
@@ -16,9 +16,10 @@
 
 3. Add the following to the extension config file located at `/hybris/config/localextensions.xml`:
 
-- `<extension name='easyrest' />`
-
-- `<extension name='easyspabackoffice' />`
+```
+<extension name='easyrest' />
+<extension name='easyspabackoffice' />
+```
 
 4. Move the modules folder available [here](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/customize) into the `/hybris/config/customize` folder of Commerce Cloud. More details on security and authentication can be found [here](./BACKOFFICE_AUTH.md).
 
@@ -36,6 +37,6 @@ ant initialize -Dtenant=master
 
 ```
 
-# Documentation for Easy Backoffice SPA
+# Easy Backoffice SPA installation
 
 - [Installation and setup](https://github.tools.sap/cx-boosters/easybackoffice_spa/blob/main/doc/INSTALL.md)
