@@ -29,7 +29,7 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                             import com.google.gson.Gson
 
                             impersonationService.executeInContext(new ImpersonationContext(), {
-                              customerUID = parameters.customerUID
+                              customerUID = pathParameters.customerUID
                               customerModel = userService.getUserForUID(customerUID)
 
                               customerData = customerFacade.getUserForUID(customerUID)

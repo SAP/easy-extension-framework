@@ -1,0 +1,12 @@
+*DS_Store
+**classes/
+**gensrc/
+**eclipsebin/
+**dist/
+*_bof.jar
+pom.xml
+hmc.xsd
+beans.xsd
+items.xsd
+extensioninfo.xsd
+platformhome.properties

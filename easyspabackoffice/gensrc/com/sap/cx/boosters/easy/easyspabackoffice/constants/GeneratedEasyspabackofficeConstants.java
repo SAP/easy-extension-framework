@@ -1,7 +1,7 @@
 /*
  * ----------------------------------------------------------------
  * --- WARNING: THIS FILE IS GENERATED AND WILL BE OVERWRITTEN! ---
- * --- Generated at Mar 4, 2022, 3:24:11 PM                     ---
+ * --- Generated at 20 May 2022, 2:42:52 AM                     ---
  * ----------------------------------------------------------------
  */
 package com.sap.cx.boosters.easy.easyspabackoffice.constants;
