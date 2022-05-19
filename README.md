@@ -1,5 +1,5 @@
 # Installation
-See [Dev setup of Easy Backoffice SPA](./docs/INSTALL.md)
+See [Dev setup of Easy Backoffice](./docs/INSTALL.md)
 
 # Reference implementation
 Here we document few examples of customization of Easy Backoffice SPA and integration with SAP Commerce Backoffice. 
