@@ -45,4 +45,4 @@ ant initialize -Dtenant=master
 
 # Easy Backoffice frontend installation
 
-There is dedicated repo for Easy Backoffice SPA. The installation for this Angular-based frontend can be found here: [Installation and setup](https://github.tools.sap/cx-boosters/easybackoffice_spa/blob/main/doc/INSTALL.md)
+There is a dedicated repo for Easy Backoffice SPA. The installation for this Angular-based frontend can be found here: [Installation and setup](https://github.tools.sap/cx-boosters/easybackoffice_spa/blob/main/doc/INSTALL.md).
