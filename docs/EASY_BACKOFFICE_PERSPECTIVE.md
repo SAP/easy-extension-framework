@@ -14,11 +14,11 @@ The following Context and Sequence diagram will further illustrate the user jour
 
 ## Context Diagram
 
-![](img/diagrams/widget-orders-context-diagram.png)
+![](img/widget-orders-context-diagram.png)
 
 ## Sequence Diagram
 
-![](img/diagrams/widget-orders-sequence-diagram.png)
+![](img/widget-orders-sequence-diagram.png)
 
 ## Widget setup
 
