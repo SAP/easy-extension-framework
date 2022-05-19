@@ -24,7 +24,8 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                         ;easybackofficegetorders;EasyBackoffice;easybackofficegetorders/{customerUID};true;false;GET;JWT;NONE;JSON;;;;"
                             import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
                             import de.hybris.platform.core.enums.OrderStatus
-                            import com.sap.cx.boosters.easy.easyspabackoffice.data.OrdersData
+                            import de.hybris.platform.commercefacades.order.data.OrderData;
+                            import de.hybris.platform.commercefacades.user.data.CustomerData;
                             import java.util.stream.Collectors
                             import com.google.gson.Gson
 
@@ -51,7 +52,28 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
                               response.body = new Gson().toJson(ordersData)
                             })
 
-                            return response
+                            return responseCode
+
+                            class OrdersData {
+                                private CustomerData customerData;
+                                private List<OrderData> orderDataList;
+
+                                public CustomerData getCustomerData() {
+                                    return customerData;
+                                }
+
+                                public void setCustomerData(CustomerData customerData) {
+                                    this.customerData = customerData;
+                                }
+
+                                public List<OrderData> getOrderDataList() {
+                                    return orderDataList;
+                                }
+
+                                public void setOrderDataList(List<OrderData> orderDataList) {
+                                    this.orderDataList = orderDataList;
+                                }
+                            }                    
                         "
                         ;easybackofficesidenav;EasyBackoffice;easybackofficesidenav;true;false;GET;JWT;NONE;JSON;;;;"
                         response.""responseCode"" = 200;
