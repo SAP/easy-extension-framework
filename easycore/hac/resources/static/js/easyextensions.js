@@ -8,7 +8,15 @@ jQuery(() => {
       dataSrc: '',
       data() {},
     },
-    columns: [{ data: 'name' }, { data: 'version' }, { data: 'init' }],
+    columns: [{ data: 'icon', 
+    			render: function(data, type, row) {
+						if (data != null) {
+        					return '<img src="' + data + '" width="20" />';
+        				} else{
+							return '<img src="/static/img/easy.png" width="20" />';
+						}
+    				} 
+    			}, { data: 'name' }, { data: 'description' }, { data: 'version' }],
   });
   window.dt = dataTable;
 });

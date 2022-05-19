@@ -13,9 +13,11 @@ import javax.annotation.Generated;
  */
 public class EasyExtension
 {
-
-	private String name;
+	private String id;
 	private String version;
+	private String name;
+	private String icon;
+	private String description;
 	private String path;
 	private String init;
 	private String groovyMainPath;
@@ -24,8 +26,11 @@ public class EasyExtension
 	@Generated("SparkTools")
 	private EasyExtension(final Builder builder)
 	{
-		this.name = builder.name;
+		this.id = builder.id;
 		this.version = builder.version;
+		this.name = builder.name;
+		this.icon = builder.icon;
+		this.description = builder.description;
 		this.path = builder.path;
 		this.init = builder.init;
 		this.groovyMainPath = builder.groovyMainPath;
@@ -40,7 +45,24 @@ public class EasyExtension
 	@Override
 	public String toString()
 	{
-		return "EasyExtension [name=" + name + ", version=" + version + "]";
+		return "EasyExtension [id=" + id + ", version=" + version + "]";
+	}
+
+	/**
+	 * @return the id
+	 */
+	public String getId()
+	{
+		return id;
+	}
+
+	/**
+	 * @param id
+	 *           the id to set
+	 */
+	public void setId(final String name)
+	{
+		this.id = id;
 	}
 
 	/**
@@ -58,6 +80,40 @@ public class EasyExtension
 	public void setName(final String name)
 	{
 		this.name = name;
+	}
+
+	/**
+	 * @return the icon
+	 */
+	public String getIcon()
+	{
+		return icon;
+	}
+
+	/**
+	 * @param icon
+	 *           the icon to set
+	 */
+	public void setIcon(final String icon)
+	{
+		this.icon = icon;
+	}
+
+	/**
+	 * @return the description
+	 */
+	public String getDescription()
+	{
+		return description;
+	}
+
+	/**
+	 * @param description
+	 *           the description to set
+	 */
+	public void setDescription(final String description)
+	{
+		this.description = description;
 	}
 
 	/**
@@ -167,8 +223,11 @@ public class EasyExtension
 	@Generated("SparkTools")
 	public static final class Builder
 	{
-		private String name;
+		private String id;
 		private String version;
+		private String name;
+		private String icon;
+		private String description;
 		private String path;
 		private String init;
 		private String groovyMainPath;
@@ -178,15 +237,33 @@ public class EasyExtension
 		{
 		}
 
-		public Builder withName(final String name)
+		public Builder withId(final String id)
 		{
-			this.name = name;
+			this.id = id;
 			return this;
 		}
 
 		public Builder withVersion(final String version)
 		{
 			this.version = version;
+			return this;
+		}
+
+		public Builder withName(final String name)
+		{
+			this.name = name;
+			return this;
+		}
+
+		public Builder withIcon(final String icon)
+		{
+			this.icon = icon;
+			return this;
+		}
+
+		public Builder withDescription(final String description)
+		{
+			this.description = description;
 			return this;
 		}
 

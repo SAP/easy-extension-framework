@@ -24,9 +24,10 @@ export default class EasyExtensions extends LitElement {
             <table id="Extn-List" style="width: 100%" config-data-url="${this.resultsUrl}">
               <thead>
                 <tr>
+                  <th>Icon</th>
                   <th>Name</th>
+                  <th>Description</th>                  
                   <th>Version</th>
-                  <th>Groovy</th>
                 </tr>
               </thead>
             </table>
