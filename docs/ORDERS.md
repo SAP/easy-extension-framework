@@ -1,4 +1,4 @@
-# Backoffice action button and View Orders popup
+# Backoffice action button and View Orders pop-up
 
 This is a tutorial to create an action button in the backoffice that opens a pop-up that is rendered by Easy Backoffice SPA with dynamic content acquired through an Easy REST endpoint.
 
@@ -69,9 +69,9 @@ For this to work, the widget definition for the popup needs to declare an input 
         inputId="currentCustomer"/>
 ```
 
-## Step 2: The popup
+## Step 2: The pop-up
 
-Similar to step 1, the popup needs a definition, a controller, and an instance registration.
+Similar to step 1, the pop-up needs a definition, a controller and an instance registration.
 
 The definition:
 
@@ -198,3 +198,26 @@ This is of course very specific to our use case, but the general approach is:
 - serialize the object into the response body (use `gson` or `jackson`)
 
 Another thing to highlight is the use of `impersonationService`. While the script may work without it if invoked from the HAC scripting console, in our case it was necessary with the easy rest framework (it wouldn't know of the catalogs otherwise). The `ImpersonationContext` can be freely customized, but its default values proved sufficient for us.
+
+
+## Setting CORS
+
+There are various CORS configurations that’s required by the backend. The following are a few ways to resolve it [_Choose one_].
+
+1. Using Backoffice at runtime:
+   1. In the Administration Cockpit:
+      On the left panel navigate to System->CORS Filter>CorsConfigurationProperty.
+   2. Add the following configuration properties:
+      ![cors](images/img/cors.png)
+
+2. Using Impex  
+The following ImpEx script has been setup to install the CORS filter configuration during initialisation and update:  
+```
+   INSERT_UPDATE CorsConfigurationProperty;key[unique=true];value;context[default=easyrest,unique=true] 
+   ;allowedOrigins;* 
+   ;allowedMethods;GET HEAD OPTIONS PATCH PUT POST DELETE 
+   ;allowedHeaders;* 
+   ;allowCredentials;true 
+   ;exposedHeaders;x-anonymous-consents occ-personalization-id occ-personalization-time401 Unauthorized issue
+```
+
