@@ -186,7 +186,7 @@ backoffice.response.header.Content-Security-Policy=default-src 'self'; script-sr
 
 ```
 
-## Step 4: Easyrest endpoint
+## Step 4: Easy REST endpoint
 
 The final piece of the puzzle is the backend endpoint to provide the SPA with the requested data. This is implemented with the easy rest api; either through the backoffice UI, or via impex. The script:
 
