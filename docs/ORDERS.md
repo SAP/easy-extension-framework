@@ -1,8 +1,10 @@
 # Backoffice action button and View Orders popup
 
 This is a tutorial to create an action button in the backoffice that opens a pop-up that is rendered by Easy Backoffice SPA with dynamic content acquired through an Easy REST endpoint.
+
+![Result](img/result.png)
  
-It consists into the following actions:
+It consists into the following development:
 - Custom button and action in the backoffice
 - The pop-up
 - Pop-up data acquired through an Easy REST endpoint
@@ -196,7 +198,3 @@ This is of course very specific to our use case, but the general approach is:
 - serialize the object into the response body (use `gson` or `jackson`)
 
 Another thing to highlight is the use of `impersonationService`. While the script may work without it if invoked from the HAC scripting console, in our case it was necessary with the easy rest framework (it wouldn't know of the catalogs otherwise). The `ImpersonationContext` can be freely customized, but its default values proved sufficient for us.
-
-## Result
-
-![Result](img/result.png)
