@@ -2,6 +2,26 @@
 
 The extension provides an additional backoffice perspective which can be used to access Easy Backoffice SPA, it also manage the authentication using a JWT token.
 
+## User Flow
+
+When user logs into SAP Commerce Backoffice, the following actions are required to access the SPA:
+
+-   Click on the dropdown perspective located at the top right of the page.
+-   Click on the "Easy Backoffice" option. This would open Easy backoffice Perspective page.
+-   An extra click is required to navigate to the SPA hence, click on the link "Click Here to Open Easy Backoffice"
+
+The following Context and Sequence diagram will further illustrate the user journey of how Easy backoffice communicates with Easy backoffice SPA.
+
+## Context Diagram
+
+![](images/diagrams/widget-orders-context-diagram.png)
+
+## Sequence Diagram
+
+![](images/diagrams/widget-orders-sequence-diagram.png)
+
+## Widget setup
+
 For this, we'll need 3 things:
 
 - the widget definition, under `backoffice/resources`, which contains
