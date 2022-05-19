@@ -209,17 +209,9 @@ Another thing to highlight is the use of `impersonationService`. While the scrip
 
 ## Setting CORS
 
-There are various CORS configurations that’s required by the backend. The following are a few ways to resolve it [_Choose one_].
+There are various CORS configurations that are required by the backend.
 
-1. Using Backoffice at runtime:
-   1. In the Administration Cockpit:
-      On the left panel navigate to System->CORS Filter>CorsConfigurationProperty.
-   2. Add the following configuration properties:
-
-![cors](img/cors.png)
-
-2. Using Impex  
-The following ImpEx script has been setup to install the CORS filter configuration during initialisation and update:  
+The following ImpEx script has been setup to install the CORS filter configuration during initialisation and update (`see easyspabackoffice/resources/Impex/essentialdata.impex`):  
 ```
    INSERT_UPDATE CorsConfigurationProperty;key[unique=true];value;context[default=easyrest,unique=true] 
    ;allowedOrigins;* 
@@ -228,4 +220,9 @@ The following ImpEx script has been setup to install the CORS filter configurati
    ;allowCredentials;true 
    ;exposedHeaders;x-anonymous-consents occ-personalization-id occ-personalization-time401 Unauthorized issue
 ```
+
+These values can be checked in Backoffice. On the left panel navigate to `System` -> `CORS Filter` -> `CorsConfigurationProperty`.
+![cors](img/cors.png)
+
+
 
