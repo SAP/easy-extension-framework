@@ -155,7 +155,7 @@ backoffice.response.header.Content-Security-Policy=default-src 'self'; script-sr
 
 ## Step 3: Easy REST endpoint
 
-The final piece of the puzzle is the backend endpoint to provide the SPA with the requested data. This is implemented with the easy rest api; either through the backoffice UI, or via impex. 
+The final piece of the puzzle is the backend endpoint to provide the SPA with the requested data. This is implemented with the Easy REST api; either through the backoffice UI or via impex. 
 
 ### The script
 
@@ -207,7 +207,6 @@ This is of course very specific to our use case, but the general approach is:
 
 Another thing to highlight is the use of `impersonationService`. While the script may work without it if invoked from the HAC scripting console, in our case it was necessary with the easy rest framework (it wouldn't know of the catalogs otherwise). The `ImpersonationContext` can be freely customized, but its default values proved sufficient for us.
 
-
 ## Setting CORS
 
 There are various CORS configurations that’s required by the backend. The following are a few ways to resolve it [_Choose one_].
@@ -216,7 +215,8 @@ There are various CORS configurations that’s required by the backend. The foll
    1. In the Administration Cockpit:
       On the left panel navigate to System->CORS Filter>CorsConfigurationProperty.
    2. Add the following configuration properties:
-      ![cors](images/img/cors.png)
+
+![cors](img/cors.png)
 
 2. Using Impex  
 The following ImpEx script has been setup to install the CORS filter configuration during initialisation and update:  
