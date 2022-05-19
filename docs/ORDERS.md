@@ -155,7 +155,9 @@ backoffice.response.header.Content-Security-Policy=default-src 'self'; script-sr
 
 ## Step 3: Easy REST endpoint
 
-The final piece of the puzzle is the backend endpoint to provide the SPA with the requested data. This is implemented with the easy rest api; either through the backoffice UI, or via impex. The script:
+The final piece of the puzzle is the backend endpoint to provide the SPA with the requested data. This is implemented with the easy rest api; either through the backoffice UI, or via impex. 
+
+### The script
 
 ```groovy
 import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
@@ -189,6 +191,12 @@ impersonationService.executeInContext(new ImpersonationContext(), {
 
 return response
 ```
+
+### Potential issue
+
+If any issue is faced in the Groovy script when fetching orders for a given customer, make sure your orders are correctly created and complete: I.E: contain a billing address, shipping address, a customer, order, order entries and a base store.
+
+### Generic approach
 
 This is of course very specific to our use case, but the general approach is:
 
