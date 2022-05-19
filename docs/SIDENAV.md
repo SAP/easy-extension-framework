@@ -1,10 +1,10 @@
 # Dynamic side navigation
 
-__Goal__: the side navigation should be dynamic with the content fetched from the backoffice, through easyrest.
+__Goal__: the side navigation should be dynamic with the content fetched from the backoffice, through Easy REST.
 
-Thankfully, the template used for the story 3 (sb admin) supports dynamic side navigation ootb. So all that's left to do is to create the easyrest endpoint to serve the navigation entries and then fetch those from the frontend.
+Thankfully, the template used for Easy Backoffice SAP (sb admin) supports dynamic side navigation ootb. So all that's left to do is to create the Easy REST endpoint to serve the navigation entries and then fetch those from the frontend.
 
-## Step 1: Create the easyrest endpoint
+## Step 1: Create the Easy REST endpoint
 
 This can be done via impex (or manually through the backoffice):
 
@@ -146,4 +146,4 @@ export const environment = {
 };
 ```
 
-That's all! Once the SPA is fully loaded, you should see the side navigation with the content you set in the impex script. Note that until the http call is finished, the side navigation will use the data defined in `side-nav.data.ts`.
+That's all! Once the Easy Backoffice SPA is fully loaded, you should see the side navigation with the content you set in the impex script. Note that until the http call is finished, the side navigation will use the data defined in `side-nav.data.ts`.
