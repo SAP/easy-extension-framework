@@ -1,54 +1,13 @@
-# Orders use case
+# Backoffice action button and View Orders popup
 
-The purpose of the extension is to:
+This is a tutorial to create an action button in the backoffice that opens a pop-up that is rendered by Easy Backoffice SPA with dynamic content acquired through an Easy REST endpoint.
+ 
+It consists into the following actions:
+- Custom button and action in the backoffice
+- The pop-up
+- Pop-up data acquired through an Easy REST endpoint
 
-- provide an additional backoffice perspective, which can be used to access / authenticate the SPA
-- provide a custom button which shows arbitrary data in a popup (in our case,
-  a list of orders for a given customer)
-
-For authentication, we used JWT tokens. The data for the popup is acquired through an easyrest endpoint.
-
-## Step 1: Easy Backoffice perspective
-
-For this, we'll need 3 things:
-
-- the widget definition, under `backoffice/resources`, which contains
-  the xml definition, the `zul` template for the view itself, labels,
-  css, ..
-
-  ```xml
-   <widget-definition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-     xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widget-definition.xsd"
-     id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.easyspabackofficewidget">
-     <name>easyspabackoffice Sample Widget</name>
-     <description>easyspabackoffice Sample Widget</description>
-     <defaultTitle>easyspabackoffice Sample Widget</defaultTitle>
-     <author>Extgen</author>
-     <version>1.0</version>
-     <view src="easyspabackofficewidget.zul" />
-     <keywords>
-       <keyword>easyspabackoffice</keyword>
-     </keywords>
-     <controller class="com.sap.cx.boosters.easy.easyspabackoffice.widgets.EasyspabackofficeController" />
-   </widget-definition>
-  ```
-
-- the widget controller, referenced by the definition, defined within
-  `backoffice/src` (see `EasyspabackofficeController`), used to relay the SPA url and the jwt token
-- the declaration of the actual widget instance, in
-  `easyspabackoffice-backoffice-widgets.xml`
-  ```xml
-   <widget-extension widgetId="backofficeMainSlot">
-       <widget id="easyspabackoffice-perspective"
-               widgetDefinitionId="com.sap.cx.boosters.easy.easyspabackoffice.widgets.easyspabackofficewidget"
-               template="false" slotId="perspectives" title="Easy Backoffice">
-           <setting key="perspectiveImageUrl" value="/cng/images/perspective.png"
-                   type="String"/>
-       </widget>
-   </widget-extension>
-  ```
-
-## Step 2: Custom button
+## Step 1: Custom button
 
 The button is represented by an action; the action, among other things, has an output socket and type:
 
@@ -108,7 +67,7 @@ For this to work, the widget definition for the popup needs to declare an input 
         inputId="currentCustomer"/>
 ```
 
-## Step 3: The popup
+## Step 2: The popup
 
 Similar to step 1, the popup needs a definition, a controller, and an instance registration.
 
@@ -192,7 +151,7 @@ backoffice.response.header.Content-Security-Policy=default-src 'self'; script-sr
 
 ```
 
-## Step 4: Easy REST endpoint
+## Step 3: Easy REST endpoint
 
 The final piece of the puzzle is the backend endpoint to provide the SPA with the requested data. This is implemented with the easy rest api; either through the backoffice UI, or via impex. The script:
 
