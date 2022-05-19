@@ -185,7 +185,7 @@ Lastly, for the iframe content to load, you need to update the Content Security 
 
 ![CSP](img/content_security_policy.png)
 
-To update the CSP, include these in your `project.properties`:
+To update the CSP, include this property in `easyspabackoffice/project.properties`:
 
 ```properties
 backoffice.response.header.Content-Security-Policy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src * data: blob: localhost:
