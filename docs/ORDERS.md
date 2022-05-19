@@ -179,7 +179,13 @@ As with the perspective button, the widget has to be instantiated in `easyspabac
 </widget-extension>
 ```
 
-Lastly, for the iframe content to load, you need to update the CSP for the backoffice. Include these in your `local.properties`:
+Lastly, for the iframe content to load, you need to update the Content Security Policy (CSP) for the backoffice so you do not have the error below.
+
+![CSP Browser](img/content_security_policy_browser.png)
+
+![CSP](img/content_security_policy.png)
+
+To update the CSP, include these in your `project.properties`:
 
 ```properties
 backoffice.response.header.Content-Security-Policy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src * data: blob: localhost:
