@@ -9,7 +9,7 @@
 1. Download the following extensions:
 
 - [Easy REST](https://github.tools.sap/cx-boosters/easyrest/tree/master/easyrest)
-- [Easy REST Backoffice](https://github.tools.sap/cx-boosters/easyrest/tree/master/easyrestbackoffice)
+- [Easy Backoffice](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easyspabackoffice)
 - [Easy Backoffice Facade](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easybackofficefacade)
 
 2. Add all the above folders into the `/hybris/bin/custom` folder within Commerce Cloud.
