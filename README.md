@@ -72,14 +72,6 @@ To deploy *Easy extensions*:
 
 <img src="docs/hac_easy_2.png"  width="600">
 
-## How to reload Easy beans
-To reload beans should be used only with a local installation where you have direct access to the files and where you want to directly reload Groovy code without committing your changes into the repository and redeploy the full extension.
-
-To reload *Easy beans*:
-- Connect to HAC
-- Go to *Easy* > *Extensions*
-- Click *Reload beans*
-
 ## Easy extension
 
 Below is the structure expected for an *Easy extension*:
@@ -92,8 +84,10 @@ Below is the structure expected for an *Easy extension*:
 
 | Property      | Mandatory       | Default       | Comments      |
 | ------------- | ------------- | ------------- | ------------- |
+| **id** | Yes | No value | The id of the *Easy extension*. It should not contain any special character |
 | **name** | Yes | No value | The name of the *Easy extension* |
 | **version** | Yes | No value | The version of the *Easy extension* |
+| **icon** | Yes | No value | The url of the icon of the *Easy extension* |
 | **groovy_main_path** | No | The root folder of the extension | The folder where is localed the Groovy code for execution |
 | **groovy_test_path** | No | The root folder of the extension | The folder where is localed the Groovy files for testing |
 | **Init** | No | **Init.groovy** | The name of the Groovy script to execute each time the extension is deployed |
@@ -101,8 +95,10 @@ Below is the structure expected for an *Easy extension*:
 Below is an example:
 ```
 {
-    "name" : "helloworld",
+    "id" : "helloworld",
+    "name" : "Hello World",
     "version" :  "0.0.1",
+    "icon" : "https://cdn.iconscout.com/icon/premium/png-512-thumb/hello-world-3885454-3226925.png",    
     "groovy_main_path" :  "src/main/groovy",
     "groovy_test_path" :  "src/test/groovy",    
     "init" : "Init.groovy"
