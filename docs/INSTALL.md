@@ -1,4 +1,10 @@
-# Commerce Easy Backoffice installation
+# Overview
+
+There are two main components to Easy Backoffice:
+- Easy Backoffice backend: This is a combination of SAP Commerce Backoffice with Easy Backoffice and Easy REST extensions to provide headless capabilities.
+- Easy Backoffice frontend: A reference implementation of a single-page application (SPA) based on Angular that connects to the Headless backoffice. 
+
+# Easy Backoffice backend installation
 
 ## Prerequisites
 
@@ -37,6 +43,6 @@ ant initialize -Dtenant=master
 
 ```
 
-# Easy Backoffice SPA installation
+# Easy Backoffice frontend installation
 
-- [Installation and setup](https://github.tools.sap/cx-boosters/easybackoffice_spa/blob/main/doc/INSTALL.md)
+There is dedicated repo for Easy Backoffice SPA. The installation for this Angular-based frontend can be found here: [Installation and setup](https://github.tools.sap/cx-boosters/easybackoffice_spa/blob/main/doc/INSTALL.md)
