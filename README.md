@@ -1,7 +1,12 @@
-# Table of Contents
+# Installation
+See [Dev setup of Easy Backoffice](./docs/INSTALL.md).
 
-- [Dev setup for Easy Backoffice](./docs/INSTALL.md)
-- [Orders use case](./docs/ORDERS.md)
+# Reference implementation
+Here we document the integration between SAP Commerce Backoffice and Easy Backoffice SPA:  
+- [Easy Backoffice Perspective](./docs/EASY_BACKOFFICE_PERSPECTIVE.md)
+- [Backoffice action button and View Orders pop-up](./docs/ORDERS.md)
+
+We also show few how-to of customization of Easy Backoffice SPA and integration with Easy REST: 
 - [Dynamic side navigation](./docs/SIDENAV.md)
 - [Search widget](./docs/SEARCH.md)
 - [Configurable search widget](./docs/DYNAMIC_SEARCH.md)

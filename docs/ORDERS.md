@@ -1,54 +1,15 @@
-# Orders use case
+# Backoffice action button and View Orders pop-up
 
-The purpose of the extension is to:
+This is a tutorial to create an action button in the backoffice that opens a pop-up that is rendered by Easy Backoffice SPA with dynamic content acquired through an Easy REST endpoint.
 
-- provide an additional backoffice perspective, which can be used to access / authenticate the SPA
-- provide a custom button which shows arbitrary data in a popup (in our case,
-  a list of orders for a given customer)
+![Result](img/result.png)
+ 
+It consists into the following development:
+- Custom button and action in the backoffice
+- The pop-up
+- Pop-up data acquired through an Easy REST endpoint
 
-For authentication, we used JWT tokens. The data for the popup is acquired through an easyrest endpoint.
-
-## Step 1: Easy Backoffice perspective
-
-For this, we'll need 3 things:
-
-- the widget definition, under `backoffice/resources`, which contains
-  the xml definition, the `zul` template for the view itself, labels,
-  css, ..
-
-  ```xml
-   <widget-definition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-     xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widget-definition.xsd"
-     id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.easyspabackofficewidget">
-     <name>easyspabackoffice Sample Widget</name>
-     <description>easyspabackoffice Sample Widget</description>
-     <defaultTitle>easyspabackoffice Sample Widget</defaultTitle>
-     <author>Extgen</author>
-     <version>1.0</version>
-     <view src="easyspabackofficewidget.zul" />
-     <keywords>
-       <keyword>easyspabackoffice</keyword>
-     </keywords>
-     <controller class="com.sap.cx.boosters.easy.easyspabackoffice.widgets.EasyspabackofficeController" />
-   </widget-definition>
-  ```
-
-- the widget controller, referenced by the definition, defined within
-  `backoffice/src` (see `EasyspabackofficeController`), used to relay the SPA url and the jwt token
-- the declaration of the actual widget instance, in
-  `easyspabackoffice-backoffice-widgets.xml`
-  ```xml
-   <widget-extension widgetId="backofficeMainSlot">
-       <widget id="easyspabackoffice-perspective"
-               widgetDefinitionId="com.sap.cx.boosters.easy.easyspabackoffice.widgets.easyspabackofficewidget"
-               template="false" slotId="perspectives" title="Easy Backoffice">
-           <setting key="perspectiveImageUrl" value="/cng/images/perspective.png"
-                   type="String"/>
-       </widget>
-   </widget-extension>
-  ```
-
-## Step 2: Custom button
+## Step 1: Custom button
 
 The button is represented by an action; the action, among other things, has an output socket and type:
 
@@ -108,9 +69,9 @@ For this to work, the widget definition for the popup needs to declare an input 
         inputId="currentCustomer"/>
 ```
 
-## Step 3: The popup
+## Step 2: The pop-up
 
-Similar to step 1, the popup needs a definition, a controller, and an instance registration.
+Similar to step 1, the pop-up needs a definition, a controller and an instance registration.
 
 The definition:
 
@@ -179,16 +140,24 @@ As with the perspective button, the widget has to be instantiated in `easyspabac
 </widget-extension>
 ```
 
-Lastly, for the iframe content to load, you need to update the CSP for the backoffice. Include these in your `local.properties`:
+Lastly, for the iframe content to load, you need to update the Content Security Policy (CSP) for the backoffice so you do not have the error below.
+
+![CSP Browser](img/content_security_policy_browser.png)
+
+![CSP](img/content_security_policy.png)
+
+To update the CSP, include this property in `easyspabackoffice/project.properties`:
 
 ```properties
 backoffice.response.header.Content-Security-Policy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src * data: blob: localhost:
 
 ```
 
-## Step 4: Easyrest endpoint
+## Step 3: Easy REST endpoint
 
-The final piece of the puzzle is the backend endpoint to provide the SPA with the requested data. This is implemented with the easy rest api; either through the backoffice UI, or via impex. The script:
+The final piece of the puzzle is the backend endpoint to provide the SPA with the requested data. This is implemented with the Easy REST api; either through the backoffice UI or via impex. 
+
+### The script
 
 ```groovy
 import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
@@ -223,6 +192,12 @@ impersonationService.executeInContext(new ImpersonationContext(), {
 return response
 ```
 
+### Potential issue
+
+If any issue is faced in the Groovy script when fetching orders for a given customer, make sure your orders are correctly created and complete: I.E: contain a billing address, shipping address, a customer, order, order entries and a base store.
+
+### Generic approach
+
 This is of course very specific to our use case, but the general approach is:
 
 - read the unique key for the resource from the parameters
@@ -232,6 +207,22 @@ This is of course very specific to our use case, but the general approach is:
 
 Another thing to highlight is the use of `impersonationService`. While the script may work without it if invoked from the HAC scripting console, in our case it was necessary with the easy rest framework (it wouldn't know of the catalogs otherwise). The `ImpersonationContext` can be freely customized, but its default values proved sufficient for us.
 
-## Result
+## Setting CORS
 
-![Result](img/result.png)
+There are various CORS configurations that are required by the backend.
+
+The following ImpEx script has been setup to install the CORS filter configuration during initialisation and update (`see easyspabackoffice/resources/Impex/essentialdata.impex`):  
+```
+   INSERT_UPDATE CorsConfigurationProperty;key[unique=true];value;context[default=easyrest,unique=true] 
+   ;allowedOrigins;* 
+   ;allowedMethods;GET HEAD OPTIONS PATCH PUT POST DELETE 
+   ;allowedHeaders;* 
+   ;allowCredentials;true 
+   ;exposedHeaders;x-anonymous-consents occ-personalization-id occ-personalization-time401 Unauthorized issue
+```
+
+These values can be checked in Backoffice. On the left panel navigate to `System` -> `CORS Filter` -> `CorsConfigurationProperty`.
+![cors](img/cors.png)
+
+
+

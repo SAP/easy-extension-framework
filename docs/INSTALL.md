@@ -1,25 +1,31 @@
-# Dev setup for Easy Backoffice extension
+# Overview
+
+There are two main components to Easy Backoffice:
+- Easy Backoffice backend: This is a combination of SAP Commerce Backoffice with Easy Backoffice and Easy REST extensions to provide headless capabilities.
+- Easy Backoffice frontend: A reference implementation of a single-page application (SPA) based on Angular that connects to the Headless backoffice. 
+
+# Easy Backoffice backend installation
 
 ## Prerequisites
 
-- Commerce Cloud
+- SAP Commerce 21.05
 
 ## Download extensions
 
-1. Kindly download the following pre-requisites for setting up Easy REST PoC.
+1. Download the following extensions:
 
 - [Easy REST](https://github.tools.sap/cx-boosters/easyrest/tree/master/easyrest)
-- [Easy REST Backoffice](https://github.tools.sap/cx-boosters/easyrest/tree/master/easyrestbackoffice)
+- [Easy Backoffice](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easyspabackoffice)
 - [Easy Backoffice Facade](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easybackofficefacade)
-- [Easy SPA Backoffice](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easyspabackoffice)
 
 2. Add all the above folders into the `/hybris/bin/custom` folder within Commerce Cloud.
 
 3. Add the following to the extension config file located at `/hybris/config/localextensions.xml`:
 
-- `<extension name='easyrest' />`
-
-- `<extension name='easyspabackoffice' />`
+```
+<extension name='easyrest' />
+<extension name='easyspabackoffice' />
+```
 
 4. Move the modules folder available [here](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/customize) into the `/hybris/config/customize` folder of Commerce Cloud. More details on security and authentication can be found [here](./BACKOFFICE_AUTH.md).
 
@@ -37,6 +43,6 @@ ant initialize -Dtenant=master
 
 ```
 
-# Documentation for Easy Backoffice SPA
+# Easy Backoffice frontend installation
 
-- [Installation and setup](https://github.tools.sap/cx-boosters/easybackoffice_spa/blob/main/doc/INSTALL.md)
+There is a dedicated repo for Easy Backoffice SPA. The installation for this Angular-based frontend can be found here: [Installation and setup](https://github.tools.sap/cx-boosters/easybackoffice_spa/blob/main/doc/INSTALL.md).
