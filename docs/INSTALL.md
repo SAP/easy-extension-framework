@@ -2,11 +2,11 @@
 
 ## Prerequisites
 
-- Commerce Cloud
+- SAP Commerce 21.05
 
 ## Download extensions
 
-1. Kindly download the following pre-requisites for setting up Easy REST PoC.
+1. Download the following extensions:
 
 - [Easy REST](https://github.tools.sap/cx-boosters/easyrest/tree/master/easyrest)
 - [Easy REST Backoffice](https://github.tools.sap/cx-boosters/easyrest/tree/master/easyrestbackoffice)
