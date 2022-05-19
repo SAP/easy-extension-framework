@@ -59,3 +59,52 @@ For this, we'll need 3 things:
        </widget>
    </widget-extension>
   ```
+
+## JWT token
+
+### JWT token encoding
+
+See `EasyBackofficeResetConfigurationAuthenticationSuccessHandler.createBackofficeToken()`.
+
+```java
+   private String createBackofficeToken() {
+        final String privateKeyPath = configurationService.getConfiguration().getString("easy.backoffice.jwt.private.key", "");
+        final String publicKeyPath = configurationService.getConfiguration().getString("easy.backoffice.jwt.public.key", "");
+        final String algorithm = configurationService.getConfiguration().getString("easy.core.jwt.algorithm", "RSA");
+        final int expirySeconds = configurationService.getConfiguration().getInt("easy.backoffice.jwt.token.expiry", 86400);
+
+        try {
+            final PrivateKey priKey = PemUtils.readPrivateKeyFromFile(privateKeyPath, algorithm);
+            final PublicKey pubKey = PemUtils.readPublicKeyFromFile(publicKeyPath, algorithm);
+            if (priKey != null && pubKey != null) {
+                final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, (RSAPrivateKey) priKey);
+                final JWTCreator.Builder builder = JWT.create().withIssuer("easy");
+                for (final Map.Entry<String, String> claim : getUserClaims((EmployeeModel) userService.getCurrentUser()).entrySet()) {
+                    builder.withClaim(claim.getKey(), claim.getValue());
+                }
+                builder.withIssuedAt(Calendar.getInstance().getTime());
+                final Date now = new Date();
+                final Calendar c = Calendar.getInstance();
+                c.setTime(now);
+                c.add(Calendar.SECOND, expirySeconds);
+                builder.withExpiresAt(c.getTime());
+
+                return builder.sign(rsa512);
+            }
+        } catch (final JWTCreationException | IOException exception) {
+            LOG.error("Invalid Signing configuration / Couldn't convert Claims.", exception);
+        }
+        return null;
+    }
+```
+
+### Authentication and JWT token decoding
+
+An Easy REST endpoint manages the check of the JWT token, see `/easyrest/easybackofficeauth` service with:
+- Method: `GET`
+- Authentication Method: `JWT` 
+- Request Format: `JSON`
+- Script: `return response`
+
+The decoding of the token is managed by `src/com/sap/cx/boosters/easyrest/security/util/JwtUtil.java`.
+The `getDecodedToken` method will have the following line: `final JWTVerifier verifier = JWT.require(rsa512).withIssuer(“easy”).build();`
