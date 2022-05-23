@@ -4,9 +4,6 @@
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import de.hybris.bootstrap.config.BootstrapConfigException;
-import de.hybris.platform.core.Registry;
-import de.hybris.platform.core.Tenant;
-import de.hybris.platform.jalo.JaloSession;
 import de.hybris.platform.scripting.engine.ScriptingLanguagesService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
@@ -24,6 +21,7 @@ import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -77,6 +75,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	private static final String EASY_IMPEX_FILENAME = "easy.impex";
 
 	private static final boolean PULL_REPO_ENABLED = true;
+	private static final boolean PULL_REPO_DISABLED = false;
 	private static final boolean INIT_PROPERTIES_ENABLED = true;
 	private static final boolean INIT_PROPERTIES_DISABLED = false;
 	private static final boolean LOAD_BEANS_ENABLED = true;
@@ -135,6 +134,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			final boolean initScript, final boolean initImpex, final String repoCode) throws IOException, GitAPIException
 	{
 		final RepositoryModel repo = getRepositoryByCode(repoCode);
+		Objects.requireNonNull(repo, String.format("repository with code %s is not found", repoCode));
 		if (pullRepo)
 		{
 			LOG.info("Pulling Easy repository...");
@@ -148,7 +148,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		if (existsRepoLocation(repo))
 		{
 			final Path easyExtensionsDir = Paths.get(repo.getLocation());
-			final Tenant currentTenant = Registry.getCurrentTenant();
 			try (final Stream<Path> stream = Files.list(easyExtensionsDir))
 			{
 				final var exList = stream.filter(Files::isDirectory).filter(f -> {
@@ -161,7 +160,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 						LOG.warn("skipping file: {}. Could not read", f);
 						return false;
 					}
-				}).map(ex -> loadEasyExtension(currentTenant, ex.toFile(), initProperties, loadBeans, initImpex, initScript))
+				}).map(ex -> loadEasyExtension(ex.toFile(), initProperties, loadBeans, initImpex, initScript))
 						.filter(obj -> Objects.nonNull(obj)).collect(Collectors.toList());
 				updateRepository(repo, exList);
 			}
@@ -169,9 +168,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 	}
 
-	/**
-	 *
-	 */
 	private boolean existsRepoLocation(final RepositoryModel repo)
 	{
 		boolean existed = true;
@@ -184,7 +180,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			repoDir.mkdirs();
 			final String absLocation = repoDir.getAbsolutePath();
 			repo.setLocation(absLocation);
-			modelService.save(repoDir);
+			modelService.save(repo);
 		}
 		return existed;
 	}
@@ -194,7 +190,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	 */
 	private void updateRepository(final RepositoryModel repo, final List<EasyExtension> exList)
 	{
-		modelService.removeAll(repo.getExtensions());
+		final Set<EasyExtensionModel> extSet = repo.getExtensions();
+		if (!extSet.isEmpty())
+		{
+			modelService.removeAll(extSet);
+		}
 		final Set<EasyExtensionModel> mExSet = exList.stream().map(e -> {
 			final EasyExtensionModel em = modelService.create(EasyExtensionModel.class);
 			em.setName(e.getName());
@@ -212,32 +212,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		modelService.save(repo);
 	}
 
-	private EasyExtension loadEasyExtension(final Tenant tenant, final File easyExtensionDir, final boolean initProperties,
-			final boolean loadBeans, final boolean initImpex, final boolean initScript)
-	{
-		//As the method runs on its own thread, we need to activate the tenant first
-		try
-		{
-			Registry.setCurrentTenant(tenant);
-			JaloSession.getCurrentSession().activate();
-			return loadEasyExtension(easyExtensionDir, initProperties, loadBeans, initImpex, initScript);
-		}
-		catch (final IOException e)
-		{
-			LOG.warn(String.format("could not read extensions from directory %s", easyExtensionDir), e);
-		}
-		finally
-		{
-			JaloSession.deactivate();
-			JaloSession.getCurrentSession().close();
-			Registry.unsetCurrentTenant();
-		}
-		return null;
-
-	}
-
 	private EasyExtension loadEasyExtension(final File easyExtensionDir, final boolean initProperties, final boolean loadBeans,
-			final boolean initImpex, final boolean initScript) throws IOException
+			final boolean initImpex, final boolean initScript)
 	{
 		final File easyExtensionJsonFile = new File(easyExtensionDir, EASY_JSON_FILENAME);
 		if (!easyExtensionJsonFile.exists() || !easyExtensionJsonFile.isFile())
@@ -245,7 +221,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			final String message = String.format("Loading Easy Extension %s failed. File 'easy.json' is missing.",
 					easyExtensionDir.getAbsolutePath());
 			LOG.info(message);
-			throw new IOException(message);
 		}
 		LOG.debug("Loading Easy Extension {}", easyExtensionDir.getName());
 		final Instant start = Instant.now();
@@ -519,7 +494,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	public List<Repository> getRepositories()
 	{
 		final List<RepositoryModel> repos = this.repositoryGenericDao.find();
-		return repos.stream().map(m -> conversionService.convert(m, Repository.class)).collect(Collectors.toList());
+		return repos.stream().map(m -> conversionService.convert(m, Repository.class))
+				.sorted(Comparator.comparing(Repository::getCode)).collect(Collectors.toList());
 	}
 
 	protected String sanitizeName(@NotBlank
@@ -549,7 +525,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		{
 			try
 			{
-				reloadEasyExtensions(PULL_REPO_ENABLED, INIT_PROPERTIES_DISABLED, LOAD_BEANS_DISABLED, INIT_SCRIPTS_DISABLED,
+				reloadEasyExtensions(PULL_REPO_DISABLED, INIT_PROPERTIES_DISABLED, LOAD_BEANS_DISABLED, INIT_SCRIPTS_DISABLED,
 						INIT_IMPEX_DISABLED, code);
 			}
 			catch (final GitAPIException e)

@@ -40,14 +40,16 @@ export default class RepoExt extends LitElement {
         <ui5-table-column slot="columns" popin-text="Actions" demand-popin>
           <span style="line-height: 1.4rem">Actions</span>
         </ui5-table-column>
+
+        ${this.extensions.map(
+          (ext) => html`<ui5-table-row>
+            <ui5-table-cell>${ext.name}</ui5-table-cell>
+            <ui5-table-cell>${ext.version}</ui5-table-cell>
+            <ui5-table-cell>${ext.groovy}</ui5-table-cell>
+            <ui5-table-cell>No Actions Yet</ui5-table-cell>
+          </ui5-table-row>`
+        )}
       </ui5-table>
-      ${this.extensions.map(
-        (ext) => html`<ui5-table-row>
-          <ui5-table-cell>${ext.name}</ui5-table-cell>
-          <ui5-table-cell>${ext.version}</ui5-table-cell>
-          <ui5-table-cell>${ext.groovy}</ui5-table-cell>
-        </ui5-table-row>`
-      )}
     `;
   }
 }

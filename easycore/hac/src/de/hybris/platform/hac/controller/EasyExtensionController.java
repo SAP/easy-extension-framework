@@ -72,6 +72,7 @@ public class EasyExtensionController
 	}
 
 	@PostMapping(value = "repository/{code}/update", produces = MediaType.APPLICATION_JSON_VALUE)
+	@ResponseBody
 	public ResponseEntity<String> updateRepository(@PathVariable
 	final String code)
 	{

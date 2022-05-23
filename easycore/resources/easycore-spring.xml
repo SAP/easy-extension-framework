@@ -24,6 +24,7 @@
 	   <constructor-arg ref="tenantFactory" />
 	   <constructor-arg ref="typeService" />
 	   <constructor-arg ref="easyExtensionService" />
+	   <constructor-arg ref="repositoryGenericDao" />
 	</bean>    
     
     <alias name="defaultEasyGitService" alias="easyGitService"/>
@@ -32,13 +33,22 @@
         <property name="configurationService" ref="configurationService"/>
     </bean>
     
-    <bean id="repoConversionService" class="org.springframework.context.support.ConversionServiceFactoryBean">
+    <bean name="extensionModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.EasyExtensionModelToEntityConverter">
+    	<constructor-arg ref="conversionService"></constructor-arg>
+    </bean>
+    
+	<bean name="repositoryModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.RepositoryModelToEntityConverter">
+		<constructor-arg ref="conversionService"></constructor-arg>
+	</bean>
+    
+    <bean id="conversionService" class="org.springframework.context.support.ConversionServiceFactoryBean">
         <property name="converters">
             <set>
-                <bean name="repositoryModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.RepositoryModelToEntityConverter"/>
+				<ref bean="repositoryModelToEntityConverter" />
+                <ref bean="extensionModelToEntityConverter" />
             </set>
         </property>
-    </bean>		
+    </bean>
        
     <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
     <bean id="defaultEasyExtensionService" class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService">
@@ -47,7 +57,7 @@
         <constructor-arg ref="configurationService"/>
         <constructor-arg ref="scriptingLanguagesService"/>
         <constructor-arg ref="repositoryGenericDao"/>
-        <constructor-arg ref="repoConversionService"/>
+        <constructor-arg ref="conversionService"/>
         <constructor-arg ref="modelService"/>
     </bean>
     

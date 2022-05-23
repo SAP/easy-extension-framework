@@ -15,6 +15,15 @@ export default class RepoTabs extends LitElement {
     };
   }
 
+  // eslint-disable-next-line class-methods-use-this
+  getHeader() {
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+    const csrf = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+    const h = new Headers();
+    h.append(csrfHeader, csrf);
+    return h;
+  }
+
   constructor() {
     super();
     this.repoUrl = '';
@@ -29,6 +38,7 @@ export default class RepoTabs extends LitElement {
   async getRepositories() {
     fetch(this.repoUrl, {
       method: 'GET',
+      headers: this.getHeader(),
     })
       .then(async (res) => {
         if (res.ok) {
@@ -59,27 +69,30 @@ export default class RepoTabs extends LitElement {
     const actionUrl = button.getAttribute('data-url');
     fetch(actionUrl, {
       method: 'POST',
+      headers: this.getHeader(),
     })
       .then(async (res) => {
         const data = await res.text();
         if (res.ok) {
-          this.dtRefresh();
           this.busy = false;
           return Promise.resolve();
         }
         this.validated = false;
         this.busy = false;
         const error = data || res.status;
-        window.hac.global.error(`Error in Git settings ${error}`, 10000);
+        // window.hac.global.error(`Error in Git settings ${error}`, 10000);
         return Promise.reject(error);
+      })
+      .then(() => {
+        this.getRepositories();
+        return Promise.resolve();
       })
       .catch((error) => {
         console.error(error);
         this.busy = false;
-        window.hac.global.error('Error in communication with server', 10000);
+        // window.hac.global.error('Error in communication with server', 10000);
         return Promise.reject(error);
       });
-    this.getRepositories();
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -100,7 +113,7 @@ export default class RepoTabs extends LitElement {
                     icon="save"
                     design="Emphasized"
                     @click=${this.buttonClick}
-                    .disabled=${this.validated}
+                    .disabled=${!repo.validated}
                     id="updateConfig-button"
                     data-url="/easyhac/repository/${repo.code}/update"
                   >
@@ -109,7 +122,7 @@ export default class RepoTabs extends LitElement {
                   <ui5-button
                     icon="refresh"
                     @click=${this.buttonClick}
-                    .disabled=${!this.validated}
+                    .disabled=${!repo.validated}
                     id="redeployExtn-button"
                     data-url="/easyhac/repository/${repo.code}/redeploy"
                   >

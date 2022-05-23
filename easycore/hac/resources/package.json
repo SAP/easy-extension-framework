@@ -9,7 +9,6 @@
     "url": "https://github.com/Vincenius/static-website-template"
   },
   "scripts": {
-    "mocks": "mocks-server",
     "ywatch": "node ../../node/platform.mjs",
     "prettier": "npx prettier -w src/*/*.{js,scss}",
     "clean": "rimraf static/css/* static/*.js",
@@ -20,12 +19,12 @@
     "build:js": "npm run prettier && webpack --mode=production",
     "build:images": "imagemin src/images/**/* --out-dir=static/images",
     "build": "run-s build:*",
-    "serve": "browser-sync start --server \".\" --files \"static\" \"index.html\"",
+    "serve": "browser-sync start --server \".\" --files \"static\" \"index.html\" --config ./bs.config.js",
     "watch:css": "onchange \"src/scss\" -- npm run build:css",
     "watch:html": "onchange \"src/views\" -- npm run build:html",
     "watch:images": "onchange \"src/images\" -- npm run build:images",
     "watch:js": "onchange \"src/js\" -- webpack --mode=development",
-    "watch": "run-p mocks serve watch:*"
+    "watch": "run-p serve watch:*",
   },
   "dependencies": {
     "@ui5/webcomponents": "^1.3.1",

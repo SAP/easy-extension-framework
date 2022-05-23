@@ -6,11 +6,17 @@ package com.sap.cx.boosters.easy.core;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.TenantListener;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.type.TypeService;
 
+import java.io.IOException;
+import java.util.Map;
+
+import org.eclipse.jgit.api.errors.GitAPIException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 
 
@@ -24,13 +30,15 @@ public class EasyExecuteOnStartup
 	private final Tenant currentTenant;
 	private final TypeService typeService;
 	private final EasyExtensionService easyExtensionService;
+	private final GenericDao<RepositoryModel> repositoryDao;
 
 	public EasyExecuteOnStartup(final Tenant currentTenant, final TypeService typeService,
-			final EasyExtensionService easyExtensionService)
+			final EasyExtensionService easyExtensionService, final GenericDao<RepositoryModel> repositoryDao)
 	{
 		this.currentTenant = currentTenant;
 		this.typeService = typeService;
 		this.easyExtensionService = easyExtensionService;
+		this.repositoryDao = repositoryDao;
 	}
 
 	public void execute() throws Exception
@@ -43,18 +51,21 @@ public class EasyExecuteOnStartup
 			{
 				if (currentTenant.equals(tenant))
 				{
-					try
+					final boolean loadEasyExtensionsAtStartup = easyExtensionService.loadEasyExtensionsAtStartup();
+					if (loadEasyExtensionsAtStartup)
 					{
-						final boolean loadEasyExtensionsAtStartup = easyExtensionService.loadEasyExtensionsAtStartup();
-						if (loadEasyExtensionsAtStartup)
-						{
-							LOG.info("Easy Core start");
-							easyExtensionService.reloadEasyExtensions(null);
-						}
-					}
-					catch (final Exception e)
-					{
-						LOG.error("this should never happen", e);
+						LOG.info("Easy Core start");
+						repositoryDao.find(Map.of(RepositoryModel.VALIDATED, Boolean.TRUE)).stream().forEach(ex -> {
+							try
+							{
+								easyExtensionService.reloadEasyExtensions(ex.getCode());
+							}
+							catch (IOException | GitAPIException e)
+							{
+								LOG.error("this should never happen", e);
+							}
+						});
+
 					}
 				}
 			}
