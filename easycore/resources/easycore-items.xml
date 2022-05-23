@@ -1,38 +1,47 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<!--
- Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
--->
-<!--
-	ATTENTION: This is just an example file. You have to edit it according to your needs.
--->
+<!-- Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved. -->
+<!-- ATTENTION: This is just an example file. You have to edit it according 
+	to your needs. -->
 
-<items 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-			xsi:noNamespaceSchemaLocation="items.xsd">
+<items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="items.xsd">
 
-	<itemtypes>		
+	<relations>
+		<relation code="Repository2ExtensionRel" generate="true" localized="false" autocreate="true">
+			<description>one-to-many relation between repository and extension.</description>
+			<sourceElement qualifier="repository" type="Repository" cardinality="one">
+				<modifiers read="true" write="true" />
+			</sourceElement>
+			<targetElement qualifier="extensions" type="EasyExtension" cardinality="many"
+				collectiontype="set">
+				<modifiers read="true" write="true" search="true" optional="true" />
+			</targetElement>
+		</relation>
+	</relations>
+
+	<itemtypes>
 		<itemtype code="Repository" generate="true" autocreate="true">
 			<description>Repository for easy extension holder</description>
-			<deployment table="easyrepos" typecode="22201"/>
+			<deployment table="easyrepos" typecode="22201" />
 			<attributes>
 				<attribute type="java.lang.String" qualifier="code">
 					<description>repository code</description>
-					<modifiers initial="true" write="false"/>
+					<modifiers initial="true" write="false" />
 					<persistence type="property" />
 				</attribute>
 				<attribute type="java.lang.String" qualifier="name">
 					<description>repository name</description>
-					<modifiers initial="true" write="false"/>
+					<modifiers initial="true" write="false" />
 					<persistence type="property" />
 				</attribute>
 
 				<attribute type="java.lang.String" qualifier="URL">
 					<description>URL for extension repository</description>
-					<modifiers write="false" initial="true"/>
+					<modifiers write="false" initial="true" />
 					<persistence type="property" />
 				</attribute>
 				<attribute type="java.lang.String" qualifier="branch">
 					<description>Repository branch</description>
-					<modifiers write="false" initial="true"/>
+					<modifiers write="false" initial="true" />
 					<persistence type="property" />
 				</attribute>
 				<!-- authentication -->
@@ -57,7 +66,46 @@
 					<description>validation flag for configuration</description>
 					<persistence type="property" />
 				</attribute>
-				
+			</attributes>
+		</itemtype>
+
+		<itemtype code="EasyExtension" generate="true" autocreate="true">
+			<description>Runtime extension holder</description>
+			<deployment table="eextensions" typecode="22202" />
+			<attributes>
+				<attribute type="java.lang.String" qualifier="name">
+					<description>extension name</description>
+					<modifiers initial="true" write="false" />
+					<persistence type="property" />
+				</attribute>
+				<attribute type="java.lang.String" qualifier="version">
+					<description>extension version</description>
+					<modifiers initial="true" write="false" />
+					<persistence type="property" />
+				</attribute>
+
+				<attribute type="java.lang.String" qualifier="path">
+					<description>extension location on disk</description>
+					<modifiers write="false" initial="true" />
+					<persistence type="property" />
+				</attribute>
+				<attribute type="java.lang.String" qualifier="init">
+					<description>Extension init</description>
+					<persistence type="property" />
+				</attribute>
+				<!-- authentication -->
+				<attribute type="java.lang.String"
+					qualifier="groovyMainPath">
+					<description>location of extensions groovy runtime script</description>
+					<modifiers initial="true" write="false" />
+					<persistence type="property" />
+				</attribute>
+				<attribute type="java.lang.String"
+					qualifier="groovyTestPath">
+					<description>location of extensions groovy test script</description>
+					<modifiers initial="true" write="false" />
+					<persistence type="property" />
+				</attribute>
 			</attributes>
 		</itemtype>
 	</itemtypes>

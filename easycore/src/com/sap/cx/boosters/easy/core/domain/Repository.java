@@ -18,7 +18,7 @@ public class Repository implements Serializable
 	private static final long serialVersionUID = 1L;
 	private String code;
 	private String name;
-	private String URL;
+	private String url;
 	private String branch;
 	private String login;
 	private Boolean validated;
@@ -30,7 +30,7 @@ public class Repository implements Serializable
 	{
 		this.code = builder.code;
 		this.name = builder.name;
-		this.URL = builder.URL;
+		this.url = builder.URL;
 		this.branch = builder.branch;
 		this.login = builder.login;
 		this.validated = builder.validated;
@@ -65,12 +65,12 @@ public class Repository implements Serializable
 
 	public void setURL(final String URL)
 	{
-		this.URL = URL;
+		this.url = URL;
 	}
 
 	public String getURL()
 	{
-		return URL;
+		return url;
 	}
 
 	public void setBranch(final String branch)

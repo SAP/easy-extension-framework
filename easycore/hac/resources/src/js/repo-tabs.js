@@ -1,42 +1,43 @@
 import { LitElement, html } from 'lit';
 import '@ui5/webcomponents/dist/TabContainer';
 import '@ui5/webcomponents/dist/Tab';
-import '@ui5/webcomponents/dist/Label';
+import '@ui5/webcomponents/dist/Breadcrumbs';
+import '@ui5/webcomponents/dist/BreadcrumbsItem';
+import '@ui5/webcomponents/dist/Button';
+import '@ui5/webcomponents/dist/BusyIndicator';
 
 export default class RepoTabs extends LitElement {
   static get properties() {
     return {
       repoUrl: { type: String },
+      repoList: { type: Array },
+      busy: { type: Boolean },
     };
   }
 
   constructor() {
     super();
     this.repoUrl = '';
+    this.repoList = [];
+    this.busy = false;
   }
 
   createRenderRoot() {
     return this;
   }
 
-  connectedCallback() {
+  async getRepositories() {
     fetch(this.repoUrl, {
       method: 'GET',
     })
       .then(async (res) => {
-        const data = await res.text();
-
-        console.log(data);
-
         if (res.ok) {
-          switch (data) {
-            case 'DONE':
-              break;
-            default:
-              console.log(data);
-          }
+          const data = await res.json();
+          this.repoList = data || [];
+          console.log(data);
           return Promise.resolve();
         }
+        const data = res.text();
         const error = data || res.status;
         return Promise.reject(error);
       })
@@ -46,22 +47,83 @@ export default class RepoTabs extends LitElement {
       });
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    this.getRepositories();
+  }
+
+  buttonClick(event) {
+    this.busy = true;
+    this.validated = false;
+    const button = event.target;
+    const actionUrl = button.getAttribute('data-url');
+    fetch(actionUrl, {
+      method: 'POST',
+    })
+      .then(async (res) => {
+        const data = await res.text();
+        if (res.ok) {
+          this.dtRefresh();
+          this.busy = false;
+          return Promise.resolve();
+        }
+        this.validated = false;
+        this.busy = false;
+        const error = data || res.status;
+        window.hac.global.error(`Error in Git settings ${error}`, 10000);
+        return Promise.reject(error);
+      })
+      .catch((error) => {
+        console.error(error);
+        this.busy = false;
+        window.hac.global.error('Error in communication with server', 10000);
+        return Promise.reject(error);
+      });
+    this.getRepositories();
+  }
+
   // eslint-disable-next-line class-methods-use-this
   render() {
     return html`
       <ui5-tabcontainer class="full-width" id="repo-tabc">
-        <ui5-tab text="Repository #1">
-          <ui5-label>
-            <div>URL</div>
-            <easy-extensions></easy-extensions>
-          </ui5-label>
-        </ui5-tab>
-        <ui5-tab text="Repository #2">
-          <ui5-label>
-            Quibusdam, veniam! Architecto debitis iusto ad et, asperiores quisquam perferendis reprehenderit ipsa voluptate minus minima, perspiciatis cum.
-            Totam harum necessitatibus numquam voluptatum.
-          </ui5-label>
-        </ui5-tab>
+        ${this.repoList.map(
+          (repo) => html`<ui5-tab text="${repo.name}">
+            <ui5-breadcrumbs>
+              <ui5-breadcrumbs-item .href=${repo.url} target="_blank">${repo.url}</ui5-breadcrumbs-item>
+              <ui5-breadcrumbs-item>${repo.branch}</ui5-breadcrumbs-item>
+              <ui5-breadcrumbs-item>${repo.login}</ui5-breadcrumbs-item>
+            </ui5-breadcrumbs>
+            <div class="fd-row">
+              <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
+                <div class="prepend-top append-bottom fd-col">
+                  <ui5-button
+                    icon="save"
+                    design="Emphasized"
+                    @click=${this.buttonClick}
+                    .disabled=${this.validated}
+                    id="updateConfig-button"
+                    data-url="/easyhac/repository/${repo.code}/update"
+                  >
+                    Update Configuration
+                  </ui5-button>
+                  <ui5-button
+                    icon="refresh"
+                    @click=${this.buttonClick}
+                    .disabled=${!this.validated}
+                    id="redeployExtn-button"
+                    data-url="/easyhac/repository/${repo.code}/redeploy"
+                  >
+                    Redeploy Extensions
+                  </ui5-button>
+                </div>
+              </ui5-busy-indicator>
+            </div>
+            <div>validated: ${repo.validated}</div>
+            <div>location: ${repo.location}</div>
+            <div>code: ${repo.code}</div>
+            <repo-ext .repoCode=${repo.code} .extensions=${repo.extensions}></repo-ext>
+          </ui5-tab>`
+        )}
       </ui5-tabcontainer>
     `;
   }

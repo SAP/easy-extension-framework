@@ -3,9 +3,11 @@
  */
 package com.sap.cx.boosters.easy.core.domain;
 
-import java.io.File;
+import java.nio.file.Paths;
 
 import javax.annotation.Generated;
+
+import org.apache.commons.lang3.StringUtils;
 
 
 /**
@@ -122,11 +124,11 @@ public class EasyExtension
 	public String getGroovySrcExtensionPath()
 	{
 		String groovySrcExtensionPath = getPath();
-		final String groovyMainPath = getGroovyMainPath();
+		final String gMainPath = getGroovyMainPath();
 
-		if (groovyMainPath != null && !groovyMainPath.contentEquals(""))
+		if (StringUtils.isNotBlank(gMainPath))
 		{
-			groovySrcExtensionPath = groovySrcExtensionPath + File.separator + groovyMainPath;
+			groovySrcExtensionPath = Paths.get(groovySrcExtensionPath, gMainPath).toString();
 		}
 
 		return groovySrcExtensionPath;

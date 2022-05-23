@@ -23,6 +23,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 
 
 /**
@@ -96,9 +97,16 @@ public class DefaultEasyGitServiceTest
 	{
 		// given
 		final String path = getEmptyTempDir();
+		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
+		final String repoBranch = "test";
+		final String code = "id";
+		final String name = "name";
+		final RepositoryModel repo = new RepositoryModel(repoURL, repoBranch, code, userId, name, null, secret);
+		repo.setLocation(path);
+		repo.setValidated(Boolean.TRUE);
 
 		// when
-		final GIT_STATUS status = easyGitService.pullRepo(path, secret);
+		final GIT_STATUS status = easyGitService.pullRepo(repo);
 
 		// then
 		assertEquals(GIT_STATUS.DONE, status);

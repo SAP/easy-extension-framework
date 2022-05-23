@@ -17,67 +17,25 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 {
 
 
-	private String repoURL;
-	private String repoBranch;
-	private String userId;
-	private String password;
-	private final String ClusterId;
+	private String repoCode;
+	private final String clusterId;
 	private final UpdateEventType eventType;
 
 	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType)
 	{
 		super();
-		this.userId = null;
-		this.password = null;
-		this.ClusterId = clusterId;
+		this.repoCode = null;
+		this.clusterId = clusterId;
 		this.eventType = eventType;
 	}
 
 	/**
 	 * Default constructor
 	 */
-	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String repoURL,
-			final String repoBranch, final String userId, final String secret)
+	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String repoCode)
 	{
 		this(clusterId, eventType);
-		this.repoURL = repoURL;
-		this.repoBranch = repoBranch;
-		this.userId = userId;
-		this.password = secret;
-	}
-
-	/**
-	 * @return the repoURL
-	 */
-	public String getRepoURL()
-	{
-		return repoURL;
-	}
-
-	/**
-	 * @param repoURL
-	 *           the repoURL to set
-	 */
-	public void setRepoURL(final String repoURL)
-	{
-		this.repoURL = repoURL;
-	}
-
-	/**
-	 * @return the repoBranch
-	 */
-	public String getRepoBranch()
-	{
-		return repoBranch;
-	}
-
-	/**
-	 * @param repoBranch
-	 *           the repoBranch to set
-	 */
-	public void setRepoBranch(final String repoBranch)
-	{
-		this.repoBranch = repoBranch;
+		this.repoCode = repoCode;
 	}
 
 	@Override
@@ -91,7 +49,7 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	 */
 	public String getClusterId()
 	{
-		return ClusterId;
+		return clusterId;
 	}
 
 	/**
@@ -103,18 +61,10 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	}
 
 	/**
-	 * @return the userId
+	 * @return the repoCode
 	 */
-	public String getUserId()
+	public String getRepoCode()
 	{
-		return userId;
-	}
-
-	/**
-	 * @return the password
-	 */
-	public String getPassword()
-	{
-		return password;
+		return repoCode;
 	}
 }

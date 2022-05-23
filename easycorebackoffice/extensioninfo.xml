@@ -2,7 +2,7 @@
 <!--
  Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
 --><extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
-    <extension abstractclassprefix="Generated" classprefix="Easycorebackoffice" name="easycorebackoffice" usemaven="false">
+    <extension abstractclassprefix="Generated" classprefix="Easycorebackoffice" name="easycorebackoffice" usemaven="true">
         <requires-extension name="backoffice"/>
         <requires-extension name="easycore"/>
         <!--PLACEHOLDER_FOR_SASS_REGISTRATION-->

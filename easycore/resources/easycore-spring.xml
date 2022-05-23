@@ -15,9 +15,9 @@
     </bean>
 
     <bean id="easyCoreService" class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyCoreService">
-        <property name="modelService" ref="modelService"/>
-        <property name="mediaService" ref="mediaService"/>
-        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+        <constructor-arg name="mediaService" ref="mediaService"/>
+        <constructor-arg name="modelService" ref="modelService"/>
+        <constructor-arg name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.EasyExecuteOnStartup" init-method="execute">
@@ -32,7 +32,7 @@
         <property name="configurationService" ref="configurationService"/>
     </bean>
     
-    <bean id="conversionService" class="org.springframework.context.support.ConversionServiceFactoryBean">
+    <bean id="repoConversionService" class="org.springframework.context.support.ConversionServiceFactoryBean">
         <property name="converters">
             <set>
                 <bean name="repositoryModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.RepositoryModelToEntityConverter"/>
@@ -47,7 +47,8 @@
         <constructor-arg ref="configurationService"/>
         <constructor-arg ref="scriptingLanguagesService"/>
         <constructor-arg ref="repositoryGenericDao"/>
-        <constructor-arg ref="conversionService"/>
+        <constructor-arg ref="repoConversionService"/>
+        <constructor-arg ref="modelService"/>
     </bean>
     
     <alias name="defaultEasyImportService" alias="easyImportService"/>
@@ -65,6 +66,7 @@
 		parent="abstractEventListener">
 		<constructor-arg ref="configurationService"/>
 		<constructor-arg ref="easyExtensionService"/>
+		<constructor-arg ref="repositoryGenericDao"/>
 	</bean>
 	
 	<bean name="repositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">

@@ -13,10 +13,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.apache.commons.configuration.Configuration;
+import javax.annotation.Nonnull;
+
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -32,8 +34,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.FileSystemUtils;
 
-import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 
 
@@ -47,22 +49,11 @@ public class DefaultEasyGitService implements EasyGitService
 	private ConfigurationService configurationService;
 
 	@Override
-	public GIT_STATUS pullRepo(final String destFolder, final String secret) throws IOException, GitAPIException
+	public GIT_STATUS pullRepo(@Nonnull
+	final RepositoryModel repo) throws IOException, GitAPIException
 	{
-		final Configuration c = configurationService.getConfiguration();
-		final String repoURL = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
-		final String repoBranch = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, "");
-		final String userId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID, "");
-		// fallback to configuration. if secret is null (case for EasyExecuteOnStartup), then try to fetch it from configuration.
-		final String currSecret = Optional.ofNullable(secret)
-				.orElse(c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET, null));
-
-		if (repoURL == null)
-		{
-			return GIT_STATUS.INVALID_URL;
-		}
-
-		return pullRepo(repoURL, repoBranch, destFolder, userId, currSecret);
+		Objects.requireNonNull(repo, "repository should be set");
+		return pullRepo(repo.getURL(), repo.getBranch(), repo.getLocation(), repo.getLogin(), repo.getSecret());
 	}
 
 	@Override
@@ -183,7 +174,7 @@ public class DefaultEasyGitService implements EasyGitService
 		}
 		catch (final RepositoryNotFoundException e)
 		{
-			LOG.info(String.format("There is no GIT repository in folder %s", destFolder), e);
+			LOG.debug(String.format("There is no GIT repository in folder %s", destFolder), e);
 			return null;
 		}
 		return null;
@@ -194,7 +185,7 @@ public class DefaultEasyGitService implements EasyGitService
 	 *
 	 * @return Returns root easy-extensions absolute path.
 	 */
-	public String getEasyExtensionsDir()
+	public String getEasyExtensionsRootDir()
 	{
 		final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
 		final File tmpDir = new File(platformTempDir, EASY_EXTENSIONS_SUB_DIR);

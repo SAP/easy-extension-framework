@@ -2,19 +2,19 @@ package com.sap.cx.boosters.easy.core.listener;
 
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 
 import java.lang.invoke.MethodHandles;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.configuration.Configuration;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 
 
@@ -22,18 +22,19 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 {
 
 	private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-	private static final String EASY_EXTENSIONS_REPO_BRANCH = "easy.extensions_repo.branch";
-	private static final String EASY_EXTENSIONS_REPO_URL = "easy.extensions_repo.url";
 	private static final String CLUSTER_ID = "cluster.id";
 
 	private final ConfigurationService configurationService;
 	private final EasyExtensionService easyExtensionService;
+	private final GenericDao<RepositoryModel> repositoryDao;
 
 
-	public EasyExtRedeployListener(final ConfigurationService configurationService, final EasyExtensionService extensionService)
+	public EasyExtRedeployListener(final ConfigurationService configurationService, final EasyExtensionService extensionService,
+			final GenericDao<RepositoryModel> repositoryDao)
 	{
 		this.configurationService = configurationService;
 		this.easyExtensionService = extensionService;
+		this.repositoryDao = repositoryDao;
 	}
 
 
@@ -47,44 +48,27 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 	@Override
 	protected void onEvent(final EasyExtensionUpdateEvent event)
 	{
-
-
 		final Configuration c = getConfigurationService().getConfiguration();
 		if (event.getClusterId().equals(c.getProperty(CLUSTER_ID)))
 		{
 			//For the same node id, no action required.
 			return;
 		}
-
-		if (Objects.equals(UpdateEventType.CONFIG_UPDATE, event.getEventType()) && StringUtils.isNotBlank(event.getRepoURL())
-				&& StringUtils.isNotBlank(event.getRepoBranch()))
-		{
-			// Update the configuration.
-			LOG.debug("Executing redeploy for updated Config params Repo :{} Branch : {} ", event.getRepoURL(),
-					event.getRepoBranch());
-			c.setProperty(EASY_EXTENSIONS_REPO_BRANCH, event.getRepoBranch());
-			c.setProperty(EASY_EXTENSIONS_REPO_URL, event.getRepoURL());
-			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID,
-					Optional.ofNullable(event.getUserId()).orElse(StringUtils.EMPTY));
-			LOG.info("GIT credentials have been stored in memory and broadcasted.");
-			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET,
-					Optional.ofNullable(event.getPassword()).orElse(StringUtils.EMPTY));
-		}
-
-		try
-		{
-			final String secret = event.getPassword();
-			if (event.getEventType().equals(UpdateEventType.CONFIG_UPDATE)
-					|| event.getEventType().equals(UpdateEventType.REDEPLOYEXTENSIONS))
+		final List<RepositoryModel> repoList = repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()));
+		repoList.stream().findFirst().ifPresent(repo -> {
+			try
 			{
-
-				getEasyExtensionService().reloadEasyExtensions(secret);
+				if (event.getEventType().equals(UpdateEventType.CONFIG_UPDATE)
+						|| event.getEventType().equals(UpdateEventType.REDEPLOYEXTENSIONS))
+				{
+					getEasyExtensionService().reloadEasyExtensions(true, true, true, true, true, repo.getCode());
+				}
 			}
-		}
-		catch (final Exception ex)
-		{
-			LOG.error(" Esay Extension Reload from Repo failed!", ex);
-		}
+			catch (final Exception ex)
+			{
+				LOG.error("Easy Extension Reload from Repo failed!", ex);
+			}
+		});
 	}
 
 
