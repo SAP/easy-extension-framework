@@ -24,7 +24,7 @@
     "watch:html": "onchange \"src/views\" -- npm run build:html",
     "watch:images": "onchange \"src/images\" -- npm run build:images",
     "watch:js": "onchange \"src/js\" -- webpack --mode=development",
-    "watch": "run-p serve watch:*",
+    "watch": "run-p serve watch:*"
   },
   "dependencies": {
     "@ui5/webcomponents": "^1.3.1",
