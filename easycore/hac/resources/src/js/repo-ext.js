@@ -46,7 +46,7 @@ export default class RepoExt extends LitElement {
             <ui5-table-cell>${ext.name}</ui5-table-cell>
             <ui5-table-cell>${ext.version}</ui5-table-cell>
             <ui5-table-cell>${ext.groovy}</ui5-table-cell>
-            <ui5-table-cell>No Actions Yet</ui5-table-cell>
+            <ui5-table-cell>...</ui5-table-cell>
           </ui5-table-row>`
         )}
       </ui5-table>

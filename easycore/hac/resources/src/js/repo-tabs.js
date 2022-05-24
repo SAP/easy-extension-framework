@@ -5,6 +5,10 @@ import '@ui5/webcomponents/dist/Breadcrumbs';
 import '@ui5/webcomponents/dist/BreadcrumbsItem';
 import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/BusyIndicator';
+import '@ui5/webcomponents/dist/Badge';
+import '@ui5/webcomponents/dist/Icon';
+import '@ui5/webcomponents-icons/dist/accept';
+import '@ui5/webcomponents-icons/dist/decline';
 
 export default class RepoTabs extends LitElement {
   static get properties() {
@@ -80,7 +84,7 @@ export default class RepoTabs extends LitElement {
         this.validated = false;
         this.busy = false;
         const error = data || res.status;
-        // window.hac.global.error(`Error in Git settings ${error}`, 10000);
+        window.hac.global.error(`Error in Git settings ${error}`, 10000);
         return Promise.reject(error);
       })
       .then(() => {
@@ -90,7 +94,7 @@ export default class RepoTabs extends LitElement {
       .catch((error) => {
         console.error(error);
         this.busy = false;
-        // window.hac.global.error('Error in communication with server', 10000);
+        window.hac.global.error('Error in communication with server', 10000);
         return Promise.reject(error);
       });
   }
@@ -105,7 +109,15 @@ export default class RepoTabs extends LitElement {
               <ui5-breadcrumbs-item .href=${repo.url} target="_blank">${repo.url}</ui5-breadcrumbs-item>
               <ui5-breadcrumbs-item>${repo.branch}</ui5-breadcrumbs-item>
               <ui5-breadcrumbs-item>${repo.login}</ui5-breadcrumbs-item>
+              <ui5-breadcrumbs-item>(${repo.code})</ui5-breadcrumbs-item>
             </ui5-breadcrumbs>
+
+            <div class="fd-row">
+              ${repo.validated
+                ? html`<ui5-badge color-scheme="7"> <ui5-icon name="accept" slot="icon"></ui5-icon>Validated </ui5-badge>`
+                : html`<ui5-badge color-scheme="2"> <ui5-icon name="decline" slot="icon"></ui5-icon>Not-Validated </ui5-badge>`}
+            </div>
+
             <div class="fd-row">
               <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
                 <div class="prepend-top append-bottom fd-col">
@@ -133,7 +145,6 @@ export default class RepoTabs extends LitElement {
             </div>
             <div>validated: ${repo.validated}</div>
             <div>location: ${repo.location}</div>
-            <div>code: ${repo.code}</div>
             <repo-ext .repoCode=${repo.code} .extensions=${repo.extensions}></repo-ext>
           </ui5-tab>`
         )}
