@@ -6,23 +6,17 @@ The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud pro
 
 With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your Git repository. 
 
-## How to configure
+## Repository Configuration Management
 
-To configure your repo, add the following properties in your *local.properties* file
+Repositories are managed from `backoffice` application. You can find dedicated section in Navigation Pane: `Easy > Easy Core > Repositories`
 
-```properties
-# git repository URL
-easy.repository.url=
-# git repository branch
-easy.repository.branch=
-# git authorization login
-easy.repository.login=
-# git authorization secret/token
-easy.repository.secret=
-# flag if secret should be stored in-memory configuration map. By default it is false. 
-# ATTENTION: then secret can be exposed through listing configuration in hac/groovy
-easy.repository.secret.store=false
-```
+<img src="docs/bo_nav.png"  width="600">
+
+Here you can find list of all configured repositories. To add new one, use standard Backoffice approach, by clicking `+` icon, which opens wizard for Repository creation.
+
+<img src="docs/bo_repo_wizard.png"  width="600">
+
+There is button `Validate`, which will check if GIT configuration is valid. After confirmation it will save data, otherwise will show error.
 
 Here is an example of repo that contains pre-built *Easy extensions* for SAP Commerce Cloud that you can use for testing purpose: 
 ```properties
