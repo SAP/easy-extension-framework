@@ -79,6 +79,8 @@ public class EasyExtensionController
 		try
 		{
 			extensionService.updateRepository(code);
+			final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
+			eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, code));
 			return ResponseEntity.status(HttpStatus.OK).build();
 		}
 		catch (final NoSuchElementException e)

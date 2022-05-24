@@ -120,7 +120,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	{
 		try
 		{
-			reloadEasyExtensions(PULL_REPO_ENABLED, INIT_PROPERTIES_ENABLED, LOAD_BEANS_ENABLED, INIT_SCRIPTS_ENABLED,
+			reloadEasyExtensions(PULL_REPO_DISABLED, INIT_PROPERTIES_ENABLED, LOAD_BEANS_ENABLED, INIT_SCRIPTS_ENABLED,
 					INIT_IMPEX_ENABLED, repoCode);
 		}
 		catch (final GitAPIException e)
@@ -400,9 +400,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			return;
 		}
 
-		final String file = easyExtension.getPath() + File.separator + EASY_IMPEX_FILENAME;
-		final File impexFile = new File(file);
-
+		final File impexFile = Paths.get(easyExtension.getPath(), EASY_IMPEX_FILENAME).toFile();
 		if (!impexFile.exists())
 		{
 			return;
@@ -424,7 +422,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			return;
 		}
 
-		final File initFile = new File(easyExtension.getGroovySrcExtensionPath() + File.separator + initRelativeFilePath);
+		final File initFile = Paths.get(easyExtension.getGroovySrcExtensionPath(), initRelativeFilePath).toFile();
 		if (!initFile.exists())
 		{
 			LOG.error("Init Easy Extension {} failed. File '{}' is missing.", easyExtension.getName(), initRelativeFilePath);

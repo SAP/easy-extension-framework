@@ -6,73 +6,64 @@ The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud pro
 
 With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your Git repository. 
 
-## Repository Configuration Management
+## Backoffice - Repository Configuration Management
 
 Repositories are managed from `backoffice` application. You can find dedicated section in Navigation Pane: `Easy > Easy Core > Repositories`
 
-<img src="docs/bo_nav.png"  width="600">
+<img src="docs/bo_nav.png"  width="150">
 
 Here you can find list of all configured repositories. To add new one, use standard Backoffice approach, by clicking `+` icon, which opens wizard for Repository creation.
 
 <img src="docs/bo_repo_wizard.png"  width="600">
 
-There is button `Validate`, which will check if GIT configuration is valid. After confirmation it will save data, otherwise will show error.
+There is button `Validate`, which will check if GIT configuration is valid. After confirmation it will save data, otherwise shows error.
 
-Here is an example of repo that contains pre-built *Easy extensions* for SAP Commerce Cloud that you can use for testing purpose: 
-```properties
-easy.repository.url=https://github.com/YannickRobin/easy_extensions_demo
-easy.repository.branch=
-```
-
-Check the _Hello World_ extension here: https://github.com/YannickRobin/easy_extensions_demo/tree/main/helloworld
-
-| Property      | Default       | Comments      |
+| Property      | Info       | Comments      |
 | ------------- | ------------- | ------------- |
-| **easy.repository.url**| (empty) | Git repository URL starting from `https`|
-| **easy.repository.branch** | main | Git repository branch, which will be cloned |
-| **easy.repository.login** | (empty) | Git repository credential, login field |
-| **easy.repository.secret** | (empty) | Git repository credential, secret field |
-| **easy.repository.secret.store**| false | Security flag, which by default set to `false` and doesn't allow to store password in project configuration, and it will not allow to sniff password from e.g. groovy scripts | 
+| ***Code**| (Required) | Git repository code - user friendly|
+| ***Name**| (Required) | Git repository name - user friendly|
+| ***Git URL**| (Required) | Git repository URL starting from `https`|
+| **Git Branch** | default=main | Git repository branch, which will be cloned |
+| **Login** | (empty) | Git repository credential, login field |
+| **Secret** | (empty) | Git repository credential, secret field |
 
-## Git repository configuration
+There is publicly available sample repository that contains pre-built *Easy extensions* for SAP Commerce Cloud that you can use for testing purpose:
 
-Git configuration form contains 3 fields:
- - **checkbox**: Add user/secret authentication
- - **input field**: Username
- - **input password field**: Secret
-
-To enable user/secret configuration it is required to enable checkbox, set up user credentials fields and click **Validate** to check if configuration is correct.
-
-If configuration is correct, it is required to click **Update Configuration** to propagate settings to nodes in cluster.
+```properties
+code=abc
+Name=Test Repo
+Git_URL=https://github.com/YannickRobin/easy_extensions_demo
+Git_Branch=main
+login=
+secret=
+```
 
 > GitHub allows to generate **Personal Access Token** to access repositories. That should be used in a way that `username` is empty and token is inserted to `secret` field.
 
+## HAC - Repositories and Extensions Management
 
-## How to deploy
+Management of Respositories and Extensions is done from `hac` cockpit. You can find dedicated section in menu: `Easy > Extensions`
 
 A deployment of an *Easy extension* consists on the following operations:
-- Pulling extensions from the repository
-- Loading each extensions
-    - Initialising properties
-    - Loading properties
-    - Loading *Easy beans*
-    - Running initialization script
-    - Loading ImpEx file
 
-To deploy *Easy extensions*:
-- Connect to HAC
-- Go to *Easy* > *Extensions*
-- Click *Redeploy Extensions*
+| Action | Update configuration | Redeploy Extensions|
+| ------ | :------------------: |:----------------:|
+| Fetch repository details from DB  | ✅ | ❌|
+| Create repository folder if needed| ✅ | ✅ |
+| **PULL** GIT Repository from Internet | ✅ | ❌ |
+| **Initialize Properties** per extension | ❌ | ✅  |
+| **Load Easy Beans** per extension  | ❌ | ✅  |
+| **Initialize Easy Script** per extension | ❌ | ✅  |
+| **Initialize Easy ImpEx** file per extension | ❌ | ✅  |
+| Update `RepositoryModel` with `EasyExtensionModel` data  | ✅ | ✅  |
+| Notify cluster about change | ✅ | ✅|
 
-<img src="docs/hac_easy_2.png"  width="600">
+> **NOTE**
+> 
+> Major difference between them is **Update Configuration** just pulls latest changes from remote Git repository and prepare folder for repository. 
+> Without that **Redeploy Extensions** will give same results no matter what changes have been pushed to remote Git repository.
 
-## How to reload Easy beans
-To reload beans should be used only with a local installation where you have direct access to the files and where you want to directly reload Groovy code without committing your changes into the repository and redeploy the full extension.
-
-To reload *Easy beans*:
-- Connect to HAC
-- Go to *Easy* > *Extensions*
-- Click *Reload beans*
+<img src="docs/hac_easy_tabs.png"  width="600">
 
 ## Easy extension
 
@@ -151,16 +142,7 @@ You can configure the following properties in your *local.properties* file
 
 ## Development
 
-### Pre-requisites
-
-If you use tanuki-wrapper in project, system should automatically reload tomcat after build, so no need to do any changes.
-Personally due to Mac M1 I cut-out tanuki and using vanilla tomcat. To allow default Tomcat reloading it is required to modify context, which is in hybris auto-generated. It is possible to customize `<context>` section by properties:
-
-```properties
-hac.tomcat60.context.reloadable=true
-```
-
-Front-end part is built from web-component elements provided by SAP: [UI5 Web Components][1]. It is recommended to use them but nothing limits you from using other UI components from external [Design Systems][4] or [component libraries][5]
+For detailed information about development and extension solution, please read [Developer Guide][4].
 # References
 
 * [yhac @SAP Help][2]
@@ -171,6 +153,4 @@ Front-end part is built from web-component elements provided by SAP: [UI5 Web Co
 [1]: https://sap.github.io/ui5-webcomponents/playground/components
 [2]: https://help.sap.com/docs/SAP_COMMERCE/d0224eca81e249cb821f2cdf45a82ace/7854961470a64894af76b8f424c302af.html?locale=en-US&q=yhacext
 [3]: https://help.sap.com/docs/SAP_COMMERCE/5c9ea0c629214e42b727bf08800d8dfa/df4994dfb4464ede8ffe61366c9cff5b.html?locale=en-US
-[4]: https://github.com/web-padawan/awesome-lit#design-systems
-[5]: https://github.com/web-padawan/awesome-lit#component-libraries
-[6]: https://github.com/web-padawan/awesome-lit
+[4]: docs/developer_guide.md

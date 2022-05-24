@@ -9,6 +9,7 @@ import '@ui5/webcomponents/dist/Badge';
 import '@ui5/webcomponents/dist/Icon';
 import '@ui5/webcomponents-icons/dist/accept';
 import '@ui5/webcomponents-icons/dist/decline';
+import '@ui5/webcomponents-icons/dist/open-folder';
 
 export default class RepoTabs extends LitElement {
   static get properties() {
@@ -112,40 +113,39 @@ export default class RepoTabs extends LitElement {
               <ui5-breadcrumbs-item>(${repo.code})</ui5-breadcrumbs-item>
             </ui5-breadcrumbs>
 
-            <div class="fd-row">
+            <div>
+              <span>Status:&nbsp;</span>
+
               ${repo.validated
                 ? html`<ui5-badge color-scheme="7"> <ui5-icon name="accept" slot="icon"></ui5-icon>Validated </ui5-badge>`
                 : html`<ui5-badge color-scheme="2"> <ui5-icon name="decline" slot="icon"></ui5-icon>Not-Validated </ui5-badge>`}
+              <div><ui5-icon accessibleName="extension location" name="open-folder"></ui5-icon> ${repo.location}</div>
             </div>
+            <repo-ext .repoCode=${repo.code} .extensions=${repo.extensions}></repo-ext>
 
-            <div class="fd-row">
+            <div class="prepend-top">
               <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
-                <div class="prepend-top append-bottom fd-col">
-                  <ui5-button
-                    icon="save"
-                    design="Emphasized"
-                    @click=${this.buttonClick}
-                    .disabled=${!repo.validated}
-                    id="updateConfig-button"
-                    data-url="/easyhac/repository/${repo.code}/update"
-                  >
-                    Update Configuration
-                  </ui5-button>
-                  <ui5-button
-                    icon="refresh"
-                    @click=${this.buttonClick}
-                    .disabled=${!repo.validated}
-                    id="redeployExtn-button"
-                    data-url="/easyhac/repository/${repo.code}/redeploy"
-                  >
-                    Redeploy Extensions
-                  </ui5-button>
-                </div>
+                <ui5-button
+                  icon="save"
+                  design="Emphasized"
+                  @click=${this.buttonClick}
+                  .disabled=${!repo.validated}
+                  id="updateConfig-button"
+                  data-url="/easyhac/repository/${repo.code}/update"
+                >
+                  Update Configuration
+                </ui5-button>
+                <ui5-button
+                  icon="refresh"
+                  @click=${this.buttonClick}
+                  .disabled=${!repo.validated}
+                  id="redeployExtn-button"
+                  data-url="/easyhac/repository/${repo.code}/redeploy"
+                >
+                  Redeploy Extensions
+                </ui5-button>
               </ui5-busy-indicator>
             </div>
-            <div>validated: ${repo.validated}</div>
-            <div>location: ${repo.location}</div>
-            <repo-ext .repoCode=${repo.code} .extensions=${repo.extensions}></repo-ext>
           </ui5-tab>`
         )}
       </ui5-tabcontainer>
