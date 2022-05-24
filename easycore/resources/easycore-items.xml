@@ -25,7 +25,7 @@
 			<attributes>
 				<attribute type="java.lang.String" qualifier="code">
 					<description>repository code</description>
-					<modifiers initial="true" write="false" />
+					<modifiers initial="true" unique="true" write="false" />
 					<persistence type="property" />
 				</attribute>
 				<attribute type="java.lang.String" qualifier="name">
@@ -67,6 +67,11 @@
 					<persistence type="property" />
 				</attribute>
 			</attributes>
+			<indexes>
+				<index name="repository_code_uk" unique="true">
+					<key attribute="code"/>
+				</index>
+			</indexes>
 		</itemtype>
 
 		<itemtype code="EasyExtension" generate="true" autocreate="true">

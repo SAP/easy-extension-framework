@@ -41,7 +41,8 @@ export default class RepoTabs extends LitElement {
   }
 
   async getRepositories() {
-    fetch(this.repoUrl, {
+    const ctx = document.querySelector('#contextPathHolder')?.getAttribute('data-contextPath');
+    fetch(ctx + this.repoUrl, {
       method: 'GET',
       headers: this.getHeader(),
     })
@@ -68,11 +69,12 @@ export default class RepoTabs extends LitElement {
   }
 
   buttonClick(event) {
+    const ctx = document.querySelector('#contextPathHolder')?.getAttribute('data-contextPath');
     this.busy = true;
     this.validated = false;
     const button = event.target;
     const actionUrl = button.getAttribute('data-url');
-    fetch(actionUrl, {
+    fetch(ctx + actionUrl, {
       method: 'POST',
       headers: this.getHeader(),
     })
