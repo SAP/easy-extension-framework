@@ -6,7 +6,6 @@ uri="/WEB-INF/custom.tld"%>
 <%-- styling URLs --%>
 <c:url var="eacss" value="/static/css/index.css" />
 <c:url var="bundlejs" value="/static/bundle.js" />
-<c:url var="eajs" value="/static/js/easyextensions.js" />
 
 <html>
   <head>
