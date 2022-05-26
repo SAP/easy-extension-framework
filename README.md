@@ -48,7 +48,7 @@ A deployment of an *Easy extension* consists on the following operations:
 
 | Action | Update configuration | Redeploy Extensions|
 | ------ | :------------------: |:----------------:|
-| Fetch repository details from DB  | ✅ | ❌|
+| Fetch repository details from DB  | ✅ | ✅ |
 | Create repository folder if needed| ✅ | ✅ |
 | **PULL** GIT Repository from Internet | ✅ | ❌ |
 | **Initialize Properties** per extension | ❌ | ✅  |
@@ -77,8 +77,10 @@ Below is the structure expected for an *Easy extension*:
 
 | Property      | Mandatory       | Default       | Comments      |
 | ------------- | ------------- | ------------- | ------------- |
+| **id** | Yes | No value | The id of the *Easy extension*. It should not contain any special character |
 | **name** | Yes | No value | The name of the *Easy extension* |
 | **version** | Yes | No value | The version of the *Easy extension* |
+| **icon** | Yes | No value | The url of the icon of the *Easy extension* |
 | **groovy_main_path** | No | The root folder of the extension | The folder where is localed the Groovy code for execution |
 | **groovy_test_path** | No | The root folder of the extension | The folder where is localed the Groovy files for testing |
 | **Init** | No | **Init.groovy** | The name of the Groovy script to execute each time the extension is deployed |
@@ -86,8 +88,10 @@ Below is the structure expected for an *Easy extension*:
 Below is an example:
 ```
 {
-    "name" : "helloworld",
+    "id" : "helloworld",
+    "name" : "Hello World",
     "version" :  "0.0.1",
+    "icon" : "https://cdn.iconscout.com/icon/premium/png-512-thumb/hello-world-3885454-3226925.png",    
     "groovy_main_path" :  "src/main/groovy",
     "groovy_test_path" :  "src/test/groovy",    
     "init" : "Init.groovy"
@@ -137,8 +141,8 @@ You can configure the following properties in your *local.properties* file
 | ------------- | ------------- | ------------- |
 | **easy.loadextensions.startup.enabled** | **true**  |  If **false**, *Easy extensions* will not be deployed at startup |
 | **easy.loadextensions.parrallelism**  | Number of processors of the machine | Indicate the number of threads the server will use to deploy *Easy extensions* |
-| **easy.applicationcontext.include.enabled**  | **false**  | By default, *Easy beans* are loaded for all web applications during deployment. By setting this property to **true**, only web applications indicated in **easy.applicationcontext.include.list** will have *Easy beans* reloaded. Restricting the list of web application is recommended to reduce the time of deployment. |
-| **easy.applicationcontext.include.list**  | No value | List all web applications separated by a coma that should load *Easy beans* (ex: */easyrest,/easyreport*).  |
+| **easy.applicationcontext.include.enabled**  | **true**  | By default, *Easy beans* are loaded only for  web applications indicated in **easy.applicationcontext.include.list**. By setting this property to **false**, *Easy beans*" will be loaded for all web applications during deployment. Please note, this is recommended to restrict the list of web applications to reduce the time of deployment. |
+| **easy.applicationcontext.include.list**  | **/easyrest** | List all web applications separated by a coma that should load *Easy beans* (ex: */easyrest,/easyreport*).  |
 
 ## Development
 
