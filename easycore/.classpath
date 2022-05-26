@@ -2,8 +2,10 @@
 <classpath>
 	<classpathentry kind="lib" path="lib/activation-1.1.1.jar"/>
 	<classpathentry kind="src" output="eclipsebin/classes" path="gensrc"/>
+	<classpathentry kind="src" path="backoffice/src"/>
 	<classpathentry kind="lib" path="lib/org.eclipse.jgit-6.1.0.202203080745-r.jar"/>
 	<classpathentry kind="lib" path="lib/jaxb-api-2.3.1.jar"/>
+	<classpathentry exported="true" kind="lib" path="resources/backoffice/easycore_bof.jar"/>
 	<classpathentry kind="src" output="hac/testclasses" path="hac/testsrc"/>
 	<classpathentry kind="src" output="hac/classes" path="hac/src"/>
 	<classpathentry kind="src" output="eclipsebin/classes" path="testsrc"/>

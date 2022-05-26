@@ -228,8 +228,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		final JsonSlurper jsonSlurper = new JsonSlurper();
 		final LazyMap easyJsonMap = (LazyMap) jsonSlurper.parse(easyExtensionJsonFile);
 
-		final EasyExtension easyExtension = EasyExtension.builder().withName((String) easyJsonMap.get("name"))
-				.withVersion((String) easyJsonMap.get("version")).withPath(easyExtensionDir.getAbsolutePath())
+		final EasyExtension easyExtension = EasyExtension.builder().withId((String) easyJsonMap.get("id"))
+				.withVersion((String) easyJsonMap.get("version")).withName((String) easyJsonMap.get("name"))
+				.withIcon((String) easyJsonMap.get("icon"))
+				.withDescription((String) easyJsonMap.get("description")).withPath(easyExtensionDir.getAbsolutePath())
 				.withInit((String) easyJsonMap.get("init")).withGroovyMainPath((String) easyJsonMap.get("groovy_main_path"))
 				.withGroovyTestPath((String) easyJsonMap.get("groovy_test_path")).build();
 

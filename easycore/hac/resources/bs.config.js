@@ -16,6 +16,8 @@ const REPOS = [
         groovyMainPath: 'lib/src/main/groovy',
         groovyTestPath: 'lib/src/test/groovy',
         groovySrcExtensionPath: '/opt/temp/easy_extensions/a/demo/lib/src/main/groovy',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'easyrest',
@@ -25,6 +27,8 @@ const REPOS = [
         groovyMainPath: null,
         groovyTestPath: null,
         groovySrcExtensionPath: '/opt/temp/easy_extensions/a/easyrest',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'flexiblesearch',
@@ -34,6 +38,8 @@ const REPOS = [
         groovyMainPath: null,
         groovyTestPath: null,
         groovySrcExtensionPath: '/opt/temp/easy_extensions/a/flexiblesearch',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'helloworld',
@@ -43,6 +49,8 @@ const REPOS = [
         groovyMainPath: 'src/main/groovy',
         groovyTestPath: 'src/test/groovy',
         groovySrcExtensionPath: '/opt/temp/easy_extensions/a/helloworld/src/main/groovy',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
     ],
   },
@@ -63,6 +71,8 @@ const REPOS = [
         groovyMainPath: 'lib/src/main/groovy',
         groovyTestPath: 'lib/src/test/groovy',
         groovySrcExtensionPath: '/opt/temp/easy_extensions/b/demo/lib/src/main/groovy',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'easyrest',
@@ -72,6 +82,8 @@ const REPOS = [
         groovyMainPath: null,
         groovyTestPath: null,
         groovySrcExtensionPath: '/opt/temp/easy_extensions/b/easyrest',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'flexiblesearch',
@@ -81,6 +93,8 @@ const REPOS = [
         groovyMainPath: null,
         groovyTestPath: null,
         groovySrcExtensionPath: '/opt/temp/easy_extensions/b/flexiblesearch',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
     ],
   },
@@ -111,6 +125,8 @@ const REPOS = [
         groovyMainPath: 'src/main/groovy',
         groovyTestPath: 'src/test/groovy',
         groovySrcExtensionPath: '/opt/temp/easy_extensions/df/coin-exchange-rate/src/main/groovy',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'Demo',
@@ -120,6 +136,8 @@ const REPOS = [
         groovyMainPath: 'lib/src/main/groovy',
         groovyTestPath: 'lib/src/test/groovy',
         groovySrcExtensionPath: '/opt/temp/easy_extensions/df/demo/lib/src/main/groovy',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'Easy REST',
@@ -129,6 +147,8 @@ const REPOS = [
         groovyMainPath: 'src/main/groovy',
         groovyTestPath: 'src/test/groovy',
         groovySrcExtensionPath: '/opt/temp/easy_extensions/df/easyrest/src/main/groovy',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'Hello World',
@@ -138,6 +158,8 @@ const REPOS = [
         groovyMainPath: 'src/main/groovy',
         groovyTestPath: 'src/test/groovy',
         groovySrcExtensionPath: '/opt/temp/easy_extensions/df/helloworld/src/main/groovy',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'Recently Viewed Products',
@@ -147,6 +169,8 @@ const REPOS = [
         groovyMainPath: 'src/main/groovy',
         groovyTestPath: 'src/test/groovy',
         groovySrcExtensionPath: '/opt/temp/easy_extensions/df/recently-viewed-products/src/main/groovy',
+        icon: 'https://picsum.photos/200',
+        description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
     ],
   },
