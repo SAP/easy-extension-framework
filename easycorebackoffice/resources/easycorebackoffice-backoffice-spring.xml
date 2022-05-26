@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
- Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
--->
+<!-- Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved -->
 <beans xmlns="http://www.springframework.org/schema/beans"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.springframework.org/schema/beans
@@ -9,13 +7,13 @@
 
 
 	<bean id="easycorebackofficeLabelLocator" class="com.hybris.cockpitng.util.labels.ResourcesLabelLocator" scope="singleton" init-method="init" lazy-init="false">
-  		<property name="location" value="/easycorebackoffice-backoffice-labels/"/>
-  		<property name="name" value="labels"/>
-  	</bean>
+		<property name="location" value="/easycorebackoffice-backoffice-labels/" />
+		<property name="name" value="labels" />
+	</bean>
 
-	  <bean id="repositoryValidationHandler" class="de.hybris.platform.easycore.cng.validation.RepositoryValidationHandler">
-        <constructor-arg name="notificationService" ref="notificationService"></constructor-arg>
-        <constructor-arg name="easyGitService" ref="easyGitService"></constructor-arg>
-    </bean>
+	<bean id="repositoryValidationHandler" class="de.hybris.platform.easycore.cng.validation.RepositoryValidationHandler">
+		<constructor-arg name="notificationService" ref="notificationService"></constructor-arg>
+		<constructor-arg name="easyGitService" ref="easyGitService"></constructor-arg>
+	</bean>
 
 </beans>

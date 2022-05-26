@@ -8,10 +8,12 @@ import static org.zkoss.util.resource.Labels.getLabel;
 import java.io.IOException;
 import java.util.Map;
 
+import org.assertj.core.util.Arrays;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.hybris.backoffice.widgets.notificationarea.event.NotificationEventTypes;
 import com.hybris.cockpitng.config.jaxb.wizard.CustomType;
 import com.hybris.cockpitng.util.notifications.NotificationService;
 import com.hybris.cockpitng.util.notifications.event.NotificationEvent;
@@ -85,8 +87,11 @@ public class RepositoryValidationHandler implements FlowActionHandler
 				{
 					LOG.warn(String.format("NOK connection to git repository. Error: %s url: %s, branch: %s", result, url, branch));
 				}
-				getNotificationService().notifyUser(adapter.getWidgetInstanceManager(), EasyCoreConstants.CONFIG_EASY_BO_VALIDATION,
-						NotificationEvent.Level.FAILURE, getLabel(EasyCoreConstants.CONFIG_EASY_BO_VALIDATION_ERROR), result);
+
+				getNotificationService().notifyUser(
+						getNotificationService().getWidgetNotificationSource(adapter.getWidgetInstanceManager()),
+						NotificationEventTypes.EVENT_TYPE_OBJECT_CREATION, NotificationEvent.Level.FAILURE,
+						getLabel(EasyCoreConstants.CONFIG_EASY_BO_VALIDATION_ERROR, Arrays.array(result)));
 			}
 
 		}
@@ -94,6 +99,8 @@ public class RepositoryValidationHandler implements FlowActionHandler
 		{
 			getNotificationService().notifyUser(adapter.getWidgetInstanceManager(), EasyCoreConstants.CONFIG_EASY_BO_VALIDATION,
 					NotificationEvent.Level.FAILURE, getLabel(EasyCoreConstants.CONFIG_EASY_BO_VALIDATION_ERROR), e);
+
+
 		}
 		adapter.getWidgetInstanceManager().getModel().setValue("newItem", target);
 	}

@@ -83,5 +83,14 @@
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }"/>
     </bean>
     
+    <bean id="repositoryValidateInterceptor" class="com.sap.cx.boosters.easy.core.domain.interceptors.RepositoryValidateInterceptor">
+    	<constructor-arg ref="easyGitService"/>
+    </bean>
+
+	<bean id="repositoryValidateInterceptorMapping" class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+		<property name="interceptor" ref="repositoryValidateInterceptor" />
+		<property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }" />
+		<property name="order" value="5000" />
+	</bean> 
 	
 </beans>

@@ -105,13 +105,12 @@ export default class RepoTabs extends LitElement {
   // eslint-disable-next-line class-methods-use-this
   render() {
     return html`
-      <ui5-tabcontainer class="full-width" id="repo-tabc">
+      <ui5-tabcontainer fixed="true" class="full-width" id="repo-tabc">
         ${this.repoList.map(
           (repo) => html`<ui5-tab text="${repo.name}">
             <ui5-breadcrumbs>
               <ui5-breadcrumbs-item .href=${repo.url} target="_blank">${repo.url}</ui5-breadcrumbs-item>
               <ui5-breadcrumbs-item>${repo.branch}</ui5-breadcrumbs-item>
-              <ui5-breadcrumbs-item>${repo.login}</ui5-breadcrumbs-item>
               <ui5-breadcrumbs-item>(${repo.code})</ui5-breadcrumbs-item>
             </ui5-breadcrumbs>
 
@@ -123,6 +122,7 @@ export default class RepoTabs extends LitElement {
                 : html`<ui5-badge color-scheme="2"> <ui5-icon name="decline" slot="icon"></ui5-icon>Not-Validated </ui5-badge>`}
               <div><ui5-icon accessibleName="extension location" name="open-folder"></ui5-icon> ${repo.location}</div>
             </div>
+
             <repo-ext .repoCode=${repo.code} .extensions=${repo.extensions}></repo-ext>
 
             <div class="prepend-top">
@@ -135,7 +135,7 @@ export default class RepoTabs extends LitElement {
                   id="updateConfig-button"
                   data-url="/easyhac/repository/${repo.code}/update"
                 >
-                  Update Configuration
+                  Pull from repository
                 </ui5-button>
                 <ui5-button
                   icon="refresh"
