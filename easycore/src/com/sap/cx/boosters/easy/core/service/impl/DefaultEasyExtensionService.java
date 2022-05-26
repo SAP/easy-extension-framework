@@ -221,6 +221,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			final String message = String.format("Loading Easy Extension %s failed. File 'easy.json' is missing.",
 					easyExtensionDir.getAbsolutePath());
 			LOG.info(message);
+			return null;
 		}
 		LOG.debug("Loading Easy Extension {}", easyExtensionDir.getName());
 		final Instant start = Instant.now();
