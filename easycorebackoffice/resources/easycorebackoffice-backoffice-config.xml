@@ -42,7 +42,7 @@
 					</wz:content>
 					<wz:navigation id="step1.navigation">
 						<wz:cancel />
-						<wz:custom align="left" label="create.repository.validate" handler="repositoryValidationHandler"/>
+						<wz:custom align="left" label="create.repository.create" handler="repositoryValidationHandler"/>
 						<wz:done visible="newItem.validated">
 							<wz:save property="newItem" />
 						</wz:done>
