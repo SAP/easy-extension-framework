@@ -259,7 +259,14 @@ public class EasyExtension
 
 		public Builder withIcon(final String icon)
 		{
-			this.icon = icon;
+			if (icon == null)
+			{
+				this.icon = "/static/img/easy.png";
+			}
+			else
+			{
+				this.icon = icon;
+			}
 			return this;
 		}
 

@@ -197,8 +197,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 		final Set<EasyExtensionModel> mExSet = exList.stream().map(e -> {
 			final EasyExtensionModel em = modelService.create(EasyExtensionModel.class);
-			em.setName(e.getName());
+			em.setId(e.getId());
 			em.setVersion(e.getVersion());
+			em.setName(e.getName());
+			em.setIcon(e.getIcon());
+			em.setDescription(e.getDescription());
 			em.setPath(e.getPath());
 			em.setInit(e.getInit());
 			em.setGroovyMainPath(e.getGroovyMainPath());
