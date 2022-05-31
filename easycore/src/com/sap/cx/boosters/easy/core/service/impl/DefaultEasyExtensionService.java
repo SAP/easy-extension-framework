@@ -201,6 +201,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			em.setVersion(e.getVersion());
 			em.setPath(e.getPath());
 			em.setInit(e.getInit());
+			em.setIcon(e.getIcon());
+			em.setDescription(e.getDescription());
 			em.setGroovyMainPath(e.getGroovyMainPath());
 			em.setGroovyTestPath(e.getGroovyTestPath());
 			em.setRepository(repo);
