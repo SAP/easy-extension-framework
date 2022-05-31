@@ -1,14 +1,35 @@
 # Easy Core
 
 ## Overview
-This repo contains the core features of *Easy* extensibility framework, the new extensibility suite for SAP Commerce Cloud.
+This repo contains the core building block of *Easy*, a new extensibility framework for SAP Commerce Cloud.
 The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud project by improving development productivity and developer experience.
 
 With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your Git repository. 
 
-## Backoffice - Repository Configuration Management
+## Installation
 
-Repositories are managed from `backoffice` application. You can find dedicated section in Navigation Pane: `Easy > Easy Core > Repositories`
+### Prerequisites
+
+- SAP Commerce 21.05
+
+### Install Easy Core extensions
+
+1. Download [Easy core extensions](https://github.tools.sap/cx-boosters/easycore)
+
+2. Add Easy core extensions to your `localextensions.xml` file:
+
+```
+<extension name='easycore' />
+<extension name='easycorebackoffice' />
+```
+
+3. Run `ant clean all`
+4. `ant initialize -Dtenant=master`
+5. Start SAP Commerce Cloud server `<HYBRIS_HOME>/bin/platform/hybrisserver.sh`
+
+### Setup your Easy Repository with Backoffice
+
+Easy Repositories can be configured from `SAP Commerce Backoffice` application or by ImpEx. You can find dedicated section in Navigation Pane: `Easy > Easy Core > Repositories`
 
 <img src="docs/bo_nav.png"  width="150">
 
@@ -20,9 +41,9 @@ There is button `Validate`, which will check if GIT configuration is valid. Afte
 
 | Property      | Info       | Comments      |
 | ------------- | ------------- | ------------- |
-| ***Code**| (Required) | Git repository code - user friendly|
-| ***Name**| (Required) | Git repository name - user friendly|
-| ***Git URL**| (Required) | Git repository URL starting from `https`|
+| **Code**| (Required) | Git repository code - user friendly|
+| **Name**| (Required) | Git repository name - user friendly|
+| **Git URL**| (Required) | Git repository URL starting from `https`|
 | **Git Branch** | default=main | Git repository branch, which will be cloned |
 | **Login** | (empty) | Git repository credential, login field |
 | **Secret** | (empty) | Git repository credential, secret field |
@@ -30,8 +51,8 @@ There is button `Validate`, which will check if GIT configuration is valid. Afte
 There is publicly available sample repository that contains pre-built *Easy extensions* for SAP Commerce Cloud that you can use for testing purpose:
 
 ```properties
-code=abc
-Name=Test Repo
+code=easy_extensions_demo
+Name=Easy Extensions Demo
 Git_URL=https://github.com/YannickRobin/easy_extensions_demo
 Git_Branch=main
 login=
@@ -40,13 +61,13 @@ secret=
 
 > GitHub allows to generate **Personal Access Token** to access repositories. That should be used in a way that `username` is empty and token is inserted to `secret` field.
 
-## HAC - Repositories and Extensions Management
+### Deploy your Easy Extensions from HAC
 
-Management of Respositories and Extensions is done from `hac` cockpit. You can find dedicated section in menu: `Easy > Extensions`
+The management of the deployment of extensions is done from `SAP Commerce Cloud HAC`. You can find dedicated section in menu: `Easy > Extensions`
 
 A deployment of an *Easy extension* consists on the following operations:
 
-| Action | Update configuration | Redeploy Extensions|
+| Action | Pull from repository | Redeploy Extensions|
 | ------ | :------------------: |:----------------:|
 | Fetch repository details from DB  | ✅ | ✅ |
 | Create repository folder if needed| ✅ | ✅ |
@@ -60,7 +81,7 @@ A deployment of an *Easy extension* consists on the following operations:
 
 > **NOTE**
 > 
-> Major difference between them is **Update Configuration** just pulls latest changes from remote Git repository and prepare folder for repository. 
+> Major difference between them is **Pull from repository** just pulls latest changes from remote Git repository and prepare folder for repository. 
 > Without that **Redeploy Extensions** will give same results no matter what changes have been pushed to remote Git repository.
 
 <img src="docs/hac_easy_tabs.png"  width="600">
@@ -146,15 +167,4 @@ You can configure the following properties in your *local.properties* file
 
 ## Development
 
-For detailed information about development and extension solution, please read [Developer Guide][4].
-# References
-
-* [yhac @SAP Help][2]
-* [Adding Functionality to Administration Console][3]
-* [UI5 Web Components][1]
-
-
-[1]: https://sap.github.io/ui5-webcomponents/playground/components
-[2]: https://help.sap.com/docs/SAP_COMMERCE/d0224eca81e249cb821f2cdf45a82ace/7854961470a64894af76b8f424c302af.html?locale=en-US&q=yhacext
-[3]: https://help.sap.com/docs/SAP_COMMERCE/5c9ea0c629214e42b727bf08800d8dfa/df4994dfb4464ede8ffe61366c9cff5b.html?locale=en-US
-[4]: docs/developer_guide.md
+For detailed information about development and extension solution, please read [Developer Guide](./docs/developer_guide.md).
