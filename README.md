@@ -1,7 +1,7 @@
 # Easy Core
 
 ## Overview
-This repo contains the core features of *Easy* extensibility framework, the new extensibility suite for SAP Commerce Cloud.
+This repo contains the core building block of *Easy*, a new extensibility framework for SAP Commerce Cloud.
 The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud project by improving development productivity and developer experience.
 
 With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your Git repository. 
@@ -14,7 +14,7 @@ With *Easy*, you can implement your customizations as *Easy Extensions* and depl
 
 ### Install Easy Core extensions
 
-1. Download the following [Easy core extensions] (https://github.tools.sap/cx-boosters/easycore)
+1. Download [Easy core extensions](https://github.tools.sap/cx-boosters/easycore)
 
 2. Add Easy core extensions to your `localextensions.xml` file:
 
@@ -167,4 +167,4 @@ You can configure the following properties in your *local.properties* file
 
 ## Development
 
-For detailed information about development and extension solution, please read [Developer Guide][4].
+For detailed information about development and extension solution, please read [Developer Guide](./docs/developer_guide.md).
