@@ -26,9 +26,11 @@ public class EasyExtensionModelToEntityConverter implements Converter<EasyExtens
 	@Override
 	public EasyExtension convert(final EasyExtensionModel source)
 	{
-		return EasyExtension.builder().withName(source.getName()).withGroovyMainPath(source.getGroovyMainPath())
+		return EasyExtension.builder().withId(source.getId()).withVersion(source.getVersion()).withName(source.getName())
+				.withIcon(source.getIcon())
+				.withGroovyMainPath(source.getGroovyMainPath())
 				.withGroovyTestPath(source.getGroovyTestPath()).withInit(source.getInit()).withPath(source.getPath())
-				.withVersion(source.getVersion()).build();
+				.build();
 	}
 
 }

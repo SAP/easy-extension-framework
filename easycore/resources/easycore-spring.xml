@@ -40,6 +40,8 @@
 	<bean name="repositoryModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.RepositoryModelToEntityConverter">
 		<constructor-arg ref="conversionService"></constructor-arg>
 	</bean>
+	
+    <bean id="conversionService" class="org.springframework.context.support.ConversionServiceFactoryBean"/>
        
     <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
     <bean id="defaultEasyExtensionService" class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService">
