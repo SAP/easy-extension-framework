@@ -13,15 +13,20 @@ items.xsd
 extensioninfo.xsd
 *platformhome.properties
 *hmc.jar
+*_bof.jar
 *-testclasses.xml
 *-webtestclasses.xml
+*-hmctestclasses.xml
+*-hactestclasses.xml
 **classes/
 **gensrc/
 **eclipsebin/
 **dist/
 .DS_Store
 build.xml
+# GRADLE BUILD
 .gradle
+# HYBRIS PLATFORM FILES
 hybris/bin
 hybris/data
 hybris/log
