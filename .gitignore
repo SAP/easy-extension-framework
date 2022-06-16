@@ -22,3 +22,8 @@ extensioninfo.xsd
 .DS_Store
 build.xml
 .gradle
+hybris/bin
+hybris/data
+hybris/log
+hybris/roles
+hybris/temp
