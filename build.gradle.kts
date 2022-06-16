@@ -3,6 +3,7 @@ plugins {
 }
 
 import org.apache.tools.ant.taskdefs.condition.Os
+import mpern.sap.commerce.build.tasks.HybrisAntTask
 
 repositories {
   mavenCentral()
@@ -28,11 +29,9 @@ val symlink = tasks.register("symlinkCustom") {
 }
 
 customExtensions.forEach {
-    project.logger.debug("localCustom.resolve=" + localCustom.resolve("${it}"))
     if (!localCustom.resolve("${it}").exists()) {
         val singleLink = tasks.register<Exec>("symlink${it}") {
             val path = file(it).relativeTo(localCustom)
-            project.logger.debug("path" + path)
             if (Os.isFamily(Os.FAMILY_UNIX)) {
                 commandLine("sh", "-c", "ln -sfn ${path} ${it}")
             } else {
@@ -46,4 +45,9 @@ customExtensions.forEach {
             dependsOn(singleLink)
         }
     }
+}
+
+tasks.register<HybrisAntTask>("alltests") {
+    args("alltests")
+    antProperty("testclasses.extensions", customExtensions.joinToString())
 }

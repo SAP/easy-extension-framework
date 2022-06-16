@@ -28,6 +28,7 @@ build.xml
 .gradle
 # HYBRIS PLATFORM FILES
 hybris/bin
+hybris/config/licence/installedSaplicenses.properties
 hybris/data
 hybris/log
 hybris/roles
