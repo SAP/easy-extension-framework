@@ -4,14 +4,25 @@ pipeline {
         buildDiscarder(logRotator(artifactDaysToKeepStr: '7', artifactNumToKeepStr: '10'))
     }
     stages {
-        stage('Initialize junit tenant') {
+        stage('Build') {
             steps {
                 git branch: "${env.BRANCH_NAME}",
                     credentialsId: 'jenkins to github PAT',
                     url: 'https://github.tools.sap/cx-boosters/easycore.git'
-                withGradle {
-                    sh "./gradlew yyunitinit"
-                }
+                sh './gradlew ybuild'
+            }
+        }
+        stage('Initialize junit tenant') {
+            steps {
+                sh './gradlew yyunitinit'
+            }
+        }
+        stage('Run all tests') {
+            steps {
+                git branch: "${env.BRANCH_NAME}",
+                    credentialsId: 'jenkins to github PAT',
+                    url: 'https://github.tools.sap/cx-boosters/easycore.git'
+                sh './gradlew alltests'
             }
         }
     }
