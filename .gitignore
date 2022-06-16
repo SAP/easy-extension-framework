@@ -21,3 +21,4 @@ extensioninfo.xsd
 **dist/
 .DS_Store
 build.xml
+.gradle
