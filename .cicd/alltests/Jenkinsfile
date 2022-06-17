@@ -34,7 +34,7 @@ pipeline {
     }
     post {
         always {
-            junit 'hybris/log/junit/index.html'
+            junit 'hybris/log/junit/**/*.xml'
         }
     }
 }
