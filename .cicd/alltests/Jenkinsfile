@@ -32,4 +32,9 @@ pipeline {
             }
         }
     }
+    post {
+        always {
+            junit 'hybris/log/junit/index.html'
+        }
+    }
 }
