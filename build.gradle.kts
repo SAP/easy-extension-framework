@@ -1,9 +1,13 @@
 plugins {
   id("sap.commerce.build") version("3.7.1")
+  id("distribution")
 }
 
 import org.apache.tools.ant.taskdefs.condition.Os
 import mpern.sap.commerce.build.tasks.HybrisAntTask
+
+group = "com.sap.cx.boosters"
+version="0.0.1-SNAPSHOT"
 
 repositories {
   mavenCentral()
@@ -13,6 +17,14 @@ repositories {
           url = uri("https://common.repositories.cloud.sap/artifactory/deploy-releases-cx-commerce-maven")
           credentials(PasswordCredentials::class)
       }
+}
+
+distributions {
+    main {
+        contents {
+            from("easycore")
+        }
+    }
 }
 
 hybris {

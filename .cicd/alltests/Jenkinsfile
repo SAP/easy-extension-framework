@@ -25,15 +25,18 @@ pipeline {
         }
         stage('Run all tests') {
             steps {
-                git branch: "${env.BRANCH_NAME}",
-                    credentialsId: 'jenkins to github PAT',
-                    url: 'https://github.tools.sap/cx-boosters/easycore.git'
                 sh './gradlew alltests'
+            }
+        }
+        stage('Assemble distribution') {
+            steps {
+                sh './gradlew yclean assemble'
             }
         }
     }
     post {
         always {
+            archiveArtifacts artifacts: 'build/distributions/**/*.jar', fingerprint: true
             junit 'hybris/log/junit/**/*.xml'
         }
     }
