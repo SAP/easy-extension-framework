@@ -20,7 +20,7 @@ pipeline {
         }
         stage('Initialize junit tenant') {
             steps {
-                sh './gradlew yyunitinit'
+                sh './gradlew yyunitinit -PsapRepositoryUsername=$MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$MAVEN_CREDENTIALS_PSW'
             }
         }
         stage('Run all tests') {
