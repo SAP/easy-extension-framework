@@ -8,11 +8,14 @@ pipeline {
     }
     stages {
         stage('Build') {
+            environment {
+                MAVEN_CREDENTIALS = credentials('sap-maven-credentials')
+            }
             steps {
                 git branch: "${env.BRANCH_NAME}",
                     credentialsId: 'jenkins to github PAT',
                     url: 'https://github.tools.sap/cx-boosters/easycore.git'
-                sh './gradlew yclean ybuild'
+                sh './gradlew yclean ybuild -PsapRepositoryUsername=$MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$MAVEN_CREDENTIALS_PSW'
             }
         }
         stage('Initialize junit tenant') {
