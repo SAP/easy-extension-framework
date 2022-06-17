@@ -1,5 +1,8 @@
 pipeline {
     agent { label 'aks'}
+    tools {
+        jdk 'sapmachine-11' 
+    }
     options {
         buildDiscarder(logRotator(artifactDaysToKeepStr: '7', artifactNumToKeepStr: '10'))
     }
@@ -9,7 +12,7 @@ pipeline {
                 git branch: "${env.BRANCH_NAME}",
                     credentialsId: 'jenkins to github PAT',
                     url: 'https://github.tools.sap/cx-boosters/easycore.git'
-                sh './gradlew ybuild'
+                sh './gradlew yclean ybuild'
             }
         }
         stage('Initialize junit tenant') {
