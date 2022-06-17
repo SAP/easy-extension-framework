@@ -6,11 +6,11 @@ pipeline {
     options {
         buildDiscarder(logRotator(artifactDaysToKeepStr: '7', artifactNumToKeepStr: '10'))
     }
+    environment {
+        MAVEN_CREDENTIALS = credentials('sap-maven-credentials')
+    }
     stages {
         stage('Build') {
-            environment {
-                MAVEN_CREDENTIALS = credentials('sap-maven-credentials')
-            }
             steps {
                 git branch: "${env.BRANCH_NAME}",
                     credentialsId: 'jenkins to github PAT',
