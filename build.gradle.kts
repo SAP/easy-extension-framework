@@ -22,7 +22,15 @@ repositories {
 distributions {
     main {
         contents {
-            from("easycore")
+            from(".")
+            exclude(".cicd")
+            exclude(".gradle")
+            exclude("build")
+            exclude("gradle")
+            exclude("gradlew")
+            exclude("gradlew.bat")
+            exclude("hybris")
+            exclude("*.gradle.kts")
         }
     }
 }
