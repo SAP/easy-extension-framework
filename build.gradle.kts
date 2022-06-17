@@ -49,5 +49,6 @@ customExtensions.forEach {
 
 tasks.register<HybrisAntTask>("alltests") {
     args("alltests")
+    antProperty("failbuildonerror", "true")
     antProperty("testclasses.extensions", customExtensions.joinToString())
 }
