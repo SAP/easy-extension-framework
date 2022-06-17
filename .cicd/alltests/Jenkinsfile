@@ -30,7 +30,7 @@ pipeline {
         }
         stage('Assemble distribution') {
             steps {
-                sh './gradlew yclean assemble'
+                sh './gradlew yclean assemble  -PsapRepositoryUsername=$MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$MAVEN_CREDENTIALS_PSW'
             }
         }
     }
