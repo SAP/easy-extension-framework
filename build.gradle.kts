@@ -31,6 +31,7 @@ distributions {
             exclude("gradlew.bat")
             exclude("hybris")
             exclude("*.gradle.kts")
+            exclude("*.log")
         }
     }
 }
