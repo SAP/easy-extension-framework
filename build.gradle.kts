@@ -71,3 +71,11 @@ tasks.register<HybrisAntTask>("alltests") {
     args("alltests")
     antProperty("testclasses.extensions", customExtensions.joinToString())
 }
+
+tasks.register<HybrisAntTask>("sonarcheck") {
+    args("sonarcheck")
+    antProperty("sonar.extensions", customExtensions.joinToString())
+    antProperty("sonar.projectName", project.name.toString())
+    antProperty("sonar.projectVersion", project.version.toString())
+    antProperty("sonar.junit.reportPaths", "hybris/log/junit/")
+}
