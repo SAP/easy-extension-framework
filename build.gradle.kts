@@ -44,29 +44,6 @@ hybris {
 }
 
 val customExtensions = listOf("easycore")
-val localCustom = file("hybris/bin/custom")
-val symlink = tasks.register("symlinkCustom") {
-    mustRunAfter("bootstrapPlatform")
-}
-
-customExtensions.forEach {
-    if (!localCustom.resolve("${it}").exists()) {
-        val singleLink = tasks.register<Exec>("symlink${it}") {
-            val path = file(it).relativeTo(localCustom)
-            if (Os.isFamily(Os.FAMILY_UNIX)) {
-                commandLine("sh", "-c", "ln -sfn ${path} ${it}")
-            } else {
-                // https://blogs.windows.com/windowsdeveloper/2016/12/02/symlinks-windows-10/
-                val windowsPath = path.toString().replace("[/]".toRegex(), "\\")
-                commandLine("cmd", "/c", """mklink /h "${it}" "${windowsPath}" """)
-            }
-            workingDir(localCustom)
-        }
-        symlink.configure {
-            dependsOn(singleLink)
-        }
-    }
-}
 
 tasks.register<HybrisAntTask>("alltests") {
     args("alltests")
@@ -75,7 +52,6 @@ tasks.register<HybrisAntTask>("alltests") {
 
 tasks.register<HybrisAntTask>("sonarcheck") {
     args("sonarcheck")
-    antProperty("sonar.projectBaseDir", project.projectDir.toString())
     antProperty("sonar.extensions", customExtensions.joinToString())
     antProperty("sonar.junit.reportPaths", "hybris/log/junit/")
 }

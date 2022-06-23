@@ -35,9 +35,18 @@ pipeline {
         }
         stage('Sonar Check') {
             steps {
+                // copy custom extensions to hybris/bin/custom to have it scanned by sonar
+                if (fileExists('hybris/bin/custom') {
+                    sh 'rm -r hybris/bin/custom'
+                } else {
+                    sh 'mkdir hybris/bin/custom'
+                }
+                sh 'cp -r easycore hybris/bin/custom'
                 withSonarQubeEnv('cgi5u-ccv2inter1-sonarqube') {
                     sh './gradlew sonarcheck'
                 }
+                // cleanup
+                sh 'rm -r hybris/bin/custom'
             }
         }
     }

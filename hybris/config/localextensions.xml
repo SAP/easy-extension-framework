@@ -7,8 +7,8 @@
 		-->
 
 		<path dir="${HYBRIS_BIN_DIR}" />
+		<path dir="${HYBRIS_BIN_DIR}/../.." depth="1" />
 
-					
 		<!-- custom -->
 		<extension name="easycore" />
 	</extensions>
