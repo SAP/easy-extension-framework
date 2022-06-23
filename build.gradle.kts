@@ -40,7 +40,7 @@ hybris {
   //SAP Commerce version to use
   version.value("2105.11")
 
-  antTaskDependencies.set(listOf("bootstrapPlatform", "symlinkCustom"))
+  antTaskDependencies.set(listOf("bootstrapPlatform"))
 }
 
 val customExtensions = listOf("easycore")
