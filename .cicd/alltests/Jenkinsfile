@@ -35,10 +35,10 @@ pipeline {
                     if (fileExists('hybris/bin/custom')) {
                         sh 'rm -r hybris/bin/custom'
                     } else {
-                        sh 'mkdir hybris/bin/custom'
+                        sh 'mkdir -p hybris/bin/custom/easycore'
                     }
                 }
-                sh 'cp -r easycore hybris/bin/custom'
+                sh 'cp -r easycore hybris/bin/custom/easycore'
                 withSonarQubeEnv('cgi5u-ccv2inter1-sonarqube') {
                     sh './gradlew sonarcheck'
                 }
