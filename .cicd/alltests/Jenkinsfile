@@ -28,11 +28,6 @@ pipeline {
                 sh './gradlew alltests'
             }
         }
-        stage('Assemble distribution') {
-            steps {
-                sh './gradlew yclean assemble -PsapRepositoryUsername=$MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$MAVEN_CREDENTIALS_PSW'
-            }
-        }
         stage('Sonar Check') {
             steps {
                 // copy custom extensions to hybris/bin/custom to have it scanned by sonar
@@ -49,6 +44,11 @@ pipeline {
                 }
                 // cleanup
                 sh 'rm -r hybris/bin/custom'
+            }
+        }
+        stage('Assemble distribution') {
+            steps {
+                sh './gradlew yclean assemble -PsapRepositoryUsername=$MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$MAVEN_CREDENTIALS_PSW'
             }
         }
     }
