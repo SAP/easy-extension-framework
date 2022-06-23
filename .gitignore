@@ -19,6 +19,9 @@ hybris/temp
 hybris/roles
 hybris/log
 hybris/data
+hybris/bin/platform
+hybris/bin/modules
+hybris/config/licence/installedSaplicenses.properties
 
 #Hybris Installer Related
 installer/*
@@ -58,3 +61,9 @@ base.properties
 **classes/
 *.springBeans
 *.springBeans.new
+*-hmctestclasses.xml
+*-hactestclasses.xml
+# GRADLE BUILD
+.gradle
+# SONAR
+ .scannerwork

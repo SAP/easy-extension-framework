@@ -1,0 +1,61 @@
+pipeline {
+    agent any
+    tools {
+        jdk 'sapmachine-11' 
+    }
+    options {
+        buildDiscarder(logRotator(artifactDaysToKeepStr: '7', artifactNumToKeepStr: '10'))
+    }
+    environment {
+        MAVEN_CREDENTIALS = credentials('sap-maven-credentials')
+    }
+    stages {
+        stage('Build') {
+            steps {
+                git branch: "${env.BRANCH_NAME}",
+                    credentialsId: 'jenkins to github PAT',
+                    url: 'https://github.tools.sap/cx-boosters/easyrest.git'
+                sh './gradlew yclean ybuild -PsapRepositoryUsername=$MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$MAVEN_CREDENTIALS_PSW'
+            }
+        }
+        stage('Initialize junit tenant') {
+            steps {
+                sh './gradlew yyunitinit -PsapRepositoryUsername=$MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$MAVEN_CREDENTIALS_PSW'
+            }
+        }
+        stage('Run all tests') {
+            steps {
+                sh './gradlew alltests'
+            }
+        }
+        stage('Sonar Check') {
+            steps {
+                // copy custom extensions to hybris/bin/custom to have it scanned by sonar
+                script {
+                    if (fileExists('hybris/bin/custom')) {
+                        sh 'rm -r hybris/bin/custom'
+                    } else {
+                        sh 'mkdir -p hybris/bin/custom/easyrest'
+                    }
+                }
+                sh 'cp -r easyrest hybris/bin/custom/easyrest'
+                withSonarQubeEnv('cgi5u-ccv2inter1-sonarqube') {
+                    sh './gradlew sonarcheck'
+                }
+                // cleanup
+                sh 'rm -r hybris/bin/custom'
+            }
+        }
+        stage('Assemble distribution') {
+            steps {
+                sh './gradlew yclean assemble -PsapRepositoryUsername=$MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$MAVEN_CREDENTIALS_PSW'
+            }
+        }
+    }
+    post {
+        always {
+            archiveArtifacts artifacts: 'build/distributions/**/*.zip', fingerprint: true
+            junit 'hybris/log/junit/**/*.xml'
+        }
+    }
+}
