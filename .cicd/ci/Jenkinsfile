@@ -28,7 +28,7 @@ pipeline {
                 sh """
                 ./gradlew yyunitinit \
                     -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
-                    -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW'
+                    -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW
                 """
             }
         }
