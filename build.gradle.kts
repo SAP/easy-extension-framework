@@ -69,8 +69,11 @@ hybris {
   antTaskDependencies.set(listOf("bootstrapPlatform"))
 }
 
+val failBuildOnError: String? by project
+
 tasks.register<HybrisAntTask>("alltests") {
     args("alltests")
+    antProperty("failBuildOnError", failBuildOnError?.toString() ?: "true")
     antProperty("testclasses.extensions", customExtensions.joinToString())
 }
 
