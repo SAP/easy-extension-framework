@@ -49,7 +49,7 @@ pipeline {
         }
         stage('Publish distribution') {
             steps {
-                sh './gradlew yclean publish -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_PSW'
+                sh './gradlew yclean publish -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW'
             }
         }
     }
