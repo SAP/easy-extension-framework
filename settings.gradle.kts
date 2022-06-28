@@ -1,1 +1,1 @@
-rootProject.name = 'easycore'
+rootProject.name = "easycore"
