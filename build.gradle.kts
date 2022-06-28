@@ -1,13 +1,21 @@
 plugins {
   id("sap.commerce.build") version("3.7.1")
+  id("pl.allegro.tech.build.axion-release") version("1.13.14")
   id("distribution")
   id("maven-publish")
 }
 
 import mpern.sap.commerce.build.tasks.HybrisAntTask
 
+scmVersion {
+    scmVersion {
+        localOnly = true
+    }
+    ignoreUncommittedChanges = false
+}
+
 group = "com.sap.cx.boosters"
-version="0.0.1-SNAPSHOT"
+version = scmVersion.version
 
 repositories {
   mavenCentral()

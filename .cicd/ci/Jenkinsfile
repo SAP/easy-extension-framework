@@ -10,9 +10,6 @@ pipeline {
         SAP_MAVEN_CREDENTIALS = credentials('sap-maven-credentials')
         BOOSTERS_MAVEN_CREDENTIALS = credentials('cgi5u-ccv2inter1-maven')
     }
-    parameters {
-        string(name: 'FAIL_BUILD_ON_ERROR', defaultValue: 'false')
-    }
     stages {
         stage('Build') {
             steps {
@@ -29,7 +26,14 @@ pipeline {
         }
         stage('Run all tests') {
             steps {
-                sh './gradlew alltests -PfailBuildOnError=$FAIL_BUILD_ON_ERROR'
+                script {
+                    def currentVersion = sh (
+                        script: './gradlew currentVersion',
+                        returnStdout: true
+                    ).trim()
+                    def failBuildOnError = !currentVersion.endsWith('-SNAPSHOT'))
+                    sh './gradlew alltests -PfailBuildOnError=$failBuildOnError'
+                }
             }
         }
         stage('Sonar Check') {
