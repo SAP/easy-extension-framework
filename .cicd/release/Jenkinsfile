@@ -39,13 +39,13 @@ pipeline {
                     def releaseIncrementer
                     switch (NEXT_VERSION_INCREMENT) {
                         case 'patch':
-                            markNextVersionArgs="incrementPatch"
+                            releaseIncrementer="incrementPatch"
                             break;
                         case 'minor':
-                            markNextVersionArgs="=incrementMinor"
+                            releaseIncrementer="=incrementMinor"
                             break;
                         case 'major':
-                            markNextVersionArgs="incrementMajor"
+                            releaseIncrementer="incrementMajor"
                             break;
 
                     }
