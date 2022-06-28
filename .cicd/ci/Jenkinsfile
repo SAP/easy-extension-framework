@@ -49,7 +49,7 @@ pipeline {
         }
         stage('Publish distribution') {
             steps {
-                sh './gradlew yclean publish -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW'
+                sh './gradlew yclean clean publish -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW'
             }
         }
     }
