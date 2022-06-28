@@ -1,9 +1,9 @@
 plugins {
   id("sap.commerce.build") version("3.7.1")
   id("distribution")
+  id("maven-publish")
 }
 
-import org.apache.tools.ant.taskdefs.condition.Os
 import mpern.sap.commerce.build.tasks.HybrisAntTask
 
 group = "com.sap.cx.boosters"
@@ -19,19 +19,45 @@ repositories {
       }
 }
 
+val customExtensions = listOf("easyrest")
+
 distributions {
     main {
         contents {
             from(".")
-            exclude(".cicd")
-            exclude(".gradle")
-            exclude("build")
-            exclude("gradle")
-            exclude("gradlew")
-            exclude("gradlew.bat")
-            exclude("hybris")
-            exclude("*.gradle.kts")
-            exclude("*.log")
+            customExtensions.forEach {
+                include(it + "/**")
+            }
+            exclude("hmc.xsd")
+            exclude("beans.xsd") 
+            exclude("items.xsd") 
+            exclude("extensioninfo.xsd")
+            exclude("*platformhome.properties")
+            exclude("*hmc.jar")
+            exclude("*_bof.jar") 
+            exclude("*-testclasses.xml") 
+            exclude("*-webtestclasses.xml") 
+            exclude("*-hmctestclasses.xml") 
+            exclude("*-hactestclasses.xml")
+            exclude("**classes/") 
+            exclude("**gensrc/")
+        }
+    }
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("extensions") {
+            artifact(tasks.distZip.get())
+        }
+    }
+    repositories {
+        maven {
+            name= "cxBoosters"
+            credentials(PasswordCredentials::class)
+            val releasesRepoUrl = uri("https://cgi5u-ccv2inter1-maven.azurewebsites.net/repository/maven-releases")
+            val snapshotsRepoUrl = uri("https://cgi5u-ccv2inter1-maven.azurewebsites.net/repository/maven-snapshots/")
+            url = uri(if (version.toString().endsWith("SNAPSHOT")) snapshotsRepoUrl else releasesRepoUrl)
         }
     }
 }
@@ -42,8 +68,6 @@ hybris {
 
   antTaskDependencies.set(listOf("bootstrapPlatform"))
 }
-
-val customExtensions = listOf("easyrest")
 
 tasks.register<HybrisAntTask>("alltests") {
     args("alltests")
