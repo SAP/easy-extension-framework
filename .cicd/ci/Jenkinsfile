@@ -31,7 +31,7 @@ pipeline {
                         script: './gradlew currentVersion',
                         returnStdout: true
                     ).trim()
-                    def failBuildOnError = !currentVersion.endsWith('-SNAPSHOT'))
+                    def failBuildOnError = !currentVersion.endsWith('-SNAPSHOT')
                     sh './gradlew alltests -PfailBuildOnError=$failBuildOnError'
                 }
             }
