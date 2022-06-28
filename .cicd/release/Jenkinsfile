@@ -42,7 +42,7 @@ pipeline {
                             releaseIncrementer="incrementPatch"
                             break;
                         case 'minor':
-                            releaseIncrementer="=incrementMinor"
+                            releaseIncrementer="incrementMinor"
                             break;
                         case 'major':
                             releaseIncrementer="incrementMajor"
