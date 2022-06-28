@@ -1,13 +1,25 @@
 plugins {
   id("sap.commerce.build") version("3.7.1")
+  id("pl.allegro.tech.build.axion-release") version("1.13.14")
   id("distribution")
   id("maven-publish")
 }
 
 import mpern.sap.commerce.build.tasks.HybrisAntTask
 
+hybris {
+  //SAP Commerce version to use
+  version.value("2105.11")
+
+  antTaskDependencies.set(listOf("bootstrapPlatform"))
+}
+
+scmVersion {
+    versionCreator { version, position -> hybris.version.get() + "_" + version }
+}
+
 group = "com.sap.cx.boosters"
-version="0.0.1-SNAPSHOT"
+version = scmVersion.version
 
 repositories {
   mavenCentral()
@@ -62,15 +74,11 @@ publishing {
     }
 }
 
-hybris {
-  //SAP Commerce version to use
-  version.value("2105.11")
-
-  antTaskDependencies.set(listOf("bootstrapPlatform"))
-}
+val failBuildOnError: String? by project
 
 tasks.register<HybrisAntTask>("alltests") {
     args("alltests")
+    antProperty("failbuildonerror", failBuildOnError?.toString() ?: "true")
     antProperty("testclasses.extensions", customExtensions.joinToString())
 }
 

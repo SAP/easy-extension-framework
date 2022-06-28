@@ -1,3 +1,5 @@
+def CURRENT_VERSION
+
 pipeline {
     agent any
     tools {
@@ -11,22 +13,53 @@ pipeline {
         BOOSTERS_MAVEN_CREDENTIALS = credentials('cgi5u-ccv2inter1-maven')
     }
     stages {
-        stage('Build') {
-            steps {
+        stage('Initialize') {
+            steps{
                 git branch: "${env.BRANCH_NAME}",
                     credentialsId: 'jenkins to github PAT',
                     url: 'https://github.tools.sap/cx-boosters/easyrest.git'
-                sh './gradlew yclean ybuild -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW'
+                script {
+                    def currentVersionOut = sh (
+                        script: './gradlew currentVersion',
+                        returnStdout: true
+                    ).trim()
+                    def matcher = currentVersionOut =~ ~/(?m)^.*Project version:\s+(.*)$/
+                    if (matcher.find()) {
+                        CURRENT_VERSION = matcher.group(1);
+                    } else {
+                        error "No version could be matched from: \ncurrentVersionOut"
+                    }
+                }
+            }                
+        }
+        
+        stage('Build') {
+            steps {
+                sh """
+                ./gradlew yclean ybuild \
+                    -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
+                    -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW
+                """
             }
         }
         stage('Initialize junit tenant') {
             steps {
-                sh './gradlew yyunitinit -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW'
+                sh """
+                ./gradlew yyunitinit \
+                    -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
+                    -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW
+                """
             }
         }
         stage('Run all tests') {
             steps {
-                sh './gradlew alltests'
+                script {
+                    def failBuildOnError = !CURRENT_VERSION.endsWith('-SNAPSHOT')
+                    sh """
+                    ./gradlew alltests \
+                        -PfailBuildOnError=$failBuildOnError
+                    """
+                }
             }
         }
         stage('Sonar Check') {
@@ -49,7 +82,13 @@ pipeline {
         }
         stage('Publish distribution') {
             steps {
-                sh './gradlew yclean clean publish -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW'
+                sh """
+                ./gradlew yclean clean publish \
+                    -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
+                    -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW \
+                    -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
+                    -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW
+                """
             }
         }
     }
