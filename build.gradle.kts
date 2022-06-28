@@ -7,7 +7,15 @@ plugins {
 
 import mpern.sap.commerce.build.tasks.HybrisAntTask
 
+hybris {
+  //SAP Commerce version to use
+  version.value("2105.11")
+
+  antTaskDependencies.set(listOf("bootstrapPlatform"))
+}
+
 scmVersion {
+    versionCreator { version, position -> hybris.version.get() + "_" + version }
     scmVersion {
         localOnly = true
     }
@@ -68,13 +76,6 @@ publishing {
             url = uri(if (version.toString().endsWith("SNAPSHOT")) snapshotsRepoUrl else releasesRepoUrl)
         }
     }
-}
-
-hybris {
-  //SAP Commerce version to use
-  version.value("2105.11")
-
-  antTaskDependencies.set(listOf("bootstrapPlatform"))
 }
 
 val failBuildOnError: String? by project
