@@ -40,7 +40,7 @@ pipeline {
                         returnStdout: true
                     ).trim()
                     echo "currentVersion=$currentVersion"
-                    def failBuildOnError = !currentVersion.endsWith('-SNAPSHOT')
+                    def failBuildOnError = !currentVersion.contains('-SNAPSHOT')
                     echo "failBuildOnError=$failBuildOnError"
                     sh """
                     ./gradlew alltests \
