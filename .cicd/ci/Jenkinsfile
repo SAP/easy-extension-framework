@@ -1,3 +1,5 @@
+def CURRENT_VERSION
+
 pipeline {
     agent any
     tools {
@@ -11,6 +13,23 @@ pipeline {
         BOOSTERS_MAVEN_CREDENTIALS = credentials('cgi5u-ccv2inter1-maven')
     }
     stages {
+        stage('Initialize') {
+            steps{
+                script{
+                    def currentVersionOut = sh (
+                        script: './gradlew currentVersion',
+                        returnStdout: true
+                    ).trim()
+                    def regex = java.util.regex.Pattern.compile("^.*Project version:\\s+(.*)\$", Pattern.MULTILINE)
+                    def regexMatcher = regex.matcher(currentVersionOut)
+                    if (regexMatcher.find()) {
+                        CURRENT_VERSION = regexMatcher.group(1);
+                    } else {
+                        error "No version could be matched from: \ncurrentVersionOut"
+                    }
+                }
+            }                
+        }
         stage('Build') {
             steps {
                 git branch: "${env.BRANCH_NAME}",
@@ -35,13 +54,7 @@ pipeline {
         stage('Run all tests') {
             steps {
                 script {
-                    def currentVersion = sh (
-                        script: './gradlew currentVersion',
-                        returnStdout: true
-                    ).trim()
-                    echo "currentVersion=$currentVersion"
-                    def failBuildOnError = !currentVersion.contains('-SNAPSHOT')
-                    echo "failBuildOnError=$failBuildOnError"
+                    def failBuildOnError = !CURRENT_VERSION.endsWith('-SNAPSHOT')
                     sh """
                     ./gradlew alltests \
                         -PfailBuildOnError=$failBuildOnError
