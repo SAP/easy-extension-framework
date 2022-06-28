@@ -28,6 +28,7 @@ build.xml
 .scannerwork
 # GRADLE BUILD
 .gradle
+build
 # HYBRIS PLATFORM FILES
 hybris/bin/platform
 hybris/bin/modules
