@@ -16,10 +16,6 @@ hybris {
 
 scmVersion {
     versionCreator { version, position -> hybris.version.get() + "_" + version }
-    scmVersion {
-        localOnly = true
-    }
-    ignoreUncommittedChanges = false
 }
 
 group = "com.sap.cx.boosters"

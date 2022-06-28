@@ -49,7 +49,12 @@ pipeline {
                             break;
 
                     }
-                    sh "./gradlew markNextVersion -Prelease.incrementer=$releaseIncrementer"
+                    sh """"
+                    ./gradlew markNextVersion \
+                        -Prelease.disableChecks \
+                        -Prelease.pushTagsOnly \
+                        -Prelease.incrementer=$releaseIncrementer
+                    """
                 }
             }
         }
