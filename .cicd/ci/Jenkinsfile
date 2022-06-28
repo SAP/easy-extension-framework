@@ -18,7 +18,7 @@ pipeline {
                 git branch: "${env.BRANCH_NAME}",
                     credentialsId: 'jenkins to github PAT',
                     url: 'https://github.tools.sap/cx-boosters/easycore.git'
-                script{
+                script {
                     def currentVersionOut = sh (
                         script: './gradlew currentVersion',
                         returnStdout: true

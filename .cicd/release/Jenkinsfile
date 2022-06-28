@@ -1,0 +1,38 @@
+def CURRENT_VERSION
+
+pipeline {
+    agent any
+    tools {
+        jdk 'sapmachine-11' 
+    }
+    stages {
+        stage('Initialize') {
+            steps{
+                git branch: "${env.BRANCH_NAME}",
+                    credentialsId: 'jenkins to github PAT',
+                    url: 'https://github.tools.sap/cx-boosters/easycore.git'
+                script{
+                    def currentVersionOut = sh (
+                        script: './gradlew currentVersion',
+                        returnStdout: true
+                    ).trim()
+                    def matcher = currentVersionOut =~ ~/(?m)^.*Project version:\s+(.*)$/
+                    if (matcher.find()) {
+                        CURRENT_VERSION = matcher.group(1);
+                    } else {
+                        error "No version could be matched from: \ncurrentVersionOut"
+                    }
+                }
+            }                
+        }
+        stage('Release') {
+            steps {
+                sh """
+                ./gradlew yclean ybuild \
+                    -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
+                    -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW
+                """
+            }
+        }
+    }
+}
