@@ -19,16 +19,11 @@ pipeline {
                     credentialsId: 'cx-beyond-serviceuser',
                     url: 'https://github.tools.sap/cx-boosters/easycore.git'
                 script {
-                    def currentVersionOut = sh (
-                        script: './gradlew currentVersion',
+                    def CURRENT_VERSION = sh (
+                        script: './gradlew currentVersion -q -Prelease.quiet',
                         returnStdout: true
                     ).trim()
-                    def matcher = currentVersionOut =~ ~/(?m)^.*Project version:\s+(.*)$/
-                    if (matcher.find()) {
-                        CURRENT_VERSION = matcher.group(1);
-                    } else {
-                        error "No version could be matched from: \ncurrentVersionOut"
-                    }
+                    echo "Current version: $CURRENT_VERSION"
                 }
             }                
         }
