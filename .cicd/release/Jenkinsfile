@@ -1,3 +1,5 @@
+def CURRENT_VERSION
+
 pipeline {
     agent any
     tools {
@@ -7,6 +9,17 @@ pipeline {
         GITHUB_CREDENTIALS = credentials('cx-beyond-serviceuser')
     }
     stages {
+        stage('Initialize') {
+            steps {
+                script {
+                    CURRENT_VERSION = sh (
+                        script: './gradlew currentVersion -q -Prelease.quiet',
+                        returnStdout: true
+                    ).trim()
+                    echo "Current version: $CURRENT_VERSION"
+                }
+            }                
+        }
         stage('Release') {
             steps {
                 sh "./gradlew release -Prelease.disableChecks -Prelease.pushTagsOnly -Prelease.customUsername=$GITHUB_CREDENTIALS_USR -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW"
@@ -15,6 +28,8 @@ pipeline {
         stage('Build Release') {
             steps {
                 build "easycore-ci/${env.BRANCH_NAME}"
+                currentBuild.displayName = CURRENT_VERSION
+                currentBuild.description = "Release build for version $CURRENT_VERSION"
             }
         }
     }
