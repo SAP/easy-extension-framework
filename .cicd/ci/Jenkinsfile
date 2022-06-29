@@ -86,6 +86,13 @@ pipeline {
     post {
         always {
             junit 'hybris/log/junit/**/*.xml'
+            script {
+                if (!CURRENT_VERSION.endsWith('-SNAPSHOT')) {
+                    currentBuild.keepLog = true
+                    currentBuild.displayName = CURRENT_VERSION
+                    currentBuild.description = "Release build for version $CURRENT_VERSION"
+                }
+            }
         }
     }
 }
