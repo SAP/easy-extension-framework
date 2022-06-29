@@ -64,9 +64,7 @@ pipeline {
         }
         stage('Build Release') {
             steps {
-                build {
-                    job: 'easycore-ci/${env.BRANCH_NAME}'
-                }
+                build 'easycore-ci/${env.BRANCH_NAME}'
             }
         }
     }
