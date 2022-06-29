@@ -14,7 +14,7 @@ pipeline {
     }
     stages {
         stage('Initialize') {
-            steps{
+            steps {
                 git branch: "${env.BRANCH_NAME}",
                     credentialsId: 'cx-beyond-serviceuser',
                     url: 'https://github.tools.sap/cx-boosters/easycore.git'
