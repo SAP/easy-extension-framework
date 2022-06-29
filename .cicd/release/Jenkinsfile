@@ -26,7 +26,13 @@ pipeline {
         stage('Release') {
             steps {
                 script {
-                    sh "./gradlew release -Prelease.disableChecks -Prelease.pushTagsOnly -Prelease.forceVersion=$RELEASE_VERSION -Prelease.customUsername=$GITHUB_CREDENTIALS_USR -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW"
+                    sh """
+                    ./gradlew release \
+                        -Prelease.disableChecks \
+                        -Prelease.pushTagsOnly \
+                        -Prelease.customUsername=$GITHUB_CREDENTIALS_USR \
+                        -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW
+                    """
                 }
             }
         }
@@ -59,7 +65,13 @@ pipeline {
 
                         }
                     }
-                    sh "./gradlew markNextVersion -Prelease.pushTagsOnly -Prelease.incrementer=$releaseIncrementer"
+                    sh """
+                    ./gradlew markNextVersion \
+                        -Prelease.disableChecks \
+                        -Prelease.pushTagsOnly \
+                        -Prelease.customUsername=$GITHUB_CREDENTIALS_USR \
+                        -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW"
+                    """
                 }
             }
         }
