@@ -33,7 +33,7 @@ pipeline {
         }
         stage('Release') {
             steps {
-                sh "./gradlew release -Prelease.disableChecks -Prelease.pushTagsOnly  -Prelease.customUsername=$GITHUB_CREDENTIALS_USR -Prelease.customPassword=GITHUB_CREDENTIALS_PSW"
+                sh "./gradlew release -Prelease.disableChecks -Prelease.pushTagsOnly -Prelease.customUsername=$GITHUB_CREDENTIALS_USR -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW"
             }
         }
         stage('Mark next version') {
