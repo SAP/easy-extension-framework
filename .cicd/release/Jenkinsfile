@@ -1,5 +1,3 @@
-def CURRENT_VERSION
-
 pipeline {
     agent any
     parameters {
@@ -12,25 +10,6 @@ pipeline {
         GITHUB_CREDENTIALS = credentials('cx-beyond-serviceuser')
     }
     stages {
-        stage('Initialize') {
-            steps{
-                git branch: "${env.BRANCH_NAME}",
-                    credentialsId: 'cx-beyond-serviceuser',
-                    url: 'https://github.tools.sap/cx-boosters/easycore.git'
-                script {
-                    def currentVersionOut = sh (
-                        script: './gradlew currentVersion',
-                        returnStdout: true
-                    ).trim()
-                    def matcher = currentVersionOut =~ ~/(?m)^.*Project version:\s+(.*)$/
-                    if (matcher.find()) {
-                        CURRENT_VERSION = matcher.group(1);
-                    } else {
-                        error "No version could be matched from: \ncurrentVersionOut"
-                    }
-                }
-            }                
-        }
         stage('Release') {
             steps {
                 sh "./gradlew release -Prelease.disableChecks -Prelease.pushTagsOnly -Prelease.customUsername=$GITHUB_CREDENTIALS_USR -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW"
