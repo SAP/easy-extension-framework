@@ -16,7 +16,7 @@ pipeline {
         stage('Initialize') {
             steps{
                 git branch: "${env.BRANCH_NAME}",
-                    credentialsId: 'jenkins to github PAT',
+                    credentialsId: 'cx-beyond-serviceuser',
                     url: 'https://github.tools.sap/cx-boosters/easycore.git'
                 script {
                     def currentVersionOut = sh (
