@@ -8,6 +8,9 @@ pipeline {
     tools {
         jdk 'sapmachine-11' 
     }
+    environment {
+        GITHUB_CREDENTIALS = credentials('cx-beyond-serviceuser')
+    }
     stages {
         stage('Initialize') {
             steps{
@@ -30,7 +33,7 @@ pipeline {
         }
         stage('Release') {
             steps {
-                sh "./gradlew release -Prelease.disableChecks -Prelease.pushTagsOnly"
+                sh "./gradlew release -Prelease.disableChecks -Prelease.pushTagsOnly  -Prelease.customUsername=$GITHUB_CREDENTIALS_USR -Prelease.customPassword=GITHUB_CREDENTIALS_PSW"
             }
         }
         stage('Mark next version') {
