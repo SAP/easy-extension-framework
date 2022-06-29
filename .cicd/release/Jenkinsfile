@@ -27,9 +27,11 @@ pipeline {
         }
         stage('Build Release') {
             steps {
-                build "easycore-ci/${env.BRANCH_NAME}"
-                currentBuild.displayName = CURRENT_VERSION
-                currentBuild.description = "Release build for version $CURRENT_VERSION"
+                script {
+                    build "easycore-ci/${env.BRANCH_NAME}"
+                    currentBuild.displayName = CURRENT_VERSION
+                    currentBuild.description = "Release build for version $CURRENT_VERSION"
+                }
             }
         }
     }
