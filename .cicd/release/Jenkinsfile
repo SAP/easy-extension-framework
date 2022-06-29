@@ -18,9 +18,9 @@ pipeline {
         stage('Mark next version') {
             steps {
                 script {
-                    def releaseIncrementer
-                    if (NEXT_VERSION_INCREMENT) {
-                        switch (NEXT_VERSION_INCREMENT) {
+                    def releaseIncrementer="incrementPatch"
+                    if (params.NEXT_VERSION_INCREMENT != null) {
+                        switch (params.NEXT_VERSION_INCREMENT) {
                             case 'patch':
                                 releaseIncrementer="incrementPatch"
                                 break;
@@ -34,8 +34,6 @@ pipeline {
                                 error "Unsupported version increment: $NEXT_VERSION_INCREMENT"
 
                         }
-                    } else {
-                        releaseIncrementer="incrementPatch"
                     }
                     sh "./gradlew markNextVersion -Prelease.incrementer=$releaseIncrementer"
                 }
