@@ -21,7 +21,7 @@ pipeline {
                         parameters([
                             string(
                                 name: 'RELEASE_VERSION', 
-                                description: 'Release version (pre-populated version corresponds to current version'
+                                description: 'Release version (pre-populated version corresponds to current version',
                                 defaultValue: "$CURRENT_VERSION", 
                                 trim: true
                             )
