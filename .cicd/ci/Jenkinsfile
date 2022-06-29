@@ -83,7 +83,7 @@ pipeline {
         stage('Publish distribution') {
             steps {
                 sh """
-                ./gradlew yclean clean publish \
+                ./gradlew clean publish \
                     -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
                     -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW \
                     -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
