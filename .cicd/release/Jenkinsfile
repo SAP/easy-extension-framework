@@ -11,9 +11,6 @@ pipeline {
     }
     stages {
         stage('Release') {
-            git branch: "${env.BRANCH_NAME}",
-                credentialsId: 'cx-beyond-serviceuser',
-                url: 'https://github.tools.sap/cx-boosters/easycore.git'
             steps {
                 sh "./gradlew release -Prelease.disableChecks -Prelease.pushTagsOnly -Prelease.customUsername=$GITHUB_CREDENTIALS_USR -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW"
             }
