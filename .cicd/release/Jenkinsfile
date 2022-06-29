@@ -21,8 +21,8 @@ pipeline {
                         parameters([
                             string(
                                 name: 'RELEASE_VERSION', 
-                                description: 'Release version (pre-populated version corresponds to current version',
-                                defaultValue: "$CURRENT_VERSION", 
+                                description: 'Release version',
+                                defaultValue: CURRENT_VERSION - '-SNAPSHOT', 
                                 trim: true
                             )
                         ])
@@ -32,6 +32,9 @@ pipeline {
         }
         stage('Release') {
             steps {
+                if (params.RELEASE_VERSION == null) {
+                    error 'No release version is defined!'
+                }
                 sh "./gradlew release -Prelease.disableChecks -Prelease.pushTagsOnly -Prelease.forceVersion=$RELEASE_VERSION -Prelease.customUsername=$GITHUB_CREDENTIALS_USR -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW"
             }
         }
