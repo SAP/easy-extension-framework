@@ -6,6 +6,7 @@ plugins {
 }
 
 import mpern.sap.commerce.build.tasks.HybrisAntTask
+import pl.allegro.tech.build.axion.release.domain.properties.TagProperties
 
 hybris {
   //SAP Commerce version to use
@@ -15,7 +16,9 @@ hybris {
 }
 
 scmVersion {
-    versionCreator { version, position -> hybris.version.get() + "_" + version }
+    tag {
+        initialVersion = TagProperties.InitialVersionSupplier({tagProperties, position -> "0.1.0+" +  hybris.version.get()})
+    }
 }
 
 group = "com.sap.cx.boosters"
