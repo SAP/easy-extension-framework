@@ -9,7 +9,6 @@ import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 
 import java.lang.invoke.MethodHandles;
-import java.util.Objects;
 import java.util.Optional;
 
 import org.apache.commons.configuration.Configuration;
