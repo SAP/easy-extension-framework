@@ -5,8 +5,6 @@ package com.sap.cx.boosters.easy.core;
 
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
-import de.hybris.platform.core.TenantListener;
-import de.hybris.platform.servicelayer.type.TypeService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,64 +20,17 @@ public class EasyExecuteOnStartup
 	private static final Logger LOG = LoggerFactory.getLogger(EasyExecuteOnStartup.class);
 
 	private final Tenant currentTenant;
-	private final TypeService typeService;
 	private final EasyExtensionService easyExtensionService;
 
-	public EasyExecuteOnStartup(final Tenant currentTenant, final TypeService typeService,
-			final EasyExtensionService easyExtensionService)
+	public EasyExecuteOnStartup(final Tenant currentTenant, final EasyExtensionService easyExtensionService)
 	{
 		this.currentTenant = currentTenant;
-		this.typeService = typeService;
 		this.easyExtensionService = easyExtensionService;
 	}
 
 	public void execute() throws Exception
 	{
-
-		Registry.registerTenantListener(new TenantListener()
-		{
-			@Override
-			public void afterTenantStartUp(final Tenant tenant)
-			{
-				if (currentTenant.equals(tenant))
-				{
-					try
-					{
-						final boolean loadEasyExtensionsAtStartup = easyExtensionService.loadEasyExtensionsAtStartup();
-						if (loadEasyExtensionsAtStartup)
-						{
-							LOG.info("Easy Core start");
-							easyExtensionService.reloadEasyExtensions(null);
-						}
-					}
-					catch (final Exception e)
-					{
-						LOG.error("this should never happen", e);
-					}
-				}
-			}
-
-			@Override
-			public void beforeTenantShutDown(final Tenant tenant)
-			{
-				if (currentTenant.equals(tenant))
-				{
-					//do shutdown stuff
-				}
-			}
-
-			@Override
-			public void afterSetActivateSession(final Tenant tenant)
-			{
-				//can't touch this
-			}
-
-			@Override
-			public void beforeUnsetActivateSession(final Tenant tenant)
-			{
-				//can't touch this
-			}
-		});
+		Registry.registerTenantListener(new EasyCoreTenantListener(currentTenant, easyExtensionService));
 	}
 
 }

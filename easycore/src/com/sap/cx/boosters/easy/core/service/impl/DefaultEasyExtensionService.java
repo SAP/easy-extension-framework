@@ -3,6 +3,7 @@
  */
 package com.sap.cx.boosters.easy.core.service.impl;
 
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import de.hybris.bootstrap.config.BootstrapConfigException;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
@@ -21,17 +22,13 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.Properties;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.stream.Stream;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.groovy.json.internal.LazyMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,7 +48,9 @@ import groovy.util.GroovyScriptEngine;
 import groovy.util.ResourceException;
 import groovy.util.ScriptException;
 
-
+/**
+ * The default implementation of{@link EasyExtensionService}
+ */
 public class DefaultEasyExtensionService implements EasyExtensionService
 {
 	private static final String LOAD_BEANS_FOR_EASY_EXTENSION = "Load beans for Easy Extension %s";
@@ -64,15 +63,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	private static final String EASY_IMPEX_FILENAME = "easy.impex";
 
 	public static final boolean PULL_REPO_ENABLED = true;
-	public static final boolean PULL_REPO_DISABLED = false;
 	public static final boolean INIT_PROPERTIES_ENABLED = true;
-	public static final boolean INIT_PROPERTIES_DISABLED = false;
 	public static final boolean LOAD_BEANS_ENABLED = true;
-	public static final boolean LOAD_BEANS_DISABLED = false;
 	public static final boolean INIT_SCRIPTS_ENABLED = true;
-	public static final boolean INIT_SCRIPTS_DISABLED = false;
 	public static final boolean INIT_IMPEX_ENABLED = true;
-	public static final boolean INIT_IMPEX_DISABLED = false;
 
 	private EasyGitService easyGitService;
 	private EasyImportService easyImportService;
@@ -89,11 +83,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	}
 
 	@Override
-	/**
-	 * Reload easy extensions: pull the extensions from the repository, initialize the properties, load beans, initialize
-	 * easy ImpEx file and execute Init Groovy script
-	 */
-	public void reloadEasyExtensions(final String secret) throws Exception
+	public void reloadEasyExtensions(final String secret) throws EasyCoreException
 	{
 		LOG.info("Reloading Easy Extensions...");
 		reloadEasyExtensions(PULL_REPO_ENABLED, INIT_PROPERTIES_ENABLED, LOAD_BEANS_ENABLED, INIT_SCRIPTS_ENABLED,
@@ -103,7 +93,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 	@Override
 	public synchronized void reloadEasyExtensions(final boolean pullRepo, final boolean initProperties, final boolean loadBeans,
-			final boolean initScript, final boolean initImpex, final String secret) throws Exception
+												  final boolean initScript, final boolean initImpex, final String secret) throws EasyCoreException
 	{
 		if (pullRepo)
 		{
@@ -112,25 +102,26 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 
 		final File easyExtensionsDir = new File(easyGitService.getEasyExtensionsDir());
-		easyExtensions = Collections.synchronizedList(new ArrayList<EasyExtension>());
+		easyExtensions = Collections.synchronizedList(new ArrayList<>());
 
-		int parrallelism = ForkJoinPool.getCommonPoolParallelism();
-		final String sParrallelism = configurationService.getConfiguration()
+		int parallelism = ForkJoinPool.getCommonPoolParallelism();
+		final String sParallelism = configurationService.getConfiguration()
 				.getString(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM);
-		if (sParrallelism != null && !sParrallelism.equals(""))
+		if (StringUtils.isNotEmpty(sParallelism))
 		{
-			parrallelism = Integer.valueOf(sParrallelism).intValue();
+			parallelism = Integer.parseInt(sParallelism);
 		}
 
-		final ForkJoinPool reloadEasyExtensionsThreadPool = new ForkJoinPool(parrallelism, EasyForkJoinWorkerThread::new, null,
+		final ForkJoinPool reloadEasyExtensionsThreadPool = new ForkJoinPool(parallelism, EasyForkJoinWorkerThread::new, null,
 				false);
 
 		try
 		{
 			final Tenant currentTenant = Registry.getCurrentTenant();
+
 			reloadEasyExtensionsThreadPool
 					.submit(
-							() -> Arrays.asList(easyExtensionsDir.listFiles()).stream().filter(fold -> Files.isDirectory(fold.toPath()))
+							() -> Arrays.stream(Objects.requireNonNull(easyExtensionsDir.listFiles())).filter(fold -> Files.isDirectory(fold.toPath()))
 									.filter(fold -> {
 										try
 										{
@@ -141,9 +132,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 											LOG.warn(String.format("skipping file: %s. Could not read", fold));
 											return false;
 										}
-									}).parallel().forEach(easyExtension -> {
-						loadEasyExtension(currentTenant, easyExtension, initProperties, loadBeans, initImpex, initScript);
-					}));
+									}).parallel().forEach(easyExtension -> loadEasyExtension(currentTenant, easyExtension, initProperties, loadBeans, initImpex, initScript)));
 		}
 		finally
 		{
@@ -153,7 +142,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	}
 
 	private void loadEasyExtension(final Tenant tenant, final File easyExtensionDir, final boolean initProperties,
-			final boolean loadBeans, final boolean initImpex, final boolean initScript)
+								   final boolean loadBeans, final boolean initImpex, final boolean initScript)
 	{
 		//As the method runs on its own thread, we need to activate the tenant first
 		try
@@ -162,9 +151,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			JaloSession.getCurrentSession().activate();
 			loadEasyExtension(easyExtensionDir, initProperties, loadBeans, initImpex, initScript);
 		}
-		catch (final IOException e)
+		catch (final EasyCoreException e)
 		{
-			LOG.warn(String.format("could not read extensions from directory %s", easyExtensionDir), e);
+			LOG.warn("Could not read extensions from directory {}", easyExtensionDir, e);
 		}
 		finally
 		{
@@ -176,11 +165,15 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	}
 
 	private void loadEasyExtension(final File easyExtensionDir, final boolean initProperties, final boolean loadBeans,
-			final boolean initImpex, final boolean initScript) throws IOException
+								   final boolean initImpex, final boolean initScript) throws EasyCoreException
 	{
 		if (!easyExtensionDir.exists())
 		{
-			Files.createDirectories(easyExtensionDir.toPath());
+			try {
+				Files.createDirectories(easyExtensionDir.toPath());
+			} catch (IOException exception) {
+				throw new EasyCoreException(exception.getMessage(), exception);
+			}
 		}
 
 		final File easyExtensionJsonFile = new File(easyExtensionDir, EASY_JSON_FILENAME);
@@ -192,7 +185,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			{
 				LOG.info(message);
 			}
-			throw new IOException(message);
+			throw new EasyCoreException(message);
 		}
 		if (LOG.isDebugEnabled())
 		{
@@ -217,16 +210,16 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 		catch (final Exception e)
 		{
-			LOG.error("Error initializing Easy Extension " + easyExtensionDir.getName(), e);
+			LOG.error("Error initializing Easy Extension {}", easyExtensionDir.getName(), e);
 		}
 
 		final Instant end = Instant.now();
 		final Duration timeElapsed = Duration.between(start, end);
-		LOG.debug("Easy Extension " + easyExtensionDir.getName() + " loaded in " + timeElapsed.toMillis() + " ms");
+		LOG.debug("Easy Extension {} loaded in {} ms", easyExtensionDir.getName(), timeElapsed.toMillis());
 	}
 
 	private void initExtension(final EasyExtension easyExtension, final boolean initProperties, final boolean loadBeans,
-			final boolean initImpex, final boolean initScript) throws Exception
+							   final boolean initImpex, final boolean initScript) throws EasyCoreException
 	{
 		initProperties(easyExtension, initProperties);
 		loadBeans(easyExtension, loadBeans);
@@ -275,29 +268,31 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 	}
 
-	private void loadBeans(final EasyExtension easyExtension, final boolean loadBeans) throws Exception
+	private void loadBeans(final EasyExtension easyExtension, final boolean loadBeans) throws EasyCoreException
 	{
 		if (!loadBeans)
 		{
 			return;
 		}
+		try {
+			final Field f = ContextLoader.class.getDeclaredField("currentContextPerThread");
+			f.setAccessible(true);
 
-		final Field f = ContextLoader.class.getDeclaredField("currentContextPerThread");
-		f.setAccessible(true);
 
+			final Map<ClassLoader, WebApplicationContext> contexts = (Map<ClassLoader, WebApplicationContext>) f
+					.get(HybrisContextLoaderListener.class);
 
-		final Map<ClassLoader, WebApplicationContext> contexts = (Map<ClassLoader, WebApplicationContext>) f
-				.get(HybrisContextLoaderListener.class);
+			for (final Entry<ClassLoader, WebApplicationContext> context : contexts.entrySet()) {
+				final ApplicationContext applicationContext = context.getValue();
 
-		for (final Entry<ClassLoader, WebApplicationContext> context : contexts.entrySet())
-		{
-			final ApplicationContext applicationContext = context.getValue();
-
-			final String applicationName = applicationContext.getApplicationName();
-			if (isApplicationIncluded(applicationName))
-			{
-				loadBeans(easyExtension, applicationContext);
+				final String applicationName = applicationContext.getApplicationName();
+				if (isApplicationIncluded(applicationName)) {
+					loadBeans(easyExtension, applicationContext);
+				}
 			}
+		}
+		catch (NoSuchFieldException | IllegalAccessException exception) {
+			throw new EasyCoreException(exception.getMessage(), exception);
 		}
 	}
 
@@ -313,12 +308,12 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			return true;
 		}
 
-		//if application in the include list, include
+		//if application in included list, include
 		final String easyApplicationContextIncludeList = configurationService.getConfiguration()
 				.getString(EasyCoreConstants.CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_LIST);
 
 		//if no application name, replace by "default"
-		if (applicationName.equals(""))
+		if (StringUtils.isEmpty(applicationName))
 		{
 			applicationName = "default";
 		}
@@ -326,27 +321,20 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		final Stream<String> streamEasyApplicationContextIncludeList = Arrays.stream(easyApplicationContextIncludeList.split(","));
 		final String myApplicationName = applicationName;
 
-		if (streamEasyApplicationContextIncludeList.anyMatch(name -> name.toString().equals(myApplicationName)))
-		{
-			return true;
-		}
-		else
-		{
-			return false;
-		}
+		return streamEasyApplicationContextIncludeList.anyMatch(name -> name.equals(myApplicationName));
 	}
 
 	private void loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext)
 	{
 		if (!Files.exists(Paths.get(easyExtension.getGroovySrcExtensionPath(), EASY_BEANS_GROOVY)))
 		{
-			LOG.warn(String.format("Loading beans for Easy Extension '%s' failed. File '%s' is missing in directory: %s",
-					easyExtension.getName(), EASY_BEANS_GROOVY, easyExtension.getGroovySrcExtensionPath()));
+			LOG.warn("Loading beans for Easy Extension '{}' failed. File '{}' is missing in directory: {}",
+					easyExtension.getName(), EASY_BEANS_GROOVY, easyExtension.getGroovySrcExtensionPath());
 			return;
 		}
 
-		LOG.debug(String.format("Loading beans for web application %s and Easy Extension %s...",
-				applicationContext.getApplicationName(), easyExtension.getName()));
+		LOG.debug("Loading beans for web application {} and Easy Extension {}...",
+				applicationContext.getApplicationName(), easyExtension.getName());
 
 		loadBeansWithGroovyEngine(easyExtension, applicationContext);
 	}
@@ -368,7 +356,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 			final Instant end = Instant.now();
 			final Duration timeElapsed = Duration.between(start, end);
-			LOG.debug("Easy Extension " + easyExtension.getName() + " beans loaded in " + timeElapsed.toMillis() + " ms");
+			LOG.debug("Easy Extension {} beans loaded in {} ms", easyExtension.getName(), timeElapsed.toMillis());
 		}
 		catch (final IOException | ResourceException | ScriptException e)
 		{
@@ -402,7 +390,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 
 		final String initRelativeFilePath = easyExtension.getInit();
-		if (initRelativeFilePath == null || initRelativeFilePath.equals(""))
+		if (StringUtils.isEmpty(initRelativeFilePath))
 		{
 			return;
 		}
@@ -410,13 +398,13 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		final File initFile = new File(easyExtension.getGroovySrcExtensionPath() + File.separator + initRelativeFilePath);
 		if (!initFile.exists())
 		{
-			LOG.error("Init Easy Extension " + easyExtension.getName() + " failed. File '" + initRelativeFilePath + "' is missing.");
+			LOG.error("Init Easy Extension {} failed. File '{}' is missing.", easyExtension.getName(), initRelativeFilePath);
 			return;
 		}
 
 
 
-		LOG.info("Initializing Easy Extension " + easyExtension.getName() + "...");
+		LOG.info("Initializing Easy Extension {} ...",easyExtension.getName());
 		final Instant start = Instant.now();
 
 		GroovyScriptEngine engine;
@@ -433,11 +421,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 
 			final Instant end = Instant.now();
 			final Duration timeElapsed = Duration.between(start, end);
-			LOG.debug("Easy Extension " + easyExtension.getName() + " initialized in " + timeElapsed.toMillis() + " ms");
+			LOG.debug("Easy Extension {} initialized in {} ms", easyExtension.getName(), timeElapsed.toMillis());
 		}
 		catch (final IOException | ResourceException | ScriptException e)
 		{
-			LOG.error("Init Easy Extension " + easyExtension.getName() + " failed", e);
+			LOG.error("Init Easy Extension {}", easyExtension.getName(), e);
 		}
 	}
 
@@ -481,15 +469,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	public List<EasyExtension> getEasyExtensions()
 	{
 		return easyExtensions;
-	}
-
-	/**
-	 * @param easyExtensions
-	 *           the easyExtensions to set
-	 */
-	public void setEasyExtensions(final List<EasyExtension> easyExtensions)
-	{
-		this.easyExtensions = easyExtensions;
 	}
 
 	/**

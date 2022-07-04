@@ -10,6 +10,7 @@ import de.hybris.platform.servicelayer.impex.impl.StreamBasedImpExResource;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 
 import org.slf4j.Logger;
@@ -18,7 +19,7 @@ import org.slf4j.LoggerFactory;
 import com.sap.cx.boosters.easy.core.service.EasyImportService;
 
 /**
- *
+ * The default implementation of {@link EasyImportService}
  */
 public class DefaultEasyImportService implements EasyImportService
 {
@@ -26,13 +27,12 @@ public class DefaultEasyImportService implements EasyImportService
 	private final String fileEncoding = "UTF-8";
 	private ImportService importService;
 
+	@Override
 	public void importImpexFile(final File file, final boolean legacyMode)
 	{
 		final String message = "Importing [" + file.getPath() + "]...";
-
-		try
+		try (final InputStream stream = new FileInputStream(file))
 		{
-			final InputStream stream = new FileInputStream(file);
 
 			LOG.info(message);
 
@@ -43,12 +43,12 @@ public class DefaultEasyImportService implements EasyImportService
 			final ImportResult importResult = getImportService().importData(importConfig);
 			if (importResult.isError())
 			{
-				LOG.error(message + " FAILED");
+				LOG.error("{} FAILED", message);
 			}
 		}
 		catch (final Exception e)
 		{
-			LOG.error(message + " FAILED", e);
+			LOG.error("{} FAILED", message, e);
 		}
 	}
 

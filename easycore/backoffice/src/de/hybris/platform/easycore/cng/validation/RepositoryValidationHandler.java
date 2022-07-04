@@ -8,6 +8,7 @@ import static org.zkoss.util.resource.Labels.getLabel;
 import java.io.IOException;
 import java.util.Map;
 
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -90,7 +91,7 @@ public class RepositoryValidationHandler implements FlowActionHandler
 			}
 
 		}
-		catch (IOException | GitAPIException e)
+		catch (EasyCoreException e)
 		{
 			getNotificationService().notifyUser(adapter.getWidgetInstanceManager(), EasyCoreConstants.CONFIG_EASY_BO_VALIDATION,
 					NotificationEvent.Level.FAILURE, getLabel(EasyCoreConstants.CONFIG_EASY_BO_VALIDATION_ERROR), e);
