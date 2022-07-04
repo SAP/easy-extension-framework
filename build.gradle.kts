@@ -6,7 +6,11 @@ plugins {
 }
 
 import mpern.sap.commerce.build.tasks.HybrisAntTask
+import pl.allegro.tech.build.axion.release.domain.NextVersionSerializer
+import pl.allegro.tech.build.axion.release.domain.TagNameSerializer
+import pl.allegro.tech.build.axion.release.domain.properties.NextVersionProperties
 import pl.allegro.tech.build.axion.release.domain.properties.TagProperties
+import com.github.zafarkhaja.semver.Version
 
 hybris {
   //SAP Commerce version to use
@@ -15,9 +19,18 @@ hybris {
   antTaskDependencies.set(listOf("bootstrapPlatform"))
 }
 
+fun decorateVersion(version: String): String {
+    return Version.valueOf(version).setBuildMetadata(hybris.version.get()).toString()
+}
+
 scmVersion {
     tag {
-        initialVersion = TagProperties.InitialVersionSupplier({tagProperties, position -> "0.1.0+" +  hybris.version.get()})
+        versionCreator { version, _ -> decorateVersion(version) }
+        initialVersion = TagProperties.InitialVersionSupplier({ _, _ -> decorateVersion("0.1.0") })
+        serialize = TagProperties.Serializer({ tagProperties, version -> TagNameSerializer.DEFAULT.serializer.apply(tagProperties, decorateVersion(version)) })
+    }   
+    hooks {
+        pre {context -> logger.info("currentVersion::class=" + context.currentVersion::class) }
     }
 }
 
