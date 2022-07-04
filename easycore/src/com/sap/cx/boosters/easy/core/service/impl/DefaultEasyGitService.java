@@ -129,7 +129,7 @@ public class DefaultEasyGitService implements EasyGitService {
     private Git getRepo(final String repoURL, final String branch, final String destFolder) throws EasyCoreException {
         final File directory = Paths.get(destFolder).toFile();
         try (final Git git = open(directory)) {
-            if (!branch.equals(git.getRepository().getBranch())) {
+            if (StringUtils.equalsIgnoreCase(branch, git.getRepository().getBranch())) {
                 git.checkout().setName(branch).call();
             }
             //Check URI
