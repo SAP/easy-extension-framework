@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.listener;
 
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 
@@ -46,7 +47,6 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 	 *
 	 * @param event
 	 *           the event to be processed
-	 * @see #onApplicationEvent(ClusterCacheEvent)
 	 */
 	@Override
 	protected void onEvent(final EasyExtensionUpdateEvent event)
@@ -70,7 +70,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 			c.setProperty(EASY_EXTENSIONS_REPO_URL, event.getRepoURL());
 			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID,
 					Optional.ofNullable(event.getUserId()).orElse(StringUtils.EMPTY));
-			LOG.info("GIT credentials have been stored in memory and broadcasted.");
+			LOG.info("GIT credentials have been stored in memory and broadcaster.");
 			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET,
 					Optional.ofNullable(event.getPassword()).orElse(StringUtils.EMPTY));
 		}
@@ -85,9 +85,9 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 				getEasyExtensionService().reloadEasyExtensions(secret);
 			}
 		}
-		catch (final Exception ex)
+		catch (final EasyCoreException ex)
 		{
-			LOG.error(" Esay Extension Reload from Repo failed!", ex);
+			LOG.error(" Easy Extension Reload from Repo failed!", ex);
 		}
 	}
 

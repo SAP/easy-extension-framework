@@ -3,12 +3,8 @@
  */
 package com.sap.cx.boosters.easy.core.service;
 
-import java.io.IOException;
-
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import org.eclipse.jgit.api.errors.GitAPIException;
-
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 
 /**
  * Performs the git operations on a git repository

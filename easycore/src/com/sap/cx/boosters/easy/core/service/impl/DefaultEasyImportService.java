@@ -3,20 +3,17 @@
  */
 package com.sap.cx.boosters.easy.core.service.impl;
 
+import com.sap.cx.boosters.easy.core.service.EasyImportService;
 import de.hybris.platform.servicelayer.impex.ImportConfig;
 import de.hybris.platform.servicelayer.impex.ImportResult;
 import de.hybris.platform.servicelayer.impex.ImportService;
 import de.hybris.platform.servicelayer.impex.impl.StreamBasedImpExResource;
-
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.sap.cx.boosters.easy.core.service.EasyImportService;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 
 /**
  * The default implementation of {@link EasyImportService}
@@ -24,7 +21,7 @@ import com.sap.cx.boosters.easy.core.service.EasyImportService;
 public class DefaultEasyImportService implements EasyImportService
 {
 	private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyImportService.class);
-	private final String fileEncoding = "UTF-8";
+	private static final String FILE_ENCODING = "UTF-8";
 	private ImportService importService;
 
 	@Override
@@ -54,7 +51,7 @@ public class DefaultEasyImportService implements EasyImportService
 
 	protected String getFileEncoding()
 	{
-		return fileEncoding;
+		return FILE_ENCODING;
 	}
 
 	/**

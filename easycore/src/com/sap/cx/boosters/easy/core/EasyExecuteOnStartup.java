@@ -3,14 +3,9 @@
  */
 package com.sap.cx.boosters.easy.core;
 
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 
 
 /**

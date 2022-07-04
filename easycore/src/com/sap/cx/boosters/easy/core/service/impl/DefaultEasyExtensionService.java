@@ -3,7 +3,12 @@
  */
 package com.sap.cx.boosters.easy.core.service.impl;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
+import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.service.EasyGitService;
+import com.sap.cx.boosters.easy.core.service.EasyImportService;
 import de.hybris.bootstrap.config.BootstrapConfigException;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
@@ -12,6 +17,18 @@ import de.hybris.platform.scripting.engine.ScriptingLanguagesService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.spring.HybrisContextLoaderListener;
 import de.hybris.platform.util.Config;
+import groovy.json.JsonSlurper;
+import groovy.lang.Binding;
+import groovy.util.GroovyScriptEngine;
+import groovy.util.ResourceException;
+import groovy.util.ScriptException;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.groovy.json.internal.LazyMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationContext;
+import org.springframework.web.context.ContextLoader;
+import org.springframework.web.context.WebApplicationContext;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -27,26 +44,6 @@ import java.util.Map.Entry;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.stream.Stream;
-
-import org.apache.commons.lang3.StringUtils;
-import org.apache.groovy.json.internal.LazyMap;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.context.ApplicationContext;
-import org.springframework.web.context.ContextLoader;
-import org.springframework.web.context.WebApplicationContext;
-
-import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
-import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
-import com.sap.cx.boosters.easy.core.service.EasyGitService;
-import com.sap.cx.boosters.easy.core.service.EasyImportService;
-
-import groovy.json.JsonSlurper;
-import groovy.lang.Binding;
-import groovy.util.GroovyScriptEngine;
-import groovy.util.ResourceException;
-import groovy.util.ScriptException;
 
 /**
  * The default implementation of{@link EasyExtensionService}
@@ -208,7 +205,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		{
 			initExtension(easyExtension, initProperties, loadBeans, initImpex, initScript);
 		}
-		catch (final Exception e)
+		catch (final EasyCoreException e)
 		{
 			LOG.error("Error initializing Easy Extension {}", easyExtensionDir.getName(), e);
 		}

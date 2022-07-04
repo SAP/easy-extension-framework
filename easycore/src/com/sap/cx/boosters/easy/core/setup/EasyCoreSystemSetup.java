@@ -3,11 +3,8 @@
  */
 package com.sap.cx.boosters.easy.core.setup;
 
-import de.hybris.platform.core.initialization.SystemSetup;
-
-import java.io.InputStream;
-
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
+import de.hybris.platform.core.initialization.SystemSetup;
 
 
 @SystemSetup(extension = EasyCoreConstants.EXTENSIONNAME)
