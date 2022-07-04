@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easy.core;
 
-import com.sap.cx.boosters.easy.core.EasyExecuteOnStartup;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import de.hybris.platform.core.Tenant;
@@ -13,7 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class EasyCoreTenantListener implements TenantListener {
-    private static final Logger LOG = LoggerFactory.getLogger(EasyExecuteOnStartup.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyCoreTenantListener.class);
 
     private final Tenant currentTenant;
     private final EasyExtensionService easyExtensionService;

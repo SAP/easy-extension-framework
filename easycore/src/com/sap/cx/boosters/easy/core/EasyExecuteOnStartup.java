@@ -3,6 +3,7 @@
  */
 package com.sap.cx.boosters.easy.core;
 
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 
@@ -17,8 +18,6 @@ import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
  */
 public class EasyExecuteOnStartup
 {
-	private static final Logger LOG = LoggerFactory.getLogger(EasyExecuteOnStartup.class);
-
 	private final Tenant currentTenant;
 	private final EasyExtensionService easyExtensionService;
 
@@ -28,7 +27,7 @@ public class EasyExecuteOnStartup
 		this.easyExtensionService = easyExtensionService;
 	}
 
-	public void execute() throws Exception
+	public void execute()
 	{
 		Registry.registerTenantListener(new EasyCoreTenantListener(currentTenant, easyExtensionService));
 	}
