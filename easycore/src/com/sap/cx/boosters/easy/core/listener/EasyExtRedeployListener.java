@@ -60,7 +60,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 			return;
 		}
 
-		if (Objects.equals(UpdateEventType.CONFIG_UPDATE, event.getEventType()) && StringUtils.isNotBlank(event.getRepoURL())
+		if (UpdateEventType.CONFIG_UPDATE == event.getEventType() && StringUtils.isNotBlank(event.getRepoURL())
 				&& StringUtils.isNotBlank(event.getRepoBranch()))
 		{
 			// Update the configuration.
@@ -78,8 +78,8 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 		try
 		{
 			final String secret = event.getPassword();
-			if (event.getEventType().equals(UpdateEventType.CONFIG_UPDATE)
-					|| event.getEventType().equals(UpdateEventType.REDEPLOYEXTENSIONS))
+			if (event.getEventType() == UpdateEventType.CONFIG_UPDATE
+					|| event.getEventType() == UpdateEventType.REDEPLOYEXTENSIONS)
 			{
 
 				getEasyExtensionService().reloadEasyExtensions(secret);

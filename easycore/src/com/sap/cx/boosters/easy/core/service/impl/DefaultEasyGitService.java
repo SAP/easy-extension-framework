@@ -139,7 +139,7 @@ public class DefaultEasyGitService implements EasyGitService {
             }
         } catch (IOException | GitAPIException exception) {
             LOG.info("There is no GIT repository in folder {}", destFolder, exception);
-            throw new EasyCoreException(exception.getMessage(), exception);
+            throw new EasyCoreException("Exception occured while retrieving the repository.", exception);
         }
         return null;
     }
