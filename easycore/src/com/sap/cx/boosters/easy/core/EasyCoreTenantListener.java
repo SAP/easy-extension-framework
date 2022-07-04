@@ -8,18 +8,24 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.TenantListener;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class EasyCoreTenantListener implements TenantListener {
     private static final Logger LOG = LoggerFactory.getLogger(EasyCoreTenantListener.class);
+    public static final String EASY_REPOSITORY_SECRET = "easy.repository.secret";
 
     private final Tenant currentTenant;
     private final EasyExtensionService easyExtensionService;
 
-    public EasyCoreTenantListener(final Tenant tenant, final EasyExtensionService service){
+    private final ConfigurationService configurationService;
+
+    public EasyCoreTenantListener(final Tenant tenant, final EasyExtensionService easyExtensionService,
+                                  final ConfigurationService configurationService){
         this.currentTenant = tenant;
-        this.easyExtensionService = service;
+        this.easyExtensionService = easyExtensionService;
+        this.configurationService = configurationService;
     }
 
     @Override
@@ -32,12 +38,12 @@ public class EasyCoreTenantListener implements TenantListener {
                 if (easyExtensionService.loadEasyExtensionsAtStartup())
                 {
                     LOG.info("Easy Core start");
-                    easyExtensionService.reloadEasyExtensions(null);
+                    easyExtensionService.reloadEasyExtensions(configurationService.getConfiguration().getString(EASY_REPOSITORY_SECRET));
                 }
             }
             catch (final EasyCoreException e)
             {
-                LOG.error("this should never happen", e);
+                LOG.debug("this should never happen", e);
             }
         }
     }

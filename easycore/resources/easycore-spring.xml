@@ -15,6 +15,7 @@
 	<bean class="com.sap.cx.boosters.easy.core.EasyExecuteOnStartup" init-method="execute">
 		<constructor-arg ref="tenantFactory" />
 		<constructor-arg ref="easyExtensionService" />
+		<constructor-arg ref="configurationService"/>
 	</bean>
 
 	<alias name="defaultEasyGitService" alias="easyGitService"/>
