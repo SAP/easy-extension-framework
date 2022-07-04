@@ -6,10 +6,10 @@ plugins {
 }
 
 import mpern.sap.commerce.build.tasks.HybrisAntTask
-import pl.allegro.tech.build.axion.release.domain.NextVersionSerializer
+
 import pl.allegro.tech.build.axion.release.domain.TagNameSerializer
-import pl.allegro.tech.build.axion.release.domain.properties.NextVersionProperties
 import pl.allegro.tech.build.axion.release.domain.properties.TagProperties
+import pl.allegro.tech.build.axion.release.domain.scm.ScmPosition
 import com.github.zafarkhaja.semver.Version
 
 hybris {
@@ -19,18 +19,36 @@ hybris {
   antTaskDependencies.set(listOf("bootstrapPlatform"))
 }
 
+// last SAP Commerce can be on any branch 
+val LAST_COMMERCE_VERSION = "2105"
+
 fun decorateVersion(version: String): String {
     return Version.valueOf(version).setBuildMetadata(hybris.version.get()).toString()
 }
 
+fun checkAndDecorateVersion(version: String, position: ScmPosition): String {
+    val commerceVersion = mpern.sap.commerce.build.util.Version.parseVersion(hybris.version.get())
+    val lastCommerceVersion = mpern.sap.commerce.build.util.Version.parseVersion(LAST_COMMERCE_VERSION)
+    if (!commerceVersion.equalsIgnorePatch(lastCommerceVersion)) {
+        if (commerceVersion.compareTo(lastCommerceVersion) > 0) {
+            throw IllegalStateException(String.format("Current SAP Commerce version (%s) must be lower than LAST_COMMERCE_VERSION (%s)", commerceVersion, LAST_COMMERCE_VERSION))
+        } 
+        else if (!position.getBranch().endsWith(commerceVersion.toString())) {
+            val commerceDepencyVersionWithoutPatch = commerceVersion.getDependencyVersion().substring(0, commerceVersion.getDependencyVersion().lastIndexOf("."))
+            throw IllegalStateException(String.format("SAP Commerce version prior to %s must be defined in a dedicated branch suffixed by '%s', e.g. release/%s",LAST_COMMERCE_VERSION, commerceDepencyVersionWithoutPatch, commerceDepencyVersionWithoutPatch))
+        }
+    }
+    return decorateVersion(version)
+}
+
 scmVersion {
     tag {
-        versionCreator { version, _ -> decorateVersion(version) }
+        versionCreator { version, position -> checkAndDecorateVersion(version, position) }
         initialVersion = TagProperties.InitialVersionSupplier({ _, _ -> decorateVersion("0.1.0") })
         serialize = TagProperties.Serializer({ tagProperties, version -> TagNameSerializer.DEFAULT.serializer.apply(tagProperties, decorateVersion(version)) })
-    }   
+    }
     hooks {
-        pre {context -> logger.info("currentVersion::class=" + context.currentVersion::class) }
+        pre {context -> logger.info("currentVersion=" + context.currentVersion) ; logger.info("position=" + context.position) }
     }
 }
 
