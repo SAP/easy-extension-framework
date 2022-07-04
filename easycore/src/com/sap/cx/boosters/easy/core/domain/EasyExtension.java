@@ -60,7 +60,7 @@ public class EasyExtension
 	 * @param id
 	 *           the id to set
 	 */
-	public void setId(final String name)
+	public void setId(final String id)
 	{
 		this.id = id;
 	}
@@ -178,7 +178,6 @@ public class EasyExtension
 	public String getGroovySrcExtensionPath()
 	{
 		String groovySrcExtensionPath = getPath();
-		final String groovyMainPath = getGroovyMainPath();
 
 		if (groovyMainPath != null && !groovyMainPath.contentEquals(""))
 		{

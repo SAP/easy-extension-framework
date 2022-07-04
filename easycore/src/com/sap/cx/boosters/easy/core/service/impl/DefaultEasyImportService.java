@@ -3,36 +3,33 @@
  */
 package com.sap.cx.boosters.easy.core.service.impl;
 
+import com.sap.cx.boosters.easy.core.service.EasyImportService;
 import de.hybris.platform.servicelayer.impex.ImportConfig;
 import de.hybris.platform.servicelayer.impex.ImportResult;
 import de.hybris.platform.servicelayer.impex.ImportService;
 import de.hybris.platform.servicelayer.impex.impl.StreamBasedImpExResource;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.sap.cx.boosters.easy.core.service.EasyImportService;
-
 /**
- *
+ * The default implementation of {@link EasyImportService}
  */
 public class DefaultEasyImportService implements EasyImportService
 {
 	private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyImportService.class);
-	private final String fileEncoding = "UTF-8";
+	private static final String FILE_ENCODING = "UTF-8";
 	private ImportService importService;
 
+	@Override
 	public void importImpexFile(final File file, final boolean legacyMode)
 	{
 		final String message = "Importing [" + file.getPath() + "]...";
-
-		try
+		try (final InputStream stream = new FileInputStream(file))
 		{
-			final InputStream stream = new FileInputStream(file);
 
 			LOG.info(message);
 
@@ -43,18 +40,18 @@ public class DefaultEasyImportService implements EasyImportService
 			final ImportResult importResult = getImportService().importData(importConfig);
 			if (importResult.isError())
 			{
-				LOG.error(message + " FAILED");
+				LOG.error("{} FAILED", message);
 			}
 		}
 		catch (final Exception e)
 		{
-			LOG.error(message + " FAILED", e);
+			LOG.error("{} FAILED", message, e);
 		}
 	}
 
 	protected String getFileEncoding()
 	{
-		return fileEncoding;
+		return FILE_ENCODING;
 	}
 
 	/**

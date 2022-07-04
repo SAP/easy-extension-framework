@@ -21,7 +21,7 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	private String repoBranch;
 	private String userId;
 	private String password;
-	private final String ClusterId;
+	private final String clusterId;
 	private final UpdateEventType eventType;
 
 	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType)
@@ -29,7 +29,7 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 		super();
 		this.userId = null;
 		this.password = null;
-		this.ClusterId = clusterId;
+		this.clusterId = clusterId;
 		this.eventType = eventType;
 	}
 
@@ -91,7 +91,7 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	 */
 	public String getClusterId()
 	{
-		return ClusterId;
+		return clusterId;
 	}
 
 	/**

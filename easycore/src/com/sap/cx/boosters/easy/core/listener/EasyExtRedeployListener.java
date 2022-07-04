@@ -1,10 +1,14 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.listener;
 
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 
 import java.lang.invoke.MethodHandles;
-import java.util.Objects;
 import java.util.Optional;
 
 import org.apache.commons.configuration.Configuration;
@@ -42,7 +46,6 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 	 *
 	 * @param event
 	 *           the event to be processed
-	 * @see #onApplicationEvent(ClusterCacheEvent)
 	 */
 	@Override
 	protected void onEvent(final EasyExtensionUpdateEvent event)
@@ -56,7 +59,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 			return;
 		}
 
-		if (Objects.equals(UpdateEventType.CONFIG_UPDATE, event.getEventType()) && StringUtils.isNotBlank(event.getRepoURL())
+		if (UpdateEventType.CONFIG_UPDATE == event.getEventType() && StringUtils.isNotBlank(event.getRepoURL())
 				&& StringUtils.isNotBlank(event.getRepoBranch()))
 		{
 			// Update the configuration.
@@ -66,7 +69,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 			c.setProperty(EASY_EXTENSIONS_REPO_URL, event.getRepoURL());
 			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID,
 					Optional.ofNullable(event.getUserId()).orElse(StringUtils.EMPTY));
-			LOG.info("GIT credentials have been stored in memory and broadcasted.");
+			LOG.info("GIT credentials have been stored in memory and broadcaster.");
 			c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET,
 					Optional.ofNullable(event.getPassword()).orElse(StringUtils.EMPTY));
 		}
@@ -74,16 +77,16 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 		try
 		{
 			final String secret = event.getPassword();
-			if (event.getEventType().equals(UpdateEventType.CONFIG_UPDATE)
-					|| event.getEventType().equals(UpdateEventType.REDEPLOYEXTENSIONS))
+			if (event.getEventType() == UpdateEventType.CONFIG_UPDATE
+					|| event.getEventType() == UpdateEventType.REDEPLOYEXTENSIONS)
 			{
 
 				getEasyExtensionService().reloadEasyExtensions(secret);
 			}
 		}
-		catch (final Exception ex)
+		catch (final EasyCoreException ex)
 		{
-			LOG.error(" Esay Extension Reload from Repo failed!", ex);
+			LOG.error(" Easy Extension Reload from Repo failed!", ex);
 		}
 	}
 
