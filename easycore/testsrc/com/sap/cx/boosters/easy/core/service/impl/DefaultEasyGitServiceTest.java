@@ -172,7 +172,7 @@ public class DefaultEasyGitServiceTest
 		try
 		{
 			if(tmpDir.exists()) {
-				FileUtils.cleanDirectory(tmpDir.getParentFile());
+				FileUtils.cleanDirectory(tmpDir);
 			}
 			new File(tmpDir, "objects").mkdirs();
 		}
