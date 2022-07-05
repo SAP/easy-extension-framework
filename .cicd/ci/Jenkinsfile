@@ -12,6 +12,9 @@ pipeline {
         SAP_MAVEN_CREDENTIALS = credentials('sap-maven-credentials')
         BOOSTERS_MAVEN_CREDENTIALS = credentials('cgi5u-ccv2inter1-maven')
     }
+    parameters {
+        parameters { booleanParam(name: 'FAIL_UNSTABLE', defaultValue: true, description: 'If checked, unstable build will fail') }
+    }
     stages {
         stage('Initialize') {
             steps {
@@ -52,7 +55,7 @@ pipeline {
         stage('Run all tests') {
             steps {
                 script {
-                    def failBuildOnError = !CURRENT_VERSION.endsWith('-SNAPSHOT')
+                    def failBuildOnError = !CURRENT_VERSION.endsWith('-SNAPSHOT') || FAIL_UNSTABLE
                     sh """
                     ./gradlew alltests \
                         -PfailBuildOnError=$failBuildOnError
