@@ -20,9 +20,10 @@ import java.security.MessageDigest;
 @Component
 @RequestScope
 public class EasyRestCSRFTokenValidator {
-    private CsrfTokenRepository tokenRepository;
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestCSRFTokenValidator.class);
+
+    private CsrfTokenRepository tokenRepository;
 
     public Boolean validate(final HttpServletRequest request, final HttpServletResponse response) {
         boolean valid;

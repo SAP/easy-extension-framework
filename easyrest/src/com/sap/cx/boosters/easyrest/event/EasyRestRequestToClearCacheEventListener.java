@@ -26,6 +26,9 @@ import de.hybris.platform.servicelayer.model.ModelService;
  *
  */
 public class EasyRestRequestToClearCacheEventListener extends AbstractEventListener<EasyRestRequestToClearCacheEvent> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestRequestToClearCacheEventListener.class);
+
     private CacheRegionProvider cacheRegionProvider;
     
     @Autowired
@@ -33,8 +36,6 @@ public class EasyRestRequestToClearCacheEventListener extends AbstractEventListe
     
     @Autowired
     private ModelService modelService;
-    
-    private static final Logger LOG = LoggerFactory.getLogger(EasyRestRequestToClearCacheEventListener.class);
 
     public void onEvent(final EasyRestRequestToClearCacheEvent event)
 	{		

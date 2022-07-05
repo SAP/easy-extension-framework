@@ -22,17 +22,22 @@ import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParamete
 @Component("easyrestDao")
 public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
 
-	private static final String FIND_ALL_EASY_REST_QUERY = "SELECT {" +
-			EasyRestModel.PK + "} FROM {" + EasyRestModel._TYPECODE + "}";
+	private static final String FSQ_SELECT_PREFIX = "SELECT {";
+
+	private static final String FSQ_FROM_LITERAL = "} FROM {";
+
+	private static final String FSQ_WHERE_LITERAL = "} WHERE {";
+
+	private static final String FIND_ALL_EASY_REST_QUERY = FSQ_SELECT_PREFIX +
+			EasyRestModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + "}";
 	
-	private static final String FIND_EASY_REST_BY_PATH_QUERY = "SELECT {" +
-			EasyRestModel.PK + "} FROM {" + EasyRestModel._TYPECODE + "} WHERE {" + EasyRestModel.PATH
+	private static final String FIND_EASY_REST_BY_PATH_QUERY = FSQ_SELECT_PREFIX +
+			EasyRestModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + FSQ_WHERE_LITERAL + EasyRestModel.PATH
 			+ "} = ?path";
 	
-	private static final String FIND_EASY_REST_BY_PATH_AND_METHOD_QUERY = "SELECT {" +
-			EasyRestModel.PK + "} FROM {" + EasyRestModel._TYPECODE + "} WHERE {" + EasyRestModel.PATH
+	private static final String FIND_EASY_REST_BY_PATH_AND_METHOD_QUERY = FSQ_SELECT_PREFIX +
+			EasyRestModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + FSQ_WHERE_LITERAL + EasyRestModel.PATH
 			+ "} = ?path AND {" + EasyRestModel.METHOD + "} = ?method";
-
 	
 	@Override
 	public List<EasyRestModel> findAllEasyRests() {

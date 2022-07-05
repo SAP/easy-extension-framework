@@ -38,6 +38,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +54,7 @@ public class DefaultEasyRestService implements EasyRestService {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyRestService.class);
     public static final int INTERNAL_SERVER_ERROR = 500;
     public static final int HTTP_SUCCESS = 200;
+    public static final String RESPONSE_CODE = "responseCode";
 
     @Autowired
     private EasyRestDao easyrestDaoImpl;
@@ -168,7 +170,7 @@ public class DefaultEasyRestService implements EasyRestService {
             EasyRestServiceController easyRestServiceController = (EasyRestServiceController) Registry.getApplicationContext().getBean(springBean);
             response = easyRestServiceController.execute(ctx.toMap());
             easyRestResponse = populateResponse(response);
-        } catch (Exception e) {
+        } catch (Exception e) { //NOSONAR
             LOG.error("Script execution error: {}", e.getMessage(), e);
             easyRestResponse.setResponseCode(INTERNAL_SERVER_ERROR);
             easyRestResponse.setBody(e.getMessage());
@@ -180,14 +182,14 @@ public class DefaultEasyRestService implements EasyRestService {
     @SuppressWarnings("unchecked")
     private EasyRestResponse populateResponse(Map<String, Object> response) {
         if (response != null) {
-            if (response.get("responseCode") == null) {
-                response.put("responseCode", HTTP_SUCCESS);
+            if (response.get(RESPONSE_CODE) == null) {
+                response.put(RESPONSE_CODE, HTTP_SUCCESS);
             } else {
                 try {
-                    int responseCode = ((Integer) response.get("responseCode"));
-                    response.put("responseCode", responseCode);
+                    int responseCode = ((Integer) response.get(RESPONSE_CODE));
+                    response.put(RESPONSE_CODE, responseCode);
                 } catch (ClassCastException e) {
-                    response.put("responseCode", INTERNAL_SERVER_ERROR);
+                    response.put(RESPONSE_CODE, INTERNAL_SERVER_ERROR);
                     response.put("body", "Invalid response code");
                 }
             }
@@ -195,12 +197,12 @@ public class DefaultEasyRestService implements EasyRestService {
             response.putIfAbsent("body", StringUtils.EMPTY);
         } else {
             response = new HashMap<>();
-            response.put("responseCode", HTTP_SUCCESS);
+            response.put(RESPONSE_CODE, HTTP_SUCCESS);
             response.put("body", StringUtils.EMPTY);
         }
 
         EasyRestResponse easyRestResponse = new EasyRestResponse();
-        easyRestResponse.setResponseCode((Integer) response.get("responseCode"));
+        easyRestResponse.setResponseCode((Integer) response.get(RESPONSE_CODE));
         easyRestResponse.setBody((String) response.get("body"));
         easyRestResponse.setHeaders((Map<String, String>) response.get("headers"));
         easyRestResponse.setStream((InputStream) response.get("stream"));
@@ -232,7 +234,7 @@ public class DefaultEasyRestService implements EasyRestService {
             // Disallow DTDs to prevent XEE
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             DocumentBuilder builder = factory.newDocumentBuilder();
-            builder.parse(new ByteArrayInputStream(xmlBody.getBytes()));
+            builder.parse(new ByteArrayInputStream(xmlBody.getBytes(Charset.defaultCharset())));
         }catch (ParserConfigurationException | IOException | SAXException e) {
             return false;
         }

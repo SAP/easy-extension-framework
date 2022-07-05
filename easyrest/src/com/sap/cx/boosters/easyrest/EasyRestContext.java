@@ -8,7 +8,11 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import org.apache.commons.collections4.MapUtils;
 
 import javax.servlet.http.Part;
-import java.util.*;
+import java.util.Map;
+import java.util.Collection;
+import java.util.TreeMap;
+import java.util.HashMap;
+import java.util.Objects;
 
 public class EasyRestContext {
 
@@ -150,8 +154,12 @@ public class EasyRestContext {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o){
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()){
+            return false;
+        }
         EasyRestContext that = (EasyRestContext) o;
         return path.equals(that.path)
                 && springBean.equals(that.springBean)

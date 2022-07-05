@@ -35,7 +35,9 @@ import java.util.Map.Entry;
 
 @Controller
 public class EasyRestController {
-	
+
+	private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
+
 	@Resource
 	private EasyRestService easyRestService;
 
@@ -44,8 +46,6 @@ public class EasyRestController {
 
 	@Resource
 	private EasyRestResponseHandler easyRestResponseHandler;
-
-	private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
 
 	@CrossOrigin
 	@RequestMapping(value = "/**")

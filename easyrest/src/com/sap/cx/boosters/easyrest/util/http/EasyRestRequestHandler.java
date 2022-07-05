@@ -18,20 +18,16 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
 import java.io.IOException;
-import java.util.Collection;
-import java.util.Enumeration;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class EasyRestRequestHandler {
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestRequestHandler.class);
 
     @Autowired
     private EasyRestService easyRestService;
 
-    private static final Logger LOG = LoggerFactory.getLogger(EasyRestRequestHandler.class);
-
     public String getMethod() {
-        return getRequest().getMethod().toUpperCase().trim();
+        return getRequest().getMethod().toUpperCase(Locale.ENGLISH).trim();
     }
 
     public String getPath() {
@@ -45,7 +41,7 @@ public class EasyRestRequestHandler {
     public String getContentType() {
         String contentType = getRequest().getContentType();
         if (getRequest().getContentType() != null) {
-            contentType = contentType.toLowerCase().trim();
+            contentType = contentType.toLowerCase(Locale.ENGLISH).trim();
         }
         return contentType;
     }

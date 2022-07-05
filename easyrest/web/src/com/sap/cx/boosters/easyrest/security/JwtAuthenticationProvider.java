@@ -29,13 +29,19 @@ import java.util.List;
 
 public class JwtAuthenticationProvider implements AuthenticationProvider {
 
-    private ConfigurationService configurationService;
-    private SessionService sessionService;
-    private UserService userService;
-    private FlexibleSearchService flexibleSearchService;
-    private SearchRestrictionService searchRestrictionService;
     private static final String NOT_VALID = "Invalid token";
+
     private static final String ROLE_EMPLOYEEGROUP = "ROLE_EMPLOYEEGROUP";
+
+    private ConfigurationService configurationService;
+
+    private SessionService sessionService;
+
+    private UserService userService;
+
+    private FlexibleSearchService flexibleSearchService;
+
+    private SearchRestrictionService searchRestrictionService;
 
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {

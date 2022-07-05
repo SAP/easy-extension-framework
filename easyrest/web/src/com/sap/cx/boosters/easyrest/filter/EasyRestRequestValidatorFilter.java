@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easyrest.security.EasyRestCSRFTokenValidator;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
+import org.apache.commons.lang.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
@@ -31,6 +32,7 @@ import java.util.Map;
 public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestRequestValidatorFilter.class);
+    public static final String INVALID_CONTENT_TYPE = "Invalid content type";
     private EasyRestService easyRestService;
     private EasyRestCSRFTokenValidator csrfTokenValidator;
 
@@ -127,7 +129,7 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
         LOG.debug("CSRF token validation returned with {}", isCSRFTokenValidForRequest);
 
         final EasyRestModel easyrest = requestHandler.getEasyRest();
-        if (easyrest.isCSRF() && !isCSRFTokenValidForRequest) {
+        if (easyrest.isCSRF() && BooleanUtils.isFalse(isCSRFTokenValidForRequest)) {
             LOG.debug("Checking CSRF token for this request at {}", easyrest.getName());
             sendError(httpServletResponse, HttpStatus.FORBIDDEN.value(), "Invalid CSRF token");
             return false;
@@ -179,19 +181,19 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
         } else if (format.equals(RequestDataFormat.XML)) {
             status = checkXmlRequestFormat(contentType, body);
         } else if (format.equals(RequestDataFormat.FORM) && !contentType.startsWith(MediaType.APPLICATION_FORM_URLENCODED)) {
-            LOG.debug("Invalid content type");
-            status = "Invalid content type";
+            LOG.debug(INVALID_CONTENT_TYPE);
+            status = INVALID_CONTENT_TYPE;
         } else if (format.equals(RequestDataFormat.MULTIPART) && !contentType.startsWith(MediaType.MULTIPART_FORM_DATA)) {
-            LOG.debug("Invalid content type");
-            status = "Invalid content type";
+            LOG.debug(INVALID_CONTENT_TYPE);
+            status = INVALID_CONTENT_TYPE;
         }
         return status;
     }
 
     private String checkJSONRequestFormat(final String contentType, final String body) {
         if (!contentType.startsWith(MediaType.APPLICATION_JSON)) {
-            LOG.debug("Invalid content type");
-            return "Invalid content type";
+            LOG.debug(INVALID_CONTENT_TYPE);
+            return INVALID_CONTENT_TYPE;
         }
 
         //check JSON format
@@ -204,8 +206,8 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
 
     private String checkXmlRequestFormat(final String contentType, final String body) {
         if (!contentType.startsWith(MediaType.APPLICATION_XML)) {
-            LOG.debug("Invalid content type");
-            return "Invalid content type";
+            LOG.debug(INVALID_CONTENT_TYPE);
+            return INVALID_CONTENT_TYPE;
         }
 
         if (!easyRestService.isValidXML(body)) {
