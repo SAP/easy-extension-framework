@@ -58,7 +58,7 @@ public class EasyRestBasicAuthenticationFilter extends BasicAuthenticationFilter
             }
         } catch (AuthenticationException failed) {
             SecurityContextHolder.clearContext();
-            LOG.debug("Authentication request for failed: {}", failed);
+            LOG.debug("Authentication request for failed", failed);
             this.onUnsuccessfulAuthentication(request, response, failed);
             getAuthenticationEntryPoint().commence(request, response, failed);
         }

@@ -67,7 +67,7 @@ public class EasyRestJwtAuthenticationFilter extends OncePerRequestFilter {
 
             } catch (AuthenticationException failed) {
                 SecurityContextHolder.clearContext();
-                LOG.debug("Authentication request for failed: {}", failed);
+                LOG.debug("Authentication request for failed", failed);
                 this.authenticationEntryPoint.commence(httpServletRequest, httpServletResponse, failed);
                 return;
             }
