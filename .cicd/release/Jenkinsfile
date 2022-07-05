@@ -12,17 +12,6 @@ pipeline {
         GITHUB_CREDENTIALS = credentials('cx-beyond-serviceuser')
     }
     stages {
-        stage('Initialize') {
-            steps {
-                script {
-                    CURRENT_VERSION = sh (
-                        script: './gradlew currentVersion -q -Prelease.quiet',
-                        returnStdout: true
-                    ).trim()
-                    echo "Current version: $CURRENT_VERSION"
-                }
-            }                
-        }
         stage('Release') {
             steps {
                 script {
@@ -40,8 +29,6 @@ pipeline {
             steps {
                 script {
                     build "easycore-ci/${env.BRANCH_NAME}"
-                    currentBuild.displayName = CURRENT_VERSION
-                    currentBuild.description = "Release build for version $CURRENT_VERSION"
                 }
             }
         }
@@ -77,6 +64,19 @@ pipeline {
                     }
                 }
             }
+        }
+    }
+    post {
+        always {
+            script {
+                currentBuild.keepLog = true
+                CURRENT_VERSION = sh (
+                    script: './gradlew currentVersion -q -Prelease.quiet',
+                    returnStdout: true
+                ).trim()
+                currentBuild.displayName += "-" + CURRENT_VERSION
+                currentBuild.description = "Release for version $CURRENT_VERSION"
+            }            
         }
     }
 }
