@@ -48,30 +48,33 @@ pipeline {
         stage('Mark next version') {
             steps {
                 script {
-                    def releaseIncrementer="incrementPatch"
                     if (params.NEXT_VERSION_INCREMENT != null) {
-                        switch (params.NEXT_VERSION_INCREMENT) {
-                            case 'patch':
-                                releaseIncrementer="incrementPatch"
-                                break;
-                            case 'minor':
-                                releaseIncrementer="incrementMinor"
-                                break;
-                            case 'major':
-                                releaseIncrementer="incrementMajor"
-                                break;
-                            default:
-                                error "Unsupported version increment: $NEXT_VERSION_INCREMENT"
-
+                        if (params.NEXT_VERSION_INCREMENT != 'patch') {
+                            def releaseIncrementer=""
+                            switch (params.NEXT_VERSION_INCREMENT) {
+                                case 'minor':
+                                    releaseIncrementer="incrementMinor"
+                                    break;
+                                case 'major':
+                                    releaseIncrementer="incrementMajor"
+                                    break;
+                                default:
+                                    error "Unsupported version increment: $NEXT_VERSION_INCREMENT"
+                            }
+                            sh """
+                            ./gradlew markNextVersion \
+                                -Prelease.disableChecks \
+                                -Prelease.pushTagsOnly \
+                                -Prelease.incrementer=$releaseIncrementer \
+                                -Prelease.customUsername=$GITHUB_CREDENTIALS_USR \
+                                -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW" \
+                            """
+                        } else {
+                            echo 'Ignoring mark next version for patch increment'
                         }
+                    } else {
+                        error 'NEXT_VERSION_INCREMENT is mandatory'
                     }
-                    sh """
-                    ./gradlew markNextVersion \
-                        -Prelease.disableChecks \
-                        -Prelease.pushTagsOnly \
-                        -Prelease.customUsername=$GITHUB_CREDENTIALS_USR \
-                        -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW"
-                    """
                 }
             }
         }
