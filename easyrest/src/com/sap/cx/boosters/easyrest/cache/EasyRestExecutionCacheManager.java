@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.cache;
 
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
@@ -23,12 +27,12 @@ public class EasyRestExecutionCacheManager {
     	
         final CacheManager cacheManager = CacheManager.getInstance();
         final String name = CACHE_NAME_PREFIX + easyRest.getName();
-        LOG.debug("Getting cache " + name);
+        LOG.debug("Getting cache {}", name);
         Cache cache = cacheManager.getCache(name);
 
         if (cache == null) {
         	synchronized(this){
-	            LOG.info("Cache " + name + " not found. Creating new...");
+	            LOG.info("Cache {} not found. Creating new...", name);
 	            CacheConfiguration config = new CacheConfiguration(name, DEFAULT_MAX_ELEMENTS_IN_CACHE);
 	            config.setCopyOnRead(true);
 	            config.setCopyOnWrite(true);
@@ -42,12 +46,12 @@ public class EasyRestExecutionCacheManager {
     
     /**
      * Called by EasyRestAfterSaveListener to remove the cache when the service definition change
-     * @param easyRest
+     * @param easyRest the easy rest model instance
      */
     public void removeCache(EasyRestModel easyRest) {
     	final CacheManager cacheManager = CacheManager.getInstance();
         final String name = CACHE_NAME_PREFIX + easyRest.getName();
-        LOG.debug("Removing cache " + name + " if exists");
+        LOG.debug("Removing cache {}  if exists", name);
         cacheManager.removeCache(name);
     }
 

@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.util.security;
 
 import com.auth0.jwt.JWT;
@@ -33,6 +37,10 @@ import java.util.Date;
 public class JwtUtil {
 
     private static final Logger LOG = Logger.getLogger(JwtUtil.class);
+
+    private JwtUtil(){
+        // private constructor to avoid instantiation of utility class
+    }
 
     //TODO : parameterize Issuer
     public static DecodedJWT getDecodedToken(String authToken, String publicKeyPath, String algorithm) {
@@ -111,7 +119,7 @@ public class JwtUtil {
     }
 
     public static PrivateKey getPrivateKey(final byte[] keyBytes, final String algorithm) {
-        PrivateKey privateKey = null;
+        PrivateKey privateKey;
         try {
             final KeyFactory kf = KeyFactory.getInstance(algorithm);
             final EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(keyBytes);

@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.attributehandlers;
 
 import javax.ws.rs.core.MediaType;
@@ -14,13 +18,10 @@ public class EasyRestRequestDataFormatTextHandler implements DynamicAttributeHan
 		String formatText = null;
 		
 		RequestDataFormat format = model.getFormat();
-		if (format == null)
+		if (format == null) {
 			return null;
-		
+		}
 		switch (format) {
-        case NONE:
-        	formatText = null;
-            break;
         case JSON:
         	formatText = MediaType.APPLICATION_JSON;
             break;

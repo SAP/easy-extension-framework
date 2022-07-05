@@ -12,21 +12,10 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler;
-
 import groovy.json.JsonSlurper;
-
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Map.Entry;
-
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.Part;
-
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -36,17 +25,24 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import javax.annotation.Resource;
+import javax.servlet.http.Part;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Map.Entry;
+
 
 @Controller
 public class EasyRestController {
 	
-	@Autowired
+	@Resource
 	private EasyRestService easyRestService;
 
-	@Autowired
+	@Resource
     private EasyRestRequestHandler easyRestRequestHandler;	
 
-	@Autowired
+	@Resource
 	private EasyRestResponseHandler easyRestResponseHandler;
 
 	private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
@@ -54,19 +50,19 @@ public class EasyRestController {
 	@CrossOrigin
 	@RequestMapping(value = "/**")
 	@ResponseBody
-	public Object process(final HttpServletRequest request) {
+	public Object process() {
 		
 		final EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
 		
 		//TODO - This last authentication check should happen in a dedicated filter
 		AuthenticationMethod authenticationMethod = easyrest.getAuthenticationMethod();
-		if (!authenticationMethod.equals(authenticationMethod.NONE))
+		if (!authenticationMethod.equals(AuthenticationMethod.NONE))
 		{
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 			if (auth==null || !auth.isAuthenticated())
 			{
 				LOG.debug("[process] Not authenticated");
-				return new ResponseEntity<String>("Not authenticated", HttpStatus.UNAUTHORIZED);
+				return new ResponseEntity<>("Not authenticated", HttpStatus.UNAUTHORIZED);
 			}
 		}
 
@@ -74,7 +70,7 @@ public class EasyRestController {
 	    final EasyRestContext ctx = buildContext(easyRestRequestHandler.getPath(), easyRestRequestHandler.getParameters(), easyRestRequestHandler.getPathParameters(), easyRestRequestHandler.getBody(), easyRestRequestHandler.getHeaders(), easyRestRequestHandler.getParts(), easyrest);
 		EasyRestResponse response;
         String springBean = easyrest.getSpringBean();
-		if (springBean != null && !springBean.equals(""))
+		if (StringUtils.isNotEmpty(springBean))
 		{
 			response = easyRestService.executeBySpring(easyrest.getSpringBean(), ctx);
 		}
@@ -90,7 +86,7 @@ public class EasyRestController {
 
         ctx.setPath(path);
         
-        Map<String, String> myParameters = new HashMap<String, String>();
+        Map<String, String> myParameters = new HashMap<>();
         for(Entry<String, String[]> parameter : parameters.entrySet()) {
         	myParameters.put(parameter.getKey(), parameter.getValue()[0]);
         }

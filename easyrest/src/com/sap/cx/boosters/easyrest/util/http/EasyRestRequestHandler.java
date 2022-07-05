@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.util.http;
 
 import org.slf4j.Logger;
@@ -20,10 +24,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class EasyRestRequestHandler {
-	
-	@Autowired
-	private EasyRestService easyRestService;
-	
+
+    @Autowired
+    private EasyRestService easyRestService;
+
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestRequestHandler.class);
 
     public String getMethod() {
@@ -32,109 +36,107 @@ public class EasyRestRequestHandler {
 
     public String getPath() {
         String path = getRequest().getServletPath();
-        if (path.startsWith("/"))
+        if (path.startsWith("/")) {
             path = path.substring(1);
+        }
         return path;
     }
 
     public String getContentType() {
         String contentType = getRequest().getContentType();
-        if (getRequest().getContentType() != null)
+        if (getRequest().getContentType() != null) {
             contentType = contentType.toLowerCase().trim();
+        }
         return contentType;
     }
 
-	public Map<String, String[]> getParameters() {
+    public Map<String, String[]> getParameters() {
         return getRequest().getParameterMap();
     }
-    
-	@SuppressWarnings("unchecked")
-	public Map<String, String> getPathParameters() {        
+
+    @SuppressWarnings("unchecked")
+    public Map<String, String> getPathParameters() {
         return (Map<String, String>) getRequest().getAttribute("EasyRestRequestHandlerPathParameters");
-    }    
+    }
 
     public Map<String, String> getHeaders() {
-        Map<String, String> map = new HashMap<String, String>();
+        Map<String, String> map = new HashMap<>();
 
-        Enumeration headerNames = getRequest().getHeaderNames();
+        Enumeration<String> headerNames = getRequest().getHeaderNames();
         while (headerNames.hasMoreElements()) {
-            String key = (String) headerNames.nextElement();
+            String key = headerNames.nextElement();
             String value = getRequest().getHeader(key);
             map.put(key, value);
         }
 
         return map;
     }
-    
+
     public String getBody() {
-    	//We need to cache the value into the request as EasyRestServletRequestWrapper will flush the input stream at the first call. 
-    	String body = (String) getRequest().getAttribute("EasyRestRequestHandlerBody");
-    	if (body == null)
-	    {    	
-	    	EasyRestServletRequestWrapper wrapper = null;
-			try {
-				wrapper = new EasyRestServletRequestWrapper(getRequest());
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-			body = wrapper.getBody();
-			getRequest().setAttribute("EasyRestRequestHandlerBody", body);
-    	}
+        //We need to cache the value into the request as EasyRestServletRequestWrapper will flush the input stream at the first call.
+        String body = (String) getRequest().getAttribute("EasyRestRequestHandlerBody");
+        if (body == null) {
+            EasyRestServletRequestWrapper wrapper = null;
+            try {
+                wrapper = new EasyRestServletRequestWrapper(getRequest());
+            } catch (IOException e) {
+                LOG.debug(e.getMessage(), e);
+            }
+            if (null != wrapper) {
+                body = wrapper.getBody();
+                getRequest().setAttribute("EasyRestRequestHandlerBody", body);
+            }
+        }
         return body;
-    }   
+    }
 
     public Collection<Part> getParts() {
-    	Collection<Part> parts = null;
-    	String contentType = getContentType();
-    	
-    	//Check to avoid org.apache.tomcat.util.http.fileupload.impl.InvalidContentTypeException when calling getRequest().getParts() 
-    	if (contentType != null && contentType.startsWith("multipart/form-data")) {        
-	        try {
-	            parts = getRequest().getParts();
-	        } catch (IOException e) {
-	            e.printStackTrace();
-	        } catch (ServletException e) {
-	            e.printStackTrace();
-	        }
-    	}
+        Collection<Part> parts = null;
+        String contentType = getContentType();
+
+        //Check to avoid org.apache.tomcat.util.http.fileupload.impl.InvalidContentTypeException when calling getRequest().getParts()
+        if (contentType != null && contentType.startsWith("multipart/form-data")) {
+            try {
+                parts = getRequest().getParts();
+            } catch (IOException | ServletException e) {
+                LOG.debug(e.getMessage(), e);
+            }
+        }
         return parts;
     }
-    
+
     public Map<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> findEasyRestByPath() {
-    	return easyRestService.getEasyRestsByPath(getPath());
+        return easyRestService.getEasyRestsByPath(getPath());
     }
-    	
+
     public EasyRestModel getEasyRest() {
-    	//We cache the value into the request for better for performance 
-    	EasyRestModel easyRest = (EasyRestModel) getRequest().getAttribute("EasyRestRequestHandlerEasyRest");
-    	if (easyRest == null)
-    	{  	
-	    	Map<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRests = findEasyRestByPath();
-	    	
-	        //Check Easy REST method
-	        for (Map.Entry<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRestMatchingMethod : easyRests.entrySet()) {
-	            String localMethod = easyRestMatchingMethod.getKey().getMethod().toString();
-	            LOG.debug("Easyrest method:{}", localMethod);
-	
-	            if (localMethod.equals(getMethod()))
-	            {
-	            	easyRest = easyRestMatchingMethod.getKey().getEasyRestModel();
-	            	
-	            	//Add Path Parameters
-	            	LOG.debug("Add parameters: " + easyRestMatchingMethod.getValue());
-	                getRequest().setAttribute("EasyRestRequestHandlerPathParameters", easyRestMatchingMethod.getValue());
-	                break;
-	            }
-	        }
-	
-	        if (easyRest == null)
-	        {
-	            LOG.debug("Invalid method");
-	        }	        
-	        getRequest().setAttribute("EasyRestRequestHandlerEasyRest", easyRest);
-    	}
+        //We cache the value into the request for better for performance
+        EasyRestModel easyRest = (EasyRestModel) getRequest().getAttribute("EasyRestRequestHandlerEasyRest");
+        if (easyRest == null) {
+            Map<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRests = findEasyRestByPath();
+
+            //Check Easy REST method
+            for (Map.Entry<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRestMatchingMethod : easyRests.entrySet()) {
+                String localMethod = easyRestMatchingMethod.getKey().getMethod().toString();
+                LOG.debug("Easyrest method:{}", localMethod);
+
+                if (localMethod.equals(getMethod())) {
+                    easyRest = easyRestMatchingMethod.getKey().getEasyRestModel();
+
+                    //Add Path Parameters
+                    LOG.debug("Add parameters: {}", easyRestMatchingMethod.getValue());
+                    getRequest().setAttribute("EasyRestRequestHandlerPathParameters", easyRestMatchingMethod.getValue());
+                    break;
+                }
+            }
+
+            if (easyRest == null) {
+                LOG.debug("Invalid method");
+            }
+            getRequest().setAttribute("EasyRestRequestHandlerEasyRest", easyRest);
+        }
         return easyRest;
-    }    
+    }
 
     private HttpServletRequest getRequest() {
         return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();

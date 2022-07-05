@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.security;
 
 import com.auth0.jwt.interfaces.DecodedJWT;
@@ -42,7 +46,6 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
 
         final DecodedJWT decodedJwt = JwtUtil.getDecodedToken((String)authentication.getCredentials(), publicKeyPath, algorithm);
         if (decodedJwt == null || !JwtUtil.isValidToken(decodedJwt)) {
-            //httpServletResponse.sendError(HttpServletResponse.SC_UNAUTHORIZED, NOT_VALID);
             throw new BadCredentialsException(NOT_VALID);
         }
 
@@ -62,8 +65,7 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
         //set catalogversions - required for non-admin user groups to enforce catalogversion based search restrictions
         if(!userService.isAdmin(currentUserModel) && currentUserModel instanceof EmployeeModel) {
             Collection<Long> catalogVersionPks = JwtUtil.getCatalogVersionPks(catalogVersions);
-            StringBuilder queryString = new StringBuilder("select {pk} from {catalogversion} where {pk} in (?pks)");
-            final FlexibleSearchQuery query = new FlexibleSearchQuery(queryString.toString());
+            final FlexibleSearchQuery query = new FlexibleSearchQuery("select {pk} from {catalogversion} where {pk} in (?pks)");
             query.addQueryParameter("pks", catalogVersionPks);
 
             final SearchResult<CatalogVersionModel> searchResult = sessionService
@@ -88,7 +90,7 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
             sessionService.setAttribute("catalogversions", searchResult.getResult());
         }
 
-        JwtAuthenticationToken successfulAuthentication = new JwtAuthenticationToken(userId,(String)authentication.getCredentials(),authList);
+        JwtAuthenticationToken successfulAuthentication = new JwtAuthenticationToken(userId, authentication.getCredentials(),authList);
         successfulAuthentication.setAuthenticated(true);
         successfulAuthentication.setDetails(authentication.getDetails());
         return successfulAuthentication;
@@ -105,10 +107,6 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
 
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
-    }
-
-    public SessionService getSessionService() {
-        return sessionService;
     }
 
     public void setSessionService(SessionService sessionService) {

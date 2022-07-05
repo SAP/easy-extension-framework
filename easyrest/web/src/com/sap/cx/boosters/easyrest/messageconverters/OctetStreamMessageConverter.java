@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.messageconverters;
 
 import org.springframework.http.HttpInputMessage;
@@ -15,7 +19,7 @@ import java.io.InputStream;
 public class OctetStreamMessageConverter extends AbstractHttpMessageConverter<InputStream> {
 
     public OctetStreamMessageConverter() {
-        super(new MediaType[]{MediaType.APPLICATION_OCTET_STREAM, MediaType.ALL});
+        super(MediaType.APPLICATION_OCTET_STREAM, MediaType.ALL);
     }
 
     @Override

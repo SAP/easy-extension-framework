@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.controller.impl;
 
 import java.util.HashMap;
@@ -25,7 +29,7 @@ public class EasyRestServiceScriptController implements EasyRestServiceControlle
 		ScriptContent scriptContent = new SimpleScriptContent(ScriptType.GROOVY.getCode(), script);
 		ScriptExecutable executable = scriptingLanguagesService.getExecutableByContent(scriptContent);
 		
-		Map<String, Object> response = new HashMap<String, Object>();
+		Map<String, Object> response = new HashMap<>();
 		ctx.put("response", response);
 		ScriptExecutionResult result = executable.execute(ctx);
 		return (Map<String, Object>) result.getScriptResult();

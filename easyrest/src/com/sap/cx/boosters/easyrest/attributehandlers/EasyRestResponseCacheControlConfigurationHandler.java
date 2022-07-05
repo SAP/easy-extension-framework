@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.attributehandlers;
 
 import com.sap.cx.boosters.easyrest.enums.CacheControl;
@@ -10,9 +14,9 @@ public class EasyRestResponseCacheControlConfigurationHandler implements Dynamic
         String formatText = null;
 
         final CacheControl cacheControl = model.getCacheControl();
-        if (cacheControl == null)
+        if (cacheControl == null) {
             return "no-cache";
-        
+        }
         final Integer cacheControlMaxAge = model.getCacheControlMaxAge();
         switch (cacheControl) {
             case PRIVATE:

@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.filter;
 
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
@@ -54,10 +58,9 @@ public class EasyRestBasicAuthenticationFilter extends BasicAuthenticationFilter
             }
         } catch (AuthenticationException failed) {
             SecurityContextHolder.clearContext();
-            LOG.debug("Authentication request for failed: " + failed);
+            LOG.debug("Authentication request for failed: {}", failed);
             this.onUnsuccessfulAuthentication(request, response, failed);
             getAuthenticationEntryPoint().commence(request, response, failed);
-            return;
         }
     }
     

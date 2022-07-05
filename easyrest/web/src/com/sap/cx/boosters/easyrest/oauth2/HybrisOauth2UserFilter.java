@@ -12,19 +12,14 @@ package com.sap.cx.boosters.easyrest.oauth2;
 
 import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.servicelayer.user.UserService;
-
-import java.io.IOException;
-
-import javax.annotation.Resource;
-import javax.servlet.*;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import com.sap.cx.boosters.easyrest.controller.EasyRestController;
+import javax.annotation.Resource;
+import javax.servlet.*;
+import java.io.IOException;
 
 
 /**
@@ -53,6 +48,8 @@ public class HybrisOauth2UserFilter implements Filter
 		{			
 			final UserModel userModel = userService.getUserForUID((String) auth.getPrincipal());
 			userService.setCurrentUser(userModel);
+		}else{
+			LOG.debug("User is not authenticated via OAuth2.0");
 		}
 		chain.doFilter(request, response);
 	}
@@ -60,24 +57,13 @@ public class HybrisOauth2UserFilter implements Filter
 	@Override
 	public void destroy()
 	{
-		// YTODO Auto-generated method stub
+		// Auto-generated method stub
 	}
 
 	@Override
 	public void init(final FilterConfig arg0) throws ServletException
 	{
-		// YTODO Auto-generated method stub
+		// Auto-generated method stub
 	}
 
-	protected static boolean containsRole(final Authentication auth, final String role)
-	{
-		for (final GrantedAuthority ga : auth.getAuthorities())
-		{
-			if (ga.getAuthority().equals(role))
-			{
-				return true;
-			}
-		}
-		return false;
-	}
 }
