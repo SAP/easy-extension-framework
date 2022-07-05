@@ -41,8 +41,6 @@
         <property name="mediaService" ref="mediaService"/>
         <!-- Change this it to 'true' if you want webApp contextPath to be added automatically to the URLs by the filter -->
         <property name="addContextPath" value="false" />
-        <!--  secure media resource path prefix - __secure__ is default, but you may overwrite it -->
-        <!-- <property name="secureMediasResourcePathPrefix" value="__secure__"/> -->
     </bean>
 
     <bean id="restSessionFilter" class="de.hybris.platform.webservicescommons.filter.RestSessionFilter">
