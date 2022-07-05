@@ -55,7 +55,7 @@ pipeline {
         stage('Run all tests') {
             steps {
                 script {
-                    def failBuildOnError = !CURRENT_VERSION.endsWith('-SNAPSHOT') || (params.FAIL_UNSTABLE != null && params.FAIL_UNSTABLE)
+                    def failBuildOnError = !CURRENT_VERSION.endsWith('-SNAPSHOT') || params.FAIL_UNSTABLE == null || params.FAIL_UNSTABLE)
                     sh """
                     ./gradlew alltests \
                         -PfailBuildOnError=$failBuildOnError
