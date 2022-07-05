@@ -36,67 +36,60 @@ import java.util.Map.Entry;
 @Controller
 public class EasyRestController {
 
-	private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
 
-	@Resource
-	private EasyRestService easyRestService;
+    @Resource
+    private EasyRestService easyRestService;
 
-	@Resource
-    private EasyRestRequestHandler easyRestRequestHandler;	
+    @Resource
+    private EasyRestRequestHandler easyRestRequestHandler;
 
-	@Resource
-	private EasyRestResponseHandler easyRestResponseHandler;
+    @Resource
+    private EasyRestResponseHandler easyRestResponseHandler;
 
-	@CrossOrigin
-	@RequestMapping(value = "/**")
-	@ResponseBody
-	public Object process() {
-		
-		final EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
-		
-		//TODO - This last authentication check should happen in a dedicated filter
-		AuthenticationMethod authenticationMethod = easyrest.getAuthenticationMethod();
-		if (!authenticationMethod.equals(AuthenticationMethod.NONE))
-		{
-			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-			if (auth==null || !auth.isAuthenticated())
-			{
-				LOG.debug("[process] Not authenticated");
-				return new ResponseEntity<>("Not authenticated", HttpStatus.UNAUTHORIZED);
-			}
-		}
+    @CrossOrigin
+    @RequestMapping(value = "/**")
+    @ResponseBody
+    public Object process() {
 
-		//execute Groovy
-	    final EasyRestContext ctx = buildContext(easyRestRequestHandler.getPath(), easyRestRequestHandler.getParameters(), easyRestRequestHandler.getPathParameters(), easyRestRequestHandler.getBody(), easyRestRequestHandler.getHeaders(), easyRestRequestHandler.getParts(), easyrest);
-		EasyRestResponse response;
+        final EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
+
+        //TODO - This last authentication check should happen in a dedicated filter
+        if (easyrest.getAuthenticationMethod() != AuthenticationMethod.NONE) {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null || !auth.isAuthenticated()) {
+                LOG.debug("[process] Not authenticated");
+                return new ResponseEntity<>("Not authenticated", HttpStatus.UNAUTHORIZED);
+            }
+        }
+
+        //execute Groovy
+        final EasyRestContext ctx = buildContext(easyRestRequestHandler.getPath(), easyRestRequestHandler.getParameters(), easyRestRequestHandler.getPathParameters(), easyRestRequestHandler.getBody(), easyRestRequestHandler.getHeaders(), easyRestRequestHandler.getParts(), easyrest);
+        EasyRestResponse response;
         String springBean = easyrest.getSpringBean();
-		if (StringUtils.isNotEmpty(springBean))
-		{
-			response = easyRestService.executeBySpring(easyrest.getSpringBean(), ctx);
-		}
-		else
-		{
-			response = easyRestService.executeByScript(easyrest.getScript(), ctx);
-		}
-		return easyRestResponseHandler.getResponse(easyrest, response);
-	}
-	
+        if (StringUtils.isNotEmpty(springBean)) {
+            response = easyRestService.executeBySpring(easyrest.getSpringBean(), ctx);
+        } else {
+            response = easyRestService.executeByScript(easyrest.getScript(), ctx);
+        }
+        return easyRestResponseHandler.getResponse(easyrest, response);
+    }
+
     private EasyRestContext buildContext(String path, Map<String, String[]> parameters, Map<String, String> pathParameters, String body, Map<String, String> requestHeaders, Collection<Part> parts, EasyRestModel easyrest) {
         EasyRestContext ctx = new EasyRestContext();
 
         ctx.setPath(path);
-        
+
         Map<String, String> myParameters = new HashMap<>();
-        for(Entry<String, String[]> parameter : parameters.entrySet()) {
-        	myParameters.put(parameter.getKey(), parameter.getValue()[0]);
+        for (Entry<String, String[]> parameter : parameters.entrySet()) {
+            myParameters.put(parameter.getKey(), parameter.getValue()[0]);
         }
         ctx.setParameters(myParameters);
-        
-        ctx.setParametersValues(parameters);        
-        ctx.setPathParameters(pathParameters);        
 
-        if (body != null && easyrest.getFormat().equals(RequestDataFormat.JSON))
-        {
+        ctx.setParametersValues(parameters);
+        ctx.setPathParameters(pathParameters);
+
+        if (body != null && easyrest.getFormat() == RequestDataFormat.JSON) {
             JsonSlurper jsonSlurper = new JsonSlurper();
             ctx.setBody(jsonSlurper.parseText(body));
         }
@@ -109,5 +102,5 @@ public class EasyRestController {
         ctx.setParts(parts);
         LOG.debug("Context built: {}", ctx);
         return ctx;
-    }	
+    }
 }

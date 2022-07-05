@@ -28,8 +28,8 @@ import java.io.IOException;
 public class EasyRestBasicAuthenticationFilter extends BasicAuthenticationFilter {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestBasicAuthenticationFilter.class);
-    
-	private EasyRestRequestHandler requestHandler;
+
+    private EasyRestRequestHandler requestHandler;
 
     public EasyRestBasicAuthenticationFilter(AuthenticationManager authenticationManager, AuthenticationEntryPoint authenticationEntryPoint) {
         super(authenticationManager, authenticationEntryPoint);
@@ -45,7 +45,7 @@ public class EasyRestBasicAuthenticationFilter extends BasicAuthenticationFilter
             //retrieve the EasyRest item as query its configured AuthenticationMethod
             EasyRestModel easyRestModel = requestHandler.getEasyRest();
 
-            if (easyRestModel != null && easyRestModel.getAuthenticationMethod().equals(AuthenticationMethod.BASIC_AUTH)) {
+            if (easyRestModel != null && easyRestModel.getAuthenticationMethod() == AuthenticationMethod.BASIC_AUTH) {
                 //if BasicAuth Header is not found, then it should throw exception and fail the authentication
                 UsernamePasswordAuthenticationToken authRequest = new BasicAuthenticationConverter().convert(request);
                 if (authRequest == null) {
@@ -63,9 +63,9 @@ public class EasyRestBasicAuthenticationFilter extends BasicAuthenticationFilter
             getAuthenticationEntryPoint().commence(request, response, failed);
         }
     }
-    
+
     public void setRequestHandler(EasyRestRequestHandler requestHandler) {
         this.requestHandler = requestHandler;
-    }   
+    }
 
 }

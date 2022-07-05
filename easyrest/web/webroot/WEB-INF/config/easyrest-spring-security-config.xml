@@ -51,7 +51,6 @@
     </beans:bean>
 
     <beans:bean id="coreAuthenticationProvider" class="de.hybris.platform.spring.security.CoreAuthenticationProvider">
-        <!-- <beans:property name="preAuthenticationChecks" ref="corePreAuthenticationChecks" /> -->
         <beans:property name="userDetailsService" ref="coreUserDetailsService" />
     </beans:bean>
 

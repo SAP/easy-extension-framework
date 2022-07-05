@@ -9,6 +9,8 @@
 <div class="container">
     <img src="<c:url value="${logoUrl}" />" alt="Hybris platform logo"/>
 
+    <h1>Easy REST</h1>
+
     <h2>Welcome to "easyrest" extension</h2>
 
     <h3><strong>Getting started</strong></h3>

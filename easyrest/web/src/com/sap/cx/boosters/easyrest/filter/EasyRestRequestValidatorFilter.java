@@ -176,14 +176,14 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
 
     private String validateFormat(String contentType, String body, RequestDataFormat format) {
         String status = null;
-        if (format.equals(RequestDataFormat.JSON)) {
+        if (format == RequestDataFormat.JSON) {
             status = checkJSONRequestFormat(contentType, body);
-        } else if (format.equals(RequestDataFormat.XML)) {
+        } else if (format == RequestDataFormat.XML) {
             status = checkXmlRequestFormat(contentType, body);
-        } else if (format.equals(RequestDataFormat.FORM) && !contentType.startsWith(MediaType.APPLICATION_FORM_URLENCODED)) {
+        } else if (format == RequestDataFormat.FORM && !contentType.startsWith(MediaType.APPLICATION_FORM_URLENCODED)) {
             LOG.debug(INVALID_CONTENT_TYPE);
             status = INVALID_CONTENT_TYPE;
-        } else if (format.equals(RequestDataFormat.MULTIPART) && !contentType.startsWith(MediaType.MULTIPART_FORM_DATA)) {
+        } else if (format == RequestDataFormat.MULTIPART && !contentType.startsWith(MediaType.MULTIPART_FORM_DATA)) {
             LOG.debug(INVALID_CONTENT_TYPE);
             status = INVALID_CONTENT_TYPE;
         }

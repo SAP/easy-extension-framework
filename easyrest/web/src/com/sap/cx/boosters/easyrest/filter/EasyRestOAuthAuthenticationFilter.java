@@ -27,7 +27,7 @@ public class EasyRestOAuthAuthenticationFilter extends OAuth2AuthenticationProce
         //retrieve the EasyRest item as query its configured AuthenticationMethod
         EasyRestModel easyRestModel = requestHandler.getEasyRest();
 
-        if(easyRestModel != null && easyRestModel.getAuthenticationMethod().equals(AuthenticationMethod.OAUTH)) {
+        if(easyRestModel != null && easyRestModel.getAuthenticationMethod() == AuthenticationMethod.OAUTH) {
             super.doFilter(req, res, chain);
         } else {
             chain.doFilter(req,res);

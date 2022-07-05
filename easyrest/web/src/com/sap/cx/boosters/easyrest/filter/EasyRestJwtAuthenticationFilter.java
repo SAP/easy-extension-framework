@@ -33,8 +33,8 @@ public class EasyRestJwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
     private AuthenticationEntryPoint authenticationEntryPoint;
     private AuthenticationManager authenticationManager;
-    
-	private EasyRestRequestHandler requestHandler;
+
+    private EasyRestRequestHandler requestHandler;
 
     @Override
     public void afterPropertiesSet() {
@@ -48,7 +48,7 @@ public class EasyRestJwtAuthenticationFilter extends OncePerRequestFilter {
         //Retrieve the EasyRest item as query its configured AuthenticationMethod
         EasyRestModel easyRestModel = requestHandler.getEasyRest();
 
-        if(easyRestModel != null && easyRestModel.getAuthenticationMethod().equals(AuthenticationMethod.JWT)) {
+        if (easyRestModel != null && easyRestModel.getAuthenticationMethod() == AuthenticationMethod.JWT) {
             try {
                 JwtAuthenticationToken authRequest = this.jwtAuthenticationConverter.convert(httpServletRequest);
                 if (authRequest == null) {
@@ -90,8 +90,8 @@ public class EasyRestJwtAuthenticationFilter extends OncePerRequestFilter {
     public void setAuthenticationEntryPoint(AuthenticationEntryPoint authenticationEntryPoint) {
         this.authenticationEntryPoint = authenticationEntryPoint;
     }
-    
+
     public void setRequestHandler(EasyRestRequestHandler requestHandler) {
         this.requestHandler = requestHandler;
-    }    
+    }
 }
