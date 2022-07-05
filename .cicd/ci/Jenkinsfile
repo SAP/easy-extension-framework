@@ -13,7 +13,7 @@ pipeline {
         BOOSTERS_MAVEN_CREDENTIALS = credentials('cgi5u-ccv2inter1-maven')
     }
     parameters {
-        parameters { booleanParam(name: 'FAIL_UNSTABLE', defaultValue: true, description: 'If checked, unstable build will fail') }
+        booleanParam(name: 'FAIL_UNSTABLE', defaultValue: true, description: 'If checked, unstable build will fail')
     }
     stages {
         stage('Initialize') {
