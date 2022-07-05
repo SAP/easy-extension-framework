@@ -1,4 +1,5 @@
 def CURRENT_VERSION
+def FAIL_UNSTABLE
 
 pipeline {
     agent { label 'commerce'}
@@ -31,6 +32,8 @@ pipeline {
                         returnStdout: true
                     ).trim()
                     echo "Current version: $CURRENT_VERSION"
+                    FAIL_UNSTABLE = !CURRENT_VERSION.endsWith('-SNAPSHOT') && params.FAIL_UNSTABLE != null && params.FAIL_UNSTABLE
+                    echo "Fail if unstable: $FAIL_UNSTABLE"
                 }
             }                
         }
@@ -55,10 +58,9 @@ pipeline {
         stage('Run all tests') {
             steps {
                 script {
-                    def failBuildOnError = !CURRENT_VERSION.endsWith('-SNAPSHOT') && params.FAIL_UNSTABLE != null && params.FAIL_UNSTABLE
                     sh """
                     ./gradlew alltests \
-                        -PfailBuildOnError=$failBuildOnError
+                        -PfailBuildOnError=$FAIL_UNSTABLE
                     """
                 }
             }
@@ -78,6 +80,13 @@ pipeline {
                 }
                 // cleanup
                 sh 'rm -r hybris/bin/custom'
+            }
+        }
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: FAIL_UNSTABLE
+                }
             }
         }
         stage('Publish distribution') {
