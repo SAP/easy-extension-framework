@@ -6,19 +6,59 @@ plugins {
 }
 
 import mpern.sap.commerce.build.tasks.HybrisAntTask
+import mpern.sap.commerce.build.util.Version as HybrisVersion
+
+import pl.allegro.tech.build.axion.release.domain.TagNameSerializer
+import pl.allegro.tech.build.axion.release.domain.properties.TagProperties
+import pl.allegro.tech.build.axion.release.domain.scm.ScmPosition
+import com.github.zafarkhaja.semver.Version
+
+// Booster group
+group = "com.sap.cx.boosters"
+//SAP Commerce version
+val commerceVersion = "2105.11"
+// last SAP Commerce version known by booster
+val LAST_COMMERCE_VERSION = "2105"
+// list of boostersExtensions
+val customExtensions = listOf("easycore")
 
 hybris {
-  //SAP Commerce version to use
-  version.value("2105.11")
+  version.value(commerceVersion)
 
   antTaskDependencies.set(listOf("bootstrapPlatform"))
 }
 
-scmVersion {
-    versionCreator { version, position -> hybris.version.get() + "_" + version }
+fun decorateVersion(version: String): String {
+    val commerceVersion = HybrisVersion.parseVersion(hybris.version.get())
+    val commerceVersionWithoutPatch = commerceVersion.getDependencyVersion().substring(0, commerceVersion.getDependencyVersion().lastIndexOf("."))
+    return Version.valueOf(version).setBuildMetadata(commerceVersionWithoutPatch).toString()
 }
 
-group = "com.sap.cx.boosters"
+fun checkAndDecorateVersion(version: String, position: ScmPosition): String {
+    val commerceVersion = HybrisVersion.parseVersion(hybris.version.get())
+    val lastCommerceVersion = HybrisVersion.parseVersion(LAST_COMMERCE_VERSION)
+    if (!commerceVersion.equalsIgnorePatch(lastCommerceVersion)) {
+        val commerceVersionWithoutPatch = commerceVersion.getDependencyVersion().substring(0, commerceVersion.getDependencyVersion().lastIndexOf("."))
+        val branchPrefix = String.format("commerce/%s", commerceVersionWithoutPatch)
+        if (commerceVersion.compareTo(lastCommerceVersion) > 0) {
+            throw IllegalStateException(String.format("Current SAP Commerce version (%s) must be lower than LAST_COMMERCE_VERSION (%s).", commerceVersion, LAST_COMMERCE_VERSION))
+        } 
+        else if (!position.getBranch().startsWith(branchPrefix)) {
+            throw IllegalStateException(String.format("SAP Commerce version prior to %s must be defined in a dedicated branch prefixed by '%2s', e.g. %2s, %2s/release/1.0.x.",LAST_COMMERCE_VERSION, branchPrefix))
+        }
+    }
+    return decorateVersion(version)
+}
+
+scmVersion {
+    tag {
+        versionCreator { version, position -> checkAndDecorateVersion(version, position) }
+        initialVersion = TagProperties.InitialVersionSupplier({ _, _ -> decorateVersion("0.1.0") })
+        serialize = TagProperties.Serializer({ tagProperties, version -> TagNameSerializer.DEFAULT.serializer.apply(tagProperties, decorateVersion(version)) })
+    }
+}
+
+
 version = scmVersion.version
 
 repositories {
@@ -30,8 +70,6 @@ repositories {
           credentials(PasswordCredentials::class)
       }
 }
-
-val customExtensions = listOf("easycore")
 
 distributions {
     main {

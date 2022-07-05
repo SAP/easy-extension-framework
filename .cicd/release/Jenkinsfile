@@ -12,17 +12,6 @@ pipeline {
         GITHUB_CREDENTIALS = credentials('cx-beyond-serviceuser')
     }
     stages {
-        stage('Initialize') {
-            steps {
-                script {
-                    CURRENT_VERSION = sh (
-                        script: './gradlew currentVersion -q -Prelease.quiet',
-                        returnStdout: true
-                    ).trim()
-                    echo "Current version: $CURRENT_VERSION"
-                }
-            }                
-        }
         stage('Release') {
             steps {
                 script {
@@ -40,40 +29,54 @@ pipeline {
             steps {
                 script {
                     build "easycore-ci/${env.BRANCH_NAME}"
-                    currentBuild.displayName = CURRENT_VERSION
-                    currentBuild.description = "Release build for version $CURRENT_VERSION"
                 }
             }
         }
         stage('Mark next version') {
             steps {
                 script {
-                    def releaseIncrementer="incrementPatch"
                     if (params.NEXT_VERSION_INCREMENT != null) {
-                        switch (params.NEXT_VERSION_INCREMENT) {
-                            case 'patch':
-                                releaseIncrementer="incrementPatch"
-                                break;
-                            case 'minor':
-                                releaseIncrementer="incrementMinor"
-                                break;
-                            case 'major':
-                                releaseIncrementer="incrementMajor"
-                                break;
-                            default:
-                                error "Unsupported version increment: $NEXT_VERSION_INCREMENT"
-
+                        if (params.NEXT_VERSION_INCREMENT != 'patch') {
+                            def releaseIncrementer=""
+                            switch (params.NEXT_VERSION_INCREMENT) {
+                                case 'minor':
+                                    releaseIncrementer="incrementMinor"
+                                    break;
+                                case 'major':
+                                    releaseIncrementer="incrementMajor"
+                                    break;
+                                default:
+                                    error "Unsupported version increment: $NEXT_VERSION_INCREMENT"
+                            }
+                            sh """
+                            ./gradlew markNextVersion \
+                                -Prelease.disableChecks \
+                                -Prelease.pushTagsOnly \
+                                -Prelease.incrementer=$releaseIncrementer \
+                                -Prelease.customUsername=$GITHUB_CREDENTIALS_USR \
+                                -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW" \
+                            """
+                        } else {
+                            echo 'Ignoring mark next version for patch increment'
                         }
+                    } else {
+                        error 'NEXT_VERSION_INCREMENT is mandatory'
                     }
-                    sh """
-                    ./gradlew markNextVersion \
-                        -Prelease.disableChecks \
-                        -Prelease.pushTagsOnly \
-                        -Prelease.customUsername=$GITHUB_CREDENTIALS_USR \
-                        -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW"
-                    """
                 }
             }
+        }
+    }
+    post {
+        always {
+            script {
+                currentBuild.keepLog = true
+                CURRENT_VERSION = sh (
+                    script: './gradlew currentVersion -q -Prelease.quiet',
+                    returnStdout: true
+                ).trim()
+                currentBuild.displayName += "-" + CURRENT_VERSION
+                currentBuild.description = "Release for version $CURRENT_VERSION"
+            }            
         }
     }
 }
