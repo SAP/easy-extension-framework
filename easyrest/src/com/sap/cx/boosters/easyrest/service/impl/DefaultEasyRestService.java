@@ -229,6 +229,8 @@ public class DefaultEasyRestService implements EasyRestService {
         }
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            // Disallow DTDs to prevent XEE
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             DocumentBuilder builder = factory.newDocumentBuilder();
             builder.parse(new ByteArrayInputStream(xmlBody.getBytes()));
         }catch (ParserConfigurationException | IOException | SAXException e) {
