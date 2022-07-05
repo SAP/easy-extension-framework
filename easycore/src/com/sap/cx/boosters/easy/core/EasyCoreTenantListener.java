@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import de.hybris.platform.core.Tenant;
@@ -14,7 +15,7 @@ import org.slf4j.LoggerFactory;
 
 public class EasyCoreTenantListener implements TenantListener {
     private static final Logger LOG = LoggerFactory.getLogger(EasyCoreTenantListener.class);
-    public static final String EASY_REPOSITORY_SECRET = "easy.repository.secret";
+    private static final String MAIN = "main";
 
     private final Tenant currentTenant;
     private final EasyExtensionService easyExtensionService;
@@ -38,7 +39,7 @@ public class EasyCoreTenantListener implements TenantListener {
                 if (easyExtensionService.loadEasyExtensionsAtStartup())
                 {
                     LOG.info("Easy Core start");
-                    easyExtensionService.reloadEasyExtensions(configurationService.getConfiguration().getString(EASY_REPOSITORY_SECRET));
+                    easyExtensionService.reloadEasyExtensions(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, MAIN));
                 }
             }
             catch (final EasyCoreException e)

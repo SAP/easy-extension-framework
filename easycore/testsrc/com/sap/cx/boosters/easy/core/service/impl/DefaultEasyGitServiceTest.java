@@ -48,10 +48,9 @@ public class DefaultEasyGitServiceTest
 	{
 		MockitoAnnotations.initMocks(this);
 		when(configurationService.getConfiguration()).thenReturn(configuration);
-		when(configuration.getString("easy.extensions_repo.url"))
+		when(configuration.getString("easy.repository.url"))
 				.thenReturn("https://github.com/YannickRobin/easy_extensions_demo.git");
-		when(configuration.getString("easy.extensions_repo.branch")).thenReturn("");
-
+		when(configuration.getString("easy.repository.branch","")).thenReturn("main");
 		easyGitService = new DefaultEasyGitService();
 		easyGitService.setConfigurationService(configurationService);
 	}
@@ -61,7 +60,7 @@ public class DefaultEasyGitServiceTest
 	{
 		// given
 		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
-		final String repoBranch = "";
+		final String repoBranch = "main";
 		final String path = getEmptyTempDir();
 
 		// when
@@ -77,7 +76,7 @@ public class DefaultEasyGitServiceTest
 	{
 		// given
 		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
-		final String repoBranch = "";
+		final String repoBranch = "main";
 		final String path = getEmptyTempDir();
 
 		// when
@@ -110,7 +109,7 @@ public class DefaultEasyGitServiceTest
 	{
 		// given
 		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
-		final String repoBranch = "test";
+		final String repoBranch = "main";
 		final String path = getEmptyTempDir();
 
 		// when
@@ -126,7 +125,7 @@ public class DefaultEasyGitServiceTest
 	{
 		// given
 		final String repoURL = "InvalidURL";
-		final String repoBranch = "";
+		final String repoBranch = "main";
 		final String path = getEmptyTempDir();
 
 		// when
@@ -141,14 +140,14 @@ public class DefaultEasyGitServiceTest
 	{
 		// given
 		final String repoURL = "https://github.com/eclipse/jgit_auth_required.git";
-		final String repoBranch = "";
+		final String repoBranch = "main";
 		final String path = getEmptyTempDir();
 
 		// when
 		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
 		// then
-		assertEquals(GIT_STATUS.AUTHENTICATION_REQUIRED, status);
+		assertEquals(GIT_STATUS.NOT_AUTHORIZED, status);
 	}
 
 	@Test
@@ -172,7 +171,10 @@ public class DefaultEasyGitServiceTest
 
 		try
 		{
-			FileUtils.deleteDirectory(tmpDir);
+			if(tmpDir.exists()) {
+				FileUtils.cleanDirectory(tmpDir.getParentFile());
+			}
+			new File(tmpDir, "objects").mkdirs();
 		}
 		catch (final IOException e)
 		{

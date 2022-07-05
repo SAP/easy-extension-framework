@@ -87,9 +87,7 @@ public class DefaultEasyGitService implements EasyGitService {
             } catch (final InvalidRemoteException ire) {
                 return GIT_STATUS.INVALID_URL;
             } catch (final TransportException te) {
-                if (LOG.isInfoEnabled()) {
-                    LOG.info(String.format("could not fetch git repository from URL %s, and branch %s", repoURL, repoBranch), te);
-                }
+                LOG.info("could not fetch git repository from URL {}, and branch {}", repoURL, repoBranch, te);
                 return printGitStatus(te);
             } catch (final IOException | GitAPIException exception) {
                 throw new EasyCoreException(exception.getMessage(), exception);
