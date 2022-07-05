@@ -1,7 +1,7 @@
 def CURRENT_VERSION
 
 pipeline {
-    agent any
+    agent { label 'commerce'}
     parameters {
         choice(name: 'NEXT_VERSION_INCREMENT', choices: ['patch', 'minor', 'major'], description: 'patch(x.y.z+1), minor(x.y+1.0), major(x+1.0.0)')
         parameters { booleanParam(name: 'FAIL_UNSTABLE', defaultValue: true, description: 'If checked, unstable build will fail') }

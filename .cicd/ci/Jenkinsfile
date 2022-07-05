@@ -1,7 +1,7 @@
 def CURRENT_VERSION
 
 pipeline {
-    agent any
+    agent { label 'commerce'}
     tools {
         jdk 'sapmachine-11' 
     }
