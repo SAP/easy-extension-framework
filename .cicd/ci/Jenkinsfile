@@ -40,7 +40,7 @@ pipeline {
         stage('Build') {
             steps {
                 sh """
-                ./gradlew yclean ybuild \
+                ./gradlew clean yclean ybuild \
                     -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
                     -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW
                 """
@@ -94,7 +94,7 @@ pipeline {
         stage('Publish distribution') {
             steps {
                 sh """
-                ./gradlew clean publish \
+                ./gradlew publish \
                     -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
                     -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW \
                     -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
@@ -106,6 +106,7 @@ pipeline {
     post {
         always {
             junit 'hybris/log/junit/**/*.xml'
+            publishCoverage adapters: [jacocoAdapter('build/reports/jacoco/jacocoAllTestsReport/jacocoAllTestsReport.xml')]
             script {
                 if (!CURRENT_VERSION.endsWith('-SNAPSHOT')) {
                     currentBuild.keepLog = true
