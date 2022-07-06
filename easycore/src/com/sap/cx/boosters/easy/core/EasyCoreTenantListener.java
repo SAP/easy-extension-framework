@@ -50,7 +50,8 @@ public class EasyCoreTenantListener implements TenantListener {
             }
             catch (final EasyCoreException e)
             {
-                LOG.error("Error occurred while reloading the easy extensions. Failed to load on startup!", e);
+                LOG.error("Error occurred while reloading the easy extensions. {}", e.getMessage());
+                LOG.debug("Error occurred while reloading the easy extensions. Failed to load on startup!", e);
             }
         }
     }

@@ -88,60 +88,58 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 	@Override
 	public void reloadEasyExtensions(final String secret) throws EasyCoreException
 	{
-		LOG.info("Reloading Easy Extensions...");
 		reloadEasyExtensions(PULL_REPO_ENABLED, INIT_PROPERTIES_ENABLED, LOAD_BEANS_ENABLED, INIT_SCRIPTS_ENABLED,
 				INIT_IMPEX_ENABLED, secret);
-		LOG.info("Easy Extensions reloaded");
 	}
 
 	@Override
 	public synchronized void reloadEasyExtensions(final boolean pullRepo, final boolean initProperties, final boolean loadBeans,
 												  final boolean initScript, final boolean initImpex, final String secret) throws EasyCoreException
 	{
-		if (pullRepo)
-		{
-			LOG.info("Pulling Easy repository...");
-			easyGitService.pullRepo(easyGitService.getEasyExtensionsDir(), secret);
+		if(easyEnabled()) {
+			LOG.info("Reloading Easy Extensions...");
+			if (pullRepo) {
+				LOG.info("Pulling Easy repository...");
+				easyGitService.pullRepo(easyGitService.getEasyExtensionsDir(), secret);
+			}
+
+			final File easyExtensionsDir = new File(easyGitService.getEasyExtensionsDir());
+			easyExtensions = Collections.synchronizedList(new ArrayList<>());
+
+			executeReload(initProperties, loadBeans, initScript, initImpex, easyExtensionsDir);
+			LOG.info("Easy Extensions reloaded");
+		}else{
+			throw new EasyCoreException("Easy extensions redeployment is not enabled in the current setup!");
 		}
+	}
 
-		final File easyExtensionsDir = new File(easyGitService.getEasyExtensionsDir());
-		easyExtensions = Collections.synchronizedList(new ArrayList<>());
-
+	private void executeReload(boolean initProperties, boolean loadBeans, boolean initScript, boolean initImpex, File easyExtensionsDir) {
 		int parallelism = ForkJoinPool.getCommonPoolParallelism();
 		final String sParallelism = configurationService.getConfiguration()
 				.getString(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM);
-		if (StringUtils.isNotEmpty(sParallelism))
-		{
+		if (StringUtils.isNotEmpty(sParallelism)) {
 			parallelism = Integer.parseInt(sParallelism);
 		}
-
 		final ForkJoinPool reloadEasyExtensionsThreadPool = new ForkJoinPool(parallelism, EasyForkJoinWorkerThread::new, null,
 				false);
 
-		try
-		{
+		try {
 			final Tenant currentTenant = Registry.getCurrentTenant();
 
 			reloadEasyExtensionsThreadPool
 					.submit(
 							() -> Arrays.stream(Objects.requireNonNull(easyExtensionsDir.listFiles())).filter(fold -> Files.isDirectory(fold.toPath()))
 									.filter(fold -> {
-										try
-										{
+										try {
 											return !Files.isHidden(fold.toPath());
-										}
-										catch (final IOException e)
-										{
-											LOG.warn(String.format("skipping file: %s. Could not read", fold));
+										} catch (final IOException e) {
+											LOG.warn("skipping file: {}. Could not read", fold);
 											return false;
 										}
 									}).parallel().forEach(easyExtension -> loadEasyExtension(currentTenant, easyExtension, initProperties, loadBeans, initImpex, initScript)));
-		}
-		finally
-		{
+		} finally {
 			reloadEasyExtensionsThreadPool.shutdown();
 		}
-
 	}
 
 	private void loadEasyExtension(final Tenant tenant, final File easyExtensionDir, final boolean initProperties,
@@ -279,9 +277,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 		}
 		try {
 			final Field f = ContextLoader.class.getDeclaredField("currentContextPerThread");
-			f.setAccessible(true);
+			f.setAccessible(true); //NOSONAR - There is no other ways around
 
-
+			@SuppressWarnings("unchecked")
 			final Map<ClassLoader, WebApplicationContext> contexts = (Map<ClassLoader, WebApplicationContext>) f
 					.get(HybrisContextLoaderListener.class);
 
@@ -516,6 +514,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService
 			//To prevent classloader issue with JAXB
 			setContextClassLoader(Thread.currentThread().getContextClassLoader());
 		}
+	}
+
+	private boolean easyEnabled(){
+		return configurationService.getConfiguration().getBoolean("easy.enabled", true);
 	}
 
 }

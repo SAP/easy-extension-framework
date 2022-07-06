@@ -88,7 +88,8 @@ public class EasyExtensionController
 		}
 		catch (final Exception ex)
 		{
-			LOG.error("Redeploy Extensions Failed: ", ex);
+			LOG.error("Redeploy Extensions Failed. {}. Please check the debug logs for more details..", ex.getMessage());
+			LOG.debug("Redeploy Extensions Failed.", ex);
 			return "configparam.redeploy.ext.error";
 		}
 
