@@ -39,6 +39,7 @@ public class DefaultEasyGitService implements EasyGitService {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyGitService.class);
 
     private static final String EASY_EXTENSIONS_SUB_DIR = "easy_extensions";
+    public static final String OBJECTS = "objects";
 
     private ConfigurationService configurationService;
 
@@ -126,6 +127,8 @@ public class DefaultEasyGitService implements EasyGitService {
      */
     private Git getRepo(final String repoURL, final String branch, final String destFolder) throws EasyCoreException {
         final File directory = Paths.get(destFolder).toFile();
+        // Create objects directory for validation
+        new File(directory, OBJECTS).mkdirs();
         try (final Git git = open(directory)) {
             if (StringUtils.equalsIgnoreCase(branch, git.getRepository().getBranch())) {
                 git.checkout().setName(branch).call();
