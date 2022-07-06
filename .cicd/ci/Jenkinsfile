@@ -28,7 +28,7 @@ pipeline {
                 ])
                 script {
                     CURRENT_VERSION = sh (
-                        script: './gradlew currentVersion -q -Prelease.quiet',
+                        script: './gradlew clean currentVersion -q -Prelease.quiet',
                         returnStdout: true
                     ).trim()
                     echo "Current version: $CURRENT_VERSION"
@@ -40,7 +40,7 @@ pipeline {
         stage('Build') {
             steps {
                 sh """
-                ./gradlew clean yclean ybuild \
+                ./gradlew yclean ybuild \
                     -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
                     -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW
                 """
