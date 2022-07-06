@@ -42,10 +42,10 @@ fun checkAndDecorateVersion(version: String, position: ScmPosition): String {
         val commerceVersionWithoutPatch = commerceVersion.getDependencyVersion().substring(0, commerceVersion.getDependencyVersion().lastIndexOf("."))
         val branchPrefix = String.format("commerce/%s", commerceVersionWithoutPatch)
         if (commerceVersion.compareTo(lastCommerceVersion) > 0) {
-            throw IllegalStateException(String.format("Current SAP Commerce version (%s) must be lower than LAST_COMMERCE_VERSION (%s).", commerceVersion, LAST_COMMERCE_VERSION))
+            throw IllegalStateException("Current SAP Commerce version (${commerceVersion}) must be lower than LAST_COMMERCE_VERSION (${LAST_COMMERCE_VERSION}).")
         } 
         else if (!position.getBranch().startsWith(branchPrefix)) {
-            throw IllegalStateException(String.format("SAP Commerce version prior to %s must be defined in a dedicated branch prefixed by '%2s', e.g. %2s, %2s/release/1.0.x.",LAST_COMMERCE_VERSION, branchPrefix))
+            throw IllegalStateException("SAP Commerce version prior to ${LAST_COMMERCE_VERSION} must be defined in a dedicated branch prefixed by '${branchPrefix}', e.g. ${branchPrefix}, ${branchPrefix}/release/1.0.x.")
         }
     }
     return decorateVersion(version)
@@ -132,8 +132,8 @@ tasks.register<HybrisAntTask>("alltests") {
 
 tasks.register<JacocoReport>("jacocoAllTestsReport") {
     executionData("${buildDir}/jacoco/alltests.exec")
-    sourceDirectories.from(customExtensions.flatMap { listOf("${projectDir}/${it}/src", "${projectDir}/${it}/hac/src", "${projectDir}/${it}/web/src", "${projectDir}/${it}/backoffice/src") })
-    classDirectories.from(customExtensions.flatMap { listOf("${projectDir}/${it}/classes", "${projectDir}/${it}/hac/classes", "${projectDir}/${it}/web/classes", "${projectDir}/${it}/backoffice/classes") })
+    sourceDirectories.from(customExtensions.flatMap { listOf("${projectDir}/${it}/src", "${projectDir}/${it}/web/src") })
+    classDirectories.from(customExtensions.flatMap { listOf("${projectDir}/${it}/classes", "${projectDir}/${it}/web/classes") })
     reports {
         xml.required.set(true)
         html.required.set(true)
