@@ -16,7 +16,6 @@ import org.slf4j.LoggerFactory;
 
 public class EasyCoreTenantListener implements TenantListener {
     private static final Logger LOG = LoggerFactory.getLogger(EasyCoreTenantListener.class);
-    private static final String MAIN = "main";
 
     private final Tenant currentTenant;
     private final EasyExtensionService easyExtensionService;
