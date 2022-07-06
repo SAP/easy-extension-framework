@@ -41,7 +41,7 @@ public class EasyCoreTenantListener implements TenantListener {
                 {
                     if(StringUtils.isNotEmpty(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL))) {
                         LOG.info("Reloading the easy extensions with startup...");
-                        easyExtensionService.reloadEasyExtensions(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, MAIN));
+                        easyExtensionService.reloadEasyExtensions(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET));
                         LOG.info("Reloading the easy extensions completed.");
                     }else{
                         LOG.info("Easy extensions repository is not configured. Skipping the load of easy extensions on startup...");
