@@ -1,4 +1,5 @@
 def CURRENT_VERSION
+def FAIL_UNSTABLE
 
 pipeline {
     agent { label 'commerce'}
@@ -27,10 +28,12 @@ pipeline {
                 ])
                 script {
                     CURRENT_VERSION = sh (
-                        script: './gradlew currentVersion -q -Prelease.quiet',
+                        script: './gradlew clean currentVersion -q -Prelease.quiet',
                         returnStdout: true
                     ).trim()
                     echo "Current version: $CURRENT_VERSION"
+                    FAIL_UNSTABLE = !CURRENT_VERSION.endsWith('-SNAPSHOT') && params.FAIL_UNSTABLE != null && params.FAIL_UNSTABLE
+                    echo "Fail if unstable: $FAIL_UNSTABLE"
                 }
             }                
         }
@@ -55,10 +58,11 @@ pipeline {
         stage('Run all tests') {
             steps {
                 script {
-                    def failBuildOnError = !CURRENT_VERSION.endsWith('-SNAPSHOT') && params.FAIL_UNSTABLE != null && params.FAIL_UNSTABLE
                     sh """
                     ./gradlew alltests \
-                        -PfailBuildOnError=$failBuildOnError
+                        -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
+                        -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW \
+                        -PfailBuildOnError=$FAIL_UNSTABLE
                     """
                 }
             }
@@ -80,10 +84,17 @@ pipeline {
                 sh 'rm -r hybris/bin/custom'
             }
         }
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: FAIL_UNSTABLE
+                }
+            }
+        }
         stage('Publish distribution') {
             steps {
                 sh """
-                ./gradlew clean publish \
+                ./gradlew publish \
                     -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
                     -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW \
                     -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
@@ -95,6 +106,7 @@ pipeline {
     post {
         always {
             junit 'hybris/log/junit/**/*.xml'
+            publishCoverage adapters: [jacocoAdapter('build/reports/jacoco/jacocoAllTestsReport/jacocoAllTestsReport.xml')]
             script {
                 if (!CURRENT_VERSION.endsWith('-SNAPSHOT')) {
                     currentBuild.keepLog = true
