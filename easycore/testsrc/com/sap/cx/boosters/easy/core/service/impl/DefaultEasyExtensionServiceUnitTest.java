@@ -1,0 +1,86 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
+package com.sap.cx.boosters.easy.core.service.impl;
+
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.service.EasyGitService;
+import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import org.apache.commons.configuration.Configuration;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Matchers.anyString;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.MockitoAnnotations.initMocks;
+
+@UnitTest
+public class DefaultEasyExtensionServiceUnitTest {
+
+    private static final String EASY_ENABLED = "easy.enabled";
+    private static final String SECRET = "secret";
+    private static final String EXTENSION_DIR = "extensionDir";
+    @Mock
+    private ConfigurationService configurationService;
+
+    @Mock
+    private EasyGitService easyGitService;
+
+    @Mock
+    private Configuration configuration;
+
+    @InjectMocks
+    private EasyExtensionService easyExtensionService;
+
+    @Before
+    public void setUp() {
+        easyExtensionService = new DefaultEasyExtensionService();
+        initMocks(this);
+
+        given(configurationService.getConfiguration()).willReturn(configuration);
+    }
+
+    @Test(expected = EasyCoreException.class)
+    public void reloadEasyExtensions_EasyDisabled() throws EasyCoreException {
+        given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.FALSE);
+
+        easyExtensionService.reloadEasyExtensions(SECRET);
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void reloadEasyExtensions() throws EasyCoreException {
+        given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.TRUE);
+        String secret = SECRET;
+        String extensionDir = EXTENSION_DIR;
+        given(easyGitService.getEasyExtensionsDir()).willReturn(extensionDir);
+        easyExtensionService.reloadEasyExtensions(secret);
+
+        verify(easyGitService, times(1)).pullRepo(extensionDir, secret);
+    }
+
+    @Test(expected = EasyCoreException.class)
+    public void testReloadEasyExtensionsWithParameters_EasyDisabled() throws EasyCoreException {
+        given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.FALSE);
+
+        easyExtensionService.reloadEasyExtensions(true, true, true, true, true, SECRET);
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void testReloadEasyExtensionsWithParameters() throws EasyCoreException {
+        given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.TRUE);
+        String secret = SECRET;
+        String extensionDir = EXTENSION_DIR;
+        given(easyGitService.getEasyExtensionsDir()).willReturn(extensionDir);
+        easyExtensionService.reloadEasyExtensions(true, true, true, true, true, secret);
+
+        verify(easyGitService, times(1)).pullRepo(extensionDir, secret);
+    }
+
+}
