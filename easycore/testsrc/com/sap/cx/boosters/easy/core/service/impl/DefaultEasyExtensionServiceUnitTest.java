@@ -54,13 +54,17 @@ public class DefaultEasyExtensionServiceUnitTest {
         easyExtensionService.reloadEasyExtensions(SECRET);
     }
 
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void reloadEasyExtensions() throws EasyCoreException {
         given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.TRUE);
         String secret = SECRET;
         String extensionDir = EXTENSION_DIR;
         given(easyGitService.getEasyExtensionsDir()).willReturn(extensionDir);
-        easyExtensionService.reloadEasyExtensions(secret);
+        try {
+            easyExtensionService.reloadEasyExtensions(secret);
+        } catch (IllegalStateException exception) {
+            // Possible exception if the test is executed without an active tenant.
+        }
 
         verify(easyGitService, times(1)).pullRepo(extensionDir, secret);
     }
@@ -72,14 +76,17 @@ public class DefaultEasyExtensionServiceUnitTest {
         easyExtensionService.reloadEasyExtensions(true, true, true, true, true, SECRET);
     }
 
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void testReloadEasyExtensionsWithParameters() throws EasyCoreException {
         given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.TRUE);
         String secret = SECRET;
         String extensionDir = EXTENSION_DIR;
         given(easyGitService.getEasyExtensionsDir()).willReturn(extensionDir);
-        easyExtensionService.reloadEasyExtensions(true, true, true, true, true, secret);
-
+        try {
+            easyExtensionService.reloadEasyExtensions(true, true, true, true, true, secret);
+        } catch (IllegalStateException exception) {
+            // Possible exception if the test is executed without an active tenant.
+        }
         verify(easyGitService, times(1)).pullRepo(extensionDir, secret);
     }
 
