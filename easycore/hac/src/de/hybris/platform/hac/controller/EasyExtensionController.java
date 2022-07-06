@@ -3,31 +3,6 @@
  */
 package de.hybris.platform.hac.controller;
 
-import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.event.EventService;
-
-import java.lang.invoke.MethodHandles;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-
-import javax.annotation.Resource;
-
-import org.apache.commons.configuration.Configuration;
-import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.util.FileSystemUtils;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
@@ -35,6 +10,21 @@ import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.event.EventService;
+import org.apache.commons.configuration.Configuration;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 
 @Controller
@@ -78,11 +68,9 @@ public class EasyExtensionController
 		model.addAttribute("userId", userId);
 		model.addAttribute("secret", secret);
 
-		final List<EasyExtension> extensions = new ArrayList<>();
-
 		if (StringUtils.isNotEmpty(repoURL) && StringUtils.isNotEmpty(repoBranch))
 		{
-			extensions.addAll(getExtensionService().getEasyExtensions());
+			final List<EasyExtension> extensions = new ArrayList<>(getExtensionService().getEasyExtensions());
 			model.addAttribute("easyExtensions", extensions);
 		}
 		return "easyextensions";
@@ -90,8 +78,7 @@ public class EasyExtensionController
 
 	@PostMapping("redeployExtns")
 	@ResponseBody
-	public String redeployExtensions(@RequestParam(required = false)
-	final String secret, final Model model)
+	public String redeployExtensions(@RequestParam(required = false) final String secret)
 	{
 		try
 		{
@@ -106,17 +93,6 @@ public class EasyExtensionController
 		}
 
 		return "configparam.redeploy.ext.event.success";
-	}
-
-	protected GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret)
-			throws Exception
-	{
-		LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
-		final String tmpdir = Files.createTempDirectory("gitValidations").toFile().getAbsolutePath();
-
-		final GIT_STATUS result = easyGitService.pullRepo(repoURL, repoBranch, tmpdir, userId, secret);
-		FileSystemUtils.deleteRecursively(Paths.get(tmpdir));
-		return result;
 	}
 
 	@PostMapping("configUpdate")
@@ -134,13 +110,12 @@ public class EasyExtensionController
 		final String currUserId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID);
 		final String currSecret = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET);
 
-		final GIT_STATUS result = validate(repoURL, repoBranch, userId, secret);
+		final GIT_STATUS result = easyGitService.validate(repoURL, repoBranch, userId, secret);
 
 		// wrong repo configuration
 		if (!GIT_STATUS.DONE.equals(result))
 		{
-			LOG.warn("could not pull repository with given credentials. Error: {}, URL: {}, branch: {}, ", result, repoURL,
-					repoBranch, userId);
+			LOG.warn("could not pull repository with given credentials. Error: {}, URL: {}, branch: {}", result, repoURL, repoBranch);
 			return result.name();
 		}
 		// send successful information when it is validated and data haven't been changed
@@ -189,29 +164,11 @@ public class EasyExtensionController
 	}
 
 	/**
-	 * @param extensionService
-	 *           the extensionService to set
-	 */
-	public void setExtensionService(final EasyExtensionService extensionService)
-	{
-		this.extensionService = extensionService;
-	}
-
-	/**
 	 * @return the configurationService
 	 */
 	public ConfigurationService getConfigurationService()
 	{
 		return configurationService;
-	}
-
-	/**
-	 * @param configurationService
-	 *           the configurationService to set
-	 */
-	public void setConfigurationService(final ConfigurationService configurationService)
-	{
-		this.configurationService = configurationService;
 	}
 
 }
