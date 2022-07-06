@@ -8,6 +8,8 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
 import de.hybris.platform.servicelayer.internal.dao.AbstractItemDao;
 import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
+import de.hybris.platform.servicelayer.search.FlexibleSearchService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -20,7 +22,7 @@ import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParamete
  *
  */
 @Component("easyrestDao")
-public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
+public class EasyRestDaoImpl implements EasyRestDao {
 
 	private static final String FSQ_SELECT_PREFIX = "SELECT {";
 
@@ -38,11 +40,14 @@ public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
 	private static final String FIND_EASY_REST_BY_PATH_AND_METHOD_QUERY = FSQ_SELECT_PREFIX +
 			EasyRestModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + FSQ_WHERE_LITERAL + EasyRestModel.PATH
 			+ "} = ?path AND {" + EasyRestModel.METHOD + "} = ?method";
+
+	@Autowired
+	private FlexibleSearchService flexibleSearchService;
 	
 	@Override
 	public List<EasyRestModel> findAllEasyRests() {
 		final FlexibleSearchQuery flexibleSearchQuery = new FlexibleSearchQuery(FIND_ALL_EASY_REST_QUERY);
-		return getFlexibleSearchService().<EasyRestModel> search(flexibleSearchQuery).getResult();
+		return flexibleSearchService.<EasyRestModel> search(flexibleSearchQuery).getResult();
 	}	
 
 	@Override
@@ -56,7 +61,7 @@ public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
 		final FlexibleSearchQuery flexibleSearchQuery = new FlexibleSearchQuery(
 				FIND_EASY_REST_BY_PATH_QUERY, queryParams);
 		
-		return getFlexibleSearchService().<EasyRestModel> search(flexibleSearchQuery).getResult();
+		return flexibleSearchService.<EasyRestModel> search(flexibleSearchQuery).getResult();
 	}
 	
 	@Override
@@ -73,7 +78,7 @@ public class EasyRestDaoImpl extends AbstractItemDao implements EasyRestDao {
 				FIND_EASY_REST_BY_PATH_AND_METHOD_QUERY, queryParams);
 		
 		try {
-			return getFlexibleSearchService().searchUnique(flexibleSearchQuery);
+			return flexibleSearchService.searchUnique(flexibleSearchQuery);
 		} catch (ModelNotFoundException exception)
 		{
 			return null;
