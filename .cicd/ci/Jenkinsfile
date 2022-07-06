@@ -2,12 +2,17 @@ def CURRENT_VERSION
 def FAIL_UNSTABLE
 
 pipeline {
-    agent { label 'commerce'}
+    agent { label 'commerce' }
     tools {
         jdk 'sapmachine-11' 
     }
     options {
         buildDiscarder(logRotator(artifactDaysToKeepStr: '7', artifactNumToKeepStr: '10'))
+        throttleJobProperty(
+            categories: ['commerce'],
+            throttleEnabled: true,
+            throttleOption: 'category'
+        )
     }
     environment {
         SAP_MAVEN_CREDENTIALS = credentials('sap-maven-credentials')
@@ -110,7 +115,7 @@ pipeline {
             script {
                 if (!CURRENT_VERSION.endsWith('-SNAPSHOT')) {
                     currentBuild.keepLog = true
-                    currentBuild.displayName = CURRENT_VERSION
+                    currentBuild.displayName += " - v" + CURRENT_VERSION
                     currentBuild.description = "Release build for version $CURRENT_VERSION"
                 }
             }

@@ -9,6 +9,13 @@ pipeline {
     tools {
         jdk 'sapmachine-11' 
     }
+    options {
+        throttleJobProperty(
+            categories: ['commerce'],
+            throttleEnabled: true,
+            throttleOption: 'category'
+        )
+    }
     environment {
         GITHUB_CREDENTIALS = credentials('cx-beyond-serviceuser')
     }
@@ -71,7 +78,7 @@ pipeline {
                     script: './gradlew currentVersion -q -Prelease.quiet',
                     returnStdout: true
                 ).trim()
-                currentBuild.displayName += "-" + CURRENT_VERSION
+                currentBuild.displayName += " - v" + CURRENT_VERSION
                 currentBuild.description = "Release for version $CURRENT_VERSION"
             }            
         }
