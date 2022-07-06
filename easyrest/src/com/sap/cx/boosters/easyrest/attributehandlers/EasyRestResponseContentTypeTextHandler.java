@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.attributehandlers;
 
 import javax.ws.rs.core.MediaType;
@@ -14,9 +18,9 @@ public class EasyRestResponseContentTypeTextHandler implements DynamicAttributeH
 		String contentTypeText = null;
 		
 		ResponseContentType contentType = model.getContentType();
-		if (contentType == null)
-			return null;		
-		
+		if (contentType == null) {
+			return null;
+		}
 		switch (contentType) {
         case TEXT:
         	contentTypeText = MediaType.TEXT_PLAIN;

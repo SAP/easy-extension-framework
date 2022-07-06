@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest;
 
 import java.io.InputStream;
@@ -13,10 +17,7 @@ public class EasyRestResponse implements Serializable {
     
     private Map<String, String> headers;
 
-    private InputStream stream;
-
-    public EasyRestResponse() {
-    }
+    private transient InputStream stream;
 
     public Integer getResponseCode() {
         return code;

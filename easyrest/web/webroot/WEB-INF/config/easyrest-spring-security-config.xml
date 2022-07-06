@@ -51,7 +51,6 @@
     </beans:bean>
 
     <beans:bean id="coreAuthenticationProvider" class="de.hybris.platform.spring.security.CoreAuthenticationProvider">
-        <!-- <beans:property name="preAuthenticationChecks" ref="corePreAuthenticationChecks" /> -->
         <beans:property name="userDetailsService" ref="coreUserDetailsService" />
     </beans:bean>
 
@@ -116,6 +115,7 @@
         <beans:property name="userService" ref="userService" />
         <beans:property name="flexibleSearchService" ref="flexibleSearchService" />
         <beans:property name="searchRestrictionService" ref="searchRestrictionService" />
+        <beans:property name="sessionService" ref="sessionService"/>
     </beans:bean>
 
     <beans:bean id="compositeEasyRestAuthFilter" class="org.springframework.web.filter.CompositeFilter">

@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.filter;
 
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
@@ -24,8 +28,8 @@ import java.io.IOException;
 public class EasyRestBasicAuthenticationFilter extends BasicAuthenticationFilter {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestBasicAuthenticationFilter.class);
-    
-	private EasyRestRequestHandler requestHandler;
+
+    private EasyRestRequestHandler requestHandler;
 
     public EasyRestBasicAuthenticationFilter(AuthenticationManager authenticationManager, AuthenticationEntryPoint authenticationEntryPoint) {
         super(authenticationManager, authenticationEntryPoint);
@@ -41,7 +45,7 @@ public class EasyRestBasicAuthenticationFilter extends BasicAuthenticationFilter
             //retrieve the EasyRest item as query its configured AuthenticationMethod
             EasyRestModel easyRestModel = requestHandler.getEasyRest();
 
-            if (easyRestModel != null && easyRestModel.getAuthenticationMethod().equals(AuthenticationMethod.BASIC_AUTH)) {
+            if (easyRestModel != null && easyRestModel.getAuthenticationMethod() == AuthenticationMethod.BASIC_AUTH) {
                 //if BasicAuth Header is not found, then it should throw exception and fail the authentication
                 UsernamePasswordAuthenticationToken authRequest = new BasicAuthenticationConverter().convert(request);
                 if (authRequest == null) {
@@ -54,15 +58,14 @@ public class EasyRestBasicAuthenticationFilter extends BasicAuthenticationFilter
             }
         } catch (AuthenticationException failed) {
             SecurityContextHolder.clearContext();
-            LOG.debug("Authentication request for failed: " + failed);
+            LOG.debug("Authentication request for failed", failed);
             this.onUnsuccessfulAuthentication(request, response, failed);
             getAuthenticationEntryPoint().commence(request, response, failed);
-            return;
         }
     }
-    
+
     public void setRequestHandler(EasyRestRequestHandler requestHandler) {
         this.requestHandler = requestHandler;
-    }   
+    }
 
 }

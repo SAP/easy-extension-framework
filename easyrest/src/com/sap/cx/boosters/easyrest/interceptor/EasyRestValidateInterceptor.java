@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.interceptor;
 
 import javax.annotation.Resource;
@@ -17,20 +21,17 @@ public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRest
 	@Override
 	public void onValidate(EasyRestModel easyRestModel, InterceptorContext ctx) throws InterceptorException {
 	
-		if (!easyRestService.isValidJSON(easyRestModel.getSwaggerParameters()))
+		if (easyRestService.isValidJSON(easyRestModel.getSwaggerParameters()))
 		{
-			InterceptorException ie = new InterceptorException("Swagger Parameters is not a valid JSON format");
-			throw ie;
+			throw new InterceptorException("Swagger Parameters is not a valid JSON format");
 		}
-		if (!easyRestService.isValidJSON(easyRestModel.getSwaggerRequestBody()))
+		if (easyRestService.isValidJSON(easyRestModel.getSwaggerRequestBody()))
 		{
-			InterceptorException ie = new InterceptorException("Swagger Request body is not a valid JSON format");
-			throw ie;
+			throw new InterceptorException("Swagger Request body is not a valid JSON format");
 		}
-		if (!easyRestService.isValidJSON(easyRestModel.getSwaggerResponses()))
+		if (easyRestService.isValidJSON(easyRestModel.getSwaggerResponses()))
 		{
-			InterceptorException ie = new InterceptorException("Swagger Responses is not a valid JSON format");
-			throw ie;
+			throw new InterceptorException("Swagger Responses is not a valid JSON format");
 		}
 	}
 

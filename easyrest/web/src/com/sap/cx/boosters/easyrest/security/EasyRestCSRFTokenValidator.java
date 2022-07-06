@@ -1,5 +1,10 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.security;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.codec.Utf8;
@@ -15,12 +20,13 @@ import java.security.MessageDigest;
 @Component
 @RequestScope
 public class EasyRestCSRFTokenValidator {
-    private CsrfTokenRepository tokenRepository;
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestCSRFTokenValidator.class);
 
+    private CsrfTokenRepository tokenRepository;
+
     public Boolean validate(final HttpServletRequest request, final HttpServletResponse response) {
-        Boolean valid = Boolean.FALSE;
+        boolean valid;
         CsrfToken csrfToken = this.tokenRepository.loadToken(request);
         boolean missingToken = csrfToken == null;
         if (missingToken) {
@@ -46,7 +52,7 @@ public class EasyRestCSRFTokenValidator {
     }
 
     private boolean equalsConstantTime(final String token, final String actual) {
-        if (token == actual) {
+        if (StringUtils.equals(token, actual)) {
             return true;
         } else if (token != null && actual != null) {
             byte[] expectedBytes = Utf8.encode(token);

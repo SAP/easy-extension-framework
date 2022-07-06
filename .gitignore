@@ -68,3 +68,5 @@ base.properties
 build
 # SONAR
  .scannerwork
+
+**/eclipsebin*

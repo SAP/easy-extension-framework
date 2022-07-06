@@ -19,11 +19,6 @@
 
 	<context:component-scan base-package="com.sap.cx.boosters.easyrest" scope-resolver="de.hybris.platform.spring.IgnoreTenantScopeMetadataResolver" />
 	
-    <bean id="easyRestSystemSetup" class="com.sap.cx.boosters.easyrest.setup.EasyRestSystemSetup">
-        <!-- constructor arg injection example -->
-        <constructor-arg ref="easyRestService"/>
-    </bean>
-
 	<bean id="easyRestExecutionCacheManager" class="com.sap.cx.boosters.easyrest.cache.EasyRestExecutionCacheManager"/>
 
     <bean id="easyRestService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService">
@@ -45,7 +40,7 @@
 	
 	<bean id="easyRestAfterSaveListener" class="com.sap.cx.boosters.easyrest.event.EasyRestAfterSaveListener" />
 	
-	<bean id="easyRestRequestToClearCacheEventListener" class="com.sap.cx.boosters.easyrest.event.EasyRestRequestToClearCacheEventListener">
+	<bean id="easyRestRequestToClearCacheEventListener" class="com.sap.cx.boosters.easyrest.event.EasyRestRequestToClearCacheEventListener" parent="abstractEventListener">
 		<property name="cacheRegionProvider" ref="cacheRegionProvider" />
 	</bean>
 

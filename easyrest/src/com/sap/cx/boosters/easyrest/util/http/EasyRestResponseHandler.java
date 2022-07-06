@@ -1,11 +1,13 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.util.http;
 
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
-import org.springframework.web.context.annotation.RequestScope;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
@@ -19,11 +21,10 @@ public class EasyRestResponseHandler {
     public Object getResponse(EasyRestModel easyrest, EasyRestResponse easyRestResponse) {
         if(easyRestResponse.getStream() != null) {
             responseMetadataForStreaming(easyrest, easyRestResponse);
-            final StreamingResponseBody srb = out -> {
+            return (StreamingResponseBody) out -> {
               final InputStream in = easyRestResponse.getStream();
               in.transferTo(out);
             };
-            return srb;
         } else {
             return ResponseEntity.status(easyRestResponse.getResponseCode())
                     .headers(getResponseHeaders(easyrest, easyRestResponse))
@@ -53,20 +54,22 @@ public class EasyRestResponseHandler {
 
     private void responseMetadataForStreaming(EasyRestModel easyrest, EasyRestResponse easyRestResponse) {
         final HttpServletResponse response = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getResponse();
-        response.setStatus(easyRestResponse.getResponseCode());
-        final Map<String, Object> responseMap = easyRestResponse.toMap();
+        if(null!=response) {
+            response.setStatus(easyRestResponse.getResponseCode());
+            final Map<String, Object> responseMap = easyRestResponse.toMap();
 
-        //set content type
-        response.addHeader(HttpHeaders.CONTENT_TYPE, easyrest.getContentTypeText());
-        // set cache control
-        response.addHeader(HttpHeaders.CACHE_CONTROL, easyrest.getCacheControlConfiguration());
+            //set content type
+            response.addHeader(HttpHeaders.CONTENT_TYPE, easyrest.getContentTypeText());
+            // set cache control
+            response.addHeader(HttpHeaders.CACHE_CONTROL, easyrest.getCacheControlConfiguration());
 
-        //set custom header
-        @SuppressWarnings("unchecked")
-        Map<String, String> responseHeaders = (Map<String, String>) responseMap.get("headers");
-        if (responseHeaders != null) {
-            for (var entry : responseHeaders.entrySet()) {
-                response.addHeader(entry.getKey(), entry.getValue());
+            //set custom header
+            @SuppressWarnings("unchecked")
+            Map<String, String> responseHeaders = (Map<String, String>) responseMap.get("headers");
+            if (responseHeaders != null) {
+                for (var entry : responseHeaders.entrySet()) {
+                    response.addHeader(entry.getKey(), entry.getValue());
+                }
             }
         }
     }

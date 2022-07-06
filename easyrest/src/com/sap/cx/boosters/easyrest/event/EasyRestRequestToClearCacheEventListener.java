@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.event;
 
 import org.slf4j.Logger;
@@ -22,6 +26,9 @@ import de.hybris.platform.servicelayer.model.ModelService;
  *
  */
 public class EasyRestRequestToClearCacheEventListener extends AbstractEventListener<EasyRestRequestToClearCacheEvent> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestRequestToClearCacheEventListener.class);
+
     private CacheRegionProvider cacheRegionProvider;
     
     @Autowired
@@ -29,8 +36,6 @@ public class EasyRestRequestToClearCacheEventListener extends AbstractEventListe
     
     @Autowired
     private ModelService modelService;
-    
-    private static final Logger LOG = LoggerFactory.getLogger(EasyRestRequestToClearCacheEventListener.class);
 
     public void onEvent(final EasyRestRequestToClearCacheEvent event)
 	{		
@@ -39,7 +44,7 @@ public class EasyRestRequestToClearCacheEventListener extends AbstractEventListe
 		easyRestPathCacheRegion.clearCache();
 	
 		final PK pk = event.getPk();
-		LOG.debug("Invalidate easyRestCacheRegion for pk " + pk);
+		LOG.debug("Invalidate easyRestCacheRegion for pk {}", pk);
 		EasyRestModel easyRest = modelService.get(pk);
 		easyRestExecutionCacheManager.removeCache(easyRest);
 	}

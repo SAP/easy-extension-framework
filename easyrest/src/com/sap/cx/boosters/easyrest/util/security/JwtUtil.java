@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.util.security;
 
 import com.auth0.jwt.JWT;
@@ -6,6 +10,7 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.auth0.jwt.interfaces.Payload;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.apache.commons.lang3.StringUtils;
@@ -18,6 +23,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.security.KeyFactory;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
@@ -30,9 +36,13 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Collection;
 import java.util.Date;
 
-public class JwtUtil {
+public final class JwtUtil {
 
     private static final Logger LOG = Logger.getLogger(JwtUtil.class);
+
+    private JwtUtil(){
+        // private constructor to avoid instantiation of utility class
+    }
 
     //TODO : parameterize Issuer
     public static DecodedJWT getDecodedToken(String authToken, String publicKeyPath, String algorithm) {
@@ -52,13 +62,13 @@ public class JwtUtil {
         return null;
     }
 
-    public static boolean isValidToken(DecodedJWT decodedJwt) {
+    public static boolean isValidToken(Payload payload) {
         final Date currentDate = new Date();
-        return decodedJwt.getExpiresAt() == null || currentDate.before(decodedJwt.getExpiresAt());
+        return payload.getExpiresAt() == null || currentDate.before(payload.getExpiresAt());
     }
 
-    public static String getJwtClaim(DecodedJWT decodedJwt, String claim) {
-        final Claim claimValue = decodedJwt.getClaim(claim);
+    public static String getJwtClaim(Payload payload, String claim) {
+        final Claim claimValue = payload.getClaim(claim);
         if (claimValue.isNull()) {
             return StringUtils.EMPTY;
         }
@@ -75,7 +85,7 @@ public class JwtUtil {
             throw new FileNotFoundException(String.format("The file '%s' doesn't exist.", pemFile.getAbsolutePath()));
         }
 
-        try(final PemReader reader = new PemReader(new FileReader(pemFile))) {
+        try(final PemReader reader = new PemReader(new FileReader(pemFile, Charset.defaultCharset()))) {
             final PemObject pemObject = reader.readPemObject();
             return pemObject.getContent();
         }
@@ -111,7 +121,7 @@ public class JwtUtil {
     }
 
     public static PrivateKey getPrivateKey(final byte[] keyBytes, final String algorithm) {
-        PrivateKey privateKey = null;
+        PrivateKey privateKey;
         try {
             final KeyFactory kf = KeyFactory.getInstance(algorithm);
             final EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(keyBytes);

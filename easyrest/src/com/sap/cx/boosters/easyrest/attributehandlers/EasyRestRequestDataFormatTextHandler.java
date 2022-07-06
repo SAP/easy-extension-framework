@@ -1,26 +1,21 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easyrest.attributehandlers;
 
-import javax.ws.rs.core.MediaType;
-
-import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
+
+import javax.ws.rs.core.MediaType;
 
 public class EasyRestRequestDataFormatTextHandler implements DynamicAttributeHandler<String, EasyRestModel> {
 
 	@Override
 	public String get(EasyRestModel model) {
-		String formatText = null;
-		
-		RequestDataFormat format = model.getFormat();
-		if (format == null)
-			return null;
-		
-		switch (format) {
-        case NONE:
-        	formatText = null;
-            break;
+		String formatText;
+
+		switch (model.getFormat()) {
         case JSON:
         	formatText = MediaType.APPLICATION_JSON;
             break;
@@ -32,6 +27,9 @@ public class EasyRestRequestDataFormatTextHandler implements DynamicAttributeHan
             break;
 		case MULTIPART:
 			formatText = MediaType.MULTIPART_FORM_DATA;
+			break;
+		default:
+			formatText = null;
 			break;
 		}
 		
