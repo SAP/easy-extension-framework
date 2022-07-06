@@ -60,6 +60,8 @@ pipeline {
                 script {
                     sh """
                     ./gradlew alltests \
+                        -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
+                        -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW \
                         -PfailBuildOnError=$FAIL_UNSTABLE
                     """
                 }
