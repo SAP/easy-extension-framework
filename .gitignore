@@ -1,10 +1,12 @@
 # JAVA GENERATED FILES #
 *.class
 *.number
-#SPRING GENERATED FILES #
+# IDE FILES #
 *.classpath.bak
 *.springBeans
 *.springBeans.new
+.idea
+hybris4intellij.properties
 # HYBRIS GENERATED FILES #
 pom.xml
 hmc.xsd
