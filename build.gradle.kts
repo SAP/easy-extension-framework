@@ -1,8 +1,10 @@
 plugins {
   id("sap.commerce.build") version("3.7.1")
   id("pl.allegro.tech.build.axion-release") version("1.13.14")
+  id("java")
   id("distribution")
   id("maven-publish")
+  id("jacoco")
 }
 
 import mpern.sap.commerce.build.tasks.HybrisAntTask
@@ -58,7 +60,6 @@ scmVersion {
     }
 }
 
-
 version = scmVersion.version
 
 repositories {
@@ -74,7 +75,7 @@ repositories {
 distributions {
     main {
         contents {
-            from(".")
+            from("${projectDir}")
             customExtensions.forEach {
                 include(it + "/**")
             }
@@ -116,14 +117,33 @@ publishing {
 
 val failBuildOnError: String? by project
 
+val jacoco by configurations.creating
+
+dependencies {
+    jacoco("org.jacoco:org.jacoco.agent:0.8.8:runtime")
+}
+
 tasks.register<HybrisAntTask>("alltests") {
     args("alltests")
     antProperty("failbuildonerror", failBuildOnError?.toString() ?: "true")
     antProperty("testclasses.extensions", customExtensions.joinToString())
+    antProperty("standalone.javaoptions", "-Xmx2g -Djava.locale.providers=COMPAT,CLDR -Djavax.xml.transform.TransformerFactory=com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl -javaagent:${jacoco.asPath}=destfile=${buildDir}/jacoco/alltests.exec,append=false")
+    finalizedBy(tasks.named("jacocoAllTestsReport"))
+}
+
+tasks.register<JacocoReport>("jacocoAllTestsReport") {
+    executionData("${buildDir}/jacoco/alltests.exec")
+    sourceDirectories.from("${projectDir}/easycore/src")
+    classDirectories.from("${projectDir}/easycore/classes")
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
 }
 
 tasks.register<HybrisAntTask>("sonarcheck") {
     args("sonarcheck")
     antProperty("sonar.extensions", customExtensions.joinToString())
     antProperty("sonar.junit.reportPaths", "hybris/log/junit/")
+    antProperty("sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/jacocoAllTestsReport/jacocoAllTestsReport.xml")
 }
