@@ -130,7 +130,6 @@ tasks.register<HybrisAntTask>("alltests") {
     finalizedBy(tasks.named("jacocoAllTestsReport"))
 }
 
-
 tasks.register<JacocoReport>("jacocoAllTestsReport") {
     executionData("${buildDir}/jacoco/alltests.exec")
     sourceDirectories.from(customExtensions.flatMap { listOf("${projectDir}/${it}/src", "${projectDir}/${it}/hac/src", "${projectDir}/${it}/web/src", "${projectDir}/${it}/backoffice/src") })
