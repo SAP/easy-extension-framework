@@ -40,7 +40,7 @@
 	
 	<bean id="easyRestAfterSaveListener" class="com.sap.cx.boosters.easyrest.event.EasyRestAfterSaveListener" />
 	
-	<bean id="easyRestRequestToClearCacheEventListener" class="com.sap.cx.boosters.easyrest.event.EasyRestRequestToClearCacheEventListener">
+	<bean id="easyRestRequestToClearCacheEventListener" class="com.sap.cx.boosters.easyrest.event.EasyRestRequestToClearCacheEventListener" parent="abstractEventListener">
 		<property name="cacheRegionProvider" ref="cacheRegionProvider" />
 	</bean>
 
