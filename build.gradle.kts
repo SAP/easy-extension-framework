@@ -1,7 +1,6 @@
 plugins {
   id("sap.commerce.build") version("3.7.1")
   id("pl.allegro.tech.build.axion-release") version("1.13.14")
-  id("java")
   id("distribution")
   id("maven-publish")
   id("jacoco")
@@ -131,10 +130,11 @@ tasks.register<HybrisAntTask>("alltests") {
     finalizedBy(tasks.named("jacocoAllTestsReport"))
 }
 
+
 tasks.register<JacocoReport>("jacocoAllTestsReport") {
     executionData("${buildDir}/jacoco/alltests.exec")
-    sourceDirectories.from("${projectDir}/easycore/src")
-    classDirectories.from("${projectDir}/easycore/classes")
+    sourceDirectories.from(customExtensions.flatMap { listOf("${projectDir}/${it}/src", "${projectDir}/${it}/hac/src", "${projectDir}/${it}/web/src", "${projectDir}/${it}/backoffice/src") })
+    classDirectories.from(customExtensions.flatMap { listOf("${projectDir}/${it}/classes", "${projectDir}/${it}/hac/classes", "${projectDir}/${it}/web/classes", "${projectDir}/${it}/backoffice/classes") })
     reports {
         xml.required.set(true)
         html.required.set(true)
