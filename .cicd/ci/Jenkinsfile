@@ -1,34 +1,44 @@
 def CURRENT_VERSION
+def FAIL_UNSTABLE
 
 pipeline {
-    agent any
+    agent { label 'commerce' }
     tools {
         jdk 'sapmachine-11' 
     }
     options {
         buildDiscarder(logRotator(artifactDaysToKeepStr: '7', artifactNumToKeepStr: '10'))
+        throttleJobProperty(
+            categories: ['commerce'],
+            throttleEnabled: true,
+            throttleOption: 'category'
+        )
     }
     environment {
         SAP_MAVEN_CREDENTIALS = credentials('sap-maven-credentials')
         BOOSTERS_MAVEN_CREDENTIALS = credentials('cgi5u-ccv2inter1-maven')
     }
+    parameters {
+        booleanParam(name: 'FAIL_UNSTABLE', defaultValue: true, description: 'If checked, unstable build will fail')
+    }
     stages {
         stage('Initialize') {
             steps {
-                git branch: "${env.BRANCH_NAME}",
-                    credentialsId: 'cx-beyond-serviceuser',
-                    url: 'https://github.tools.sap/cx-boosters/easyrest.git'
+                // Must fetch tags to resolve version, c.f. https://axion-release-plugin.readthedocs.io/en/latest/configuration/ci_servers/#jenkins
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: "${env.BRANCH_NAME}"]], 
+                    extensions: [[$class: 'CloneOption', noTags: false, reference: '', shallow: true]], 
+                    userRemoteConfigs: [[credentialsId: 'cx-beyond-serviceuser', url: 'https://github.tools.sap/cx-boosters/easyrest.git']]
+                ])
                 script {
-                    def currentVersionOut = sh (
-                        script: './gradlew currentVersion',
+                    CURRENT_VERSION = sh (
+                        script: './gradlew clean currentVersion -q -Prelease.quiet',
                         returnStdout: true
                     ).trim()
-                    def matcher = currentVersionOut =~ ~/(?m)^.*Project version:\s+(.*)$/
-                    if (matcher.find()) {
-                        CURRENT_VERSION = matcher.group(1);
-                    } else {
-                        error "No version could be matched from: \ncurrentVersionOut"
-                    }
+                    echo "Current version: $CURRENT_VERSION"
+                    FAIL_UNSTABLE = !CURRENT_VERSION.endsWith('-SNAPSHOT') && params.FAIL_UNSTABLE != null && params.FAIL_UNSTABLE
+                    echo "Fail if unstable: $FAIL_UNSTABLE"
                 }
             }                
         }
@@ -53,10 +63,11 @@ pipeline {
         stage('Run all tests') {
             steps {
                 script {
-                    def failBuildOnError = !CURRENT_VERSION.endsWith('-SNAPSHOT')
                     sh """
                     ./gradlew alltests \
-                        -PfailBuildOnError=$failBuildOnError
+                        -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
+                        -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW \
+                        -PfailBuildOnError=$FAIL_UNSTABLE
                     """
                 }
             }
@@ -67,10 +78,9 @@ pipeline {
                 script {
                     if (fileExists('hybris/bin/custom')) {
                         sh 'rm -r hybris/bin/custom'
-                    } else {
-                        sh 'mkdir -p hybris/bin/custom/easyrest'
                     }
                 }
+                sh 'mkdir -p hybris/bin/custom/easyrest'
                 sh 'cp -r easyrest hybris/bin/custom/easyrest'
                 withSonarQubeEnv('cgi5u-ccv2inter1-sonarqube') {
                     sh './gradlew sonarcheck'
@@ -79,10 +89,17 @@ pipeline {
                 sh 'rm -r hybris/bin/custom'
             }
         }
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: FAIL_UNSTABLE
+                }
+            }
+        }
         stage('Publish distribution') {
             steps {
                 sh """
-                ./gradlew clean publish \
+                ./gradlew publish \
                     -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
                     -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW \
                     -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
@@ -94,6 +111,14 @@ pipeline {
     post {
         always {
             junit 'hybris/log/junit/**/*.xml'
+            publishCoverage adapters: [jacocoAdapter('build/reports/jacoco/jacocoAllTestsReport/jacocoAllTestsReport.xml')]
+            script {
+                if (!CURRENT_VERSION.endsWith('-SNAPSHOT')) {
+                    currentBuild.keepLog = true
+                    currentBuild.displayName += " - v" + CURRENT_VERSION
+                    currentBuild.description = "Release build for version $CURRENT_VERSION"
+                }
+            }
         }
     }
 }

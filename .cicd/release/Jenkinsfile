@@ -1,0 +1,85 @@
+def CURRENT_VERSION
+
+pipeline {
+    agent { label 'commerce'}
+    parameters {
+        choice(name: 'NEXT_VERSION_INCREMENT', choices: ['patch', 'minor', 'major'], description: 'patch(x.y.z+1), minor(x.y+1.0), major(x+1.0.0)')
+        parameters { booleanParam(name: 'FAIL_UNSTABLE', defaultValue: true, description: 'If checked, unstable build will fail') }
+    }
+    tools {
+        jdk 'sapmachine-11' 
+    }
+    options {
+        throttleJobProperty(
+            categories: ['commerce'],
+            throttleEnabled: true,
+            throttleOption: 'category'
+        )
+    }
+    environment {
+        GITHUB_CREDENTIALS = credentials('cx-beyond-serviceuser')
+    }
+    stages {
+        stage('Release') {
+            steps {
+                script {
+                    sh """
+                    ./gradlew release \
+                        -Prelease.disableChecks \
+                        -Prelease.pushTagsOnly \
+                        -Prelease.customUsername=$GITHUB_CREDENTIALS_USR \
+                        -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW
+                    """
+                }
+            }
+        }
+        stage('Build Release') {
+            steps {
+                script {
+                    build job: "easyrest-ci/${env.BRANCH_NAME}", parameters: [ booleanParam(name: 'FAIL_UNSTABLE', value: FAIL_UNSTABLE) ]
+                }
+            }
+        }
+        stage('Mark next version') {
+            steps {
+                script {
+                    if (params.NEXT_VERSION_INCREMENT != 'patch') {
+                        def releaseIncrementer=''
+                        switch (params.NEXT_VERSION_INCREMENT) {
+                            case 'minor':
+                                releaseIncrementer='incrementMinor'
+                                break;
+                            case 'major':
+                                releaseIncrementer='incrementMajor'
+                                break;
+                            default:
+                                error "Unsupported version increment: $NEXT_VERSION_INCREMENT"
+                        }
+                        sh """
+                        ./gradlew markNextVersion \
+                            -Prelease.disableChecks \
+                            -Prelease.pushTagsOnly \
+                            -Prelease.incrementer=$releaseIncrementer \
+                            -Prelease.customUsername=$GITHUB_CREDENTIALS_USR \
+                            -Prelease.customPassword=$GITHUB_CREDENTIALS_PSW" \
+                        """
+                    } else {
+                        echo 'Ignoring mark next version for patch increment'
+                    }
+            }
+        }
+    }
+    post {
+        always {
+            script {
+                currentBuild.keepLog = true
+                CURRENT_VERSION = sh (
+                    script: './gradlew currentVersion -q -Prelease.quiet',
+                    returnStdout: true
+                ).trim()
+                currentBuild.displayName += " - v" + CURRENT_VERSION
+                currentBuild.description = "Release for version $CURRENT_VERSION"
+            }            
+        }
+    }
+}
