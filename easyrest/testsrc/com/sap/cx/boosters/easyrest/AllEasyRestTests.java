@@ -9,12 +9,11 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
-import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestServiceIntegrationTest;
 import com.sap.cx.boosters.easyrest.service.impl.EasyRestServiceTest;
 
 
 @RunWith(Suite.class)
-@SuiteClasses({ DefaultEasyRestServiceIntegrationTest.class, EasyRestServiceTest.class })
+@SuiteClasses({ EasyRestServiceTest.class })
 @IntegrationTest
 public class AllEasyRestTests
 {
