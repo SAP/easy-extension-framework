@@ -59,10 +59,14 @@ base.properties
 **dist/
 **gensrc/
 **classes/
-*.springBeans
-*.springBeans.new
 *-hmctestclasses.xml
 *-hactestclasses.xml
+# IDE FILES #
+*.classpath.bak
+*.springBeans
+*.springBeans.new
+.idea
+hybris4intellij.properties
 # GRADLE BUILD
 .gradle
 build

@@ -125,8 +125,8 @@ dependencies {
 tasks.register<HybrisAntTask>("alltests") {
     args("alltests")
     antProperty("failbuildonerror", failBuildOnError?.toString() ?: "true")
-    antProperty("testclasses.extensions", customExtensions.joinToString())
-    antProperty("standalone.javaoptions", "-Xmx2g -Djava.locale.providers=COMPAT,CLDR -Djavax.xml.transform.TransformerFactory=com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl -javaagent:${jacoco.asPath}=destfile=${buildDir}/jacoco/alltests.exec,append=false")
+    antProperty("testclasses.packages", "com.sap.cx.boosters.easyrest.AllEasyRestTests")
+    antProperty("standalone.javaoptions", "-Xmx2g -Djava.locale.providers=COMPAT,CLDR -Djavax.xml.transform.TransformerFactory=com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl -javaagent:${jacoco.asPath}=destfile=${buildDir}/jacoco/alltests.exec,append=false -Xdebug -Xnoagent -Xrunjdwp:transport=dt_socket,server=y,address=0.0.0.0:8000,suspend=y")
     finalizedBy(tasks.named("jacocoAllTestsReport"))
 }
 
