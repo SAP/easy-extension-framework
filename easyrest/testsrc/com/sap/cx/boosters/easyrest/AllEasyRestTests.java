@@ -29,7 +29,6 @@ public class AllEasyRestTests
 	public static void tearDown()
 	{
 		TestSetupUtils.stopServer();
-		TestSetupUtils.cleanData();
 	}
 
 	@Test

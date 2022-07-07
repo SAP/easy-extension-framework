@@ -3,38 +3,95 @@
  */
 package com.sap.cx.boosters.easyrest;
 
+import de.hybris.platform.catalog.jalo.CatalogManager;
 import de.hybris.platform.core.Registry;
+import de.hybris.platform.core.initialization.SystemSetup;
+import de.hybris.platform.core.initialization.SystemSetupContext;
+import de.hybris.platform.impex.systemsetup.ImpExSystemSetup;
+import de.hybris.platform.jalo.CoreBasicDataCreator;
+import de.hybris.platform.oauth2.constants.OAuth2Constants;
+import de.hybris.platform.servicelayer.datasetup.ServiceLayerDataSetup;
 import de.hybris.platform.servicelayer.internal.service.ServicelayerUtils;
-import de.hybris.platform.testframework.ItemCreationLifecycleListener;
+import de.hybris.platform.servicelayer.search.FlexibleSearchService;
+import de.hybris.platform.servicelayer.search.SearchResult;
 import de.hybris.platform.util.Config;
 import de.hybris.platform.webservicescommons.testsupport.server.EmbeddedServerController;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.BiConsumer;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.ApplicationContext;
 
-import com.sap.cx.boosters.easyrest.ant.taskdefs.ExtendedInitPlatformAntPerformableImpl;
 import com.sap.cx.boosters.easyrest.constants.EasyRestConstants;
+import com.sap.cx.boosters.easyrest.model.EasyRestGroupModel;
 
-import static de.hybris.platform.testframework.runlistener.ItemCreationListener.ITEM_CREATION_LIFECYCLE_LISTENER;
+import static java.lang.String.format;
+import static java.util.Map.of;
 
 
+/**
+ * Utility class to setup the junit tenant and run an embedded server with HTTP endpoints.
+ */
 public class TestSetupUtils
 {
-	private static final String[] EXTENSIONS_TO_START = new String[] { EasyRestConstants.EXTENSIONNAME };
+	private static final String[] EXTENSIONS_TO_START = new String[] { EasyRestConstants.EXTENSIONNAME,
+			OAuth2Constants.EXTENSIONNAME };
+
 	private static final Logger LOG = LoggerFactory.getLogger(TestSetupUtils.class);
 
 	private static boolean shouldLoadData()
 	{
 		if (ServicelayerUtils.isSystemInitialized())
 		{
-			// Check required data is there
-			return false;
+			final FlexibleSearchService flexibleSearchService = Registry.getApplicationContext()
+					.getBean(FlexibleSearchService.class);
+			final String query = format("SELECT {%s} FROM {%s} WHERE {%s} = ?name", EasyRestGroupModel.PK,
+					EasyRestGroupModel._TYPECODE, EasyRestGroupModel.NAME);
+			final SearchResult<Object> result = flexibleSearchService.search(query, of(EasyRestGroupModel.NAME, "Test"));
+			return result.getCount() == 0;
 		}
 		else
 		{
 			return true;
 		}
+	}
+
+	private static SystemSetupContext createSystemSetupContext()
+	{
+		final Map<String, String[]> params = new HashMap<>();
+		params.put("init", new String[] { "Go" });
+
+		return new SystemSetupContext(params, SystemSetup.Type.ALL, SystemSetup.Process.ALL, EasyRestConstants.EXTENSIONNAME);
+	}
+
+	private static ImpExSystemSetup getImpExSystemSetup()
+	{
+		return Registry.getApplicationContext().getBean(ImpExSystemSetup.class);
+	}
+
+	private static void setupCommerce()
+	{
+		setupCommerce((systemsetup, context) -> {
+			systemsetup.createAutoImpexEssentialData(context);
+			systemsetup.createAutoImpexProjectData(context);
+		});
+	}
+
+	private static void setupCommerce(final BiConsumer<ImpExSystemSetup, SystemSetupContext> triggerEqualsValidator)
+	{
+		final ImpExSystemSetup setup = getImpExSystemSetup();
+		final SystemSetupContext context = createSystemSetupContext();
+		triggerEqualsValidator.accept(setup, context);
+	}
+
+	private static void setupCore() throws Exception
+	{
+		new CoreBasicDataCreator().createEssentialData(Collections.EMPTY_MAP, null);
+		Registry.getApplicationContext().getBean(ServiceLayerDataSetup.class).setup();
+		new CatalogManager().createEssentialData(Collections.singletonMap("initmethod", "init"), null);
 	}
 
 	private static boolean isEmbeddedServerDisabled()
@@ -47,45 +104,17 @@ public class TestSetupUtils
 		return false;
 	}
 
-	/**
-	 * Re-register the ItemCreationLifecycleListener in the persistence pool after test system initialization
-	 */
-	private static void afterInitializeTestSystem()
-	{
-		final ApplicationContext ctx = Registry.getCoreApplicationContext();
-		if (ctx.containsBean(ITEM_CREATION_LIFECYCLE_LISTENER))
-		{
-			final ItemCreationLifecycleListener itemCreationLifecycleListener = (ItemCreationLifecycleListener) ctx.getBean(
-					ITEM_CREATION_LIFECYCLE_LISTENER);
-			// re-register listener, unregister first to prevent duplication
-			Registry.getCurrentTenant().getPersistencePool().unregisterPersistenceListener(itemCreationLifecycleListener);
-			Registry.getCurrentTenant().getPersistencePool().registerPersistenceListener(itemCreationLifecycleListener);
-		}
-	}
-
 	public static void loadData() throws Exception
 	{
 		if (shouldLoadData())
 		{
-			final String configFile = Config.getString("easyrest.tests.configFile", null);
-			LOG.info("Initializing with configuration file '{}'...", configFile);
-			ExtendedInitPlatformAntPerformableImpl initPlatformAntPerformable = new ExtendedInitPlatformAntPerformableImpl("junit",
-					configFile);
-			initPlatformAntPerformable.doPerform();
-			LOG.info("Initialized");
+			setupCore();
+			setupCommerce();
 		}
 		else
 		{
 			LOG.info("Data are already loaded");
 		}
-	}
-
-	public static void cleanData()
-	{
-		LOG.info("Clean data created for test");
-		//restore original values
-
-		afterInitializeTestSystem();
 	}
 
 	public static void startServer()
@@ -101,8 +130,7 @@ public class TestSetupUtils
 				return;
 
 			LOG.info("Starting embedded server");
-			final EmbeddedServerController controller = Registry.getApplicationContext()
-					.getBean("embeddedServerController", EmbeddedServerController.class);
+			final EmbeddedServerController controller = Registry.getApplicationContext().getBean(EmbeddedServerController.class);
 			controller.start(ext);
 			LOG.info("embedded server is running");
 		}
