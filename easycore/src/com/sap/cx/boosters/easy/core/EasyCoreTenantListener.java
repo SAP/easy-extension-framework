@@ -16,7 +16,6 @@ import org.slf4j.LoggerFactory;
 
 public class EasyCoreTenantListener implements TenantListener {
     private static final Logger LOG = LoggerFactory.getLogger(EasyCoreTenantListener.class);
-    private static final String MAIN = "main";
 
     private final Tenant currentTenant;
     private final EasyExtensionService easyExtensionService;
@@ -50,7 +49,8 @@ public class EasyCoreTenantListener implements TenantListener {
             }
             catch (final EasyCoreException e)
             {
-                LOG.error("Error occurred while reloading the easy extensions. Failed to load on startup!", e);
+                LOG.error("Error occurred while reloading the easy extensions. {}", e.getMessage());
+                LOG.debug("Error occurred while reloading the easy extensions. Failed to load on startup!", e);
             }
         }
     }
