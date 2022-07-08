@@ -125,8 +125,8 @@ dependencies {
 tasks.register<HybrisAntTask>("alltests") {
     args("alltests")
     antProperty("failbuildonerror", failBuildOnError?.toString() ?: "true")
-    antProperty("testclasses.extensions", customExtensions.joinToString())
-    antProperty("standalone.javaoptions", "-Xmx2g -Djava.locale.providers=COMPAT,CLDR -Djavax.xml.transform.TransformerFactory=com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl -javaagent:${jacoco.asPath}=destfile=${buildDir}/jacoco/alltests.exec,append=false")
+    antProperty("testclasses.packages", "com.sap.cx.boosters.easyrest.AllEasyRestTests")
+    antProperty("standalone.javaoptions", "-Xmx2g -Djava.locale.providers=COMPAT,CLDR -Djavax.xml.transform.TransformerFactory=com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl -javaagent:${jacoco.asPath}=destfile=${buildDir}/jacoco/alltests.exec,append=false -Deasyrest.tests.embedded.server.enabled=true")
     finalizedBy(tasks.named("jacocoAllTestsReport"))
 }
 
@@ -142,7 +142,9 @@ tasks.register<JacocoReport>("jacocoAllTestsReport") {
 
 tasks.register<HybrisAntTask>("sonarcheck") {
     args("sonarcheck")
-    antProperty("sonar.projectVersion", version.toString())
+    antProperty("sonar.projectKey", "${rootProject.name}")
+    antProperty("sonar.projectName", "${rootProject.name}")
+    antProperty("sonar.projectVersion", "${version}")
     antProperty("sonar.extensions", customExtensions.joinToString())
     antProperty("sonar.junit.reportPaths", "hybris/log/junit/")
     antProperty("sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/jacocoAllTestsReport/jacocoAllTestsReport.xml")

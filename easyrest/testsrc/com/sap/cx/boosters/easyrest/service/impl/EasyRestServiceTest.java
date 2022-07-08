@@ -3,27 +3,15 @@
  */
 package com.sap.cx.boosters.easyrest.service.impl;
 
-import com.auth0.jwt.JWT;
-import com.auth0.jwt.JWTCreator;
-import com.auth0.jwt.algorithms.Algorithm;
-import com.sap.cx.boosters.easyrest.service.EasyRestService;
-import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
-import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.user.UserService;
-import io.restassured.RestAssured;
-import io.restassured.http.ContentType;
-import io.restassured.response.Response;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
-import org.springframework.http.HttpHeaders;
 
 import javax.annotation.Resource;
+
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -31,15 +19,38 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
-import java.util.*;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.springframework.http.HttpHeaders;
+
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.JWTCreator;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.sap.cx.boosters.easyrest.service.EasyRestService;
+import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
+
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static junit.framework.TestCase.assertNotNull;
 import static junit.framework.TestCase.fail;
-import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.isEmptyOrNullString;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 
-@UnitTest
+@IntegrationTest
 public class EasyRestServiceTest extends ServicelayerBaseTest {
     @Resource
     private EasyRestService easyRestService;
@@ -62,17 +73,17 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void
     test_valid_get() {
         when()
-                .get("https://localhost:9002/easyrest/testGet?firstname={firstname}", "Yannick")
+                .get("https://localhost:9002/easyrest_junit/testGet?firstname={firstname}", "Yannick")
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
-    } 
+    }
 
     @Test
     public void
     test_service_not_found() {
         when()
-                .get("http://localhost:9001/easyrest/testGet2")
+                .get("http://localhost:9001/easyrest_junit/testGet2")
                 .then()
                 .body(startsWith("Service not found"))
                 .statusCode(404);
@@ -82,7 +93,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void
     test_should_be_secured() {
         when()
-                .get("http://localhost:9001/easyrest/testGet")
+                .get("http://localhost:9001/easyrest_junit/testGet")
                 .then()
                 .body(equalTo("Should be secured"))
                 .statusCode(400);
@@ -92,11 +103,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void
     test_invalid_method() {
         when()
-                .get("http://localhost:9001/easyrest/testPostJSON")
+                .get("http://localhost:9001/easyrest_junit/testPostJSON")
                 .then()
                 .body(equalTo("Invalid method"))
                 .statusCode(404);
-    } 
+    }
 
     @Test
     public void
@@ -109,12 +120,12 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .contentType(ContentType.JSON)
                 .body(customer)
                 .when()
-                .post("https://localhost:9002/easyrest/testPostJSON")
+                .post("https://localhost:9002/easyrest_junit/testPostJSON")
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
     }
-    
+
     @Test
     public void
     test_valid_post_form() {
@@ -123,12 +134,12 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .formParam("firstname", "Yannick")
                 .formParam("lastname", "Robin")
                 .when()
-                .post("https://localhost:9002/easyrest/testPostForm")
+                .post("https://localhost:9002/easyrest_junit/testPostForm")
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
-    }     
-    
+    }
+
     @Test public void
     test_valid_post_form_csrf_token() {
 	    String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
@@ -139,7 +150,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 	    .formParam("lastname", "Robin")
 	    .formParam("_csrf", uuid)
 	    .when()
-	    .post("https://localhost:9002/easyrest/testPostFormCSRF")
+	    .post("https://localhost:9002/easyrest_junit/testPostFormCSRF")
 	    .then()
 	    .body(equalTo("hello Yannick"))
 	        .statusCode(200);
@@ -155,11 +166,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 	        .formParam("lastname", "Robin")
 	        .formParam("_csrf", "1234abcd-0000-1111-2222-1234567890ab")
 	        .when()
-	        .post("https://localhost:9002/easyrest/testPostFormCSRF")
+	        .post("https://localhost:9002/easyrest_junit/testPostFormCSRF")
 	        .then()
 	        .body(equalTo("Invalid CSRF token"))
 	        .statusCode(403);
-    }  
+    }
 
     @Test
     public void
@@ -171,7 +182,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         given()
                 .contentType(ContentType.URLENC)
                 .when()
-                .post("https://localhost:9002/easyrest/testPostJSON")
+                .post("https://localhost:9002/easyrest_junit/testPostJSON")
                 .then()
                 .body(equalTo("Invalid content type"))
                 .statusCode(400);
@@ -186,7 +197,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .contentType(ContentType.JSON)
                 .body(invalidJSON)
                 .when()
-                .post("https://localhost:9002/easyrest/testPostJSON")
+                .post("https://localhost:9002/easyrest_junit/testPostJSON")
                 .then()
                 .body(equalTo("Invalid JSON format"))
                 .statusCode(400);
@@ -196,7 +207,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void
     test_not_authenticated() {
         when()
-                .get("https://localhost:9002/easyrest/testOAuth?firstname=Yannick")
+                .get("https://localhost:9002/easyrest_junit/testOAuth?firstname=Yannick")
                 .then()
                 .body(equalTo("Not authenticated"))
                 .statusCode(401);
@@ -213,7 +224,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .formParam("username", "admin")
                 .formParam("password", "nimda")
                 .when()
-                .post("https://localhost:9002/authorizationserver/oauth/token")
+                .post("https://localhost:9002/authorizationserver_junit/oauth/token")
                 .then()
                 .body("access_token", not(isEmptyOrNullString()))
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
@@ -232,38 +243,38 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                         .formParam("username", "admin")
                         .formParam("password", "nimda")
                         .when()
-                        .post("https://localhost:9002/authorizationserver/oauth/token");
+                        .post("https://localhost:9002/authorizationserver_junit/oauth/token");
 
         String accessToken = response.path("access_token");
 
         given()
                 .auth().preemptive().oauth2(accessToken).
                 when()
-                .get("https://localhost:9002/easyrest/testOAuth?firstname=Yannick")
+                .get("https://localhost:9002/easyrest_junit/testOAuth?firstname=Yannick")
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
     }
-    
+
     @Test
     public void
     test_path_parameters() {
         when()
-                .get("https://localhost:9002/easyrest/testPathParameters/{firstname}/{lastname}", "Yannick", "Robin")
+                .get("https://localhost:9002/easyrest_junit/testPathParameters/{firstname}/{lastname}", "Yannick", "Robin")
                 .then()
                 .body(equalTo("hello Yannick Robin"))
                 .statusCode(200);
     }
-    
+
     @Test
     public void
     test_get_parametersValues() {
         when()
-                .get("https://localhost:9002/easyrest/testGetParametersValues?name={name1}&name={name2}", "Yannick", "Robin")
+                .get("https://localhost:9002/easyrest_junit/testGetParametersValues?name={name1}&name={name2}", "Yannick", "Robin")
                 .then()
                 .body(equalTo("hello Yannick Robin"))
                 .statusCode(200);
-    }  
+    }
 
     @Test
     public void
@@ -273,12 +284,12 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .formParam("name", "Yannick")
                 .formParam("name", "Robin")
                 .when()
-                .post("https://localhost:9002/easyrest/testPostFormParametersValues")
+                .post("https://localhost:9002/easyrest_junit/testPostFormParametersValues")
                 .then()
                 .body(equalTo("hello Yannick Robin"))
                 .statusCode(200);
-    }  
-    
+    }
+
     @Test
     public void
     test_get_current_user() {
@@ -291,14 +302,14 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                         .formParam("username", "admin")
                         .formParam("password", "nimda")
                         .when()
-                        .post("https://localhost:9002/authorizationserver/oauth/token");
+                        .post("https://localhost:9002/authorizationserver_junit/oauth/token");
 
         String accessToken = response.path("access_token");
 
         given()
                 .auth().preemptive().oauth2(accessToken).
                 when()
-                .get("https://localhost:9002/easyrest/testGetCurrentUser")
+                .get("https://localhost:9002/easyrest_junit/testGetCurrentUser")
                 .then()
                 .body(equalTo("Current user name: Administrator"))
                 .statusCode(200);
@@ -308,7 +319,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void
     test_headers_response() {
         when()
-                .get("https://localhost:9002/easyrest/testHeadersResponse")
+                .get("https://localhost:9002/easyrest_junit/testHeadersResponse")
                 .then()
                 .header("key", "value");
     }
@@ -319,7 +330,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         given()
                 .header("key", "value")
                 .when()
-                .get("https://localhost:9002/easyrest/testHeadersParameters")
+                .get("https://localhost:9002/easyrest_junit/testHeadersParameters")
                 .then()
                 .body(equalTo("key: value"));
     }
@@ -334,7 +345,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .contentType(ContentType.JSON)
                 .body(query)
                 .when()
-                .post("https://localhost:9002/easyrest/testFlexsearchtotalcount")
+                .post("https://localhost:9002/easyrest_junit/testFlexsearchtotalcount")
                 .then()
                 .body(equalTo("0"))
                 .statusCode(200);
@@ -344,7 +355,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void
     test_basic_auth() {
         when()
-                .get("https://localhost:9002/easyrest/testBasicAuth?firstname={firstname}", "Yannick")
+                .get("https://localhost:9002/easyrest_junit/testBasicAuth?firstname={firstname}", "Yannick")
                 .then()
                 .body(equalTo("{\"message\":\"Not authenticated\"}"))
                 .statusCode(401);
@@ -354,7 +365,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .preemptive()
                 .basic("admin", "nimda")
                 .when()
-                .get("https://localhost:9002/easyrest/testBasicAuth?firstname={firstname}", "Yannick")
+                .get("https://localhost:9002/easyrest_junit/testBasicAuth?firstname={firstname}", "Yannick")
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
@@ -364,7 +375,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void
     test_jwt_auth() {
         when()
-                .get("https://localhost:9002/easyrest/testJwtAuth")
+                .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
                 .body(equalTo("{\"message\":\"Not authenticated\"}"))
                 .statusCode(401);
@@ -376,7 +387,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
             given()
                     .header("Authorization", "Bearer " + jwtToken)
                     .when()
-                    .get("https://localhost:9002/easyrest/testJwtAuth?firstname={firstname}", "Yannick")
+                    .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
                     .then()
                     .body(equalTo("hello Yannick"))
                     .statusCode(200);
@@ -392,7 +403,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void
     test_no_auth() {
         when()
-                .get("https://localhost:9002/easyrest/testNoAuth?firstname={firstname}", "Yannick")
+                .get("https://localhost:9002/easyrest_junit/testNoAuth?firstname={firstname}", "Yannick")
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
@@ -402,7 +413,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void
     test_cache_control() {
         when()
-                .get("https://localhost:9002/easyrest/testCacheControl")
+                .get("https://localhost:9002/easyrest_junit/testCacheControl")
                 .then()
                 .body(startsWith("Date:"))
                 .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600");
@@ -411,20 +422,20 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     @Test
     public void
     test_cache_ttl() {
-        Response response = when().get("https://localhost:9002/easyrest/testCacheTTL");
+        Response response = when().get("https://localhost:9002/easyrest_junit/testCacheTTL");
         String body = response.body().asString();
 
         when()
-                .get("https://localhost:9002/easyrest/testCacheTTL")
+                .get("https://localhost:9002/easyrest_junit/testCacheTTL")
                 .then()
                 .body(startsWith("Date:"))
                 .body(equalTo(body));
     }
-    
+
     @Test
     public void
     test_cache_over_ttl() {
-        Response response = when().get("https://localhost:9002/easyrest/testCacheTTL");
+        Response response = when().get("https://localhost:9002/easyrest_junit/testCacheTTL");
         String body = response.body().asString();
 
         try {
@@ -433,13 +444,13 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 		} catch (InterruptedException e) {
 			e.printStackTrace();
 		}
-        
+
         when()
-                .get("https://localhost:9002/easyrest/testCacheTTL")
+                .get("https://localhost:9002/easyrest_junit/testCacheTTL")
                 .then()
                 .body(startsWith("Date:"))
                 .body(not(equalTo(body)));
-    }    
+    }
 
     @Test
     public void
@@ -447,7 +458,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         File file = uploadFile();
 
         given().multiPart("file", file, "text/plain")
-                .when().post("https://localhost:9002/easyrest/testFileupload")
+                .when().post("https://localhost:9002/easyrest_junit/testFileupload")
                 .then()
                 .statusCode(200)
                 .body(startsWith(file.getName()));
@@ -456,11 +467,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Test public void
     test_stream() {
-		Response response = when().get("https://localhost:9002/easyrest/testStream?media={mediaCode}", "00000001");
+		Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "00000001");
 		try {
 			final byte[] fileContent = response.asInputStream().readAllBytes();
 			when()
-					.get("https://localhost:9002/easyrest/testStream?media={mediaCode}", "00000001")
+					.get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "00000001")
 					.then()
 					.statusCode(200)
 					.body(equalTo(new String(fileContent)))
@@ -471,14 +482,14 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 			e.printStackTrace();
 		}
     }
-    
+
 	@Test
 	public void
 	test_create_media() {
 		File file = uploadFile();
 
 		given().multiPart("file", file, "text/plain")
-				.when().post("https://localhost:9002/easyrest/testCreatemedia")
+				.when().post("https://localhost:9002/easyrest_junit/testCreatemedia")
 				.then()
 				.statusCode(200)
 				.body(equalTo("OK"));
