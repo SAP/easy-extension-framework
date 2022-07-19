@@ -142,8 +142,10 @@ tasks.register<JacocoReport>("jacocoAllTestsReport") {
 
 tasks.register<HybrisAntTask>("sonarcheck") {
     args("sonarcheck")
-    antProperty("sonar.projectVersion", version.toString())
-    antProperty("sonar.extensions", customExtensions.joinToString())
+    antProperty("sonar.projectKey", "${rootProject.name}")
+    antProperty("sonar.projectName", "${rootProject.name}")
+    antProperty("sonar.projectVersion", "${version}")
+    antProperty("sonar.extensions", customExtensions.joinToString(","))
     antProperty("sonar.junit.reportPaths", "hybris/log/junit/")
     antProperty("sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/jacocoAllTestsReport/jacocoAllTestsReport.xml")
 }
