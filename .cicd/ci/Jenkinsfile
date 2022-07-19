@@ -40,7 +40,8 @@ pipeline {
                     FAIL_UNSTABLE = !CURRENT_VERSION.endsWith('-SNAPSHOT') && params.FAIL_UNSTABLE != null && params.FAIL_UNSTABLE
                     echo "Fail if unstable: $FAIL_UNSTABLE"
                 }
-            }                
+            }
+            sh 'rm -rf hybris/bin/custom'
         }
         stage('Build') {
             steps {
@@ -74,19 +75,11 @@ pipeline {
         }
         stage('Sonar Check') {
             steps {
-                // copy custom extensions to hybris/bin/custom to have it scanned by sonar
-                script {
-                    if (fileExists('hybris/bin/custom')) {
-                        sh 'rm -r hybris/bin/custom'
-                    }
-                }
-                sh 'mkdir -p hybris/bin/custom/easyrest'
-                sh 'cp -r easyrest hybris/bin/custom/easyrest'
+                sh 'mkdir -p hybris/bin/custom'
+                sh 'cp -r easyrest hybris/bin/custom'
                 withSonarQubeEnv('cgi5u-ccv2inter1-sonarqube') {
                     sh './gradlew sonarcheck'
                 }
-                // cleanup
-                sh 'rm -r hybris/bin/custom'
             }
         }
         stage('Quality Gate') {
