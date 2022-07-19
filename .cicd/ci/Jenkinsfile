@@ -27,8 +27,11 @@ pipeline {
                 // Must fetch tags to resolve version, c.f. https://axion-release-plugin.readthedocs.io/en/latest/configuration/ci_servers/#jenkins
                 checkout([
                     $class: 'GitSCM',
-                    branches: [[name: "${env.BRANCH_NAME}"]], 
-                    extensions: [[$class: 'CloneOption', noTags: false, reference: '', shallow: true]], 
+                    branches: [[name: "${env.BRANCH_NAME}"]],  
+                    extensions: [
+                        [$class: 'CloneOption', noTags: false, reference: '', shallow: true],
+                        [$class: 'LocalBranch', localBranch: "${env.BRANCH_NAME}"]
+                    ], 
                     userRemoteConfigs: [[credentialsId: 'cx-beyond-serviceuser', url: 'https://github.tools.sap/cx-boosters/easyrest.git']]
                 ])
                 script {
@@ -40,7 +43,8 @@ pipeline {
                     FAIL_UNSTABLE = !CURRENT_VERSION.endsWith('-SNAPSHOT') && params.FAIL_UNSTABLE != null && params.FAIL_UNSTABLE
                     echo "Fail if unstable: $FAIL_UNSTABLE"
                 }
-            }                
+                sh 'rm -rf hybris/bin/custom'
+            }
         }
         stage('Build') {
             steps {
@@ -74,19 +78,11 @@ pipeline {
         }
         stage('Sonar Check') {
             steps {
-                // copy custom extensions to hybris/bin/custom to have it scanned by sonar
-                script {
-                    if (fileExists('hybris/bin/custom')) {
-                        sh 'rm -r hybris/bin/custom'
-                    }
-                }
-                sh 'mkdir -p hybris/bin/custom/easyrest'
-                sh 'cp -r easyrest hybris/bin/custom/easyrest'
+                sh 'mkdir -p hybris/bin/custom'
+                sh 'cp -r easyrest hybris/bin/custom'
                 withSonarQubeEnv('cgi5u-ccv2inter1-sonarqube') {
                     sh './gradlew sonarcheck'
                 }
-                // cleanup
-                sh 'rm -r hybris/bin/custom'
             }
         }
         stage('Quality Gate') {
