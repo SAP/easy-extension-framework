@@ -40,8 +40,8 @@ pipeline {
                     FAIL_UNSTABLE = !CURRENT_VERSION.endsWith('-SNAPSHOT') && params.FAIL_UNSTABLE != null && params.FAIL_UNSTABLE
                     echo "Fail if unstable: $FAIL_UNSTABLE"
                 }
+                sh 'rm -rf hybris/bin/custom'
             }
-            sh 'rm -rf hybris/bin/custom'
         }
         stage('Build') {
             steps {
