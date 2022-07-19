@@ -44,7 +44,7 @@ fun checkAndDecorateVersion(version: String, position: ScmPosition): String {
         if (commerceVersion.compareTo(lastCommerceVersion) > 0) {
             throw IllegalStateException("Current SAP Commerce version (${commerceVersion}) must be lower than LAST_COMMERCE_VERSION (${LAST_COMMERCE_VERSION}).")
         } 
-        else if (!position.getBranch().startsWith(branchPrefix)) {
+        else if (!position.getBranch().startsWith(branchPrefix) && !(position.getBranch().startsWith("bug") || position.getBranch().startsWith("feature") || position.getBranch().startsWith("enhancement"))) {
             throw IllegalStateException("SAP Commerce version prior to ${LAST_COMMERCE_VERSION} must be defined in a dedicated branch prefixed by '${branchPrefix}', e.g. ${branchPrefix}, ${branchPrefix}/release/1.0.x.")
         }
     }
