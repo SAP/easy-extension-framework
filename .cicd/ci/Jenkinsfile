@@ -24,16 +24,6 @@ pipeline {
     stages {
         stage('Initialize') {
             steps {
-                // Must fetch tags to resolve version, c.f. https://axion-release-plugin.readthedocs.io/en/latest/configuration/ci_servers/#jenkins
-                checkout([
-                    $class: 'GitSCM',
-                    branches: [[name: "${env.BRANCH_NAME}"]],  
-                    extensions: [
-                        [$class: 'CloneOption', noTags: false, reference: '', shallow: true],
-                        [$class: 'LocalBranch', localBranch: "${env.BRANCH_NAME}"]
-                    ], 
-                    userRemoteConfigs: [[credentialsId: 'cx-beyond-serviceuser', url: 'https://github.tools.sap/cx-boosters/easyrest.git']]
-                ])
                 script {
                     CURRENT_VERSION = sh (
                         script: './gradlew clean currentVersion -q -Prelease.quiet',
