@@ -10,7 +10,7 @@
 			<if>
 				<available file="${bundled.tomcat.home}/work" />
 				<then>
-            		<delete dir="${bundled.tomcat.home}/work" />
+            		<delete dir="${bundled.tomcat.home}/work" failonerror="false"/>
 				</then>
 			</if>
             <if>
