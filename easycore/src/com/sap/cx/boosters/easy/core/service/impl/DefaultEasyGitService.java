@@ -123,19 +123,18 @@ public class DefaultEasyGitService implements EasyGitService {
      * @param repoURL    searched URL in remote urls
      * @param branch     the branch in the repository
      * @param destFolder directory where Git repository is looked for
+     *
      * @return returns {@link Git} instance if exists and matches URL from repository URL.
      */
     private Git getRepo(final String repoURL, final String branch, final String destFolder) throws EasyCoreException {
         final File directory = Paths.get(destFolder).toFile();
-        // Create objects directory for validation
-        new File(directory, OBJECTS).mkdirs();
+        createHiddenObjectsDirectory(directory);
         try (final Git git = open(directory)) {
             if (StringUtils.equalsIgnoreCase(branch, git.getRepository().getBranch())) {
                 git.checkout().setName(branch).call();
             }
             //Check URI
-            if (doesRemoteURIMatch(repoURL, git.remoteList().call(), destFolder))
-            {
+            if (doesRemoteURIMatch(repoURL, git.remoteList().call(), destFolder)) {
                 return git;
             }
         } catch (IOException | GitAPIException exception) {
@@ -144,11 +143,20 @@ public class DefaultEasyGitService implements EasyGitService {
         return null;
     }
 
+    private void createHiddenObjectsDirectory(File directory) {
+        // Create objects directory for validation
+        if(new File(directory, OBJECTS).mkdirs()){
+            LOG.debug("Created the 'objects' directory.");
+        }else{
+            LOG.debug("Failed to create the 'objects' directory.");
+        }
+    }
+
     private boolean doesRemoteURIMatch(final String repoURL, final List<RemoteConfig> remoteList, final String destFolder) {
         for (final RemoteConfig remote : remoteList) {
             final List<URIish> uris = remote.getURIs();
-            for (final URIish URI : uris) {
-                if (URI.getRawPath().equals(repoURL)) {
+            for (final URIish uri : uris) {
+                if (null != uri && uri.toString().equals(repoURL)) {
                     return true;
                 }
             }

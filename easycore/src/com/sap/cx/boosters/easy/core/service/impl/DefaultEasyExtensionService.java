@@ -22,8 +22,10 @@ import groovy.lang.Binding;
 import groovy.util.GroovyScriptEngine;
 import groovy.util.ResourceException;
 import groovy.util.ScriptException;
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.groovy.json.internal.LazyMap;
+import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
@@ -39,13 +41,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.Properties;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
@@ -144,7 +140,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         try {
             Registry.setCurrentTenant(tenant);
             JaloSession.getCurrentSession().activate();
-            loadEasyExtension(easyExtensionDir, initProperties, loadBeans, initImpex, initScript);
+            if(ArrayUtils.isNotEmpty(easyExtensionDir.listFiles())) {
+                loadEasyExtension(easyExtensionDir, initProperties, loadBeans, initImpex, initScript);
+            }else{
+                LOG.debug("Directory '{}' is empty, ignoring it.", easyExtensionDir);
+            }
         } catch (final EasyCoreException e) {
             LOG.warn("Could not read extensions from directory {}", easyExtensionDir, e);
         } finally {
@@ -259,7 +259,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                     loadBeans(easyExtension, applicationContext);
                 }
             }
-        } catch (NoSuchFieldException | IllegalAccessException exception) {
+        } catch (NoSuchFieldException | IllegalAccessException | MultipleCompilationErrorsException exception) {
             throw new EasyCoreException(exception.getMessage(), exception);
         }
     }
