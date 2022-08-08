@@ -36,21 +36,25 @@ public class EasyCoreTenantListener implements TenantListener {
         {
             try
             {
-                if (easyExtensionService.loadEasyExtensionsAtStartup())
-                {
-                    if(StringUtils.isNotEmpty(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL))) {
-                        LOG.info("Reloading the easy extensions with startup...");
-                        easyExtensionService.reloadEasyExtensions(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET));
-                        LOG.info("Reloading the easy extensions completed.");
-                    }else{
-                        LOG.info("Easy extensions repository is not configured. Skipping the load of easy extensions on startup...");
-                    }
-                }
+                processExtensionReload();
             }
             catch (final EasyCoreException e)
             {
                 LOG.error("Error occurred while reloading the easy extensions. {}", e.getMessage());
                 LOG.debug("Error occurred while reloading the easy extensions. Failed to load on startup!", e);
+            }
+        }
+    }
+
+    private void processExtensionReload() throws EasyCoreException {
+        if (easyExtensionService.loadEasyExtensionsAtStartup())
+        {
+            if(StringUtils.isNotEmpty(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL))) {
+                LOG.info("Reloading the easy extensions with startup...");
+                easyExtensionService.reloadEasyExtensions(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET));
+                LOG.info("Reloading the easy extensions completed.");
+            }else{
+                LOG.info("Easy extensions repository is not configured. Skipping the load of easy extensions on startup...");
             }
         }
     }
