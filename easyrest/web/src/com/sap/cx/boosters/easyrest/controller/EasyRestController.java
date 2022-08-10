@@ -42,7 +42,6 @@ import java.util.stream.Collectors;
 public class EasyRestController {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
-    private static final String ROLE_PREFIX = "ROLE_%s";
 
     @Resource
     private EasyRestService easyRestService;
@@ -60,20 +59,6 @@ public class EasyRestController {
 
         final EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
 
-        //TODO - This last authentication check should happen in a dedicated filter
-        if (easyrest.getAuthenticationMethod() != AuthenticationMethod.NONE) {
-            Authentication auth = SecurityContextHolder.getContext()
-                    .getAuthentication();
-            if (auth == null || !auth.isAuthenticated()) {
-                LOG.debug("[process] Not authenticated");
-                return new ResponseEntity<>("Not authenticated.", HttpStatus.UNAUTHORIZED);
-            }
-            if(!isAuthorized(auth, easyrest.getEasyRestGroup())){
-                LOG.debug("[process] No access.");
-                return new ResponseEntity<>("No access.", HttpStatus.FORBIDDEN);
-            }
-        }
-
         //execute Groovy
         final EasyRestContext ctx = buildContext(easyRestRequestHandler.getPath(), easyRestRequestHandler.getParameters(), easyRestRequestHandler.getPathParameters(), easyRestRequestHandler.getBody(), easyRestRequestHandler.getHeaders(), easyRestRequestHandler.getParts(), easyrest);
         EasyRestResponse response;
@@ -84,15 +69,6 @@ public class EasyRestController {
             response = easyRestService.executeByScript(easyrest.getScript(), ctx);
         }
         return easyRestResponseHandler.getResponse(easyrest, response);
-    }
-
-    private boolean isAuthorized(final Authentication auth, final EasyRestGroupModel easyRestGroup) {
-        if(null==easyRestGroup || CollectionUtils.isEmpty(easyRestGroup.getAllowedAuthorities())){
-            return true;
-        }else{
-            Set<String> allowedAuthorities = easyRestGroup.getAllowedAuthorities().stream().map(group -> String.format(ROLE_PREFIX, StringUtils.upperCase(group.getUid()))).collect(Collectors.toSet());
-            return auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).anyMatch(allowedAuthorities::contains);
-        }
     }
 
     private EasyRestContext buildContext(String path, Map<String, String[]> parameters, Map<String, String> pathParameters, String body, Map<String, String> requestHeaders, Collection<Part> parts, EasyRestModel easyrest) {
