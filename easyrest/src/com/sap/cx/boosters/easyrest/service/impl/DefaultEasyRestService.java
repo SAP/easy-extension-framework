@@ -22,6 +22,7 @@ import de.hybris.platform.regioncache.key.CacheUnitValueType;
 import de.hybris.platform.regioncache.region.CacheRegion;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
 import de.hybris.platform.regioncache.region.impl.EHCacheRegion;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import net.sf.ehcache.Cache;
 import net.sf.ehcache.Element;
@@ -67,6 +68,8 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Autowired
     private EasyRestExecutionCacheManager cacheManager;
+
+    private boolean executeByScriptEnabled;
 
     @Override
     public List<EasyRestModel> getAllEasyRests() {
@@ -129,6 +132,9 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Override
     public EasyRestResponse executeByScript(final String script, final EasyRestContext ctx) {
+        if(!executeByScriptEnabled){
+            throw new UnsupportedOperationException("Execute by script is supported only in development mode.");
+        }
         ctx.setScript(script);
         return executeBySpring("easyRestServiceScriptController", ctx);
     }
@@ -240,6 +246,10 @@ public class DefaultEasyRestService implements EasyRestService {
         }
 
         return true;
+    }
+
+    public void setExecuteByScriptEnabled(boolean executeByScriptEnabled) {
+        this.executeByScriptEnabled = executeByScriptEnabled;
     }
 
     public class EasyRestPathMethod {
