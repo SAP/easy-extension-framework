@@ -33,6 +33,10 @@ public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRest
 		{
 			throw new InterceptorException("Swagger Responses is not a valid JSON format");
 		}
+
+		if(null!=easyRestModel.getAuthenticationMethod() && !easyRestModel.isSSL()){
+			throw new InterceptorException("Authentication is not supported without SSL.");
+		}
 	}
 
 }
