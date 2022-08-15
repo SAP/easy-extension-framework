@@ -1,4 +1,4 @@
 $jarResource=jar:com.sap.cx.boosters.easyrest.constants.EasyRestConstants&/easyrest
 
 INSERT_UPDATE CatalogUnawareMedia;code[unique=true];mime;@media[translator=de.hybris.platform.impex.jalo.media.MediaDataTranslator][forceWrite=true]
-;test_stream_00000001;image/png;$jarResourceCms/sap-hybris-platform.png
+;test_stream_00000001;image/png;$jarResource/sap-hybris-platform.png
