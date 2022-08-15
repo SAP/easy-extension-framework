@@ -32,6 +32,8 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
     private static final String NOT_VALID = "Invalid token";
 
     private static final String ROLE_EMPLOYEEGROUP = "ROLE_EMPLOYEEGROUP";
+    
+    public static final String TOKEN_EXPIRED = "Token expired!";
 
     private ConfigurationService configurationService;
 
@@ -51,8 +53,12 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
         final String algorithm = getConfigurationService().getConfiguration().getString("easyrest.jwt.algorithm", "RSA");
 
         final DecodedJWT decodedJwt = JwtUtil.getDecodedToken((String)authentication.getCredentials(), publicKeyPath, algorithm);
-        if (decodedJwt == null || !JwtUtil.isValidToken(decodedJwt)) {
+        if (decodedJwt == null) {
             throw new BadCredentialsException(NOT_VALID);
+        }
+
+        if(!JwtUtil.isValidToken(decodedJwt)){
+            throw new BadCredentialsException(TOKEN_EXPIRED);
         }
 
         // Get claim

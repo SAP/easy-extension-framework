@@ -64,7 +64,7 @@ public final class JwtUtil {
 
     public static boolean isValidToken(Payload payload) {
         final Date currentDate = new Date();
-        return payload.getExpiresAt() == null || currentDate.before(payload.getExpiresAt());
+        return payload.getExpiresAt() != null && currentDate.before(payload.getExpiresAt());
     }
 
     public static String getJwtClaim(Payload payload, String claim) {
