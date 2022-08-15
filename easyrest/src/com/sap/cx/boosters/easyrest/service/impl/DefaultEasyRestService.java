@@ -22,7 +22,6 @@ import de.hybris.platform.regioncache.key.CacheUnitValueType;
 import de.hybris.platform.regioncache.region.CacheRegion;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
 import de.hybris.platform.regioncache.region.impl.EHCacheRegion;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import net.sf.ehcache.Cache;
 import net.sf.ehcache.Element;
