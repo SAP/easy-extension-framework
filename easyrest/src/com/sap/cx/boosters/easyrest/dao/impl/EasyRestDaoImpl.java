@@ -6,7 +6,6 @@ package com.sap.cx.boosters.easyrest.dao.impl;
 import com.sap.cx.boosters.easyrest.dao.EasyRestDao;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
-import de.hybris.platform.servicelayer.internal.dao.AbstractItemDao;
 import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import org.springframework.beans.factory.annotation.Autowired;
