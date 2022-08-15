@@ -3,18 +3,32 @@
  */
 package com.sap.cx.boosters.easyrest.service.impl;
 
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.JWTCreator;
+import com.auth0.jwt.algorithms.Algorithm;
+import com.sap.cx.boosters.easyrest.service.EasyRestService;
+import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.core.model.user.EmployeeModel;
-import de.hybris.platform.servicelayer.ServicelayerBaseTest;
+import de.hybris.platform.impex.jalo.ImpExException;
+import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.user.UserService;
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import io.restassured.response.Response;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.springframework.http.HttpHeaders;
 
 import javax.annotation.Resource;
-
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.interfaces.RSAPrivateKey;
@@ -24,22 +38,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
-import org.springframework.http.HttpHeaders;
-
-import com.auth0.jwt.JWT;
-import com.auth0.jwt.JWTCreator;
-import com.auth0.jwt.algorithms.Algorithm;
-import com.sap.cx.boosters.easyrest.service.EasyRestService;
-import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
-
-import io.restassured.RestAssured;
-import io.restassured.http.ContentType;
-import io.restassured.response.Response;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
@@ -51,7 +49,7 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 
 @IntegrationTest
-public class EasyRestServiceTest extends ServicelayerBaseTest {
+public class EasyRestServiceTest extends ServicelayerTransactionalTest {
     @Resource
     private EasyRestService easyRestService;
     @Resource
@@ -209,7 +207,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         when()
                 .get("https://localhost:9002/easyrest_junit/testOAuth?firstname=Yannick")
                 .then()
-                .body(equalTo("Not authenticated"))
                 .statusCode(401);
     }
 
@@ -466,12 +463,13 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     }
 
     @Test public void
-    test_stream() {
-		Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "00000001");
+    test_stream() throws ImpExException {
+        importCsv("/easyrest/test/testStream.impex", StandardCharsets.UTF_8.name());
+		Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001");
 		try {
 			final byte[] fileContent = response.asInputStream().readAllBytes();
 			when()
-					.get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "00000001")
+					.get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001")
 					.then()
 					.statusCode(200)
 					.body(equalTo(new String(fileContent)))

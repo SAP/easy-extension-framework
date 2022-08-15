@@ -4,21 +4,24 @@
 
 package com.sap.cx.boosters.easyrest.util.http;
 
+import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+import com.sap.cx.boosters.easyrest.service.EasyRestService;
+import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-import com.sap.cx.boosters.easyrest.service.EasyRestService;
-import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService;
-
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
 import java.io.IOException;
-import java.util.*;
+import java.util.Collection;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 
 public class EasyRestRequestHandler {
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestRequestHandler.class);
