@@ -4,39 +4,35 @@
 
 package com.sap.cx.boosters.easyrest.interceptor;
 
-import javax.annotation.Resource;
-
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
-
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.InterceptorException;
 import de.hybris.platform.servicelayer.interceptor.ValidateInterceptor;
 
+import javax.annotation.Resource;
+
 public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRestModel> {
 
-	@Resource
-	private EasyRestService easyRestService;
-	
-	@Override
-	public void onValidate(EasyRestModel easyRestModel, InterceptorContext ctx) throws InterceptorException {
-	
-		if (easyRestService.isValidJSON(easyRestModel.getSwaggerParameters()))
-		{
-			throw new InterceptorException("Swagger Parameters is not a valid JSON format");
-		}
-		if (easyRestService.isValidJSON(easyRestModel.getSwaggerRequestBody()))
-		{
-			throw new InterceptorException("Swagger Request body is not a valid JSON format");
-		}
-		if (easyRestService.isValidJSON(easyRestModel.getSwaggerResponses()))
-		{
-			throw new InterceptorException("Swagger Responses is not a valid JSON format");
-		}
+    @Resource
+    private EasyRestService easyRestService;
 
-		if(null!=easyRestModel.getAuthenticationMethod() && !easyRestModel.isSSL()){
-			throw new InterceptorException("Authentication is not supported without SSL.");
-		}
-	}
+    @Override
+    public void onValidate(EasyRestModel easyRestModel, InterceptorContext ctx) throws InterceptorException {
+
+        if (easyRestService.isValidJSON(easyRestModel.getSwaggerParameters())) {
+            throw new InterceptorException("Swagger Parameters is not a valid JSON format");
+        }
+        if (easyRestService.isValidJSON(easyRestModel.getSwaggerRequestBody())) {
+            throw new InterceptorException("Swagger Request body is not a valid JSON format");
+        }
+        if (easyRestService.isValidJSON(easyRestModel.getSwaggerResponses())) {
+            throw new InterceptorException("Swagger Responses is not a valid JSON format");
+        }
+
+        if (null != easyRestModel.getAuthenticationMethod() && !easyRestModel.isSSL()) {
+            throw new InterceptorException("Authentication is not supported without SSL.");
+        }
+    }
 
 }
