@@ -15,15 +15,16 @@ import java.io.IOException;
 
 public class EasyRestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
-    public static final String AUTH_FAILURE_MESSAGE = "Not authenticated";
-
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException {
         response.setContentType("application/json;charset=UTF-8");
-        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+
+        if(response.getStatus()!= HttpServletResponse.SC_FORBIDDEN) {
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+        }
 
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("message", AUTH_FAILURE_MESSAGE);
+        jsonObject.addProperty("message", authException.getMessage());
 
         response.getWriter().write(jsonObject.toString());
     }
