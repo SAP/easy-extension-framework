@@ -519,8 +519,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
     }
 
     @Test
-    public void
-    test_stream() throws ImpExException {
+    public void test_stream() throws ImpExException {
         importCsv("/easyrest/test/testStream.impex", StandardCharsets.UTF_8.name());
         Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001");
         try {
@@ -530,7 +529,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
                     .then()
                     .statusCode(200)
                     .body(equalTo(new String(fileContent)))
-                    .header("content-type", startsWith("application/octet-stream"))
+                    .header("content-type", startsWith("image/png"))
                     .header("content-length", String.valueOf(fileContent.length));
 
         } catch (IOException e) {

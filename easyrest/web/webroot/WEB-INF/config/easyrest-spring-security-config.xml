@@ -75,17 +75,23 @@
 	   entry-point-ref="easyRestAuthenticationEntryPoint"
 	   access-decision-manager-ref="accessDecisionManager"
 	   xmlns="http://www.springframework.org/schema/security" use-expressions="false">
-	   
+
 	   <anonymous enabled="false"/>
 	   <csrf disabled="true"/>
 
        <custom-filter ref="compositeEasyRestAuthFilter" before="PRE_AUTH_FILTER"/>
-	   <custom-filter ref="hybrisUserFilter" after="LAST" />
+	   <custom-filter ref="hybrisUserFilter" before="LAST" />
+
+        <custom-filter ref="easyRestAuthorizationFilter" after="FILTER_SECURITY_INTERCEPTOR" />
 
        <access-denied-handler ref="easyRestAccessDeniedHandler" />
     </http>
 	
 	<beans:bean id="hybrisUserFilter" class="com.sap.cx.boosters.easyrest.oauth2.HybrisOauth2UserFilter" />
+
+    <beans:bean id="easyRestAuthorizationFilter" class="com.sap.cx.boosters.easyrest.filter.EasyRestAuthorizationFilter">
+        <beans:property name="easyRestRequestHandler" ref="easyRestRequestHandler"/>
+    </beans:bean>
 
     <beans:bean id="easyRestJwtAuthenticationFilter" class="com.sap.cx.boosters.easyrest.filter.EasyRestJwtAuthenticationFilter">
         <beans:property name="authenticationManager" ref="easyRestAuthenticationManager" />

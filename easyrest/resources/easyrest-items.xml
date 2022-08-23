@@ -57,6 +57,12 @@
 			<sourceElement type="EasyRestGroup" qualifier="easyRestGroup" cardinality="one"/>
 			<targetElement type="EasyRest" qualifier="easyRestServices" cardinality="many"/>
 		</relation>
+
+		<relation code="EasyRestGroupAllowedAuthorities" localized="false">
+			<deployment table="easyauthorities" typecode="21002"/>
+			<sourceElement type="EasyRestGroup" navigable="false" cardinality="many"/>
+			<targetElement type="UserGroup" qualifier="allowedAuthorities" cardinality="many" collectiontype="set"/>
+		</relation>
 	</relations>
 
 	<itemtypes>
@@ -205,7 +211,7 @@
 								<value>HYBRIS.LONG_STRING</value>
 							</columntype>
 						</persistence>
-					</attribute>				
+					</attribute>
 				</attributes>
 				<indexes>
 	                <index name="namePathIDX">

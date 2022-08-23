@@ -68,6 +68,8 @@ public class DefaultEasyRestService implements EasyRestService {
     @Autowired
     private EasyRestExecutionCacheManager cacheManager;
 
+    private boolean executeByScriptEnabled;
+
     @Override
     public List<EasyRestModel> getAllEasyRests() {
 
@@ -129,6 +131,9 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Override
     public EasyRestResponse executeByScript(final String script, final EasyRestContext ctx) {
+        if(!executeByScriptEnabled){
+            throw new UnsupportedOperationException("Execute by script is supported only in development mode.");
+        }
         ctx.setScript(script);
         return executeBySpring("easyRestServiceScriptController", ctx);
     }
@@ -212,7 +217,7 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Override
     public boolean isValidJSON(String json) {
-        if (json == null) {
+        if (StringUtils.isEmpty(json)) {
             return true;
         }
         ObjectMapper mapper = new ObjectMapper();
@@ -240,6 +245,10 @@ public class DefaultEasyRestService implements EasyRestService {
         }
 
         return true;
+    }
+
+    public void setExecuteByScriptEnabled(boolean executeByScriptEnabled) {
+        this.executeByScriptEnabled = executeByScriptEnabled;
     }
 
     public class EasyRestPathMethod {
