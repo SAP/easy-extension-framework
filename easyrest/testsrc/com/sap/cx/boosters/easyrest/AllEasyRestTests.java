@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easyrest;
 
+import com.sap.cx.boosters.easyrest.service.impl.EasyRestServiceIntegrationTest;
 import com.sap.cx.boosters.easyrest.service.impl.EasyRestServiceTest;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import org.junit.AfterClass;
@@ -10,7 +11,7 @@ import org.junit.runners.Suite.SuiteClasses;
 
 
 @RunWith(Suite.class)
-@SuiteClasses({EasyRestServiceTest.class})
+@SuiteClasses({EasyRestServiceTest.class, EasyRestServiceIntegrationTest.class})
 @IntegrationTest
 public class AllEasyRestTests {
     @BeforeClass
