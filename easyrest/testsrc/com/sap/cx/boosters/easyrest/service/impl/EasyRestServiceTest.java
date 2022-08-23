@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.impex.jalo.ImpExException;
+import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
@@ -51,7 +52,7 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 
 @IntegrationTest
-public class EasyRestServiceTest {
+public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Resource
     private FlexibleSearchService flexibleSearchService;
