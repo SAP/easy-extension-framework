@@ -12,7 +12,7 @@ import org.junit.runners.Suite.SuiteClasses;
 
 
 @RunWith(Suite.class)
-@SuiteClasses({EasyRestServiceIntegrationTest.class, EasyRestServiceTest.class})
+@SuiteClasses({EasyRestServiceTest.class})
 @IntegrationTest
 public class AllEasyRestTests {
     @BeforeClass
