@@ -217,7 +217,7 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Override
     public boolean isValidJSON(String json) {
-        if (json == null) {
+        if (StringUtils.isEmpty(json)) {
             return true;
         }
         ObjectMapper mapper = new ObjectMapper();
