@@ -138,36 +138,38 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
                 .statusCode(200);
     }
 
-    @Test public void
+    @Test
+    public void
     test_valid_post_form_csrf_token() {
-	    String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
-	given()
-	    .cookie("XSRF-TOKEN", uuid)
-	    .contentType(ContentType.URLENC)
-	    .formParam("firstname", "Yannick")
-	    .formParam("lastname", "Robin")
-	    .formParam("_csrf", uuid)
-	    .when()
-	    .post("https://localhost:9002/easyrest_junit/testPostFormCSRF")
-	    .then()
-	    .body(equalTo("hello Yannick"))
-	        .statusCode(200);
+        String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
+        given()
+                .cookie("XSRF-TOKEN", uuid)
+                .contentType(ContentType.URLENC)
+                .formParam("firstname", "Yannick")
+                .formParam("lastname", "Robin")
+                .formParam("_csrf", uuid)
+                .when()
+                .post("https://localhost:9002/easyrest_junit/testPostFormCSRF")
+                .then()
+                .body(equalTo("hello Yannick"))
+                .statusCode(200);
     }
 
-    @Test public void
+    @Test
+    public void
     test_invalid_post_form_csrf_token_mismatch() {
-	    String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
-	    given()
-	        .cookie("XSRF-TOKEN", uuid)
-	        .contentType(ContentType.URLENC)
-	        .formParam("firstname", "Yannick")
-	        .formParam("lastname", "Robin")
-	        .formParam("_csrf", "1234abcd-0000-1111-2222-1234567890ab")
-	        .when()
-	        .post("https://localhost:9002/easyrest_junit/testPostFormCSRF")
-	        .then()
-	        .body(equalTo("Invalid CSRF token"))
-	        .statusCode(403);
+        String uuid = "961cb5b1-292a-45e7-a579-49cb96541c88";
+        given()
+                .cookie("XSRF-TOKEN", uuid)
+                .contentType(ContentType.URLENC)
+                .formParam("firstname", "Yannick")
+                .formParam("lastname", "Robin")
+                .formParam("_csrf", "1234abcd-0000-1111-2222-1234567890ab")
+                .when()
+                .post("https://localhost:9002/easyrest_junit/testPostFormCSRF")
+                .then()
+                .body(equalTo("Invalid CSRF token"))
+                .statusCode(403);
     }
 
     @Test
@@ -369,8 +371,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
     }
 
     @Test
-    public void
-    test_jwt_auth() {
+    public void test_jwt_auth() {
         when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
@@ -378,7 +379,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
                 .statusCode(401);
 
         try {
-            String jwtToken = createJwtToken();
+            String jwtToken = createJwtToken(false);
             assertNotNull(jwtToken);
 
             given()
@@ -388,6 +389,33 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
                     .then()
                     .body(equalTo("hello Yannick"))
                     .statusCode(200);
+
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    @Test
+    public void test_jwt_auth_expired() {
+        when()
+                .get("https://localhost:9002/easyrest_junit/testJwtAuth")
+                .then()
+                .body(equalTo("{\"message\":\"Not authenticated\"}"))
+                .statusCode(401);
+
+        try {
+            String jwtToken = createJwtToken(true);
+            assertNotNull(jwtToken);
+
+            given()
+                    .header("Authorization", "Bearer " + jwtToken)
+                    .when()
+                    .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
+                    .then()
+                    .body(equalTo("{\"message\":\"Token expired!\"}"))
+                    .statusCode(401);
 
 
         } catch (IOException e) {
@@ -436,11 +464,11 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         String body = response.body().asString();
 
         try {
-        	//More than 5 sec defaultTTL
-			Thread.sleep(6000);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		}
+            //More than 5 sec defaultTTL
+            Thread.sleep(6000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
 
         when()
                 .get("https://localhost:9002/easyrest_junit/testCacheTTL")
@@ -462,39 +490,40 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
 
     }
 
-    @Test public void
+    @Test
+    public void
     test_stream() throws ImpExException {
         importCsv("/easyrest/test/testStream.impex", StandardCharsets.UTF_8.name());
-		Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001");
-		try {
-			final byte[] fileContent = response.asInputStream().readAllBytes();
-			when()
-					.get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001")
-					.then()
-					.statusCode(200)
-					.body(equalTo(new String(fileContent)))
-					.header("content-type", startsWith("application/octet-stream"))
-					.header("content-length", String.valueOf(fileContent.length));
+        Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001");
+        try {
+            final byte[] fileContent = response.asInputStream().readAllBytes();
+            when()
+                    .get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001")
+                    .then()
+                    .statusCode(200)
+                    .body(equalTo(new String(fileContent)))
+                    .header("content-type", startsWith("application/octet-stream"))
+                    .header("content-length", String.valueOf(fileContent.length));
 
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
-	@Test
-	public void
-	test_create_media() {
-		File file = uploadFile();
+    @Test
+    public void
+    test_create_media() {
+        File file = uploadFile();
 
-		given().multiPart("file", file, "text/plain")
-				.when().post("https://localhost:9002/easyrest_junit/testCreatemedia")
-				.then()
-				.statusCode(200)
-				.body(equalTo("OK"));
+        given().multiPart("file", file, "text/plain")
+                .when().post("https://localhost:9002/easyrest_junit/testCreatemedia")
+                .then()
+                .statusCode(200)
+                .body(equalTo("OK"));
 
-	}
+    }
 
-    private String createJwtToken() throws IOException {
+    private String createJwtToken(boolean expired) throws IOException {
         final String privateKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.private.key", "");
         final String publicKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.public.key", "");
         final String algorithm = configurationService.getConfiguration().getString("easyrest.jwt.algorithm", "RSA");
@@ -514,7 +543,11 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
             final Date now = new Date();
             final Calendar c = Calendar.getInstance();
             c.setTime(now);
-            c.add(Calendar.SECOND, expirySeconds);
+            if (expired) {
+                c.add(Calendar.SECOND, -expirySeconds);
+            } else {
+                c.add(Calendar.SECOND, expirySeconds);
+            }
             builder.withExpiresAt(c.getTime());
             return builder.sign(rsa512);
         }
@@ -531,7 +564,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         File file = null;
         try {
             final UUID uuid = UUID.randomUUID();
-            file = tempFolder.newFile("test-easyrest_"+uuid.toString()+".txt");
+            file = tempFolder.newFile("test-easyrest_" + uuid.toString() + ".txt");
             FileWriter fw = new FileWriter(file);
             fw.write("This is the content of the file");
             fw.close();
