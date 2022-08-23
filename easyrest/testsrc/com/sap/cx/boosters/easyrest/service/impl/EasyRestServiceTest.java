@@ -6,18 +6,21 @@ package com.sap.cx.boosters.easyrest.service.impl;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
-import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.impex.jalo.ImpExException;
 import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.user.UserService;
+import de.hybris.platform.webservicescommons.model.OAuthClientDetailsModel;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -34,6 +37,7 @@ import java.security.PublicKey;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -50,8 +54,7 @@ import static org.hamcrest.Matchers.startsWith;
 
 @IntegrationTest
 public class EasyRestServiceTest extends ServicelayerTransactionalTest {
-    @Resource
-    private EasyRestService easyRestService;
+
     @Resource
     private FlexibleSearchService flexibleSearchService;
     @Resource
@@ -59,13 +62,68 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
     @Resource
     private UserService userService;
 
+    @Resource
+    private ModelService modelService;
+
     @Rule
     public TemporaryFolder tempFolder = new TemporaryFolder();
 
+    private final String clientId = RandomStringUtils.randomAlphanumeric(5);
+
+    private final String clientSecret = RandomStringUtils.randomAlphanumeric(10);
+
+    private final String username = RandomStringUtils.randomAlphanumeric(5);
+
+    private final String password = RandomStringUtils.randomAlphanumeric(10);
+
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         RestAssured.useRelaxedHTTPSValidation();
+        createUser();
+        createOAuthClient();
     }
+
+    private void createOAuthClient() {
+        OAuthClientDetailsModel oAuthClientDetails = modelService.create(OAuthClientDetailsModel.class);
+        oAuthClientDetails.setClientId(clientId);
+        oAuthClientDetails.setClientSecret(clientSecret);
+        oAuthClientDetails.setResourceIds(Collections.singleton("hybris"));
+        oAuthClientDetails.setScope(Collections.singleton("basic"));
+        oAuthClientDetails.setAuthorizedGrantTypes(Collections.singleton("password"));
+        oAuthClientDetails.setAuthorities(Collections.singleton("ROLE_EASY_REST"));
+        modelService.save(oAuthClientDetails);
+    }
+
+    private void createUser() {
+        EmployeeModel employee = modelService.create(EmployeeModel.class);
+        employee.setUid(username);
+        employee.setLoginDisabled(false);
+        employee.setGroups(Collections.singleton(userService.getAdminUserGroup()));
+        modelService.save(employee);
+        userService.setPasswordWithDefaultEncoding(employee, password);
+    }
+
+    @After
+    public void tearDown() {
+        try {
+            OAuthClientDetailsModel oAuthClientDetails = new OAuthClientDetailsModel();
+            oAuthClientDetails.setClientId(clientId);
+            oAuthClientDetails = flexibleSearchService.getModelByExample(oAuthClientDetails);
+            modelService.remove(oAuthClientDetails);
+        } catch (Exception ex) {
+            // Ignore error
+        }
+
+        try {
+            EmployeeModel employee = new EmployeeModel();
+            employee.setUid(username);
+            employee = flexibleSearchService.getModelByExample(employee);
+            modelService.remove(employee);
+        } catch (Exception ex) {
+            // Ignore error
+        }
+    }
+
 
     @Test
     public void
@@ -175,10 +233,6 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
     @Test
     public void
     test_invalid_content_type() {
-        Map<String, String> customer = new HashMap<>();
-        customer.put("firstname", "Yannick");
-        customer.put("lastname", "Robin");
-
         given()
                 .contentType(ContentType.URLENC)
                 .when()
@@ -217,11 +271,11 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
     test_oauth_get_token() {
         given()
                 .contentType(ContentType.URLENC)
-                .formParam("client_id", "easyrest")
-                .formParam("client_secret", "123456")
+                .formParam("client_id", clientId)
+                .formParam("client_secret", clientSecret)
                 .formParam("grant_type", "password")
-                .formParam("username", "admin")
-                .formParam("password", "nimda")
+                .formParam("username", username)
+                .formParam("password", password)
                 .when()
                 .post("https://localhost:9002/authorizationserver_junit/oauth/token")
                 .then()
@@ -236,11 +290,11 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         Response response =
                 given()
                         .contentType(ContentType.URLENC)
-                        .formParam("client_id", "easyrest")
-                        .formParam("client_secret", "123456")
+                        .formParam("client_id", clientId)
+                        .formParam("client_secret", clientSecret)
                         .formParam("grant_type", "password")
-                        .formParam("username", "admin")
-                        .formParam("password", "nimda")
+                        .formParam("username", username)
+                        .formParam("password", password)
                         .when()
                         .post("https://localhost:9002/authorizationserver_junit/oauth/token");
 
@@ -295,11 +349,11 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         Response response =
                 given()
                         .contentType(ContentType.URLENC)
-                        .formParam("client_id", "easyrest")
-                        .formParam("client_secret", "123456")
+                        .formParam("client_id", clientId)
+                        .formParam("client_secret", clientSecret)
                         .formParam("grant_type", "password")
-                        .formParam("username", "admin")
-                        .formParam("password", "nimda")
+                        .formParam("username", username)
+                        .formParam("password", password)
                         .when()
                         .post("https://localhost:9002/authorizationserver_junit/oauth/token");
 
@@ -362,7 +416,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         given()
                 .auth()
                 .preemptive()
-                .basic("admin", "nimda")
+                .basic(username, password)
                 .when()
                 .get("https://localhost:9002/easyrest_junit/testBasicAuth?firstname={firstname}", "Yannick")
                 .then()
@@ -465,13 +519,13 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
     }
 
     @Test
-    public void
-    test_stream() {
-        Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "yemptyPlatformLogo");
+    public void test_stream() throws ImpExException {
+        importCsv("/easyrest/test/testStream.impex", StandardCharsets.UTF_8.name());
+        Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001");
         try {
             final byte[] fileContent = response.asInputStream().readAllBytes();
             when()
-                    .get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "yemptyPlatformLogo")
+                    .get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001")
                     .then()
                     .statusCode(200)
                     .body(equalTo(new String(fileContent)))
@@ -509,7 +563,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         if (priKey != null && pubKey != null) {
             final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, (RSAPrivateKey) priKey);
             final JWTCreator.Builder builder = JWT.create().withIssuer("easy");
-            for (final Map.Entry<String, String> claim : getUserClaims((EmployeeModel) userService.getUserForUID("admin")).entrySet()) {
+            for (final Map.Entry<String, String> claim : getUserClaims((EmployeeModel) userService.getUserForUID(username)).entrySet()) {
                 builder.withClaim(claim.getKey(), claim.getValue());
             }
             builder.withIssuedAt(Calendar.getInstance().getTime());
@@ -533,7 +587,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         File file = null;
         try {
             final UUID uuid = UUID.randomUUID();
-            file = tempFolder.newFile("test-easyrest_" + uuid.toString() + ".txt");
+            file = tempFolder.newFile("test-easyrest_" + uuid + ".txt");
             FileWriter fw = new FileWriter(file);
             fw.write("This is the content of the file");
             fw.close();

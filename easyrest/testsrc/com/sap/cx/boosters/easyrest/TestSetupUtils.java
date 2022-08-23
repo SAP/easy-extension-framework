@@ -3,6 +3,8 @@
  */
 package com.sap.cx.boosters.easyrest;
 
+import com.sap.cx.boosters.easyrest.constants.EasyRestConstants;
+import com.sap.cx.boosters.easyrest.model.EasyRestGroupModel;
 import de.hybris.platform.catalog.jalo.CatalogManager;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.initialization.SystemSetup;
@@ -16,17 +18,13 @@ import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.search.SearchResult;
 import de.hybris.platform.util.Config;
 import de.hybris.platform.webservicescommons.testsupport.server.EmbeddedServerController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.sap.cx.boosters.easyrest.constants.EasyRestConstants;
-import com.sap.cx.boosters.easyrest.model.EasyRestGroupModel;
 
 import static java.lang.String.format;
 import static java.util.Map.of;
