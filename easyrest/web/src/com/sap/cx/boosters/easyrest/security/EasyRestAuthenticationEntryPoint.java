@@ -19,7 +19,7 @@ public class EasyRestAuthenticationEntryPoint implements AuthenticationEntryPoin
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException {
         response.setContentType("application/json;charset=UTF-8");
 
-        if(response.getStatus()!= HttpServletResponse.SC_FORBIDDEN) {
+        if (response.getStatus() != HttpServletResponse.SC_FORBIDDEN) {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
         }
 
