@@ -67,13 +67,13 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     @Rule
     public TemporaryFolder tempFolder = new TemporaryFolder();
 
-    private final String clientId = RandomStringUtils.randomAlphanumeric(5);
+    private String clientId;
 
-    private final String clientSecret = RandomStringUtils.randomAlphanumeric(10);
+    private String clientSecret;
 
-    private final String username = RandomStringUtils.randomAlphanumeric(5);
+    private String username;
 
-    private final String password = RandomStringUtils.randomAlphanumeric(10);
+    private String password;
 
     @Before
     public void setUp() {
@@ -83,8 +83,16 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     }
 
     private void createOAuthClient() {
+        clientId = RandomStringUtils.randomAlphanumeric(5);
+        clientSecret = RandomStringUtils.randomAlphanumeric(10);
         OAuthClientDetailsModel oAuthClientDetails = modelService.create(OAuthClientDetailsModel.class);
         oAuthClientDetails.setClientId(clientId);
+
+        try {
+            oAuthClientDetails = flexibleSearchService.getModelByExample(oAuthClientDetails);
+        } catch (Exception exception) {
+            // Ignore exception
+        }
         oAuthClientDetails.setClientSecret(clientSecret);
         oAuthClientDetails.setResourceIds(Collections.singleton("hybris"));
         oAuthClientDetails.setScope(Collections.singleton("basic"));
@@ -94,11 +102,18 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     }
 
     private void createUser() {
+        username = RandomStringUtils.randomAlphanumeric(5);
         EmployeeModel employee = modelService.create(EmployeeModel.class);
         employee.setUid(username);
+        try {
+            employee = flexibleSearchService.getModelByExample(employee);
+        } catch (Exception exception) {
+            // Ignore exception
+        }
         employee.setLoginDisabled(false);
         employee.setGroups(Collections.singleton(userService.getAdminUserGroup()));
         modelService.save(employee);
+        password = RandomStringUtils.randomAlphanumeric(10);
         userService.setPasswordWithDefaultEncoding(employee, password);
     }
 
