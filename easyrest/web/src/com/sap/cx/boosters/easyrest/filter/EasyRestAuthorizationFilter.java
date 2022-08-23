@@ -49,22 +49,29 @@ public class EasyRestAuthorizationFilter extends OncePerRequestFilter {
                 LOG.debug("[process] Not authenticated");
                 response.setContentType(easyrest.getContentTypeText());
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Not authenticated.");
-            }else if(!isAuthorized(auth, easyrest.getEasyRestGroup())){
+            } else if (!isAuthorized(auth, easyrest.getEasyRestGroup())) {
                 LOG.debug("[process] No access.");
                 response.setContentType(easyrest.getContentTypeText());
                 response.sendError(HttpServletResponse.SC_FORBIDDEN, "No access.");
-            }else{
+            } else {
                 super.doFilter(request, response, filterChain);
             }
-        }else {
-            super.doFilter(request, response, filterChain);
+        } else {
+            if (null != easyrest.getEasyRestGroup() && CollectionUtils.isNotEmpty(easyrest.getEasyRestGroup().getAllowedAuthorities())) {
+                // A restricted authority os configured in the group but no authentication is defined for the service. This is not allowed.
+                LOG.debug("[process] No access to the easyrest '{}' as allowed authorities are defined in its easy rest group but no authentication method is defined.", easyrest.getName());
+                response.setContentType(easyrest.getContentTypeText());
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "No access.");
+            } else {
+                super.doFilter(request, response, filterChain);
+            }
         }
     }
 
     private boolean isAuthorized(final Authentication auth, final EasyRestGroupModel easyRestGroup) {
-        if(null==easyRestGroup || CollectionUtils.isEmpty(easyRestGroup.getAllowedAuthorities())){
+        if (null == easyRestGroup || CollectionUtils.isEmpty(easyRestGroup.getAllowedAuthorities())) {
             return true;
-        }else{
+        } else {
             Set<String> allowedAuthorities = easyRestGroup.getAllowedAuthorities().stream().map(group -> String.format(ROLE_PREFIX, StringUtils.upperCase(group.getUid()))).collect(Collectors.toSet());
             return auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).anyMatch(allowedAuthorities::contains);
         }
