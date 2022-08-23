@@ -410,7 +410,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         when()
                 .get("https://localhost:9002/easyrest_junit/testBasicAuth?firstname={firstname}", "Yannick")
                 .then()
-                .body(equalTo("{\"message\":\"Not authenticated\"}"))
+                .body(equalTo("{\"message\":\"Basic Auth Required\"}"))
                 .statusCode(401);
 
         given()
@@ -425,16 +425,15 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
     }
 
     @Test
-    public void
-    test_jwt_auth() {
+    public void test_jwt_auth() {
         when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
-                .body(equalTo("{\"message\":\"Not authenticated\"}"))
+                .body(equalTo("{\"message\":\"JWT Token Required\"}"))
                 .statusCode(401);
 
         try {
-            String jwtToken = createJwtToken();
+            String jwtToken = createJwtToken(false);
             assertNotNull(jwtToken);
 
             given()
@@ -444,6 +443,33 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
                     .then()
                     .body(equalTo("hello Yannick"))
                     .statusCode(200);
+
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
+
+    @Test
+    public void test_jwt_auth_expired() {
+        when()
+                .get("https://localhost:9002/easyrest_junit/testJwtAuth")
+                .then()
+                .body(equalTo("{\"message\":\"JWT Token Required\"}"))
+                .statusCode(401);
+
+        try {
+            String jwtToken = createJwtToken(true);
+            assertNotNull(jwtToken);
+
+            given()
+                    .header("Authorization", "Bearer " + jwtToken)
+                    .when()
+                    .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
+                    .then()
+                    .body(equalTo("{\"message\":\"Token expired!\"}"))
+                    .statusCode(401);
 
 
         } catch (IOException e) {
@@ -520,7 +546,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
 
     @Test
     public void test_stream() throws ImpExException {
-        importCsv("/easyrest/test/testStream.impex", StandardCharsets.UTF_8.name());
+
         Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001");
         try {
             final byte[] fileContent = response.asInputStream().readAllBytes();
@@ -550,7 +576,8 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
 
     }
 
-    private String createJwtToken() throws IOException {
+
+    private String createJwtToken(boolean expired) throws IOException {
         final String privateKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.private.key", "");
         final String publicKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.public.key", "");
         final String algorithm = configurationService.getConfiguration().getString("easyrest.jwt.algorithm", "RSA");
@@ -570,7 +597,11 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
             final Date now = new Date();
             final Calendar c = Calendar.getInstance();
             c.setTime(now);
-            c.add(Calendar.SECOND, expirySeconds);
+            if (expired) {
+                c.add(Calendar.SECOND, -expirySeconds);
+            } else {
+                c.add(Calendar.SECOND, expirySeconds);
+            }
             builder.withExpiresAt(c.getTime());
             return builder.sign(rsa512);
         }

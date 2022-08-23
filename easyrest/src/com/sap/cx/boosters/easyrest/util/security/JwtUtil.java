@@ -8,6 +8,7 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.auth0.jwt.interfaces.Payload;
@@ -18,6 +19,7 @@ import org.apache.log4j.Logger;
 import org.bouncycastle.util.io.pem.PemObject;
 import org.bouncycastle.util.io.pem.PemReader;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.security.authentication.BadCredentialsException;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -40,6 +42,8 @@ public final class JwtUtil {
 
     private static final Logger LOG = Logger.getLogger(JwtUtil.class);
 
+    public static final String TOKEN_EXPIRED = "Token expired!";
+
     private JwtUtil(){
         // private constructor to avoid instantiation of utility class
     }
@@ -55,8 +59,12 @@ public final class JwtUtil {
             } else {
                 LOG.error("The private key or public key is wrong");
             }
-        } catch (final JWTVerificationException | IOException exception) {
-            LOG.error("Token validation failed: " + authToken, exception);
+        }catch (TokenExpiredException exception){
+            LOG.error("Token expired: ", exception);
+            throw new BadCredentialsException(TOKEN_EXPIRED);
+        }
+        catch (final JWTVerificationException | IOException exception) {
+            LOG.error("Token validation failed: ", exception);
         }
 
         return null;
@@ -64,7 +72,7 @@ public final class JwtUtil {
 
     public static boolean isValidToken(Payload payload) {
         final Date currentDate = new Date();
-        return payload.getExpiresAt() == null || currentDate.before(payload.getExpiresAt());
+        return payload.getExpiresAt() != null && currentDate.before(payload.getExpiresAt());
     }
 
     public static String getJwtClaim(Payload payload, String claim) {
