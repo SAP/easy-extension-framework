@@ -17,7 +17,7 @@ import javax.annotation.Resource;
 import static org.junit.Assert.assertTrue;
 
 @IntegrationTest
-public class EasyRestServiceIntegrationTest {
+public class EasyRestServiceIntegrationTest{
 
     @Resource
     private EasyRestService easyRestService;
