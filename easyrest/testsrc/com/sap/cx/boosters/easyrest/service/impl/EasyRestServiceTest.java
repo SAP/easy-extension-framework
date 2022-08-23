@@ -356,7 +356,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         when()
                 .get("https://localhost:9002/easyrest_junit/testBasicAuth?firstname={firstname}", "Yannick")
                 .then()
-                .body(equalTo("{\"message\":\"Not authenticated\"}"))
+                .body(equalTo("{\"message\":\"Basic Auth Required\"}"))
                 .statusCode(401);
 
         given()
@@ -375,7 +375,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
-                .body(equalTo("{\"message\":\"Not authenticated\"}"))
+                .body(equalTo("{\"message\":\"JWT Token Required\"}"))
                 .statusCode(401);
 
         try {
@@ -402,7 +402,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
         when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
-                .body(equalTo("{\"message\":\"Not authenticated\"}"))
+                .body(equalTo("{\"message\":\"JWT Token Required\"}"))
                 .statusCode(401);
 
         try {
