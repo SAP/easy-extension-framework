@@ -501,7 +501,7 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
                     .then()
                     .statusCode(200)
                     .body(equalTo(new String(fileContent)))
-                    .header("content-type", startsWith("application/octet-stream"))
+                    .header("content-type", startsWith("image/png"))
                     .header("content-length", String.valueOf(fileContent.length));
 
         } catch (IOException e) {
