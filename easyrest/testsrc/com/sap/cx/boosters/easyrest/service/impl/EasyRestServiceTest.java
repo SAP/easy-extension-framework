@@ -493,7 +493,6 @@ public class EasyRestServiceTest extends ServicelayerTransactionalTest {
     @Test
     public void
     test_stream() throws ImpExException {
-        importCsv("/easyrest/test/testStream.impex", StandardCharsets.UTF_8.name());
         Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001");
         try {
             final byte[] fileContent = response.asInputStream().readAllBytes();
