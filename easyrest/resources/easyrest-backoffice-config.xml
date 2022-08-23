@@ -233,6 +233,7 @@
 					<editorArea:section name="hmc.section.easyrest">
 						<editorArea:attribute qualifier="Name" label="EasyRestGroup.Name"/>
 						<editorArea:attribute qualifier="EasyRestServices" label="EasyRestGroup.EasyRestServices"/>
+						<editorArea:attribute qualifier="allowedAuthorities" label="EasyRestGroup.allowedAuthorities"/>
 					</editorArea:section>
 				</editorArea:tab>
 			</editorArea:editorArea>

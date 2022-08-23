@@ -101,4 +101,4 @@ return response";;;;;;
 
 
 INSERT_UPDATE OAuthClientDetails;clientId[unique=true];resourceIds;scope;authorizedGrantTypes;authorities;clientSecret
-                                ;easyrest;hybris;basic;client_credentials,password;ROLE_EASY_REST;123456
+#;<YOUR_OAUTH_CLIENT_ID>;<RESOURCE_ID>;<SCOPE>;<GRANT TYPES>;<AUTHORITIES>;<CLIENT_SECRET>
