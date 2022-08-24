@@ -3,20 +3,28 @@
  */
 package com.sap.cx.boosters.easyrest;
 
+import com.google.common.collect.Sets;
 import com.sap.cx.boosters.easyrest.constants.EasyRestConstants;
 import com.sap.cx.boosters.easyrest.model.EasyRestGroupModel;
+import com.sap.cx.boosters.easyrest.service.impl.EasyRestServiceTest;
 import de.hybris.platform.catalog.jalo.CatalogManager;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.initialization.SystemSetup;
 import de.hybris.platform.core.initialization.SystemSetupContext;
+import de.hybris.platform.core.model.security.PrincipalGroupModel;
+import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.impex.systemsetup.ImpExSystemSetup;
 import de.hybris.platform.jalo.CoreBasicDataCreator;
 import de.hybris.platform.oauth2.constants.OAuth2Constants;
 import de.hybris.platform.servicelayer.datasetup.ServiceLayerDataSetup;
+import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
 import de.hybris.platform.servicelayer.internal.service.ServicelayerUtils;
+import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.search.SearchResult;
+import de.hybris.platform.servicelayer.user.UserService;
 import de.hybris.platform.util.Config;
+import de.hybris.platform.webservicescommons.model.OAuthClientDetailsModel;
 import de.hybris.platform.webservicescommons.testsupport.server.EmbeddedServerController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,8 +88,40 @@ public class TestSetupUtils {
         new CoreBasicDataCreator().createEssentialData(Collections.EMPTY_MAP, null);
         Registry.getApplicationContext().getBean(ServiceLayerDataSetup.class).setup();
         new CatalogManager().createEssentialData(Collections.singletonMap("initmethod", "init"), null);
-
     }
+
+    private static void createTestUserAndOAuthClient(){
+        UserService userService = Registry.getApplicationContext().getBean("userService", UserService.class);
+        ModelService modelService = Registry.getApplicationContext().getBean("modelService", ModelService.class);
+        if(!userService.isUserExisting(EasyRestServiceTest.USERNAME)) {
+            final PrincipalGroupModel adminGroup = userService.getAdminUserGroup();
+
+            EmployeeModel employee = modelService.create(EmployeeModel.class);
+            employee.setUid(EasyRestServiceTest.USERNAME);
+            employee.setName(EasyRestServiceTest.USERNAME);
+            employee.setGroups(Sets.newHashSet(adminGroup));
+            employee.setPassword(EasyRestServiceTest.PASSWORD);
+            employee.setLoginDisabled(false);
+            employee.setPasswordEncoding(userService.getAdminUser().getPasswordEncoding());
+            modelService.save(employee);
+        }
+        OAuthClientDetailsModel oAuthClientDetails = modelService.create(OAuthClientDetailsModel.class);
+        oAuthClientDetails.setClientId(EasyRestServiceTest.CLIENT_ID);
+
+        try {
+            FlexibleSearchService flexibleSearchService = Registry.getApplicationContext().getBean("flexibleSearchService", FlexibleSearchService.class);
+            oAuthClientDetails = flexibleSearchService.getModelByExample(oAuthClientDetails);
+        }catch (ModelNotFoundException ex) {
+            LOG.error(ex.getMessage(),ex);
+            oAuthClientDetails.setClientSecret(EasyRestServiceTest.CLIENT_SECRET);
+            oAuthClientDetails.setResourceIds(Collections.singleton("hybris"));
+            oAuthClientDetails.setScope(Collections.singleton("basic"));
+            oAuthClientDetails.setAuthorizedGrantTypes(Collections.singleton("password"));
+            oAuthClientDetails.setAuthorities(Collections.singleton("ROLE_EASY_REST"));
+            modelService.save(oAuthClientDetails);
+        }
+    }
+
 
     private static boolean isEmbeddedServerDisabled() {
         if (!Config.getBoolean("easyrest.tests.embedded.server.enabled", false)) {
@@ -98,6 +138,7 @@ public class TestSetupUtils {
         } else {
             LOG.info("Data are already loaded");
         }
+        createTestUserAndOAuthClient();
     }
 
     public static void startServer() {
