@@ -9,7 +9,7 @@ import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -18,7 +18,7 @@ import javax.annotation.Resource;
 import static org.junit.Assert.assertTrue;
 
 @IntegrationTest
-public class EasyRestServiceIntegrationTest extends ServicelayerTransactionalTest {
+public class EasyRestServiceIntegrationTest extends ServicelayerBaseTest {
 
     @Resource
     private EasyRestService easyRestService;

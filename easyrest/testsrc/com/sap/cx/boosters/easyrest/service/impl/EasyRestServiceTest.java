@@ -12,19 +12,16 @@ import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.impex.jalo.ImpExException;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.model.ModelService;
-import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.user.UserService;
-import de.hybris.platform.webservicescommons.model.OAuthClientDetailsModel;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
-import org.apache.commons.lang3.RandomStringUtils;
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 
 import javax.annotation.Resource;
@@ -36,7 +33,6 @@ import java.security.PublicKey;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -54,90 +50,28 @@ import static org.hamcrest.Matchers.startsWith;
 @IntegrationTest
 public class EasyRestServiceTest extends ServicelayerBaseTest {
 
-    @Resource
-    private FlexibleSearchService flexibleSearchService;
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestServiceTest.class);
+
     @Resource
     private ConfigurationService configurationService;
     @Resource
     private UserService userService;
 
-    @Resource
-    private ModelService modelService;
+    public static final String USERNAME = UUID.randomUUID().toString();
+
+    public static final String PASSWORD = UUID.randomUUID().toString();
+
+    public static final String CLIENT_ID = UUID.randomUUID().toString();
+
+    public static final String CLIENT_SECRET = UUID.randomUUID().toString();
 
     @Rule
     public TemporaryFolder tempFolder = new TemporaryFolder();
 
-    private String clientId;
-
-    private String clientSecret;
-
-    private String username;
-
-    private String password;
-
     @Before
     public void setUp() {
         RestAssured.useRelaxedHTTPSValidation();
-        createUser();
-        createOAuthClient();
     }
-
-    private void createOAuthClient() {
-        clientId = RandomStringUtils.randomAlphanumeric(5);
-        clientSecret = RandomStringUtils.randomAlphanumeric(10);
-        OAuthClientDetailsModel oAuthClientDetails = modelService.create(OAuthClientDetailsModel.class);
-        oAuthClientDetails.setClientId(clientId);
-
-        try {
-            oAuthClientDetails = flexibleSearchService.getModelByExample(oAuthClientDetails);
-        } catch (Exception exception) {
-            // Ignore exception
-        }
-        oAuthClientDetails.setClientSecret(clientSecret);
-        oAuthClientDetails.setResourceIds(Collections.singleton("hybris"));
-        oAuthClientDetails.setScope(Collections.singleton("basic"));
-        oAuthClientDetails.setAuthorizedGrantTypes(Collections.singleton("password"));
-        oAuthClientDetails.setAuthorities(Collections.singleton("ROLE_EASY_REST"));
-        modelService.save(oAuthClientDetails);
-    }
-
-    private void createUser() {
-        username = RandomStringUtils.randomAlphanumeric(5);
-        EmployeeModel employee = modelService.create(EmployeeModel.class);
-        employee.setUid(username);
-        try {
-            employee = flexibleSearchService.getModelByExample(employee);
-        } catch (Exception exception) {
-            // Ignore exception
-        }
-        employee.setLoginDisabled(false);
-        employee.setGroups(Collections.singleton(userService.getAdminUserGroup()));
-        modelService.save(employee);
-        password = RandomStringUtils.randomAlphanumeric(10);
-        userService.setPasswordWithDefaultEncoding(employee, password);
-    }
-
-    @After
-    public void tearDown() {
-        try {
-            OAuthClientDetailsModel oAuthClientDetails = new OAuthClientDetailsModel();
-            oAuthClientDetails.setClientId(clientId);
-            oAuthClientDetails = flexibleSearchService.getModelByExample(oAuthClientDetails);
-            modelService.remove(oAuthClientDetails);
-        } catch (Exception ex) {
-            // Ignore error
-        }
-
-        try {
-            EmployeeModel employee = new EmployeeModel();
-            employee.setUid(username);
-            employee = flexibleSearchService.getModelByExample(employee);
-            modelService.remove(employee);
-        } catch (Exception ex) {
-            // Ignore error
-        }
-    }
-
 
     @Test
     public void
@@ -285,11 +219,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     test_oauth_get_token() {
         given()
                 .contentType(ContentType.URLENC)
-                .formParam("client_id", clientId)
-                .formParam("client_secret", clientSecret)
+                .formParam("client_id", CLIENT_ID)
+                .formParam("client_secret", CLIENT_SECRET)
                 .formParam("grant_type", "password")
-                .formParam("username", username)
-                .formParam("password", password)
+                .formParam("username", USERNAME)
+                .formParam("password", PASSWORD)
                 .when()
                 .post("https://localhost:9002/authorizationserver_junit/oauth/token")
                 .then()
@@ -304,11 +238,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         Response response =
                 given()
                         .contentType(ContentType.URLENC)
-                        .formParam("client_id", clientId)
-                        .formParam("client_secret", clientSecret)
+                        .formParam("client_id", CLIENT_ID)
+                        .formParam("client_secret", CLIENT_SECRET)
                         .formParam("grant_type", "password")
-                        .formParam("username", username)
-                        .formParam("password", password)
+                        .formParam("username", USERNAME)
+                        .formParam("password", PASSWORD)
                         .when()
                         .post("https://localhost:9002/authorizationserver_junit/oauth/token");
 
@@ -363,11 +297,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         Response response =
                 given()
                         .contentType(ContentType.URLENC)
-                        .formParam("client_id", clientId)
-                        .formParam("client_secret", clientSecret)
+                        .formParam("client_id", CLIENT_ID)
+                        .formParam("client_secret", CLIENT_SECRET)
                         .formParam("grant_type", "password")
-                        .formParam("username", username)
-                        .formParam("password", password)
+                        .formParam("username", USERNAME)
+                        .formParam("password", PASSWORD)
                         .when()
                         .post("https://localhost:9002/authorizationserver_junit/oauth/token");
 
@@ -378,7 +312,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 when()
                 .get("https://localhost:9002/easyrest_junit/testGetCurrentUser")
                 .then()
-                .body(equalTo("Current user name: Administrator"))
+                .body(equalTo("Current user name: " + USERNAME))
                 .statusCode(200);
     }
 
@@ -430,7 +364,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         given()
                 .auth()
                 .preemptive()
-                .basic(username, password)
+                .basic(USERNAME, PASSWORD)
                 .when()
                 .get("https://localhost:9002/easyrest_junit/testBasicAuth?firstname={firstname}", "Yannick")
                 .then()
@@ -604,7 +538,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         if (priKey != null && pubKey != null) {
             final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, (RSAPrivateKey) priKey);
             final JWTCreator.Builder builder = JWT.create().withIssuer("easy");
-            for (final Map.Entry<String, String> claim : getUserClaims((EmployeeModel) userService.getUserForUID(username)).entrySet()) {
+            for (final Map.Entry<String, String> claim : getUserClaims((EmployeeModel) userService.getUserForUID(USERNAME)).entrySet()) {
                 builder.withClaim(claim.getKey(), claim.getValue());
             }
             builder.withIssuedAt(Calendar.getInstance().getTime());

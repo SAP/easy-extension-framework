@@ -60,11 +60,11 @@ public final class JwtUtil {
                 LOG.error("The private key or public key is wrong");
             }
         }catch (TokenExpiredException exception){
-            LOG.error("Token expired: ", exception);
+            LOG.debug("Token expired: ", exception);
             throw new BadCredentialsException(TOKEN_EXPIRED);
         }
         catch (final JWTVerificationException | IOException exception) {
-            LOG.error("Token validation failed: ", exception);
+            LOG.debug("Token validation failed: ", exception);
         }
 
         return null;

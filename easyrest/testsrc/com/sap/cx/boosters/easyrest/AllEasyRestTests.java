@@ -12,7 +12,7 @@ import org.junit.runners.Suite.SuiteClasses;
 
 
 @RunWith(Suite.class)
-@SuiteClasses({EasyRestServiceTest.class})
+@SuiteClasses({EasyRestServiceTest.class, EasyRestServiceIntegrationTest.class})
 @IntegrationTest
 public class AllEasyRestTests {
     @BeforeClass
@@ -23,6 +23,7 @@ public class AllEasyRestTests {
 
     @AfterClass
     public static void tearDown() {
+
         TestSetupUtils.stopServer();
     }
 
