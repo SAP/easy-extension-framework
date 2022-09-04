@@ -12,4 +12,12 @@
             </y:group>
         </y:actions>
     </context>
+
+    <context component="listviewactions" parent="GenericItem" type="Repository">
+        <y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+            <y:group qualifier="common">
+                <y:action action-id="com.sap.cx.boosters.easy.core.action.updatebackofficeconfig" property=""/>
+            </y:group>
+        </y:actions>
+    </context>
 </config>

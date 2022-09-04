@@ -13,4 +13,10 @@
         <property name="location" value="/easybackoffice-backoffice-labels/"/>
         <property name="name" value="labels"/>
     </bean>
+
+    <alias name="defaultBackofficeConfigUpdateService" alias="backofficeConfigUpdateService"/>
+    <bean id="defaultBackofficeConfigUpdateService" class="com.sap.cx.boosters.easy.easybackoffice.services.impl.DefaultBackofficeConfigUpdateService">
+        <property name="cockpitConfigurationService" ref="cockpitConfigurationService"/>
+    </bean>
+
 </beans>

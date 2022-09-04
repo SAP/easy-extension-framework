@@ -8,12 +8,8 @@
 
 <beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
 
-    <!-- Example Data POJO
-
-        <bean class="com.hybris.backoffice.data.MyPojo">
-            <property name="id" type="String"/>
-            <property name="flag" type="boolean"/>
-        </bean>
-    -->
+    <bean type="event" class="com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent">
+        <property name="configurationPath" type="String"/>
+    </bean>
 
 </beans>
