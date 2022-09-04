@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
+-->
+<widget-definition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widget-definition.xsd"
+	id="com.sap.cx.boosters.easy.easybackoffice.widgets.easybackofficewidget">
+	<name>easybackoffice Sample Widget</name>
+	<description>easybackoffice Sample Widget</description>
+	<defaultTitle>easybackoffice Sample Widget</defaultTitle>
+	<author>Extgen</author>
+	<version>1.0</version>
+	<view src="easybackofficewidget.zul" />
+	<keywords>
+		<keyword>easybackoffice</keyword>
+	</keywords>
+	<controller class="com.sap.cx.boosters.easy.easybackoffice.widgets.EasybackofficeController" />
+</widget-definition>

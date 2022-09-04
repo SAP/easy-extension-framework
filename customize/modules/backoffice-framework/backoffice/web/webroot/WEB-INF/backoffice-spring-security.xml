@@ -63,7 +63,7 @@
 
 	<beans:alias alias="backofficeAuthenticationSuccessHandler" name="easyBackofficeResetConfigurationAuthenticationSuccessHandler"/>
 	<beans:bean id="easyBackofficeResetConfigurationAuthenticationSuccessHandler"
-                class="com.sap.cx.boosters.easy.easyspabackoffice.web.authentication.EasyBackofficeResetConfigurationAuthenticationSuccessHandler"
+                class="com.sap.cx.boosters.easy.easybackoffice.web.authentication.EasyBackofficeResetConfigurationAuthenticationSuccessHandler"
 				parent="defaultBackofficeAuthenticationSuccessHandler">
         <beans:property name="widgetPersistenceService" ref="widgetPersistenceService"/>
         <beans:property name="cockpitConfigurationService" ref="cockpitConfigurationService"/>
@@ -73,7 +73,7 @@
 
 	<beans:alias alias="backofficeAuthenticationFailureHandler" name="easyBackofficeAuthenticationFailureHandler"/>
 	<beans:bean id="easyBackofficeAuthenticationFailureHandler"
-                class="com.sap.cx.boosters.easy.easyspabackoffice.web.authentication.EasyBackofficeAuthenticationFailureHandler">
+                class="com.sap.cx.boosters.easy.easybackoffice.web.authentication.EasyBackofficeAuthenticationFailureHandler">
     </beans:bean>
 
 	<beans:bean id="jwtCookieSerializer" class="org.springframework.session.web.http.DefaultCookieSerializer">
@@ -87,6 +87,6 @@
     </beans:bean>
 
 	<beans:alias name="easyBackofficeLogoutSuccessHandler" alias="logoutSuccessHandler"/>
-	<beans:bean id="easyBackofficeLogoutSuccessHandler" class="com.sap.cx.boosters.easy.easyspabackoffice.web.authentication.EasyBackofficeLogoutSuccessHandler" />
+	<beans:bean id="easyBackofficeLogoutSuccessHandler" class="com.sap.cx.boosters.easy.easybackoffice.web.authentication.EasyBackofficeLogoutSuccessHandler" />
 		
 </beans:beans>
