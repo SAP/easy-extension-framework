@@ -28,8 +28,8 @@ pipeline {
                     CURRENT_VERSION = sh (
                         script: """
                             ./gradlew clean currentVersion -q -Prelease.quiet \
-                                -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
-                                -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW
+                                -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
+                                -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW
                         """,
                         returnStdout: true
                     ).trim()
