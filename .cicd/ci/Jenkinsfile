@@ -22,11 +22,15 @@ pipeline {
         booleanParam(name: 'FAIL_UNSTABLE', defaultValue: true, description: 'If checked, unstable build will fail')
     }
     stages {
-        stage('Initialize') {
+        stage('Setup') {
             steps {
                 script {
                     CURRENT_VERSION = sh (
-                        script: './gradlew clean currentVersion -q -Prelease.quiet',
+                        script: """
+                            ./gradlew clean currentVersion -q -Prelease.quiet \
+                                -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
+                                -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW
+                        """,
                         returnStdout: true
                     ).trim()
                     echo "Current version: $CURRENT_VERSION"
