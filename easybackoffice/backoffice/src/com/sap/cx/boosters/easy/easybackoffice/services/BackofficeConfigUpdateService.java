@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easy.easybackoffice.services;
 
 import com.hybris.cockpitng.core.config.CockpitConfigurationException;
 import com.hybris.cockpitng.core.config.impl.jaxb.Config;
+import org.springframework.beans.factory.InitializingBean;
 
 /**
  * The interface Backoffice config update service.

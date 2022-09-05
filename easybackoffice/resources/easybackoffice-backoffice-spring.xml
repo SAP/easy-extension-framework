@@ -15,8 +15,11 @@
     </bean>
 
     <alias name="defaultBackofficeConfigUpdateService" alias="backofficeConfigUpdateService"/>
-    <bean id="defaultBackofficeConfigUpdateService" class="com.sap.cx.boosters.easy.easybackoffice.services.impl.DefaultBackofficeConfigUpdateService">
+    <bean id="defaultBackofficeConfigUpdateService"
+          class="com.sap.cx.boosters.easy.easybackoffice.services.impl.DefaultBackofficeConfigUpdateService"
+          scope="singleton" lazy-init="false">
         <property name="cockpitConfigurationService" ref="cockpitConfigurationService"/>
+        <property name="backofficeConfigurationUpdateEventListener" ref="backofficeConfigurationUpdateEventListener"/>
     </bean>
 
 </beans>

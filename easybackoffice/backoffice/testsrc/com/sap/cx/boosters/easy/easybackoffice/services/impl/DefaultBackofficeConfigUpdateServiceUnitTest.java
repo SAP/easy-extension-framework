@@ -35,7 +35,7 @@ public class DefaultBackofficeConfigUpdateServiceUnitTest {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultBackofficeConfigUpdateServiceUnitTest.class);
 
     @InjectMocks
-    private BackofficeConfigUpdateService backofficeConfigUpdateService;
+    private DefaultBackofficeConfigUpdateService backofficeConfigUpdateService;
 
     @Before
     public void setUp() {

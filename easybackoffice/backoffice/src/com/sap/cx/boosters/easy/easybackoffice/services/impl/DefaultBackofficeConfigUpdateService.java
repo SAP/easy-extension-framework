@@ -4,17 +4,20 @@
 
 package com.sap.cx.boosters.easy.easybackoffice.services.impl;
 
+import com.hybris.backoffice.events.AbstractBackofficeEventListener;
 import com.hybris.cockpitng.core.config.CockpitConfigurationException;
 import com.hybris.cockpitng.core.config.CockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.DefaultCockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.jaxb.Config;
 import com.hybris.cockpitng.core.config.impl.jaxb.Context;
+import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easy.easybackoffice.services.BackofficeConfigUpdateService;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.InitializingBean;
 
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
@@ -22,7 +25,10 @@ import javax.xml.bind.Unmarshaller;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamException;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -34,11 +40,13 @@ import java.util.function.Predicate;
 /**
  * The type Default backoffice config update service.
  */
-public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpdateService {
+public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpdateService, InitializingBean {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultBackofficeConfigUpdateService.class);
 
     private CockpitConfigurationService cockpitConfigurationService;
+
+    private AbstractBackofficeEventListener<BackofficeConfigurationUpdateEvent> backofficeConfigurationUpdateEventListener;
 
     @Override
     public Config parseConfiguration(String configString) {
@@ -166,5 +174,30 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
      */
     public void setCockpitConfigurationService(CockpitConfigurationService cockpitConfigurationService) {
         this.cockpitConfigurationService = cockpitConfigurationService;
+    }
+
+    private void listenEvent(BackofficeConfigurationUpdateEvent event) {
+
+        try {
+            String configurationPath = event.getConfigurationPath();
+            LOG.info("Backoffice configuration path is: {}", configurationPath);
+            if (this.updateConfiguration(Files.readString(Path.of(configurationPath)))) {
+                LOG.info("Backoffice configuration update is processed...");
+            } else {
+                LOG.warn("Backoffice configuration update could not be processed...");
+            }
+        } catch (CockpitConfigurationException | IOException e) {
+            LOG.error("Error occurred while updating backoffice configurations.", e);
+        }
+    }
+
+    public void setBackofficeConfigurationUpdateEventListener(AbstractBackofficeEventListener backofficeConfigurationUpdateEventListener) {
+        this.backofficeConfigurationUpdateEventListener = backofficeConfigurationUpdateEventListener;
+    }
+
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        LOG.info("Registering callback for backoffice configuration update ... ");
+        this.backofficeConfigurationUpdateEventListener.registerCallback(this::listenEvent);
     }
 }
