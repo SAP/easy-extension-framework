@@ -80,7 +80,7 @@ pipeline {
             steps {
                 sh 'mkdir -p hybris/bin/custom'
                 sh 'cp -r easycore hybris/bin/custom'
-                withSonarQubeEnv('cgi5u-ccv2inter1-sonarqube') {
+                withSonarQubeEnv('sap-sonarqube') {
                     sh """
                         ./gradlew sonarcheck \
                             -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
