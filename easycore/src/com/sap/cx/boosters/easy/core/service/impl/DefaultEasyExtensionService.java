@@ -325,7 +325,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             final Instant end = Instant.now();
             final Duration timeElapsed = Duration.between(start, end);
             LOG.debug("Easy Extension {} beans loaded in {} ms", easyExtension.getName(), timeElapsed.toMillis());
-        } catch (final IOException | ResourceException | ScriptException e) {
+        } catch (final Exception e) {
             LOG.error(String.format(LOAD_BEANS_FOR_EASY_EXTENSION, easyExtension.getName()) + " failed.", e);
         }
     }
