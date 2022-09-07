@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easy.core.service.EasyImportService;
+import com.sap.cx.boosters.easy.core.service.hook.EasyExtRedeploymentHook;
 import de.hybris.bootstrap.config.BootstrapConfigException;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
@@ -41,7 +42,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -78,6 +78,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     private ConfigurationService configurationService;
     private ScriptingLanguagesService scriptingLanguagesService;
 
+    private List<EasyExtRedeploymentHook> redeploymentHooks= new ArrayList<>();
+
     private List<EasyExtension> easyExtensions = new ArrayList<>();
 
     @Override
@@ -96,17 +98,24 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     public synchronized void reloadEasyExtensions(final boolean pullRepo, final boolean initProperties, final boolean loadBeans,
                                                   final boolean initScript, final boolean initImpex, final String secret) throws EasyCoreException {
         if (easyEnabled()) {
-            LOG.info("Reloading Easy Extensions...");
-            if (pullRepo) {
-                LOG.info("Pulling Easy repository...");
-                easyGitService.pullRepo(easyGitService.getEasyExtensionsDir(), secret);
+            try {
+                redeploymentHooks.forEach(EasyExtRedeploymentHook::beforeDeploy);
+                LOG.info("Reloading Easy Extensions...");
+                if (pullRepo) {
+                    LOG.info("Pulling Easy repository...");
+                    easyGitService.pullRepo(easyGitService.getEasyExtensionsDir(), secret);
+                }
+
+                final File easyExtensionsDir = new File(easyGitService.getEasyExtensionsDir());
+                easyExtensions = Collections.synchronizedList(new ArrayList<>());
+
+                executeReload(initProperties, loadBeans, initScript, initImpex, easyExtensionsDir);
+                LOG.info("Easy Extensions reloaded");
+                redeploymentHooks.forEach(EasyExtRedeploymentHook::afterDeploy);
+            } catch (EasyCoreException exception) {
+                redeploymentHooks.forEach(hook -> hook.afterException(exception));
+                throw exception;
             }
-
-            final File easyExtensionsDir = new File(easyGitService.getEasyExtensionsDir());
-            easyExtensions = Collections.synchronizedList(new ArrayList<>());
-
-            executeReload(initProperties, loadBeans, initScript, initImpex, easyExtensionsDir);
-            LOG.info("Easy Extensions reloaded");
         } else {
             throw new EasyCoreException("Easy extensions redeployment is not enabled in the current setup!");
         }
@@ -138,6 +147,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                                     }).parallel().forEach(easyExtension -> loadEasyExtension(currentTenant, easyExtension, initProperties, loadBeans, initImpex, initScript)));
         } finally {
             reloadEasyExtensionsThreadPool.shutdown();
+            reloadEasyExtensionsThreadPool.isShutdown();
         }
     }
 
@@ -147,9 +157,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         try {
             Registry.setCurrentTenant(tenant);
             JaloSession.getCurrentSession().activate();
-            if(ArrayUtils.isNotEmpty(easyExtensionDir.listFiles())) {
+            if (ArrayUtils.isNotEmpty(easyExtensionDir.listFiles())) {
                 loadEasyExtension(easyExtensionDir, initProperties, loadBeans, initImpex, initScript);
-            }else{
+            } else {
                 LOG.debug("Directory '{}' is empty, ignoring it.", easyExtensionDir);
             }
         } catch (final EasyCoreException e) {
@@ -208,7 +218,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         LOG.debug("Easy Extension {} loaded in {} ms", easyExtensionDir.getName(), timeElapsed.toMillis());
     }
 
-    private void initExtension(final EasyExtension easyExtension, final boolean initProperties, final boolean loadBeans,
+    protected void initExtension(final EasyExtension easyExtension, final boolean initProperties, final boolean loadBeans,
                                final boolean initImpex, final boolean initScript) throws EasyCoreException {
         initProperties(easyExtension, initProperties);
         loadBeans(easyExtension, loadBeans);
@@ -445,6 +455,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      */
     public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
+    }
+
+    public void setRedeploymentHooks(List<EasyExtRedeploymentHook> redeploymentHooks) {
+        this.redeploymentHooks = redeploymentHooks;
     }
 
     private static class EasyForkJoinWorkerThread extends ForkJoinWorkerThread {

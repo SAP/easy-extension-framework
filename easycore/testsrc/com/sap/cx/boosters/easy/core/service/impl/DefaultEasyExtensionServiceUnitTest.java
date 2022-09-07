@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.service.impl;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
+import com.sap.cx.boosters.easy.core.service.hook.EasyExtRedeploymentHook;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.apache.commons.configuration.Configuration;
@@ -14,6 +15,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+
+import java.util.Collections;
 
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Matchers.anyString;
@@ -36,14 +39,17 @@ public class DefaultEasyExtensionServiceUnitTest {
     @Mock
     private Configuration configuration;
 
+    @Mock
+    private EasyExtRedeploymentHook easyExtRedeploymentHook;
+
     @InjectMocks
-    private EasyExtensionService easyExtensionService;
+    private DefaultEasyExtensionService easyExtensionService;
 
     @Before
     public void setUp() {
         easyExtensionService = new DefaultEasyExtensionService();
         initMocks(this);
-
+        easyExtensionService.setRedeploymentHooks(Collections.singletonList(easyExtRedeploymentHook));
         given(configurationService.getConfiguration()).willReturn(configuration);
     }
 
@@ -67,6 +73,7 @@ public class DefaultEasyExtensionServiceUnitTest {
         }
 
         verify(easyGitService, times(1)).pullRepo(extensionDir, secret);
+        verify(easyExtRedeploymentHook, times(1)).beforeDeploy();
     }
 
     @Test(expected = EasyCoreException.class)

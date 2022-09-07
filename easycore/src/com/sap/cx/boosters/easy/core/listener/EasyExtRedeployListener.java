@@ -11,6 +11,7 @@ import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import java.lang.invoke.MethodHandles;
 import java.util.Optional;
 
+import de.hybris.platform.servicelayer.user.UserService;
 import org.apache.commons.configuration.Configuration;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -33,11 +34,14 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 	private final ConfigurationService configurationService;
 	private final EasyExtensionService easyExtensionService;
 
+	private final UserService userService;
 
-	public EasyExtRedeployListener(final ConfigurationService configurationService, final EasyExtensionService extensionService)
+
+	public EasyExtRedeployListener(final ConfigurationService configurationService, final EasyExtensionService extensionService, final UserService userService)
 	{
 		this.configurationService = configurationService;
 		this.easyExtensionService = extensionService;
+		this.userService = userService;
 	}
 
 
@@ -50,7 +54,9 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 	@Override
 	protected void onEvent(final EasyExtensionUpdateEvent event)
 	{
-
+		if(null!=event.getEventOwner()) {
+			userService.setCurrentUser(userService.getUserForUID(event.getEventOwner()));
+		}
 
 		final Configuration c = getConfigurationService().getConfiguration();
 		if (event.getClusterId().equals(c.getProperty(CLUSTER_ID)))
@@ -80,7 +86,6 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 			if (event.getEventType() == UpdateEventType.CONFIG_UPDATE
 					|| event.getEventType() == UpdateEventType.REDEPLOYEXTENSIONS)
 			{
-
 				getEasyExtensionService().reloadEasyExtensions(secret);
 			}
 		}

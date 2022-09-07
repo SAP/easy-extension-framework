@@ -9,6 +9,15 @@
 <items 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
 			xsi:noNamespaceSchemaLocation="items.xsd">
 
+	<enumtypes>
+		<enumtype code="EasyEventType">
+			<value code="DEPLOY_START"/>
+			<value code="DEPLOY_END"/>
+			<value code="CONFIG_UPDATE_START"/>
+			<value code="CONFIG_UPDATE_END"/>
+		</enumtype>
+	</enumtypes>
+
 	<itemtypes>		
 		<itemtype code="Repository" generate="true" autocreate="true">
 			<description>Repository for easy extension holder</description>
@@ -51,6 +60,29 @@
 					<description>validation flag for configuration</description>
 					<modifiers initial="true" />
 					<persistence type="property" />
+				</attribute>
+			</attributes>
+		</itemtype>
+
+		<!-- Easy Event Logging -->
+		<itemtype code="EasyEventLog" generate="true" autocreate="true">
+			<deployment table="easyeventlogs" typecode="22202"/>
+			<attributes>
+				<attribute qualifier="eventType" type="EasyEventType">
+					<persistence type="property"/>
+				</attribute>
+				<attribute qualifier="user" type="User">
+					<persistence type="property"/>
+				</attribute>
+				<attribute qualifier="date" type="java.util.Date">
+					<persistence type="property"/>
+				</attribute>
+				<attribute qualifier="eventData" type="java.lang.String">
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
 				</attribute>
 			</attributes>
 		</itemtype>

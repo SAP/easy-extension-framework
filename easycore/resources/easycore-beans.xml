@@ -18,31 +18,42 @@
 
 	<bean class="com.sap.cx.boosters.easycore.data.MyPojo" extends="com.sap.cx.boosters.easycore.data.AbstractPojo">
 		<property name="message" type="String"/>
-	</bean>
+	</bean> -->
 
-	<bean class="com.sap.cx.boosters.easycore.data.AnnotatedPojo">
+	<bean class="com.sap.cx.boosters.easycore.data.EasyEventData">
 
 		<import type="javax.xml.bind.annotation.XmlRootElement"/>
-		<import type="javax.xml.bind.annotation.XmlElements"/>
-		<import type="javax.xml.bind.annotation.XmlElement"/>
-
+		<import type="javax.xml.bind.annotation.XmlAttribute"/>
+		<import type="java.util.Collection"/>
 		<annotations>@XmlRootElement</annotations>
-		
-		<property name="someText" type="String">
 
-			<annotations scope="getter">
-			@XmlElements(value = {
-					@XmlElement(name="map",
-						type=ValueAsMap.class),
-					@XmlElement(name="string",
-						type=ValueAsString.class)
-			})
-			</annotations>
+		<property name="branch" type="String" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
 
+		<property name="commit" type="String" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="clusterId" type="int" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="clusterGroups" type="Collection&lt;String>" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="status" type="String" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="message" type="String" equals="true">
+			<annotations>	@XmlAttribute</annotations>
 		</property>
 
 	</bean>
 
+	<!--
     <bean  class="de.hybris.platform.catalog.data.Equals1">
     	<property name="a1" type="boolean" equals="true"/>
     	<property name="a2" type="int" equals="true"/>

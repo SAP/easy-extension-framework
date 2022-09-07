@@ -16,6 +16,9 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
 import org.eclipse.jgit.api.errors.TransportException;
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.revwalk.RevCommit;
+import org.eclipse.jgit.revwalk.RevWalk;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
@@ -126,7 +129,8 @@ public class DefaultEasyGitService implements EasyGitService {
      *
      * @return returns {@link Git} instance if exists and matches URL from repository URL.
      */
-    private Git getRepo(final String repoURL, final String branch, final String destFolder) throws EasyCoreException {
+    @Override
+    public Git getRepo(final String repoURL, final String branch, final String destFolder) throws EasyCoreException {
         final File directory = Paths.get(destFolder).toFile();
         createHiddenObjectsDirectory(directory);
         try (final Git git = open(directory)) {
@@ -139,6 +143,22 @@ public class DefaultEasyGitService implements EasyGitService {
             }
         } catch (IOException | GitAPIException exception) {
             throw new EasyCoreException("Exception while retrieving the repository.", exception);
+        }
+        return null;
+    }
+
+    @Override
+    public String getCommitId(String destFolder) {
+        final File directory = new File(destFolder);
+        if(directory.exists()) {
+            try (final Git git = open(directory)) {
+            RevWalk walk = new RevWalk(git.getRepository());
+            ObjectId main = git.getRepository().resolve("main");
+            RevCommit lastCommit = walk.parseCommit(main);
+            return lastCommit.getId().getName();
+            } catch (IOException exception) {
+                LOG.debug("Error occurred while finding the commit details", exception);
+            }
         }
         return null;
     }
