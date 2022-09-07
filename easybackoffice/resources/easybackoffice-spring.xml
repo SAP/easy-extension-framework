@@ -15,4 +15,9 @@
           class="com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEventListener" lazy-init="false"
           parent="abstractEventListener"/>
 
+    <alias name="backofficeEasyExtensionService" alias="easyExtensionService"/>
+    <bean id="backofficeEasyExtensionService" class="com.sap.cx.boosters.easy.easybackoffice.service.impl.BackofficeEasyExtensionService" parent="defaultEasyExtensionService">
+        <property name="eventService" ref="eventService" />
+    </bean>
+
 </beans>

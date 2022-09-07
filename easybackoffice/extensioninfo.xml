@@ -9,6 +9,7 @@
         <requires-extension name="basecommercebackoffice"/>
         <requires-extension name="commerceservices"/>
         <requires-extension name="commercefacades"/>
+        <requires-extension name="easycore"/>
 
         <!--PLACEHOLDER_FOR_SASS_REGISTRATION-->
 
