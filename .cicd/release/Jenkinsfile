@@ -13,20 +13,6 @@ pipeline {
         GITHUB_CREDENTIALS = credentials('cx-beyond-serviceuser')
     }
     stages {
-        stage('Checkout') {
-            steps {
-                // Must fetch tags to resolve version, c.f. https://axion-release-plugin.readthedocs.io/en/latest/configuration/ci_servers/#jenkins
-                checkout([
-                    $class: 'GitSCM',
-                    branches: [[name: "${env.BRANCH_NAME}"]],  
-                    extensions: [
-                        [$class: 'CloneOption', noTags: false, reference: '', shallow: true],
-                        [$class: 'LocalBranch', localBranch: "${env.BRANCH_NAME}"]
-                    ], 
-                    userRemoteConfigs: [[credentialsId: 'cx-beyond-serviceuser', url: 'https://github.tools.sap/cx-boosters/easycore.git']]
-                ])
-            }
-        }
         stage('Release') {
             steps {
                 script {
@@ -85,7 +71,7 @@ pipeline {
                     script: './gradlew currentVersion -q -Prelease.quiet',
                     returnStdout: true
                 ).trim()
-                currentBuild.displayName += " - v" + CURRENT_VERSION
+                currentBuild.displayName += " - v$CURRENT_VERSION"
                 currentBuild.description = "Release for version $CURRENT_VERSION"
             }            
         }
