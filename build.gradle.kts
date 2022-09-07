@@ -1,5 +1,5 @@
 plugins {
-    id("com.sap.cx.boosters.commerce-gradle-plugin") version ("0.1.0")
+    id("com.sap.cx.boosters.commerce-gradle-plugin") version ("0.1.1")
 }
 
 group = "com.sap.cx.boosters"
