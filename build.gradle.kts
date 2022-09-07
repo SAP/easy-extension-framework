@@ -1,9 +1,7 @@
 plugins {
     id("com.sap.cx.boosters.commerce-gradle-plugin") version ("0.1.0-SNAPSHOT")
-    id("pl.allegro.tech.build.axion-release") version ("1.14.0")
 }
 
-// Booster group
 group = "com.sap.cx.boosters"
 
 cxBooster {
@@ -21,5 +19,3 @@ repositories {
         credentials(PasswordCredentials::class)
     }
 }
-
-version = scmVersion.version
