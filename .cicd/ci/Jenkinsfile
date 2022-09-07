@@ -22,24 +22,29 @@ pipeline {
         booleanParam(name: 'FAIL_UNSTABLE', defaultValue: true, description: 'If checked, unstable build will fail')
     }
     stages {
-        stage('Initialize') {
+        stage('Setup') {
             steps {
                 script {
                     CURRENT_VERSION = sh (
-                        script: './gradlew clean currentVersion -q -Prelease.quiet',
+                        script: """
+                            ./gradlew clean currentVersion -q -Prelease.quiet \
+                                -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
+                                -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW
+                        """,
                         returnStdout: true
                     ).trim()
                     echo "Current version: $CURRENT_VERSION"
                     FAIL_UNSTABLE = !CURRENT_VERSION.endsWith('-SNAPSHOT') && params.FAIL_UNSTABLE != null && params.FAIL_UNSTABLE
                     echo "Fail if unstable: $FAIL_UNSTABLE"
                 }
-                sh 'rm -rf hybris/bin/custom'
             }
         }
         stage('Build') {
             steps {
                 sh """
                 ./gradlew yclean ybuild \
+                    -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
+                    -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW \
                     -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
                     -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW
                 """
@@ -49,6 +54,8 @@ pipeline {
             steps {
                 sh """
                 ./gradlew yyunitinit \
+                    -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
+                    -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW \
                     -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
                     -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW
                 """
@@ -59,6 +66,8 @@ pipeline {
                 script {
                     sh """
                     ./gradlew alltests \
+                        -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
+                        -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW \
                         -PsapRepositoryUsername=$SAP_MAVEN_CREDENTIALS_USR \
                         -PsapRepositoryPassword=$SAP_MAVEN_CREDENTIALS_PSW \
                         -PfailBuildOnError=$FAIL_UNSTABLE
@@ -68,10 +77,12 @@ pipeline {
         }
         stage('Sonar Check') {
             steps {
-                sh 'mkdir -p hybris/bin/custom'
-                sh 'cp -r easycore hybris/bin/custom'
-                withSonarQubeEnv('cgi5u-ccv2inter1-sonarqube') {
-                    sh './gradlew sonarcheck'
+                withSonarQubeEnv('sap-sonarqube') {
+                    sh """
+                        ./gradlew sonarcheck \
+                            -PcxBoostersUsername=$BOOSTERS_MAVEN_CREDENTIALS_USR \
+                            -PcxBoostersPassword=$BOOSTERS_MAVEN_CREDENTIALS_PSW
+                    """
                 }
             }
         }
