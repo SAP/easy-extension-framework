@@ -112,7 +112,7 @@ pipeline {
             script {
                 if (!CURRENT_VERSION.endsWith('-SNAPSHOT')) {
                     currentBuild.keepLog = true
-                    currentBuild.displayName += " - v" + CURRENT_VERSION
+                    currentBuild.displayName += " - v$CURRENT_VERSION"
                     currentBuild.description = "Release build for version $CURRENT_VERSION"
                 }
             }
