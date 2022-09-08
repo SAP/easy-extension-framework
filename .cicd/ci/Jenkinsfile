@@ -1,3 +1,3 @@
-@Library("cx-boosters-shared-lib")
+@Library("cx-boosters-shared-lib") _
 
 ciPipeline {}
