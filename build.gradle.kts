@@ -24,5 +24,5 @@ repositories {
 }
 
 tasks.named<HybrisAntTask>("alltests") {
-    antProperty("testclasses.packages", "com.sap.cx.boosters.easyrest.AllEasyRestTests")
+    antProperty("testclasses.packages", "com.sap.cx.boosters.easyrest.AllEasyRestTests,com.sap.cx.boosters.easyrest.service.impl.EasyRestServiceIntegrationTest")
 }
