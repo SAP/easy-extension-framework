@@ -215,10 +215,10 @@ public class DefaultEasyGitService implements EasyGitService {
         LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
 
         try {
-            final String tmpdir = Files.createTempDirectory("gitValidations").toFile().getAbsolutePath();
+            final String validationsDirectory = Files.createTempDirectory("gitValidations").toFile().getAbsolutePath();
 
-            final GIT_STATUS result = this.pullRepo(repoURL, repoBranch, tmpdir, userId, secret);
-            FileSystemUtils.deleteRecursively(Paths.get(tmpdir));
+            final GIT_STATUS result = this.pullRepo(repoURL, repoBranch, validationsDirectory, userId, secret);
+            FileSystemUtils.deleteRecursively(Paths.get(validationsDirectory));
             return result;
         } catch (final IOException exception) {
             throw new EasyCoreException(exception.getMessage(), exception);
