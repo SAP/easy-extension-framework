@@ -1,0 +1,5 @@
+@Library("cx-boosters-shared-lib") _
+
+releasePipeline {
+    boosterName = 'easycore'
+}
