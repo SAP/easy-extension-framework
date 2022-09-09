@@ -10,6 +10,8 @@ beans.xsd
 items.xsd
 extensioninfo.xsd
 platformhome.properties
+# IDE
+.idea
 # GRADLE BUILD
 .gradle
 build
