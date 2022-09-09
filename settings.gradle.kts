@@ -1,4 +1,4 @@
-rootProject.name = "easycore"
+rootProject.name = "easybackoffice"
 
 pluginManagement {
     repositories {
