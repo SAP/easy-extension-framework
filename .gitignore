@@ -10,3 +10,16 @@ beans.xsd
 items.xsd
 extensioninfo.xsd
 platformhome.properties
+# IDE
+.idea
+# GRADLE BUILD
+.gradle
+build
+# HYBRIS PLATFORM FILES
+hybris/bin/platform
+hybris/bin/modules
+hybris/config/licence/installedSaplicenses.properties
+hybris/data
+hybris/log
+hybris/roles
+hybris/temp
