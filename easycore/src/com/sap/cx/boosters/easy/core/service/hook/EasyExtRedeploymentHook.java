@@ -4,14 +4,17 @@
 
 package com.sap.cx.boosters.easy.core.service.hook;
 
+import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 
 public interface EasyExtRedeploymentHook {
 
-    void beforeDeploy();
+    void beforeDeploy(String deploymentId, String globalDeploymentId);
 
-    void afterDeploy();
+    void beforeExtensionDeploy(String deploymentId, EasyExtension easyExtension);
 
-    void afterException(EasyCoreException exception);
+    void afterExtensionDeployed(String deploymentId, EasyExtension easyExtension);
+
+    void afterException(String deploymentId, EasyExtension easyExtension, EasyCoreException exception);
 
 }

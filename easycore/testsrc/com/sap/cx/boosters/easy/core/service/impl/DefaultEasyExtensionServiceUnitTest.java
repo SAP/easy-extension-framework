@@ -5,11 +5,11 @@
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtRedeploymentHook;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import org.apache.commons.configuration.Configuration;
 import org.junit.Before;
 import org.junit.Test;
@@ -19,7 +19,7 @@ import org.mockito.Mock;
 import java.util.Collections;
 
 import static org.mockito.BDDMockito.given;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.MockitoAnnotations.initMocks;
@@ -42,6 +42,10 @@ public class DefaultEasyExtensionServiceUnitTest {
     @Mock
     private EasyExtRedeploymentHook easyExtRedeploymentHook;
 
+    @Mock
+    private KeyGenerator easyExtensionDeploymentIdGenerator;
+
+
     @InjectMocks
     private DefaultEasyExtensionService easyExtensionService;
 
@@ -51,13 +55,14 @@ public class DefaultEasyExtensionServiceUnitTest {
         initMocks(this);
         easyExtensionService.setRedeploymentHooks(Collections.singletonList(easyExtRedeploymentHook));
         given(configurationService.getConfiguration()).willReturn(configuration);
+        given(easyExtensionDeploymentIdGenerator.generate()).willReturn("globalId");
     }
 
     @Test(expected = EasyCoreException.class)
     public void reloadEasyExtensions_EasyDisabled() throws EasyCoreException {
         given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.FALSE);
 
-        easyExtensionService.reloadEasyExtensions(SECRET);
+        easyExtensionService.reloadEasyExtensions(SECRET, easyExtensionDeploymentIdGenerator.generate().toString());
     }
 
     @Test
@@ -67,20 +72,19 @@ public class DefaultEasyExtensionServiceUnitTest {
         String extensionDir = EXTENSION_DIR;
         given(easyGitService.getEasyExtensionsDir()).willReturn(extensionDir);
         try {
-            easyExtensionService.reloadEasyExtensions(secret);
+            easyExtensionService.reloadEasyExtensions(secret, easyExtensionDeploymentIdGenerator.generate().toString());
         } catch (IllegalStateException exception) {
             // Possible exception if the test is executed without an active tenant.
         }
 
-        verify(easyGitService, times(1)).pullRepo(extensionDir, secret);
-        verify(easyExtRedeploymentHook, times(1)).beforeDeploy();
+        verify(easyGitService, atLeastOnce()).pullRepo(extensionDir, secret);
     }
 
     @Test(expected = EasyCoreException.class)
     public void testReloadEasyExtensionsWithParameters_EasyDisabled() throws EasyCoreException {
         given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.FALSE);
 
-        easyExtensionService.reloadEasyExtensions(true, true, true, true, true, SECRET);
+        easyExtensionService.reloadEasyExtensions(true, true, true, true, true, SECRET, easyExtensionDeploymentIdGenerator.generate().toString());
     }
 
     @Test
@@ -90,7 +94,7 @@ public class DefaultEasyExtensionServiceUnitTest {
         String extensionDir = EXTENSION_DIR;
         given(easyGitService.getEasyExtensionsDir()).willReturn(extensionDir);
         try {
-            easyExtensionService.reloadEasyExtensions(true, true, true, true, true, secret);
+            easyExtensionService.reloadEasyExtensions(true, true, true, true, true, secret, easyExtensionDeploymentIdGenerator.generate().toString());
         } catch (IllegalStateException exception) {
             // Possible exception if the test is executed without an active tenant.
         }

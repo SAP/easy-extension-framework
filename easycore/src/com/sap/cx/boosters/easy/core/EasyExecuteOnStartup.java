@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,19 +26,22 @@ public class EasyExecuteOnStartup {
 
     private final boolean executeForMasterTenantOnly;
 
+    private final KeyGenerator easyExtensionDeploymentIdGenerator;
+
     public EasyExecuteOnStartup(final Tenant currentTenant, final EasyExtensionService easyExtensionService,
-                                final ConfigurationService configurationService, final boolean executeForMasterTenantOnly) {
+                                final ConfigurationService configurationService, final boolean executeForMasterTenantOnly, final KeyGenerator easyExtensionDeploymentIdGenerator) {
         this.currentTenant = currentTenant;
         this.easyExtensionService = easyExtensionService;
         this.configurationService = configurationService;
         this.executeForMasterTenantOnly = executeForMasterTenantOnly;
+        this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
     }
 
     public void execute() {
         if (executeForMasterTenantOnly && !currentTenant.equals(Registry.getMasterTenant())) {
             LOG.info("Easy execute on startup is enabled only for master tenant...");
         } else {
-            Registry.registerTenantListener(new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService));
+            Registry.registerTenantListener(new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService, easyExtensionDeploymentIdGenerator));
         }
     }
 

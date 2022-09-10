@@ -25,25 +25,22 @@
 		<import type="javax.xml.bind.annotation.XmlRootElement"/>
 		<import type="javax.xml.bind.annotation.XmlAttribute"/>
 		<import type="java.util.Collection"/>
+		<import type="java.util.Date"/>
 		<annotations>@XmlRootElement</annotations>
 
-		<property name="branch" type="String" equals="true">
-			<annotations>	@XmlAttribute</annotations>
-		</property>
-
-		<property name="commit" type="String" equals="true">
-			<annotations>	@XmlAttribute</annotations>
-		</property>
-
-		<property name="clusterId" type="int" equals="true">
-			<annotations>	@XmlAttribute</annotations>
-		</property>
-
-		<property name="clusterGroups" type="Collection&lt;String>" equals="true">
-			<annotations>	@XmlAttribute</annotations>
-		</property>
-
 		<property name="status" type="String" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="extensionName" type="String" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="start" type="Date" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="end" type="Date" equals="true">
 			<annotations>	@XmlAttribute</annotations>
 		</property>
 

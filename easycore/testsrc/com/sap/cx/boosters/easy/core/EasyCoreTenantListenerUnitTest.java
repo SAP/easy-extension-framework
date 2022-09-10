@@ -11,6 +11,7 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.TenantListener;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import org.apache.commons.configuration.Configuration;
 import org.junit.Before;
 import org.junit.Test;
@@ -38,13 +39,17 @@ public class EasyCoreTenantListenerUnitTest {
     @Mock
     private EasyExtensionService easyExtensionService;
 
+    @InjectMocks
     private TenantListener easyCoreTenantListener;
+
+    @Mock
+    private KeyGenerator easyExtensionDeploymentIdGenerator;
 
     @Before
     public void setUp(){
         initMocks(this);
-        easyCoreTenantListener = new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService);
-
+        easyCoreTenantListener = new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService, easyExtensionDeploymentIdGenerator);
+        given(easyExtensionDeploymentIdGenerator.generate()).willReturn("globalId");
         given(configurationService.getConfiguration()).willReturn(configuration);
         given(configuration.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET)).willReturn(SECRET);
     }
@@ -61,14 +66,14 @@ public class EasyCoreTenantListenerUnitTest {
     public void afterTenantStartUp_ReloadOnStartupDisabled() throws EasyCoreException {
         given(easyExtensionService.loadEasyExtensionsAtStartup()).willReturn(Boolean.FALSE);
         easyCoreTenantListener.afterTenantStartUp(currentTenant);
-        verify(easyExtensionService, never()).reloadEasyExtensions(SECRET);
+        verify(easyExtensionService, never()).reloadEasyExtensions(SECRET, easyExtensionDeploymentIdGenerator.generate().toString());
     }
 
     @Test
     public void afterTenantStartUp_RepositoryUrlNotConfigured() throws EasyCoreException {
         given(easyExtensionService.loadEasyExtensionsAtStartup()).willReturn(Boolean.TRUE);
         easyCoreTenantListener.afterTenantStartUp(currentTenant);
-        verify(easyExtensionService, never()).reloadEasyExtensions(SECRET);
+        verify(easyExtensionService, never()).reloadEasyExtensions(SECRET, easyExtensionDeploymentIdGenerator.generate().toString());
     }
 
     @Test
@@ -76,6 +81,6 @@ public class EasyCoreTenantListenerUnitTest {
         given(easyExtensionService.loadEasyExtensionsAtStartup()).willReturn(Boolean.TRUE);
         given(configuration.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL)).willReturn("test-url");
         easyCoreTenantListener.afterTenantStartUp(currentTenant);
-        verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(SECRET);
+        verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(SECRET, easyExtensionDeploymentIdGenerator.generate().toString());
     }
 }

@@ -21,6 +21,7 @@
         <constructor-arg ref="configurationService"/>
         <constructor-arg
                 value="#{configurationService.configuration.getBoolean('easy.execute.on.startup.for.master.tenant.only', false)}"/>
+        <constructor-arg ref="easyExtensionDeploymentIdGenerator"/>
     </bean>
 
     <alias name="defaultEasyGitService" alias="easyGitService"/>
@@ -37,6 +38,7 @@
         <property name="scriptingLanguagesService" ref="scriptingLanguagesService"/>
         <property name="configurationService" ref="configurationService"/>
         <property name="redeploymentHooks" ref="easyRedeploymentHooks"/>
+        <property name="easyExtensionDeploymentIdGenerator" ref="easyExtensionDeploymentIdGenerator" />
     </bean>
 
     <alias name="defaultEasyImportService" alias="easyImportService"/>
@@ -72,10 +74,21 @@
         <property name="logStartupEasyEvents"
                   value="#{configurationService.configuration.getBoolean('easy.log.events.on.startup', false)}"/>
         <property name="configurationService" ref="configurationService"/>
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
 
     <bean depends-on="easyRedeploymentHooks" parent="listMergeDirective">
         <property name="add" ref="easyExtRedeploymentEventLogHook"/>
     </bean>
+
+    <bean id="easyExtensionDeploymentIdGenerator" class="de.hybris.platform.servicelayer.keygenerator.impl.PersistentKeyGenerator">
+        <property name="key" value="${keygen.easy.extension.deployment.id.name}"/>
+        <property name="digits" value="${keygen.easy.extension.deployment.id.digits}"/>
+        <property name="start" value="${keygen.easy.extension.deployment.id.start}"/>
+        <property name="type" value="${keygen.easy.extension.deployment.id.type}"/>
+        <property name="template" value="${keygen.easy.extension.deployment.id.template}"/>
+    </bean>
+
+    <bean id="easyEventLogStatusAttributeHandler" class="com.sap.cx.boosters.easy.core.handler.EasyEventLogStatusAttributeHandler"/>
 
 </beans>

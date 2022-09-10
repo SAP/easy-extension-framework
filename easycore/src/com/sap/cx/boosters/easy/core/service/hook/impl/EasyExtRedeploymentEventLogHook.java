@@ -5,30 +5,42 @@
 package com.sap.cx.boosters.easy.core.service.hook.impl;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sap.cx.boosters.easy.core.enums.EasyEventType;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.util.StdDateFormat;
+import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyEventLogModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtRedeploymentHook;
 import com.sap.cx.boosters.easycore.data.EasyEventData;
-import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.exceptions.AmbiguousIdentifierException;
+import de.hybris.platform.servicelayer.exceptions.ModelLoadingException;
+import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
+import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.model.ModelService;
+import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.user.UserService;
+import de.hybris.platform.tx.Transaction;
+import de.hybris.platform.util.Config;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
+import java.util.Optional;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH;
 
 public class EasyExtRedeploymentEventLogHook implements EasyExtRedeploymentHook {
 
-    private static Logger LOG = LoggerFactory.getLogger(EasyExtRedeploymentEventLogHook.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyExtRedeploymentEventLogHook.class);
+    public static final String WARN_MESSAGE = "No global deployment found for local deployment id '{}'. Skipping updates...";
+    public static final String LOG_FORMAT = "Easy Log Event [Global Deployment id: {}, Local Deployment id: {}, User: {}, Date: {}, status: {}, branch: {}, commit: {}, cluster id: {}, cluster node groups: {}, additionalInfo: {}";
 
     private ClusterService clusterService;
 
@@ -44,80 +56,135 @@ public class EasyExtRedeploymentEventLogHook implements EasyExtRedeploymentHook 
 
     private ConfigurationService configurationService;
 
-    @Override
-    public void beforeDeploy() {
-        if(shouldLog()) {
-            EasyEventLogModel logEvent = getBaseLogEvent(EasyEventType.DEPLOY_START);
-            logEvent.setEventData(getEventDataJSON(getBaseEasyEvent()));
-            modelService.save(logEvent);
-            logEventToLogger(logEvent);
-        }
-    }
+    private FlexibleSearchService flexibleSearchService;
 
     @Override
-    public void afterDeploy() {
-        if(shouldLog()) {
-            EasyEventLogModel logEvent = getBaseLogEvent(EasyEventType.DEPLOY_END);
-            EasyEventData eventData = getBaseEasyEvent();
-            eventData.setStatus("SUCCESS");
-            eventData.setMessage("Easy extension(s) deployed.");
-            logEvent.setEventData(getEventDataJSON(eventData));
-            modelService.save(logEvent);
-            logEventToLogger(logEvent);
-        }
-    }
-
-    @Override
-    public void afterException(EasyCoreException exception) {
+    public void beforeDeploy(String deploymentId, String globalDeploymentId) {
         if (shouldLog()) {
-            EasyEventLogModel logEvent = getBaseLogEvent(EasyEventType.DEPLOY_END);
-            EasyEventData eventData = getBaseEasyEvent();
-            eventData.setStatus("ERROR");
-            eventData.setMessage(exception.getMessage());
-            logEvent.setEventData(getEventDataJSON(eventData));
+            EasyEventLogModel logEvent = getForDeploymentId(deploymentId);
+            logEvent.setGlobalDeploymentId(globalDeploymentId);
+            logEvent.setUser(userService.getCurrentUser());
+            logEvent.setBranch(configurationService.getConfiguration().getString(CONFIG_EASY_REPOSITORY_BRANCH));
+            logEvent.setCommit(easyGitService.getCommitId(easyGitService.getEasyExtensionsDir()));
+            logEvent.setDate(Calendar.getInstance().getTime());
+            if (clusterService.isClusteringEnabled()) {
+                logEvent.setClusterGroups(StringUtils.join(clusterService.getClusterGroups(), ","));
+                logEvent.setClusterId(clusterService.getClusterId());
+            }
             modelService.save(logEvent);
-            LOG.error("Easy Log Event [Event Type: {}, User: {}, Date: {}, additionalInfo: {}", logEvent.getEventType(), logEvent.getUser().getUid(), logEvent.getDate(), logEvent.getEventData());
+            logEventToLogger(logEvent);
+        }
+    }
+
+    @Override
+    public void beforeExtensionDeploy(String deploymentId, EasyExtension easyExtension) {
+        EasyEventLogModel logEvent = getForDeploymentId(deploymentId);
+        if (modelService.isNew(logEvent)) {
+            LOG.warn(WARN_MESSAGE, deploymentId);
+        } else {
+            updateEasyEvents(easyExtension, logEvent, "STARTED", "Easy deployment started for easy extension " + easyExtension.getName());
+            logEventToLogger(logEvent);
+        }
+    }
+
+    @Override
+    public void afterExtensionDeployed(String deploymentId, EasyExtension easyExtension) {
+        EasyEventLogModel logEvent = getForDeploymentId(deploymentId);
+        if (modelService.isNew(logEvent)) {
+            LOG.warn(WARN_MESSAGE, deploymentId);
+        } else {
+            updateEasyEvents(easyExtension, logEvent, "SUCCESS", "Easy deployment completed for easy extension " + easyExtension.getName());
+            logEventToLogger(logEvent);
+        }
+    }
+
+    private EasyEventLogModel getForDeploymentId(String deploymentId) {
+        EasyEventLogModel easyEventLog = modelService.create(EasyEventLogModel.class);
+        easyEventLog.setDeploymentId(deploymentId);
+        try {
+            easyEventLog = flexibleSearchService.getModelByExample(easyEventLog);
+        } catch (ModelNotFoundException | UnknownIdentifierException | ModelLoadingException |
+                 AmbiguousIdentifierException exception) {
+            LOG.debug("Error occurred while searching easy event log for deployment id '{}'", deploymentId, exception);
+        }
+        return easyEventLog;
+    }
+
+    @Override
+    public void afterException(String deploymentId, EasyExtension easyExtension, EasyCoreException exception) {
+        EasyEventLogModel logEvent = getForDeploymentId(deploymentId);
+        if (modelService.isNew(logEvent)) {
+            LOG.warn(WARN_MESSAGE, deploymentId);
+        } else {
+            updateEasyEvents(easyExtension, logEvent, "ERROR", exception.getMessage());
+            LOG.error(LOG_FORMAT, logEvent.getGlobalDeploymentId(), logEvent.getDeploymentId(), logEvent.getUser().getUid(), logEvent.getDate(), logEvent.getStatus(), logEvent.getBranch(), logEvent.getCommit(), logEvent.getClusterId(), logEvent.getClusterGroups(), logEvent.getEventData(), exception);
         }
     }
 
     private void logEventToLogger(EasyEventLogModel logEvent) {
-        LOG.info("Easy Log Event [Event Type: {}, User: {}, Date: {}, additionalInfo: {}", logEvent.getEventType(), logEvent.getUser().getUid(), logEvent.getDate(), logEvent.getEventData());
+        LOG.info(LOG_FORMAT, logEvent.getGlobalDeploymentId(), logEvent.getDeploymentId(), logEvent.getUser().getUid(), logEvent.getDate(), logEvent.getStatus(), logEvent.getBranch(), logEvent.getCommit(), logEvent.getClusterId(), logEvent.getClusterGroups(), logEvent.getEventData());
     }
 
-    private EasyEventLogModel getBaseLogEvent(EasyEventType eventType) {
-        EasyEventLogModel eventLog = modelService.create(EasyEventLogModel.class);
-        eventLog.setEventType(eventType);
-        eventLog.setUser(userService.getCurrentUser());
-        eventLog.setDate(Calendar.getInstance().getTime());
-        return eventLog;
+    private void updateEasyEvents(EasyExtension easyExtension, EasyEventLogModel logEvent, String status,
+                                  String message) {
+        if (null == easyExtension) {
+            LOG.warn("Additional information update is only available for extension deployments");
+            return;
+        }
+        final var transaction = Transaction.current();
+        try {
+            transaction.begin();
+            if (!Config.isHSQLDBUsed()) {
+                modelService.lock(logEvent.getPk());
+            }
+            if (!modelService.isUpToDate(logEvent)) {
+                modelService.refresh(logEvent);
+            }
+            String events = logEvent.getEventData();
+
+            var easyEvents = new ArrayList<EasyEventData>();
+            var mapper = new ObjectMapper();
+            mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+            mapper.setDateFormat(new StdDateFormat().withColonInTimeZone(true));
+            if (StringUtils.isNotEmpty(events)) {
+                easyEvents = mapper.readValue(events, mapper.getTypeFactory().constructCollectionType(List.class, EasyEventData.class));
+            }
+
+            var easyEventData = getEvent(easyExtension.getName(), easyEvents);
+            easyEventData.setStatus(status);
+            easyEventData.setMessage(message);
+            easyEvents.add(easyEventData);
+
+            mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+            events = mapper.writeValueAsString(easyEvents);
+
+            logEvent.setEventData(events);
+            modelService.save(logEvent);
+            transaction.commit();
+        } catch (final Exception e) {
+            transaction.rollback();
+        }
     }
 
-    private EasyEventData getBaseEasyEvent() {
-        EasyEventData easyEventData = new EasyEventData();
-        easyEventData.setBranch(configurationService.getConfiguration().getString(CONFIG_EASY_REPOSITORY_BRANCH));
-        easyEventData.setCommit(easyGitService.getCommitId(easyGitService.getEasyExtensionsDir()));
-        if(clusterService.isClusteringEnabled()) {
-            easyEventData.setClusterGroups(clusterService.getClusterGroups());
-            easyEventData.setClusterId(clusterService.getClusterId());
+    private EasyEventData getEvent(String easyExtensionName, List<EasyEventData> easyEvents) {
+        Optional<EasyEventData> easyEventOptional = easyEvents.stream().filter(event -> easyExtensionName.equals(event.getExtensionName())).findAny();
+        var date = Calendar.getInstance().getTime();
+        EasyEventData easyEventData;
+        if (easyEventOptional.isPresent()) {
+            easyEventData = easyEventOptional.get();
+            easyEventData.setEnd(date);
+        } else {
+            easyEventData = new EasyEventData();
+            easyEventData.setExtensionName(easyExtensionName);
+            easyEventData.setStart(date);
         }
         return easyEventData;
     }
 
-    private String getEventDataJSON(EasyEventData easyEventData) {
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-            return mapper.writeValueAsString(easyEventData);
-        } catch (JsonProcessingException exception) {
-            LOG.error("Error occurred while converting event data to JSON", exception);
-            return StringUtils.EMPTY;
-        }
-    }
-
-    private boolean shouldLog(){
-        if(userService.isAnonymousUser(userService.getCurrentUser())){
+    private boolean shouldLog() {
+        if (userService.isAnonymousUser(userService.getCurrentUser())) {
             return logEasyEvents && logStartupEasyEvents;
-        }else{
+        } else {
             return logEasyEvents;
         }
     }
@@ -149,4 +216,9 @@ public class EasyExtRedeploymentEventLogHook implements EasyExtRedeploymentHook 
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
+
+    public void setFlexibleSearchService(FlexibleSearchService flexibleSearchService) {
+        this.flexibleSearchService = flexibleSearchService;
+    }
+
 }

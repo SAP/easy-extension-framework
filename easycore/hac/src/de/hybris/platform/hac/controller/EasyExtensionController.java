@@ -13,6 +13,7 @@ import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.EventService;
+import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -60,6 +61,9 @@ public class EasyExtensionController {
     @Resource
     private UserService userService;
 
+    @Resource
+    private KeyGenerator easyExtensionDeploymentIdGenerator;
+
 
     @GetMapping(value = "extensions")
     public String listExtensions(final Model model) {
@@ -85,9 +89,9 @@ public class EasyExtensionController {
     @ResponseBody
     public String redeployExtensions(@RequestParam(required = false) final String secret) {
         try {
-            getEasyExtensionService().reloadEasyExtensions(secret);
+            getEasyExtensionService().reloadEasyExtensions(secret, easyExtensionDeploymentIdGenerator.generate().toString());
             final var clusterId = getConfigurationService().getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-            eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYEXTENSIONS, userService.getCurrentUser().getUid()));
+            eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYEXTENSIONS, userService.getCurrentUser().getUid(), easyExtensionDeploymentIdGenerator.generate().toString()));
         } catch (final Exception ex) {
             LOG.error("Redeploy Extensions Failed. {}. Please check the debug logs for more details..", ex.getMessage());
             LOG.debug("Redeploy Extensions Failed.", ex);
@@ -128,11 +132,11 @@ public class EasyExtensionController {
                 c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID, userId);
                 LOG.info("GIT credentials have been stored in memory and broadcasted.");
                 c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET, secret);
-                getEasyExtensionService().reloadEasyExtensions(secret);
+                getEasyExtensionService().reloadEasyExtensions(secret, easyExtensionDeploymentIdGenerator.generate().toString());
 
                 final var clusterId = getConfigurationService().getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
                 eventService.publishEvent(
-                        new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, repoURL, repoBranch, userId, secret, userService.getCurrentUser().getUid()));
+                        new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, repoURL, repoBranch, userId, secret, userService.getCurrentUser().getUid(), easyExtensionDeploymentIdGenerator.generate().toString()));
                 return "configparam.gitrepo.update.success";
             }
             return pullRepoStatus.name();
