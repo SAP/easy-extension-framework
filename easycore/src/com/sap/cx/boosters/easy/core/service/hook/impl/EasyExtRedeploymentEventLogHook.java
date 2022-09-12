@@ -103,8 +103,7 @@ public class EasyExtRedeploymentEventLogHook implements EasyExtRedeploymentHook 
         easyEventLog.setDeploymentId(deploymentId);
         try {
             easyEventLog = flexibleSearchService.getModelByExample(easyEventLog);
-        } catch (ModelNotFoundException | UnknownIdentifierException | ModelLoadingException |
-                 AmbiguousIdentifierException exception) {
+        } catch (ModelNotFoundException exception) {
             LOG.debug("Error occurred while searching easy event log for deployment id '{}'", deploymentId, exception);
         }
         return easyEventLog;
