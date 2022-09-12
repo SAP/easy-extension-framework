@@ -8,7 +8,7 @@
 		xsi:schemaLocation="http://www.zkoss.org/2005/zul http://www.hybris.com/schema/cockpitng/zul/zul.xsd"
 		height="100%">
 
-	<div style="height: 100%; background-color: #cccccc; display: flex; align-items: center; justify-content: center;">
+	<!--<div style="height: 100%; background-color: #cccccc; display: flex; align-items: center; justify-content: center;">
 		<div style="width: 500px; background-color: rgb(255,255,255); padding: 30px 30px 30px 30px; line-height: 1.5; display: flex; flex-direction: column; row-gap: 35px;">
 			<div style="font-size: 25px">Easy Backoffice will be opened in a new window. To open again, please click on the link below</div>
 			<a style="font-size: 19px" href="${widgetController.getSpaBackofficeLink()}"  target="easy_backoffice_extension" label="Click Here to Open Easy Backoffice"/>
@@ -41,5 +41,8 @@
 			var url = zk.$("$url").getValue();
 			window.open(url, "SPA Backoffice", strWindowFeatures);
 		</script>
+	</div>-->
+	<div style="height:100%; width:100%; display: flex; align-items: center; justify-content: center;">
+		<iframe src="${widgetController.getSpaBackofficeLink()}" style="height:100%; width:100%; display: flex"/>
 	</div>
 </widget>

@@ -8,9 +8,19 @@
            http://www.springframework.org/schema/beans/spring-beans.xsd">
     <bean id="easyspabackofficeService"
           class="com.sap.cx.boosters.easy.easyspabackoffice.services.EasyspabackofficeService"/>
+    <bean id="cookieSerializer" class="org.springframework.session.web.http.DefaultCookieSerializer"/>
     <bean id="easyspabackofficeLabelLocator" class="com.hybris.cockpitng.util.labels.ResourcesLabelLocator"
           scope="singleton" init-method="init" lazy-init="false">
         <property name="location" value="/easyspabackoffice-backoffice-labels/"/>
         <property name="name" value="labels"/>
     </bean>
+    <alias alias="backofficeAuthenticationSuccessHandler" name="customResetConfigurationAuthenticationSuccessHandler"/>
+    <bean id="customResetConfigurationAuthenticationSuccessHandler"
+                class="com.sap.cx.boosters.easy.easyspabackoffice.web.authentication.EasyBackofficeResetConfigurationAuthenticationSuccessHandler"
+                parent="resetConfigurationAuthenticationSuccessHandler">
+        <property name="jwtCookieSerializer" ref="cookieSerializer"/>
+    </bean>
+
+    <bean id="easyBackofficeLogoutSuccessHandler" class="com.sap.cx.boosters.easy.easyspabackoffice.web.authentication.EasyBackofficeLogoutSuccessHandler"/>
+
 </beans>
