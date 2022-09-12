@@ -91,7 +91,12 @@ public class EasyExtensionController {
         try {
             getEasyExtensionService().reloadEasyExtensions(secret, easyExtensionDeploymentIdGenerator.generate().toString());
             final var clusterId = getConfigurationService().getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-            eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYEXTENSIONS, userService.getCurrentUser().getUid(), easyExtensionDeploymentIdGenerator.generate().toString()));
+            var event = new EasyExtensionUpdateEvent();
+            event.setClusterId(clusterId);
+            event.setEventType(UpdateEventType.REDEPLOYEXTENSIONS);
+            event.setEventOwner(userService.getCurrentUser().getUid());
+            event.setGlobalDeploymentId(easyExtensionDeploymentIdGenerator.generate().toString());
+            eventService.publishEvent(event);
         } catch (final Exception ex) {
             LOG.error("Redeploy Extensions Failed. {}. Please check the debug logs for more details..", ex.getMessage());
             LOG.debug("Redeploy Extensions Failed.", ex);
@@ -114,7 +119,7 @@ public class EasyExtensionController {
         final GIT_STATUS result = easyGitService.validate(repoURL, repoBranch, userId, secret);
 
         // wrong repo configuration
-        if (!GIT_STATUS.DONE.equals(result)) {
+        if (GIT_STATUS.DONE != result) {
             LOG.warn("could not pull repository with given credentials. Error: {}, URL: {}, branch: {}", result, repoURL, repoBranch);
             return result.name();
         }
@@ -125,7 +130,7 @@ public class EasyExtensionController {
         } else {
             final GIT_STATUS pullRepoStatus = easyGitService.pullRepo(repoURL, repoBranch, easyGitService.getEasyExtensionsDir(),
                     userId, secret);
-            if (pullRepoStatus.equals(GIT_STATUS.DONE)) {
+            if (pullRepoStatus == GIT_STATUS.DONE) {
                 // storing in configuration in-memory
                 c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL, repoURL);
                 c.setProperty(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, repoBranch);
@@ -135,8 +140,17 @@ public class EasyExtensionController {
                 getEasyExtensionService().reloadEasyExtensions(secret, easyExtensionDeploymentIdGenerator.generate().toString());
 
                 final var clusterId = getConfigurationService().getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-                eventService.publishEvent(
-                        new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, repoURL, repoBranch, userId, secret, userService.getCurrentUser().getUid(), easyExtensionDeploymentIdGenerator.generate().toString()));
+                var event = new EasyExtensionUpdateEvent();
+                event.setClusterId(clusterId);
+                event.setEventType(UpdateEventType.CONFIG_UPDATE);
+                event.setEventOwner(userService.getCurrentUser().getUid());
+                event.setGlobalDeploymentId(easyExtensionDeploymentIdGenerator.generate().toString());
+                event.setRepoURL(repoURL);
+                event.setRepoBranch(repoBranch);
+                event.setUserId(userId);
+                event.setPassword(secret);
+                event.setRepoBranch(repoBranch);
+                eventService.publishEvent(event);
                 return "configparam.gitrepo.update.success";
             }
             return pullRepoStatus.name();
