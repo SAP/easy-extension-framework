@@ -9,7 +9,16 @@
 <items 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
 			xsi:noNamespaceSchemaLocation="items.xsd">
 
-	<itemtypes>		
+	<enumtypes>
+		<enumtype code="EasyEventStatus">
+			<value code="UNKNOWN"/>
+			<value code="IN_PROGRESS"/>
+			<value code="ERROR"/>
+			<value code="COMPLETED"/>
+		</enumtype>
+	</enumtypes>
+
+	<itemtypes>
 		<itemtype code="Repository" generate="true" autocreate="true">
 			<description>Repository for easy extension holder</description>
 			<deployment table="easyrepos" typecode="22201"/>
@@ -53,6 +62,64 @@
 					<persistence type="property" />
 				</attribute>
 			</attributes>
+		</itemtype>
+
+		<!-- Easy Event Logging -->
+		<itemtype code="EasyEventLog" generate="true" autocreate="true">
+			<deployment table="easyeventlogs" typecode="22202"/>
+			<attributes>
+				<attribute qualifier="deploymentId" type="java.lang.String">
+					<modifiers unique="true" optional="false" initial="true" write="false"/>
+					<persistence type="property"/>
+				</attribute>
+				<attribute qualifier="globalDeploymentId" type="java.lang.String">
+					<modifiers optional="false" initial="true" write="false"/>
+					<persistence type="property"/>
+				</attribute>
+				<attribute qualifier="user" type="User">
+					<persistence type="property"/>
+					<modifiers optional="false" initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="date" type="java.util.Date">
+					<persistence type="property"/>
+					<modifiers optional="false" initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="branch" type="java.lang.String">
+					<persistence type="property"/>
+					<modifiers optional="false" initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="commit" type="java.lang.String">
+					<persistence type="property"/>
+					<modifiers optional="false" initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="clusterId" type="java.lang.Integer">
+					<persistence type="property"/>
+					<modifiers initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="clusterGroups" type="java.lang.String">
+					<persistence type="property"/>
+					<modifiers initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="status" type="EasyEventStatus">
+					<persistence type="dynamic" attributeHandler="easyEventLogStatusAttributeHandler"/>
+					<modifiers search="false" write="false" initial="true" optional="false"/>
+				</attribute>
+				<attribute qualifier="eventData" type="java.lang.String">
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>
+			</attributes>
+			<indexes>
+				<index name="idx_deploymentId" unique="true">
+					<key attribute="deploymentId"/>
+				</index>
+				<index name="idx_globalDeploymentId">
+					<key attribute="globalDeploymentId"/>
+				</index>
+			</indexes>
 		</itemtype>
 	</itemtypes>
 </items>
