@@ -16,10 +16,7 @@ import com.sap.cx.boosters.easy.core.service.hook.EasyExtRedeploymentHook;
 import com.sap.cx.boosters.easycore.data.EasyEventData;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.exceptions.AmbiguousIdentifierException;
-import de.hybris.platform.servicelayer.exceptions.ModelLoadingException;
 import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
-import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.user.UserService;
@@ -29,10 +26,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH;
 
@@ -141,12 +138,13 @@ public class EasyExtRedeploymentEventLogHook implements EasyExtRedeploymentHook 
             }
             String events = logEvent.getEventData();
 
-            var easyEvents = new ArrayList<EasyEventData>();
+            var easyEvents = new HashSet<EasyEventData>();
             var mapper = new ObjectMapper();
             mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
             mapper.setDateFormat(new StdDateFormat().withColonInTimeZone(true));
             if (StringUtils.isNotEmpty(events)) {
-                easyEvents = mapper.readValue(events, mapper.getTypeFactory().constructCollectionType(List.class, EasyEventData.class));
+                easyEvents = mapper.readValue(events, mapper.getTypeFactory().constructCollectionType(Set.class,
+                        EasyEventData.class));
             }
 
             var easyEventData = getEvent(easyExtension.getName(), easyEvents);
@@ -165,7 +163,7 @@ public class EasyExtRedeploymentEventLogHook implements EasyExtRedeploymentHook 
         }
     }
 
-    private EasyEventData getEvent(String easyExtensionName, List<EasyEventData> easyEvents) {
+    private EasyEventData getEvent(String easyExtensionName, Set<EasyEventData> easyEvents) {
         Optional<EasyEventData> easyEventOptional = easyEvents.stream().filter(event -> easyExtensionName.equals(event.getExtensionName())).findAny();
         var date = Calendar.getInstance().getTime();
         EasyEventData easyEventData;
