@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatus;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyEventLogModel;
+import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
 import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
@@ -24,6 +25,8 @@ import java.util.UUID;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @IntegrationTest
 public class EasyExtRedeploymentEventLogHookIntegrationTest extends ServicelayerTransactionalTest {
@@ -43,6 +46,10 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
     public void setUp(){
         easyExtension = new EasyExtension();
         easyExtension.setName("test");
+        EasyGitService easyGitService = mock(EasyGitService.class);
+        easyExtRedeploymentEventLogHook.setEasyGitService(easyGitService);
+        when(easyGitService.getEasyExtensionsDir()).thenReturn("test");
+        when(easyGitService.getCommitId("test")).thenReturn("78g8g87th877tg78");
     }
 
     @Test
