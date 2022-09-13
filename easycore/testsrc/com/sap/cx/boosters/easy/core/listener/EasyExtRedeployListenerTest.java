@@ -77,17 +77,19 @@ public class EasyExtRedeployListenerTest {
 
     @Test
     public void testOnEvent_ConfigUpdateWithCredentials() {
-        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
-        when(event.getEventOwner()).thenReturn("user");
-        when(event.getRepoURL()).thenReturn("some_url");
-        when(event.getRepoBranch()).thenReturn("main");
-        when(event.getUserId()).thenReturn("user");
-        when(event.getPassword()).thenReturn("password");
-        when(event.getEventType()).thenReturn(UpdateEventType.CONFIG_UPDATE);
-        when(event.getGlobalDeploymentId()).thenReturn("000000");
+        EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
+        event.setEventOwner("user");
+        event.setRepoURL("some_url");
+        event.setRepoBranch("main");
+        event.setUserId("user");
+        event.setPassword("password");
+        event.setEventType(UpdateEventType.CONFIG_UPDATE);
+        event.setGlobalDeploymentId("000000");
         UserModel user = mock(UserModel.class);
         when(easyExtRedeployListener.getUserService().getUserForUID(event.getEventOwner())).thenReturn(user);
-        when(event.getClusterId()).thenReturn("0");
+        event.setClusterId("0");
+        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(1);
+
         easyExtRedeployListener.onEvent(event);
         verify(easyExtRedeployListener.getConfigurationService().getConfiguration(), atLeastOnce()).setProperty(EASY_EXTENSIONS_REPO_BRANCH, event.getRepoBranch());
         verify(easyExtRedeployListener.getConfigurationService().getConfiguration(), atLeastOnce()).setProperty(EASY_EXTENSIONS_REPO_URL, event.getRepoURL());
@@ -106,6 +108,8 @@ public class EasyExtRedeployListenerTest {
         UserModel user = mock(UserModel.class);
         when(easyExtRedeployListener.getUserService().getUserForUID(event.getEventOwner())).thenReturn(user);
         when(event.getClusterId()).thenReturn("0");
+        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(1);
+
         easyExtRedeployListener.onEvent(event);
         verify(easyExtRedeployListener.getConfigurationService().getConfiguration(), atLeastOnce()).setProperty(EASY_EXTENSIONS_REPO_BRANCH, event.getRepoBranch());
         verify(easyExtRedeployListener.getConfigurationService().getConfiguration(), atLeastOnce()).setProperty(EASY_EXTENSIONS_REPO_URL, event.getRepoURL());
@@ -120,6 +124,8 @@ public class EasyExtRedeployListenerTest {
         when(event.getEventType()).thenReturn(UpdateEventType.REDEPLOYEXTENSIONS);
         when(event.getGlobalDeploymentId()).thenReturn("000000");
         when(event.getClusterId()).thenReturn("0");
+        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(1);
+
         easyExtRedeployListener.onEvent(event);
         verify(easyExtRedeployListener.getEasyExtensionService(), atLeastOnce()).reloadEasyExtensions(event.getPassword(), event.getGlobalDeploymentId());
     }
