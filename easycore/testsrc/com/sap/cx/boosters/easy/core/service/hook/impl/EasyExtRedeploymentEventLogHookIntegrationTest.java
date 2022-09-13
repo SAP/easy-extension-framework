@@ -132,6 +132,30 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
     }
 
     @Test
+    public void testBeforeExtensionDeploy_NoGlobalDeployment() {
+        String deploymentId = UUID.randomUUID().toString();
+        easyExtRedeploymentEventLogHook.beforeExtensionDeploy(deploymentId, easyExtension);
+        EasyEventLogModel easyEventLog = getEasyEventLogByDeploymentId(deploymentId);
+        assertNull(easyEventLog);
+    }
+
+    @Test
+    public void testAfterExtensionDeployed_NoGlobalDeployment() {
+        String deploymentId = UUID.randomUUID().toString();
+        easyExtRedeploymentEventLogHook.afterExtensionDeployed(deploymentId, easyExtension);
+        EasyEventLogModel easyEventLog = getEasyEventLogByDeploymentId(deploymentId);
+        assertNull(easyEventLog);
+    }
+
+    @Test
+    public void testAfterException_NoGlobalDeployment() {
+        String deploymentId = UUID.randomUUID().toString();
+        easyExtRedeploymentEventLogHook.afterExtensionDeployed(deploymentId, easyExtension);
+        EasyEventLogModel easyEventLog = getEasyEventLogByDeploymentId(deploymentId);
+        assertNull(easyEventLog);
+    }
+
+    @Test
     public void testAfterException() {
         String deploymentId = UUID.randomUUID().toString();
         String globalDeploymentId = UUID.randomUUID().toString();
