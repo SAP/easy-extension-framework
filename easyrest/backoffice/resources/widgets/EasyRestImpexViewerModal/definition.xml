@@ -4,16 +4,16 @@
 -->
 <widget-definition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widget-definition.xsd"
-                   id="com.sap.cx.boosters.easyrest.metadataviewer">
-    <name>Easy Metadata Viewer</name>
-    <defaultTitle>Easy Metadata Viewer</defaultTitle>
-    <author>Hybris</author>
+                   id="com.sap.cx.boosters.easyrest.impexviewer">
+    <name>Easy Rest ImpEx Viewer</name>
+    <defaultTitle>Easy Rest ImpEx Viewer</defaultTitle>
+    <author>SAP CX</author>
     <version>1.0</version>
 
     <sockets>
         <input id="showModal" type="java.util.Collection" />
     </sockets>
 
-    <view src="EasyRestMetadataViewerModal.zul"/>
-    <controller class="com.sap.cx.boosters.easyrest.widgets.EasyRestMetadataViewerController"/>
+    <view src="EasyRestImpexViewerModal.zul"/>
+    <controller class="com.sap.cx.boosters.easyrest.widgets.EasyRestImpexViewerController"/>
 </widget-definition>

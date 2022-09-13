@@ -11,14 +11,12 @@ import com.hybris.cockpitng.engine.impl.AbstractComponentWidgetAdapterAware;
 
 import java.util.Collection;
 
-public class EasyRestMetadataViewerAction extends AbstractComponentWidgetAdapterAware implements CockpitAction<Collection, String> {
-
-    private static final String SOCKET_SELECTEDERGROUPS = "selectedEasyRestGroups";
+public class EasyRestExporterAction extends AbstractComponentWidgetAdapterAware implements CockpitAction<Collection, String> {
 
     @Override
     public ActionResult<String> perform(ActionContext<Collection> actionContext) {
         if(actionContext.getData() != null) {
-            this.sendOutput(SOCKET_SELECTEDERGROUPS, actionContext.getData());
+            this.sendOutput("data", actionContext.getData());
         }
         return new ActionResult(ActionResult.SUCCESS);
     }

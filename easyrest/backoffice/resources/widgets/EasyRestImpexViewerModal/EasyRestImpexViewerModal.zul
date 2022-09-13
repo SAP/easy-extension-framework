@@ -5,13 +5,13 @@
         xsi:schemaLocation="http://www.zkoss.org/2005/zul http://www.hybris.com/schema/cockpitng/zul/zul.xsd"
         height="100%">
 
-    <style src="${wr}/EasyRestMetadataViewerModal.css"/>
+    <style src="${wr}/EasyRestImpexViewerModal.css"/>
 
     <vlayout sclass="easyrest-modal-body">
-        <textbox id="impexTextbox" sclass="easyrest-metadata-textbox easyrest-metadata-textbox-large
-            easyrest-metadata-textbox-impex" multiline="true" readonly="true"/>
+        <textbox id="impexTextbox" sclass="easyrest-impex-textbox easyrest-impex-textbox-large
+            easyrest-impex-textbox-impex" multiline="true" readonly="true"/>
     </vlayout>
-    <button id="easyRestMetadataDownloadButton"
-            label="${labels.easyrest.metadata.button.download}"
+    <button id="easyRestImpexDownloadButton"
+            label="${labels.easyrest.impex.button.download}"
             sclass="y-btn-primary easyrest-modal-button"/>
 </widget>

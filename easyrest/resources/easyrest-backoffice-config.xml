@@ -251,7 +251,7 @@
 	<context merge-by="type" type="EasyRestGroup" component="listviewactions">
 		<y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
 			<y:group position="30" qualifier="easy" show-group-header="false">
-				<y:action action-id="com.sap.cx.boosters.easyrest.metadataviweraction" property="selectedObjects" />
+				<y:action action-id="com.sap.cx.boosters.easyrest.exporteraction" property="selectedObjects" />
 			</y:group>
 		</y:actions>
 	</context>
