@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+ Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<widget-definition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widget-definition.xsd"
+                   id="com.sap.cx.boosters.easyrest.metadataviewer">
+    <name>Easy Metadata Viewer</name>
+    <defaultTitle>Easy Metadata Viewer</defaultTitle>
+    <author>Hybris</author>
+    <version>1.0</version>
+
+    <sockets>
+        <input id="showModal" type="java.util.Collection" />
+    </sockets>
+
+    <view src="EasyRestMetadataViewerModal.zul"/>
+    <controller class="com.sap.cx.boosters.easyrest.widgets.EasyRestMetadataViewerController"/>
+</widget-definition>
