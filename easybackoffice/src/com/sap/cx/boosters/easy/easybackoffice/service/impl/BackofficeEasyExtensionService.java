@@ -42,7 +42,7 @@ public class BackofficeEasyExtensionService extends DefaultEasyExtensionService 
         }
         LOG.info("backoffice directory exists in easy extension '{}'", easyExtension.getName());
         try (Stream<Path> pathStream = Files.list(backofficeDirectory)) {
-            pathStream.filter(path -> !Files.isDirectory(path)).forEach(path -> {
+            pathStream.filter(path -> !Files.isDirectory(path)).filter(path -> path.getFileName().toString().endsWith("-backoffice-config.xml")).forEach(path -> {
                 LOG.info("Submitting backoffice configuration update for backoffice configuration '{}'", path);
                 var configUpdateEvent = new BackofficeConfigurationUpdateEvent();
                 configUpdateEvent.setConfigurationPath(path.toString());
