@@ -43,7 +43,7 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
     private EasyExtension easyExtension;
 
     @Before
-    public void setUp(){
+    public void setUp() {
         easyExtension = new EasyExtension();
         easyExtension.setName("test");
         EasyGitService easyGitService = mock(EasyGitService.class);
@@ -150,7 +150,7 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
     @Test
     public void testAfterException_NoGlobalDeployment() {
         String deploymentId = UUID.randomUUID().toString();
-        easyExtRedeploymentEventLogHook.afterExtensionDeployed(deploymentId, easyExtension);
+        easyExtRedeploymentEventLogHook.afterException(deploymentId, easyExtension, new EasyCoreException("Error"));
         EasyEventLogModel easyEventLog = getEasyEventLogByDeploymentId(deploymentId);
         assertNull(easyEventLog);
     }
