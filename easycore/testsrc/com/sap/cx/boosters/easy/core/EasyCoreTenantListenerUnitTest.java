@@ -27,27 +27,25 @@ public class EasyCoreTenantListenerUnitTest {
 
     private static final String SECRET = "secret";
 
-    @Mock
     private Tenant currentTenant;
 
-    @Mock
     private ConfigurationService configurationService;
 
-    @Mock
     private Configuration configuration;
 
-    @Mock
     private EasyExtensionService easyExtensionService;
 
-    @InjectMocks
     private TenantListener easyCoreTenantListener;
 
-    @Mock
     private KeyGenerator easyExtensionDeploymentIdGenerator;
 
     @Before
     public void setUp(){
-        initMocks(this);
+        currentTenant = mock(Tenant.class);
+        easyExtensionService = mock(EasyExtensionService.class);
+        configuration = mock(Configuration.class);
+        easyExtensionDeploymentIdGenerator = mock(KeyGenerator.class);
+        configurationService = mock(ConfigurationService.class);
         easyCoreTenantListener = new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService, easyExtensionDeploymentIdGenerator);
         given(easyExtensionDeploymentIdGenerator.generate()).willReturn("globalId");
         given(configurationService.getConfiguration()).willReturn(configuration);

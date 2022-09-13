@@ -21,35 +21,11 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	private String repoBranch;
 	private String userId;
 	private String password;
-	private final String clusterId;
-	private final UpdateEventType eventType;
-	private final String eventOwner;
+	private String clusterId;
+	private UpdateEventType eventType;
+	private String eventOwner;
 
-	private final String globalDeploymentId;
-
-	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String eventOwner, final String globalDeploymentId)
-	{
-		super();
-		this.userId = null;
-		this.password = null;
-		this.clusterId = clusterId;
-		this.eventType = eventType;
-		this.eventOwner = eventOwner;
-		this.globalDeploymentId = globalDeploymentId;
-	}
-
-	/**
-	 * Default constructor
-	 */
-	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String repoURL,
-			final String repoBranch, final String userId, final String secret, final String eventOwner, final String globalDeploymentId)
-	{
-		this(clusterId, eventType, eventOwner, globalDeploymentId);
-		this.repoURL = repoURL;
-		this.repoBranch = repoBranch;
-		this.userId = userId;
-		this.password = secret;
-	}
+	private String globalDeploymentId;
 
 	/**
 	 * @return the repoURL
@@ -132,5 +108,29 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 
 	public String getGlobalDeploymentId() {
 		return globalDeploymentId;
+	}
+
+	public void setClusterId(String clusterId) {
+		this.clusterId = clusterId;
+	}
+
+	public void setEventType(UpdateEventType eventType) {
+		this.eventType = eventType;
+	}
+
+	public void setEventOwner(String eventOwner) {
+		this.eventOwner = eventOwner;
+	}
+
+	public void setGlobalDeploymentId(String globalDeploymentId) {
+		this.globalDeploymentId = globalDeploymentId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	public void setPassword(String password) {
+		this.password = password;
 	}
 }

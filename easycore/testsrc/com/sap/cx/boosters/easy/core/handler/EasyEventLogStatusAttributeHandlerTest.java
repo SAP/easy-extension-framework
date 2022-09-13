@@ -30,7 +30,42 @@ public class EasyEventLogStatusAttributeHandlerTest {
     }
 
     @Test
-    public void testGet_Started() {
+    public void testGet_BeforeDeploy() {
+        EasyEventLogModel eventLog = mock(EasyEventLogModel.class);
+        EasyEventStatus status = easyEventLogStatusAttributeHandler.get(eventLog);
+
+        assertEquals(EasyEventStatus.UNKNOWN, status);
+    }
+
+    @Test
+    public void testGet_EmptyEventsList() {
+        String json = "[]";
+        EasyEventLogModel eventLog = mock(EasyEventLogModel.class);
+        when(eventLog.getEventData()).thenReturn(json);
+        EasyEventStatus status = easyEventLogStatusAttributeHandler.get(eventLog);
+        assertEquals(EasyEventStatus.UNKNOWN, status);
+    }
+
+    @Test
+    public void testGet_JSONProcessingError() {
+        String json = "dfihidnfvk";
+        EasyEventLogModel eventLog = mock(EasyEventLogModel.class);
+        when(eventLog.getEventData()).thenReturn(json);
+        EasyEventStatus status = easyEventLogStatusAttributeHandler.get(eventLog);
+        assertEquals(EasyEventStatus.UNKNOWN, status);
+    }
+
+    @Test
+    public void testGet_NoExtensionName() {
+        String json = "[{\"message\": \"Easy deployment triggered. \"}]";
+        EasyEventLogModel eventLog = mock(EasyEventLogModel.class);
+        when(eventLog.getEventData()).thenReturn(json);
+        EasyEventStatus status = easyEventLogStatusAttributeHandler.get(eventLog);
+        assertEquals(EasyEventStatus.IN_PROGRESS, status);
+    }
+
+    @Test
+    public void testGet_ExtensionDeploymentStarted() {
         String json = "[{\"status\":\"STARTED\",\"extensionName\":\"Hello World\",\"start\":\"2022-09-10T16:24:47" +
                 ".890+00:00\",\"message\":\"Deployment started.\"}]";
         EasyEventLogModel eventLog = mock(EasyEventLogModel.class);
@@ -112,6 +147,12 @@ public class EasyEventLogStatusAttributeHandlerTest {
         EasyEventStatus status = easyEventLogStatusAttributeHandler.get(eventLog);
 
         assertEquals(EasyEventStatus.ERROR, status);
+    }
+
+    @Test(expected = UnsupportedOperationException.class)
+    public void testSet() {
+        EasyEventLogModel eventLog = mock(EasyEventLogModel.class);
+        easyEventLogStatusAttributeHandler.set(eventLog, EasyEventStatus.ERROR);
     }
 
 }

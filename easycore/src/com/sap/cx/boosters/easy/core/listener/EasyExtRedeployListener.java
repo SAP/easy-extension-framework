@@ -20,6 +20,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.Optional;
 
 
+/**
+ * The type Easy ext redeploy listener.
+ */
 public class EasyExtRedeployListener extends AbstractEventListener<EasyExtensionUpdateEvent> {
 
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -33,6 +36,13 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
     private final UserService userService;
 
 
+    /**
+     * Instantiates a new Easy ext redeploy listener.
+     *
+     * @param configurationService the configuration service
+     * @param extensionService     the extension service
+     * @param userService          the user service
+     */
     public EasyExtRedeployListener(final ConfigurationService configurationService, final EasyExtensionService extensionService, final UserService userService) {
         this.configurationService = configurationService;
         this.easyExtensionService = extensionService;
@@ -84,6 +94,8 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 
 
     /**
+     * Gets configuration service.
+     *
      * @return the configurationService
      */
     public ConfigurationService getConfigurationService() {
@@ -92,10 +104,22 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 
 
     /**
+     * Gets easy extension service.
+     *
      * @return the easyExtensionService
      */
     public EasyExtensionService getEasyExtensionService() {
         return easyExtensionService;
+    }
+
+
+    /**
+     * Gets user service.
+     *
+     * @return the user service
+     */
+    public UserService getUserService() {
+        return userService;
     }
 
 }
