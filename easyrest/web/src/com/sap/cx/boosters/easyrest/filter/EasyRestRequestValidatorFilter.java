@@ -77,8 +77,8 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
     }
 
     private void redirectToSwaggerUI(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws IOException {
-        ServletUriComponentsBuilder builder = ServletUriComponentsBuilder.fromRequest(httpServletRequest);
-        final String uri = String.format("%s/", builder.build().getPath());
+        var builder = ServletUriComponentsBuilder.fromRequest(httpServletRequest);
+        final var uri = String.format("%s/", builder.build().getPath());
         builder.replacePath(uri);
         httpServletResponse.sendRedirect(uri);
     }
@@ -180,10 +180,8 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
             status = checkJSONRequestFormat(contentType, body);
         } else if (format == RequestDataFormat.XML) {
             status = checkXmlRequestFormat(contentType, body);
-        } else if (format == RequestDataFormat.FORM && !contentType.startsWith(MediaType.APPLICATION_FORM_URLENCODED)) {
-            LOG.debug(INVALID_CONTENT_TYPE);
-            status = INVALID_CONTENT_TYPE;
-        } else if (format == RequestDataFormat.MULTIPART && !contentType.startsWith(MediaType.MULTIPART_FORM_DATA)) {
+        } else if ((format == RequestDataFormat.FORM && !contentType.startsWith(MediaType.APPLICATION_FORM_URLENCODED))
+                || (format == RequestDataFormat.MULTIPART && !contentType.startsWith(MediaType.MULTIPART_FORM_DATA))) {
             LOG.debug(INVALID_CONTENT_TYPE);
             status = INVALID_CONTENT_TYPE;
         }
