@@ -9,7 +9,6 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Utilities;
-import org.apache.commons.configuration.Configuration;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jgit.api.Git;
@@ -48,12 +47,12 @@ public class DefaultEasyGitService implements EasyGitService {
 
     @Override
     public GIT_STATUS pullRepo(final String destFolder, final String secret) throws EasyCoreException {
-        final Configuration c = configurationService.getConfiguration();
-        final String repoURL = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
-        final String repoBranch = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, "");
-        final String userId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID, "");
+        final var c = configurationService.getConfiguration();
+        final var repoURL = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
+        final var repoBranch = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, "");
+        final var userId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID, "");
         // fallback to configuration. if secret is null (case for EasyExecuteOnStartup), then try to fetch it from configuration.
-        final String currSecret = Optional.ofNullable(secret)
+        final var currSecret = Optional.ofNullable(secret)
                 .orElse(c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET, null));
 
         if (repoURL == null) {
@@ -80,9 +79,9 @@ public class DefaultEasyGitService implements EasyGitService {
             authentication = new UsernamePasswordCredentialsProvider(token, "");
         }
 
-        final Git git = getRepo(repoURL, myRepoBranch, destFolder);
+        final var git = getRepo(repoURL, myRepoBranch, destFolder);
         if (git == null) {
-            final File directory = new File(destFolder);
+            final var directory = new File(destFolder);
 
             try {
                 FileUtils.deleteDirectory(directory);
@@ -131,9 +130,9 @@ public class DefaultEasyGitService implements EasyGitService {
      */
     @Override
     public Git getRepo(final String repoURL, final String branch, final String destFolder) throws EasyCoreException {
-        final File directory = Paths.get(destFolder).toFile();
+        final var directory = Paths.get(destFolder).toFile();
         createHiddenObjectsDirectory(directory);
-        try (final Git git = open(directory)) {
+        try (final var git = open(directory)) {
             if (StringUtils.equalsIgnoreCase(branch, git.getRepository().getBranch())) {
                 git.checkout().setName(branch).call();
             }
@@ -149,13 +148,13 @@ public class DefaultEasyGitService implements EasyGitService {
 
     @Override
     public String getCommitId(String destFolder) {
-        final File directory = new File(destFolder);
-        if(directory.exists()) {
-            try (final Git git = open(directory)) {
-            RevWalk walk = new RevWalk(git.getRepository());
-            ObjectId main = git.getRepository().resolve("main");
-            RevCommit lastCommit = walk.parseCommit(main);
-            return lastCommit.getId().getName();
+        final var directory = new File(destFolder);
+        if (directory.exists()) {
+            try (final var git = open(directory)) {
+                var walk = new RevWalk(git.getRepository());
+                ObjectId main = git.getRepository().resolve("main");
+                RevCommit lastCommit = walk.parseCommit(main);
+                return lastCommit.getId().getName();
             } catch (IOException exception) {
                 LOG.debug("Error occurred while finding the commit details", exception);
             }
@@ -165,9 +164,9 @@ public class DefaultEasyGitService implements EasyGitService {
 
     private void createHiddenObjectsDirectory(File directory) {
         // Create objects directory for validation
-        if(new File(directory, OBJECTS).mkdirs()){
+        if (new File(directory, OBJECTS).mkdirs()) {
             LOG.debug("Created the 'objects' directory.");
-        }else{
+        } else {
             LOG.debug("Failed to create the 'objects' directory.");
         }
     }
@@ -193,7 +192,7 @@ public class DefaultEasyGitService implements EasyGitService {
      */
     public String getEasyExtensionsDir() {
         final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
-        final File tmpDir = new File(platformTempDir, EASY_EXTENSIONS_SUB_DIR);
+        final var tmpDir = new File(platformTempDir, EASY_EXTENSIONS_SUB_DIR);
         if (!tmpDir.isDirectory() && !tmpDir.mkdirs() && LOG.isWarnEnabled()) {
             LOG.warn("Failed to create tmp directory '{}'.", tmpDir.getAbsolutePath());
         }

@@ -132,7 +132,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         final var reloadEasyExtensionsThreadPool = new ForkJoinPool(parallelism, this::getWorkerThread, null, false);
 
         try {
-            final Tenant currentTenant = Registry.getCurrentTenant();
+            final var currentTenant = Registry.getCurrentTenant();
 
             reloadEasyExtensionsThreadPool.submit(() -> Arrays.stream(Objects.requireNonNull(easyExtensionsDir.listFiles())).filter(fold -> Files.isDirectory(fold.toPath())).filter(fold -> {
                 try {
