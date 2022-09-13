@@ -37,13 +37,11 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static junit.framework.TestCase.assertNotNull;
 import static junit.framework.TestCase.fail;
-import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.isEmptyOrNullString;
 import static org.hamcrest.Matchers.not;
@@ -463,11 +461,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Test
     public void
-    test_cache_over_ttl() {
+    test_cache_over_ttl() throws InterruptedException {
         Response response = when().get("https://localhost:9002/easyrest_junit/testCacheTTL");
         String body = response.body().asString();
-        await().atMost(6, TimeUnit.SECONDS);
-
+        //await().atMost(6, TimeUnit.SECONDS);
+        wait(6000);
         when()
                 .get("https://localhost:9002/easyrest_junit/testCacheTTL")
                 .then()
