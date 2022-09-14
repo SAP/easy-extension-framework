@@ -157,7 +157,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                 LOG.debug("Directory '{}' is empty, ignoring it.", easyExtensionDir);
             }
         } catch (final EasyCoreException e) {
-            LOG.warn("Could not read extensions from directory {}", easyExtensionDir, e);
+            LOG.warn("Could not reload extensions from directory {}. Reason: {}", easyExtensionDir, e.getMessage());
+            LOG.debug("Could not reload extensions from directory {}.", easyExtensionDir, e);
         } finally {
             JaloSession.deactivate();
             JaloSession.getCurrentSession().close();
