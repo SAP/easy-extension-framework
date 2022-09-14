@@ -26,11 +26,8 @@ public class EasyRestImpexViewerController extends DefaultWidgetController {
     private Textbox impexTextbox;
 
     @SocketEvent(socketId = SOCKET_SHOWMODAL)
-    public void loadMetadata(Collection selectedGroups) {
-        if(selectedGroups != null){
-            final EasyRestImpexGenerator generator = new EasyRestImpexGenerator();
-            this.impexTextbox.setValue(generator.generateImpex(selectedGroups));
-        }
+    public void loadMetadata(Collection<Object> data) {
+        this.impexTextbox.setValue(EasyRestImpexGenerator.generateImpex(data));
     }
 
     @ViewEvent(componentID = BUTTON_DOWNLOAD, eventName = Events.ON_CLICK)

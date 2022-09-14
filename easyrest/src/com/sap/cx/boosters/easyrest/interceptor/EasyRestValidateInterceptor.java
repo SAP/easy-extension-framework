@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.InterceptorException;
 import de.hybris.platform.servicelayer.interceptor.ValidateInterceptor;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.annotation.Resource;
 
@@ -20,13 +21,16 @@ public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRest
     @Override
     public void onValidate(EasyRestModel easyRestModel, InterceptorContext ctx) throws InterceptorException {
 
-        if (easyRestService.isValidJSON(easyRestModel.getSwaggerParameters())) {
+        if (StringUtils.isNotBlank(easyRestModel.getSwaggerParameters())
+              && easyRestService.isValidJSON(easyRestModel.getSwaggerParameters())) {
             throw new InterceptorException("Swagger Parameters is not a valid JSON format");
         }
-        if (easyRestService.isValidJSON(easyRestModel.getSwaggerRequestBody())) {
+        if (StringUtils.isNotBlank(easyRestModel.getSwaggerRequestBody())
+              && easyRestService.isValidJSON(easyRestModel.getSwaggerRequestBody())) {
             throw new InterceptorException("Swagger Request body is not a valid JSON format");
         }
-        if (easyRestService.isValidJSON(easyRestModel.getSwaggerResponses())) {
+        if (StringUtils.isNotBlank(easyRestModel.getSwaggerResponses())
+              && easyRestService.isValidJSON(easyRestModel.getSwaggerResponses())) {
             throw new InterceptorException("Swagger Responses is not a valid JSON format");
         }
 
