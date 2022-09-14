@@ -101,14 +101,12 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         if (easyEnabled()) {
             var deploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
             try {
-
-                redeploymentHooks.forEach(hook -> hook.beforeDeploy(deploymentId, globalDeploymentId));
                 LOG.info("Reloading Easy Extensions...");
                 if (pullRepo) {
                     LOG.info("Pulling Easy repository...");
                     easyGitService.pullRepo(easyGitService.getEasyExtensionsDir(), secret);
                 }
-
+                redeploymentHooks.forEach(hook -> hook.beforeDeploy(deploymentId, globalDeploymentId));
                 final var easyExtensionsDir = new File(easyGitService.getEasyExtensionsDir());
                 easyExtensions = Collections.synchronizedList(new ArrayList<>());
 
