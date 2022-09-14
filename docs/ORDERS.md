@@ -15,7 +15,7 @@ The button is represented by an action; the action, among other things, has an o
 
 ```xml
 <action-definition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                   id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.ordersAction"
+                   id="com.sap.cx.boosters.easy.easybackoffice.widgets.actions.ordersAction"
                    xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
     <sockets>
         <output id="currentCustomer" type="java.lang.Object"/>
@@ -24,20 +24,20 @@ The button is represented by an action; the action, among other things, has an o
     <description>Orders</description>
     <author>I536116</author>
     <version>1.0</version>
-    <actionClassName>com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.OrdersAction</actionClassName>
+    <actionClassName>com.sap.cx.boosters.easy.easybackoffice.widgets.actions.OrdersAction</actionClassName>
     <inputType>java.lang.Object</inputType>
     <outputType>java.lang.Object</outputType>
 </action-definition>
 ```
 
-The action has to be registered in `easyspabackoffice-backoffice-config.xml`:
+The action has to be registered in `easybackoffice-backoffice-config.xml`:
 
 ```xml
 <context merge-by="type" component="editorareaactions" type="Customer">
     <y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
         <y:group qualifier="common">
             <y:label>actiongroup.common</y:label>
-            <y:action action-id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.ordersAction"
+            <y:action action-id="com.sap.cx.boosters.easy.easybackoffice.widgets.actions.ordersAction"
                       property="currentObject"/>
         </y:group>
     </y:actions>
@@ -59,11 +59,11 @@ public ActionResult<Object> perform(ActionContext<Object> ctx) {
 ```
 
 For this to work, the widget definition for the popup needs to declare an input of the same type, and a widget connection has to be established in
-`easyspabackoffice-backoffice-widgets.xml`:
+`easybackoffice-backoffice-widgets.xml`:
 
 ```xml
 <widget-connection
-        sourceWidgetId="STUB_com.sap.cx.boosters.easy.easyspabackoffice.widgets.actions.ordersAction"
+        sourceWidgetId="STUB_com.sap.cx.boosters.easy.easybackoffice.widgets.actions.ordersAction"
         outputId="currentCustomer"
         targetWidgetId="orders"
         inputId="currentCustomer"/>
@@ -76,7 +76,7 @@ Similar to step 1, the pop-up needs a definition, a controller and an instance r
 The definition:
 
 ```xml
-<widget-definition id="com.sap.cx.boosters.easy.easyspabackoffice.widgets.orders"
+<widget-definition id="com.sap.cx.boosters.easy.easybackoffice.widgets.orders"
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widget-definition.xsd">
     <name>Orders</name>
@@ -84,7 +84,7 @@ The definition:
     <defaultTitle>Orders</defaultTitle>
     <author>I536116</author>
     <version>0.1</version>
-    <controller class="com.sap.cx.boosters.easy.easyspabackoffice.widgets.OrdersController"/>
+    <controller class="com.sap.cx.boosters.easy.easybackoffice.widgets.OrdersController"/>
     <sockets>
         <input id="currentCustomer" type="java.lang.Object"/>
     </sockets>
@@ -126,12 +126,12 @@ public class OrdersController extends AbstractWidgetViewModel {
 
 The `SocketEvent` annotation registers a handler for the `currentCustomer` socket. The handler then assembles a source url for the iframe, which contains the customer uid, then notifies the frontend of the changed property.
 
-As with the perspective button, the widget has to be instantiated in `easyspabackoffice-backoffice-widgets.xml`:
+As with the perspective button, the widget has to be instantiated in `easybackoffice-backoffice-widgets.xml`:
 
 ```xml
 <widget-extension widgetId="mainSlot">
     <widget id="orders"
-            widgetDefinitionId="com.sap.cx.boosters.easy.easyspabackoffice.widgets.orders"
+            widgetDefinitionId="com.sap.cx.boosters.easy.easybackoffice.widgets.orders"
             slotId="cockpitWidgetChildrenInvisible" title="Orders" template="true">
         <setting key="_width" type="String">500px</setting>
         <setting key="_height" type="String">auto</setting>
@@ -146,7 +146,7 @@ Lastly, for the iframe content to load, you need to update the Content Security 
 
 ![CSP](img/content_security_policy.png)
 
-To update the CSP, include this property in `easyspabackoffice/project.properties`:
+To update the CSP, include this property in `easybackoffice/project.properties`:
 
 ```properties
 backoffice.response.header.Content-Security-Policy=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src 'self'; img-src * data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src * data: blob: localhost:
@@ -162,7 +162,7 @@ The final piece of the puzzle is the backend endpoint to provide the SPA with th
 ```groovy
 import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
 import de.hybris.platform.core.enums.OrderStatus
-import com.sap.cx.boosters.easy.easyspabackoffice.data.OrdersData
+import com.sap.cx.boosters.easy.easybackoffice.data.OrdersData
 import java.util.stream.Collectors
 import com.google.gson.Gson
 
@@ -211,7 +211,7 @@ Another thing to highlight is the use of `impersonationService`. While the scrip
 
 There are various CORS configurations that are required by the backend.
 
-The following ImpEx script has been setup to install the CORS filter configuration during initialisation and update (`see easyspabackoffice/resources/Impex/essentialdata.impex`):  
+The following ImpEx script has been setup to install the CORS filter configuration during initialisation and update (`see easybackoffice/resources/Impex/essentialdata.impex`):  
 ```
    INSERT_UPDATE CorsConfigurationProperty;key[unique=true];value;context[default=easyrest,unique=true] 
    ;allowedOrigins;* 

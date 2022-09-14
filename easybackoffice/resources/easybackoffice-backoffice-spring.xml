@@ -14,6 +14,32 @@
         <property name="name" value="labels"/>
     </bean>
 
+    <alias alias="backofficeAuthenticationSuccessHandler" name="easyBackofficeResetConfigurationAuthenticationSuccessHandler"/>
+    <bean id="easyBackofficeResetConfigurationAuthenticationSuccessHandler"
+          class="com.sap.cx.boosters.easy.easybackoffice.web.authentication.EasyBackofficeResetConfigurationAuthenticationSuccessHandler"
+          parent="resetConfigurationAuthenticationSuccessHandler">
+        <property name="jwtCookieSerializer" ref="jwtCookieSerializer"/>
+    </bean>
+
+    <alias alias="backofficeAuthenticationFailureHandler" name="easyBackofficeAuthenticationFailureHandler"/>
+    <bean id="easyBackofficeAuthenticationFailureHandler"
+                class="com.sap.cx.boosters.easy.easybackoffice.web.authentication.EasyBackofficeAuthenticationFailureHandler">
+    </bean>
+
+    <bean id="jwtCookieSerializer" class="org.springframework.session.web.http.DefaultCookieSerializer">
+        <property name="useSecureCookie" value="true" />
+        <property name="cookieName" value="jwtToken-backoffice" />
+        <property name="useHttpOnlyCookie" value="true" />
+        <property name="useBase64Encoding" value="false"/>
+        <property name="cookiePath" value="/"/>
+        <property name="domainNamePattern" value="^.+?(\w+\.[a-z]+)$"/>
+        <property name="cookieMaxAge" value="3600" />
+    </bean>
+
+    <alias name="easyBackofficeLogoutSuccessHandler" alias="logoutSuccessHandler"/>
+    <bean id="easyBackofficeLogoutSuccessHandler" class="com.sap.cx.boosters.easy.easybackoffice.web.authentication.EasyBackofficeLogoutSuccessHandler" />
+
+
     <alias name="defaultBackofficeConfigUpdateService" alias="backofficeConfigUpdateService"/>
     <bean id="defaultBackofficeConfigUpdateService"
           class="com.sap.cx.boosters.easy.easybackoffice.services.impl.DefaultBackofficeConfigUpdateService"
