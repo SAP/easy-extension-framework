@@ -260,6 +260,7 @@
 		<y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
 			<y:group qualifier="common">
 				<y:action action-id="com.sap.cx.boosters.easyrest.exporteraction" property="currentObject"/>
+				<y:action action-id="com.sap.cx.boosters.easyrest.actions.swagger" property="currentObject" />
 			</y:group>
 		</y:actions>
 	</context>
