@@ -34,7 +34,7 @@
 					password-parameter="j_password"
 					login-processing-url="/j_spring_security_check"
 		/>
-		<logout logout-url="/j_spring_security_logout" success-handler-ref="logoutSuccessHandler"/>
+		<logout logout-url="/j_spring_security_logout" logout-success-url="#{cockpitProperties.getProperty('success.logout.url')}"/>
 		<session-management session-authentication-strategy-ref="fixation"/>
 		<access-denied-handler error-page="#{cockpitProperties.getProperty('cockpitng.loginpage')}"/>
 		<request-cache ref="requestCache"/>
@@ -61,32 +61,4 @@
 
 	<beans:bean id="fixation" class="de.hybris.platform.servicelayer.security.spring.HybrisSessionFixationProtectionStrategy"/>
 
-	<beans:alias alias="backofficeAuthenticationSuccessHandler" name="easyBackofficeResetConfigurationAuthenticationSuccessHandler"/>
-	<beans:bean id="easyBackofficeResetConfigurationAuthenticationSuccessHandler"
-                class="com.sap.cx.boosters.easy.easyspabackoffice.web.authentication.EasyBackofficeResetConfigurationAuthenticationSuccessHandler"
-				parent="defaultBackofficeAuthenticationSuccessHandler">
-        <beans:property name="widgetPersistenceService" ref="widgetPersistenceService"/>
-        <beans:property name="cockpitConfigurationService" ref="cockpitConfigurationService"/>
-        <beans:property name="resetStrategy" ref="resetConfigurationStrategy"/>
-		<beans:property name="jwtCookieSerializer" ref="jwtCookieSerializer"/>
-    </beans:bean>
-
-	<beans:alias alias="backofficeAuthenticationFailureHandler" name="easyBackofficeAuthenticationFailureHandler"/>
-	<beans:bean id="easyBackofficeAuthenticationFailureHandler"
-                class="com.sap.cx.boosters.easy.easyspabackoffice.web.authentication.EasyBackofficeAuthenticationFailureHandler">
-    </beans:bean>
-
-	<beans:bean id="jwtCookieSerializer" class="org.springframework.session.web.http.DefaultCookieSerializer">
-        <beans:property name="useSecureCookie" value="true" />
-        <beans:property name="cookieName" value="jwtToken-backoffice" />
-        <beans:property name="useHttpOnlyCookie" value="true" />
-        <beans:property name="useBase64Encoding" value="false"/>
-        <beans:property name="cookiePath" value="/"/>
-        <beans:property name="domainNamePattern" value="^.+?(\w+\.[a-z]+)$"/>
-        <beans:property name="cookieMaxAge" value="3600" />
-    </beans:bean>
-
-	<beans:alias name="easyBackofficeLogoutSuccessHandler" alias="logoutSuccessHandler"/>
-	<beans:bean id="easyBackofficeLogoutSuccessHandler" class="com.sap.cx.boosters.easy.easyspabackoffice.web.authentication.EasyBackofficeLogoutSuccessHandler" />
-		
 </beans:beans>

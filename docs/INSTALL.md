@@ -15,8 +15,7 @@ There are two main components to Easy Backoffice:
 1. Download the following extensions:
 
 - [Easy REST](https://github.tools.sap/cx-boosters/easyrest/tree/master/easyrest)
-- [Easy Backoffice](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easyspabackoffice)
-- [Easy Backoffice Facade](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easybackofficefacade)
+- [Easy Backoffice](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/easybackoffice)
 
 2. Add all the above folders into the `/hybris/bin/custom` folder within Commerce Cloud.
 
@@ -24,7 +23,7 @@ There are two main components to Easy Backoffice:
 
 ```
 <extension name='easyrest' />
-<extension name='easyspabackoffice' />
+<extension name='easybackoffice' />
 ```
 
 4. Move the modules folder available [here](https://github.tools.sap/cx-boosters/easybackoffice/tree/main/customize) into the `/hybris/config/customize` folder of Commerce Cloud. More details on security and authentication can be found [here](./BACKOFFICE_AUTH.md).

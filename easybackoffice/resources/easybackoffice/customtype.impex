@@ -1,0 +1,12 @@
+INSERT_UPDATE ComposedType; code[unique = true]; name           ; superType(code); generate; singleton; catalogItemType; extensionName
+                          ; MyCustomType       ; My Custom Type ; GenericItem    ; false   ; false    ; false          ; easybackoffice
+
+INSERT_UPDATE AttributeDescriptor; qualifier[unique = true]; name       ; enclosingType(code)[unique = true]; attributeType(code); partOf[default = false]; autocreate[default = false]; generate[default = true]; unique; databaseColumn
+                                 ; code                    ; Code       ; MyCustomType                      ; java.lang.String   ; false                  ;                            ; false                   ; true  ; p_code
+                                 ; name                    ; Name       ; MyCustomType                      ; java.lang.String   ; false                  ;                            ; false                   ; false ; p_name
+                                 ; property1               ; Property 1 ; MyCustomType                      ; java.lang.String   ; false                  ;                            ; false                   ; false ; p_property1
+                                 ; property2               ; Property 2 ; MyCustomType                      ; java.lang.String   ; false                  ;                            ; false                   ; false ; p_property2
+
+
+INSERT_UPDATE MyCustomType; code[unique = true]; name                         ; property1; property2
+                          ; 12345              ; My Custom Type Instance Name ; p1       ; p2

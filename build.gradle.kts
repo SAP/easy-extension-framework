@@ -7,7 +7,7 @@ group = "com.sap.cx.boosters"
 cxBooster {
     commerceVersion.set("2105.11")
     commerceVersionRange.set("[1905,]")
-    customExtensions.set(listOf("easyspabackoffice"))
+    customExtensions.set(listOf("easybackoffice"))
 }
 
 repositories {

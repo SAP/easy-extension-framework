@@ -10,6 +10,6 @@
 		<path dir="${HYBRIS_BIN_DIR}/../.." depth="1" />
 
 		<!-- custom -->
-		<extension name="easyspabackoffice" />
+		<extension name="easybackoffice" />
 	</extensions>
 </hybrisconfig>

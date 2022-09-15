@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+  -->
+
+<config xmlns="http://www.hybris.com/cockpit/config">
+    <context type="EasyRest">
+        <context merge-by="type" parent="GenericItem" component="simple-search">
+            <ss:simple-search xmlns:ss="http://www.hybris.com/cockpitng/config/simplesearch">
+                <ss:field name="Name"/>
+                <ss:field name="SpringBean"/>
+                <ss:field name="Path"/>
+            </ss:simple-search>
+        </context>
+        <context merge-by="type" parent="GenericItem" component="advanced-search">
+            <as:advanced-search xmlns:as="http://www.hybris.com/cockpitng/config/advancedsearch">
+                <as:field-list>
+                    <as:field name="AuthenticationMethod" selected="true"/>
+                </as:field-list>
+            </as:advanced-search>
+        </context>
+
+
+    </context>
+</config>

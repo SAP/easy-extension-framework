@@ -1,9 +1,9 @@
-# easyspabackoffice
+# easybackoffice
 
 **project.properties** contains the following properties.
 ```
-easy.backoffice.jwt.private.key=easyspabackoffice/jwt/test/rsa-private.pem
-easy.backoffice.jwt.public.key=easyspabackoffice/jwt/test/rsa-public.pem
+easy.backoffice.jwt.private.key=easybackoffice/jwt/test/rsa-private.pem
+easy.backoffice.jwt.public.key=easybackoffice/jwt/test/rsa-public.pem
 easy.backoffice.jwt.token.expiry=86400
 easyspabackoffice.url=http://localhost:4200/login
 ```
@@ -14,7 +14,7 @@ Token expiry is set to 24 hrs by default.
 
 ### Backoffice Authentication
 **ant customize** must be run after copying the **customize** directory into the **config** directory for SAP Commerce installation.
-Customized **backoffice-spring-security.xml** replaces default authentication handlers with **Easyspabackoffice** handlers.
+Customized **backoffice-spring-security.xml** replaces default authentication handlers with **Easybackoffice** handlers.
 
 Upon successful login through the OOTB backoffice, a JWT token will be created and put on the session context.  And when the user clicks on the new perspective the JWT token will be attached to the URL for the Easy Backoffice SPA front-end.  SPA front-end will store the jwt token in the browser's local storage and use it for subsequent Easy REST calls.
 
