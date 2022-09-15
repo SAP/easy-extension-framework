@@ -461,17 +461,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Test
     public void
-    test_cache_over_ttl() {
+    test_cache_over_ttl() throws InterruptedException {
         Response response = when().get("https://localhost:9002/easyrest_junit/testCacheTTL");
         String body = response.body().asString();
-
-        try {
-            //More than 5 sec defaultTTL
-            Thread.sleep(6000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-
+        //await().atMost(6, TimeUnit.SECONDS);
+        wait(6000);
         when()
                 .get("https://localhost:9002/easyrest_junit/testCacheTTL")
                 .then()
