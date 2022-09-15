@@ -17,9 +17,9 @@ public class EasyRestImpexGenerator {
     private static final String SEPARATOR = "; ";
     private static final String NEWLINE ="\n";
     private static final String DOUBLE_QUOTES = "\"";
-    private static final String HEADER_EASYRESTGROUP = "INSERT_UPDATE EasyRestGroup ; Name[unique=true] ; allowedAuthorities(uid) ;\n";
-    private static final String HEADER_EASYREST = "INSERT_UPDATE EasyRest; Name[unique = true]; Path; SSL; CSRF; Method(code); Format(code); ContentType(code); AuthenticationMethod(code); Secret; SpringBean; Script; CacheControl(code); CacheControlMaxAge; CacheControlConfiguration; CacheTTL; SwaggerSummary; SwaggerParameters; SwaggerRequestBody; SwaggerResponses ;\n";
-    private static final String HEADER_EASYRESTREL = "UPDATE EasyRest ; Name[unique=true] ; easyRestGroup(Name) ;\n";
+    private static final String HEADER_EASYRESTGROUP = "INSERT_UPDATE EasyRestGroup; Name[unique=true]; allowedAuthorities(uid);\n";
+    private static final String HEADER_EASYREST = "INSERT_UPDATE EasyRest; Name[unique = true]; Path; SSL; CSRF; Method(code); Format(code); ContentType(code); AuthenticationMethod(code); Secret; SpringBean; Script; CacheControl(code); CacheControlMaxAge; CacheTTL; SwaggerSummary; SwaggerParameters; SwaggerRequestBody; SwaggerResponses;\n";
+    private static final String HEADER_EASYRESTREL = "UPDATE EasyRest; Name[unique=true]; easyRestGroup(Name);\n";
 
     public static String generateImpex(final Collection<Object> data) {
         final Collection<EasyRestGroupModel> easyRestGroups = extractData(data, EasyRestGroupModel.class);
@@ -95,7 +95,6 @@ public class EasyRestImpexGenerator {
                   ? sanitize(easyRest.getCacheControl().getCode()) : StringUtils.EMPTY).append(SEPARATOR);
             impexContent.append(easyRest.getCacheControlMaxAge() != null
                   ? easyRest.getCacheControlMaxAge() : StringUtils.EMPTY).append(SEPARATOR);
-            impexContent.append(sanitize(easyRest.getCacheControlConfiguration())).append(SEPARATOR);
             impexContent.append(easyRest.getCacheTTL() != null ? easyRest.getCacheTTL() : StringUtils.EMPTY).append(SEPARATOR);
             impexContent.append(sanitize(easyRest.getSwaggerSummary())).append(SEPARATOR);
             impexContent.append(sanitize(easyRest.getSwaggerParameters())).append(SEPARATOR);
