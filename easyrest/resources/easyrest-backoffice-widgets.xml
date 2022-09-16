@@ -25,4 +25,9 @@
 
 	<widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.exporteraction" outputId="data"
 					   targetWidgetId="easyRestImpexViewerModal" inputId="showModal" />
+
+	<widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.secretgeneratoraction" outputId="objectSaved"
+					   targetWidgetId="editorArea" inputId="reset"/>
+	<widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.secretgeneratoraction" outputId="objectSaved"
+					   targetWidgetId="editorArea" inputId="inputObject" />
 </widgets>

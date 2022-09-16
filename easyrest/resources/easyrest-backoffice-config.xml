@@ -261,6 +261,7 @@
 			<y:group qualifier="common">
 				<y:action action-id="com.sap.cx.boosters.easyrest.exporteraction" property="currentObject"/>
 				<y:action action-id="com.sap.cx.boosters.easyrest.actions.swagger" property="currentObject" />
+				<y:action action-id="com.sap.cx.boosters.easyrest.secretgeneratoraction" property="currentObject" />
 			</y:group>
 		</y:actions>
 	</context>
