@@ -57,4 +57,9 @@
         <property name="configurationService" ref="configurationService"/>
     </bean>
 
+    <alias name="easyCockpitTypeUtils" alias="cockpitTypeUtils"/>
+    <bean id="easyCockpitTypeUtils" class="com.sap.cx.boosters.easy.easybackoffice.util.EasyTypeUtils" parent="defaultCockpitTypeUtils">
+        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
+    </bean>
+
 </beans>
