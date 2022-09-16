@@ -91,4 +91,7 @@
 
     <bean id="easyEventLogStatusAttributeHandler" class="com.sap.cx.boosters.easy.core.handler.EasyEventLogStatusAttributeHandler"/>
 
+    <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />
+    <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easy.core.easytype.utils.impl.DefaultEasyTypesRegistry"/>
+
 </beans>
