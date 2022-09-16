@@ -53,7 +53,8 @@ easyRests.each {
               'security': [],
               'parameters': [],
               'requestBody': [],
-              'responses': [:]
+              'responses': [:],
+              'tags': [it.easyRestGroup?.name]
           ]
       ];
 
