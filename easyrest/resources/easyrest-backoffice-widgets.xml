@@ -23,6 +23,11 @@
 		</widget>
 	</widget-extension>
 
-	<widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.exporteraction" outputId="data"
+	<widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.export" outputId="data"
 					   targetWidgetId="easyRestImpexViewerModal" inputId="showModal" />
+
+	<widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.secretgen" outputId="objectSaved"
+					   targetWidgetId="editorArea" inputId="reset"/>
+	<widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.secretgen" outputId="objectSaved"
+					   targetWidgetId="editorArea" inputId="inputObject" />
 </widgets>

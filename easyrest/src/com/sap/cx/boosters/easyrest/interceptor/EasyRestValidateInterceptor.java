@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easyrest.interceptor;
 
+import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
@@ -34,8 +35,13 @@ public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRest
             throw new InterceptorException("Swagger Responses is not a valid JSON format");
         }
 
-        if (null != easyRestModel.getAuthenticationMethod() && !easyRestModel.isSSL()) {
+        if (null != easyRestModel.getAuthenticationMethod()
+              && !AuthenticationMethod.NONE.equals(easyRestModel.getAuthenticationMethod()) && !easyRestModel.isSSL()) {
             throw new InterceptorException("Authentication is not supported without SSL.");
+        }
+
+        if(StringUtils.isNotBlank(easyRestModel.getSecret()) && !easyRestModel.isSSL()) {
+            throw new InterceptorException("Webhook secret is not supported without SSL.");
         }
     }
 

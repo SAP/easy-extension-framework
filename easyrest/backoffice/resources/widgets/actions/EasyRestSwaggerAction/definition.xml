@@ -4,7 +4,7 @@
 <action-definition id="com.sap.cx.boosters.easyrest.actions.swagger" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
 
-    <name>EasyRest Swagger Action</name>
+    <name>Go to Swagger</name>
     <description>Opens Swagger link of the EasyRest service</description>
     <author></author>
     <version>0.1</version>
