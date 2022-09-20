@@ -51,7 +51,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     @Override
     public Config parseConfiguration(String configString) {
         if (StringUtils.isEmpty(configString)) {
-            throw new UnsupportedOperationException("Configuration can nt be empty...");
+            throw new UnsupportedOperationException("Configuration can not be empty...");
         }
 
         try {
