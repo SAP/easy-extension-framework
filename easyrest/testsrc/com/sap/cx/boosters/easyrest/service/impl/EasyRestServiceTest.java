@@ -9,7 +9,6 @@ import com.auth0.jwt.algorithms.Algorithm;
 import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.core.model.user.EmployeeModel;
-import de.hybris.platform.impex.jalo.ImpExException;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.user.UserService;
@@ -20,8 +19,6 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 
 import javax.annotation.Resource;
@@ -37,6 +34,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
@@ -49,8 +47,6 @@ import static org.hamcrest.Matchers.startsWith;
 
 @IntegrationTest
 public class EasyRestServiceTest extends ServicelayerBaseTest {
-
-    private static final Logger LOG = LoggerFactory.getLogger(EasyRestServiceTest.class);
 
     @Resource
     private ConfigurationService configurationService;
@@ -247,7 +243,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                         .post("https://localhost:9002/authorizationserver_junit/oauth/token");
 
         String accessToken = response.path("access_token");
-
+        assertNotNull(accessToken);
         given()
                 .auth().preemptive().oauth2(accessToken).
                 when()
@@ -306,7 +302,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                         .post("https://localhost:9002/authorizationserver_junit/oauth/token");
 
         String accessToken = response.path("access_token");
-
+        assertNotNull(accessToken);
         given()
                 .auth().preemptive().oauth2(accessToken).
                 when()
@@ -319,10 +315,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     @Test
     public void
     test_headers_response() {
+        String testHeader = "key";
         when()
                 .get("https://localhost:9002/easyrest_junit/testHeadersResponse")
                 .then()
-                .header("key", "value");
+                .header(testHeader, "value");
     }
 
     @Test
@@ -464,8 +461,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     test_cache_over_ttl() throws InterruptedException {
         Response response = when().get("https://localhost:9002/easyrest_junit/testCacheTTL");
         String body = response.body().asString();
-        //await().atMost(6, TimeUnit.SECONDS);
-        wait(6000);
+        TimeUnit.SECONDS.sleep(6);
         when()
                 .get("https://localhost:9002/easyrest_junit/testCacheTTL")
                 .then()
@@ -487,7 +483,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     }
 
     @Test
-    public void test_stream() throws ImpExException {
+    public void test_stream() {
 
         Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001");
         try {
