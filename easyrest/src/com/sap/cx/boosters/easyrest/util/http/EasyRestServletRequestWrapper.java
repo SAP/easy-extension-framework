@@ -31,7 +31,7 @@ public class EasyRestServletRequestWrapper extends HttpServletRequestWrapper {
     
     @Override
     public ServletInputStream getInputStream() {
-        final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(body.getBytes(Charset.defaultCharset()));
+        final var byteArrayInputStream = new ByteArrayInputStream(body.getBytes(Charset.defaultCharset()));
         return new ServletInputStream() {
             @Override
             public boolean isFinished() {

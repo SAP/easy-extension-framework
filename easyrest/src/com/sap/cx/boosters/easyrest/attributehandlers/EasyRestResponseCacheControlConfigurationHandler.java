@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easyrest.attributehandlers;
 
-import com.sap.cx.boosters.easyrest.enums.CacheControl;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
 
@@ -13,7 +12,7 @@ public class EasyRestResponseCacheControlConfigurationHandler implements Dynamic
     public String get(EasyRestModel model) {
         String formatText = null;
 
-        final CacheControl cacheControl = model.getCacheControl();
+        final var cacheControl = model.getCacheControl();
         if (cacheControl == null) {
             return "no-cache";
         }

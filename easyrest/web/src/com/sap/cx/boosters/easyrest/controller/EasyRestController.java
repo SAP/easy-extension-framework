@@ -62,7 +62,7 @@ public class EasyRestController {
     }
 
     private EasyRestContext buildContext(String path, Map<String, String[]> parameters, Map<String, String> pathParameters, String body, Map<String, String> requestHeaders, Collection<Part> parts, EasyRestModel easyrest) {
-        EasyRestContext ctx = new EasyRestContext();
+        var ctx = new EasyRestContext();
 
         ctx.setPath(path);
 
@@ -76,7 +76,7 @@ public class EasyRestController {
         ctx.setPathParameters(pathParameters);
 
         if (body != null && easyrest.getFormat() == RequestDataFormat.JSON) {
-            JsonSlurper jsonSlurper = new JsonSlurper();
+            var jsonSlurper = new JsonSlurper();
             ctx.setBody(jsonSlurper.parseText(body));
         }
 

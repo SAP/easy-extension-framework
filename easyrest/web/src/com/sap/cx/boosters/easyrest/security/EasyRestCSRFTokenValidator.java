@@ -27,7 +27,7 @@ public class EasyRestCSRFTokenValidator {
 
     public Boolean validate(final HttpServletRequest request, final HttpServletResponse response) {
         boolean valid;
-        CsrfToken csrfToken = this.tokenRepository.loadToken(request);
+        var csrfToken = this.tokenRepository.loadToken(request);
         boolean missingToken = csrfToken == null;
         if (missingToken) {
             csrfToken = this.tokenRepository.generateToken(request);

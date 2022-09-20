@@ -40,7 +40,7 @@ public class EastRestResponseCacheKey  {
 
     @Override
     public String toString() {
-        StringBuilder str = new StringBuilder();
+        var str = new StringBuilder();
         str.append(context.getEasyRest().getName()).append("#");
         Map<String, String> params = context.getParameters();
         for(Map.Entry<String, String> entry : params.entrySet()) {

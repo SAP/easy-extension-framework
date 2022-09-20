@@ -23,7 +23,7 @@ public class EasyRestAuthenticationEntryPoint implements AuthenticationEntryPoin
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
         }
 
-        JsonObject jsonObject = new JsonObject();
+        var jsonObject = new JsonObject();
         jsonObject.addProperty("message", authException.getMessage());
 
         response.getWriter().write(jsonObject.toString());

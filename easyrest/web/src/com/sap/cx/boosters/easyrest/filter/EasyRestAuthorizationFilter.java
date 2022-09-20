@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easyrest.filter;
 
-import com.google.gson.JsonObject;
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.model.EasyRestGroupModel;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
@@ -13,10 +12,6 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.ConfigAttribute;
-import org.springframework.security.access.vote.RoleVoter;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,7 +22,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Collection;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -43,7 +37,7 @@ public class EasyRestAuthorizationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
         if (easyrest.getAuthenticationMethod() != AuthenticationMethod.NONE) {
-            Authentication auth = SecurityContextHolder.getContext()
+            var auth = SecurityContextHolder.getContext()
                     .getAuthentication();
             if (auth == null || !auth.isAuthenticated()) {
                 LOG.debug("[process] Not authenticated");

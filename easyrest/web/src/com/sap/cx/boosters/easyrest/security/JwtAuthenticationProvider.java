@@ -4,11 +4,9 @@
 
 package com.sap.cx.boosters.easyrest.security;
 
-import com.auth0.jwt.interfaces.DecodedJWT;
 import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
 import de.hybris.platform.catalog.model.CatalogVersionModel;
 import de.hybris.platform.core.model.user.EmployeeModel;
-import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.search.restriction.SearchRestrictionService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
@@ -47,10 +45,11 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
 
         //TODO - make publicKeyPath and algorithm part of EasyRest configuration for JWT
-        final String publicKeyPath = getConfigurationService().getConfiguration().getString("easyrest.jwt.public.key", "");
-        final String algorithm = getConfigurationService().getConfiguration().getString("easyrest.jwt.algorithm", "RSA");
+        final var publicKeyPath = getConfigurationService().getConfiguration().getString("easyrest.jwt.public.key", "");
+        final var algorithm = getConfigurationService().getConfiguration().getString("easyrest.jwt.algorithm", "RSA");
 
-        final DecodedJWT decodedJwt = JwtUtil.getDecodedToken((String)authentication.getCredentials(), publicKeyPath, algorithm);
+        final var decodedJwt = JwtUtil.getDecodedToken((String) authentication.getCredentials(), publicKeyPath,
+                algorithm);
         if (decodedJwt == null || !JwtUtil.isValidToken(decodedJwt)) {
             throw new BadCredentialsException(NOT_VALID);
         }
@@ -64,30 +63,25 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
         //TODO : List of Authorities to be added to the JwtAuthenticationToken
 
         //set session user
-        final UserModel currentUserModel = userService.getUserForUID(userId);
+        final var currentUserModel = userService.getUserForUID(userId);
         userService.setCurrentUser(currentUserModel);
 
         //TODO : This assumes a claim being present in the token with the name 'catalogversions'  Only applicable when the user is an Employee i.e backoffice usage
         //set catalogversions - required for non-admin user groups to enforce catalogversion based search restrictions
-        if(!userService.isAdmin(currentUserModel) && currentUserModel instanceof EmployeeModel) {
+        if (!userService.isAdmin(currentUserModel) && currentUserModel instanceof EmployeeModel) {
             Collection<Long> catalogVersionPks = JwtUtil.getCatalogVersionPks(catalogVersions);
-            final FlexibleSearchQuery query = new FlexibleSearchQuery("select {pk} from {catalogversion} where {pk} in (?pks)");
+            final var query = new FlexibleSearchQuery("select {pk} from {catalogversion} where {pk} in (?pks)");
             query.addQueryParameter("pks", catalogVersionPks);
 
             final SearchResult<CatalogVersionModel> searchResult = sessionService
-                    .executeInLocalView(new SessionExecutionBody()
-                    {
+                    .executeInLocalView(new SessionExecutionBody() {
 
                         @Override
-                        public Object execute()
-                        {
-                            try
-                            {
+                        public Object execute() {
+                            try {
                                 searchRestrictionService.disableSearchRestrictions();
                                 return flexibleSearchService.search(query);
-                            }
-                            finally
-                            {
+                            } finally {
                                 searchRestrictionService.enableSearchRestrictions();
                             }
                         }
@@ -96,7 +90,7 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
             sessionService.setAttribute("catalogversions", searchResult.getResult());
         }
 
-        JwtAuthenticationToken successfulAuthentication = new JwtAuthenticationToken(userId, authentication.getCredentials(),authList);
+        var successfulAuthentication = new JwtAuthenticationToken(userId, authentication.getCredentials(), authList);
         successfulAuthentication.setAuthenticated(true);
         successfulAuthentication.setDetails(authentication.getDetails());
         return successfulAuthentication;

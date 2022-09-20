@@ -46,7 +46,7 @@ public class EasyRestJwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, FilterChain filterChain) throws ServletException, IOException {
 
         //Retrieve the EasyRest item as query its configured AuthenticationMethod
-        EasyRestModel easyRestModel = requestHandler.getEasyRest();
+        var easyRestModel = requestHandler.getEasyRest();
 
         if (easyRestModel != null && easyRestModel.getAuthenticationMethod() == AuthenticationMethod.JWT) {
             try {

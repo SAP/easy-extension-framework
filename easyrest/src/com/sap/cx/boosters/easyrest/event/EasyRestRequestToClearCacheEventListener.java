@@ -4,19 +4,14 @@
 
 package com.sap.cx.boosters.easyrest.event;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import com.sap.cx.boosters.easyrest.cache.EasyRestExecutionCacheManager;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-
-import de.hybris.platform.core.PK;
-
-import de.hybris.platform.regioncache.region.CacheRegion;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import de.hybris.platform.servicelayer.model.ModelService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 
@@ -40,10 +35,10 @@ public class EasyRestRequestToClearCacheEventListener extends AbstractEventListe
     public void onEvent(final EasyRestRequestToClearCacheEvent event)
 	{		
     	LOG.debug("Clear easyRestPathCacheRegion");    	
-		CacheRegion easyRestPathCacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
+		var easyRestPathCacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
 		easyRestPathCacheRegion.clearCache();
 	
-		final PK pk = event.getPk();
+		final var pk = event.getPk();
 		LOG.debug("Invalidate easyRestCacheRegion for pk {}", pk);
 		EasyRestModel easyRest = modelService.get(pk);
 		easyRestExecutionCacheManager.removeCache(easyRest);

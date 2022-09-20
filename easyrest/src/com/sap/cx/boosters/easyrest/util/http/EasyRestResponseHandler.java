@@ -19,11 +19,11 @@ import java.util.Map;
 public class EasyRestResponseHandler {
 
     public Object getResponse(EasyRestModel easyrest, EasyRestResponse easyRestResponse) {
-        if(easyRestResponse.getStream() != null) {
+        if (easyRestResponse.getStream() != null) {
             responseMetadataForStreaming(easyrest, easyRestResponse);
             return (StreamingResponseBody) out -> {
-              final InputStream in = easyRestResponse.getStream();
-              in.transferTo(out);
+                final InputStream in = easyRestResponse.getStream();
+                in.transferTo(out);
             };
         } else {
             return ResponseEntity.status(easyRestResponse.getResponseCode())
@@ -33,7 +33,7 @@ public class EasyRestResponseHandler {
     }
 
     private HttpHeaders getResponseHeaders(EasyRestModel easyrest, EasyRestResponse easyRestResponse) {
-        HttpHeaders responseHttpHeaders = new HttpHeaders();
+        var responseHttpHeaders = new HttpHeaders();
         final Map<String, Object> responseMap = easyRestResponse.toMap();
 
         //set content type
@@ -54,7 +54,7 @@ public class EasyRestResponseHandler {
 
     private void responseMetadataForStreaming(EasyRestModel easyrest, EasyRestResponse easyRestResponse) {
         final HttpServletResponse response = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getResponse();
-        if(null!=response) {
+        if (null != response) {
             response.setStatus(easyRestResponse.getResponseCode());
             final Map<String, Object> responseMap = easyRestResponse.toMap();
 

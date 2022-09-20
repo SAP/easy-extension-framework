@@ -19,7 +19,7 @@ public class JwtAuthenticationConverter implements AuthenticationConverter {
             return null;
         }
 
-        String jwtToken = bearerToken.substring("Bearer ".length());
+        var jwtToken = bearerToken.substring("Bearer ".length());
 
         return new JwtAuthenticationToken(null, jwtToken, null);
     }

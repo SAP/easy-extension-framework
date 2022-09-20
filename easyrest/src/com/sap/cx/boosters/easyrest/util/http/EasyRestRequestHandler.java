@@ -116,7 +116,7 @@ public class EasyRestRequestHandler {
 
             //Check Easy REST method
             for (Map.Entry<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRestMatchingMethod : easyRests.entrySet()) {
-                String localMethod = easyRestMatchingMethod.getKey().getMethod().toString();
+                var localMethod = easyRestMatchingMethod.getKey().getMethod().toString();
                 LOG.debug("Easyrest method:{}", localMethod);
 
                 if (localMethod.equals(getMethod())) {

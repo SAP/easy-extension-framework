@@ -5,7 +5,6 @@
 package com.sap.cx.boosters.easyrest.filter;
 
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
-import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import org.springframework.security.oauth2.provider.authentication.OAuth2AuthenticationProcessingFilter;
 
@@ -25,18 +24,18 @@ public class EasyRestOAuthAuthenticationFilter extends OAuth2AuthenticationProce
             ServletException {
 
         //retrieve the EasyRest item as query its configured AuthenticationMethod
-        EasyRestModel easyRestModel = requestHandler.getEasyRest();
+        var easyRestModel = requestHandler.getEasyRest();
 
-        if(easyRestModel != null && easyRestModel.getAuthenticationMethod() == AuthenticationMethod.OAUTH) {
+        if (easyRestModel != null && easyRestModel.getAuthenticationMethod() == AuthenticationMethod.OAUTH) {
             super.doFilter(req, res, chain);
         } else {
-            chain.doFilter(req,res);
+            chain.doFilter(req, res);
         }
 
     }
-    
+
     public void setRequestHandler(EasyRestRequestHandler requestHandler) {
         this.requestHandler = requestHandler;
-    }    
+    }
 
 }

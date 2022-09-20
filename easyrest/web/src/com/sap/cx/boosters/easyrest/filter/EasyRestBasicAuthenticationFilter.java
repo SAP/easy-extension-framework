@@ -5,9 +5,7 @@
 package com.sap.cx.boosters.easyrest.filter;
 
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
-import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
@@ -43,7 +41,7 @@ public class EasyRestBasicAuthenticationFilter extends BasicAuthenticationFilter
         try {
 
             //retrieve the EasyRest item as query its configured AuthenticationMethod
-            EasyRestModel easyRestModel = requestHandler.getEasyRest();
+            var easyRestModel = requestHandler.getEasyRest();
 
             if (easyRestModel != null && easyRestModel.getAuthenticationMethod() == AuthenticationMethod.BASIC_AUTH) {
                 //if BasicAuth Header is not found, then it should throw exception and fail the authentication

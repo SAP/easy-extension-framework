@@ -25,15 +25,15 @@ public class EasyRestExecutionCacheManager {
     		return null;
     	}
     	
-        final CacheManager cacheManager = CacheManager.getInstance();
+        final var cacheManager = CacheManager.getInstance();
         final String name = CACHE_NAME_PREFIX + easyRest.getName();
         LOG.debug("Getting cache {}", name);
-        Cache cache = cacheManager.getCache(name);
+        var cache = cacheManager.getCache(name);
 
         if (cache == null) {
         	synchronized(this){
 	            LOG.info("Cache {} not found. Creating new...", name);
-	            CacheConfiguration config = new CacheConfiguration(name, DEFAULT_MAX_ELEMENTS_IN_CACHE);
+	            var config = new CacheConfiguration(name, DEFAULT_MAX_ELEMENTS_IN_CACHE);
 	            config.setCopyOnRead(true);
 	            config.setCopyOnWrite(true);
 	            config.setTimeToLiveSeconds(easyRest.getCacheTTL());
@@ -49,7 +49,7 @@ public class EasyRestExecutionCacheManager {
      * @param easyRest the easy rest model instance
      */
     public void removeCache(EasyRestModel easyRest) {
-    	final CacheManager cacheManager = CacheManager.getInstance();
+    	final var cacheManager = CacheManager.getInstance();
         final String name = CACHE_NAME_PREFIX + easyRest.getName();
         LOG.debug("Removing cache {}  if exists", name);
         cacheManager.removeCache(name);

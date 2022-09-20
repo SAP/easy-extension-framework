@@ -9,14 +9,12 @@ import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.exceptions.TokenExpiredException;
-import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.auth0.jwt.interfaces.Payload;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.bouncycastle.util.io.pem.PemObject;
 import org.bouncycastle.util.io.pem.PemReader;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -44,26 +42,25 @@ public final class JwtUtil {
 
     public static final String TOKEN_EXPIRED = "Token expired!";
 
-    private JwtUtil(){
+    private JwtUtil() {
         // private constructor to avoid instantiation of utility class
     }
 
     //TODO : parameterize Issuer
     public static DecodedJWT getDecodedToken(String authToken, String publicKeyPath, String algorithm) {
         try {
-            final PublicKey pubKey = readPublicKeyFromFile(publicKeyPath, algorithm);
+            final var pubKey = readPublicKeyFromFile(publicKeyPath, algorithm);
             if (pubKey != null) {
-                final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, null);
+                final var rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, null);
                 final JWTVerifier verifier = JWT.require(rsa512).withIssuer("easy").build();
                 return verifier.verify(authToken);
             } else {
                 LOG.error("The private key or public key is wrong");
             }
-        }catch (TokenExpiredException exception){
+        } catch (TokenExpiredException exception) {
             LOG.debug("Token expired: ", exception);
             throw new BadCredentialsException(TOKEN_EXPIRED);
-        }
-        catch (final JWTVerificationException | IOException exception) {
+        } catch (final JWTVerificationException | IOException exception) {
             LOG.debug("Token validation failed: ", exception);
         }
 
@@ -71,12 +68,12 @@ public final class JwtUtil {
     }
 
     public static boolean isValidToken(Payload payload) {
-        final Date currentDate = new Date();
+        final var currentDate = new Date();
         return payload.getExpiresAt() != null && currentDate.before(payload.getExpiresAt());
     }
 
     public static String getJwtClaim(Payload payload, String claim) {
-        final Claim claimValue = payload.getClaim(claim);
+        final var claimValue = payload.getClaim(claim);
         if (claimValue.isNull()) {
             return StringUtils.EMPTY;
         }
@@ -93,8 +90,8 @@ public final class JwtUtil {
             throw new FileNotFoundException(String.format("The file '%s' doesn't exist.", pemFile.getAbsolutePath()));
         }
 
-        try(final PemReader reader = new PemReader(new FileReader(pemFile, Charset.defaultCharset()))) {
-            final PemObject pemObject = reader.readPemObject();
+        try (final var reader = new PemReader(new FileReader(pemFile, Charset.defaultCharset()))) {
+            final var pemObject = reader.readPemObject();
             return pemObject.getContent();
         }
     }
@@ -114,7 +111,7 @@ public final class JwtUtil {
     private static PublicKey getPublicKey(final byte[] keyBytes, final String algorithm) {
         PublicKey publicKey;
         try {
-            final KeyFactory kf = KeyFactory.getInstance(algorithm);
+            final var kf = KeyFactory.getInstance(algorithm);
             final EncodedKeySpec keySpec = new X509EncodedKeySpec(keyBytes);
             publicKey = kf.generatePublic(keySpec);
         } catch (final NoSuchAlgorithmException e) {
@@ -131,7 +128,7 @@ public final class JwtUtil {
     public static PrivateKey getPrivateKey(final byte[] keyBytes, final String algorithm) {
         PrivateKey privateKey;
         try {
-            final KeyFactory kf = KeyFactory.getInstance(algorithm);
+            final var kf = KeyFactory.getInstance(algorithm);
             final EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(keyBytes);
             privateKey = kf.generatePrivate(keySpec);
         } catch (final NoSuchAlgorithmException e) {

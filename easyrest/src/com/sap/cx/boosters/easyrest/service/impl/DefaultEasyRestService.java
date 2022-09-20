@@ -19,11 +19,9 @@ import de.hybris.platform.core.Registry;
 import de.hybris.platform.regioncache.CacheValueLoader;
 import de.hybris.platform.regioncache.key.CacheKey;
 import de.hybris.platform.regioncache.key.CacheUnitValueType;
-import de.hybris.platform.regioncache.region.CacheRegion;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
 import de.hybris.platform.regioncache.region.impl.EHCacheRegion;
 import de.hybris.platform.servicelayer.model.ModelService;
-import net.sf.ehcache.Cache;
 import net.sf.ehcache.Element;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -32,7 +30,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.util.UriTemplate;
 import org.xml.sax.SAXException;
 
-import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
@@ -85,7 +82,7 @@ public class DefaultEasyRestService implements EasyRestService {
 
         Map<EasyRestPathMethod, Map<String, String>> easyRestModels = new HashMap<>();
 
-        CacheRegion easyRestPathCacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
+        var easyRestPathCacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
 
         //If cache is empty, populate cache
         synchronized (this) {
@@ -99,7 +96,7 @@ public class DefaultEasyRestService implements EasyRestService {
                 break;
             }
 
-            UriTemplate uriTemplate = ((EasyRestPathCacheKey) cacheKey).getPath();
+            var uriTemplate = ((EasyRestPathCacheKey) cacheKey).getPath();
             if (uriTemplate.matches(path)) {
                 EasyRestPathMethod easyRestMethod = (EasyRestPathMethod) easyRestPathCacheRegion.get(cacheKey);
                 Map<String, String> pathParameters = uriTemplate.match(path);
@@ -113,16 +110,15 @@ public class DefaultEasyRestService implements EasyRestService {
     }
 
     /**
-     * Populate easyRestPathCacheRegion with:
-     * - Key: TenantID, URI template(path), Method
-     * - Value: EasyRestPathMethod (method and pk)
+     * Populate easyRestPathCacheRegion with: - Key: TenantID, URI template(path), Method - Value: EasyRestPathMethod
+     * (method and pk)
      */
     private void populateEasyRestPath() {
         EHCacheRegion cacheRegion = (EHCacheRegion) cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
         List<EasyRestModel> easyRests = easyrestDaoImpl.findAllEasyRests();
 
         for (EasyRestModel easyRest : easyRests) {
-            UriTemplate uriTemplate = new UriTemplate(easyRest.getPath());
+            var uriTemplate = new UriTemplate(easyRest.getPath());
             cacheRegion.getWithLoader(new EasyRestPathCacheKey(Registry.getCurrentTenantNoFallback().getTenantID(),
                     uriTemplate, easyRest.getMethod()), (CacheValueLoader<EasyRestPathMethod>) key ->
                     new EasyRestPathMethod(easyRest.getMethod(), easyRest.getPk()));
@@ -131,7 +127,7 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Override
     public EasyRestResponse executeByScript(final String script, final EasyRestContext ctx) {
-        if(!executeByScriptEnabled){
+        if (!executeByScriptEnabled) {
             throw new UnsupportedOperationException("Execute by script is supported only in development mode.");
         }
         ctx.setScript(script);
@@ -141,20 +137,20 @@ public class DefaultEasyRestService implements EasyRestService {
     @Override
     public EasyRestResponse executeBySpring(final String springBean, final EasyRestContext ctx) {
         EasyRestModel easyRest = ctx.getEasyRest();
-        final Cache cache = cacheManager.getCache(easyRest);
+        final var cache = cacheManager.getCache(easyRest);
 
         if (cache == null) {
             return executeInternal(springBean, ctx);
         }
         final String key = new EastRestResponseCacheKey(ctx).getKey();
-        Element element = cache.get(key);
+        var element = cache.get(key);
 
         if (element != null) {
             LOG.info("Cache key: {} found", key);
             return (EasyRestResponse) element.getObjectValue();
         } else {
             LOG.info("Cache key: {} not found", key);
-            EasyRestResponse easyRestResponse = executeInternal(springBean, ctx);
+            var easyRestResponse = executeInternal(springBean, ctx);
             if (easyRestResponse.getResponseCode() != INTERNAL_SERVER_ERROR) {
                 element = new Element(key, easyRestResponse);
                 cache.put(element);
@@ -168,11 +164,12 @@ public class DefaultEasyRestService implements EasyRestService {
         LOG.debug("Spring bean:[{}]", springBean);
         LOG.debug("Executing Groovy script with parameters:{}", ctx);
 
-        EasyRestResponse easyRestResponse = new EasyRestResponse();
+        var easyRestResponse = new EasyRestResponse();
         Map<String, Object> response;
 
         try {
-            EasyRestServiceController easyRestServiceController = (EasyRestServiceController) Registry.getApplicationContext().getBean(springBean);
+            var easyRestServiceController =
+                    (EasyRestServiceController) Registry.getApplicationContext().getBean(springBean);
             response = easyRestServiceController.execute(ctx.toMap());
             easyRestResponse = populateResponse(response);
         } catch (Exception e) { //NOSONAR
@@ -206,7 +203,7 @@ public class DefaultEasyRestService implements EasyRestService {
             response.put("body", StringUtils.EMPTY);
         }
 
-        EasyRestResponse easyRestResponse = new EasyRestResponse();
+        var easyRestResponse = new EasyRestResponse();
         easyRestResponse.setResponseCode((Integer) response.get(RESPONSE_CODE));
         easyRestResponse.setBody((String) response.get("body"));
         easyRestResponse.setHeaders((Map<String, String>) response.get("headers"));
@@ -220,7 +217,7 @@ public class DefaultEasyRestService implements EasyRestService {
         if (StringUtils.isEmpty(json)) {
             return true;
         }
-        ObjectMapper mapper = new ObjectMapper();
+        var mapper = new ObjectMapper();
         try {
             mapper.readTree(json);
         } catch (IOException e) {
@@ -231,16 +228,16 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Override
     public boolean isValidXML(String xmlBody) {
-        if(xmlBody == null){
+        if (xmlBody == null) {
             return true;
         }
         try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            var factory = DocumentBuilderFactory.newInstance();
             // Disallow DTDs to prevent XEE
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            DocumentBuilder builder = factory.newDocumentBuilder();
+            var builder = factory.newDocumentBuilder();
             builder.parse(new ByteArrayInputStream(xmlBody.getBytes(Charset.defaultCharset())));
-        }catch (ParserConfigurationException | IOException | SAXException e) {
+        } catch (ParserConfigurationException | IOException | SAXException e) {
             return false;
         }
 
