@@ -5,7 +5,6 @@
 package com.sap.cx.boosters.easyrest.filter;
 
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
-import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.security.EasyRestAuthenticationDetails;
 import com.sap.cx.boosters.easyrest.security.JwtAuthenticationConverter;
 import com.sap.cx.boosters.easyrest.security.JwtAuthenticationToken;
