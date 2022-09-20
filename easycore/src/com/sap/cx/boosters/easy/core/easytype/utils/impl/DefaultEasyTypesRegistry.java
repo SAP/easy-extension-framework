@@ -13,12 +13,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
-    private final Map<String, Class> easyClasses = new ConcurrentHashMap<>();
-
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyTypesRegistry.class);
 
+    private final Map<String, Class<?>> easyClasses = new ConcurrentHashMap<>();
+
     @Override
-    public Class loadClass(String type, final ClassLoader loader) {
+    public Class<?> loadClass(String type, final ClassLoader loader) {
         try {
             if(easyClasses.containsKey(type)){
                 return easyClasses.get(type);
@@ -26,16 +26,16 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
             return loader.loadClass(type);
         } catch (final ClassNotFoundException exception) {
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Could not resolve type: " + type, exception);
+                LOG.debug("Could not resolve type: {}", type, exception);
             } else {
-                LOG.warn("Could not resolve type: " + type);
+                LOG.warn("Could not resolve type: {}", type);
             }
         }
         return null;
     }
 
     @Override
-    public void registerClass(String type, Class easyClass){
+    public void registerClass(String type, Class<?> easyClass){
         easyClasses.putIfAbsent(type, easyClass);
     }
 
