@@ -7,7 +7,7 @@
     <widget-extension widgetId="backofficeMainSlot">
         <widget id="easybackoffice-perspective"
                 widgetDefinitionId="com.sap.cx.boosters.easy.easybackoffice.widgets.easybackofficewidget"
-                template="false" slotId="perspectives" title="Easy Backoffice">
+                template="false" slotId="perspectives" title="Easy Backoffice" access="easyspabackofficerole">
             <setting key="perspectiveImageUrl" value="/cng/images/perspective.png"
                      type="String"/>
         </widget>

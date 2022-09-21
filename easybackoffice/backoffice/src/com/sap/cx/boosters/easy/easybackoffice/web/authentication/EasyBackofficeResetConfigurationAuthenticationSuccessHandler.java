@@ -1,7 +1,10 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.easybackoffice.web.authentication;
 
 import com.auth0.jwt.JWT;
-import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
 import com.hybris.cockpitng.util.web.authorization.ResetConfigurationAuthenticationSuccessHandler;
@@ -10,6 +13,7 @@ import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.session.SessionService;
 import de.hybris.platform.servicelayer.user.UserService;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.security.core.Authentication;
 import org.springframework.session.web.http.CookieSerializer;
@@ -20,8 +24,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.security.PrivateKey;
-import java.security.PublicKey;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Calendar;
@@ -29,6 +31,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The type Easy backoffice reset configuration authentication success handler.
+ */
 public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extends ResetConfigurationAuthenticationSuccessHandler {
 
     private static final Logger LOG = Logger.getLogger(EasyBackofficeResetConfigurationAuthenticationSuccessHandler.class);
@@ -49,7 +54,7 @@ public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extend
     public void onAuthenticationSuccess(final HttpServletRequest request, final HttpServletResponse response, final Authentication authentication) throws ServletException, IOException {
         // Create JWT Token for the logged in backoffice user
         String jwtToken = createBackofficeToken();
-        LOG.info("Jwt Token Created " + jwtToken);
+        LOG.info("Jwt Token Created ");
         LOG.info("Before Setting Cookie");
         jwtCookieSerializer.writeCookieValue(new CookieSerializer.CookieValue(request, response,
                 jwtToken));
@@ -62,23 +67,24 @@ public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extend
     }
 
     private String createBackofficeToken() {
-        final String privateKeyPath = configurationService.getConfiguration().getString("easy.backoffice.jwt.private.key", "");
-        final String publicKeyPath = configurationService.getConfiguration().getString("easy.backoffice.jwt.public.key", "");
-        final String algorithm = configurationService.getConfiguration().getString("easy.core.jwt.algorithm", "RSA");
-        final int expirySeconds = configurationService.getConfiguration().getInt("easy.backoffice.jwt.token.expiry", 86400);
+        final var configuration = configurationService.getConfiguration();
+        final var privateKeyPath = configuration.getString("easy.backoffice.jwt.private.key", StringUtils.EMPTY);
+        final var publicKeyPath = configuration.getString("easy.backoffice.jwt.public.key", StringUtils.EMPTY);
+        final var algorithm = configuration.getString("easy.core.jwt.algorithm", "RSA");
+        final var expirySeconds = configuration.getInt("easy.backoffice.jwt.token.expiry", 86400);
 
         try {
-            final PrivateKey priKey = PemUtils.readPrivateKeyFromFile(privateKeyPath, algorithm);
-            final PublicKey pubKey = PemUtils.readPublicKeyFromFile(publicKeyPath, algorithm);
+            final var priKey = PemUtils.readPrivateKeyFromFile(privateKeyPath, algorithm);
+            final var pubKey = PemUtils.readPublicKeyFromFile(publicKeyPath, algorithm);
             if (priKey != null && pubKey != null) {
-                final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, (RSAPrivateKey) priKey);
-                final JWTCreator.Builder builder = JWT.create().withIssuer("easy");
+                final var rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, (RSAPrivateKey) priKey);
+                final var builder = JWT.create().withIssuer("easy");
                 for (final Map.Entry<String, String> claim : getUserClaims((EmployeeModel) userService.getCurrentUser()).entrySet()) {
                     builder.withClaim(claim.getKey(), claim.getValue());
                 }
                 builder.withIssuedAt(Calendar.getInstance().getTime());
-                final Date now = new Date();
-                final Calendar c = Calendar.getInstance();
+                final var now = new Date();
+                final var c = Calendar.getInstance();
                 c.setTime(now);
                 c.add(Calendar.SECOND, expirySeconds);
                 builder.withExpiresAt(c.getTime());
@@ -91,6 +97,13 @@ public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extend
         return null;
     }
 
+    /**
+     * Gets user claims.
+     *
+     * @param employeeModel the employee model
+     *
+     * @return the user claims
+     */
     protected Map<String, String> getUserClaims(final EmployeeModel employeeModel) {
         final Map<String, String> claims = new HashMap<>();
 
@@ -100,10 +113,20 @@ public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extend
         return claims;
     }
 
+    /**
+     * Gets jwt cookie serializer.
+     *
+     * @return the jwt cookie serializer
+     */
     public DefaultCookieSerializer getJwtCookieSerializer() {
         return jwtCookieSerializer;
     }
 
+    /**
+     * Sets jwt cookie serializer.
+     *
+     * @param jwtCookieSerializer the jwt cookie serializer
+     */
     public void setJwtCookieSerializer(final DefaultCookieSerializer jwtCookieSerializer) {
         this.jwtCookieSerializer = jwtCookieSerializer;
     }
