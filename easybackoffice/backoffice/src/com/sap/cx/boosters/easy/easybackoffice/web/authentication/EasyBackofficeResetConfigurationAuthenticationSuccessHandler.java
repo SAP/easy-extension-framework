@@ -7,12 +7,17 @@ package com.sap.cx.boosters.easy.easybackoffice.web.authentication;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.exceptions.JWTCreationException;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.hybris.cockpitng.util.web.authorization.ResetConfigurationAuthenticationSuccessHandler;
 import com.sap.cx.boosters.easy.easybackoffice.jwt.PemUtils;
+import de.hybris.platform.catalog.model.CatalogVersionModel;
+import de.hybris.platform.core.PK;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.session.SessionService;
 import de.hybris.platform.servicelayer.user.UserService;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.security.core.Authentication;
@@ -27,9 +32,12 @@ import java.io.IOException;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The type Easy backoffice reset configuration authentication success handler.
@@ -108,8 +116,11 @@ public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extend
         final Map<String, String> claims = new HashMap<>();
 
         claims.put("uid", employeeModel.getUid());
-        claims.put("catalogversions", sessionService.getAttribute("catalogversions").toString());
-
+        Collection<CatalogVersionModel> catalogVersions = sessionService.getAttribute("catalogversions");
+        if(CollectionUtils.isNotEmpty(catalogVersions)) {
+            claims.put("catalogversions",
+                    new Gson().toJson(catalogVersions.stream().map(CatalogVersionModel::getPk).map(PK::getLongValueAsString).collect(Collectors.toSet())));
+        }
         return claims;
     }
 
