@@ -3,16 +3,16 @@
  Copyright (c) 2021 SAP SE or an SAP affiliate company. All rights reserved
 -->
 <action-definition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                   id="com.sap.cx.boosters.easy.easybackoffice.widgets.actions.ordersAction"
+                   id="com.sap.cx.boosters.easy.easybackoffice.widgets.actions.easybackofficeaction"
                    xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
     <sockets>
-        <output id="currentCustomer" type="java.lang.Object"/>
+        <output id="currentItem" type="java.lang.Object"/>
     </sockets>
-    <name>Orders</name>
-    <description>Orders</description>
-    <author>I536116</author>
+    <name>Easy Backoffice Action</name>
+    <description>Easy Backoffice Action</description>
+    <author>SAP</author>
     <version>1.0</version>
-    <actionClassName>com.sap.cx.boosters.easy.easybackoffice.widgets.actions.OrdersAction</actionClassName>
+    <actionClassName>com.sap.cx.boosters.easy.easybackoffice.widgets.actions.EasyBackofficeAction</actionClassName>
     <inputType>java.lang.Object</inputType>
     <outputType>java.lang.Object</outputType>
 </action-definition>

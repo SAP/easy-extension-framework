@@ -9,22 +9,22 @@ import org.zkoss.bind.BindUtils;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-public class OrdersController extends AbstractWidgetViewModel {
+public class EasyBackofficeModalController extends AbstractWidgetViewModel {
     private String iframeSrc;
 
     public String getIframeSrc() {
         return iframeSrc;
     }
 
-    @SocketEvent(socketId = "currentCustomer")
-    public void setIframeSrc(final Object customerObject) {
+    @SocketEvent(socketId = "currentItem")
+    public void setIframeSrc(final Object currentItem) {
         this.iframeSrc = String.format(
                 "%s/login?jwtToken=%s&redirect=simple/orders/%s",
                 Config.getParameter("easy.spabackoffice.url"),
                 URLEncoder.encode(
                         (String) (JaloSession.getCurrentSession().getAttribute("jwtToken-backoffice")),
                         StandardCharsets.UTF_8),
-                (((CustomerModel) customerObject)).getUid());
+                (((CustomerModel) currentItem)).getUid());
         BindUtils.postNotifyChange(null, null, this, "iframeSrc");
     }
 }

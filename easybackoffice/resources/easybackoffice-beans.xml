@@ -10,6 +10,7 @@
 
     <bean type="event" class="com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent">
         <property name="configurationPath" type="String"/>
+        <property name="easyExtensionId" type="String"/>
     </bean>
 
 </beans>
