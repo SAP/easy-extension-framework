@@ -20,7 +20,7 @@ The extension allows roles for two kind of users:
   ;easyspabackofficegroup;Easy SPA Backoffice Group;Easy SPA Backoffice Group;employeegroup,easyspabackofficerole
   ;easyspabackofficeadmingroup;Easy SPA Backoffice Admin Group;Easy SPA Backoffice Admin Group;easyspabackofficeadminrole
   ```
-
+# How-to Documents
 We also show few how-to of customization of Easy Backoffice SPA and integration with Easy REST: 
 - [Dynamic side navigation](./docs/SIDENAV.md)
 - [Search widget](./docs/SEARCH.md)
