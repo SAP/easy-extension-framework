@@ -2,6 +2,11 @@
 
 The extension provides an additional backoffice perspective which can be used to access Easy Backoffice SPA, it also manages the authentication using a JWT token.
 
+## User Roles
+The extension allows roles for two kind of users:
+- Easy SPA Backoffice Role - For the users who access the SPA backoffice Only
+- Easy SPA Backoffice Admin Role - For the users who require access to standard backoffice as well as SPA backoffice and switch the perspectives between the Administration and Easy backoffice
+
 ## User Flow
 
 When user logs into SAP Commerce Backoffice, the following actions are required to access the Easy Backoffice SPA:
@@ -53,11 +58,32 @@ For this, we'll need 3 things:
    <widget-extension widgetId="backofficeMainSlot">
        <widget id="easybackoffice-perspective"
                widgetDefinitionId="com.sap.cx.boosters.easy.easybackoffice.widgets.easybackofficewidget"
-               template="false" slotId="perspectives" title="Easy Backoffice">
+               template="false" slotId="perspectives" title="Easy Backoffice" access="easyspabackofficerole,easyspabackofficeadminrole">
            <setting key="perspectiveImageUrl" value="/cng/images/perspective.png"
                    type="String"/>
        </widget>
    </widget-extension>
+  ```
+  
+## Perspective switcher
+- the user role base perspective switcher is configured in `easybackoffice-backoffice-config.xml` 
+  ```xml
+    <context component="perspective-view-switcher" principal="easyspabackofficerole">
+        <vs:view-switcher xmlns:vs="http://www.hybris.com/cockpitng/config/viewSwitcher">
+            <vs:authority name="easyspabackofficerole">
+                <vs:view id="easybackoffice-perspective"/>
+            </vs:authority>
+        </vs:view-switcher>
+    </context>
+
+    <context component="perspective-view-switcher" principal="easyspabackofficeadminrole">
+        <vs:view-switcher xmlns:vs="http://www.hybris.com/cockpitng/config/viewSwitcher">
+            <vs:authority name="easyspabackofficeadminrole">
+                <vs:view id="easybackoffice-perspective"/>
+                <vs:view id="hmc2"/>
+            </vs:authority>
+        </vs:view-switcher>
+    </context>
   ```
 
 ## JWT token
