@@ -3,13 +3,33 @@
  Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
 -->
 <config xmlns="http://www.hybris.com/cockpit/config">
-    <context merge-by="type" component="editorareaactions" type="Customer">
-        <y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
-            <y:group qualifier="common">
-                <y:label>actiongroup.common</y:label>
-                <y:action action-id="com.sap.cx.boosters.easy.easybackoffice.widgets.actions.ordersAction"
-                          property="currentObject"/>
-            </y:group>
-        </y:actions>
+
+    <context component="perspective-view-switcher" principal="easyspabackofficerole">
+        <vs:view-switcher xmlns:vs="http://www.hybris.com/cockpitng/config/viewSwitcher">
+            <vs:authority name="easyspabackofficerole">
+                <vs:view id="easybackoffice-perspective"/>
+            </vs:authority>
+        </vs:view-switcher>
+    </context>
+
+    <context component="perspective-view-switcher" principal="easyspabackofficeadminrole">
+        <vs:view-switcher xmlns:vs="http://www.hybris.com/cockpitng/config/viewSwitcher">
+            <vs:authority name="easyspabackofficeadminrole">
+                <vs:view id="easybackoffice-perspective"/>
+                <vs:view id="hmc2"/>
+            </vs:authority>
+        </vs:view-switcher>
+    </context>
+
+    <context type="Customer" principal="easyspabackofficeadminrole">
+        <context merge-by="type" component="editorareaactions">
+            <y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:group qualifier="common">
+                    <y:label>actiongroup.common</y:label>
+                    <y:action action-id="com.sap.cx.boosters.easy.easybackoffice.widgets.actions.ordersAction"
+                              property="currentObject"/>
+                </y:group>
+            </y:actions>
+        </context>
     </context>
 </config>

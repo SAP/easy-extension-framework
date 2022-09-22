@@ -30,8 +30,8 @@ public class EasybackofficeController extends DefaultWidgetController {
     @Override
     public void initialize(final Component comp) {
         super.initialize(comp);
-        LOG.info("Current Jalo Session is {}", JaloSession.getCurrentSession());
-        LOG.info("Attribute Map Contains {}", JaloSession.getCurrentSession().getAttributes());
+        LOG.debug("Current Jalo Session is {}", JaloSession.getCurrentSession());
+        LOG.debug("Attribute Map Contains {}", JaloSession.getCurrentSession().getAttributes());
     }
 
     public String getJwtToken() {
