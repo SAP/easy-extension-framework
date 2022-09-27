@@ -23,7 +23,7 @@
     </widget-extension>
     <widget-connection
             sourceWidgetId="STUB_com.sap.cx.boosters.easy.easybackoffice.widgets.actions.easybackofficeaction"
-            outputId="currentItem"
+            outputId="actionData"
             targetWidgetId="easybackofficemodal"
             inputId="currentItem"/>
 </widgets>

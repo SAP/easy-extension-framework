@@ -13,6 +13,7 @@ import com.hybris.cockpitng.core.config.impl.jaxb.Context;
 import com.hybris.cockpitng.util.labels.ResourcesLabelLocator;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easy.easybackoffice.services.BackofficeConfigUpdateService;
+import com.sap.cx.boosters.easy.easybackoffice.util.labels.EasyResourcesLabelLocator;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -52,7 +53,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
 
     private AbstractBackofficeEventListener<BackofficeConfigurationUpdateEvent> backofficeConfigurationUpdateEventListener;
 
-    private final Map<Path, ResourcesLabelLocator> easyExtensionResourceLocators = new ConcurrentHashMap<>();
+    private final Map<Path, EasyResourcesLabelLocator> easyExtensionResourceLocators = new ConcurrentHashMap<>();
 
     @Override
     public Config parseConfiguration(String configString) {
@@ -196,11 +197,11 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
             pathStream.filter(Files::isDirectory).filter(path -> LABELS.equals(path.getFileName().toString())).forEach(path -> {
                 LOG.info("Registering label locator for for easy extension id '{}'", event.getEasyExtensionId());
                 LOG.info("Labels are located at '{}'", path);
-                ResourcesLabelLocator labelLocator;
+                EasyResourcesLabelLocator labelLocator;
                 if (easyExtensionResourceLocators.containsKey(path)) {
                     labelLocator = easyExtensionResourceLocators.get(path);
                 } else {
-                    labelLocator = new ResourcesLabelLocator();
+                    labelLocator = new EasyResourcesLabelLocator();
                     labelLocator.setLocation(path.toString());
                 }
 
