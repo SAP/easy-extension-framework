@@ -6,7 +6,7 @@
                    id="com.sap.cx.boosters.easy.easybackoffice.widgets.actions.easybackofficeaction"
                    xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
     <sockets>
-        <output id="currentItem" type="java.lang.Object"/>
+        <output id="actionData" type="java.util.Map"/>
     </sockets>
     <name>Easy Backoffice Action</name>
     <description>Easy Backoffice Action</description>
@@ -14,5 +14,5 @@
     <version>1.0</version>
     <actionClassName>com.sap.cx.boosters.easy.easybackoffice.widgets.actions.EasyBackofficeAction</actionClassName>
     <inputType>java.lang.Object</inputType>
-    <outputType>java.lang.Object</outputType>
+    <outputType>java.util.Map</outputType>
 </action-definition>

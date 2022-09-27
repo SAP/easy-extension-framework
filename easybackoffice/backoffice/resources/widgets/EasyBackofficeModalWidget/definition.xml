@@ -12,6 +12,6 @@
     <version>0.1</version>
     <controller class="com.sap.cx.boosters.easy.easybackoffice.widgets.EasyBackofficeModalController"/>
     <sockets>
-        <input id="currentItem" type="java.lang.Object"/>
+        <input id="actionData" type="java.util.Map"/>
     </sockets>
 </widget-definition>

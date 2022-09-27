@@ -25,5 +25,5 @@
             sourceWidgetId="STUB_com.sap.cx.boosters.easy.easybackoffice.widgets.actions.easybackofficeaction"
             outputId="actionData"
             targetWidgetId="easybackofficemodal"
-            inputId="currentItem"/>
+            inputId="actionData"/>
 </widgets>
