@@ -5,8 +5,8 @@ import com.hybris.cockpitng.actions.ActionResult;
 import com.hybris.cockpitng.actions.CockpitAction;
 import com.hybris.cockpitng.engine.impl.AbstractComponentWidgetAdapterAware;
 
-public class OrdersAction extends AbstractComponentWidgetAdapterAware implements CockpitAction<Object, Object> {
-    private static final String SOCKET_OUT_CURRENT_CUSTOMER = "currentCustomer";
+public class EasyBackofficeAction extends AbstractComponentWidgetAdapterAware implements CockpitAction<Object, Object> {
+    private static final String SOCKET_OUT_ACTION_DATA = "actionData";
 
     @Override
     public ActionResult<Object> perform(ActionContext<Object> ctx) {
@@ -15,7 +15,9 @@ public class OrdersAction extends AbstractComponentWidgetAdapterAware implements
             return new ActionResult<>(ActionResult.ERROR);
         }
 
-        this.sendOutput(SOCKET_OUT_CURRENT_CUSTOMER, contextData);
+        this.sendOutput(SOCKET_OUT_ACTION_DATA, contextData);
         return new ActionResult<>("success");
     }
+
+
 }

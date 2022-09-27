@@ -18,6 +18,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.stream.Stream;
 
+/**
+ * The type Backoffice easy extension service.
+ */
 public class BackofficeEasyExtensionService extends DefaultEasyExtensionService {
 
     private static final Logger LOG = LoggerFactory.getLogger(BackofficeEasyExtensionService.class);
@@ -46,6 +49,7 @@ public class BackofficeEasyExtensionService extends DefaultEasyExtensionService 
                 LOG.info("Submitting backoffice configuration update for backoffice configuration '{}'", path);
                 var configUpdateEvent = new BackofficeConfigurationUpdateEvent();
                 configUpdateEvent.setConfigurationPath(path.toString());
+                configUpdateEvent.setEasyExtensionId(easyExtension.getId());
                 eventService.publishEvent(configUpdateEvent);
             });
         } catch (IOException e) {
@@ -54,6 +58,11 @@ public class BackofficeEasyExtensionService extends DefaultEasyExtensionService 
         LOG.info("Backoffice configuration update for extension '{}' completed.", easyExtension.getName());
     }
 
+    /**
+     * Sets event service.
+     *
+     * @param eventService the event service
+     */
     public void setEventService(EventService eventService) {
         this.eventService = eventService;
     }

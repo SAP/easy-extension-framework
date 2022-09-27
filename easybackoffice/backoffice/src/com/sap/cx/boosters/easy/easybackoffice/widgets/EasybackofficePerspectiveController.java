@@ -16,8 +16,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 
-public class EasybackofficeController extends DefaultWidgetController {
-    private static final Logger LOG = LoggerFactory.getLogger(EasybackofficeController.class);
+public class EasybackofficePerspectiveController extends DefaultWidgetController {
+    private static final Logger LOG = LoggerFactory.getLogger(EasybackofficePerspectiveController.class);
 
     private static final String URL = "easy.spabackoffice.url";
 

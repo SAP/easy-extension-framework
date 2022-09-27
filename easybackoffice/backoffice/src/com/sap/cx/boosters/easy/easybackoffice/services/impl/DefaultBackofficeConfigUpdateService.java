@@ -10,8 +10,10 @@ import com.hybris.cockpitng.core.config.CockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.DefaultCockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.jaxb.Config;
 import com.hybris.cockpitng.core.config.impl.jaxb.Context;
+import com.hybris.cockpitng.util.labels.ResourcesLabelLocator;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easy.easybackoffice.services.BackofficeConfigUpdateService;
+import com.sap.cx.boosters.easy.easybackoffice.util.labels.EasyResourcesLabelLocator;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -34,8 +36,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * The type Default backoffice config update service.
@@ -43,10 +47,13 @@ import java.util.function.Predicate;
 public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpdateService, InitializingBean {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultBackofficeConfigUpdateService.class);
+    public static final String LABELS = "labels";
 
     private CockpitConfigurationService cockpitConfigurationService;
 
     private AbstractBackofficeEventListener<BackofficeConfigurationUpdateEvent> backofficeConfigurationUpdateEventListener;
+
+    private final Map<Path, EasyResourcesLabelLocator> easyExtensionResourceLocators = new ConcurrentHashMap<>();
 
     @Override
     public Config parseConfiguration(String configString) {
@@ -72,7 +79,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     }
 
     private boolean updateConfiguration(Config config) throws CockpitConfigurationException {
-        Config rootConfig = getConfigService().loadRootConfiguration();
+        var rootConfig = getConfigService().loadRootConfiguration();
 
         boolean updated = updateMainConfig(rootConfig, config);
         if (updated) {
@@ -82,7 +89,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     }
 
     private boolean updateMainConfig(final Config mainRootConfig, final Config rootConfig) {
-        boolean updated = false;
+        var updated = false;
         for (final Context context : rootConfig.getContext()) {
             updated |= updateMainConfig(mainRootConfig, context);
         }
@@ -90,7 +97,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     }
 
     private boolean updateMainConfig(final Config mainRootConfig, final Context context) {
-        boolean updated = false;
+        var updated = false;
         final Object element = context.getAny();
         if (element != null) {
             final Map<String, String> ctx = getConfigService().getContext(context);
@@ -107,7 +114,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                 getConfigService().setContext(mainContext, ctx);
                 mainRootConfig.getContext().add(mainContext);
             } else {
-                final Context lastOne = mainContextList.get(mainContextList.size() - 1);
+                final var lastOne = mainContextList.get(mainContextList.size() - 1);
                 if (lastOne.getAny() == null) {
                     mainContext = lastOne;
                 }
@@ -151,29 +158,20 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     }
 
     private Unmarshaller createUnmarshaller() throws JAXBException {
-        final JAXBContext context = getJAXBContext();
+        final var context = getJAXBContext();
         return context.createUnmarshaller();
     }
 
     private Config parseConfigFromXml(String configString) throws JAXBException, XMLStreamException {
-        final XMLInputFactory xif = XMLInputFactory.newFactory();
+        final var xif = XMLInputFactory.newFactory();
         xif.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
         xif.setProperty(XMLInputFactory.SUPPORT_DTD, false);
-        Unmarshaller unmarshaller = createUnmarshaller();
+        var unmarshaller = createUnmarshaller();
         return (Config) unmarshaller.unmarshal(xif.createXMLStreamReader(new ByteArrayInputStream(configString.getBytes(StandardCharsets.UTF_8))));
     }
 
     private JAXBContext getJAXBContext() throws JAXBException {
         return JAXBContext.newInstance(Config.class);
-    }
-
-    /**
-     * Sets cockpit configuration service.
-     *
-     * @param cockpitConfigurationService the cockpit configuration service
-     */
-    public void setCockpitConfigurationService(CockpitConfigurationService cockpitConfigurationService) {
-        this.cockpitConfigurationService = cockpitConfigurationService;
     }
 
     private void listenEvent(BackofficeConfigurationUpdateEvent event) {
@@ -186,17 +184,55 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
             } else {
                 LOG.warn("Backoffice configuration update could not be processed...");
             }
+
+            registerLabelLocator(event);
+
         } catch (CockpitConfigurationException | IOException e) {
             LOG.error("Error occurred while updating backoffice configurations.", e);
         }
     }
 
-    public void setBackofficeConfigurationUpdateEventListener(AbstractBackofficeEventListener backofficeConfigurationUpdateEventListener) {
+    private void registerLabelLocator(BackofficeConfigurationUpdateEvent event) {
+        try (Stream<Path> pathStream = Files.list(Path.of(event.getConfigurationPath()).getParent())) {
+            pathStream.filter(Files::isDirectory).filter(path -> LABELS.equals(path.getFileName().toString())).forEach(path -> {
+                LOG.info("Registering label locator for for easy extension id '{}'", event.getEasyExtensionId());
+                LOG.info("Labels are located at '{}'", path);
+                EasyResourcesLabelLocator labelLocator;
+                if (easyExtensionResourceLocators.containsKey(path)) {
+                    labelLocator = easyExtensionResourceLocators.get(path);
+                } else {
+                    labelLocator = new EasyResourcesLabelLocator();
+                    labelLocator.setLocation(path.toString());
+                }
+
+                labelLocator.setLocation(path.toString());
+                labelLocator.setName(LABELS);
+                labelLocator.init();
+                easyExtensionResourceLocators.putIfAbsent(path, labelLocator);
+                LOG.info("Registered label locator for for easy extension id '{}'", event.getEasyExtensionId());
+            });
+        } catch (IOException e) {
+            LOG.error("Error occurred while registering backoffice labels locator for easy extension id '{}'",
+                    event.getEasyExtensionId(), e);
+        }
+
+    }
+
+    /**
+     * Sets cockpit configuration service.
+     *
+     * @param cockpitConfigurationService the cockpit configuration service
+     */
+    public void setCockpitConfigurationService(CockpitConfigurationService cockpitConfigurationService) {
+        this.cockpitConfigurationService = cockpitConfigurationService;
+    }
+
+    public void setBackofficeConfigurationUpdateEventListener(AbstractBackofficeEventListener<BackofficeConfigurationUpdateEvent> backofficeConfigurationUpdateEventListener) {
         this.backofficeConfigurationUpdateEventListener = backofficeConfigurationUpdateEventListener;
     }
 
     @Override
-    public void afterPropertiesSet() throws Exception {
+    public void afterPropertiesSet() {
         LOG.info("Registering callback for backoffice configuration update ... ");
         this.backofficeConfigurationUpdateEventListener.registerCallback(this::listenEvent);
     }
