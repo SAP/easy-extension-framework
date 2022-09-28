@@ -5,10 +5,12 @@
 package com.sap.cx.boosters.easy.core.easytype.utils.impl;
 
 import com.sap.cx.boosters.easy.core.easytype.utils.EasyTypesRegistry;
+import de.hybris.platform.regioncache.ConcurrentHashSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
@@ -16,6 +18,8 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyTypesRegistry.class);
 
     private final Map<String, Class<?>> easyClasses = new ConcurrentHashMap<>();
+
+    private final Set<String> easyTypes = new ConcurrentHashSet<>();
 
     @Override
     public Class<?> loadClass(String type, final ClassLoader loader) {
@@ -37,6 +41,16 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     @Override
     public void registerClass(String type, Class<?> easyClass){
         easyClasses.putIfAbsent(type, easyClass);
+    }
+
+    @Override
+    public void registerEasyType(String type) {
+        easyTypes.add(type);
+    }
+
+    @Override
+    public Set<String> getEasyTypes() {
+        return this.easyTypes;
     }
 
 }
