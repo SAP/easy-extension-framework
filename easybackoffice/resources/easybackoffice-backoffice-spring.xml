@@ -62,4 +62,9 @@
         <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
     </bean>
 
+    <alias name="easyTypeSystemLocalizationHelper" alias="typeSystemLocalizationHelper" />
+    <bean id="easyTypeSystemLocalizationHelper" class="com.sap.cx.boosters.easy.easybackoffice.dataaccess.facades.types.EasyTypeSystemLocalizationHelper" parent="defaultTypeSystemLocalizationHelper">
+        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
+    </bean>
+
 </beans>

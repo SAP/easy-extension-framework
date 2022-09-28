@@ -5,8 +5,8 @@
 package com.sap.cx.boosters.easy.easybackoffice.widgets;
 
 import com.hybris.cockpitng.annotations.SocketEvent;
+import com.hybris.cockpitng.util.BackofficeSpringUtil;
 import com.sap.cx.boosters.easy.easybackoffice.service.SPARedirectUrlGenerator;
-import de.hybris.platform.core.Registry;
 import de.hybris.platform.jalo.JaloSession;
 import de.hybris.platform.util.Config;
 import org.springframework.beans.BeansException;
@@ -71,7 +71,7 @@ public class EasyBackofficeModalController extends AbstractWidgetViewModel {
 
     private String getRedirectUrl(String beanName, Object currentItem) {
         try {
-            var urlGenerator = Registry.getApplicationContext().getBean(beanName,
+            var urlGenerator = BackofficeSpringUtil.getBean(beanName,
                     SPARedirectUrlGenerator.class);
             return urlGenerator.generateUrl(currentItem);
         } catch (BeansException exception) {

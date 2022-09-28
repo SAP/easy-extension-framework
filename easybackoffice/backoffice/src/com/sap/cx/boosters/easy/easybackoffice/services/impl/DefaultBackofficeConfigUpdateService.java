@@ -10,7 +10,6 @@ import com.hybris.cockpitng.core.config.CockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.DefaultCockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.jaxb.Config;
 import com.hybris.cockpitng.core.config.impl.jaxb.Context;
-import com.hybris.cockpitng.util.labels.ResourcesLabelLocator;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easy.easybackoffice.services.BackofficeConfigUpdateService;
 import com.sap.cx.boosters.easy.easybackoffice.util.labels.EasyResourcesLabelLocator;
@@ -204,7 +203,6 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                     labelLocator = new EasyResourcesLabelLocator();
                     labelLocator.setLocation(path.toString());
                 }
-
                 labelLocator.setLocation(path.toString());
                 labelLocator.setName(LABELS);
                 labelLocator.init();
@@ -236,4 +234,5 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
         LOG.info("Registering callback for backoffice configuration update ... ");
         this.backofficeConfigurationUpdateEventListener.registerCallback(this::listenEvent);
     }
+
 }
