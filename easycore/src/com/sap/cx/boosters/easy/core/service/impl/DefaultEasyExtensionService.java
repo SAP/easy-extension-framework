@@ -22,8 +22,6 @@ import de.hybris.platform.util.Config;
 import groovy.json.JsonSlurper;
 import groovy.lang.Binding;
 import groovy.util.GroovyScriptEngine;
-import groovy.util.ResourceException;
-import groovy.util.ScriptException;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.groovy.json.internal.LazyMap;
@@ -384,8 +382,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
             final var end = Instant.now();
             final var timeElapsed = Duration.between(start, end);
-            LOG.debug("Easy Extension {} initialized in {} ms", easyExtension.getName(), timeElapsed.toMillis());
-        } catch (final IOException | ResourceException | ScriptException e) {
+            LOG.info("Easy Extension {} initialized in {} ms", easyExtension.getName(), timeElapsed.toMillis());
+        } catch (final Exception e) {
             LOG.error("Init Easy Extension {}", easyExtension.getName(), e);
         }
     }
