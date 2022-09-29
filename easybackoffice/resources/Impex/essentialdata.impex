@@ -1,5 +1,8 @@
+UPDATE GenericItem[processor = de.hybris.platform.commerceservices.impex.impl.ConfigPropertyImportProcessor]; pk[unique = true]
+$easySpabackofficeUrl = $config-easy.spabackoffice.url
+
 INSERT_UPDATE CorsConfigurationProperty; key[unique = true]    ; value; context[default = easyrest, unique = true]
-                                       ; allowedOrigins        ; http://localhost:4200
+                                       ; allowedOrigins        ; $easySpabackofficeUrl
                                        ; allowedMethods        ; GET POST OPTIONS
                                        ; allowedHeaders        ; *
                                        ; allowCredentials      ; true ;
