@@ -113,13 +113,10 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                 getConfigService().setContext(mainContext, ctx);
                 mainRootConfig.getContext().add(mainContext);
             } else {
-                final var lastOne = mainContextList.get(mainContextList.size() - 1);
-                if (lastOne.getAny() == null) {
-                    mainContext = lastOne;
-                }
+                mainContext = mainContextList.get(mainContextList.size() - 1);
             }
 
-            if (mainContext != null && ObjectUtils.notEqual(mainContext.getAny(), element)) {
+            if (mainContext != null) {
                 mainContext.setAny(element);
                 updated = true;
             }
