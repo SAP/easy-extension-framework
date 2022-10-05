@@ -20,6 +20,7 @@ import javax.annotation.Resource;
 public class EasyRestSwaggerAction implements CockpitAction<EasyRestModel, Object>
 {
 	private static final String PROPERTY_SWAGGER_BASE_URL = "easyrest.swagger.url";
+	private static final String PROPERTY_CCV2_BASE_URL = "ccv2.services.backoffice.url.0";
 
 	@Resource
 	private ConfigurationService configurationService;
@@ -32,7 +33,10 @@ public class EasyRestSwaggerAction implements CockpitAction<EasyRestModel, Objec
 
 		final Execution currentExecution = Executions.getCurrent();
 		if(StringUtils.isBlank(baseUrl)) {
-			baseUrl = "https://" + currentExecution.getLocalName() + ":" + currentExecution.getLocalPort() + "/easyrest/swagger-ui";
+			baseUrl = configuration.getString(PROPERTY_CCV2_BASE_URL);
+			if(StringUtils.isBlank(baseUrl)) {
+				baseUrl = "https://" + currentExecution.getLocalName() + ":" + currentExecution.getLocalPort() + "/easyrest/swagger-ui";
+			}
 		}
 
 		currentExecution.sendRedirect(baseUrl + "/#/default/" + actionContext.getData().getPath(),"_blank");
