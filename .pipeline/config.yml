@@ -1,0 +1,48 @@
+general:
+  buildTool: 'maven'
+  productiveBranch: 'main'
+  pipelineOptimization: true
+  gitHttpsCredentialsId: 'hyperspace-github-tools-sap-cx-beyond-cicd-serviceuser'
+  vaultAppRoleTokenCredentialsId: 'vault-approle-role-id-3176-16316'
+  vaultAppRoleSecretTokenCredentialsId: 'vault-approle-secret-id-accessor-3176-16316'
+  vaultPath: 'piper/PIPELINE-GROUP-3176'
+  vaultBasePath: 'piper/PIPELINE-GROUP-3176'
+  vaultPipelineName: 'PIPELINE-16316'
+  vaultServerUrl: 'https://vault.tools.sap'
+  vaultNamespace: 'ies/hyperspace/pipelines'
+  nativeBuild: true
+  nativeVoting: true
+stages:
+  Central Build:
+    hadolintExecute: false
+  Security:
+    fortifyExecuteScan: true
+steps:
+  artifactPrepareVersion:
+    gitHttpsCredentialVaultSecretName: 'GROUP-SECRETS/github-cx-beyond-cicd-serviceuser'
+  executeBuild:
+    buildType: stage
+  sapCallStagingService:
+    url: 'https://staging.repositories.cloud.sap/stage/api'
+    profile: 'group-3176-default'
+  #sonarExecuteScan:
+  #  serverUrl: sonar instance URL
+  #  customTlsCertificateLinks: [] # workaround (can be remove once https://github.com/SAP/jenkins-library/issues/3276 is closed)
+  # for more information, please visit https://github.wdf.sap.corp/pages/ContinuousDelivery/piper-doc/steps/sonarExecuteScan
+  fortifyExecuteScan:
+    buildTool: 'maven'
+    fortifyCredentialsId: 'hyperspace-fortify-i303934'
+    serverUrl: 'https://fortify.tools.sap/ssc'
+    src: ['**/*.xml', '**/src/main/java/**/*', '**/src/main/resources/**']
+    exclude: ['**/target/**/*', '**/unit-tests/**/*', '**/integration-tests/**/*', '**/performance-tests/**/*', '**/src/test/**/*', '**/s4hana_pipeline/**/*', '**/Dockerfile']
+    autoCreate: true
+    projectName: 'easycore'
+    fortifyVaultSecretName: 'GROUP-SECRETS/fortify'
+  #detectExecuteScan:
+  #  projectName: project name
+  #  groups:
+  #  - group name
+  # for more information, please visit https://github.wdf.sap.corp/pages/ContinuousDelivery/piper-doc//steps/detectExecuteScan/
+  sapCumulusUpload:
+    pipelineId: '8856e0a9-d9e6-4057-8eef-2f69f679ce39'
+    cumulusFileCredentialsId: 'hyperspace-cumulusupload-3176'
