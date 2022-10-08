@@ -1,5 +1,5 @@
 general:
-  buildTool: 'maven'
+  buildTool: 'gradle'
   productiveBranch: 'main'
   pipelineOptimization: true
   gitHttpsCredentialsId: 'hyperspace-github-tools-sap-cx-beyond-cicd-serviceuser'
@@ -30,7 +30,7 @@ steps:
   #  customTlsCertificateLinks: [] # workaround (can be remove once https://github.com/SAP/jenkins-library/issues/3276 is closed)
   # for more information, please visit https://github.wdf.sap.corp/pages/ContinuousDelivery/piper-doc/steps/sonarExecuteScan
   fortifyExecuteScan:
-    buildTool: 'maven'
+    buildTool: 'gradle'
     fortifyCredentialsId: 'hyperspace-fortify-i303934'
     serverUrl: 'https://fortify.tools.sap/ssc'
     src: ['**/*.xml', '**/src/main/java/**/*', '**/src/main/resources/**']
