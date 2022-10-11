@@ -1,0 +1,19 @@
+general:
+  gitHttpsCredentialsId: 'hyperspace-github-tools-sap-cx-beyond-cicd-serviceuser'
+  vaultAppRoleTokenCredentialsId: 'vault-approle-role-id-3176-16316'
+  vaultAppRoleSecretTokenCredentialsId: 'vault-approle-secret-id-accessor-3176-16316'
+  vaultPath: 'piper/PIPELINE-GROUP-3176'
+  vaultBasePath: 'piper/PIPELINE-GROUP-3176'
+  vaultPipelineName: 'PIPELINE-16316'
+  vaultServerUrl: 'https://vault.tools.sap'
+  vaultNamespace: 'ies/hyperspace/pipelines'
+steps:
+  artifactPrepareVersion:
+    gitHttpsCredentialVaultSecretName: 'GROUP-SECRETS/github-cx-beyond-cicd-serviceuser'
+  fortifyExecuteScan:
+    serverUrl: 'https://fortify.tools.sap/ssc'
+    projectName: 'easycore'
+    fortifyVaultSecretName: 'GROUP-SECRETS/fortify'
+  sapCumulusUpload:
+    pipelineId: '8856e0a9-d9e6-4057-8eef-2f69f679ce39'
+    cumulusFileCredentialsId: 'hyperspace-cumulusupload-3176'
