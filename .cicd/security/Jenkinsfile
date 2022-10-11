@@ -1,0 +1,3 @@
+@Library(['piper-lib', 'cx-boosters-shared-lib']) _
+
+cxBoostersSecurityPipeline script: this, customDefaults: ['custom-defaults.yml']
