@@ -1,6 +1,6 @@
 rootProject.name = "easycore"
 
-/*pluginManagement {
+pluginManagement {
     repositories {
         gradlePluginPortal()
         maven {
@@ -9,4 +9,4 @@ rootProject.name = "easycore"
             credentials(PasswordCredentials::class)
         }
     }
-}*/
+}
