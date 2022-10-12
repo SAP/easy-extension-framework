@@ -1,4 +1,5 @@
 plugins {
+    `java-library`
     id("com.sap.cx.boosters.commerce-gradle-plugin") version ("0.1.2")
 }
 
@@ -17,5 +18,13 @@ repositories {
         name = "sapRepository"
         url = uri("https://common.repositories.cloud.sap/artifactory/deploy-releases-cx-commerce-maven")
         credentials(PasswordCredentials::class)
+    }
+}
+
+publishing {
+    publications {
+        create<MavenPublication>("mavenJava") {
+            from(components["java"])
+        }
     }
 }
