@@ -7,7 +7,7 @@ general:
   vaultPipelineName: 'PIPELINE-16316'
   vaultServerUrl: 'https://vault.tools.sap'
   vaultNamespace: 'ies/hyperspace/pipelines'
-  productiveBranch: 'hyperspace'
+  productiveBranch: 'PR-60'
   verbose: true
 steps:
   artifactPrepareVersion:
