@@ -7,6 +7,8 @@ general:
   vaultPipelineName: 'PIPELINE-16316'
   vaultServerUrl: 'https://vault.tools.sap'
   vaultNamespace: 'ies/hyperspace/pipelines'
+  productiveBranch: 'hyperspace'
+  verbose: true
 steps:
   artifactPrepareVersion:
     gitHttpsCredentialVaultSecretName: 'GROUP-SECRETS/github-cx-beyond-cicd-serviceuser'
