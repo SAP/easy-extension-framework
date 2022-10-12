@@ -3,6 +3,7 @@
 }*/
 
 group = "com.sap.cx.boosters"
+version = "0.1.2-SNAPSHOT"
 
 /*cxBooster {
     commerceVersion.set("2105.11")
