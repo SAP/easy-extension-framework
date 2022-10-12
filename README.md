@@ -176,3 +176,7 @@ Front-end part is built from web-component elements provided by SAP: [UI5 Web Co
 [4]: https://github.com/web-padawan/awesome-lit#design-systems
 [5]: https://github.com/web-padawan/awesome-lit#component-libraries
 [6]: https://github.com/web-padawan/awesome-lit
+
+
+# License
+Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved. This project is licensed under the Apache Software License, version 2.0 except as noted otherwise in the [LICENSE file](LICENSES/Apache-2.0.txt).
