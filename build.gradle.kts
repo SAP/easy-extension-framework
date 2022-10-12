@@ -4,7 +4,7 @@
 
 group = "com.sap.cx.boosters"
 
-cxBooster {
+/*cxBooster {
     commerceVersion.set("2105.11")
     commerceVersionRange.set("[1905,]")
     customExtensions.set(listOf("easycore"))
@@ -18,4 +18,4 @@ repositories {
         url = uri("https://common.repositories.cloud.sap/artifactory/deploy-releases-cx-commerce-maven")
         credentials(PasswordCredentials::class)
     }
-}
+}*/

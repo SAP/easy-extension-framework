@@ -16,6 +16,8 @@ steps:
     serverUrl: 'https://fortify.tools.sap/ssc'
     projectName: 'easycore'
     fortifyVaultSecretName: 'GROUP-SECRETS/fortify'
+    dockerEnvVars:
+      FOO: BAR
   sapCumulusUpload:
     pipelineId: '8856e0a9-d9e6-4057-8eef-2f69f679ce39'
     cumulusFileCredentialsId: 'hyperspace-cumulusupload-3176'
