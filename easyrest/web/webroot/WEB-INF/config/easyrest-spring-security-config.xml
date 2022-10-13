@@ -122,6 +122,7 @@
         <beans:property name="flexibleSearchService" ref="flexibleSearchService" />
         <beans:property name="searchRestrictionService" ref="searchRestrictionService" />
         <beans:property name="sessionService" ref="sessionService"/>
+        <beans:property name="easyLoginService" ref="easyLoginService"/>
     </beans:bean>
 
     <beans:bean id="compositeEasyRestAuthFilter" class="org.springframework.web.filter.CompositeFilter">
