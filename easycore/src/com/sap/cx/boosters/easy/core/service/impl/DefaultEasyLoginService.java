@@ -39,6 +39,17 @@ public class DefaultEasyLoginService implements EasyLoginService
 	private UserManager userManager;
 	private ConfigurationService configurationService;
 
+	@Override
+	public String jwtCreateToken(final Map<String, String> claims)
+	{
+		final Configuration configuration = configurationService.getConfiguration();
+		final String privateKeyPath = configuration.getString(CONFIGURATION_JWT_PRIVATEKEYPATH, StringUtils.EMPTY);
+		final String publicKeyPath = configuration.getString(CONFIGURATION_JWT_PUBLICKEYPATH, StringUtils.EMPTY);
+		final String algorithm = configuration.getString(CONFIGURATION_JWT_ALGORITHM, DEFAULT_JWT_ALGORITHM);
+		final int expirySeconds = configuration.getInt(CONFIGURATION_JWT_EXPIRY, DEFAULT_JWT_EXPIRY);
+
+		return PemUtils.generateJwtToken(privateKeyPath, publicKeyPath, algorithm, JWT_ISSUER, expirySeconds, claims);
+	}
 
 	@Override
 	public String jwtAuthentication(final String username, final String password, final Map<String, String> claims)
@@ -49,13 +60,7 @@ public class DefaultEasyLoginService implements EasyLoginService
 		{
 			if (userManager.checkPassword(user, password))
 			{
-				final Configuration configuration = configurationService.getConfiguration();
-				final String privateKeyPath = configuration.getString(CONFIGURATION_JWT_PRIVATEKEYPATH, StringUtils.EMPTY);
-				final String publicKeyPath = configuration.getString(CONFIGURATION_JWT_PUBLICKEYPATH, StringUtils.EMPTY);
-				final String algorithm = configuration.getString(CONFIGURATION_JWT_ALGORITHM, DEFAULT_JWT_ALGORITHM);
-				final int expirySeconds = configuration.getInt(CONFIGURATION_JWT_EXPIRY, DEFAULT_JWT_EXPIRY);
-
-				jwt = PemUtils.generateJwtToken(privateKeyPath, publicKeyPath, algorithm, JWT_ISSUER, expirySeconds, claims);
+				jwt = jwtCreateToken(claims);
 			}
 		}
 		catch (final EJBPasswordEncoderNotFoundException e)
