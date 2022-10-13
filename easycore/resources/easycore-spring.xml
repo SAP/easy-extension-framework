@@ -94,4 +94,11 @@
     <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />
     <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easy.core.easytype.utils.impl.DefaultEasyTypesRegistry"/>
 
+    <alias name="defaultEasyLoginService" alias="easyLoginService"/>
+    <bean id="defaultEasyLoginService" class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyLoginService">
+		<property name="userService" ref="userService"/>
+		<property name="modelService" ref="modelService"/>
+		<property name="userManager" ref="core.userManager"/>
+		<property name="configurationService" ref="configurationService"/>
+    </bean>
 </beans>

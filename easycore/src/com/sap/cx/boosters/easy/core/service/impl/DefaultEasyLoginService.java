@@ -75,4 +75,24 @@ public class DefaultEasyLoginService implements EasyLoginService
 
 		return PemUtils.validateJwtToken(jwt, publicKeyPath, algorithm, JWT_ISSUER, claims);
 	}
+
+	public void setUserService(final UserService userService)
+	{
+		this.userService = userService;
+	}
+
+	public void setModelService(final ModelService modelService)
+	{
+		this.modelService = modelService;
+	}
+
+	public void setUserManager(final UserManager userManager)
+	{
+		this.userManager = userManager;
+	}
+
+	public void setConfigurationService(final ConfigurationService configurationService)
+	{
+		this.configurationService = configurationService;
+	}
 }
