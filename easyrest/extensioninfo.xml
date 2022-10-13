@@ -9,6 +9,7 @@
         <requires-extension name="backoffice"/>
         <requires-extension name="platformservices"/>
         <requires-extension name="webservicescommons"/>
+        <requires-extension name="easycore"/>
 
         <coremodule generated="true" manager="com.sap.cx.boosters.easyrest.jalo.EasyRestManager" packageroot="com.sap.cx.boosters.easyrest"/>
                         

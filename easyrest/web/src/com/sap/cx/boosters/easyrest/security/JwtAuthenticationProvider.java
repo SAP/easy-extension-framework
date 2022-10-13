@@ -4,9 +4,12 @@
 
 package com.sap.cx.boosters.easyrest.security;
 
-import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import com.sap.cx.boosters.easy.core.service.EasyLoginService;
 import de.hybris.platform.catalog.model.CatalogVersionModel;
 import de.hybris.platform.core.model.user.EmployeeModel;
+import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.search.restriction.SearchRestrictionService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
@@ -23,79 +26,72 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class JwtAuthenticationProvider implements AuthenticationProvider {
 
     private static final String NOT_VALID = "Invalid token";
-
     private static final String ROLE_EMPLOYEEGROUP = "ROLE_EMPLOYEEGROUP";
 
     private ConfigurationService configurationService;
-
     private SessionService sessionService;
-
     private UserService userService;
-
     private FlexibleSearchService flexibleSearchService;
-
     private SearchRestrictionService searchRestrictionService;
+    private EasyLoginService easyLoginService;
 
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
 
-        //TODO - make publicKeyPath and algorithm part of EasyRest configuration for JWT
-        final var publicKeyPath = getConfigurationService().getConfiguration().getString("easyrest.jwt.public.key", "");
-        final var algorithm = getConfigurationService().getConfiguration().getString("easyrest.jwt.algorithm", "RSA");
-
-        final var decodedJwt = JwtUtil.getDecodedToken((String) authentication.getCredentials(), publicKeyPath,
-                algorithm);
-        if (decodedJwt == null || !JwtUtil.isValidToken(decodedJwt)) {
-            throw new BadCredentialsException(NOT_VALID);
-        }
-
-        // Get claim
-        final String userId = JwtUtil.getJwtClaim(decodedJwt, "uid");
-        final String catalogVersions = JwtUtil.getJwtClaim(decodedJwt, "catalogversions");
+    	final Map<String, String> claims = new HashMap<>();
+    	if(!getEasyLoginService().jwtValidate((String) authentication.getCredentials(), claims))
+    	{
+    		throw new BadCredentialsException(NOT_VALID);
+    	}
+    	
+        final String userId = claims.get("uid");  
         final List<SimpleGrantedAuthority> authList = new ArrayList<>();
-        authList.add(new SimpleGrantedAuthority(ROLE_EMPLOYEEGROUP));
-
-        //TODO : List of Authorities to be added to the JwtAuthenticationToken
 
         //set session user
-        final var currentUserModel = userService.getUserForUID(userId);
-        userService.setCurrentUser(currentUserModel);
+        final UserModel currentUserModel = getUserService().getUserForUID(userId);
+        getUserService().setCurrentUser(currentUserModel);
 
-        //TODO : This assumes a claim being present in the token with the name 'catalogversions'  Only applicable when the user is an Employee i.e backoffice usage
-        //set catalogversions - required for non-admin user groups to enforce catalogversion based search restrictions
-        if (!userService.isAdmin(currentUserModel) && currentUserModel instanceof EmployeeModel) {
-            Collection<Long> catalogVersionPks = JwtUtil.getCatalogVersionPks(catalogVersions);
-            final var query = new FlexibleSearchQuery("select {pk} from {catalogversion} where {pk} in (?pks)");
+        if (!getUserService().isAdmin(currentUserModel) && currentUserModel instanceof EmployeeModel) {
+        	final Collection<Long> catalogVersionPks = getCatalogVersionPks(claims.get("catalogversions"));
+            final FlexibleSearchQuery query = new FlexibleSearchQuery("select {pk} from {catalogversion} where {pk} in (?pks)");
             query.addQueryParameter("pks", catalogVersionPks);
 
-            final SearchResult<CatalogVersionModel> searchResult = sessionService
-                    .executeInLocalView(new SessionExecutionBody() {
+            final SearchResult<CatalogVersionModel> searchResult = getSessionService().executeInLocalView(new SessionExecutionBody() {
 
                         @Override
                         public Object execute() {
                             try {
-                                searchRestrictionService.disableSearchRestrictions();
-                                return flexibleSearchService.search(query);
+                            	getSearchRestrictionService().disableSearchRestrictions();
+                                return getFlexibleSearchService().search(query);
                             } finally {
-                                searchRestrictionService.enableSearchRestrictions();
+                            	getSearchRestrictionService().enableSearchRestrictions();
                             }
                         }
 
                     });
-            sessionService.setAttribute("catalogversions", searchResult.getResult());
+            getSessionService().setAttribute("catalogversions", searchResult.getResult());
+            
+            authList.add(new SimpleGrantedAuthority(ROLE_EMPLOYEEGROUP));
         }
 
-        var successfulAuthentication = new JwtAuthenticationToken(userId, authentication.getCredentials(), authList);
+        final JwtAuthenticationToken successfulAuthentication = new JwtAuthenticationToken(userId, authentication.getCredentials(), authList);
         successfulAuthentication.setAuthenticated(true);
         successfulAuthentication.setDetails(authentication.getDetails());
         return successfulAuthentication;
     }
 
+    private static Collection<Long> getCatalogVersionPks(String catalogVersions) 
+    {
+        return new Gson().fromJson(catalogVersions, new TypeToken<Collection<Long>>() {}.getType());
+    }
+    
     @Override
     public boolean supports(Class<?> authentication) {
         return (JwtAuthenticationToken.class.isAssignableFrom(authentication));
@@ -109,7 +105,11 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
         this.configurationService = configurationService;
     }
 
-    public void setSessionService(SessionService sessionService) {
+    public SessionService getSessionService() {
+		return sessionService;
+	}
+
+	public void setSessionService(SessionService sessionService) {
         this.sessionService = sessionService;
     }
 
@@ -136,4 +136,12 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
     public void setSearchRestrictionService(SearchRestrictionService searchRestrictionService) {
         this.searchRestrictionService = searchRestrictionService;
     }
+
+	public EasyLoginService getEasyLoginService() {
+		return easyLoginService;
+	}
+
+	public void setEasyLoginService(final EasyLoginService easyLoginService) {
+		this.easyLoginService = easyLoginService;
+	}
 }

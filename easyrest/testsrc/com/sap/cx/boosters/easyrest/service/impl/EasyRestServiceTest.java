@@ -3,39 +3,6 @@
  */
 package com.sap.cx.boosters.easyrest.service.impl;
 
-import com.auth0.jwt.JWT;
-import com.auth0.jwt.JWTCreator;
-import com.auth0.jwt.algorithms.Algorithm;
-import com.sap.cx.boosters.easyrest.util.security.JwtUtil;
-import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.core.model.user.EmployeeModel;
-import de.hybris.platform.servicelayer.ServicelayerBaseTest;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.user.UserService;
-import io.restassured.RestAssured;
-import io.restassured.http.ContentType;
-import io.restassured.response.Response;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
-import org.springframework.http.HttpHeaders;
-
-import javax.annotation.Resource;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import java.security.interfaces.RSAPrivateKey;
-import java.security.interfaces.RSAPublicKey;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.TimeUnit;
-
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static junit.framework.TestCase.assertNotNull;
@@ -45,6 +12,32 @@ import static org.hamcrest.Matchers.isEmptyOrNullString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+
+import javax.annotation.Resource;
+
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.springframework.http.HttpHeaders;
+
+import com.sap.cx.boosters.easy.core.service.EasyLoginService;
+
+import de.hybris.bootstrap.annotations.IntegrationTest;
+import de.hybris.platform.servicelayer.ServicelayerBaseTest;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.user.UserService;
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import io.restassured.response.Response;
+
 @IntegrationTest
 public class EasyRestServiceTest extends ServicelayerBaseTest {
 
@@ -52,6 +45,8 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     private ConfigurationService configurationService;
     @Resource
     private UserService userService;
+    @Resource
+    private EasyLoginService easyLoginService;
 
     public static final String USERNAME = UUID.randomUUID().toString();
 
@@ -371,56 +366,50 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Test
     public void test_jwt_auth() {
-        when()
+    	when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
                 .body(equalTo("{\"message\":\"JWT Token Required\"}"))
                 .statusCode(401);
+        
+        String jwtToken = authenticateWithJwt();
+        assertNotNull(jwtToken);
 
-        try {
-            String jwtToken = createJwtToken(false);
-            assertNotNull(jwtToken);
-
-            given()
-                    .header("Authorization", "Bearer " + jwtToken)
-                    .when()
-                    .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
-                    .then()
-                    .body(equalTo("hello Yannick"))
-                    .statusCode(200);
-
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            fail();
-        }
+        given()
+                .header("Authorization", "Bearer " + jwtToken)
+                .when()
+                .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
+                .then()
+                .body(equalTo("hello Yannick"))
+                .statusCode(200);
     }
 
     @Test
-    public void test_jwt_auth_expired() {
-        when()
+    public void test_jwt_auth_expired() {       
+    	when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
                 .body(equalTo("{\"message\":\"JWT Token Required\"}"))
                 .statusCode(401);
 
-        try {
-            String jwtToken = createJwtToken(true);
-            assertNotNull(jwtToken);
+        String originalExpiry  = configurationService.getConfiguration().getString("easycore.jwt.token.expiry");
+    	configurationService.getConfiguration().setProperty("easycore.jwt.token.expiry", "1");
+    	String jwtToken = authenticateWithJwt();
+    	configurationService.getConfiguration().setProperty("easycore.jwt.token.expiry", originalExpiry);
+    	try {
+			Thread.sleep(2000);
+		} catch (InterruptedException e) {
+			fail();
+		}
+        assertNotNull(jwtToken);
 
-            given()
-                    .header("Authorization", "Bearer " + jwtToken)
-                    .when()
-                    .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
-                    .then()
-                    .body(equalTo("{\"message\":\"Token expired!\"}"))
-                    .statusCode(401);
-
-
-        } catch (IOException e) {
-            e.printStackTrace();
-            fail();
-        }
+        given()
+                .header("Authorization", "Bearer " + jwtToken)
+                .when()
+                .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
+                .then()
+                .body(equalTo("{\"message\":\"Token expired\"}"))
+                .statusCode(401); 
     }
 
     @Test
@@ -515,41 +504,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     }
 
 
-    private String createJwtToken(boolean expired) throws IOException {
-        final String privateKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.private.key", "");
-        final String publicKeyPath = configurationService.getConfiguration().getString("easyrest.jwt.public.key", "");
-        final String algorithm = configurationService.getConfiguration().getString("easyrest.jwt.algorithm", "RSA");
-        final int expirySeconds = 86400;
-
-        final PublicKey pubKey = JwtUtil.readPublicKeyFromFile(publicKeyPath, algorithm);
-
-        final PrivateKey priKey = JwtUtil.readPrivateKeyFromFile(privateKeyPath, algorithm);
-
-        if (priKey != null && pubKey != null) {
-            final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) pubKey, (RSAPrivateKey) priKey);
-            final JWTCreator.Builder builder = JWT.create().withIssuer("easy");
-            for (final Map.Entry<String, String> claim : getUserClaims((EmployeeModel) userService.getUserForUID(USERNAME)).entrySet()) {
-                builder.withClaim(claim.getKey(), claim.getValue());
-            }
-            builder.withIssuedAt(Calendar.getInstance().getTime());
-            final Date now = new Date();
-            final Calendar c = Calendar.getInstance();
-            c.setTime(now);
-            if (expired) {
-                c.add(Calendar.SECOND, -expirySeconds);
-            } else {
-                c.add(Calendar.SECOND, expirySeconds);
-            }
-            builder.withExpiresAt(c.getTime());
-            return builder.sign(rsa512);
-        }
-        return null;
-    }
-
-    private Map<String, String> getUserClaims(final EmployeeModel employeeModel) {
-        final Map<String, String> claims = new HashMap<>();
-        claims.put("uid", employeeModel.getUid());
-        return claims;
+    private String authenticateWithJwt() {
+    	Map<String, String> claims = new HashMap<>();
+    	claims.put("uid", USERNAME);
+    	claims.put("catalogversions", "[100, 200]");
+        return easyLoginService.jwtAuthentication(USERNAME, PASSWORD, claims);
     }
 
     private File uploadFile() {
