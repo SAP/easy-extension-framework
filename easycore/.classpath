@@ -20,6 +20,6 @@
 	<classpathentry kind="lib" path="resources"/>
 	<classpathentry kind="lib" path="lib/jaxb-core-2.3.0.1.jar"/>
 	<classpathentry kind="lib" path="lib/gson-2.9.0.jar"/>
-	<classpathentry kind="lib" path="lib/java-jwt-3.11.0.jar" sourcepath="/var/folders/84/5n74m_hn2017cn859gm_8t080000gn/T/.org.sf.feeling.decompiler1665115540056/source/java-jwt-3.11.0-sources.jar"/>
+	<classpathentry kind="lib" path="lib/java-jwt-3.11.0.jar"/>
 	<classpathentry kind="output" path="eclipsebin/notused"/>
 </classpath>
