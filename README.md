@@ -5,6 +5,7 @@ See [Dev setup of Easy Backoffice](./docs/INSTALL.md).
 Here we document the integration between SAP Commerce Backoffice and Easy Backoffice SPA:  
 - [Easy Backoffice Perspective](./docs/EASY_BACKOFFICE_PERSPECTIVE.md)
 - [Backoffice action button and View Orders pop-up](./docs/ORDERS.md)
+- [Dynamic side navigation](./docs/SIDENAV.md)
 
 # User Roles
 The extension allows roles for two kind of users:
