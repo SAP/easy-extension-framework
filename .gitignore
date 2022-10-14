@@ -12,6 +12,8 @@ extensioninfo.xsd
 platformhome.properties
 # IDE
 .idea
+.classpath.bak
+.springBeans
 # GRADLE BUILD
 .gradle
 build

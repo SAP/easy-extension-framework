@@ -28,6 +28,7 @@ import org.springframework.session.web.http.DefaultCookieSerializer;
 
 import com.google.gson.Gson;
 import com.hybris.cockpitng.util.web.authorization.ResetConfigurationAuthenticationSuccessHandler;
+import com.sap.cx.boosters.easy.core.easytype.utils.EasyJwt;
 import com.sap.cx.boosters.easy.core.service.EasyLoginService;
 
 /**
@@ -51,15 +52,16 @@ public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extend
 
     @Override
     public void onAuthenticationSuccess(final HttpServletRequest request, final HttpServletResponse response, final Authentication authentication) throws ServletException, IOException {
-        // Create JWT Token for the logged in backoffice user
-		  final String jwtToken = easyLoginService.jwtCreateToken(getUserClaims());
-		 LOG.info("Jwt Token Created ");
+
+		 // Create a JWT or the logged in backoffice user
+		 final EasyJwt jwt = easyLoginService.generateEasyJwt(getUserClaims());
+		 LOG.info("Jwt created ");
 		 LOG.info("Before Setting Cookie");
-		 jwtCookieSerializer.writeCookieValue(new CookieSerializer.CookieValue(request, response, jwtToken));
+		 jwtCookieSerializer.writeCookieValue(new CookieSerializer.CookieValue(request, response, jwt.getToken()));
 		 LOG.info("After Setting Cookie");
 
 		 // Unless same domains are used and cookies can be shared, will have to rely on storing the jwt token in the session context
-		 sessionService.setAttribute("jwtToken-backoffice", jwtToken);
+		 sessionService.setAttribute("jwtToken-backoffice", jwt.getToken());
 
 		 super.onAuthenticationSuccess(request, response, authentication);
     }
