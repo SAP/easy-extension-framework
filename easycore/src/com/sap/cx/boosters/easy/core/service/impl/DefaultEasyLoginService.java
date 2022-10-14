@@ -4,6 +4,11 @@
 
 package com.sap.cx.boosters.easy.core.service.impl;
 
+import de.hybris.platform.core.GenericCondition;
+import de.hybris.platform.core.GenericQuery;
+import de.hybris.platform.core.GenericSearchField;
+import de.hybris.platform.core.Operator;
+import de.hybris.platform.genericsearch.GenericSearchService;
 import de.hybris.platform.jalo.user.User;
 import de.hybris.platform.jalo.user.UserManager;
 import de.hybris.platform.persistence.security.EJBPasswordEncoderNotFoundException;
@@ -11,6 +16,7 @@ import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.user.UserService;
 
+import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.configuration.Configuration;
@@ -18,7 +24,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.sap.cx.boosters.easy.core.easytype.utils.impl.PemUtils;
+import com.sap.cx.boosters.easy.core.easytype.utils.EasyJwt;
+import com.sap.cx.boosters.easy.core.easytype.utils.impl.JwtUtils;
+import com.sap.cx.boosters.easy.core.model.EasyJwtBlackListModel;
 import com.sap.cx.boosters.easy.core.service.EasyLoginService;
 
 
@@ -38,9 +46,34 @@ public class DefaultEasyLoginService implements EasyLoginService
 	private ModelService modelService;
 	private UserManager userManager;
 	private ConfigurationService configurationService;
+	private GenericSearchService genericSearchService;
 
 	@Override
-	public String jwtCreateToken(final Map<String, String> claims)
+	public EasyJwt generateEasyJwtFromString(final String jwt)
+	{
+		final Configuration configuration = configurationService.getConfiguration();
+		final String publicKeyPath = configuration.getString(CONFIGURATION_JWT_PUBLICKEYPATH, StringUtils.EMPTY);
+		final String algorithm = configuration.getString(CONFIGURATION_JWT_ALGORITHM, DEFAULT_JWT_ALGORITHM);
+
+		final EasyJwt easyJwt = JwtUtils.generateEasyJwt(jwt, publicKeyPath, algorithm, JWT_ISSUER);
+
+		// Check if token is blacklisted
+		final GenericQuery query = new GenericQuery(EasyJwtBlackListModel._TYPECODE);
+		final GenericSearchField tokenField = new GenericSearchField(EasyJwtBlackListModel._TYPECODE, EasyJwtBlackListModel.TOKEN);
+		final GenericCondition condition = GenericCondition.createConditionForValueComparison(tokenField, Operator.EQUAL,
+				easyJwt.getToken());
+		query.addCondition(condition);
+		final List<EasyJwtBlackListModel> blackListResult = genericSearchService.<EasyJwtBlackListModel> search(query).getResult();
+		if (!blackListResult.isEmpty())
+		{
+			easyJwt.setValid(false);
+		}
+
+		return easyJwt;
+	}
+
+	@Override
+	public EasyJwt generateEasyJwt(final Map<String, String> claims)
 	{
 		final Configuration configuration = configurationService.getConfiguration();
 		final String privateKeyPath = configuration.getString(CONFIGURATION_JWT_PRIVATEKEYPATH, StringUtils.EMPTY);
@@ -48,19 +81,20 @@ public class DefaultEasyLoginService implements EasyLoginService
 		final String algorithm = configuration.getString(CONFIGURATION_JWT_ALGORITHM, DEFAULT_JWT_ALGORITHM);
 		final int expirySeconds = configuration.getInt(CONFIGURATION_JWT_EXPIRY, DEFAULT_JWT_EXPIRY);
 
-		return PemUtils.generateJwtToken(privateKeyPath, publicKeyPath, algorithm, JWT_ISSUER, expirySeconds, claims);
+		return JwtUtils.generateEasyJwt(privateKeyPath, publicKeyPath, algorithm, JWT_ISSUER, expirySeconds, claims);
 	}
 
 	@Override
-	public String jwtAuthentication(final String username, final String password, final Map<String, String> claims)
+	public EasyJwt authenticateAndGenerateJwt(final String username, final String password, final Map<String, String> claims)
 	{
-		String jwt = null;
+		EasyJwt jwt = new EasyJwt();
+
 		final User user = modelService.getSource(userService.getUserForUID(username));
 		try
 		{
 			if (userManager.checkPassword(user, password))
 			{
-				jwt = jwtCreateToken(claims);
+				jwt = generateEasyJwt(claims);
 			}
 		}
 		catch (final EJBPasswordEncoderNotFoundException e)
@@ -72,13 +106,16 @@ public class DefaultEasyLoginService implements EasyLoginService
 	}
 
 	@Override
-	public boolean jwtValidate(final String jwt, final Map<String, String> claims)
+	public void addJwtToBlacklist(final String jwt)
 	{
-		final Configuration configuration = configurationService.getConfiguration();
-		final String publicKeyPath = configuration.getString(CONFIGURATION_JWT_PUBLICKEYPATH, StringUtils.EMPTY);
-		final String algorithm = configuration.getString(CONFIGURATION_JWT_ALGORITHM, DEFAULT_JWT_ALGORITHM);
-
-		return PemUtils.validateJwtToken(jwt, publicKeyPath, algorithm, JWT_ISSUER, claims);
+		final EasyJwt easyJwt = generateEasyJwtFromString(jwt);
+		if (easyJwt.isValid())
+		{
+			final EasyJwtBlackListModel easyJwtBlacklist = modelService.create(EasyJwtBlackListModel.class);
+			easyJwtBlacklist.setToken(easyJwt.getToken());
+			easyJwtBlacklist.setExpiryDate(easyJwt.getExpireTime());
+			modelService.save(easyJwtBlacklist);
+		}
 	}
 
 	public void setUserService(final UserService userService)
@@ -99,5 +136,10 @@ public class DefaultEasyLoginService implements EasyLoginService
 	public void setConfigurationService(final ConfigurationService configurationService)
 	{
 		this.configurationService = configurationService;
+	}
+
+	public void setGenericSearchService(final GenericSearchService genericSearchService)
+	{
+		this.genericSearchService = genericSearchService;
 	}
 }

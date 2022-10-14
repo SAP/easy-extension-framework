@@ -121,5 +121,26 @@
 				</index>
 			</indexes>
 		</itemtype>
+		
+		<itemtype code="EasyJwtBlackList" generate="true" autocreate="true">
+			<description>Blacklist for easy generated JWTs</description>
+			<deployment table="easyjwtblacklist" typecode="22203"/>
+			<attributes>
+				<attribute type="java.lang.String" qualifier="token">
+					<description>token</description>
+					<modifiers unique="true" initial="true" write="false"/>
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>
+				<attribute type="java.util.Date" qualifier="expiryDate">
+					<description>expiry date</description>
+					<modifiers initial="true" write="false"/>
+					<persistence type="property" />
+				</attribute>
+			</attributes>
+		</itemtype>		
 	</itemtypes>
 </items>
