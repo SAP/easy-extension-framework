@@ -1,0 +1,30 @@
+*DS_Store
+**classes/
+**gensrc/
+**eclipsebin/
+**dist/
+*_bof.jar
+pom.xml
+hmc.xsd
+beans.xsd
+items.xsd
+extensioninfo.xsd
+platformhome.properties
+# IDE
+.idea
+.classpath.bak
+.springBeans
+# GRADLE BUILD
+.gradle
+build
+# HYBRIS PLATFORM FILES
+hybris/bin/platform
+hybris/bin/modules
+hybris/config/licence/installedSaplicenses.properties
+hybris/data
+hybris/log
+hybris/roles
+hybris/temp
+eclipsebin*
+easybackoffice/build.xml
+easybackoffice/resources/easybackoffice/easybackoffice-testclasses.xml

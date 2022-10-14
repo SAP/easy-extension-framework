@@ -1,0 +1,14 @@
+<action-definition id="com.sap.cx.boosters.easy.core.action.updatebackofficeconfig"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
+
+    <name>Update Backoffice Config</name>
+    <description>Update Backoffice Config</description>
+    <author>SAP</author>
+    <version>0.1</version>
+
+    <actionClassName>com.sap.cx.boosters.easy.easybackoffice.widgets.actions.UpdateBackofficeConfigAction</actionClassName>
+
+    <iconUri>icons/settings-icon.png</iconUri>
+    <iconDisabledUri>icons/settings-icon.png</iconDisabledUri>
+</action-definition>
