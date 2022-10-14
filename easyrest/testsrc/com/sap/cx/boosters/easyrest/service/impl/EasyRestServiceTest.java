@@ -28,6 +28,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.springframework.http.HttpHeaders;
 
+import com.sap.cx.boosters.easy.core.easytype.utils.EasyJwt;
 import com.sap.cx.boosters.easy.core.service.EasyLoginService;
 
 import de.hybris.bootstrap.annotations.IntegrationTest;
@@ -366,6 +367,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Test
     public void test_jwt_auth() {
+
     	when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
@@ -386,6 +388,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Test
     public void test_jwt_auth_expired() {       
+        
     	when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
@@ -412,6 +415,23 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .statusCode(401); 
     }
 
+    @Test
+    public void test_jwt_logout() throws Exception {
+        
+        String jwtToken = authenticateWithJwt();
+        assertNotNull(jwtToken);
+
+        easyLoginService.addJwtToBlacklist(jwtToken);
+        
+        given()
+        .header("Authorization", "Bearer " + jwtToken)
+        .when()
+        .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
+        .then()
+        .body(equalTo("{\"message\":\"Invalid token\"}"))
+        .statusCode(401);   
+    }
+    
     @Test
     public void
     test_no_auth() {
@@ -508,7 +528,8 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     	Map<String, String> claims = new HashMap<>();
     	claims.put("uid", USERNAME);
     	claims.put("catalogversions", "[100, 200]");
-        return easyLoginService.jwtAuthentication(USERNAME, PASSWORD, claims);
+        EasyJwt jwt = easyLoginService.authenticateAndGenerateJwt(USERNAME, PASSWORD, claims);
+    	return jwt.getToken();
     }
 
     private File uploadFile() {

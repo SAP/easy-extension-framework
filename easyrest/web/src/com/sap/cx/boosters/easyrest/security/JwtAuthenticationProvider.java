@@ -4,9 +4,21 @@
 
 package com.sap.cx.boosters.easyrest.security;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.sap.cx.boosters.easy.core.easytype.utils.EasyJwt;
 import com.sap.cx.boosters.easy.core.service.EasyLoginService;
+
 import de.hybris.platform.catalog.model.CatalogVersionModel;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.core.model.user.UserModel;
@@ -18,17 +30,6 @@ import de.hybris.platform.servicelayer.search.SearchResult;
 import de.hybris.platform.servicelayer.session.SessionExecutionBody;
 import de.hybris.platform.servicelayer.session.SessionService;
 import de.hybris.platform.servicelayer.user.UserService;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class JwtAuthenticationProvider implements AuthenticationProvider {
 
@@ -45,13 +46,13 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
 
-    	final Map<String, String> claims = new HashMap<>();
-    	if(!getEasyLoginService().jwtValidate((String) authentication.getCredentials(), claims))
+    	final EasyJwt jwt = getEasyLoginService().generateEasyJwtFromString((String) authentication.getCredentials());
+    	if(!jwt.isValid())
     	{
     		throw new BadCredentialsException(NOT_VALID);
     	}
     	
-        final String userId = claims.get("uid");  
+        final String userId = jwt.getClaims().get("uid");  
         final List<SimpleGrantedAuthority> authList = new ArrayList<>();
 
         //set session user
@@ -59,7 +60,7 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
         getUserService().setCurrentUser(currentUserModel);
 
         if (!getUserService().isAdmin(currentUserModel) && currentUserModel instanceof EmployeeModel) {
-        	final Collection<Long> catalogVersionPks = getCatalogVersionPks(claims.get("catalogversions"));
+        	final Collection<Long> catalogVersionPks = getCatalogVersionPks(jwt.getClaims().get("catalogversions"));
             final FlexibleSearchQuery query = new FlexibleSearchQuery("select {pk} from {catalogversion} where {pk} in (?pks)");
             query.addQueryParameter("pks", catalogVersionPks);
 
