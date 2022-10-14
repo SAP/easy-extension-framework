@@ -8,7 +8,6 @@
 .idea
 hybris4intellij.properties
 # HYBRIS GENERATED FILES #
-pom.xml
 hmc.xsd
 beans.xsd
 items.xsd
