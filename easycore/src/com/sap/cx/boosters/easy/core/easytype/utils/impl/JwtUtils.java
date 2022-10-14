@@ -37,30 +37,36 @@ import com.auth0.jwt.exceptions.JWTCreationException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import com.sap.cx.boosters.easy.core.easytype.utils.EasyJwt;
 
-public class PemUtils {
-    private static final Logger LOG = Logger.getLogger(PemUtils.class);
+public class JwtUtils {
+    private static final Logger LOG = Logger.getLogger(JwtUtils.class);
 
-    private PemUtils() {
+    private JwtUtils() {
         // Not implemented
     }
 
-	 public static String generateJwtToken(final String privateKeyPath, final String publicKeyPath, final String algorithm,
+	 public static EasyJwt generateEasyJwt(final String privateKeyPath, final String publicKeyPath, final String algorithm,
 			 final String issuer, final int expirySeconds, final Map<String, String> claims)
 	 {
-		 String jwt = null;
+		 final EasyJwt jwt = new EasyJwt();
+
 		 try
 		 {
 			 final PrivateKey privateKey = readPrivateKeyFromFile(privateKeyPath, algorithm);
 			 final PublicKey publicKey = readPublicKeyFromFile(publicKeyPath, algorithm);
+			 final Date expiryTime = generateExpireTime(expirySeconds);
 
 			 final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) publicKey, (RSAPrivateKey) privateKey);
 			 final Builder builder = JWT.create().withIssuer(issuer);
 			 builder.withIssuedAt(Calendar.getInstance().getTime());
-			 builder.withExpiresAt(generateExpireTime(expirySeconds));
+			 builder.withExpiresAt(expiryTime);
 			 claims.entrySet().stream().forEach(claim -> builder.withClaim(claim.getKey(), claim.getValue()));
 
-			 jwt = builder.sign(rsa512);
+			 jwt.setValid(true);
+			 jwt.setToken(builder.sign(rsa512));
+			 jwt.setClaims(claims);
+			 jwt.setExpireTime(expiryTime);
 		 }
 		 catch (final JWTCreationException | IOException exception)
 		 {
@@ -140,11 +146,12 @@ public class PemUtils {
 		 return c.getTime();
 	 }
 
-	 public static boolean validateJwtToken(final String authToken, final String publicKeyPath, final String algorithm,
-			 final String jwtIssuer,
-			 final Map<String, String> claims)
+	 public static EasyJwt generateEasyJwt(final String authToken, final String publicKeyPath, final String algorithm,
+			 final String jwtIssuer)
 	 {
-		 boolean valid = false;
+		 final EasyJwt jwt = new EasyJwt();
+		 jwt.setToken(authToken);
+
 		 try
 		 {
 			 final PublicKey publicKey = readPublicKeyFromFile(publicKeyPath, algorithm);
@@ -153,8 +160,9 @@ public class PemUtils {
 				 final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) publicKey, null);
 				 final JWTVerifier verifier = JWT.require(rsa512).withIssuer(jwtIssuer).build();
 				 final DecodedJWT decodedJwt = verifier.verify(authToken);
-				 decodedJwt.getClaims().entrySet().stream().forEach(claim -> claims.put(claim.getKey(), claim.getValue().asString()));
-				 valid = true;
+				 decodedJwt.getClaims().entrySet().stream()
+						 .forEach(claim -> jwt.getClaims().put(claim.getKey(), claim.getValue().asString()));
+				 jwt.setValid(true);
 			 }
 			 else
 			 {
@@ -171,7 +179,7 @@ public class PemUtils {
 			 LOG.debug("Token validation failed: ", exception);
 		 }
 
-		 return valid;
+		 return jwt;
 	 }
 
 }

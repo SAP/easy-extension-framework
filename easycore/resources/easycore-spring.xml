@@ -100,5 +100,6 @@
 		<property name="modelService" ref="modelService"/>
 		<property name="userManager" ref="core.userManager"/>
 		<property name="configurationService" ref="configurationService"/>
+		<property name="genericSearchService" ref="genericSearchService"/>
     </bean>
 </beans>
