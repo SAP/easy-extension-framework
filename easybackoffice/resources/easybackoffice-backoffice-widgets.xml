@@ -16,7 +16,7 @@
         <widget id="easybackofficemodal"
                 widgetDefinitionId="com.sap.cx.boosters.easy.easybackoffice.widgets.easybackofficemodal"
                 slotId="cockpitWidgetChildrenInvisible" title="Easy Backoffice Modal" template="true">
-            <setting key="_width" type="String">600px</setting>
+            <setting key="_width" type="String">1200px</setting>
             <setting key="_height" type="String">500px</setting>
             <virtual-sockets/>
         </widget>

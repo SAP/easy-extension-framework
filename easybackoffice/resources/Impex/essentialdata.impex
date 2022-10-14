@@ -26,37 +26,12 @@ INSERT_UPDATE EasyRest; Name[unique = true]               ; easyRestGroup(name);
                       ; easybackofficeauth                ; EasyBackoffice     ; easybackofficeauth                    ; true ; false ; GET         ; JWT                       ; NONE        ; TEXT             ;                   ;                   ;         ; "return response" ;
 
                       ; easybackofficegetorders           ; EasyBackoffice     ; easybackofficegetorders/{customerUID} ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "
-                            import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
-                            import de.hybris.platform.core.enums.OrderStatus
                             import de.hybris.platform.commercefacades.order.data.OrderData;
-                            import de.hybris.platform.commercefacades.user.data.CustomerData;
+                            import de.hybris.platform.commercefacades.user.data.CustomerData
+                            import de.hybris.platform.core.model.user.CustomerModel;
+
                             import java.util.stream.Collectors
                             import com.google.gson.Gson
-
-                            impersonationService.executeInContext(new ImpersonationContext(), {
-                              customerUID = pathParameters.customerUID
-                              customerModel = userService.getUserForUID(customerUID)
-
-                              customerData = customerFacade.getUserForUID(customerUID)
-                              customerData.setDefaultBillingAddress(addressConverter.convert(customerModel.getDefaultPaymentAddress()))
-                              customerData.setDefaultShippingAddress(addressConverter.convert(customerModel.getDefaultShipmentAddress()))
-
-                              orderDataList = customerAccountService.getOrderList(
-                                  customerModel,
-                                  baseStoreService.getBaseStoreForUid('base store 1'),
-                                  [] as OrderStatus[])
-                                  .stream()
-                                  .map({orderConverter.convert(it)})
-                                  .collect(Collectors.toList())
-
-                              ordersData = new OrdersData()
-                              ordersData.setCustomerData(customerData)
-                              ordersData.setOrderDataList(orderDataList)
-
-                              response.body = new Gson().toJson(ordersData)
-                            })
-
-                            return responseCode
 
                             class OrdersData {
                                 private CustomerData customerData;
@@ -77,7 +52,25 @@ INSERT_UPDATE EasyRest; Name[unique = true]               ; easyRestGroup(name);
                                 public void setOrderDataList(List<OrderData> orderDataList) {
                                     this.orderDataList = orderDataList;
                                 }
-                            }                    
+                            }
+
+                            customerUID = pathParameters.customerUID
+                            customer = (CustomerModel) userService.getUserForUID(customerUID)
+
+                            customerData = customerFacade.getUserForUID(customerUID)
+
+                            orderDataList = customer.getOrders().stream()
+                                    .map({ orderConverter.convert(it) })
+                                    .collect(Collectors.toList())
+
+                            ordersData = new OrdersData()
+                            ordersData.setCustomerData(customerData)
+                            ordersData.setOrderDataList(orderDataList)
+
+                            response.body = new Gson().toJson(ordersData)
+
+
+                            return response
                         "
                       ; easybackofficesidenav             ; EasyBackoffice     ; easybackofficesidenav                 ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "
                         response.""responseCode"" = 200;
