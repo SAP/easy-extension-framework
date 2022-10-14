@@ -1,0 +1,1 @@
+window.onload=function(){var e=SwaggerUIBundle({url:swaggerContext,dom_id:"#swagger-ui",deepLinking:!0,displayRequestDuration:!0,presets:[SwaggerUIBundle.presets.apis,SwaggerUIStandalonePreset],plugins:[SwaggerUIBundle.plugins.DownloadUrl],layout:"StandaloneLayout"});window.ui=e};
