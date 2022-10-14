@@ -7,7 +7,13 @@
 *.springBeans.new
 .idea
 hybris4intellij.properties
+
+#Hybris Installer Related
+installer/*
+
 # HYBRIS GENERATED FILES #
+pom.xml
+build.xml
 hmc.xsd
 beans.xsd
 items.xsd
@@ -24,8 +30,11 @@ extensioninfo.xsd
 **eclipsebin/
 **dist/
 lib
+# IDE
+.idea
+.classpath.bak
+.springBeans
 .DS_Store
-build.xml
 # SONAR
 .scannerwork
 # GRADLE BUILD
