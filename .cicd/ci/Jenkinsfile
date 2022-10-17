@@ -1,3 +1,3 @@
 @Library("cx-boosters-shared-lib") _
 
-ciPipeline(jdkName: 'sapmachine-17') {}
+cxBoostersPipelineCI(jdkName: 'sapmachine-17')
