@@ -37,9 +37,10 @@
         <property name="cookieMaxAge" value="3600"/>
     </bean>
 
-    <alias name="easyBackofficeLogoutSuccessHandler" alias="logoutSuccessHandler"/>
-    <bean id="easyBackofficeLogoutSuccessHandler"
-          class="com.sap.cx.boosters.easy.easybackoffice.web.authentication.EasyBackofficeLogoutSuccessHandler"/>
+    <bean id="easyBackofficeLogoutSuccessHandler" lazy-init="false"
+          class="com.sap.cx.boosters.easy.easybackoffice.web.authentication.EasyBackofficeLogoutSuccessHandler">
+		<property name="easyLoginService" ref="easyLoginService"/>
+    </bean>
 
 
     <alias name="defaultBackofficeConfigUpdateService" alias="backofficeConfigUpdateService"/>
