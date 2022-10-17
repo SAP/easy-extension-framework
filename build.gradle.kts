@@ -1,6 +1,6 @@
 plugins {
     `java-library`
-    id("com.sap.cx.boosters.commerce-gradle-plugin") version ("0.1.2")
+    id("com.sap.cx.boosters.commerce-gradle-plugin") version ("0.1.3-SNAPSHOT")
 }
 
 import mpern.sap.commerce.build.tasks.HybrisAntTask
@@ -26,12 +26,4 @@ repositories {
 
 tasks.named<HybrisAntTask>("alltests") {
     antProperty("testclasses.packages", "com.sap.cx.boosters.easyrest.AllEasyRestTests,com.sap.cx.boosters.easyrest.service.impl.EasyRestServiceIntegrationTest,com.sap.cx.boosters.easy.core,com.sap.cx.boosters.easy.easybackoffice")
-}
-
-publishing {
-    publications {
-        create<MavenPublication>("mavenJava") {
-            from(components["java"])
-        }
-    }
 }
