@@ -99,7 +99,41 @@ jsonSwagger = groovy.json.JsonOutput.toJson(openAPI);
 response.body = jsonSwagger;
 
 return response";;;;;;
+                        ;easyLogin;Default;easyLogin;true;POST;NONE;JSON;JSON;"import groovy.json.JsonBuilder
 
+def response = [:]
+def builder = new JsonBuilder()
+def claims = [:]
+
+def username = body.username
+def password = body.password
+
+response.'responseCode' = 401
+if(username && password)
+{
+  def userService = spring.getBean('userService')
+  def user = userService.getUserForUID(username)
+  claims.uid = user.uid
+  
+  if (!userService.isAdmin(user) && user instanceof de.hybris.platform.core.model.user.EmployeeModel) {
+    claims.catalogversions = []
+  }
+
+  def easyLoginService = spring.getBean('easyLoginService')
+  def jwt = easyLoginService.authenticateAndGenerateJwt(username, password, claims)
+
+  if(jwt.isValid())
+  {
+    response.'responseCode' = 200
+    builder {
+      token jwt.getToken()
+    }
+  }
+}
+
+response.'body' = builder.toString()
+
+return response";;;;;;
 
 INSERT_UPDATE OAuthClientDetails;clientId[unique=true];resourceIds;scope;authorizedGrantTypes;authorities;clientSecret
 #;<YOUR_OAUTH_CLIENT_ID>;<RESOURCE_ID>;<SCOPE>;<GRANT TYPES>;<AUTHORITIES>;<CLIENT_SECRET>
