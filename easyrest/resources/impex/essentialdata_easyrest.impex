@@ -101,6 +101,7 @@ response.body = jsonSwagger;
 return response";;;;;;
                         ;easyLogin;Default;easyLogin;true;POST;NONE;JSON;JSON;"import groovy.json.JsonBuilder
 
+def log = org.slf4j.LoggerFactory.getLogger('easyrest')
 def response = [:]
 def builder = new JsonBuilder()
 def claims = [:]
@@ -112,26 +113,40 @@ response.'responseCode' = 401
 if(username && password)
 {
   def userService = spring.getBean('userService')
-  def user = userService.getUserForUID(username)
-  claims.uid = user.uid
+  try {
+  	def user = userService.getUserForUID(username)
+ 	claims.uid = user.uid
   
-  if (!userService.isAdmin(user) && user instanceof de.hybris.platform.core.model.user.EmployeeModel) {
-    claims.catalogversions = []
-  }
-
-  def easyLoginService = spring.getBean('easyLoginService')
-  def jwt = easyLoginService.authenticateAndGenerateJwt(username, password, claims)
-
-  if(jwt.isValid())
-  {
-    response.'responseCode' = 200
-    builder {
-      token jwt.getToken()
-    }
+	if (!userService.isAdmin(user) && user instanceof de.hybris.platform.core.model.user.EmployeeModel) {
+		claims.catalogversions = []
+	}
+	
+	def easyLoginService = spring.getBean('easyLoginService')
+	def jwt = easyLoginService.authenticateAndGenerateJwt(username, password, claims)
+	
+	if(jwt.isValid())
+	{
+		response.'responseCode' = 200
+	    builder {
+	      token jwt.getToken()
+	    }
+	}	
+  } catch(e) {
+  	log.error('EasyLogin error', e)
   }
 }
 
 response.'body' = builder.toString()
+
+return response";;;;;;
+                        ;easyLogout;Default;easyLogout;true;POST;JWT;JSON;JSON;"import groovy.json.JsonBuilder
+
+def easyLoginService = spring.getBean('easyLoginService')
+easyLoginService.addJwtToBlacklist(headers.authorization.takeAfter('Bearer '))
+
+def response = [:]
+response.'responseCode' = 200
+response.'body' = null
 
 return response";;;;;;
 
