@@ -1,5 +1,5 @@
 general:
-  productiveBranch: 'main'
+  productiveBranch: 'PR-16'
   vaultAppRoleTokenCredentialsId: 'vault-approle-role-id-3176-16316'
   vaultAppRoleSecretTokenCredentialsId: 'vault-approle-secret-id-accessor-3176-16316'
   vaultPipelineName: 'PIPELINE-16316'
