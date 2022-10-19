@@ -6,5 +6,7 @@ general:
 steps:
   fortifyExecuteScan:
     projectName: 'easy-extensibility-framework'
+  checkmarxExecuteScan:
+    projectName: 'easy-extensibility-framework'
   sapCumulusUpload:
     pipelineId: '8856e0a9-d9e6-4057-8eef-2f69f679ce39'
