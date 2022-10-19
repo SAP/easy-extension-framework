@@ -100,6 +100,5 @@ response.body = jsonSwagger;
 
 return response";;;;;;
 
-
 INSERT_UPDATE OAuthClientDetails;clientId[unique=true];resourceIds;scope;authorizedGrantTypes;authorities;clientSecret
 #;<YOUR_OAUTH_CLIENT_ID>;<RESOURCE_ID>;<SCOPE>;<GRANT TYPES>;<AUTHORITIES>;<CLIENT_SECRET>
