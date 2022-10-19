@@ -4,13 +4,10 @@ general:
   vaultAppRoleSecretTokenCredentialsId: 'vault-approle-secret-id-accessor-3176-16316'
   vaultPipelineName: 'PIPELINE-16316'
 stages:
-  Security:
-    checkmarxExecuteScan: true
 steps:
   fortifyExecuteScan:
     projectName: 'easy-extensibility-framework'
   checkmarxExecuteScan:
     projectName: 'easy-extensibility-framework'
-    verbose: true
   sapCumulusUpload:
     pipelineId: '8856e0a9-d9e6-4057-8eef-2f69f679ce39'
