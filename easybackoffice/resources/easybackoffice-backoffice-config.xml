@@ -68,11 +68,65 @@
 		</n:explorer-tree>
 	</context>
 	
+	<context type="EasyBackofficePage" component="listview" merge-by="type">
+		<list-view:list-view xmlns:list-view="http://www.hybris.com/cockpitng/component/listView">
+			<list-view:column qualifier="code"/>
+			<list-view:column qualifier="name"/>
+		</list-view:list-view>
+	</context>	
+	
 	<context type="EasyBackofficeWidget" component="listview" merge-by="type">
 		<list-view:list-view xmlns:list-view="http://www.hybris.com/cockpitng/component/listView">
 			<list-view:column qualifier="code"/>
 			<list-view:column qualifier="name"/>
 		</list-view:list-view>
+	</context>
+	
+		<context component="create-wizard" type="EasyBackofficePage">
+		<wz:flow id="easybackofficewidget-create-wizard"
+				 title="create.easybackoffice.widget.title">
+			<wz:prepare id="easybackofficewidgetprepare">
+				<wz:initialize property="newItem" type="ctx.TYPE_CODE" />
+			</wz:prepare>
+			<wz:step id="step1" label="create.easybackoffice.widget.essential.label" >
+				<wz:content id="step1.content">
+					<wz:property-list root="newItem">
+						<wz:property qualifier="code"  type="java.lang.String" />
+						<wz:property qualifier="name"  type="java.lang.String" />
+					</wz:property-list>
+				</wz:content>
+				<wz:navigation id="step1.navigation">
+					<wz:cancel />
+					<wz:next visible="newItem.name != null AND newItem.code != null"/>
+				</wz:navigation>
+			</wz:step>
+			<wz:step id="step2" label="create.easybackoffice.widget.angularTemplate.label" >
+				<wz:content id="step2.content">
+					<wz:property-list root="newItem">
+						<wz:property qualifier="template" editor="com.hybris.cockpitng.editor.defaulttext" />
+					</wz:property-list>
+				</wz:content>
+				<wz:navigation id="step2.navigation">
+					<wz:cancel />
+					<wz:back/>
+					<wz:next/>
+				</wz:navigation>
+			</wz:step>
+			<wz:step id="step3" label="create.easybackoffice.widget.angularStyle.label" >
+				<wz:content id="step3.content">
+					<wz:property-list root="newItem">
+						<wz:property qualifier="styles"  editor="com.hybris.cockpitng.editor.defaulttext" />
+					</wz:property-list>
+				</wz:content>
+				<wz:navigation id="step3.navigation">
+					<wz:cancel />
+					<wz:back/>
+					<wz:done visible="newItem.name != null AND newItem.code != null AND newItem.template != null">
+						<wz:save property="newItem" />
+					</wz:done>
+				</wz:navigation>
+			</wz:step>
+		</wz:flow>
 	</context>
 	
 	<context component="create-wizard" type="EasyBackofficeWidget">
@@ -134,7 +188,42 @@
 		</wz:flow>
 	</context>
 	
-<context type="EasyBackofficeWidget" component="editor-area" merge-by="type">
+		<context type="EasyBackofficePage" component="editor-area" merge-by="type">
+		<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+			<editorArea:essentials>
+				<editorArea:essentialSection name="hmc.essential">
+					<editorArea:attribute qualifier="code"/>
+					<editorArea:attribute qualifier="name"/>
+				</editorArea:essentialSection>
+			</editorArea:essentials>
+			<editorArea:tab name="hmc_tab_easybackofficewidget_angulartemplate">
+				<editorArea:section name="hmc_section_easybackofficewidget_angulartemplate">
+					<editorArea:panel>
+						<editorArea:attribute qualifier="template" editor="com.hybris.cockpitng.editor.defaulttext">
+							<editorArea:editor-parameter>
+								<editorArea:name>rows</editorArea:name>
+								<editorArea:value>30</editorArea:value>
+							</editorArea:editor-parameter>
+						</editorArea:attribute>
+					</editorArea:panel>
+				</editorArea:section>
+			</editorArea:tab>
+			<editorArea:tab name="hmc_section_easybackofficewidget_angularstyle">
+				<editorArea:section name="hmc_section_easyangularcomponent_style">
+					<editorArea:panel>
+						<editorArea:attribute qualifier="styles" editor="com.hybris.cockpitng.editor.defaulttext">
+							<editorArea:editor-parameter>
+								<editorArea:name>rows</editorArea:name>
+								<editorArea:value>30</editorArea:value>
+							</editorArea:editor-parameter>
+						</editorArea:attribute>
+					</editorArea:panel>
+				</editorArea:section>
+			</editorArea:tab>
+		</editorArea:editorArea>
+	</context>	
+	
+	<context type="EasyBackofficeWidget" component="editor-area" merge-by="type">
 		<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
 			<editorArea:essentials>
 				<editorArea:essentialSection name="hmc.essential">
@@ -173,18 +262,6 @@
 							<editorArea:editor-parameter>
 								<editorArea:name>rows</editorArea:name>
 								<editorArea:value>30</editorArea:value>
-							</editorArea:editor-parameter>
-						</editorArea:attribute>
-					</editorArea:panel>
-				</editorArea:section>
-			</editorArea:tab>
-			<editorArea:tab name="hmc_tab_easybackofficewidget_childwidgets">
-				<editorArea:section name="hmc_section_easybackofficewidget_childwidgets">
-					<editorArea:panel>
-						<editorArea:attribute qualifier="childWidgets" editor="com.hybris.cockpitng.editor.extendedmultireferenceeditor">
-							<editorArea:editor-parameter>
-								<editorArea:name>rows</editorArea:name>
-								<editorArea:value>20</editorArea:value>
 							</editorArea:editor-parameter>
 						</editorArea:attribute>
 					</editorArea:panel>

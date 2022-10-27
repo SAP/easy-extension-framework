@@ -750,3 +750,42 @@ response.'responseCode' = 200
 response.'body' = null
 
 return response";;;;;;
+                        ;easybackofficewidgetpage;EasyBackoffice;easybackofficewidgetpage;true;false;GET;JWT;NONE;JSON;;;;"import groovy.json.JsonBuilder
+
+log = org.slf4j.LoggerFactory.getLogger('easyrest')
+def pageId = parameters.pageId
+
+def flexibleSearchService = spring.getBean('flexibleSearchService')
+def easyBackofficePage = flexibleSearchService.search('SELECT {pk} FROM {EasyBackofficePage} WHERE {code} = ?code', [code: pageId]).getResult().get(0)
+
+def builder = new JsonBuilder()
+builder {
+  template easyBackofficePage.template
+  style easyBackofficePage.styles
+}
+
+def response = [:]
+response.'responseCode' = 200
+response.'body' = builder.toString()
+
+return response"
+                        ;easybackofficewidget;EasyBackoffice;easybackofficewidget;true;false;GET;JWT;NONE;JSON;;;;"import groovy.json.JsonBuilder
+
+log = org.slf4j.LoggerFactory.getLogger('easyrest')
+def widgetId = parameters.widgetId
+
+def flexibleSearchService = spring.getBean('flexibleSearchService')
+def easyBackofficeWidget = flexibleSearchService.search('SELECT {pk} FROM {EasyBackofficeWidget} WHERE {code} = ?code', [code: widgetId]).getResult().get(0)
+
+def builder = new JsonBuilder()
+builder {
+  'class'  easyBackofficeWidget.angularClass
+  template easyBackofficeWidget.angularTemplate
+  style easyBackofficeWidget.angularStyles
+}
+
+def response = [:]
+response.'responseCode' = 200
+response.'body' = builder.toString()
+
+return response"
