@@ -1,3 +1,111 @@
+INSERT_UPDATE EasyBackofficeConfiguration;name[unique=true];priority;configuration;
+;Default;0;"{
+    ""sideNavSections"": [
+        {
+            ""text"": ""CORE"",
+            ""items"": [""dashboard""]
+        },
+        {
+            ""text"": ""INTERFACE"",
+            ""items"": [""layouts"", ""pages""]
+        },
+        {
+            ""text"": ""ADDONS"",
+            ""items"": [""charts"", ""tables""]
+        },
+        {
+            ""text"": ""CUSTOM"",
+            ""items"": [""widget"", ""search-widget"", ""configurable-search""]
+        }
+    ],
+    ""sideNavItems"": {
+        ""dashboard"": {
+            ""icon"": ""tachometer-alt"",
+            ""text"": ""Dashboard"",
+            ""link"": ""/dashboard""
+        },
+        ""layouts"": {
+            ""icon"": ""columns"",
+            ""text"": ""Layouts"",
+            ""submenu"": [
+                {
+                    ""text"": ""Static Navigation"",
+                    ""link"": ""/dashboard/static""
+                },
+                {
+                    ""text"": ""Light Sidenav"",
+                    ""link"": ""/dashboard/light""
+                }
+            ]
+        },
+        ""pages"": {
+            ""icon"": ""book-open"",
+            ""text"": ""Pages"",
+            ""submenu"": [
+                {
+                    ""text"": ""Authentication"",
+                    ""submenu"": [
+                        {
+                            ""text"": ""Login"",
+                            ""link"": ""/auth/login""
+                        },
+                        {
+                            ""text"": ""Register"",
+                            ""link"": ""/auth/register""
+                        },
+                        {
+                            ""text"": ""Forgot Password"",
+                            ""link"": ""/auth/forgot-password""
+                        }
+                    ]
+                },
+                {
+                    ""text"": ""Error"",
+                    ""submenu"": [
+                        {
+                            ""text"": ""401 Page"",
+                            ""link"": ""/error/401""
+                        },
+                        {
+                            ""text"": ""404 Page"",
+                            ""link"": ""/error/404""
+                        },
+                        {
+                            ""text"": ""500 Page"",
+                            ""link"": ""/error/500""
+                        }
+                    ]
+                }
+            ]
+        },
+        ""charts"": {
+            ""icon"": ""chart-area"",
+            ""text"": ""Charts"",
+            ""link"": ""/charts""
+        },
+        ""tables"": {
+            ""icon"": ""table"",
+            ""text"": ""Tables"",
+            ""link"": ""/tables""
+        },
+        ""widget"": {
+            ""icon"": ""columns"",
+            ""text"": ""Hello World"",
+            ""link"": ""/widget""
+        },
+            ""search-widget"": {
+            ""icon"": ""columns"",
+            ""text"": ""Search Orders"",
+            ""link"": ""/search-orders""
+        },
+            ""configurable-search"": {
+            ""icon"": ""columns"",
+            ""text"": ""Configurable Search"",
+            ""link"": ""/configurable-search""
+        }
+    }
+}";
+
 UPDATE GenericItem[processor = de.hybris.platform.commerceservices.impex.impl.ConfigPropertyImportProcessor]; pk[unique = true]
 $easySpabackofficeUrl = $config-easy.spabackoffice.url
 
@@ -72,116 +180,14 @@ INSERT_UPDATE EasyRest; Name[unique = true]               ; easyRestGroup(name);
 
                             return response
                         "
-                      ; easybackofficesidenav             ; EasyBackoffice     ; easybackofficesidenav                 ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "
-                        response.""responseCode"" = 200;
-                        response.""body"" = """"""
-                        {
-                            ""sideNavSections"": [
-                                {
-                                    ""text"": ""CORE"",
-                                    ""items"": [""dashboard""]
-                                },
-                                {
-                                    ""text"": ""INTERFACE"",
-                                    ""items"": [""layouts"", ""pages""]
-                                },
-                                {
-                                    ""text"": ""ADDONS"",
-                                    ""items"": [""charts"", ""tables""]
-                                },
-                                {
-                                    ""text"": ""CUSTOM"",
-                                    ""items"": [""widget"", ""search-widget"", ""configurable-search""]
-                                }
-                            ],
-                            ""sideNavItems"": {
-                                ""dashboard"": {
-                                    ""icon"": ""tachometer-alt"",
-                                    ""text"": ""Dashboard"",
-                                    ""link"": ""/dashboard""
-                                },
-                                ""layouts"": {
-                                    ""icon"": ""columns"",
-                                    ""text"": ""Layouts"",
-                                    ""submenu"": [
-                                        {
-                                            ""text"": ""Static Navigation"",
-                                            ""link"": ""/dashboard/static""
-                                        },
-                                        {
-                                            ""text"": ""Light Sidenav"",
-                                            ""link"": ""/dashboard/light""
-                                        }
-                                    ]
-                                },
-                                ""pages"": {
-                                    ""icon"": ""book-open"",
-                                    ""text"": ""Pages"",
-                                    ""submenu"": [
-                                        {
-                                            ""text"": ""Authentication"",
-                                            ""submenu"": [
-                                                {
-                                                    ""text"": ""Login"",
-                                                    ""link"": ""/auth/login""
-                                                },
-                                                {
-                                                    ""text"": ""Register"",
-                                                    ""link"": ""/auth/register""
-                                                },
-                                                {
-                                                    ""text"": ""Forgot Password"",
-                                                    ""link"": ""/auth/forgot-password""
-                                                }
-                                            ]
-                                        },
-                                        {
-                                            ""text"": ""Error"",
-                                            ""submenu"": [
-                                                {
-                                                    ""text"": ""401 Page"",
-                                                    ""link"": ""/error/401""
-                                                },
-                                                {
-                                                    ""text"": ""404 Page"",
-                                                    ""link"": ""/error/404""
-                                                },
-                                                {
-                                                    ""text"": ""500 Page"",
-                                                    ""link"": ""/error/500""
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                },
-                                ""charts"": {
-                                    ""icon"": ""chart-area"",
-                                    ""text"": ""Charts"",
-                                    ""link"": ""/charts""
-                                },
-                                ""tables"": {
-                                    ""icon"": ""table"",
-                                    ""text"": ""Tables"",
-                                    ""link"": ""/tables""
-                                },
-                                ""widget"": {
-                                    ""icon"": ""columns"",
-                                    ""text"": ""Hello World"",
-                                    ""link"": ""/widget""
-                                },
-                                 ""search-widget"": {
-                                    ""icon"": ""columns"",
-                                    ""text"": ""Search Orders"",
-                                    ""link"": ""/search-orders""
-                                },
-                                 ""configurable-search"": {
-                                    ""icon"": ""columns"",
-                                    ""text"": ""Configurable Search"",
-                                    ""link"": ""/configurable-search""
-                                }
-                            }
-                        }
-                        """""";
+                      ; easybackofficesidenav             ; EasyBackoffice     ; easybackofficesidenav                 ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "import groovy.json.JsonBuilder
+
+                        def easyBackofficeService = spring.getBean('easyBackofficeService')
+                        def builder = new JsonBuilder()
+                        builder.call(easyBackofficeService.getMergedConfiguration())
+
+                        response.""responseCode"" = 200
+                        response.""body"" = builder.toString()
                         return response
                         "
                       ; easybackofficeconfigurablesearch  ; EasyBackoffice     ; easybackofficeconfigurablesearch      ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "
