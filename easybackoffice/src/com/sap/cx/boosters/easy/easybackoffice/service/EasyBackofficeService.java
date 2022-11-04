@@ -7,5 +7,5 @@ import java.util.Map;
 
 public interface EasyBackofficeService
 {
-	Map<String, Object> getMergedConfiguration();
+	Map<String, Object> getConfiguration();
 }

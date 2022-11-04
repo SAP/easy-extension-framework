@@ -1,107 +1,134 @@
 INSERT_UPDATE EasyBackofficeConfiguration;name[unique=true];priority;configuration;
-;Default;0;"{
-    ""sideNavSections"": [
-        {
-            ""text"": ""CORE"",
-            ""items"": [""dashboard""]
-        },
-        {
-            ""text"": ""INTERFACE"",
-            ""items"": [""layouts"", ""pages""]
-        },
-        {
-            ""text"": ""ADDONS"",
-            ""items"": [""charts"", ""tables""]
-        },
-        {
-            ""text"": ""CUSTOM"",
-            ""items"": [""widget"", ""search-widget"", ""configurable-search""]
-        }
-    ],
-    ""sideNavItems"": {
-        ""dashboard"": {
-            ""icon"": ""tachometer-alt"",
-            ""text"": ""Dashboard"",
-            ""link"": ""/dashboard""
-        },
-        ""layouts"": {
-            ""icon"": ""columns"",
-            ""text"": ""Layouts"",
-            ""submenu"": [
-                {
-                    ""text"": ""Static Navigation"",
-                    ""link"": ""/dashboard/static""
-                },
-                {
-                    ""text"": ""Light Sidenav"",
-                    ""link"": ""/dashboard/light""
+;SideNavigation;0;"{
+    ""sideNavigationMenu"": {
+        ""sections"": {
+            ""core"":  {
+                ""priority"": 1000,
+                ""text"": ""CORE"",
+                ""items"": {
+                    ""dashboard"": {
+                        ""priority"": 1000,
+                        ""icon"": ""tachometer-alt"",
+                        ""text"": ""Dashboard"",
+                        ""link"": ""/dashboard""                        
+                    }
                 }
-            ]
-        },
-        ""pages"": {
-            ""icon"": ""book-open"",
-            ""text"": ""Pages"",
-            ""submenu"": [
-                {
-                    ""text"": ""Authentication"",
-                    ""submenu"": [
-                        {
-                            ""text"": ""Login"",
-                            ""link"": ""/auth/login""
-                        },
-                        {
-                            ""text"": ""Register"",
-                            ""link"": ""/auth/register""
-                        },
-                        {
-                            ""text"": ""Forgot Password"",
-                            ""link"": ""/auth/forgot-password""
+            },
+            ""interface"":  {
+                ""priority"": 900,
+                ""text"": ""INTERFACE"",
+                ""items"": {
+                    ""layouts"": {
+                        ""priority"": 1000,
+                        ""text"": ""Layouts"",
+                        ""icon"": ""columns"",
+                        ""items"": {
+                            ""static-navigation"": {
+                                ""priority"": 1000,
+                                ""text"": ""Static Navigation"",
+                                ""link"": ""/dashboard/static""
+                            },
+                            ""light-sidenav"": {
+                                ""priority"": 900,
+                                ""text"": ""Light Sidenav"",
+                                ""link"": ""/dashboard/light""
+                            }
                         }
-                    ]
-                },
-                {
-                    ""text"": ""Error"",
-                    ""submenu"": [
-                        {
-                            ""text"": ""401 Page"",
-                            ""link"": ""/error/401""
-                        },
-                        {
-                            ""text"": ""404 Page"",
-                            ""link"": ""/error/404""
-                        },
-                        {
-                            ""text"": ""500 Page"",
-                            ""link"": ""/error/500""
-                        }
-                    ]
+                                                
+                    },
+                    ""pages"": {
+                        ""priority"": 900,
+                        ""icon"": ""book-open"",
+                        ""text"": ""Pages"",
+                        ""items"": {
+                            ""authentication"": {
+                                ""priority"": 1000,
+                                ""text"": ""Authentication"",
+                                ""items"": {
+                                    ""login"": {
+                                        ""priority"": 1000,
+                                        ""text"": ""Login"",
+                                        ""link"": ""/auth/login""
+                                    },
+                                    ""register"": {
+                                        ""priority"": 900,
+                                        ""text"": ""Register"",
+                                        ""link"": ""/auth/register""
+                                    },
+                                    ""forgot-password"": {
+                                        ""priority"": 800,
+                                        ""text"": ""Forgot Password"",
+                                        ""link"": ""/auth/forgot-password""
+                                    }
+                                }
+                            },
+                            ""error"": {
+                                ""priority"": 900,
+                                ""text"": ""Error"",
+                                ""items"": {
+                                    ""401-page"": {
+                                        ""priority"": 1000,
+                                        ""text"": ""401 Page"",
+                                        ""link"": ""/error/401""
+                                    },
+                                    ""404-page"": {
+                                        ""priority"": 900,
+                                        ""text"": ""404 Page"",
+                                        ""link"": ""/error/404""
+                                    },
+                                    ""500-page"": {
+                                        ""priority"": 800,
+                                        ""text"": ""500 Page"",
+                                        ""link"": ""/error/500""
+                                    }
+                                }
+                            } 
+                        }           
+                    }
                 }
-            ]
-        },
-        ""charts"": {
-            ""icon"": ""chart-area"",
-            ""text"": ""Charts"",
-            ""link"": ""/charts""
-        },
-        ""tables"": {
-            ""icon"": ""table"",
-            ""text"": ""Tables"",
-            ""link"": ""/tables""
-        },
-        ""widget"": {
-            ""icon"": ""columns"",
-            ""text"": ""Hello World"",
-            ""link"": ""/widget""
-        },
-            ""search-widget"": {
-            ""icon"": ""columns"",
-            ""text"": ""Search Orders"",
-            ""link"": ""/search-orders""
-        },
-            ""configurable-search"": {
-            ""icon"": ""columns"",
-            ""text"": ""Configurable Search"",
-            ""link"": ""/configurable-search""
+            },
+            ""addons"":  {
+                ""priority"": 800,
+                ""text"": ""ADDONS"",
+                ""items"": {
+                    ""charts"": {
+                        ""priority"": 1000,
+                        ""icon"": ""chart-area"",
+                        ""text"": ""Charts"",
+                        ""link"": ""/charts""                        
+                    },
+                    ""tables"": {
+                        ""priority"": 900,
+                        ""icon"": ""table"",
+                        ""text"": ""Tables"",
+                        ""link"": ""/tables""                        
+                    }                    
+                }
+            },
+            ""custom"":  {
+                ""priority"": 700,
+                ""text"": ""CUSTOM"",
+                ""items"": {
+                    ""widget"": {
+                        ""priority"": 1000,
+                        ""icon"": ""columns"",
+                        ""text"": ""Hello World"",
+                        ""link"": ""/widget""                        
+                    },
+                    ""search-widget"": {
+                        ""priority"": 900,
+                        ""icon"": ""columns"",
+                        ""text"": ""Search Orders"",
+                        ""link"": ""/search-orders""                        
+                    },
+                    ""configurable-search"": {
+                        ""priority"": 800,
+                        ""icon"": ""columns"",
+                        ""text"": ""Configurable Search"",
+                        ""link"": ""/configurable-search""                        
+                    }                                         
+                }
+            }
         }
     }
 }";
@@ -184,7 +211,7 @@ INSERT_UPDATE EasyRest; Name[unique = true]               ; easyRestGroup(name);
 
                         def easyBackofficeService = spring.getBean('easyBackofficeService')
                         def builder = new JsonBuilder()
-                        builder.call(easyBackofficeService.getMergedConfiguration())
+                        builder.call(easyBackofficeService.getConfiguration().get('sideNavigationMenu'))
 
                         response.""responseCode"" = 200
                         response.""body"" = builder.toString()

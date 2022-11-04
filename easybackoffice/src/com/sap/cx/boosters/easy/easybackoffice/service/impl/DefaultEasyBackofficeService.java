@@ -23,7 +23,7 @@ public class DefaultEasyBackofficeService implements EasyBackofficeService
 	private FlexibleSearchService flexibleSearchService;
 
 	@Override
-	public Map<String, Object> getMergedConfiguration()
+	public Map<String, Object> getConfiguration()
 	{
 		final List<EasyBackofficeConfigurationModel> backofficeConfigurations = flexibleSearchService
 				.<EasyBackofficeConfigurationModel> search(CONFIGURATION_QUERY).getResult();
