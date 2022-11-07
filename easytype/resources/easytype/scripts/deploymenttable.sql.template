@@ -1,0 +1,50 @@
+CREATE TABLE IF NOT EXISTS ${tablePrefix}${tableName}
+ (
+    hjmpTS BIGINT,
+    createdTS DATETIME(6),
+    modifiedTS DATETIME(6),
+    TypePkString BIGINT,
+    OwnerPkString BIGINT,
+    PK BIGINT NOT NULL,
+    sealed TINYINT(1),
+    aCLTS BIGINT DEFAULT 0,
+    propTS BIGINT DEFAULT 0,
+    PRIMARY KEY (PK)
+);
+
+CREATE TABLE IF NOT EXISTS ${tablePrefix}${auditTableName}
+(
+    ID BIGINT AUTO_INCREMENT,
+    ITEMPK BIGINT,
+    ITEMTYPEPK BIGINT,
+    timestamp DATETIME(6),
+    currenttimestamp DATETIME(6),
+    changinguser VARCHAR(255) NULL,
+    context LONGTEXT,
+    payloadbefore LONGTEXT,
+    payloadafter LONGTEXT,
+    operationtype BIGINT,
+    PRIMARY KEY (ID)
+);
+
+CREATE TABLE IF NOT EXISTS ${tablePrefix}${tableName}lp
+(
+    ITEMPK BIGINT,
+    ITEMTYPEPK BIGINT,
+    LANGPK BIGINT,
+    PRIMARY KEY (ITEMPK, LANGPK)
+);
+
+CREATE TABLE IF NOT EXISTS ${tablePrefix}${propsTableName}
+(
+    hjmpTS BIGINT,
+    ITEMPK BIGINT NOT NULL,
+    ITEMTYPEPK BIGINT,
+    NAME VARCHAR(255) NOT NULL,
+    LANGPK BIGINT NOT NULL,
+    REALNAME VARCHAR(255) NULL,
+    TYPE1 INTEGER DEFAULT 0,
+    VALUESTRING1 TEXT,
+    VALUE1 LONGBLOB NULL,
+    PRIMARY KEY (ITEMPK, NAME, LANGPK)
+);

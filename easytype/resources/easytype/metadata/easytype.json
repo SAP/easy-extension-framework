@@ -1,0 +1,452 @@
+{
+  "collectiontypes": [
+    {
+      "code" : "AuthMethodsEnumSet",
+      "elementType" : "AuthMethodsEnum",
+      "typeOfCollection" : "set",
+      "name" : [
+        {
+          "lang" : "en",
+          "value" : "Authentication Methods"
+        }
+      ]
+    },
+    {
+      "code" : "CardNetworksEnumSet",
+      "elementType" : "CardNetworksEnum",
+      "typeOfCollection" : "set",
+      "name" : [
+        {
+          "lang" : "en",
+          "value" : "Card Networks"
+        }
+      ]
+    }
+  ],
+  "enumtypes" : [
+    {
+      "code" : "EnvironmentEnum",
+      "name" : [
+        {
+          "lang" : "en",
+          "value" : "Environment"
+        }
+      ],
+      "values" : [
+        {
+          "code" : "TEST",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Test"
+            }
+          ]
+        },
+        {
+          "code" : "PRODUCTION",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Production"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code" : "AuthMethodsEnum",
+      "name" : [
+        {
+          "lang" : "en",
+          "value" : "Authentication Method"
+        }
+      ],
+      "values" : [
+        {
+          "code" : "PAN_ONLY",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "PAN Only"
+            }
+          ]
+        },
+        {
+          "code" : "CRYPTOGRAM_3DS",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Cryptogram 3DS"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code" : "CardNetworksEnum",
+      "name" : [
+        {
+          "lang" : "en",
+          "value" : "Card Network"
+        }
+      ],
+      "values" : [
+        {
+          "code" : "AMEX",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "American Express"
+            }
+          ]
+        },
+        {
+          "code" : "DISCOVER",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Discover"
+            }
+          ]
+        },
+        {
+          "code" : "INTERAC",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Interac"
+            }
+          ]
+        },
+        {
+          "code" : "JCB",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "JCB"
+            }
+          ]
+        },
+        {
+          "code" : "MASTERCARD",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Mastercard"
+            }
+          ]
+        },
+        {
+          "code" : "MIR",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "MIR"
+            }
+          ]
+        },
+        {
+          "code" : "VISA",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Visa"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "itemtypes" : [
+    {
+      "code" : "EasyGooglePayConfiguration",
+      "name" : [
+        {
+          "lang" : "en",
+          "value" : "Easy Google Pay Configuration"
+        }
+      ],
+      "autocreate" : "true",
+      "generate": "true",
+      "superType" : "GenericItem",
+      "deployment" : {
+        "table" : "gpayconfigs",
+        "typecode" : "24000",
+        "propstable" : "gpayconfigprops"
+      },
+      "attributes" : [
+        {
+          "qualifier" : "site",
+          "type" : "BaseSite",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Site"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_site",
+            "columntype" : "pk"
+          },
+          "modifiers" : {
+            "unique" : "true",
+            "initial" : "true",
+            "optional" : "false",
+            "write" : "false",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "active",
+          "type" : "java.lang.Boolean",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Active"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_active",
+            "columntype" : "boolean"
+          },
+          "modifiers" : {
+            "unique" : "true",
+            "initial" : "false",
+            "optional" : "false",
+            "write" : "true",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "apiVersion",
+          "type" : "java.lang.Integer",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "API Version"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_apiversion",
+            "columntype" : "number"
+          },
+          "modifiers" : {
+            "unique" : "false",
+            "initial" : "false",
+            "optional" : "false",
+            "write" : "true",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "apiVersionMinor",
+          "type" : "java.lang.Integer",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "API Version Minor"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_versionminor",
+            "columntype" : "number"
+          },
+          "modifiers" : {
+            "unique" : "false",
+            "initial" : "false",
+            "optional" : "false",
+            "write" : "true",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "allowedPaymentType",
+          "type" : "java.lang.String",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Allowed Payment Type"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_allowedpaymenttypes",
+            "columntype" : "number"
+          },
+          "modifiers" : {
+            "unique" : "false",
+            "initial" : "false",
+            "optional" : "true",
+            "write" : "true",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "allowedAuthMethods",
+          "type" : "AuthMethodsEnumSet",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Allowed Authentication Methods"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_allowedauthmethods",
+            "columntype" : "pks"
+          },
+          "modifiers" : {
+            "unique" : "false",
+            "initial" : "false",
+            "optional" : "true",
+            "write" : "true",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "allowedCardNetworks",
+          "type" : "CardNetworksEnumSet",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Card Networks"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_cardnetworks",
+            "columntype" : "pks"
+          },
+          "modifiers" : {
+            "unique" : "false",
+            "initial" : "false",
+            "optional" : "true",
+            "write" : "true",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "merchantId",
+          "type" : "java.lang.String",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Merchant Identifier"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_merchantid",
+            "columntype" : "string"
+          },
+          "modifiers" : {
+            "unique" : "false",
+            "initial" : "false",
+            "optional" : "false",
+            "write" : "true",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "merchantName",
+          "type" : "java.lang.String",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Merchant Name"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_merchantname",
+            "columntype" : "string"
+          },
+          "modifiers" : {
+            "unique" : "false",
+            "initial" : "false",
+            "optional" : "true",
+            "write" : "true",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "paymentProcessor",
+          "type" : "java.lang.String",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Payment Processor"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_paymentprocessor",
+            "columntype" : "string"
+          },
+          "modifiers" : {
+            "unique" : "false",
+            "initial" : "false",
+            "optional" : "true",
+            "write" : "true",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "paymentProcessorId",
+          "type" : "java.lang.String",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Payment Processor Identifier"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_paymentprocessorid",
+            "columntype" : "string"
+          },
+          "modifiers" : {
+            "unique" : "false",
+            "initial" : "false",
+            "optional" : "true",
+            "write" : "true",
+            "partof" : "false"
+          }
+        },
+        {
+          "qualifier" : "locProp",
+          "type" : "localized:java.lang.String",
+          "name" : [
+            {
+              "lang" : "en",
+              "value" : "Localized Property"
+            }
+          ],
+          "persistence" : {
+            "type" : "property",
+            "column" : "p_locprop",
+            "columntype" : "string"
+          },
+          "modifiers" : {
+            "unique" : "false",
+            "initial" : "false",
+            "optional" : "true",
+            "write" : "true",
+            "partof" : "false"
+          }
+        }
+      ],
+      "indexes" : [
+        {
+          "name" : "idx_gpayconfigactivesite",
+          "unique" : "true",
+          "attributes" : ["site", "active"]
+        }
+      ]
+    }
+  ]
+}

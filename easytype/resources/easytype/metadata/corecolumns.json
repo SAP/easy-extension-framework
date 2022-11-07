@@ -1,0 +1,170 @@
+{
+  "main": [
+    {
+      "name": "hjmpTS",
+      "type": "bigint",
+      "nullable": true
+    },
+    {
+      "name": "createdTS",
+      "type": "datetime",
+      "length": "6",
+      "nullable": true
+    },
+    {
+      "name": "modifiedTS",
+      "type": "datetime",
+      "length": "6",
+      "nullable": true
+    },
+    {
+      "name": "TypePkString",
+      "type": "bigint",
+      "nullable": true
+    },
+    {
+      "name": "OwnerPkString",
+      "type": "bigint",
+      "nullable": true
+    },
+    {
+      "name": "PK",
+      "type": "bigint",
+      "nullable": false,
+      "key": "PRI"
+    },
+    {
+      "name": "sealed",
+      "type": "boolean",
+      "nullable": true
+    },
+    {
+      "name": "aCLTS",
+      "type": "bigint",
+      "nullable": true,
+      "default": "0"
+    },
+    {
+      "name": "propsTS",
+      "type": "bigint",
+      "nullable": true,
+      "default": "0"
+    }
+  ],
+  "lp": [
+    {
+      "name": "itempk",
+      "type": "pk",
+      "nullable": true
+    },
+    {
+      "name": "itemtypepk",
+      "type": "pk",
+      "nullable": false
+    },
+    {
+      "name": "langpk",
+      "type": "pk",
+      "nullable": false
+    }
+  ],
+  "props": [
+    {
+      "name": "hjmpTS",
+      "type": "ts",
+      "nullable": true
+    },
+    {
+      "name": "itempk",
+      "type": "pk",
+      "nullable": false
+    },
+    {
+      "name": "itemtypepk",
+      "type": "pk",
+      "nullable": true
+    },
+    {
+      "name": "langpk",
+      "type": "pk",
+      "nullable": false
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "nullable": false
+    },
+    {
+      "name": "realname",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "type1",
+      "type": "int",
+      "nullable": true
+    },
+    {
+      "name": "valuestring1",
+      "type": "text",
+      "nullable": true
+    },
+    {
+      "name": "value1",
+      "type": "blob",
+      "nullable": true
+    }
+  ],
+  "sn": [
+    {
+      "name": "id",
+      "type": "pk",
+      "nullable": false
+    },
+    {
+      "name": "itempk",
+      "type": "pk",
+      "nullable": true
+    },
+    {
+      "name": "itemtypepk",
+      "type": "pk",
+      "nullable": true
+    },
+    {
+      "name": "timestamp",
+      "type": "datetime",
+      "nullable": true
+    },
+    {
+      "name": "currenttimestamp",
+      "type": "datetime",
+      "nullable": true
+    },
+    {
+      "name": "changinguser",
+      "type": "string",
+      "nullable": true
+    },
+    {
+      "name": "context",
+      "type": "longtext",
+      "nullable": true
+    },
+    {
+      "name": "payloadbefore",
+      "type": "longtext",
+      "nullable": true
+    },
+    {
+      "name": "payloadafter",
+      "type": "longtext",
+      "nullable": true
+    },
+    {
+      "name": "operationtype",
+      "type": "pk",
+      "nullable": true
+    }
+  ]
+}
