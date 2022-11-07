@@ -2,10 +2,10 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easy.easybackoffice.dataaccess.facades.types;
+package com.sap.cx.boosters.easytype.backoffice.dataaccess.facades.types;
 
 import com.hybris.backoffice.cockpitng.dataaccess.facades.type.DefaultTypeSystemLocalizationHelper;
-import com.sap.cx.boosters.easy.core.easytype.utils.EasyTypesRegistry;
+import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 
 import java.util.HashMap;

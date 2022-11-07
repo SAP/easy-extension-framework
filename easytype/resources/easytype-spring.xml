@@ -37,4 +37,6 @@
         <property name="easyItemTypeService" ref="easyItemTypeService"/>
     </bean>
 
+    <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />
+    <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easytype.registry.impl.DefaultEasyTypesRegistry"/>
 </beans>

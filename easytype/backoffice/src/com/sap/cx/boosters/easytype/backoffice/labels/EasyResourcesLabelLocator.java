@@ -2,7 +2,7 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easy.easybackoffice.util.labels;
+package com.sap.cx.boosters.easytype.backoffice.labels;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

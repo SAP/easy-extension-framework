@@ -51,21 +51,4 @@
         <property name="backofficeConfigurationUpdateEventListener" ref="backofficeConfigurationUpdateEventListener"/>
     </bean>
 
-    <alias alias="platformFacadeStrategyHandleCache" name="easyPlatformFacadeStrategyHandleCache"/>
-    <bean id="easyPlatformFacadeStrategyHandleCache"
-          class="com.sap.cx.boosters.easy.easybackoffice.dataaccess.facades.common.EasyPlatformFacadeStrategyHandleCache">
-        <property name="typeService" ref="typeService"/>
-        <property name="configurationService" ref="configurationService"/>
-    </bean>
-
-    <alias name="easyCockpitTypeUtils" alias="cockpitTypeUtils"/>
-    <bean id="easyCockpitTypeUtils" class="com.sap.cx.boosters.easy.easybackoffice.util.EasyTypeUtils" parent="defaultCockpitTypeUtils">
-        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
-    </bean>
-
-    <alias name="easyTypeSystemLocalizationHelper" alias="typeSystemLocalizationHelper" />
-    <bean id="easyTypeSystemLocalizationHelper" class="com.sap.cx.boosters.easy.easybackoffice.dataaccess.facades.types.EasyTypeSystemLocalizationHelper" parent="defaultTypeSystemLocalizationHelper">
-        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
-    </bean>
-
 </beans>

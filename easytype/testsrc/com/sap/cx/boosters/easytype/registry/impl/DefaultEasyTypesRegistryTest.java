@@ -2,9 +2,9 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easy.core.easytype.utils.impl;
+package com.sap.cx.boosters.easytype.registry.impl;
 
-import com.sap.cx.boosters.easy.core.easytype.utils.EasyTypesRegistry;
+import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.core.model.product.ProductModel;
 import de.hybris.platform.servicelayer.ServicelayerTest;
@@ -50,7 +50,7 @@ public class DefaultEasyTypesRegistryTest extends ServicelayerTest {
         String className = "com.sap.cx.boosters.easy.core.easytype.utils.impl.CustomTypeModel";
         Class<?> loadedClass = easyTypesRegistry.loadClass(className, this.getClass().getClassLoader());
         assertNull(loadedClass);
-        try(GroovyClassLoader groovyClassLoader = new GroovyClassLoader(this.getClass().getClassLoader())) {
+        try (GroovyClassLoader groovyClassLoader = new GroovyClassLoader(this.getClass().getClassLoader())) {
             easyTypesRegistry.registerClass(className, groovyClassLoader.parseClass(classContent));
             loadedClass = easyTypesRegistry.loadClass(className, this.getClass().getClassLoader());
             assertNotNull(loadedClass);
