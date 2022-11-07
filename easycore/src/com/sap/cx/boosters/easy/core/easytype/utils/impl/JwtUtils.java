@@ -163,6 +163,7 @@ public class JwtUtils {
 				 decodedJwt.getClaims().entrySet().stream()
 						 .forEach(claim -> jwt.getClaims().put(claim.getKey(), claim.getValue().asString()));
 				 jwt.setValid(true);
+				 jwt.setExpireTime(decodedJwt.getExpiresAt());
 			 }
 			 else
 			 {

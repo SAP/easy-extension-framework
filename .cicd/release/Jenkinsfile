@@ -1,5 +1,3 @@
 @Library("cx-boosters-shared-lib") _
 
-releasePipeline {
-    boosterName = 'easy-extensibility-framework'
-}
+cxBoostersPipelineRelease(jdkName: 'sapmachine-17', boosterName: 'easy-extensibility-framework')
