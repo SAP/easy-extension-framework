@@ -12,11 +12,47 @@
 	<collectiontypes>
 		<collectiontype code="EasyBackofficeWidgetCollection" elementtype="EasyBackofficeWidget" type="set"/>
 	</collectiontypes>
+	
+	<relations>
+		<relation code="EasyBackofficeConfigurationPrincipalRel" localized="false">
+			<description>EasyBackofficeConfiguration and Principal relations</description>
+			<deployment table="easybackofficecprel" typecode="22004"/>
+			<sourceElement type="EasyBackofficeConfiguration" navigable="false" cardinality="many" collectiontype="set">
+				<modifiers read="false" write="false" search="false" />
+			</sourceElement>
+			<targetElement type="Principal" qualifier="principals" cardinality="many" collectiontype="set"></targetElement>
+		</relation>
+	</relations>
 
 	<itemtypes>
+		<itemtype code="EasyBackofficeConfiguration">
+			<description>Easy Backoffice Configuration</description>
+			<deployment table="easybackofficeconfigs" typecode="22001" />		
+			<attributes>
+				<attribute qualifier="name" type="java.lang.String">
+					<description>Name</description>
+					<modifiers unique="true" />
+					<persistence type="property" />
+				</attribute>						
+				<attribute qualifier="priority" type="java.lang.Integer">
+					<description>Priority</description>
+					<modifiers optional="false"/>
+					<persistence type="property" />
+				</attribute>
+				<attribute qualifier="configuration" type="java.lang.String">
+					<description>Configuration</description>
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>
+			</attributes>
+		</itemtype>	
+			
 		<itemtype code="EasyBackofficeWidget">
 			<description>Easy Backoffice Widget</description>
-			<deployment table="easybackofficewidgets" typecode="22000" />		
+			<deployment table="easybackofficewidgets" typecode="22002" />		
 			<attributes>
 				<attribute qualifier="code" type="java.lang.String">
 					<description>Code</description>
@@ -56,7 +92,7 @@
 		
 		<itemtype code="EasyBackofficePage">
 			<description>Easy Backoffice Page</description>
-			<deployment table="easybackofficepages" typecode="22001" />		
+			<deployment table="easybackofficepages" typecode="22003" />		
 			<attributes>
 				<attribute qualifier="code" type="java.lang.String">
 					<description>Code</description>
@@ -88,6 +124,6 @@
 					<persistence type="property" />
 				</attribute>			
 			</attributes>
-		</itemtype>
+		</itemtype>	
 	</itemtypes>
 </items>

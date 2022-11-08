@@ -61,6 +61,7 @@
 		<n:explorer-tree>
 			<n:navigation-node id="hmc_navnode_easy" merge-mode="append">
 				<n:navigation-node id="easybackoffice.exptree.group" merge-mode="append">
+					<n:type-node id="hmc_typenode_easybackofficeconfiguration" code="EasyBackofficeConfiguration"/>
 					<n:type-node id="hmc_typenode_easybackofficepage" code="EasyBackofficePage"/>
 					<n:type-node id="hmc_typenode_easybackofficewidget" code="EasyBackofficeWidget"/>
 				</n:navigation-node>
@@ -68,24 +69,66 @@
 		</n:explorer-tree>
 	</context>
 	
+	<context type="EasyBackofficeConfiguration" component="listview" merge-by="type">
+		<list-view:list-view xmlns:list-view="http://www.hybris.com/cockpitng/component/listView">
+			<list-view:column qualifier="name" width="35%"/>
+			<list-view:column qualifier="priority" width="35%"/>
+		</list-view:list-view>
+	</context>
+		
 	<context type="EasyBackofficePage" component="listview" merge-by="type">
 		<list-view:list-view xmlns:list-view="http://www.hybris.com/cockpitng/component/listView">
-			<list-view:column qualifier="code"/>
-			<list-view:column qualifier="name"/>
+			<list-view:column qualifier="code" width="35%"/>
+			<list-view:column qualifier="name" width="35%"/>
 		</list-view:list-view>
 	</context>	
 	
 	<context type="EasyBackofficeWidget" component="listview" merge-by="type">
 		<list-view:list-view xmlns:list-view="http://www.hybris.com/cockpitng/component/listView">
-			<list-view:column qualifier="code"/>
-			<list-view:column qualifier="name"/>
+			<list-view:column qualifier="code" width="35%"/>
+			<list-view:column qualifier="name" width="35%"/>
 		</list-view:list-view>
 	</context>
 	
-		<context component="create-wizard" type="EasyBackofficePage">
-		<wz:flow id="easybackofficewidget-create-wizard"
-				 title="create.easybackoffice.widget.title">
-			<wz:prepare id="easybackofficewidgetprepare">
+	<context component="create-wizard" type="EasyBackofficeConfiguration">
+		<wz:flow id="easybackofficeconfiguration-create-wizard"
+				 title="create.easybackoffice.configuration.title">
+			<wz:prepare id="easybackofficeconfigurationprepare">
+				<wz:initialize property="newItem" type="ctx.TYPE_CODE" />
+			</wz:prepare>
+			<wz:step id="step1" label="create.easybackoffice.configuration.essential.label" >
+				<wz:content id="step1.content">
+					<wz:property-list root="newItem">
+						<wz:property qualifier="name"  type="java.lang.String" />
+						<wz:property qualifier="priority"  type="java.lang.Integer" />
+					</wz:property-list>
+				</wz:content>
+				<wz:navigation id="step1.navigation">
+					<wz:cancel />
+					<wz:next visible="newItem.name != null AND newItem.priority != null"/>
+				</wz:navigation>
+			</wz:step>
+			<wz:step id="step2" label="create.easybackoffice.configuration.config.label">
+				<wz:content id="step2.content">
+					<wz:property-list root="newItem">
+						<wz:property qualifier="configuration"  editor="com.hybris.cockpitng.editor.defaulttext" />
+					</wz:property-list>
+				</wz:content>
+				<wz:navigation id="step2.navigation">
+					<wz:cancel />
+					<wz:back/>
+					<wz:done visible="newItem.name != null AND newItem.priority != null AND newItem.configuration != null">
+						<wz:save property="newItem" />
+					</wz:done>
+				</wz:navigation>
+			</wz:step>
+		</wz:flow>
+	</context>	
+	
+	<context component="create-wizard" type="EasyBackofficePage">
+		<wz:flow id="easybackofficepage-create-wizard"
+				 title="create.easybackoffice.page.title">
+			<wz:prepare id="easybackofficepageprepare">
 				<wz:initialize property="newItem" type="ctx.TYPE_CODE" />
 			</wz:prepare>
 			<wz:step id="step1" label="create.easybackoffice.widget.essential.label" >
@@ -188,7 +231,31 @@
 		</wz:flow>
 	</context>
 	
-		<context type="EasyBackofficePage" component="editor-area" merge-by="type">
+	<context type="EasyBackofficeConfiguration" component="editor-area" merge-by="type">
+		<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+			<editorArea:essentials>
+				<editorArea:essentialSection name="hmc.essential">
+					<editorArea:attribute qualifier="name"/>
+					<editorArea:attribute qualifier="priority"/>
+					<editorArea:attribute qualifier="principals"/>
+				</editorArea:essentialSection>
+			</editorArea:essentials>
+			<editorArea:tab name="hmc_tab_easybackofficeconfiguration">
+				<editorArea:section name="hmc_section_easybackofficeconfiguration">
+					<editorArea:panel>
+						<editorArea:attribute qualifier="configuration" editor="com.hybris.cockpitng.editor.defaulttext">
+							<editorArea:editor-parameter>
+								<editorArea:name>rows</editorArea:name>
+								<editorArea:value>30</editorArea:value>
+							</editorArea:editor-parameter>
+						</editorArea:attribute>
+					</editorArea:panel>
+				</editorArea:section>
+			</editorArea:tab>
+		</editorArea:editorArea>
+	</context>	
+	
+	<context type="EasyBackofficePage" component="editor-area" merge-by="type">
 		<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
 			<editorArea:essentials>
 				<editorArea:essentialSection name="hmc.essential">
@@ -196,8 +263,8 @@
 					<editorArea:attribute qualifier="name"/>
 				</editorArea:essentialSection>
 			</editorArea:essentials>
-			<editorArea:tab name="hmc_tab_easybackofficewidget_angulartemplate">
-				<editorArea:section name="hmc_section_easybackofficewidget_angulartemplate">
+			<editorArea:tab name="hmc_tab_easybackofficepage_angulartemplate">
+				<editorArea:section name="hmc_section_easybackofficepage_angulartemplate">
 					<editorArea:panel>
 						<editorArea:attribute qualifier="template" editor="com.hybris.cockpitng.editor.defaulttext">
 							<editorArea:editor-parameter>
@@ -208,8 +275,8 @@
 					</editorArea:panel>
 				</editorArea:section>
 			</editorArea:tab>
-			<editorArea:tab name="hmc_section_easybackofficewidget_angularstyle">
-				<editorArea:section name="hmc_section_easyangularcomponent_style">
+			<editorArea:tab name="hmc_tab_easybackofficepage_angularstyle">
+				<editorArea:section name="hmc_section_easybackofficepage_angularstyle">
 					<editorArea:panel>
 						<editorArea:attribute qualifier="styles" editor="com.hybris.cockpitng.editor.defaulttext">
 							<editorArea:editor-parameter>
@@ -255,8 +322,8 @@
 					</editorArea:panel>
 				</editorArea:section>
 			</editorArea:tab>
-			<editorArea:tab name="hmc_section_easybackofficewidget_angularstyle">
-				<editorArea:section name="hmc_section_easyangularcomponent_style">
+			<editorArea:tab name="hmc_tab_easybackofficewidget_angularstyle">
+				<editorArea:section name="hmc_section_easybackofficewidget_angularstyle">
 					<editorArea:panel>
 						<editorArea:attribute qualifier="angularStyles" editor="com.hybris.cockpitng.editor.defaulttext">
 							<editorArea:editor-parameter>

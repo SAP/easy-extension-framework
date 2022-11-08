@@ -20,4 +20,10 @@
         <property name="eventService" ref="eventService" />
     </bean>
 
+    <alias name="defaultEasyBackofficeService" alias="easyBackofficeService"/>
+    <bean id="defaultEasyBackofficeService" class="com.sap.cx.boosters.easy.easybackoffice.service.impl.DefaultEasyBackofficeService">
+        <property name="flexibleSearchService" ref="flexibleSearchService" />
+        <property name="userService" ref="userService" />
+    </bean>
+
 </beans>
