@@ -17,9 +17,6 @@
         <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
     </bean>
 
-    <alias name="easyTypeBackofficeConfigUpdateService" alias="backofficeConfigUpdateService"/>
-    <bean id="easyTypeBackofficeConfigUpdateService" class="com.sap.cx.boosters.easytype.backoffice.services.impl.EasyTypeBackofficeConfigUpdateService" parent="defaultBackofficeConfigUpdateService"/>
-
     <alias alias="platformFacadeStrategyHandleCache" name="easyPlatformFacadeStrategyHandleCache"/>
     <bean id="easyPlatformFacadeStrategyHandleCache"
           class="com.sap.cx.boosters.easytype.backoffice.dataaccess.facades.common.EasyPlatformFacadeStrategyHandleCache">
