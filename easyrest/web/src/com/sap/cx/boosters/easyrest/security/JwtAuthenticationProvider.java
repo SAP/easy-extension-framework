@@ -5,7 +5,6 @@
 package com.sap.cx.boosters.easyrest.security;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -14,20 +13,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
 import com.sap.cx.boosters.easy.core.easytype.utils.EasyJwt;
 import com.sap.cx.boosters.easy.core.service.EasyLoginService;
 
-import de.hybris.platform.catalog.model.CatalogVersionModel;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.search.restriction.SearchRestrictionService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
-import de.hybris.platform.servicelayer.search.SearchResult;
-import de.hybris.platform.servicelayer.session.SessionExecutionBody;
 import de.hybris.platform.servicelayer.session.SessionService;
 import de.hybris.platform.servicelayer.user.UserService;
 
@@ -59,26 +52,7 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
         final UserModel currentUserModel = getUserService().getUserForUID(userId);
         getUserService().setCurrentUser(currentUserModel);
 
-        if (!getUserService().isAdmin(currentUserModel) && currentUserModel instanceof EmployeeModel) {
-        	final Collection<Long> catalogVersionPks = getCatalogVersionPks(jwt.getClaims().get("catalogversions"));
-            final FlexibleSearchQuery query = new FlexibleSearchQuery("select {pk} from {catalogversion} where {pk} in (?pks)");
-            query.addQueryParameter("pks", catalogVersionPks);
-
-            final SearchResult<CatalogVersionModel> searchResult = getSessionService().executeInLocalView(new SessionExecutionBody() {
-
-                        @Override
-                        public Object execute() {
-                            try {
-                            	getSearchRestrictionService().disableSearchRestrictions();
-                                return getFlexibleSearchService().search(query);
-                            } finally {
-                            	getSearchRestrictionService().enableSearchRestrictions();
-                            }
-                        }
-
-                    });
-            getSessionService().setAttribute("catalogversions", searchResult.getResult());
-            
+        if (!getUserService().isAdmin(currentUserModel) && currentUserModel instanceof EmployeeModel) {      	            
             authList.add(new SimpleGrantedAuthority(ROLE_EMPLOYEEGROUP));
         }
 
@@ -86,11 +60,6 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
         successfulAuthentication.setAuthenticated(true);
         successfulAuthentication.setDetails(authentication.getDetails());
         return successfulAuthentication;
-    }
-
-    private static Collection<Long> getCatalogVersionPks(String catalogVersions) 
-    {
-        return new Gson().fromJson(catalogVersions, new TypeToken<Collection<Long>>() {}.getType());
     }
     
     @Override

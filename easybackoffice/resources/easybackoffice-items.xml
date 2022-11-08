@@ -12,6 +12,17 @@
 	<collectiontypes>
 		<collectiontype code="EasyBackofficeWidgetCollection" elementtype="EasyBackofficeWidget" type="set"/>
 	</collectiontypes>
+	
+	<relations>
+		<relation code="EasyBackofficeConfigurationPrincipalRel" localized="false">
+			<description>EasyBackofficeConfiguration and Principal relations</description>
+			<deployment table="easybackofficecprel" typecode="22004"/>
+			<sourceElement type="EasyBackofficeConfiguration" navigable="false" cardinality="many" collectiontype="set">
+				<modifiers read="false" write="false" search="false" />
+			</sourceElement>
+			<targetElement type="Principal" qualifier="principals" cardinality="many" collectiontype="set"></targetElement>
+		</relation>
+	</relations>
 
 	<itemtypes>
 		<itemtype code="EasyBackofficeConfiguration">

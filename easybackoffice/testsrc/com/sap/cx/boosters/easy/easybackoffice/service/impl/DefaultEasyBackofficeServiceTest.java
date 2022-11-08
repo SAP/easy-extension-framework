@@ -5,19 +5,25 @@ package com.sap.cx.boosters.easy.easybackoffice.service.impl;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.collection.IsMapContaining.hasEntry;
+import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.core.model.security.PrincipalGroupModel;
+import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.search.impl.SearchResultImpl;
+import de.hybris.platform.servicelayer.user.UserService;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -32,12 +38,24 @@ public class DefaultEasyBackofficeServiceTest
 
 	private EasyBackofficeService easyBackofficeService;
 	private FlexibleSearchService mockedFlexibleSeachService;
+	private UserService mockedUserService;
 
 	@Before
    public void setUp() {
 		mockedFlexibleSeachService = mock(FlexibleSearchService.class);
+		mockedUserService = mock(UserService.class);
+		final PrincipalGroupModel adminGroup = new PrincipalGroupModel();
+		adminGroup.setUid("admingroup");
+		final Set<PrincipalGroupModel> groups = new HashSet<>();
+		groups.add(adminGroup);
+		final UserModel mockedAdmin = mock(UserModel.class);
+		when(mockedAdmin.getUid()).thenReturn("admin");
+		when(mockedAdmin.getAllGroups()).thenReturn(groups);
+		when(mockedUserService.getCurrentUser()).thenReturn(mockedAdmin);
+
 		final DefaultEasyBackofficeService defaultEasyBackofficeService = new DefaultEasyBackofficeService();
 		defaultEasyBackofficeService.setFlexibleSearchService(mockedFlexibleSeachService);
+		defaultEasyBackofficeService.setUserService(mockedUserService);
 		easyBackofficeService = defaultEasyBackofficeService;
 	}
 
@@ -52,7 +70,7 @@ public class DefaultEasyBackofficeServiceTest
 				"{\"section1\": \"value1\", \"section2\": [1, 2, 3], \"section3\": {\"childsection1\": \"value2\", \"childsection2\": \"value3\"}}");
 		final List<EasyBackofficeConfigurationModel> testConfigurations = new ArrayList<>();
 		testConfigurations.add(sampleConfiguration);
-		when(mockedFlexibleSeachService.<EasyBackofficeConfigurationModel> search(anyString()))
+		when(mockedFlexibleSeachService.<EasyBackofficeConfigurationModel> search(anyString(), anyMap()))
 				.thenReturn(new SearchResultImpl<>(testConfigurations, 1, 0, 0));
 
 		// when
@@ -83,8 +101,7 @@ public class DefaultEasyBackofficeServiceTest
 				.setConfiguration(
 						"{\"section1\": \"updatedvalue1\", \"section2\": [1, 2, 3, 4], \"section3\": {\"childsection1\": null}}");
 		testConfigurations.add(sampleConfiguration);
-
-		when(mockedFlexibleSeachService.<EasyBackofficeConfigurationModel> search(anyString()))
+		when(mockedFlexibleSeachService.<EasyBackofficeConfigurationModel> search(anyString(), anyMap()))
 				.thenReturn(new SearchResultImpl<>(testConfigurations, 2, 0, 0));
 
 		// when

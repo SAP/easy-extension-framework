@@ -3,8 +3,14 @@
  */
 package com.sap.cx.boosters.easy.easybackoffice.service.impl;
 
+import de.hybris.platform.core.model.ItemModel;
+import de.hybris.platform.core.model.security.PrincipalModel;
+import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
+import de.hybris.platform.servicelayer.user.UserService;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,15 +24,27 @@ import groovy.json.JsonSlurper;
 public class DefaultEasyBackofficeService implements EasyBackofficeService
 {
 
-	private static final String CONFIGURATION_QUERY = "SELECT {pk} FROM {EasyBackofficeConfiguration} ORDER BY {priority}";
+	private static final String CONFIGURATION_QUERY = "SELECT {ebc." + ItemModel.PK + "}  FROM {"
+			+ EasyBackofficeConfigurationModel._TYPECODE
+			+ " AS ebc LEFT JOIN EasyBackofficeConfigurationPrincipalRel AS ebcprel ON {ebc." + ItemModel.PK
+			+ "} = {ebcprel.source}}" + " WHERE {ebcprel.target} IS NULL" + " OR {ebcprel.target} IN (?principals)" + "ORDER BY {"
+			+ EasyBackofficeConfigurationModel.PRIORITY + "}";
 
 	private FlexibleSearchService flexibleSearchService;
+	private UserService userService;
 
 	@Override
 	public Map<String, Object> getConfiguration()
 	{
+		final UserModel currentUser = userService.getCurrentUser();
+		final Collection<PrincipalModel> principals = new ArrayList<>();
+		principals.add(currentUser);
+		principals.addAll(currentUser.getAllGroups());
+		final Map<String, Object> queryParameters = new HashMap<>();
+		queryParameters.put("principals", principals);
+
 		final List<EasyBackofficeConfigurationModel> backofficeConfigurations = flexibleSearchService
-				.<EasyBackofficeConfigurationModel> search(CONFIGURATION_QUERY).getResult();
+				.<EasyBackofficeConfigurationModel> search(CONFIGURATION_QUERY, queryParameters).getResult();
 		final JsonSlurper slurper = new JsonSlurper();
 
 		return backofficeConfigurations.stream().map(config -> (Map<String, Object>) slurper.parseText(config.getConfiguration()))
@@ -74,5 +92,10 @@ public class DefaultEasyBackofficeService implements EasyBackofficeService
 	public void setFlexibleSearchService(final FlexibleSearchService flexibleSearchService)
 	{
 		this.flexibleSearchService = flexibleSearchService;
+	}
+
+	public void setUserService(final UserService userService)
+	{
+		this.userService = userService;
 	}
 }

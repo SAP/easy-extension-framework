@@ -237,6 +237,7 @@
 				<editorArea:essentialSection name="hmc.essential">
 					<editorArea:attribute qualifier="name"/>
 					<editorArea:attribute qualifier="priority"/>
+					<editorArea:attribute qualifier="principals"/>
 				</editorArea:essentialSection>
 			</editorArea:essentials>
 			<editorArea:tab name="hmc_tab_easybackofficeconfiguration">

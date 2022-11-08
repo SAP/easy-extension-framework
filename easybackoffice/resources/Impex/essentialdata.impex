@@ -1,4 +1,4 @@
-INSERT_UPDATE EasyBackofficeConfiguration;name[unique=true];priority;configuration;
+INSERT_UPDATE EasyBackofficeConfiguration;name[unique=true];priority;configuration;principals(uid);
 ;SideNavigation;0;"{
     ""sideNavigationMenu"": {
         ""sections"": {
@@ -131,7 +131,29 @@ INSERT_UPDATE EasyBackofficeConfiguration;name[unique=true];priority;configurati
             }
         }
     }
-}";
+}";;
+;SideNavigationAdmin;100;"{
+    ""sideNavigationMenu"": {
+        ""sections"": {
+            ""admin"":  {
+                ""priority"": 600,
+                ""text"": ""ADMIN"",
+                ""items"": {
+                    ""configurations"": {
+                        ""priority"": 1000,
+                        ""text"": ""Configurations"",
+                        ""link"": ""/config""                        
+                    },
+                    ""authorizations"": {
+                        ""priority"": 900,
+                        ""text"": ""Authorizations"",
+                        ""link"": ""/auth""                        
+                    }                                        
+                }
+            }        
+        }
+    }
+}";admingroup;
 
 UPDATE GenericItem[processor = de.hybris.platform.commerceservices.impex.impl.ConfigPropertyImportProcessor]; pk[unique = true]
 $easySpabackofficeUrl = $config-easy.spabackoffice.url
@@ -750,10 +772,6 @@ if(username && password)
   try {
   	def user = userService.getUserForUID(username)
  	claims.uid = user.uid
-  
-	if (!userService.isAdmin(user) && user instanceof de.hybris.platform.core.model.user.EmployeeModel) {
-		claims.catalogversions = []
-	}
 	
 	def easyLoginService = spring.getBean('easyLoginService')
 	def jwt = easyLoginService.authenticateAndGenerateJwt(username, password, claims)
