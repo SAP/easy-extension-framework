@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easy.core.service.EasyImportService;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtRedeploymentHook;
+import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook;
 import de.hybris.bootstrap.config.BootstrapConfigException;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
@@ -79,6 +80,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     private ScriptingLanguagesService scriptingLanguagesService;
 
     private List<EasyExtRedeploymentHook> redeploymentHooks = new ArrayList<>();
+
+    private List<EasyExtensionInitHook> initHooks = new ArrayList<>();
 
     private List<EasyExtension> easyExtensions = new ArrayList<>();
 
@@ -209,10 +212,20 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     protected void initExtension(final EasyExtension easyExtension, final boolean initProperties, final boolean loadBeans, final boolean initImpex, final boolean initScript) throws EasyCoreException {
+        beforeInitExtension(easyExtension);
         initProperties(easyExtension, initProperties);
         loadBeans(easyExtension, loadBeans);
         initImpEx(easyExtension, initImpex);
         initScript(easyExtension, initScript);
+        afterInitExtension(easyExtension);
+    }
+
+    private void beforeInitExtension(EasyExtension easyExtension) {
+        initHooks.forEach(hook -> hook.beforeInit(easyExtension));
+    }
+
+    private void afterInitExtension(EasyExtension easyExtension) {
+        initHooks.forEach(hook -> hook.afterInit(easyExtension));
     }
 
     private void initProperties(final EasyExtension easyExtension, final boolean initProperties) {
@@ -471,8 +484,12 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         }
     }
 
-    private boolean easyEnabled() {
+    protected boolean easyEnabled() {
         return configurationService.getConfiguration().getBoolean("easy.enabled", true);
+    }
+
+    public void setInitHooks(List<EasyExtensionInitHook> initHooks) {
+        this.initHooks = initHooks;
     }
 
 }

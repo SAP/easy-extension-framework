@@ -11,10 +11,9 @@ import com.hybris.cockpitng.core.config.impl.DefaultCockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.jaxb.Config;
 import com.hybris.cockpitng.core.config.impl.jaxb.Context;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
+import com.sap.cx.boosters.easy.easybackoffice.labels.EasyResourcesLabelLocator;
 import com.sap.cx.boosters.easy.easybackoffice.services.BackofficeConfigUpdateService;
-import com.sap.cx.boosters.easy.easybackoffice.util.labels.EasyResourcesLabelLocator;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,13 +45,15 @@ import java.util.stream.Stream;
 public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpdateService, InitializingBean {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultBackofficeConfigUpdateService.class);
+
     public static final String LABELS = "labels";
+
+    private final Map<Path, EasyResourcesLabelLocator> easyExtensionResourceLocators = new ConcurrentHashMap<>();
 
     private CockpitConfigurationService cockpitConfigurationService;
 
     private AbstractBackofficeEventListener<BackofficeConfigurationUpdateEvent> backofficeConfigurationUpdateEventListener;
 
-    private final Map<Path, EasyResourcesLabelLocator> easyExtensionResourceLocators = new ConcurrentHashMap<>();
 
     @Override
     public Config parseConfiguration(String configString) {
@@ -101,7 +102,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
         if (element != null) {
             final Map<String, String> ctx = getConfigService().getContext(context);
 
-            Context mainContext = null;
+            Context mainContext;
             final List<Context> mainContextList = findContext(mainRootConfig, ctx);
             if (mainContextList.isEmpty()) {
                 final String mergeBy = getFirstNotNull(context, Context::getMergeBy);
@@ -170,7 +171,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
         return JAXBContext.newInstance(Config.class);
     }
 
-    private void listenEvent(BackofficeConfigurationUpdateEvent event) {
+    protected void listenEvent(BackofficeConfigurationUpdateEvent event) {
 
         try {
             String configurationPath = event.getConfigurationPath();
@@ -180,7 +181,6 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
             } else {
                 LOG.warn("Backoffice configuration update could not be processed...");
             }
-
             registerLabelLocator(event);
 
         } catch (CockpitConfigurationException | IOException e) {
