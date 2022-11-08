@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
+import de.hybris.platform.regioncache.region.CacheRegion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,6 +22,8 @@ public class EasyTypeInitHook implements EasyExtensionInitHook {
     private static final String EASY_TYPE_JSON_FILENAME = "easytypes.json";
 
     private EasyTypeService easyTypeService;
+
+    private CacheRegion typesystemCacheRegion;
 
     @Override
     public void beforeInit(EasyExtension easyExtension) {
@@ -37,7 +40,7 @@ public class EasyTypeInitHook implements EasyExtensionInitHook {
                     easyExtension.getName(), exception);
             LOG.error("Error occurred while creating/updating easy types for easy extension {}.", easyExtension.getName());
         }
-
+        typesystemCacheRegion.clearCache();
     }
 
     @Override
@@ -49,4 +52,7 @@ public class EasyTypeInitHook implements EasyExtensionInitHook {
         this.easyTypeService = easyTypeService;
     }
 
+    public void setTypesystemCacheRegion(CacheRegion typesystemCacheRegion) {
+        this.typesystemCacheRegion = typesystemCacheRegion;
+    }
 }

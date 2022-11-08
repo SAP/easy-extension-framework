@@ -45,6 +45,7 @@
 
     <bean id="easyTypeInitHook" class="com.sap.cx.boosters.easytype.hooks.impl.EasyTypeInitHook">
         <property name="easyTypeService" ref="easyTypeService"/>
+        <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
     </bean>
 
     <bean depends-on="easyExtensionInitHooks" parent="listMergeDirective">
