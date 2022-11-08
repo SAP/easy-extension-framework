@@ -8,7 +8,6 @@
                   
 
         <requires-extension name="easycore"/>
-        <requires-extension name="easybackoffice"/>
 
         <coremodule generated="true" manager="com.sap.cx.boosters.easytype.jalo.EasytypeManager" packageroot="com.sap.cx.boosters.easytype"/>
 

@@ -30,7 +30,7 @@ public class EasyTypeServiceImpl implements EasyTypeService {
     @Override
     public void createOrUpdateEasyTypes(String itemDefinitionsLocation) {
 
-        JSONObject definitions = new JSONObject();
+        JSONObject definitions;
         JSONParser jsonParser = new JSONParser();
         try (var reader = new FileReader(itemDefinitionsLocation)) {
             definitions = (JSONObject) jsonParser.parse(reader);
@@ -39,9 +39,9 @@ public class EasyTypeServiceImpl implements EasyTypeService {
             JSONArray collectionTypes = (JSONArray) definitions.get("collectiontypes");
             JSONArray easyItemTypes = (JSONArray) definitions.get("itemtypes");
 
-            enumTypes.forEach(easyEnumService::createEnumType);
-            collectionTypes.forEach(easyCollectionService::createCollectionType);
-            easyItemTypes.forEach(easyItemTypeService::createItemType);
+            enumTypes.forEach(easyEnumService::createOrUpdate);
+            collectionTypes.forEach(easyCollectionService::createOrUpdate);
+            easyItemTypes.forEach(easyItemTypeService::createOrUpdate);
 
         } catch (IOException | ParseException e) {
             LOG.error("Error occurred", e);

@@ -14,7 +14,7 @@ public interface EasyEnumService {
      *
      * @param object the object
      */
-    void createEnumType(Object object);
+    void createOrUpdate(Object object);
 
     /**
      * Create enum value.

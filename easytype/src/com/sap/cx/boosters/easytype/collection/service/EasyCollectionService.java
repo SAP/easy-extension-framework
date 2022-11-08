@@ -6,5 +6,5 @@ package com.sap.cx.boosters.easytype.collection.service;
 
 public interface EasyCollectionService {
 
-    void createCollectionType(Object object);
+    void createOrUpdate(Object object);
 }

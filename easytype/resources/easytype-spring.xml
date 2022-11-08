@@ -12,6 +12,7 @@
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
+        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
     </bean>
 
     <alias name="easyCollectionServiceImpl" alias="easyCollectionService"/>
@@ -20,6 +21,7 @@
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
+        <property name="easyTypesRegistry" ref="easyTypesRegistry" />
     </bean>
 
     <alias name="easyItemTypeServiceImpl" alias="easyItemTypeService"/>
@@ -28,6 +30,7 @@
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
+        <property name="easyTypesRegistry" ref="easyTypesRegistry" />
     </bean>
 
     <alias name="easyTypeServiceImpl" alias="easyTypeService"/>
@@ -39,4 +42,12 @@
 
     <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />
     <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easytype.registry.impl.DefaultEasyTypesRegistry"/>
+
+    <bean id="easyTypeInitHook" class="com.sap.cx.boosters.easytype.hooks.impl.EasyTypeInitHook">
+        <property name="easyTypeService" ref="easyTypeService"/>
+    </bean>
+
+    <bean depends-on="easyExtensionInitHooks" parent="listMergeDirective">
+        <property name="add" ref="easyTypeInitHook"/>
+    </bean>
 </beans>

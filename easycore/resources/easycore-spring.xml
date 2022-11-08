@@ -38,6 +38,7 @@
         <property name="scriptingLanguagesService" ref="scriptingLanguagesService"/>
         <property name="configurationService" ref="configurationService"/>
         <property name="redeploymentHooks" ref="easyRedeploymentHooks"/>
+        <property name="initHooks" ref="easyExtensionInitHooks" />
         <property name="easyExtensionDeploymentIdGenerator" ref="easyExtensionDeploymentIdGenerator" />
     </bean>
 
@@ -61,6 +62,9 @@
 
     <util:list id="easyRedeploymentHooks"
                value-type="com.sap.cx.boosters.easy.core.service.hook.EasyExtRedeploymentHook"/>
+
+    <util:list id="easyExtensionInitHooks"
+               value-type="com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook"/>
 
     <alias name="defaultEasyExtRedeploymentEventLogHook" alias="easyExtRedeploymentEventLogHook"/>
     <bean id="defaultEasyExtRedeploymentEventLogHook"
@@ -90,8 +94,6 @@
     </bean>
 
     <bean id="easyEventLogStatusAttributeHandler" class="com.sap.cx.boosters.easy.core.handler.EasyEventLogStatusAttributeHandler"/>
-
-
 
     <alias name="defaultEasyLoginService" alias="easyLoginService"/>
     <bean id="defaultEasyLoginService" class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyLoginService">
