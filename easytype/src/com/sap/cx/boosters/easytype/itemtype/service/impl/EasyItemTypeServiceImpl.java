@@ -30,7 +30,6 @@ import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
-import de.hybris.platform.tx.Transaction;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.text.StringSubstitutor;
 import org.apache.ddlutils.Platform;
@@ -112,7 +111,7 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
             if (GENERIC_ITEM.equals(superTypeCode)) {
                 associateTypeCodeAndTable(itemTypeJSON);
             }
-            ((DBPersistenceManager)Registry.getPersistenceManager()).reloadPersistenceInfos();
+            ((DBPersistenceManager) Registry.getPersistenceManager()).reloadPersistenceInfos();
             LOG.debug("Type Info after creation of type: {}", Registry.getPersistenceManager().getPersistenceInfo(
                     itemTypeCode));
 
@@ -121,7 +120,7 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
 
         LOG.debug("Creating attribute descriptors for item type '{}' ...", itemTypeCode);
         createAttributes(itemTypeCode, itemTypeJSON);
-        ((DBPersistenceManager)Registry.getPersistenceManager()).reloadPersistenceInfos();
+        ((DBPersistenceManager) Registry.getPersistenceManager()).reloadPersistenceInfos();
         LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(
                 itemTypeCode));
         LOG.debug("Non existing attribute descriptors (if any) for enumeration '{}' created ...", itemTypeCode);
@@ -252,9 +251,9 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
             return attributeType.getCode();
         } else if (attributeType instanceof CollectionTypeModel) {
             return getTypeForAttribute(((CollectionTypeModel) attributeType).getElementType());
-        } else if(attributeType instanceof MapTypeModel){
-            return getTypeForAttribute(((MapTypeModel)attributeType).getReturntype());
-        }else {
+        } else if (attributeType instanceof MapTypeModel) {
+            return getTypeForAttribute(((MapTypeModel) attributeType).getReturntype());
+        } else {
             return "HYBRIS.PK";
         }
     }
@@ -262,10 +261,10 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
     private String prepareDDLForAttribute(AttributeDescriptorModel attributeDescriptor) {
         Map<String, String> valuesMap = new HashMap<>();
         // Prefix not added explicitly because it comes already added from type info
-        if(BooleanUtils.isTrue(attributeDescriptor.getLocalized())) {
+        if (BooleanUtils.isTrue(attributeDescriptor.getLocalized())) {
             valuesMap.put(TABLE_NAME,
                     Registry.getPersistenceManager().getPersistenceInfo(attributeDescriptor.getEnclosingType().getCode()).getTableName(true));
-        }else {
+        } else {
             valuesMap.put(TABLE_NAME, Registry.getPersistenceManager().getPersistenceInfo(attributeDescriptor.getEnclosingType().getCode()).getItemTableName());
         }
 

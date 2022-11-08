@@ -186,8 +186,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_site",
-            "columntype" : "pk"
+            "column" : "p_site"
           },
           "modifiers" : {
             "unique" : "true",
@@ -208,8 +207,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_active",
-            "columntype" : "boolean"
+            "column" : "p_active"
           },
           "modifiers" : {
             "unique" : "true",
@@ -230,8 +228,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_apiversion",
-            "columntype" : "number"
+            "column" : "p_apiversion"
           },
           "modifiers" : {
             "unique" : "false",
@@ -252,8 +249,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_versionminor",
-            "columntype" : "number"
+            "column" : "p_versionminor"
           },
           "modifiers" : {
             "unique" : "false",
@@ -274,8 +270,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_allowedpaymenttypes",
-            "columntype" : "number"
+            "column" : "p_allowedpaymenttypes"
           },
           "modifiers" : {
             "unique" : "false",
@@ -296,8 +291,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_allowedauthmethods",
-            "columntype" : "pks"
+            "column" : "p_allowedauthmethods"
           },
           "modifiers" : {
             "unique" : "false",
@@ -318,8 +312,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_cardnetworks",
-            "columntype" : "pks"
+            "column" : "p_cardnetworks"
           },
           "modifiers" : {
             "unique" : "false",
@@ -340,8 +333,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_merchantid",
-            "columntype" : "string"
+            "column" : "p_merchantid"
           },
           "modifiers" : {
             "unique" : "false",
@@ -362,8 +354,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_merchantname",
-            "columntype" : "string"
+            "column" : "p_merchantname"
           },
           "modifiers" : {
             "unique" : "false",
@@ -384,8 +375,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_paymentprocessor",
-            "columntype" : "string"
+            "column" : "p_paymentprocessor"
           },
           "modifiers" : {
             "unique" : "false",
@@ -406,8 +396,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_paymentprocessorid",
-            "columntype" : "string"
+            "column" : "p_paymentprocessorid"
           },
           "modifiers" : {
             "unique" : "false",
@@ -428,8 +417,7 @@
           ],
           "persistence" : {
             "type" : "property",
-            "column" : "p_locprop",
-            "columntype" : "string"
+            "column" : "p_locprop"
           },
           "modifiers" : {
             "unique" : "false",
