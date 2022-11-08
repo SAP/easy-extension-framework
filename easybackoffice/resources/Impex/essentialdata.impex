@@ -154,6 +154,115 @@ INSERT_UPDATE EasyBackofficeConfiguration;name[unique=true];priority;configurati
         }
     }
 }";admingroup;
+;ConfigurableSearch;0;"{
+    ""configurableSearch"": {
+            ""controls"": [
+            {
+                ""label"": ""Customer UID"",
+                ""name"": ""customerUID"",
+                ""field"": ""customerUID"",
+                ""type"": ""text"",
+                ""comparator"": ""equals""
+            },
+            {
+                ""label"": ""Order Nr"",
+                ""name"": ""orderCode"",
+                ""field"": ""orderCode"",
+                ""type"": ""text"",
+                ""comparator"": ""equals""
+            },
+            {
+                ""label"": ""Order Status"",
+                ""name"": ""orderStatus"",
+                ""field"": ""orderStatus"",
+                ""type"": ""select"",
+                ""options"": [
+                    ""n/a"",
+                    ""Cancelled"",
+                    ""Cancelling"",
+                    ""Checked Invalided"",
+                    ""Checked Valid"",
+                    ""Completed"",
+                    ""Created"",
+                    ""FRAUD_CHECKED"",
+                    ""On Validation"",
+                    ""ORDER_SPLIT"",
+                    ""PAYMENT_AMOUNT_NOT_RESERVED"",
+                    ""PAYMENT_AMOUNT_RESERVED"",
+                    ""PAYMENT_CAPTURED"",
+                    ""PAYMENT_NOT_CAPTURED"",
+                    ""Payment Authorized"",
+                    ""Payment Not Authorized"",
+                    ""Payment Not Voided"",
+                    ""SUSPENDED"",
+                    ""Tax Not Committed"",
+                    ""Tax Not Voided"",
+                    ""Tax Not Requoted"",
+                    ""WAIT_FRAUD_MANUAL_CHECK""
+                ],
+                ""comparator"": ""equals""
+            },
+            {
+                ""label"": ""To date"",
+                ""name"": ""toDate"",
+                ""field"": ""date"",
+                ""type"": ""date"",
+                ""comparator"": ""less""
+            },
+            {
+                ""label"": ""From date"",
+                ""name"": ""fromDate"",
+                ""field"": ""date"",
+                ""type"": ""date"",
+                ""comparator"": ""greater""
+            },
+            {
+                ""label"": ""Order By"",
+                ""name"": ""orderBy"",
+                ""field"": ""orderBy"",
+                ""type"": ""select"",
+                ""options"": [""Order Number"", ""Customer UID"", ""Order Date""],
+                ""comparator"": ""equals""
+            },
+            {
+                ""label"": ""Sort By"",
+                ""type"": ""select"",
+                ""name"": ""order"",
+                ""field"": ""order"",
+                ""options"": [""Ascending"", ""Descending""],
+                ""comparator"": ""equals""
+            },
+            {
+                ""label"": ""Page Size"",
+                ""type"": ""select"",
+                ""name"": ""pageSize"",
+                ""field"": ""pageSize"",
+                ""options"": [3, 10, 20],
+                ""comparator"": ""equals""
+            }
+        ],
+            ""results"": {
+                ""columns"": [
+                    {
+                        ""label"": ""Order Nr"",
+                        ""attribute"": ""code""
+                    },
+                    {
+                        ""label"": ""Date"",
+                        ""attribute"": ""created""
+                    },
+                    {
+                        ""label"": ""Total Price"",
+                        ""attribute"": ""totalPrice.formattedValue""
+                    },
+                    {
+                        ""label"": ""User"",
+                        ""attribute"": ""user.uid""
+                    }
+                ]
+        }
+    }
+}";;
 
 UPDATE GenericItem[processor = de.hybris.platform.commerceservices.impex.impl.ConfigPropertyImportProcessor]; pk[unique = true]
 $easySpabackofficeUrl = $config-easy.spabackoffice.url
@@ -239,118 +348,14 @@ INSERT_UPDATE EasyRest; Name[unique = true]               ; easyRestGroup(name);
                         response.""body"" = builder.toString()
                         return response
                         "
-                      ; easybackofficeconfigurablesearch  ; EasyBackoffice     ; easybackofficeconfigurablesearch      ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "
-                        response.""responseCode"" = 200;
-                        response.""body"" = """"""
-                        {
-                                  ""controls"": [
-                                    {
-                                        ""label"": ""Customer UID"",
-                                        ""name"": ""customerUID"",
-                                        ""field"": ""customerUID"",
-                                        ""type"": ""text"",
-                                        ""comparator"": ""equals""
-                                    },
-                                    {
-                                        ""label"": ""Order Nr"",
-                                        ""name"": ""orderCode"",
-                                        ""field"": ""orderCode"",
-                                        ""type"": ""text"",
-                                        ""comparator"": ""equals""
-                                    },
-                                    {
-                                        ""label"": ""Order Status"",
-                                        ""name"": ""orderStatus"",
-                                        ""field"": ""orderStatus"",
-                                        ""type"": ""select"",
-                                        ""options"": [
-                                            ""n/a"",
-                                            ""Cancelled"",
-                                            ""Cancelling"",
-                                            ""Checked Invalided"",
-                                            ""Checked Valid"",
-                                            ""Completed"",
-                                            ""Created"",
-                                            ""FRAUD_CHECKED"",
-                                            ""On Validation"",
-                                            ""ORDER_SPLIT"",
-                                            ""PAYMENT_AMOUNT_NOT_RESERVED"",
-                                            ""PAYMENT_AMOUNT_RESERVED"",
-                                            ""PAYMENT_CAPTURED"",
-                                            ""PAYMENT_NOT_CAPTURED"",
-                                            ""Payment Authorized"",
-                                            ""Payment Not Authorized"",
-                                            ""Payment Not Voided"",
-                                            ""SUSPENDED"",
-                                            ""Tax Not Committed"",
-                                            ""Tax Not Voided"",
-                                            ""Tax Not Requoted"",
-                                            ""WAIT_FRAUD_MANUAL_CHECK""
-                                        ],
-                                        ""comparator"": ""equals""
-                                    },
-                                    {
-                                        ""label"": ""To date"",
-                                        ""name"": ""toDate"",
-                                        ""field"": ""date"",
-                                        ""type"": ""date"",
-                                        ""comparator"": ""less""
-                                    },
-                                    {
-                                        ""label"": ""From date"",
-                                        ""name"": ""fromDate"",
-                                        ""field"": ""date"",
-                                        ""type"": ""date"",
-                                        ""comparator"": ""greater""
-                                    },
-                                    {
-                                        ""label"": ""Order By"",
-                                        ""name"": ""orderBy"",
-                                        ""field"": ""orderBy"",
-                                        ""type"": ""select"",
-                                        ""options"": [""Order Number"", ""Customer UID"", ""Order Date""],
-                                        ""comparator"": ""equals""
-                                    },
-                                    {
-                                        ""label"": ""Sort By"",
-                                        ""type"": ""select"",
-                                        ""name"": ""order"",
-                                        ""field"": ""order"",
-                                        ""options"": [""Ascending"", ""Descending""],
-                                        ""comparator"": ""equals""
-                                    },
-                                    {
-                                        ""label"": ""Page Size"",
-                                        ""type"": ""select"",
-                                        ""name"": ""pageSize"",
-                                        ""field"": ""pageSize"",
-                                        ""options"": [3, 10, 20],
-                                        ""comparator"": ""equals""
-                                    }
-                                ],
-                                 ""results"": {
-                                        ""columns"": [
-                                            {
-                                                ""label"": ""Order Nr"",
-                                                ""attribute"": ""code""
-                                            },
-                                            {
-                                                ""label"": ""Date"",
-                                                ""attribute"": ""created""
-                                            },
-                                            {
-                                                ""label"": ""Total Price"",
-                                                ""attribute"": ""totalPrice.formattedValue""
-                                            },
-                                            {
-                                                ""label"": ""User"",
-                                                ""attribute"": ""user.uid""
-                                            }
-                                        ]
-                               }
-                         }
+                      ; easybackofficeconfigurablesearch  ; EasyBackoffice     ; easybackofficeconfigurablesearch      ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "import groovy.json.JsonBuilder
 
-                        """""";
+                        def easyBackofficeService = spring.getBean('easyBackofficeService')
+                        def builder = new JsonBuilder()
+                        builder.call(easyBackofficeService.getConfiguration().get('configurableSearch'))
+
+                        response.""responseCode"" = 200;
+                        response.""body"" = builder.toString()
                         return response
                         "
                       ; easybackofficesearchorders        ; EasyBackoffice     ; easybackofficesearchorders            ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "
