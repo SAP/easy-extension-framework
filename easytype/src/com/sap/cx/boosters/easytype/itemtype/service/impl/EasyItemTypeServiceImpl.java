@@ -257,7 +257,7 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         if (attributeType instanceof AtomicTypeModel) {
             return attributeType.getCode();
         } else if (attributeType instanceof CollectionTypeModel) {
-            return getTypeForAttribute(((CollectionTypeModel) attributeType).getElementType());
+            return "HYBRIS.LONG_STRING";
         } else if (attributeType instanceof MapTypeModel) {
             return getTypeForAttribute(((MapTypeModel) attributeType).getReturntype());
         } else {
