@@ -31,6 +31,7 @@
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
         <property name="easyTypesRegistry" ref="easyTypesRegistry" />
+        <property name="easyTypePersistenceService" ref="easyTypePersistenceService" />
     </bean>
 
     <alias name="easyTypeServiceImpl" alias="easyTypeService"/>
@@ -50,5 +51,11 @@
 
     <bean depends-on="easyExtensionInitHooks" parent="listMergeDirective">
         <property name="add" ref="easyTypeInitHook"/>
+    </bean>
+
+    <alias name="easyTypePersistenceServiceImpl" alias="easyTypePersistenceService"/>
+    <bean id="easyTypePersistenceServiceImpl" class="com.sap.cx.boosters.easytype.persistence.impl.EasyTypePersistenceServiceImpl">
+        <property name="typeService" ref="typeService"/>
+        <property name="typesystemCacheRegion" ref="typesystemCacheRegion" />
     </bean>
 </beans>

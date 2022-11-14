@@ -36,7 +36,7 @@ public class EasyTypeInitHook implements EasyExtensionInitHook {
         try {
             easyTypeService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
         }catch (Exception exception){
-            LOG.debug("Error occurred while creating/updating easy types for easy extension {}",
+            LOG.error("Error occurred while creating/updating easy types for easy extension {}",
                     easyExtension.getName(), exception);
             LOG.error("Error occurred while creating/updating easy types for easy extension {}.", easyExtension.getName());
         }

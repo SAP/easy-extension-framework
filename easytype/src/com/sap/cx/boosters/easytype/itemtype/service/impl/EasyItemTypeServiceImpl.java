@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easytype.itemtype.service.impl;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import com.sap.cx.boosters.easytype.itemtype.service.EasyItemTypeService;
+import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.bootstrap.ddl.DataSourceCreator;
 import de.hybris.bootstrap.ddl.DatabaseSettings;
@@ -68,6 +69,8 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
 
     private EasyTypesRegistry easyTypesRegistry;
 
+    private EasyTypePersistenceService easyTypePersistenceService;
+
     @Override
     public void createOrUpdate(Object object) {
         JSONObject itemTypeJSON = (JSONObject) object;
@@ -111,19 +114,23 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
             if (GENERIC_ITEM.equals(superTypeCode)) {
                 associateTypeCodeAndTable(itemTypeJSON);
             }
-            ((DBPersistenceManager) Registry.getPersistenceManager()).reloadPersistenceInfos();
-            LOG.debug("Type Info after creation of type: {}", Registry.getPersistenceManager().getPersistenceInfo(
-                    itemTypeCode));
+
+            if(itemTypeJSON.containsKey(DEPLOYMENT)) {
+                // Update persistence info if deployment table is defined for the type
+                JSONObject deploymentJSON = (JSONObject) itemTypeJSON.get(DEPLOYMENT);
+                int deploymentTypeCode = Integer.parseInt(deploymentJSON.get(EasytypeConstants.TYPECODE).toString());
+                easyTypePersistenceService.updatePersistenceInfo(itemTypeCode, deploymentTypeCode);
+            }
 
             LOG.debug("Item type '{}'  created...", itemTypeCode);
         }
 
         LOG.debug("Creating attribute descriptors for item type '{}' ...", itemTypeCode);
         createAttributes(itemTypeCode, itemTypeJSON);
-        ((DBPersistenceManager) Registry.getPersistenceManager()).reloadPersistenceInfos();
+        easyTypePersistenceService.clearComposedType(itemTypeCode);
         LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(
                 itemTypeCode));
-        LOG.debug("Non existing attribute descriptors (if any) for enumeration '{}' created ...", itemTypeCode);
+        LOG.debug("Non existing attribute descriptors (if any) for type '{}' created ...", itemTypeCode);
         easyTypesRegistry.registerEasyType(itemTypeCode);
     }
 
@@ -412,5 +419,9 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
 
     public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
         this.easyTypesRegistry = easyTypesRegistry;
+    }
+
+    public void setEasyTypePersistenceService(EasyTypePersistenceService easyTypePersistenceService) {
+        this.easyTypePersistenceService = easyTypePersistenceService;
     }
 }
