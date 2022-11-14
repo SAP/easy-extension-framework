@@ -1,6 +1,6 @@
 plugins {
     `java-library`
-    id("com.sap.cx.boosters.commerce-gradle-plugin") version ("0.1.3")
+    id("com.sap.cx.boosters.commerce-gradle-plugin") version ("0.1.5")
 }
 
 import mpern.sap.commerce.build.tasks.HybrisAntTask
