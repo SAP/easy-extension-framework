@@ -1,4 +1,5 @@
-# Easy Types
+# Easy Type
+
 ## Description
 This document explains how to create easy types (Item types / enumeration types or attributes created at run-time) in an easy extension.
 
