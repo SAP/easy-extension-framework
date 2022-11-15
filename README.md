@@ -6,7 +6,7 @@ The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud pro
 
 This repository contains the building blocks of *Easy*:
 * [Easy Core](/docs/easycore/README.md) - Implement your customizations as *Easy Extensions* and deploy with “One-Click” installation button on SAP Commerce Cloud
-* [Easy REST](/docs/easyrestREADME.md) - Expose Commerce API at runtime
+* [Easy REST](/docs/easyrest/README.md) - Expose Commerce API at runtime
 * [Easy Type](/docs/easytype/README.md) - Extend Type System at runtime
 * [Easy Backoffice](/docs/easybackoffice/README.md) - Change Backoffice configuration at runtime
 
