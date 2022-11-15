@@ -1,5 +1,6 @@
-# Easy Framework Documentation
+# Easy Extensibility Framework
 
-* [Developer Guide](/docs/developer_guide.md)
-* [Easy Types](/docs/easy_types.md)
-* [Easy Backoffice Configuration](/docs/easy_backoffice_configuration.md)
+* [Easy Core](/docs/easycore/README.md)
+* [Easy REST](/docs/easyrestREADME.md)
+* [Easy Type](/docs/easytype/README.md)
+* [Easy Backoffice](/docs/easybackoffice/easy_backoffice_configuration.md)
