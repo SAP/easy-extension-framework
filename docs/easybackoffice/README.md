@@ -4,7 +4,7 @@
 This document describes the process of configuring the backoffice using an easy extension
 
 ## Adding Backoffice Confgurations in an Easy Extension
-Add the backoffice configurayions in the easy extension using the following steps:
+Add the backoffice configurations in the easy extension using the following steps:
 * Create a new easy extension or utilize any existing easy extension for the configuration
 * Create a directory as `backoffice` in the easy extension's root directory. 
 * Create a backoffice configuration file in the `backoffice` directory with the naming convension as `xxxx-backoffice-config.xml`
