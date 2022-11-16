@@ -37,15 +37,8 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants
 	public static final String EASY_JSON_FILENAME = "easy.json";
 	public static final String EASY_PROPERTIES_FILENAME = "easy.properties";
 	public static final String EASY_IMPEX_FILENAME = "easy.impex";
-	public static final boolean PULL_REPO_DISABLED = false;
-	public static final boolean INIT_PROPERTIES_ENABLED = true;
-	public static final boolean INIT_PROPERTIES_DISABLED = false;
-	public static final boolean LOAD_BEANS_ENABLED = true;
-	public static final boolean LOAD_BEANS_DISABLED = false;
-	public static final boolean INIT_SCRIPTS_ENABLED = true;
-	public static final boolean INIT_SCRIPTS_DISABLED = false;
-	public static final boolean INIT_IMPEX_ENABLED = true;
-	public static final boolean INIT_IMPEX_DISABLED = false;
 	public static final String DEFAULT_CLUSTER_ID = "0";
 	public static final String CLUSTER_ID = "cluster.id";
+
+	public static final String OBJECTS = "objects";
 }

@@ -71,6 +71,7 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEA
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_IMPEX_FILENAME;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_JSON_FILENAME;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_PROPERTIES_FILENAME;
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.OBJECTS;
 import static org.springframework.util.ReflectionUtils.findField;
 import static org.springframework.util.ReflectionUtils.makeAccessible;
 
@@ -166,7 +167,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     private boolean isEasyExtension(File easyExtensionDir) {
-        if (easyExtensionDir.isHidden()) {
+        if (easyExtensionDir.isHidden() || OBJECTS.equals(easyExtensionDir.getName())) {
             return false;
         }
 
