@@ -37,6 +37,7 @@ import org.springframework.util.FileSystemUtils;
 
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.OBJECTS;
 import static org.eclipse.jgit.api.Git.open;
 
 /**
@@ -46,17 +47,14 @@ public class DefaultEasyGitService implements EasyGitService {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyGitService.class);
 
     private static final String EASY_EXTENSIONS_SUB_DIR = "easy_extensions";
-    public static final String OBJECTS = "objects";
 
     private ConfigurationService configurationService;
 
-	@Override
-	public GIT_STATUS pullRepo(@Nonnull
-	final RepositoryModel repo) throws EasyCoreException
-	{
-		Objects.requireNonNull(repo, "repository should be set");
-		return pullRepo(repo.getURL(), repo.getBranch(), repo.getLocation(), repo.getLogin(), repo.getSecret());
-	}
+    @Override
+    public GIT_STATUS pullRepo(@Nonnull final RepositoryModel repo) throws EasyCoreException {
+        Objects.requireNonNull(repo, "repository should be set");
+        return pullRepo(repo.getURL(), repo.getBranch(), repo.getLocation(), repo.getLogin(), repo.getSecret());
+    }
 
     @Override
     public GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String destFolder, final String userId,
@@ -75,22 +73,25 @@ public class DefaultEasyGitService implements EasyGitService {
             authentication = new UsernamePasswordCredentialsProvider(token, "");
         }
 
-        final var git = getRepo(repoURL, myRepoBranch, destFolder);
-        if (git == null) {
-            final var directory = new File(destFolder);
+        try {
+            final var git = getRepo(repoURL, myRepoBranch, destFolder);
+            // If no git
+            if (git == null) {
+                final var directory = new File(destFolder);
 
-            try {
                 FileUtils.deleteDirectory(directory);
                 Git.cloneRepository().setURI(repoURL).setBranch(myRepoBranch).setDirectory(directory)
                         .setCredentialsProvider(authentication).call();
-            } catch (final InvalidRemoteException ire) {
-                return GIT_STATUS.INVALID_URL;
-            } catch (final TransportException te) {
-                LOG.debug("could not fetch git repository from URL {}, and branch {}", repoURL, repoBranch, te);
-                return printGitStatus(te);
-            } catch (final IOException | GitAPIException exception) {
-                throw new EasyCoreException(exception.getMessage(), exception);
+            } else {
+                git.pull().setCredentialsProvider(authentication).call();
             }
+        } catch (final InvalidRemoteException ire) {
+            return GIT_STATUS.INVALID_URL;
+        } catch (final TransportException te) {
+            LOG.debug("could not fetch git repository from URL {}, and branch {}", repoURL, repoBranch, te);
+            return printGitStatus(te);
+        } catch (final IOException | GitAPIException exception) {
+            throw new EasyCoreException(exception.getMessage(), exception);
         }
         return GIT_STATUS.DONE;
     }
@@ -129,7 +130,10 @@ public class DefaultEasyGitService implements EasyGitService {
         final var directory = Paths.get(destFolder).toFile();
         createHiddenObjectsDirectory(directory);
         try (final var git = open(directory)) {
-            if (StringUtils.equalsIgnoreCase(branch, git.getRepository().getBranch())) {
+            if(null == git.getRepository().getBranch()){
+                return null;
+            }
+            if (!StringUtils.equalsIgnoreCase(branch, git.getRepository().getBranch())) {
                 git.checkout().setName(branch).call();
             }
             //Check URI
@@ -181,20 +185,18 @@ public class DefaultEasyGitService implements EasyGitService {
         return false;
     }
 
-	/**
-	 * Returns root easy-extensions absolute path.
-	 *
-	 * @return Returns root easy-extensions absolute path.
-	 */
-	@Override
-	public String getEasyExtensionsRootDir()
-	{
-		final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
-		final File tmpDir = new File(platformTempDir, EASY_EXTENSIONS_SUB_DIR);
-		if (!tmpDir.isDirectory() && !tmpDir.mkdirs() && LOG.isWarnEnabled())
-		{
-			LOG.warn(String.format("Failed to create tmp directory '%s'.", tmpDir.getAbsolutePath()));
-		}
+    /**
+     * Returns root easy-extensions absolute path.
+     *
+     * @return Returns root easy-extensions absolute path.
+     */
+    @Override
+    public String getEasyExtensionsRootDir() {
+        final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
+        final File tmpDir = new File(platformTempDir, EASY_EXTENSIONS_SUB_DIR);
+        if (!tmpDir.isDirectory() && !tmpDir.mkdirs() && LOG.isWarnEnabled()) {
+            LOG.warn(String.format("Failed to create tmp directory '%s'.", tmpDir.getAbsolutePath()));
+        }
 
         return tmpDir.getAbsolutePath();
     }
@@ -217,6 +219,7 @@ public class DefaultEasyGitService implements EasyGitService {
 
             final GIT_STATUS result = this.pullRepo(repoURL, repoBranch, validationsDirectory, userId, secret);
             FileSystemUtils.deleteRecursively(Paths.get(validationsDirectory));
+            LOG.debug("Repositoty with repo URL: [{}] and Branch: [{}] is a valid repository.", repoURL, repoBranch);
             return result;
         } catch (final IOException exception) {
             throw new EasyCoreException(exception.getMessage(), exception);

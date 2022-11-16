@@ -52,6 +52,7 @@ import javax.xml.xpath.XPathFactory;
 import java.io.IOException;
 import java.io.StringReader;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class EasyItemTypeServiceImpl implements EasyItemTypeService {
@@ -70,6 +71,8 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
     private EasyTypesRegistry easyTypesRegistry;
 
     private EasyTypePersistenceService easyTypePersistenceService;
+
+    private List<String> baseColumnsForEasyTypes;
 
     @Override
     public void createOrUpdate(Object object) {
@@ -228,20 +231,17 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         }
     }
 
-    private String getColumnTypeForAttributeType(AttributeDescriptorModel attributeDescriptor) {
+    private static String getColumnType(String attributeType) {
         var currentTenant = Registry.getCurrentTenantNoFallback();
         var propertiesLoader = new TenantPropertiesLoader(currentTenant);
         var databaseSettings = new HybrisDatabaseSettingsFactory(propertiesLoader).createDatabaseSettings();
         var dbName = databaseSettings.getDataBaseProvider().getDbName();
-
         try {
             var factory = DocumentBuilderFactory.newInstance();
             var builder = factory.newDocumentBuilder();
             var doc = builder.parse(new ClassPathResource("core-advanced-deployment.xml").getInputStream());
 
-            String type = getTypeForAttribute(attributeDescriptor.getAttributeType());
-
-            String expression = "string(/model/database-schema[@database=\"" + dbName + "\"]/type-mapping[@type=\"" + type + "\"]/@persistence-type)";
+            String expression = "string(/model/database-schema[@database=\"" + dbName + "\"]/type-mapping[@type=\"" + attributeType + "\"]/@persistence-type)";
             XPath xPath = XPathFactory.newInstance().newXPath();
 
             return (String) xPath.compile(expression).evaluate(doc, XPathConstants.STRING);
@@ -257,7 +257,7 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         if (attributeType instanceof AtomicTypeModel) {
             return attributeType.getCode();
         } else if (attributeType instanceof CollectionTypeModel) {
-            return "HYBRIS.LONG_STRING";
+            return "HYBRIS.COMMA_SEPARATED_PKS";
         } else if (attributeType instanceof MapTypeModel) {
             return getTypeForAttribute(((MapTypeModel) attributeType).getReturntype());
         } else {
@@ -276,7 +276,7 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         }
 
         valuesMap.put("columnName", attributeDescriptor.getDatabaseColumn());
-        valuesMap.put("columnType", getColumnTypeForAttributeType(attributeDescriptor));
+        valuesMap.put("columnType", getColumnType(getTypeForAttribute(attributeDescriptor.getAttributeType())));
 
 
         StringSubstitutor substitutor = new StringSubstitutor(valuesMap);
@@ -323,10 +323,12 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         String auditTableNamePostfix = String.format("%s%s", deploymentJSON.get(EasytypeConstants.TYPECODE).toString(), "sn");
         int maxPrefixLength = maxTableNameLength - auditTableNamePostfix.length();
         String auditTableNamePrefix = tableName;
-        if (auditTableNamePrefix.length() > maxPrefixLength) {
+        if (maxTableNameLength>auditTableNamePrefix.length() && auditTableNamePrefix.length() > maxPrefixLength) {
             auditTableNamePrefix = auditTableNamePrefix.substring(0, maxPrefixLength - 1);
         }
         valuesMap.put("auditTableName", String.format("%s%s", auditTableNamePrefix, auditTableNamePostfix));
+
+        baseColumnsForEasyTypes.forEach(persistentType -> valuesMap.put(persistentType, getColumnType(persistentType)));
 
         StringSubstitutor substitutor = new StringSubstitutor(valuesMap);
         try {
@@ -423,5 +425,9 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
 
     public void setEasyTypePersistenceService(EasyTypePersistenceService easyTypePersistenceService) {
         this.easyTypePersistenceService = easyTypePersistenceService;
+    }
+
+    public void setBaseColumnsForEasyTypes(List<String> baseColumnsForEasyTypes) {
+        this.baseColumnsForEasyTypes = baseColumnsForEasyTypes;
     }
 }
