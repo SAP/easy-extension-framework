@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <alias name="easyCockpitTypeUtils" alias="cockpitTypeUtils"/>
+    <bean id="easyCockpitTypeUtils" class="com.sap.cx.boosters.easytype.backoffice.util.EasyTypeUtils" parent="defaultCockpitTypeUtils">
+        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
+    </bean>
+
+    <alias name="easyTypeSystemLocalizationHelper" alias="typeSystemLocalizationHelper" />
+    <bean id="easyTypeSystemLocalizationHelper" class="com.sap.cx.boosters.easytype.backoffice.dataaccess.facades.types.EasyTypeSystemLocalizationHelper" parent="defaultTypeSystemLocalizationHelper">
+        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
+    </bean>
+
+    <alias alias="platformFacadeStrategyHandleCache" name="easyPlatformFacadeStrategyHandleCache"/>
+    <bean id="easyPlatformFacadeStrategyHandleCache"
+          class="com.sap.cx.boosters.easytype.backoffice.dataaccess.facades.common.EasyPlatformFacadeStrategyHandleCache">
+        <property name="typeService" ref="typeService"/>
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
+</beans>

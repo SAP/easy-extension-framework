@@ -1,18 +1,28 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<!-- Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved. -->
-<!-- ATTENTION: This is just an example file. You have to edit it according 
-	to your needs. -->
+
+<!--
+  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+  -->
 
 <items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="items.xsd">
 
+	<enumtypes>
+		<enumtype code="EasyEventStatus">
+			<value code="UNKNOWN"/>
+			<value code="IN_PROGRESS"/>
+			<value code="ERROR"/>
+			<value code="COMPLETED"/>
+		</enumtype>
+	</enumtypes>
+
 	<relations>
-		<relation code="Repository2ExtensionRel" generate="true" localized="false" autocreate="true">
+		<relation code="Repository2ExtensionRel" localized="false" autocreate="true">
 			<description>one-to-many relation between repository and extension.</description>
 			<sourceElement qualifier="repository" type="Repository" cardinality="one">
 				<modifiers read="true" write="true" />
 			</sourceElement>
 			<targetElement qualifier="extensions" type="EasyExtension" cardinality="many"
-				collectiontype="set">
+						   collectiontype="set">
 				<modifiers read="true" write="true" search="true" optional="true" />
 			</targetElement>
 		</relation>
@@ -21,27 +31,27 @@
 	<itemtypes>
 		<itemtype code="Repository" generate="true" autocreate="true">
 			<description>Repository for easy extension holder</description>
-			<deployment table="easyrepos" typecode="22201" />
+			<deployment table="easyrepos" typecode="22201"/>
 			<attributes>
 				<attribute type="java.lang.String" qualifier="code">
 					<description>repository code</description>
-					<modifiers initial="true" unique="true" write="false" />
+					<modifiers initial="true" write="false"/>
 					<persistence type="property" />
 				</attribute>
 				<attribute type="java.lang.String" qualifier="name">
 					<description>repository name</description>
-					<modifiers initial="true" write="false" />
+					<modifiers initial="true" write="false"/>
 					<persistence type="property" />
 				</attribute>
 
 				<attribute type="java.lang.String" qualifier="URL">
 					<description>URL for extension repository</description>
-					<modifiers write="false" initial="true" />
+					<modifiers write="false" initial="true"/>
 					<persistence type="property" />
 				</attribute>
 				<attribute type="java.lang.String" qualifier="branch">
 					<description>Repository branch</description>
-					<modifiers write="false" initial="true" />
+					<modifiers write="false" initial="true"/>
 					<persistence type="property" />
 				</attribute>
 				<!-- authentication -->
@@ -76,18 +86,18 @@
 
 		<itemtype code="EasyExtension" generate="true" autocreate="true">
 			<description>Runtime extension holder</description>
-			<deployment table="easyextensions" typecode="22202" />
+			<deployment table="easyextensions" typecode="22204" />
 			<attributes>
 				<attribute type="java.lang.String" qualifier="id">
 					<description>extension id</description>
 					<modifiers initial="true" unique="true" write="false" />
 					<persistence type="property" />
-				</attribute>			
+				</attribute>
 				<attribute type="java.lang.String" qualifier="version">
 					<description>extension version</description>
 					<modifiers initial="true" write="false" />
 					<persistence type="property" />
-				</attribute>			
+				</attribute>
 				<attribute type="java.lang.String" qualifier="name">
 					<description>extension name</description>
 					<modifiers initial="true" write="false" />
@@ -102,7 +112,7 @@
 					<description>description of extension</description>
 					<modifiers initial="false" />
 					<persistence type="property" />
-				</attribute>				
+				</attribute>
 				<attribute type="java.lang.String" qualifier="path">
 					<description>extension location on disk</description>
 					<modifiers write="false" initial="true" />
@@ -123,6 +133,85 @@
 					qualifier="groovyTestPath">
 					<description>location of extensions groovy test script</description>
 					<modifiers initial="true" write="false" />
+					<persistence type="property" />
+				</attribute>
+			</attributes>
+		</itemtype>
+
+		<!-- Easy Event Logging -->
+		<itemtype code="EasyEventLog" generate="true" autocreate="true">
+			<deployment table="easyeventlogs" typecode="22202"/>
+			<attributes>
+				<attribute qualifier="deploymentId" type="java.lang.String">
+					<modifiers unique="true" optional="false" initial="true" write="false"/>
+					<persistence type="property"/>
+				</attribute>
+				<attribute qualifier="globalDeploymentId" type="java.lang.String">
+					<modifiers optional="false" initial="true" write="false"/>
+					<persistence type="property"/>
+				</attribute>
+				<attribute qualifier="user" type="User">
+					<persistence type="property"/>
+					<modifiers optional="false" initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="date" type="java.util.Date">
+					<persistence type="property"/>
+					<modifiers optional="false" initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="branch" type="java.lang.String">
+					<persistence type="property"/>
+					<modifiers optional="false" initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="commit" type="java.lang.String">
+					<persistence type="property"/>
+					<modifiers optional="false" initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="clusterId" type="java.lang.Integer">
+					<persistence type="property"/>
+					<modifiers initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="clusterGroups" type="java.lang.String">
+					<persistence type="property"/>
+					<modifiers initial="true" write="false"/>
+				</attribute>
+				<attribute qualifier="status" type="EasyEventStatus">
+					<persistence type="dynamic" attributeHandler="easyEventLogStatusAttributeHandler"/>
+					<modifiers search="false" write="false" initial="true" optional="false"/>
+				</attribute>
+				<attribute qualifier="eventData" type="java.lang.String">
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>
+			</attributes>
+			<indexes>
+				<index name="idx_deploymentId" unique="true">
+					<key attribute="deploymentId"/>
+				</index>
+				<index name="idx_globalDeploymentId">
+					<key attribute="globalDeploymentId"/>
+				</index>
+			</indexes>
+		</itemtype>
+
+		<itemtype code="EasyJwtBlackList" generate="true" autocreate="true">
+			<description>Blacklist for easy generated JWTs</description>
+			<deployment table="easyjwtblacklist" typecode="22203"/>
+			<attributes>
+				<attribute type="java.lang.String" qualifier="token">
+					<description>token</description>
+					<modifiers unique="true" initial="true" write="false"/>
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>
+				<attribute type="java.util.Date" qualifier="expiryDate">
+					<description>expiry date</description>
+					<modifiers initial="true" write="false"/>
 					<persistence type="property" />
 				</attribute>
 			</attributes>

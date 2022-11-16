@@ -14,3 +14,18 @@ INSERT_UPDATE PatternConstraint ; descriptor(enclosingType(code), qualifier) ; i
 
 
 $de.hybris.platform.core.Registry.getApplicationContext().getBean(de.hybris.platform.validation.services.ValidationService.class).reloadValidationEngine()
+
+
+
+INSERT_UPDATE FlexibleSearchRetentionRule; code[unique=true]          ; searchQuery                                                                            ; actionReference         ;
+                                         ; fsJwtBlacklistRetentionRule; SELECT {PK}, {itemtype} FROM {EasyJwtBlackList} WHERE {expiryDate} < ?JAVA_CURRENT_TIME; basicRemoveCleanupAction;
+ 
+INSERT_UPDATE RetentionJob; code[unique=true]         ; retentionRule(code)        ; batchSize;
+                          ; fsJwtBlacklistRetentionJob; fsJwtBlacklistRetentionRule; 100      ;
+ 
+INSERT_UPDATE CronJob; code[unique=true]             ; job(code)                 ;sessionLanguage(isoCode)[default=en];
+                     ; fsJwtBlacklistRetentionCronJob; fsJwtBlacklistRetentionJob;                                    ;
+                     
+                     
+INSERT_UPDATE Trigger; cronJob(code)[unique=true]    ; cronExpression   ; active;
+                     ; fsJwtBlacklistRetentionCronJob; 0 0 0/1 1/1 * ? *; true  ;                  

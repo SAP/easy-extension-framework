@@ -1,0 +1,1 @@
+UPDATE ${tablePrefix}composedtypes SET ItemJNDIName = '${packageName}.${name}', `ItemTypeCode` = '${typeCode}' WHERE (InternalCode = '${type}');

@@ -62,7 +62,7 @@ public class EasyExtension
 	 * @param id
 	 *           the id to set
 	 */
-	public void setId(final String name)
+	public void setId(final String id)
 	{
 		this.id = id;
 	}

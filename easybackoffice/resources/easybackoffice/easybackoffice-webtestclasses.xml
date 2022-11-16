@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testclasses><easybackoffice><testclass>com.sap.cx.boosters.easy.easybackoffice.EasybackofficeTest</testclass><testclass>com.sap.cx.boosters.easy.easybackoffice.services.impl.DefaultBackofficeConfigUpdateServiceUnitTest</testclass></easybackoffice></testclasses>

@@ -1,0 +1,46 @@
+/*
+ * Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+ *
+ */
+package com.sap.cx.boosters.easyrest.widgets.actions;
+
+import com.hybris.cockpitng.actions.ActionContext;
+import com.hybris.cockpitng.actions.ActionResult;
+import com.hybris.cockpitng.actions.CockpitAction;
+import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import org.apache.commons.configuration.Configuration;
+import org.apache.commons.lang.StringUtils;
+import org.zkoss.zk.ui.Execution;
+import org.zkoss.zk.ui.Executions;
+
+import javax.annotation.Resource;
+
+
+public class EasyRestSwaggerAction implements CockpitAction<EasyRestModel, Object>
+{
+	private static final String PROPERTY_SWAGGER_BASE_URL = "easyrest.swagger.url";
+	private static final String PROPERTY_CCV2_BASE_URL = "ccv2.services.backoffice.url.0";
+
+	@Resource
+	private ConfigurationService configurationService;
+
+	@Override
+	public ActionResult<Object> perform(ActionContext<EasyRestModel> actionContext)
+	{
+		final Configuration configuration = configurationService.getConfiguration();
+		String baseUrl = configuration.getString(PROPERTY_SWAGGER_BASE_URL);
+
+		final Execution currentExecution = Executions.getCurrent();
+		if(StringUtils.isBlank(baseUrl)) {
+			baseUrl = configuration.getString(PROPERTY_CCV2_BASE_URL);
+			if(StringUtils.isBlank(baseUrl)) {
+				baseUrl = "https://" + currentExecution.getLocalName() + ":" + currentExecution.getLocalPort() + "/easyrest/swagger-ui";
+			}
+		}
+
+		currentExecution.sendRedirect(baseUrl + "/#/default/" + actionContext.getData().getPath(),"_blank");
+		return new ActionResult<>(ActionResult.SUCCESS);
+	}
+
+}
