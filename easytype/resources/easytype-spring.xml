@@ -4,8 +4,11 @@
 -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:util="http://www.springframework.org/schema/util"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-           http://www.springframework.org/schema/beans/spring-beans.xsd">
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/util
+           http://www.springframework.org/schema/util/spring-util.xsd">
 
     <alias name="easyEnumServiceImpl" alias="easyEnumService"/>
     <bean id="easyEnumServiceImpl" class="com.sap.cx.boosters.easytype.enumeration.service.impl.EasyEnumServiceImpl">
@@ -24,6 +27,19 @@
         <property name="easyTypesRegistry" ref="easyTypesRegistry" />
     </bean>
 
+    <util:list id="baseColumnsForEasyTypes" value-type="java.lang.String">
+        <value>java.lang.Long</value>
+        <value>java.util.Date</value>
+        <value>HYBRIS.PK</value>
+        <value>java.lang.Boolean</value>
+        <value>long</value>
+        <value>String</value>
+        <value>HYBRIS.LONG_STRING</value>
+        <value>int</value>
+        <value>java.io.Serializable</value>
+        <value>HYBRIS.COMMA_SEPARATED_PKS</value>
+    </util:list>
+
     <alias name="easyItemTypeServiceImpl" alias="easyItemTypeService"/>
     <bean id="easyItemTypeServiceImpl"
           class="com.sap.cx.boosters.easytype.itemtype.service.impl.EasyItemTypeServiceImpl">
@@ -32,6 +48,7 @@
         <property name="typeService" ref="typeService"/>
         <property name="easyTypesRegistry" ref="easyTypesRegistry" />
         <property name="easyTypePersistenceService" ref="easyTypePersistenceService" />
+        <property name="baseColumnsForEasyTypes" ref="baseColumnsForEasyTypes" />
     </bean>
 
     <alias name="easyTypeServiceImpl" alias="easyTypeService"/>

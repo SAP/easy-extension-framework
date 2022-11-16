@@ -1,50 +1,50 @@
 CREATE TABLE IF NOT EXISTS ${tablePrefix}${tableName}
  (
-    hjmpTS BIGINT,
-    createdTS DATETIME(6),
-    modifiedTS DATETIME(6),
-    TypePkString BIGINT,
-    OwnerPkString BIGINT,
-    PK BIGINT NOT NULL,
-    sealed TINYINT(1),
-    aCLTS BIGINT DEFAULT 0,
-    propTS BIGINT DEFAULT 0,
+    hjmpTS ${java.lang.Long},
+    createdTS ${java.util.Date},
+    modifiedTS ${java.util.Date},
+    TypePkString ${HYBRIS.PK},
+    OwnerPkString ${HYBRIS.PK},
+    PK ${HYBRIS.PK} NOT NULL,
+    sealed ${java.lang.Boolean},
+    aCLTS ${long},
+    propTS ${long}  ,
     PRIMARY KEY (PK)
 );
 
 CREATE TABLE IF NOT EXISTS ${tablePrefix}${auditTableName}
 (
-    ID BIGINT AUTO_INCREMENT,
-    ITEMPK BIGINT,
-    ITEMTYPEPK BIGINT,
-    timestamp DATETIME(6),
-    currenttimestamp DATETIME(6),
-    changinguser VARCHAR(255) NULL,
-    context LONGTEXT,
-    payloadbefore LONGTEXT,
-    payloadafter LONGTEXT,
-    operationtype BIGINT,
+    ID ${java.lang.Long},
+    ITEMPK ${HYBRIS.PK},
+    ITEMTYPEPK ${HYBRIS.PK},
+    timestamp ${java.util.Date},
+    currenttimestamp ${java.util.Date},
+    changinguser ${String} NULL,
+    context ${HYBRIS.LONG_STRING},
+    payloadbefore ${HYBRIS.LONG_STRING},
+    payloadafter ${HYBRIS.LONG_STRING},
+    operationtype ${HYBRIS.PK},
     PRIMARY KEY (ID)
 );
 
 CREATE TABLE IF NOT EXISTS ${tablePrefix}${tableName}lp
 (
-    ITEMPK BIGINT,
-    ITEMTYPEPK BIGINT,
-    LANGPK BIGINT,
+    ITEMPK ${HYBRIS.PK},
+    ITEMTYPEPK ${HYBRIS.PK},
+    LANGPK ${HYBRIS.PK},
     PRIMARY KEY (ITEMPK, LANGPK)
 );
 
 CREATE TABLE IF NOT EXISTS ${tablePrefix}${propsTableName}
 (
-    hjmpTS BIGINT,
-    ITEMPK BIGINT NOT NULL,
-    ITEMTYPEPK BIGINT,
-    NAME VARCHAR(255) NOT NULL,
-    LANGPK BIGINT NOT NULL,
-    REALNAME VARCHAR(255) NULL,
-    TYPE1 INTEGER DEFAULT 0,
-    VALUESTRING1 TEXT,
-    VALUE1 LONGBLOB NULL,
+    hjmpTS ${java.lang.Long},
+    ITEMPK ${HYBRIS.PK} NOT NULL,
+    ITEMTYPEPK ${HYBRIS.PK},
+    NAME ${String} NOT NULL,
+    LANGPK ${HYBRIS.PK} NOT NULL,
+    REALNAME ${String} NULL,
+    TYPE1 ${int},
+    VALUESTRING1 ${HYBRIS.LONG_STRING},
+    VALUE1 ${java.io.Serializable} NULL,
     PRIMARY KEY (ITEMPK, NAME, LANGPK)
 );
