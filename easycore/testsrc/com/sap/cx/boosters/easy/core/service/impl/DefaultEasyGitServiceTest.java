@@ -16,6 +16,8 @@ import org.junit.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import java.io.File;
 import java.io.IOException;
 
@@ -29,162 +31,171 @@ import static org.mockito.Mockito.when;
  *
  */
 @UnitTest
-public class DefaultEasyGitServiceTest {
-    private static final String GIT_TEMP_DIR = "git_service_test";
-    private static final Logger LOG = Logger.getLogger(DefaultEasyGitServiceTest.class);
+public class DefaultEasyGitServiceTest
+{
+	private static final String GIT_TEMP_DIR = "git_service_test";
+	private static final Logger LOG = Logger.getLogger(DefaultEasyGitServiceTest.class);
 
-    @Mock
-    private ConfigurationService configurationService;
-    @Mock
-    private Configuration configuration;
-    private DefaultEasyGitService easyGitService;
+	@Mock
+	private ConfigurationService configurationService;
+	@Mock
+	private Configuration configuration;
+	private DefaultEasyGitService easyGitService;
 
-    final String userId = "";
-    final String secret = "";
+	final String userId = "";
+	final String secret = "";
 
-    @Before
-    public void setUp() {
-        MockitoAnnotations.initMocks(this);
-        when(configurationService.getConfiguration()).thenReturn(configuration);
-        when(configuration.getString("easy.repository.url"))
-                .thenReturn("https://github.com/YannickRobin/easy_extensions_demo.git");
-        when(configuration.getString("easy.repository.branch", "")).thenReturn("main");
-        easyGitService = new DefaultEasyGitService();
-        easyGitService.setConfigurationService(configurationService);
-    }
+	@Before
+	public void setUp() throws Exception
+	{
+		MockitoAnnotations.initMocks(this);
+		when(configurationService.getConfiguration()).thenReturn(configuration);
+		when(configuration.getString("easy.extensions_repo.url"))
+				.thenReturn("https://github.com/YannickRobin/easy_extensions_demo.git");
+		when(configuration.getString("easy.extensions_repo.branch")).thenReturn("");
 
-    @Test
-    public void testPullRepo() throws Exception {
-        // given
-        final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
-        final String repoBranch = "main";
-        final String path = getEmptyTempDir();
+		easyGitService = new DefaultEasyGitService();
+		easyGitService.setConfigurationService(configurationService);
+	}
 
-        // when
-        final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
+	@Test
+	public void testPullRepo() throws Exception
+	{
+		// given
+		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
+		final String repoBranch = "";
+		final String path = getEmptyTempDir();
 
-        // then
-        assertEquals(GIT_STATUS.DONE, status);
-        assertTrue(new File(getTempDir(), "README.md").exists());
-    }
+		// when
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
-    @Test
-    public void testCheckout() throws Exception {
-        // given
-        final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
-        final String repoBranch = "main";
-        final String path = getEmptyTempDir();
+		// then
+		assertEquals(GIT_STATUS.DONE, status);
+		assertTrue(new File(getTempDir(), "README.md").exists());
+	}
 
-        // when
-        // First time
-        easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
-        // Second time
-        final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
+	@Test
+	public void testCheckout() throws Exception
+	{
+		// given
+		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
+		final String repoBranch = "";
+		final String path = getEmptyTempDir();
 
-        // then
-        assertEquals(GIT_STATUS.DONE, status);
-        assertTrue(new File(getTempDir(), "README.md").exists());
-    }
+		// when
+		// First time
+		easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
+		// Second time
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
-    @Test
-    public void testPullRepoByConfig() throws Exception {
-        // given
-        final String path = getEmptyTempDir();
+		// then
+		assertEquals(GIT_STATUS.DONE, status);
+		assertTrue(new File(getTempDir(), "README.md").exists());
+	}
 
-        // when
-        final GIT_STATUS status = easyGitService.pullRepo(path, secret);
+	@Test
+	public void testPullRepoByConfig() throws Exception
+	{
+		// given
+		final String path = getEmptyTempDir();
+		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
+		final String repoBranch = "test";
+		final String code = "id";
+		final String name = "name";
+		final RepositoryModel repo = new RepositoryModel(repoURL, repoBranch, code, userId, name, null, secret);
+		repo.setLocation(path);
+		repo.setValidated(Boolean.TRUE);
 
-        // then
-        assertEquals(GIT_STATUS.DONE, status);
-        assertTrue(new File(getTempDir(), "README.md").exists());
-    }
+		// when
+		final GIT_STATUS status = easyGitService.pullRepo(repo);
 
-    @Test
-    public void testPullRepoWithBranch() throws Exception {
-        // given
-        final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
-        final String repoBranch = "main";
-        final String path = getEmptyTempDir();
+		// then
+		assertEquals(GIT_STATUS.DONE, status);
+		assertTrue(new File(getTempDir(), "README.md").exists());
+	}
 
-        // when
-        final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
+	@Test
+	public void testPullRepoWithBranch() throws Exception
+	{
+		// given
+		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
+		final String repoBranch = "test";
+		final String path = getEmptyTempDir();
 
-        // then
-        assertEquals(GIT_STATUS.DONE, status);
-        assertTrue(new File(getTempDir(), "README.md").exists());
-    }
+		// when
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
-    @Test
-    public void testInvalidURI() throws Exception {
-        // given
-        final String repoURL = "InvalidURL";
-        final String repoBranch = "main";
-        final String path = getEmptyTempDir();
+		// then
+		assertEquals(GIT_STATUS.DONE, status);
+		assertTrue(new File(getTempDir(), "README.md").exists());
+	}
 
-        // when
-        final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
+	@Test
+	public void testInvalidURI() throws Exception
+	{
+		// given
+		final String repoURL = "InvalidURL";
+		final String repoBranch = "";
+		final String path = getEmptyTempDir();
 
-        // then
-        assertEquals(GIT_STATUS.INVALID_URL, status);
-    }
+		// when
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
-    @Test
-    public void testAuthenticationRequired() throws Exception {
-        // given
-        final String repoURL = "https://github.com/eclipse/jgit_auth_required.git";
-        final String repoBranch = "main";
-        final String path = getEmptyTempDir();
+		// then
+		assertEquals(GIT_STATUS.INVALID_URL, status);
+	}
 
-        // when
-        final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
+	@Test
+	public void testAuthenticationRequired() throws Exception
+	{
+		// given
+		final String repoURL = "https://github.com/eclipse/jgit_auth_required.git";
+		final String repoBranch = "";
+		final String path = getEmptyTempDir();
 
-        // then
-        assertEquals(GIT_STATUS.NOT_AUTHORIZED, status);
-    }
+		// when
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
-    @Test
-    public void testBranchNoFound() throws Exception {
-        // given
-        final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
-        final String repoBranch = "notfound";
-        final String path = getEmptyTempDir();
+		// then
+		assertEquals(GIT_STATUS.AUTHENTICATION_REQUIRED, status);
+	}
 
-        // when
-        final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
+	@Test
+	public void testBranchNoFound() throws Exception
+	{
+		// given
+		final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
+		final String repoBranch = "notfound";
+		final String path = getEmptyTempDir();
 
-        // then
-        assertEquals(GIT_STATUS.BRANCH_NOT_FOUND, status);
-    }
+		// when
+		final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
 
-    @Test
-    public void testGetCommitId() throws EasyCoreException {
-        final String repoURL = "https://github.com/YannickRobin/easy_extensions_demo.git";
-        final String repoBranch = "main";
-        final String path = getEmptyTempDir();
-        final GIT_STATUS status = easyGitService.pullRepo(repoURL, repoBranch, path, userId, secret);
-        assertEquals(GIT_STATUS.DONE, status);
-        String commitId = easyGitService.getCommitId(path);
-        assertNotNull(commitId);
-        LOG.info(commitId);
-    }
+		// then
+		assertEquals(GIT_STATUS.BRANCH_NOT_FOUND, status);
+	}
 
-    private String getEmptyTempDir() {
-        final File tmpDir = getTempDir();
+	private String getEmptyTempDir()
+	{
+		final File tmpDir = getTempDir();
 
-        try {
-            if (tmpDir.exists()) {
-                FileUtils.cleanDirectory(tmpDir);
-            }
-        } catch (final IOException e) {
-            e.printStackTrace();
-        }
+		try
+		{
+			FileUtils.deleteDirectory(tmpDir);
+		}
+		catch (final IOException e)
+		{
+			e.printStackTrace();
+		}
 
-        return tmpDir.getAbsolutePath();
-    }
+		return tmpDir.getAbsolutePath();
+	}
 
-    private File getTempDir() {
-        final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
-        return new File(platformTempDir, GIT_TEMP_DIR);
-    }
+	private File getTempDir()
+	{
+		final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
+		final File tmpDir = new File(platformTempDir, GIT_TEMP_DIR);
+		return tmpDir;
+	}
 
 }

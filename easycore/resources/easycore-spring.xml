@@ -15,20 +15,30 @@
 
     <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup"/>
 
-    <bean class="com.sap.cx.boosters.easy.core.EasyExecuteOnStartup" init-method="execute">
-        <constructor-arg ref="tenantFactory"/>
-        <constructor-arg ref="easyExtensionService"/>
-        <constructor-arg ref="configurationService"/>
-        <constructor-arg
+	<bean class="com.sap.cx.boosters.easy.core.EasyExecuteOnStartup" init-method="execute">
+	   <constructor-arg ref="tenantFactory" />
+	   <constructor-arg ref="easyExtensionService" />
+       <constructor-arg ref="configurationService"/>
+       <constructor-arg
                 value="#{configurationService.configuration.getBoolean('easy.execute.on.startup.for.master.tenant.only', false)}"/>
-        <constructor-arg ref="easyExtensionDeploymentIdGenerator"/>
-    </bean>
-
+       <constructor-arg ref="repositoryGenericDao" />
+	</bean>
+    
     <alias name="defaultEasyGitService" alias="easyGitService"/>
     <bean id="defaultEasyGitService"
           class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyGitService">
         <property name="configurationService" ref="configurationService"/>
     </bean>
+
+    <bean name="extensionModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.EasyExtensionModelToEntityConverter">
+    	<constructor-arg ref="conversionService"></constructor-arg>
+    </bean>
+
+	<bean name="repositoryModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.RepositoryModelToEntityConverter">
+		<constructor-arg ref="conversionService"></constructor-arg>
+	</bean>
+
+    <bean id="conversionService" class="org.springframework.context.support.ConversionServiceFactoryBean"/>
 
     <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
     <bean id="defaultEasyExtensionService"
@@ -38,26 +48,44 @@
         <property name="scriptingLanguagesService" ref="scriptingLanguagesService"/>
         <property name="configurationService" ref="configurationService"/>
         <property name="redeploymentHooks" ref="easyRedeploymentHooks"/>
+        <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="conversionService" ref="conversionService"/>
         <property name="initHooks" ref="easyExtensionInitHooks" />
         <property name="easyExtensionDeploymentIdGenerator" ref="easyExtensionDeploymentIdGenerator" />
     </bean>
-
+    
     <alias name="defaultEasyImportService" alias="easyImportService"/>
     <bean id="defaultEasyImportService"
           class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyImportService">
         <property name="importService" ref="importService"/>
-    </bean>
-
-    <bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">
-        <property name="resource" value="classpath:easycore-tab-config.json"/>
-    </bean>
-
-    <bean id="easyExtRedeployListener"
-          class="com.sap.cx.boosters.easy.core.listener.EasyExtRedeployListener"
-          parent="abstractEventListener">
-        <constructor-arg ref="configurationService"/>
-        <constructor-arg ref="easyExtensionService"/>
+    </bean>         
+    
+   	<bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">
+		<property name="resource" value="classpath:easycore-tab-config.json"/>
+	</bean>
+    
+	<bean id="easyExtRedeployListener"
+		class="com.sap.cx.boosters.easy.core.listener.EasyExtRedeployListener"
+		parent="abstractEventListener">
+		<constructor-arg ref="configurationService"/>
+		<constructor-arg ref="easyExtensionService"/>
+        <constructor-arg ref="repositoryGenericDao"/>
         <constructor-arg ref="userService"/>
+	</bean>
+
+    <bean name="repositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }"/>
+    </bean>
+
+    <bean id="repositoryValidateInterceptor" class="com.sap.cx.boosters.easy.core.domain.interceptors.RepositoryValidateInterceptor">
+        <constructor-arg ref="easyGitService"/>
+    </bean>
+
+    <bean id="repositoryValidateInterceptorMapping" class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+        <property name="interceptor" ref="repositoryValidateInterceptor" />
+        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }" />
+        <property name="order" value="5000" />
     </bean>
 
     <util:list id="easyRedeploymentHooks"
@@ -77,7 +105,6 @@
                   value="#{configurationService.configuration.getBoolean('easy.log.events', true)}"/>
         <property name="logStartupEasyEvents"
                   value="#{configurationService.configuration.getBoolean('easy.log.events.on.startup', false)}"/>
-        <property name="configurationService" ref="configurationService"/>
         <property name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
 
@@ -97,10 +124,10 @@
 
     <alias name="defaultEasyLoginService" alias="easyLoginService"/>
     <bean id="defaultEasyLoginService" class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyLoginService">
-		<property name="userService" ref="userService"/>
-		<property name="modelService" ref="modelService"/>
-		<property name="userManager" ref="core.userManager"/>
-		<property name="configurationService" ref="configurationService"/>
-		<property name="genericSearchService" ref="genericSearchService"/>
+        <property name="userService" ref="userService"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="userManager" ref="core.userManager"/>
+        <property name="configurationService" ref="configurationService"/>
+        <property name="genericSearchService" ref="genericSearchService"/>
     </bean>
 </beans>

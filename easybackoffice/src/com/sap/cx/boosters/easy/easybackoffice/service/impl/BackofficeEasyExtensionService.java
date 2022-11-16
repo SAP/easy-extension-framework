@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.impl.DefaultEasyExtensionService;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
+import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import de.hybris.platform.servicelayer.event.EventService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,8 +31,8 @@ public class BackofficeEasyExtensionService extends DefaultEasyExtensionService 
     private EventService eventService;
 
     @Override
-    protected void initExtension(EasyExtension easyExtension, boolean initProperties, boolean loadBeans, boolean initImpex, boolean initScript) throws EasyCoreException {
-        super.initExtension(easyExtension, initProperties, loadBeans, initImpex, initScript);
+    protected void initExtension(EasyExtension easyExtension, final EasyExtensionReloadParameters reloadParameters) throws EasyCoreException {
+        super.initExtension(easyExtension, reloadParameters);
         initBackofficeConfigUpdate(easyExtension);
     }
 

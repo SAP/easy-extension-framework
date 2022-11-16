@@ -6,14 +6,18 @@ package com.sap.cx.boosters.easy.core;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.TenantListener;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Map;
 
 public class EasyCoreTenantListener implements TenantListener {
     private static final Logger LOG = LoggerFactory.getLogger(EasyCoreTenantListener.class);
@@ -23,37 +27,38 @@ public class EasyCoreTenantListener implements TenantListener {
 
     private final ConfigurationService configurationService;
 
-    private final KeyGenerator easyExtensionDeploymentIdGenerator;
+    private final GenericDao<RepositoryModel> repositoryDao;
 
     public EasyCoreTenantListener(final Tenant tenant, final EasyExtensionService easyExtensionService,
-                                  final ConfigurationService configurationService, final KeyGenerator easyExtensionDeploymentIdGenerator) {
+                                  final ConfigurationService configurationService, final GenericDao<RepositoryModel> repositoryDao) {
         this.currentTenant = tenant;
         this.easyExtensionService = easyExtensionService;
         this.configurationService = configurationService;
-        this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
+        this.repositoryDao = repositoryDao;
     }
 
     @Override
     public void afterTenantStartUp(final Tenant tenant) {
         if (currentTenant.equals(tenant)) {
-            try {
                 processExtensionReload();
-            } catch (final EasyCoreException e) {
-                LOG.error("Error occurred while reloading the easy extensions. {}", e.getMessage());
-                LOG.debug("Error occurred while reloading the easy extensions. Failed to load on startup!", e);
-            }
         }
     }
 
-    private void processExtensionReload() throws EasyCoreException {
+    private void processExtensionReload() {
         if (easyExtensionService.loadEasyExtensionsAtStartup()) {
-            if (StringUtils.isNotEmpty(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL))) {
-                LOG.info("Reloading the easy extensions with startup...");
-                easyExtensionService.reloadEasyExtensions(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET), easyExtensionDeploymentIdGenerator.generate().toString());
-                LOG.info("Reloading the easy extensions completed.");
-            } else {
-                LOG.info("Easy extensions repository is not configured. Skipping the load of easy extensions on startup...");
-            }
+            repositoryDao.find(Map.of(RepositoryModel.VALIDATED, Boolean.TRUE)).stream().forEach(repository -> {
+                try
+                {
+                    easyExtensionService.reloadEasyExtensions(repository.getCode(), null);
+                }
+                catch (EasyCoreException exception)
+                {
+                    LOG.debug("Error while loading easy extensions at tenant startup for repository '{}'",
+                            repository.getCode(), exception);
+                    LOG.error("Error while loading easy extensions at tenant startup for repository '{}'",
+                            repository.getCode());
+                }
+            });
         }
     }
 

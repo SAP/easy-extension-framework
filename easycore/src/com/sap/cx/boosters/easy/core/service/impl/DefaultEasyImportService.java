@@ -13,14 +13,21 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.sap.cx.boosters.easy.core.service.EasyImportService;
+
 
 /**
  * The default implementation of {@link EasyImportService}
  */
-public class DefaultEasyImportService implements EasyImportService {
-    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyImportService.class);
-    private static final String FILE_ENCODING = "UTF-8";
-    private ImportService importService;
+public class DefaultEasyImportService implements EasyImportService
+{
+	private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyImportService.class);
+	private ImportService importService;
 
     @Override
     public void importImpexFile(final File file, final boolean legacyMode) {
@@ -42,22 +49,26 @@ public class DefaultEasyImportService implements EasyImportService {
         }
     }
 
-    protected String getFileEncoding() {
-        return FILE_ENCODING;
-    }
+	protected String getFileEncoding()
+	{
+		return StandardCharsets.UTF_8.name();
+	}
 
-    /**
-     * @return the importService
-     */
-    public ImportService getImportService() {
-        return importService;
-    }
+	/**
+	 * @return the importService
+	 */
+	public ImportService getImportService()
+	{
+		return importService;
+	}
 
-    /**
-     * @param importService the importService to set
-     */
-    public void setImportService(final ImportService importService) {
-        this.importService = importService;
-    }
+	/**
+	 * @param importService
+	 *           the importService to set
+	 */
+	public void setImportService(final ImportService importService)
+	{
+		this.importService = importService;
+	}
 
 }

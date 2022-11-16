@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatus;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyEventLogModel;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
@@ -42,14 +43,20 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
 
     private EasyExtension easyExtension;
 
+    private RepositoryModel repository;
+
     @Before
     public void setUp() {
         easyExtension = new EasyExtension();
         easyExtension.setName("test");
         EasyGitService easyGitService = mock(EasyGitService.class);
         easyExtRedeploymentEventLogHook.setEasyGitService(easyGitService);
-        when(easyGitService.getEasyExtensionsDir()).thenReturn("test");
+        when(easyGitService.getEasyExtensionsRootDir()).thenReturn("test");
         when(easyGitService.getCommitId("test")).thenReturn("78g8g87th877tg78");
+
+        repository = new RepositoryModel();
+        repository.setBranch("main");
+        repository.setLocation("test");
     }
 
     @Test
@@ -57,7 +64,8 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
         String deploymentId = UUID.randomUUID().toString();
         String globalDeploymentId = UUID.randomUUID().toString();
         userService.setCurrentUser(userService.getAnonymousUser());
-        easyExtRedeploymentEventLogHook.beforeDeploy(deploymentId, globalDeploymentId);
+
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, deploymentId, globalDeploymentId);
         assertNull(getEasyEventLogByDeploymentId(deploymentId));
     }
 
@@ -67,7 +75,7 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
         String globalDeploymentId = UUID.randomUUID().toString();
         userService.setCurrentUser(userService.getAdminUser());
         easyExtRedeploymentEventLogHook.setLogEasyEvents(false);
-        easyExtRedeploymentEventLogHook.beforeDeploy(deploymentId, globalDeploymentId);
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, deploymentId, globalDeploymentId);
         assertNull(getEasyEventLogByDeploymentId(deploymentId));
     }
 
@@ -78,7 +86,7 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
         userService.setCurrentUser(userService.getAnonymousUser());
         easyExtRedeploymentEventLogHook.setLogEasyEvents(true);
         easyExtRedeploymentEventLogHook.setLogStartupEasyEvents(false);
-        easyExtRedeploymentEventLogHook.beforeDeploy(deploymentId, globalDeploymentId);
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, deploymentId, globalDeploymentId);
         assertNull(getEasyEventLogByDeploymentId(deploymentId));
     }
 
@@ -89,7 +97,7 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
         userService.setCurrentUser(userService.getAdminUser());
         easyExtRedeploymentEventLogHook.setLogEasyEvents(true);
         easyExtRedeploymentEventLogHook.setLogStartupEasyEvents(false);
-        easyExtRedeploymentEventLogHook.beforeDeploy(deploymentId, globalDeploymentId);
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, deploymentId, globalDeploymentId);
         EasyEventLogModel easyEventLog = getEasyEventLogByDeploymentId(deploymentId);
         assertNotNull(easyEventLog);
         assertEquals(EasyEventStatus.UNKNOWN, easyEventLog.getStatus());
@@ -102,7 +110,7 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
         String globalDeploymentId = UUID.randomUUID().toString();
         userService.setCurrentUser(userService.getAdminUser());
         easyExtRedeploymentEventLogHook.setLogEasyEvents(true);
-        easyExtRedeploymentEventLogHook.beforeDeploy(deploymentId, globalDeploymentId);
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, deploymentId, globalDeploymentId);
         EasyEventLogModel easyEventLog = getEasyEventLogByDeploymentId(deploymentId);
         assertNotNull(easyEventLog);
         easyExtRedeploymentEventLogHook.beforeExtensionDeploy(deploymentId, easyExtension);
@@ -118,7 +126,7 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
         String globalDeploymentId = UUID.randomUUID().toString();
         userService.setCurrentUser(userService.getAdminUser());
         easyExtRedeploymentEventLogHook.setLogEasyEvents(true);
-        easyExtRedeploymentEventLogHook.beforeDeploy(deploymentId, globalDeploymentId);
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, deploymentId, globalDeploymentId);
         EasyEventLogModel easyEventLog = getEasyEventLogByDeploymentId(deploymentId);
         assertNotNull(easyEventLog);
         easyExtRedeploymentEventLogHook.beforeExtensionDeploy(deploymentId, easyExtension);
@@ -161,7 +169,7 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
         String globalDeploymentId = UUID.randomUUID().toString();
         userService.setCurrentUser(userService.getAdminUser());
         easyExtRedeploymentEventLogHook.setLogEasyEvents(true);
-        easyExtRedeploymentEventLogHook.beforeDeploy(deploymentId, globalDeploymentId);
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, deploymentId, globalDeploymentId);
         EasyEventLogModel easyEventLog = getEasyEventLogByDeploymentId(deploymentId);
         assertNotNull(easyEventLog);
         easyExtRedeploymentEventLogHook.beforeExtensionDeploy(deploymentId, easyExtension);

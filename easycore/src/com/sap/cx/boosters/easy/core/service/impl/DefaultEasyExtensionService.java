@@ -4,54 +4,73 @@
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.domain.Repository;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easy.core.service.EasyImportService;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtRedeploymentHook;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook;
+import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import de.hybris.bootstrap.config.BootstrapConfigException;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.jalo.JaloSession;
 import de.hybris.platform.scripting.engine.ScriptingLanguagesService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
+import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.spring.HybrisContextLoaderListener;
 import de.hybris.platform.util.Config;
 import groovy.json.JsonSlurper;
 import groovy.lang.Binding;
 import groovy.util.GroovyScriptEngine;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.groovy.json.internal.LazyMap;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.web.context.ContextLoader;
 import org.springframework.web.context.WebApplicationContext;
 
+import javax.validation.constraints.NotBlank;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_IMPEX_FILENAME;
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_JSON_FILENAME;
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_PROPERTIES_FILENAME;
 import static org.springframework.util.ReflectionUtils.findField;
 import static org.springframework.util.ReflectionUtils.makeAccessible;
 
@@ -63,27 +82,18 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyExtensionService.class);
 
-    private static final String EASY_BEANS_GROOVY = "EasyBeans.groovy";
-    private static final String EASY_JSON_FILENAME = "easy.json";
-    private static final String EASY_PROPERTIES_FILENAME = "easy.properties";
-    private static final String EASY_IMPEX_FILENAME = "easy.impex";
-
-    public static final boolean PULL_REPO_ENABLED = true;
-    public static final boolean INIT_PROPERTIES_ENABLED = true;
-    public static final boolean LOAD_BEANS_ENABLED = true;
-    public static final boolean INIT_SCRIPTS_ENABLED = true;
-    public static final boolean INIT_IMPEX_ENABLED = true;
 
     private EasyGitService easyGitService;
     private EasyImportService easyImportService;
     private ConfigurationService configurationService;
     private ScriptingLanguagesService scriptingLanguagesService;
+    private DefaultGenericDao<RepositoryModel> repositoryGenericDao;
+    private ConversionService conversionService;
+    private ModelService modelService;
 
     private List<EasyExtRedeploymentHook> redeploymentHooks = new ArrayList<>();
 
     private List<EasyExtensionInitHook> initHooks = new ArrayList<>();
-
-    private List<EasyExtension> easyExtensions = new ArrayList<>();
 
     private KeyGenerator easyExtensionDeploymentIdGenerator;
 
@@ -93,130 +103,176 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     @Override
-    public void reloadEasyExtensions(final String secret, final String globalDeploymentId) throws EasyCoreException {
-        reloadEasyExtensions(PULL_REPO_ENABLED, INIT_PROPERTIES_ENABLED, LOAD_BEANS_ENABLED, INIT_SCRIPTS_ENABLED, INIT_IMPEX_ENABLED, secret, globalDeploymentId);
+    public void reloadEasyExtensions(final String repoCode, final String globalDeploymentId) throws EasyCoreException {
+        this.reloadEasyExtensions(false, repoCode, globalDeploymentId);
     }
 
     @Override
-    public synchronized void reloadEasyExtensions(final boolean pullRepo, final boolean initProperties, final boolean loadBeans, final boolean initScript, final boolean initImpex, final String secret, final String globalDeploymentId) throws EasyCoreException {
+    public void reloadEasyExtensions(final boolean pullRepo, final String repoCode, final String globalDeploymentId) throws EasyCoreException {
+        this.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepository(pullRepo).withInitProperties(true)
+                .withLoadBeans(true).withInitScript(true).withInitImpex(true), repoCode, globalDeploymentId);
+    }
+
+    @Override
+    public synchronized void reloadEasyExtensions(final EasyExtensionReloadParameters reloadParameters, final String repoCode,
+                                                  final String globalDeploymentId) throws EasyCoreException {
         if (easyEnabled()) {
             var deploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
-            try {
-                LOG.info("Reloading Easy Extensions...");
-                if (pullRepo) {
-                    LOG.info("Pulling Easy repository...");
-                    easyGitService.pullRepo(easyGitService.getEasyExtensionsDir(), secret);
-                }
-                redeploymentHooks.forEach(hook -> hook.beforeDeploy(deploymentId, globalDeploymentId));
-                final var easyExtensionsDir = new File(easyGitService.getEasyExtensionsDir());
-                easyExtensions = Collections.synchronizedList(new ArrayList<>());
 
-                executeReload(initProperties, loadBeans, initScript, initImpex, easyExtensionsDir, deploymentId);
+            LOG.info("Reloading Easy Extensions...");
+            final RepositoryModel repo = getRepositoryByCode(repoCode);
+            Objects.requireNonNull(repo, String.format("repository with code %s is not found", repoCode));
+            if (reloadParameters.shouldPullRepository()) {
+                LOG.info("Pulling Easy repository...");
+                final GIT_STATUS gitResult = easyGitService.pullRepo(repo);
+                if (!GIT_STATUS.DONE.equals(gitResult)) {
+                    throw new EasyCoreException(gitResult.name());
+                }
+            }
+            if (existsRepoLocation(repo)) {
+                redeploymentHooks.forEach(hook -> hook.beforeDeploy(repo, deploymentId, globalDeploymentId));
+                executeReload(reloadParameters, repo, deploymentId);
                 LOG.info("Easy Extensions reloaded");
-            } catch (EasyCoreException exception) {
-                redeploymentHooks.forEach(hook -> hook.afterException(deploymentId, null, exception));
-                throw exception;
             }
         } else {
-            throw new EasyCoreException("Easy extensions redeployment is not enabled in the current setup!");
+            throw new EasyCoreException("Easy is disabled. Cannot reload easy extensions!!!");
         }
     }
 
-    private void executeReload(boolean initProperties, boolean loadBeans, boolean initScript, boolean initImpex, File easyExtensionsDir, String deploymentId) {
+    private void executeReload(final EasyExtensionReloadParameters reloadParameters,
+                               RepositoryModel repository, String deploymentId) throws EasyCoreException {
         int parallelism = ForkJoinPool.getCommonPoolParallelism();
         final var sParallelism = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM);
         if (StringUtils.isNotEmpty(sParallelism)) {
             parallelism = Integer.parseInt(sParallelism);
         }
         final var reloadEasyExtensionsThreadPool = new ForkJoinPool(parallelism, this::getWorkerThread, null, false);
-
-        try {
-            final var currentTenant = Registry.getCurrentTenant();
-
-            reloadEasyExtensionsThreadPool.submit(() -> Arrays.stream(Objects.requireNonNull(easyExtensionsDir.listFiles())).filter(fold -> Files.isDirectory(fold.toPath())).filter(fold -> {
-                try {
-                    return !Files.isHidden(fold.toPath());
-                } catch (final IOException e) {
-                    LOG.warn("skipping file: {}. Could not read", fold);
-                    return false;
-                }
-            }).parallel().forEach(easyExtension -> loadEasyExtension(currentTenant, easyExtension, initProperties, loadBeans, initImpex, initScript, deploymentId)));
-
+        List<EasyExtension> easyExtensions = this.parseEasyExtensions(repository);
+        try (Stream<EasyExtension> easyExtensionsStream = easyExtensions.parallelStream()) {
+            final Tenant currentTenant = Registry.getCurrentTenant();
+            reloadEasyExtensionsThreadPool.submit(() -> easyExtensionsStream.forEach(easyExtension -> this.loadEasyExtension(currentTenant, easyExtension, reloadParameters, deploymentId)));
+            this.updateRepository(repository, easyExtensions);
         } finally {
             reloadEasyExtensionsThreadPool.shutdown();
         }
     }
 
-    private void loadEasyExtension(final Tenant tenant, final File easyExtensionDir, final boolean initProperties, final boolean loadBeans, final boolean initImpex, final boolean initScript, final String deploymentId) {
-        //As the method runs on its own thread, we need to activate the tenant first
-        try {
-            Registry.setCurrentTenant(tenant);
-            JaloSession.getCurrentSession().activate();
-            if (ArrayUtils.isNotEmpty(easyExtensionDir.listFiles())) {
-                loadEasyExtension(easyExtensionDir, initProperties, loadBeans, initImpex, initScript, deploymentId);
-            } else {
-                LOG.debug("Directory '{}' is empty, ignoring it.", easyExtensionDir);
-            }
-        } catch (final EasyCoreException e) {
-            LOG.warn("Could not reload extensions from directory {}. Reason: {}", easyExtensionDir, e.getMessage());
-            LOG.debug("Could not reload extensions from directory {}.", easyExtensionDir, e);
-        } finally {
-            JaloSession.deactivate();
-            JaloSession.getCurrentSession().close();
-            Registry.unsetCurrentTenant();
+    private List<EasyExtension> parseEasyExtensions(final RepositoryModel repository) throws EasyCoreException {
+        try (Stream<Path> paths = Files.list(Paths.get(repository.getLocation()))) {
+            return paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).map(this::parseEasyExtension).collect(Collectors.toList());
+        } catch (IOException exception) {
+            throw new EasyCoreException("Unable to list easy extensions...", exception);
         }
-
     }
 
-    private void loadEasyExtension(final File easyExtensionDir, final boolean initProperties, final boolean loadBeans, final boolean initImpex, final boolean initScript, final String deploymentId) throws EasyCoreException {
-
-        if (!easyExtensionDir.exists()) {
-            try {
-                Files.createDirectories(easyExtensionDir.toPath());
-            } catch (IOException exception) {
-                throw new EasyCoreException(exception.getMessage(), exception);
-            }
+    private boolean isEasyExtension(File easyExtensionDir) {
+        if (easyExtensionDir.isHidden()) {
+            return false;
         }
 
         final var easyExtensionJsonFile = new File(easyExtensionDir, EASY_JSON_FILENAME);
-        if (!easyExtensionJsonFile.exists() || !easyExtensionJsonFile.isFile()) {
-            final var message = String.format("Loading Easy Extension %s failed. File 'easy.json' is missing.", easyExtensionDir.getAbsolutePath());
-            if (LOG.isInfoEnabled()) {
-                LOG.info(message);
+        if (easyExtensionJsonFile.exists() && easyExtensionJsonFile.isFile()) {
+            return true;
+        }
+        LOG.info("File 'easy.json' is missing in directory '{}'. Ignoring it.", easyExtensionDir.getName());
+        return false;
+    }
+
+    private EasyExtension parseEasyExtension(File easyExtensionDir) {
+        final LazyMap easyJsonMap = (LazyMap) new JsonSlurper().parse(new File(easyExtensionDir, EASY_JSON_FILENAME));
+
+        return EasyExtension.builder().withId((String) easyJsonMap.get("id"))
+                .withVersion((String) easyJsonMap.get("version")).withName((String) easyJsonMap.get("name"))
+                .withIcon((String) easyJsonMap.get("icon"))
+                .withDescription((String) easyJsonMap.get("description")).withPath(easyExtensionDir.getAbsolutePath())
+                .withInit((String) easyJsonMap.get("init")).withGroovyMainPath((String) easyJsonMap.get("groovy_main_path"))
+                .withGroovyTestPath((String) easyJsonMap.get("groovy_test_path")).build();
+
+    }
+
+    private void loadEasyExtension(final Tenant tenant, final EasyExtension easyExtension,
+                                   final EasyExtensionReloadParameters reloadParameters, String deploymentId) {
+        //As the method runs on its own thread, we need to activate the tenant first
+        Registry.setCurrentTenant(tenant);
+        JaloSession.getCurrentSession().activate();
+        loadEasyExtension(easyExtension, reloadParameters, deploymentId);
+        JaloSession.deactivate();
+        JaloSession.getCurrentSession().close();
+        Registry.unsetCurrentTenant();
+
+    }
+
+    private boolean existsRepoLocation(final RepositoryModel repo) {
+        boolean existed = true;
+        final String location = repo.getLocation();
+        if (StringUtils.isBlank(location) || !Files.exists(Paths.get(location))) {
+            existed = false;
+            // given location doesn't exist, needs to create new one.
+            final File repoDir = Paths.get(easyGitService.getEasyExtensionsRootDir(), sanitizeName(repo.getCode())).toFile();
+
+            if (repoDir.mkdirs()) {
+                final String absLocation = repoDir.getAbsolutePath();
+                repo.setLocation(absLocation);
+                modelService.save(repo);
             }
-            throw new EasyCoreException(message);
         }
-        if (LOG.isDebugEnabled()) {
-            LOG.debug(String.format("Loading Easy Extension %s", easyExtensionDir.getName()));
+        return existed;
+    }
+
+    /**
+     * Updates DB with all new detected {@link EasyExtensionModel} in repository folder.
+     */
+    private void updateRepository(final RepositoryModel repo, final List<EasyExtension> exList) {
+        final Set<EasyExtensionModel> extSet = repo.getExtensions();
+        if (!extSet.isEmpty()) {
+            modelService.removeAll(extSet);
         }
+        final Set<EasyExtensionModel> mExSet = exList.stream().map(e -> {
+            final EasyExtensionModel em = modelService.create(EasyExtensionModel.class);
+            em.setId(e.getId());
+            em.setVersion(e.getVersion());
+            em.setName(e.getName());
+            em.setIcon(e.getIcon());
+            em.setDescription(e.getDescription());
+            em.setPath(e.getPath());
+            em.setInit(e.getInit());
+            em.setIcon(e.getIcon());
+            em.setDescription(e.getDescription());
+            em.setGroovyMainPath(e.getGroovyMainPath());
+            em.setGroovyTestPath(e.getGroovyTestPath());
+            em.setRepository(repo);
+            return em;
+        }).collect(Collectors.toSet());
+
+        modelService.saveAll(mExSet);
+        repo.setExtensions(mExSet);
+        modelService.save(repo);
+    }
+
+    private void loadEasyExtension(final EasyExtension easyExtension,
+                                   final EasyExtensionReloadParameters reloadParameters, final String deploymentId) {
+        LOG.debug("Loading Easy Extension {}", easyExtension.getName());
         final var start = Instant.now();
-        final var jsonSlurp = new JsonSlurper();
-        final LazyMap easyJsonMap = (LazyMap) jsonSlurp.parse(easyExtensionJsonFile);
-
-        final var easyExtension = EasyExtension.builder().withId((String) easyJsonMap.get("id")).withVersion((String) easyJsonMap.get("version")).withName((String) easyJsonMap.get("name")).withIcon((String) easyJsonMap.get("icon")).withDescription((String) easyJsonMap.get("description")).withPath(easyExtensionDir.getAbsolutePath()).withInit((String) easyJsonMap.get("init")).withGroovyMainPath((String) easyJsonMap.get("groovy_main_path")).withGroovyTestPath((String) easyJsonMap.get("groovy_test_path")).build();
-
-        easyExtensions.add(easyExtension);
-
         try {
             redeploymentHooks.forEach(hook -> hook.beforeExtensionDeploy(deploymentId, easyExtension));
-            initExtension(easyExtension, initProperties, loadBeans, initImpex, initScript);
+            initExtension(easyExtension, reloadParameters);
             redeploymentHooks.forEach(hook -> hook.afterExtensionDeployed(deploymentId, easyExtension));
         } catch (final EasyCoreException e) {
-            LOG.error("Error initializing Easy Extension {}", easyExtensionDir.getName(), e);
+            LOG.error("Error initializing Easy Extension {}", easyExtension.getName(), e);
             redeploymentHooks.forEach(hook -> hook.afterException(deploymentId, easyExtension, e));
         }
 
-        final var end = Instant.now();
-        final var timeElapsed = Duration.between(start, end);
-        LOG.debug("Easy Extension {} loaded in {} ms", easyExtensionDir.getName(), timeElapsed.toMillis());
+        final Instant end = Instant.now();
+        final Duration timeElapsed = Duration.between(start, end);
+        LOG.debug("Easy Extension {} loaded in {} ms", easyExtension.getName(), timeElapsed.toMillis());
     }
 
-    protected void initExtension(final EasyExtension easyExtension, final boolean initProperties, final boolean loadBeans, final boolean initImpex, final boolean initScript) throws EasyCoreException {
+    protected void initExtension(final EasyExtension easyExtension, final EasyExtensionReloadParameters reloadParameters) throws EasyCoreException {
         beforeInitExtension(easyExtension);
-        initProperties(easyExtension, initProperties);
-        loadBeans(easyExtension, loadBeans);
-        initImpEx(easyExtension, initImpex);
-        initScript(easyExtension, initScript);
+        initProperties(easyExtension, reloadParameters.shouldInitProperties());
+        loadBeans(easyExtension, reloadParameters.shouldLoadBeans());
+        initImpEx(easyExtension, reloadParameters.shouldInitImpex());
+        initScript(easyExtension, reloadParameters.shouldInitScript());
         afterInitExtension(easyExtension);
     }
 
@@ -248,9 +304,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     private Properties loadProperties(final File resource) {
-        if (!resource.exists()) {
-            throw new BootstrapConfigException("Can not load properties from " + resource.getAbsolutePath());
-        }
         try (var reader = new FileInputStream(resource)) {
             final var props = new Properties();
             props.load(reader);
@@ -430,13 +483,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     /**
-     * @return the easyExtensions
-     */
-    public List<EasyExtension> getEasyExtensions() {
-        return Collections.unmodifiableList(this.easyExtensions);
-    }
-
-    /**
      * @return the scriptingLanguagesService
      */
     public ScriptingLanguagesService getScriptingLanguagesService() {
@@ -464,6 +510,18 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         this.configurationService = configurationService;
     }
 
+    @Override
+    public List<Repository> getRepositories() {
+        final List<RepositoryModel> repositories = this.repositoryGenericDao.find();
+        return repositories.stream().map(model -> conversionService.convert(model, Repository.class)).filter(Objects::nonNull)
+                .sorted(Comparator.comparing(Repository::getCode)).collect(Collectors.toList());
+    }
+
+    protected String sanitizeName(@NotBlank final String input) {
+        return StringUtils.substring(
+                Optional.ofNullable(input).map(i -> i.replaceAll("[^A-Za-z0-9]", "")).orElse(UUID.randomUUID().toString()), 0, 10);
+    }
+
     public void setRedeploymentHooks(List<EasyExtRedeploymentHook> redeploymentHooks) {
         this.redeploymentHooks = Collections.unmodifiableList(redeploymentHooks);
     }
@@ -478,6 +536,18 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
     }
 
+    public void setRepositoryGenericDao(DefaultGenericDao<RepositoryModel> repositoryGenericDao) {
+        this.repositoryGenericDao = repositoryGenericDao;
+    }
+
+    public void setConversionService(ConversionService conversionService) {
+        this.conversionService = conversionService;
+    }
+
+    public void setModelService(ModelService modelService) {
+        this.modelService = modelService;
+    }
+
     private static class EasyForkJoinWorkerThread extends ForkJoinWorkerThread {
         EasyForkJoinWorkerThread(final ForkJoinPool pool) {
             super(pool);
@@ -486,6 +556,31 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     protected boolean easyEnabled() {
         return configurationService.getConfiguration().getBoolean("easy.enabled", true);
+    }
+
+    @Override
+    public void updateRepository(final String code) throws EasyCoreException {
+        final RepositoryModel repository = getRepositoryByCode(code);
+        // validate location
+        existsRepoLocation(repository);
+        // then pull repository anyway as it is update action on repository
+        GIT_STATUS result = easyGitService.pullRepo(repository);
+        if (GIT_STATUS.DONE.equals(result)) {
+            List<EasyExtension> easyExtensions = this.parseEasyExtensions(repository);
+            this.updateRepository(repository, easyExtensions);
+        }
+    }
+
+    /**
+     * wrapping boilerplate check for repo code in method.
+     */
+    protected RepositoryModel getRepositoryByCode(final String code) {
+        final List<RepositoryModel> repoList = repositoryGenericDao.find(Map.of(RepositoryModel.CODE, code));
+        final Optional<RepositoryModel> r = repoList.stream().findFirst();
+        if (r.isEmpty()) {
+            throw new NoSuchElementException(String.format("repository with code: %s does not exist", code));
+        }
+        return r.get();
     }
 
     public void setInitHooks(List<EasyExtensionInitHook> initHooks) {

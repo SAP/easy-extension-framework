@@ -9,18 +9,19 @@
     <link href="https://unpkg.com/fundamental-styles@latest/dist/fundamental-styles.css" rel="stylesheet">
     <link href="https://unpkg.com/@sap-theming/theming-base-content/content/Base/baseLib/sap_fiori_3/css_variables.css" rel="stylesheet">
     <link href="https://unpkg.com/fundamental-styles@latest/dist/theming/sap_fiori_3.css" rel="stylesheet">
-
+    <link id="contextPathHolder" data-contextPath="/hac"/>
     <link rel="stylesheet" type="text/css" href="static/css/index.css">
 
     <script src="static/bundle.js"></script>
   </head>
 
   <body>
-    <h1>theming-base-content</h1>
-
-    <easy-hac>
-      <easy-repoform></easy-repoform>
-      <easy-extensions></easy-extensions>
-    </easy-hac>
+    <div class="prepend-top span-17 colborder" id="content" data-firstFree="2">
+      <button id="toggleSidebarButton">&gt;</button>
+      <div class="marginLeft marginBottom">
+        <h2>Repositories</h2>
+        <repo-tabs repoUrl="/easyhac/repositories"></repo-tabs>
+      </div>
+    </div>
   </body>
 </html>
