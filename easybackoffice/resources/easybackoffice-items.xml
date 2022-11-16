@@ -16,7 +16,7 @@
 	<relations>
 		<relation code="EasyBackofficeConfigurationPrincipalRel" localized="false">
 			<description>EasyBackofficeConfiguration and Principal relations</description>
-			<deployment table="easyboconfprel" typecode="22004"/>
+			<deployment table="easybackofficecprel" typecode="22004"/>
 			<sourceElement type="EasyBackofficeConfiguration" navigable="false" cardinality="many" collectiontype="set">
 				<modifiers read="false" write="false" search="false" />
 			</sourceElement>
@@ -27,7 +27,7 @@
 	<itemtypes>
 		<itemtype code="EasyBackofficeConfiguration">
 			<description>Easy Backoffice Configuration</description>
-			<deployment table="easyboconfs" typecode="22001" />
+			<deployment table="easybackofficeconfigs" typecode="22001" />
 			<attributes>
 				<attribute qualifier="name" type="java.lang.String">
 					<description>Name</description>
@@ -52,7 +52,7 @@
 			
 		<itemtype code="EasyBackofficeWidget">
 			<description>Easy Backoffice Widget</description>
-			<deployment table="easybowdgts" typecode="22002" />
+			<deployment table="easybackofficewidgets" typecode="22002" />
 			<attributes>
 				<attribute qualifier="code" type="java.lang.String">
 					<description>Code</description>
@@ -92,7 +92,7 @@
 		
 		<itemtype code="EasyBackofficePage">
 			<description>Easy Backoffice Page</description>
-			<deployment table="easybopgs" typecode="22003" />
+			<deployment table="easybackofficepages" typecode="22003" />
 			<attributes>
 				<attribute qualifier="code" type="java.lang.String">
 					<description>Code</description>
