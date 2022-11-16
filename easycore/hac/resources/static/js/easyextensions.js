@@ -13,7 +13,7 @@ jQuery(() => {
 						if (data != null) {
         					return '<img src="' + data + '" width="20" />';
         				} else{
-							return '<img src="/static/img/easy.png" width="20" />';
+							return '<img src="/static/img/easy.svg" width="20" />';
 						}
     				} 
     			}, { data: 'name' }, { data: 'description' }, { data: 'version' }],

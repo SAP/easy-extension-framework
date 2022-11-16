@@ -1,0 +1,31 @@
+.yw-modal-easyRestImpexViewerModal {
+    min-height: 740px;
+    min-width: 1000px;
+}
+
+.easyrest-modal-body {
+    border-top: 1px solid #d5d8dc;
+    border-bottom: 1px solid #d5d8dc;
+    padding: 15px 20px 35px 20px;
+}
+
+.easyrest-modal-button {
+    float: right;
+    margin: 10px;
+}
+
+.easyrest-impex-textbox {
+    resize: none;
+    font-family: monospace;
+    white-space: pre;
+    overflow: auto;
+}
+
+.easyrest-impex-textbox-large {
+    width: 100%;
+    height: 450px;
+}
+
+.easyrest-impex-textbox-impex {
+    margin-bottom: 85px !important;
+}

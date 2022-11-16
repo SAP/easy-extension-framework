@@ -1,0 +1,24 @@
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<action-definition id="com.sap.cx.boosters.easyrest.actions.secretgen"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
+
+    <name>Generate Secret</name>
+    <description>Action to generate a random secret value</description>
+    <version>1.0</version>
+
+    <actionClassName>com.sap.cx.boosters.easyrest.widgets.actions.EasyRestSecretGeneratorAction</actionClassName>
+
+    <inputType>EasyRestModel</inputType>
+
+    <iconUri>/icons/easyrest_key_default.png</iconUri>
+    <iconHoverUri>/icons/easyrest_key_hover.png</iconHoverUri>
+    <iconDisabledUri>/icons/easyrest_key_disabled.png</iconDisabledUri>
+
+    <sockets>
+        <output id="objectSaved" type="EasyRestModel" />
+    </sockets>
+
+</action-definition>

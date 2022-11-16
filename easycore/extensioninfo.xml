@@ -14,6 +14,7 @@
         packageroot="com.sap.cx.boosters.easy.core"/>
  
         <meta key="hac-module" value="true"/>
+		<meta key="backoffice-module" value="true"/>
     </extension>
 
 </extensioninfo>

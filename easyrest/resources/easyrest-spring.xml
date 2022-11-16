@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:c="http://www.springframework.org/schema/c"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd
+           http://www.springframework.org/schema/aop
+           http://www.springframework.org/schema/aop/spring-aop.xsd">
+
+
+	<context:annotation-config/>
+
+	<context:component-scan base-package="com.sap.cx.boosters.easyrest" scope-resolver="de.hybris.platform.spring.IgnoreTenantScopeMetadataResolver" />
+	
+	<bean id="easyRestExecutionCacheManager" class="com.sap.cx.boosters.easyrest.cache.EasyRestExecutionCacheManager"/>
+
+    <bean id="easyRestService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService">
+		<property name="executeByScriptEnabled" value="#{configurationService.configuration.getProperty('development.mode')}"/>
+	</bean>
+    
+    <bean id="easyRestServiceScriptController" class="com.sap.cx.boosters.easyrest.controller.impl.EasyRestServiceScriptController">
+    </bean>
+    
+	<bean id="easyRestRequestDataFormatTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestRequestDataFormatTextHandler"/>
+	<bean id="easyRestResponseContentTypeTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestResponseContentTypeTextHandler"/>
+	<bean id="easyRestResponseCacheControlConfigurationHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestResponseCacheControlConfigurationHandler"/>
+
+   <bean id="easyRestValidateInterceptorMapping" class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+		<property name="interceptor" ref="easyRestValidateInterceptor"/>
+		<property name="typeCode" value="EasyRest"/>
+	</bean>
+					
+	<bean id="easyRestValidateInterceptor" class="com.sap.cx.boosters.easyrest.interceptor.EasyRestValidateInterceptor"/>
+	
+	<bean id="easyRestAfterSaveListener" class="com.sap.cx.boosters.easyrest.event.EasyRestAfterSaveListener" />
+	
+	<bean id="easyRestRequestToClearCacheEventListener" class="com.sap.cx.boosters.easyrest.event.EasyRestRequestToClearCacheEventListener" parent="abstractEventListener">
+		<property name="cacheRegionProvider" ref="cacheRegionProvider" />
+	</bean>
+
+	<bean id="easyRestRequestHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler"/>
+	<bean id="easyRestResponseHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler"/>
+
+	
+</beans>

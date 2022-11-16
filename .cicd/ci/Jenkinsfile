@@ -1,0 +1,3 @@
+@Library("cx-boosters-shared-lib") _
+
+cxBoostersPipelineCI(jdkName: 'sapmachine-17')

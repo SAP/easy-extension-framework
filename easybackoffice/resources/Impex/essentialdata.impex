@@ -1,0 +1,851 @@
+INSERT_UPDATE EasyBackofficeConfiguration;name[unique=true];priority;configuration;principals(uid);
+;SideNavigation;0;"{
+    ""sideNavigationMenu"": {
+        ""sections"": {
+            ""core"":  {
+                ""priority"": 1000,
+                ""text"": ""CORE"",
+                ""items"": {
+                    ""dashboard"": {
+                        ""priority"": 1000,
+                        ""icon"": ""tachometer-alt"",
+                        ""text"": ""Dashboard"",
+                        ""link"": ""/dashboard""                        
+                    }
+                }
+            },
+            ""interface"":  {
+                ""priority"": 900,
+                ""text"": ""INTERFACE"",
+                ""items"": {
+                    ""layouts"": {
+                        ""priority"": 1000,
+                        ""text"": ""Layouts"",
+                        ""icon"": ""columns"",
+                        ""items"": {
+                            ""static-navigation"": {
+                                ""priority"": 1000,
+                                ""text"": ""Static Navigation"",
+                                ""link"": ""/dashboard/static""
+                            },
+                            ""light-sidenav"": {
+                                ""priority"": 900,
+                                ""text"": ""Light Sidenav"",
+                                ""link"": ""/dashboard/light""
+                            }
+                        }
+                                                
+                    },
+                    ""pages"": {
+                        ""priority"": 900,
+                        ""icon"": ""book-open"",
+                        ""text"": ""Pages"",
+                        ""items"": {
+                            ""authentication"": {
+                                ""priority"": 1000,
+                                ""text"": ""Authentication"",
+                                ""items"": {
+                                    ""login"": {
+                                        ""priority"": 1000,
+                                        ""text"": ""Login"",
+                                        ""link"": ""/auth/login""
+                                    },
+                                    ""register"": {
+                                        ""priority"": 900,
+                                        ""text"": ""Register"",
+                                        ""link"": ""/auth/register""
+                                    },
+                                    ""forgot-password"": {
+                                        ""priority"": 800,
+                                        ""text"": ""Forgot Password"",
+                                        ""link"": ""/auth/forgot-password""
+                                    }
+                                }
+                            },
+                            ""error"": {
+                                ""priority"": 900,
+                                ""text"": ""Error"",
+                                ""items"": {
+                                    ""401-page"": {
+                                        ""priority"": 1000,
+                                        ""text"": ""401 Page"",
+                                        ""link"": ""/error/401""
+                                    },
+                                    ""404-page"": {
+                                        ""priority"": 900,
+                                        ""text"": ""404 Page"",
+                                        ""link"": ""/error/404""
+                                    },
+                                    ""500-page"": {
+                                        ""priority"": 800,
+                                        ""text"": ""500 Page"",
+                                        ""link"": ""/error/500""
+                                    }
+                                }
+                            } 
+                        }           
+                    }
+                }
+            },
+            ""addons"":  {
+                ""priority"": 800,
+                ""text"": ""ADDONS"",
+                ""items"": {
+                    ""charts"": {
+                        ""priority"": 1000,
+                        ""icon"": ""chart-area"",
+                        ""text"": ""Charts"",
+                        ""link"": ""/charts""                        
+                    },
+                    ""tables"": {
+                        ""priority"": 900,
+                        ""icon"": ""table"",
+                        ""text"": ""Tables"",
+                        ""link"": ""/tables""                        
+                    }                    
+                }
+            },
+            ""custom"":  {
+                ""priority"": 700,
+                ""text"": ""CUSTOM"",
+                ""items"": {
+                    ""widget"": {
+                        ""priority"": 1000,
+                        ""icon"": ""columns"",
+                        ""text"": ""Hello World"",
+                        ""link"": ""/widget""                        
+                    },
+                    ""search-widget"": {
+                        ""priority"": 900,
+                        ""icon"": ""columns"",
+                        ""text"": ""Search Orders"",
+                        ""link"": ""/search-orders""                        
+                    },
+                    ""configurable-search"": {
+                        ""priority"": 800,
+                        ""icon"": ""columns"",
+                        ""text"": ""Configurable Search"",
+                        ""link"": ""/configurable-search""                        
+                    }                                         
+                }
+            }
+        }
+    }
+}";;
+;SideNavigationAdmin;100;"{
+    ""sideNavigationMenu"": {
+        ""sections"": {
+            ""admin"":  {
+                ""priority"": 600,
+                ""text"": ""ADMIN"",
+                ""items"": {
+                    ""configurations"": {
+                        ""priority"": 1000,
+                        ""text"": ""Configurations"",
+                        ""link"": ""/config""                        
+                    },
+                    ""authorizations"": {
+                        ""priority"": 900,
+                        ""text"": ""Authorizations"",
+                        ""link"": ""/auth""                        
+                    }                                        
+                }
+            }        
+        }
+    }
+}";admingroup;
+;ConfigurableSearch;0;"{
+    ""configurableSearch"": {
+            ""controls"": [
+            {
+                ""label"": ""Customer UID"",
+                ""name"": ""customerUID"",
+                ""field"": ""customerUID"",
+                ""type"": ""text"",
+                ""comparator"": ""equals""
+            },
+            {
+                ""label"": ""Order Nr"",
+                ""name"": ""orderCode"",
+                ""field"": ""orderCode"",
+                ""type"": ""text"",
+                ""comparator"": ""equals""
+            },
+            {
+                ""label"": ""Order Status"",
+                ""name"": ""orderStatus"",
+                ""field"": ""orderStatus"",
+                ""type"": ""select"",
+                ""options"": [
+                    ""n/a"",
+                    ""Cancelled"",
+                    ""Cancelling"",
+                    ""Checked Invalided"",
+                    ""Checked Valid"",
+                    ""Completed"",
+                    ""Created"",
+                    ""FRAUD_CHECKED"",
+                    ""On Validation"",
+                    ""ORDER_SPLIT"",
+                    ""PAYMENT_AMOUNT_NOT_RESERVED"",
+                    ""PAYMENT_AMOUNT_RESERVED"",
+                    ""PAYMENT_CAPTURED"",
+                    ""PAYMENT_NOT_CAPTURED"",
+                    ""Payment Authorized"",
+                    ""Payment Not Authorized"",
+                    ""Payment Not Voided"",
+                    ""SUSPENDED"",
+                    ""Tax Not Committed"",
+                    ""Tax Not Voided"",
+                    ""Tax Not Requoted"",
+                    ""WAIT_FRAUD_MANUAL_CHECK""
+                ],
+                ""comparator"": ""equals""
+            },
+            {
+                ""label"": ""To date"",
+                ""name"": ""toDate"",
+                ""field"": ""date"",
+                ""type"": ""date"",
+                ""comparator"": ""less""
+            },
+            {
+                ""label"": ""From date"",
+                ""name"": ""fromDate"",
+                ""field"": ""date"",
+                ""type"": ""date"",
+                ""comparator"": ""greater""
+            },
+            {
+                ""label"": ""Order By"",
+                ""name"": ""orderBy"",
+                ""field"": ""orderBy"",
+                ""type"": ""select"",
+                ""options"": [""Order Number"", ""Customer UID"", ""Order Date""],
+                ""comparator"": ""equals""
+            },
+            {
+                ""label"": ""Sort By"",
+                ""type"": ""select"",
+                ""name"": ""order"",
+                ""field"": ""order"",
+                ""options"": [""Ascending"", ""Descending""],
+                ""comparator"": ""equals""
+            },
+            {
+                ""label"": ""Page Size"",
+                ""type"": ""select"",
+                ""name"": ""pageSize"",
+                ""field"": ""pageSize"",
+                ""options"": [3, 10, 20],
+                ""comparator"": ""equals""
+            }
+        ],
+            ""results"": {
+                ""columns"": [
+                    {
+                        ""label"": ""Order Nr"",
+                        ""attribute"": ""code""
+                    },
+                    {
+                        ""label"": ""Date"",
+                        ""attribute"": ""created""
+                    },
+                    {
+                        ""label"": ""Total Price"",
+                        ""attribute"": ""totalPrice.formattedValue""
+                    },
+                    {
+                        ""label"": ""User"",
+                        ""attribute"": ""user.uid""
+                    }
+                ]
+        }
+    }
+}";;
+
+UPDATE GenericItem[processor = de.hybris.platform.commerceservices.impex.impl.ConfigPropertyImportProcessor]; pk[unique = true]
+$easySpabackofficeUrl = $config-easy.spabackoffice.url
+
+INSERT_UPDATE CorsConfigurationProperty; key[unique = true]    ; value; context[default = easyrest, unique = true]
+                                       ; allowedOrigins        ; $easySpabackofficeUrl
+                                       ; allowedMethods        ; GET POST OPTIONS
+                                       ; allowedHeaders        ; *
+                                       ; allowCredentials      ; true ;
+                                       ; allowedOriginPatterns ; *
+
+INSERT_UPDATE EasyRestGroup; Name[unique = true]
+                           ; EasyBackoffice
+
+
+INSERT_UPDATE EasyRest; Name[unique = true]               ; easyRestGroup(name); Path[unique = true]                   ; SSL  ; CSRF  ; Method(code); AuthenticationMethod(code); Format(code); ContentType(code); CacheControl(code); CacheControlMaxAge; CacheTTL; Script            ; SwaggerSummary; SwaggerDescription; SwaggerParameters[allownull = true]; SwaggerRequestBody[allownull = true]; SwaggerResponses[allownull = true]
+                      ; easybackofficegetuser             ; EasyBackoffice     ; easybackofficegetuser                 ; true ; false ; GET         ; JWT                       ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                            name = userService.getCurrentUser().getName()
+                            response.body =  name
+                            return response"                                                                                                                                                                                                                                           ;
+
+                      ; easybackofficemessage             ; EasyBackoffice     ; easybackofficemessage                 ; true ; false ; GET         ; JWT                       ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                            log.info('parameters :' + parameters.toString());
+                            response.'body' =  parameters.message
+                            return response"                                                                                                                                                                                                                                           ;
+
+                      ; easybackofficeauth                ; EasyBackoffice     ; easybackofficeauth                    ; true ; false ; GET         ; JWT                       ; NONE        ; TEXT             ;                   ;                   ;         ; "return response" ;
+
+                      ; easybackofficegetorders           ; EasyBackoffice     ; easybackofficegetorders/{customerUID} ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "
+                            import de.hybris.platform.commercefacades.order.data.OrderData;
+                            import de.hybris.platform.commercefacades.user.data.CustomerData
+                            import de.hybris.platform.core.model.user.CustomerModel;
+
+                            import java.util.stream.Collectors
+                            import com.google.gson.Gson
+
+                            class OrdersData {
+                                private CustomerData customerData;
+                                private List<OrderData> orderDataList;
+
+                                public CustomerData getCustomerData() {
+                                    return customerData;
+                                }
+
+                                public void setCustomerData(CustomerData customerData) {
+                                    this.customerData = customerData;
+                                }
+
+                                public List<OrderData> getOrderDataList() {
+                                    return orderDataList;
+                                }
+
+                                public void setOrderDataList(List<OrderData> orderDataList) {
+                                    this.orderDataList = orderDataList;
+                                }
+                            }
+
+                            customerUID = pathParameters.customerUID
+                            customer = (CustomerModel) userService.getUserForUID(customerUID)
+
+                            customerData = customerFacade.getUserForUID(customerUID)
+
+                            orderDataList = customer.getOrders().stream()
+                                    .map({ orderConverter.convert(it) })
+                                    .collect(Collectors.toList())
+
+                            ordersData = new OrdersData()
+                            ordersData.setCustomerData(customerData)
+                            ordersData.setOrderDataList(orderDataList)
+
+                            response.body = new Gson().toJson(ordersData)
+
+
+                            return response
+                        "
+                      ; easybackofficesidenav             ; EasyBackoffice     ; easybackofficesidenav                 ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "import groovy.json.JsonBuilder
+
+                        def easyBackofficeService = spring.getBean('easyBackofficeService')
+                        def builder = new JsonBuilder()
+                        builder.call(easyBackofficeService.getConfiguration().get('sideNavigationMenu'))
+
+                        response.""responseCode"" = 200
+                        response.""body"" = builder.toString()
+                        return response
+                        "
+                      ; easybackofficeconfigurablesearch  ; EasyBackoffice     ; easybackofficeconfigurablesearch      ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "import groovy.json.JsonBuilder
+
+                        def easyBackofficeService = spring.getBean('easyBackofficeService')
+                        def builder = new JsonBuilder()
+                        builder.call(easyBackofficeService.getConfiguration().get('configurableSearch'))
+
+                        response.""responseCode"" = 200;
+                        response.""body"" = builder.toString()
+                        return response
+                        "
+                      ; easybackofficesearchorders        ; EasyBackoffice     ; easybackofficesearchorders            ; true ; false ; GET         ; JWT                       ; NONE        ; JSON             ;                   ;                   ;         ; "
+                            import java.util.stream.Collectors
+                            import java.time.LocalDate
+                            import java.time.format.DateTimeParseException
+                            import com.google.gson.Gson
+                            import de.hybris.platform.core.enums.OrderStatus
+                            import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
+                            import de.hybris.platform.commerceservices.search.pagedata.PageableData
+                            import de.hybris.platform.jalo.JaloItemNotFoundException
+                            import de.hybris.platform.jalo.enumeration.EnumerationManager
+
+                            query = ""SELECT {pk}, {creationtime}, {code} FROM {Order}""
+                            queryParams = new HashMap<String, Object>()
+
+                            query += "" WHERE {store} = ?store""
+                            queryParams.put(""store"", baseStoreService.getBaseStoreForUid(""base store 1""))
+
+                            customerUID = parameters.customerUID
+                            if (customerUID != null) {
+                                if (!userService.isUserExisting(customerUID)) {
+                                    response.body = new Gson().toJson([results: []])
+                                    return response
+                                } else {
+                                    query += "" AND {user} = ?customer""
+                                    queryParams.put(""customer"", userService.getUserForUID(customerUID))
+                                }
+                            }
+
+                            orderCode = parameters.orderCode
+                            if (orderCode != null) {
+                                query += "" AND {code} LIKE CONCAT('%', CONCAT(?code, '%'))""
+                                queryParams.put(""code"", orderCode)
+                            }
+
+                            orderStatus = parameters.orderStatus
+                            if (orderStatus != null) {
+                                orderStatusEnum = OrderStatus.valueOf(orderStatus)
+                                try {
+                                    EnumerationManager.getInstance().getEnumerationValue(orderStatusEnum.getType(), orderStatusEnum.getCode())
+                                    queryParams.put(""orderStatus"", orderStatusEnum)
+                                    query += "" AND {status} = ?orderStatus""
+                                } catch (JaloItemNotFoundException e) {
+                                    response.body = new Gson().toJson([results: []])
+                                    return response
+                                }
+                            }
+
+                            def isValidDate(date) {
+                                try {
+                                    LocalDate.parse(date)
+                                    return true
+                                } catch (DateTimeParseException e) {
+                                    return false
+                                }
+                            }
+
+                            fromDate = parameters.fromDate
+                            if (fromDate != null && isValidDate(fromDate)) {
+                                query += "" AND {creationtime} >= ?fromDate""
+                                queryParams.put(""fromDate"", fromDate)
+                            }
+
+                            toDate = parameters.toDate
+                            if (toDate != null && isValidDate(toDate)) {
+                                query += "" AND {creationtime} <= ?toDate""
+                                queryParams.put(""toDate"", toDate)
+                            }
+
+                            orderBy = parameters.sortingType
+                            if(orderBy != null){
+                                if(orderBy == ""Order Number""){
+                                query += "" ORDER BY {code} ""
+                                }
+                                if(orderBy == ""Customer UID""){
+                                query += "" ORDER BY {user}""
+                                }
+                                if(orderBy == ""Order Date""){
+                                query += "" ORDER BY {creationtime} ""
+                                }
+                            }
+
+                            sortingDirection = parameters.sortingDirection
+                            if(sortingDirection != null){
+                                if(sortingDirection == ""Ascending""){
+                                    query += "" ASC""
+                                 }
+                                if(sortingDirection == ""Descending""){
+                                    query += "" DESC""
+                                 }
+                            }
+
+                            pageSize = parameters.pageSize?.toInteger()
+                            currentPage = parameters.currentPage?.toInteger()
+                            PageableData pageableData2 = null
+                            if (pageSize != null && currentPage != null) {
+                                pageableData2 = new PageableData()
+                                pageableData2.setPageSize(pageSize)
+                                pageableData2.setCurrentPage(currentPage)
+                            }
+
+                            impersonationService.executeInContext(new ImpersonationContext(), {
+                                if (pageableData2 == null) {
+                                    response.body = new Gson().toJson([
+                                        results: flexibleSearchService
+                                                    .search(query, queryParams)
+                                                    .getResult()
+                                                    .stream()
+                                                    .map({orderConverter.convert(it)})
+                                                    .collect(Collectors.toList())
+                                    ])
+                                } else {
+                                    searchPagedData = pagedFlexibleSearchService.search(query, queryParams, pageableData2)
+                                    response.body = new Gson().toJson([
+                                        results: searchPagedData
+                                                    .getResults()
+                                                    .stream()
+                                                    .map({orderConverter.convert(it)})
+                                                    .collect(Collectors.toList()),
+                                        pagination: searchPagedData.getPagination()
+                                    ])
+                                }
+                            })
+                            return response
+                        "
+                      ; easybackofficesearchordersdynamic ; EasyBackoffice     ; easybackofficesearchordersdynamic     ; true ; false ; POST        ; JWT                       ; JSON        ; JSON             ;                   ;                   ;         ; "
+                        import java.util.stream.Collectors
+                        import java.time.LocalDate
+                        import java.time.format.DateTimeParseException
+                        import com.google.gson.Gson
+                        import de.hybris.platform.core.enums.OrderStatus
+                        import de.hybris.platform.core.servicelayer.data.PaginationData
+                        import de.hybris.platform.core.servicelayer.data.SearchPageData
+                        import de.hybris.platform.commerceservices.impersonation.ImpersonationContext
+                        import de.hybris.platform.servicelayer.search.FlexibleSearchQuery
+                        import de.hybris.platform.servicelayer.search.paginated.PaginatedFlexibleSearchParameter
+                        import de.hybris.platform.jalo.JaloItemNotFoundException
+                        import de.hybris.platform.jalo.enumeration.EnumerationManager
+
+                        class SearchFilter {
+                            String field
+                            String value
+                            String comparator
+                        }
+
+                        class Pagination {
+                            Integer pageSize
+                            Integer currentPage
+                        }
+
+                        class Ordering {
+                            String orderBy
+                            String order
+                        }
+
+                        class RequestBody {
+                            SearchFilter[] searchFilters
+                            Pagination pagination
+                            Ordering ordering
+                        }
+
+                        def parseCustomerUID(customerUIDString) {
+                            return !userService.isUserExisting(customerUIDString) ? null : userService.getUserForUID(customerUIDString)
+                        }
+
+                        def parseOrderStatus(orderStatusString) {
+                            orderStatus = OrderStatus.valueOf(orderStatusString)
+                            try {
+                                EnumerationManager.getInstance().getEnumerationValue(orderStatus.getType(), orderStatus.getCode())
+                                return orderStatus
+                            } catch (JaloItemNotFoundException e) {
+                                return null
+                            }
+                        }
+
+                        def parseDate(dateString) {
+                            try {
+                                LocalDate.parse(dateString)
+                                return dateString
+                            } catch (DateTimeParseException e) {
+                                return null
+                            }
+                        }
+
+                        log = org.slf4j.LoggerFactory.getLogger('easyrest')
+
+                        requestBody = null
+                        try {
+                            requestBody = new Gson().fromJson(new Gson().toJson(body), RequestBody.class)
+                        } catch (Exception e) {
+                            errorMessage = ""Invalid request body"".toString()
+                            log.info(errorMessage)
+                            log.info(e.getMessage())
+                            response.responseCode = 400
+                            response.body = new Gson().toJson([[
+                                code: ""invalid_request_body"",
+                                message: errorMessage
+                            ]])
+                            return response
+                        }
+
+                        globalQueryParamId = 0
+
+                        query = ""SELECT {pk}, {creationtime}, {code} FROM {Order}""
+                        queryParams = new HashMap<String, Object>()
+
+                        query += "" WHERE {store} = ?store""
+                        queryParams.put(""store"", baseStoreService.getBaseStoreForUid(""base store 1""))
+
+                        for (searchFilter in requestBody.searchFilters) {
+                            switch (searchFilter.field) {
+                                case ""customerUID"":
+                                    if (searchFilter.comparator != ""equals"") {
+                                        errorMessage = ""Invalid comparator '${searchFilter.comparator}' for field '${searchFilter.field}'."".toString()
+                                        log.info(errorMessage)
+                                        response.responseCode = 400
+                                        response.body = new Gson().toJson([[
+                                            code: ""invalid_comparator"",
+                                            message: errorMessage
+                                        ]])
+                                        return response
+                                    }
+
+                                    customerUID = parseCustomerUID(searchFilter.value)
+                                    if (customerUID == null) {
+                                        response.body = new Gson().toJson([results: []])
+                                        return response
+                                    }
+
+                                    queryParamId = ""customer${globalQueryParamId++}"".toString()
+                                    queryParams.put(queryParamId, customerUID)
+                                    query += "" AND {user} = ?${queryParamId}""
+                                    break
+                                case ""orderCode"":
+                                    query += "" AND {code}""
+                                    orderCode = searchFilter.value
+                                    queryParamId = ""code${globalQueryParamId++}"".toString()
+                                    queryParams.put(queryParamId, orderCode)
+                                    switch (searchFilter.comparator) {
+                                        case ""equals"":
+                                            query += "" = ?${queryParamId}""
+                                            break
+                                        case ""contains"":
+                                            query += "" LIKE CONCAT('%', CONCAT(?${queryParamId}, '%'))""
+                                        default:
+                                            errorMessage = ""Invalid comparator '${searchFilter.comparator}' for field '${searchFilter.field}'."".toString()
+                                            log.info(errorMessage)
+                                            response.responseCode = 400
+                                            response.body = new Gson().toJson([[
+                                                code: ""invalid_comparator"",
+                                                message: errorMessage
+                                            ]])
+                                            return response
+                                    }
+
+                                    break
+                                case ""orderStatus"":
+                                    if (searchFilter.comparator != ""equals"") {
+                                        errorMessage = ""Invalid comparator '${searchFilter.comparator}' for field '${searchFilter.field}'."".toString()
+                                        log.info(errorMessage)
+                                        response.responseCode = 400
+                                        response.body = new Gson().toJson([[
+                                            code: ""invalid_comparator"",
+                                            message: errorMessage
+                                        ]])
+                                        return response
+                                    }
+
+                                    orderStatus = parseOrderStatus(searchFilter.value)
+                                    if (orderStatus == null) {
+                                        response.body = new Gson().toJson([results: []])
+                                        return response
+                                    }
+
+                                    queryParamId = ""orderStatus${globalQueryParamId++}"".toString()
+                                    queryParams.put(queryParamId, orderStatus)
+                                    query += "" AND {status} = ?${queryParamId}""
+                                    break
+                                case ""date"":
+                                    date = parseDate(searchFilter.value)
+                                    if (date == null) {
+                                        errorMessage = ""Invalid date '${date}'."".toString()
+                                        log.info(errorMessage)
+                                        response.responseCode = 400
+                                        response.body = new Gson().toJson([[
+                                            code: ""invalid_date"",
+                                            message: errorMessage
+                                        ]])
+                                        return response
+                                    }
+
+                                    queryParamId = ""date${globalQueryParamId++}"".toString()
+                                    queryParams.put(queryParamId, date)
+                                    query += "" AND {creationtime}""
+                                    switch (searchFilter.comparator) {
+                                        case ""equals"":
+                                            query += "" = ?${queryParamId}""
+                                            break
+                                        case ""less"":
+                                            query += "" < ?${queryParamId}""
+                                            break
+                                        case ""greater"":
+                                            query += "" > ?${queryParamId}""
+                                            break
+                                        default:
+                                            errorMessage = ""Invalid comparator '${searchFilter.comparator}' for field '${searchFilter.field}'."".toString()
+                                            log.info(errorMessage)
+                                            response.responseCode = 400
+                                            response.body = new Gson().toJson([[
+                                                code: ""invalid_comparator"",
+                                                message: errorMessage
+                                            ]])
+                                            return response
+                                    }
+
+                                    break
+                                default:
+                                    errorMessage = ""Invalid field '${searchFilter.field}'."".toString()
+                                    log.info(errorMessage)
+                                    response.responseCode = 400
+                                    response.body = new Gson().toJson([[
+                                        code: ""invalid_field"",
+                                        message: errorMessage
+                                    ]])
+                                    return response
+                            }
+                        }
+
+                        ordering = requestBody.ordering
+                        if (ordering != null) {
+                            switch (ordering.orderBy) {
+                                case ""Order Number"":
+                                    query += "" ORDER BY {code}""
+                                    break
+                                case ""Customer UID"":
+                                    query += "" ORDER BY {user}""
+                                    break
+                                case ""Order Date"":
+                                    query += "" ORDER BY {creationtime}""
+                                    break
+                                default:
+                                    errorMessage = ""Invalid orderBy '${ordering.orderBy}'."".toString()
+                                    log.info(errorMessage)
+                                    response.responseCode = 400
+                                    response.body = new Gson().toJson([[
+                                        code: ""invalid_order_by"",
+                                        message: errorMessage
+                                    ]])
+                                    return response
+                            }
+
+                            if (ordering.order == ""Ascending"") {
+                                query += "" ASC""
+                            } else if (ordering.order == ""Descending"") {
+                                query += "" DESC""
+                            } else {
+                                errorMessage = ""Invalid order '${ordering.order}'."".toString()
+                                log.info(errorMessage)
+                                response.responseCode = 400
+                                response.body = new Gson().toJson([[
+                                    code: ""invalid_order"",
+                                    message: errorMessage
+                                ]])
+                                return response
+                            }
+                        }
+
+                        impersonationService.executeInContext(new ImpersonationContext(), {
+                            pagination = requestBody.pagination
+                            if (pagination != null) {
+                                searchParameter = new PaginatedFlexibleSearchParameter()
+                                searchParameter.setFlexibleSearchQuery(new FlexibleSearchQuery(query, queryParams))
+
+                                inputSearchPageData = new SearchPageData()
+                                paginationData = new PaginationData()
+                                paginationData.setPageSize(pagination.pageSize)
+                                paginationData.setCurrentPage(pagination.currentPage)
+                                paginationData.setNeedsTotal(true)
+                                inputSearchPageData.setPagination(paginationData)
+                                searchParameter.setSearchPageData(inputSearchPageData)
+
+                                outputSearchPagedData = paginatedFlexibleSearchService.search(searchParameter)
+                                response.body = new Gson().toJson([
+                                    results: outputSearchPagedData
+                                                .getResults()
+                                                .stream()
+                                                .map({orderConverter.convert(it)})
+                                                .collect(Collectors.toList()),
+                                    pagination: outputSearchPagedData.getPagination()
+                                ])
+                            } else {
+                                response.body = new Gson().toJson([
+                                    results: flexibleSearchService
+                                                .search(query, queryParams)
+                                                .getResult()
+                                                .stream()
+                                                .map({orderConverter.convert(it)})
+                                                .collect(Collectors.toList())
+                                ])
+                            }
+                        })
+                        return response
+                        "
+                        ;easybackofficelogin;EasyBackoffice;easybackofficelogin;true;false;POST;NONE;JSON;JSON;;;;"import groovy.json.JsonBuilder
+
+def log = org.slf4j.LoggerFactory.getLogger('easyrest')
+def response = [:]
+def builder = new JsonBuilder()
+def claims = [:]
+
+def username = body.username
+def password = body.password
+
+response.'responseCode' = 401
+if(username && password)
+{
+  def userService = spring.getBean('userService')
+  try {
+  	def user = userService.getUserForUID(username)
+ 	claims.uid = user.uid
+	
+	def easyLoginService = spring.getBean('easyLoginService')
+	def jwt = easyLoginService.authenticateAndGenerateJwt(username, password, claims)
+	
+	if(jwt.isValid())
+	{
+		response.'responseCode' = 200
+	    builder {
+	      token jwt.getToken()
+	    }
+	}	
+  } catch(e) {
+  	log.error('EasyLogin error', e)
+  }
+}
+
+response.'body' = builder.toString()
+
+return response";;;;;;
+                        ;easybackofficelogout;EasyBackoffice;easybackofficelogout;true;false;POST;JWT;JSON;JSON;;;;"import groovy.json.JsonBuilder
+
+def easyLoginService = spring.getBean('easyLoginService')
+easyLoginService.addJwtToBlacklist(headers.authorization.takeAfter('Bearer '))
+
+def response = [:]
+response.'responseCode' = 200
+response.'body' = null
+
+return response";;;;;;
+                        ;easybackofficewidgetpage;EasyBackoffice;easybackofficewidgetpage;true;false;GET;JWT;NONE;JSON;;;;"import groovy.json.JsonBuilder
+
+log = org.slf4j.LoggerFactory.getLogger('easyrest')
+def pageId = parameters.pageId
+
+def flexibleSearchService = spring.getBean('flexibleSearchService')
+def easyBackofficePage = flexibleSearchService.search('SELECT {pk} FROM {EasyBackofficePage} WHERE {code} = ?code', [code: pageId]).getResult().get(0)
+
+def builder = new JsonBuilder()
+builder {
+  template easyBackofficePage.template
+  style easyBackofficePage.styles
+  code easyBackofficePage.code
+  name easyBackofficePage.name
+}
+
+def response = [:]
+response.'responseCode' = 200
+response.'body' = builder.toString()
+
+return response"
+                        ;easybackofficewidget;EasyBackoffice;easybackofficewidget;true;false;GET;JWT;NONE;JSON;;;;"import groovy.json.JsonBuilder
+
+log = org.slf4j.LoggerFactory.getLogger('easyrest')
+def widgetId = parameters.widgetId
+
+def flexibleSearchService = spring.getBean('flexibleSearchService')
+def easyBackofficeWidget = flexibleSearchService.search('SELECT {pk} FROM {EasyBackofficeWidget} WHERE {code} = ?code', [code: widgetId]).getResult().get(0)
+
+def builder = new JsonBuilder()
+builder {
+  'class'  easyBackofficeWidget.angularClass
+  template easyBackofficeWidget.angularTemplate
+  style easyBackofficeWidget.angularStyles
+  code easyBackofficeWidget.code
+  name easyBackofficeWidget.name
+}
+
+def response = [:]
+response.'responseCode' = 200
+response.'body' = builder.toString()
+
+return response"

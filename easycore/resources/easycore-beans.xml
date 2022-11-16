@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+ Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<!--
+	ATTENTION: This is just an example file. You have to edit it according to your needs.
+-->
+
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
+
+	<!--
+		Example Data POJO
+	
+	<bean class="com.sap.cx.boosters.easycore.data.AbstractPojo" abstract="true">
+		<property name="id" type="String"/>
+		<property name="flag" type="boolean"/>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easycore.data.MyPojo" extends="com.sap.cx.boosters.easycore.data.AbstractPojo">
+		<property name="message" type="String"/>
+	</bean> -->
+
+	<bean class="com.sap.cx.boosters.easycore.data.EasyEventData">
+
+		<import type="javax.xml.bind.annotation.XmlRootElement"/>
+		<import type="javax.xml.bind.annotation.XmlAttribute"/>
+		<import type="java.util.Collection"/>
+		<import type="java.util.Date"/>
+		<annotations>@XmlRootElement</annotations>
+
+		<property name="status" type="String" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="extensionName" type="String" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="start" type="Date" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="end" type="Date" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+		<property name="message" type="String" equals="true">
+			<annotations>	@XmlAttribute</annotations>
+		</property>
+
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters" template="resources/templates/beans/reloadparameters-template.vm">
+		<description>Simplifies easy extension reloading flags as parameters</description>
+		<property name="pullRepository" type="boolean">
+			<description>Indicates if the easy extension process should pull the latest code from git repository.</description>
+		</property>
+		<property name="initProperties" type="boolean">
+			<description>Indicates if the easy extension process should initialize the properties defined in easy extension.</description>
+		</property>
+		<property name="loadBeans" type="boolean">
+			<description>Indicates if the easy extension process should load the spring beans defined in easy extension.</description>
+		</property>
+		<property name="initScript" type="boolean">
+			<description>Indicates if the easy extension process should initialize the scripts defined in easy extension.</description>
+		</property>
+		<property name="initImpex" type="boolean">
+			<description>Indicates if the easy extension process should import the impEx scripts defined in easy extension.</description>
+		</property>
+	</bean>
+
+</beans>

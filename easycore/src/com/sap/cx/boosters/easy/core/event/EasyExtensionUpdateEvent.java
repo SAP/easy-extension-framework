@@ -20,22 +20,26 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	private String repoCode;
 	private final String clusterId;
 	private final UpdateEventType eventType;
+	private String eventOwner;
+	private String globalDeploymentId;
 
-	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType)
+	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String repoCode)
 	{
 		super();
-		this.repoCode = null;
 		this.clusterId = clusterId;
 		this.eventType = eventType;
+		this.repoCode = repoCode;
 	}
 
 	/**
 	 * Default constructor
 	 */
-	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String repoCode)
+	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String repoCode,
+									final String eventOwner, final String globalDeploymentId)
 	{
-		this(clusterId, eventType);
-		this.repoCode = repoCode;
+		this(clusterId, eventType, repoCode);
+		this.eventOwner = eventOwner;
+		this.globalDeploymentId = globalDeploymentId;
 	}
 
 	@Override
@@ -66,5 +70,16 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	public String getRepoCode()
 	{
 		return repoCode;
+	}
+
+	/**
+	 * @return the user id of the user who published the event
+	 */
+	public String getEventOwner() {
+		return eventOwner;
+	}
+
+	public String getGlobalDeploymentId() {
+		return globalDeploymentId;
 	}
 }
