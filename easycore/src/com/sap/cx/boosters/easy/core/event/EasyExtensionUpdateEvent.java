@@ -17,48 +17,29 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 {
 
 
-	private String repoURL;
-	private String repoBranch;
-	private String userId;
-	private String password;
-	private String clusterId;
-	private UpdateEventType eventType;
+	private String repoCode;
+	private final String clusterId;
+	private final UpdateEventType eventType;
 	private String eventOwner;
-
 	private String globalDeploymentId;
 
-	/**
-	 * @return the repoURL
-	 */
-	public String getRepoURL()
+	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String repoCode)
 	{
-		return repoURL;
+		super();
+		this.clusterId = clusterId;
+		this.eventType = eventType;
+		this.repoCode = repoCode;
 	}
 
 	/**
-	 * @param repoURL
-	 *           the repoURL to set
+	 * Default constructor
 	 */
-	public void setRepoURL(final String repoURL)
+	public EasyExtensionUpdateEvent(final String clusterId, final UpdateEventType eventType, final String repoCode,
+									final String eventOwner, final String globalDeploymentId)
 	{
-		this.repoURL = repoURL;
-	}
-
-	/**
-	 * @return the repoBranch
-	 */
-	public String getRepoBranch()
-	{
-		return repoBranch;
-	}
-
-	/**
-	 * @param repoBranch
-	 *           the repoBranch to set
-	 */
-	public void setRepoBranch(final String repoBranch)
-	{
-		this.repoBranch = repoBranch;
+		this(clusterId, eventType, repoCode);
+		this.eventOwner = eventOwner;
+		this.globalDeploymentId = globalDeploymentId;
 	}
 
 	@Override
@@ -84,19 +65,11 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 	}
 
 	/**
-	 * @return the userId
+	 * @return the repoCode
 	 */
-	public String getUserId()
+	public String getRepoCode()
 	{
-		return userId;
-	}
-
-	/**
-	 * @return the password
-	 */
-	public String getPassword()
-	{
-		return password;
+		return repoCode;
 	}
 
 	/**
@@ -108,29 +81,5 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 
 	public String getGlobalDeploymentId() {
 		return globalDeploymentId;
-	}
-
-	public void setClusterId(String clusterId) {
-		this.clusterId = clusterId;
-	}
-
-	public void setEventType(UpdateEventType eventType) {
-		this.eventType = eventType;
-	}
-
-	public void setEventOwner(String eventOwner) {
-		this.eventOwner = eventOwner;
-	}
-
-	public void setGlobalDeploymentId(String globalDeploymentId) {
-		this.globalDeploymentId = globalDeploymentId;
-	}
-
-	public void setUserId(String userId) {
-		this.userId = userId;
-	}
-
-	public void setPassword(String password) {
-		this.password = password;
 	}
 }

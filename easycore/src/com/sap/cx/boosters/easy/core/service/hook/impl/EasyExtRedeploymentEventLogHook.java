@@ -11,6 +11,7 @@ import com.fasterxml.jackson.databind.util.StdDateFormat;
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyEventLogModel;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtRedeploymentHook;
 import com.sap.cx.boosters.easycore.data.EasyEventData;
@@ -51,18 +52,16 @@ public class EasyExtRedeploymentEventLogHook implements EasyExtRedeploymentHook 
 
     private boolean logStartupEasyEvents;
 
-    private ConfigurationService configurationService;
-
     private FlexibleSearchService flexibleSearchService;
 
     @Override
-    public void beforeDeploy(String deploymentId, String globalDeploymentId) {
+    public void beforeDeploy(RepositoryModel repository, String deploymentId, String globalDeploymentId) {
         if (shouldLog()) {
             EasyEventLogModel logEvent = getForDeploymentId(deploymentId);
             logEvent.setGlobalDeploymentId(globalDeploymentId);
             logEvent.setUser(userService.getCurrentUser());
-            logEvent.setBranch(configurationService.getConfiguration().getString(CONFIG_EASY_REPOSITORY_BRANCH));
-            logEvent.setCommit(easyGitService.getCommitId(easyGitService.getEasyExtensionsDir()));
+            logEvent.setBranch(repository.getBranch());
+            logEvent.setCommit(easyGitService.getCommitId(repository.getLocation()));
             logEvent.setDate(Calendar.getInstance().getTime());
             if (clusterService.isClusteringEnabled()) {
                 logEvent.setClusterGroups(StringUtils.join(clusterService.getClusterGroups(), ","));
@@ -208,10 +207,6 @@ public class EasyExtRedeploymentEventLogHook implements EasyExtRedeploymentHook 
 
     public void setLogStartupEasyEvents(boolean logStartupEasyEvents) {
         this.logStartupEasyEvents = logStartupEasyEvents;
-    }
-
-    public void setConfigurationService(ConfigurationService configurationService) {
-        this.configurationService = configurationService;
     }
 
     public void setFlexibleSearchService(FlexibleSearchService flexibleSearchService) {

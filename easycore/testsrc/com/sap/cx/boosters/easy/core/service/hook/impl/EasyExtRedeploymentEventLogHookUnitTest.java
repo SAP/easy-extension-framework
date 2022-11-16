@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.service.hook.impl;
 
 import com.sap.cx.boosters.easy.core.model.EasyEventLogModel;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.user.UserModel;
@@ -19,24 +20,19 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH;
 import static org.mockito.Matchers.anyInt;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.initMocks;
+import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
 public class EasyExtRedeploymentEventLogHookUnitTest {
-
-    private static final Logger LOG = LoggerFactory.getLogger(EasyExtRedeploymentEventLogHookUnitTest.class);
 
     @InjectMocks
     private EasyExtRedeploymentEventLogHook easyExtRedeploymentEventLogHook;
@@ -62,14 +58,17 @@ public class EasyExtRedeploymentEventLogHookUnitTest {
     @Mock
     private FlexibleSearchService flexibleSearchService;
 
+    @Mock
+    private RepositoryModel repository;
+
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
         easyExtRedeploymentEventLogHook = new EasyExtRedeploymentEventLogHook();
-        initMocks(this);
+        openMocks(this).close();
         when(configurationService.getConfiguration()).thenReturn(configuration);
-        when(configuration.getString(CONFIG_EASY_REPOSITORY_BRANCH)).thenReturn("main");
-        when(easyGitService.getEasyExtensionsDir()).thenReturn("demo");
-        when(easyGitService.getCommitId(easyGitService.getEasyExtensionsDir())).thenReturn("h87y8b87g8");
+        when(repository.getBranch()).thenReturn("main");
+        when(repository.getLocation()).thenReturn("demo");
+        when(easyGitService.getCommitId(repository.getLocation())).thenReturn("h87y8b87g8");
     }
 
     @Test
@@ -79,7 +78,7 @@ public class EasyExtRedeploymentEventLogHookUnitTest {
         UserModel currentUser = mock(UserModel.class);
         when(userService.getCurrentUser()).thenReturn(currentUser);
         when(userService.isAnonymousUser(currentUser)).thenReturn(true);
-        easyExtRedeploymentEventLogHook.beforeDeploy("globalId", "localId");
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, "globalId", "localId");
         verify(modelService, never()).create(EasyEventLogModel.class);
     }
 
@@ -95,7 +94,7 @@ public class EasyExtRedeploymentEventLogHookUnitTest {
         when(eventLog.getUser()).thenReturn(currentUser);
         when(modelService.create(EasyEventLogModel.class)).thenReturn(eventLog);
         when(flexibleSearchService.getModelByExample(eventLog)).thenThrow(mock(ModelNotFoundException.class));
-        easyExtRedeploymentEventLogHook.beforeDeploy("globalId", "localId");
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, "globalId", "localId");
         verify(modelService, atLeastOnce()).save(eventLog);
     }
 
@@ -105,7 +104,7 @@ public class EasyExtRedeploymentEventLogHookUnitTest {
         UserModel currentUser = mock(UserModel.class);
         when(userService.getCurrentUser()).thenReturn(currentUser);
         when(userService.isAnonymousUser(currentUser)).thenReturn(false);
-        easyExtRedeploymentEventLogHook.beforeDeploy("globalId", "localId");
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, "globalId", "localId");
         verify(modelService, never()).create(EasyEventLogModel.class);
     }
 
@@ -115,7 +114,7 @@ public class EasyExtRedeploymentEventLogHookUnitTest {
         UserModel currentUser = mock(UserModel.class);
         when(userService.getCurrentUser()).thenReturn(currentUser);
         when(userService.isAnonymousUser(currentUser)).thenReturn(true);
-        easyExtRedeploymentEventLogHook.beforeDeploy("globalId", "localId");
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, "globalId", "localId");
         verify(modelService, never()).create(EasyEventLogModel.class);
     }
 
@@ -125,9 +124,10 @@ public class EasyExtRedeploymentEventLogHookUnitTest {
         UserModel currentUser = mock(UserModel.class);
         when(userService.getCurrentUser()).thenReturn(currentUser);
         when(userService.isAnonymousUser(currentUser)).thenReturn(true);
-        easyExtRedeploymentEventLogHook.beforeDeploy("globalId", "localId");
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, "globalId", "localId");
         verify(modelService, never()).create(EasyEventLogModel.class);
     }
+
 
     @Test
     public void testBeforeDeploy_ClusterDisabled() {
@@ -141,7 +141,7 @@ public class EasyExtRedeploymentEventLogHookUnitTest {
         when(modelService.create(EasyEventLogModel.class)).thenReturn(eventLog);
         when(flexibleSearchService.getModelByExample(eventLog)).thenThrow(mock(ModelNotFoundException.class));
         when(clusterService.isClusteringEnabled()).thenReturn(false);
-        easyExtRedeploymentEventLogHook.beforeDeploy("globalId", "localId");
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, "globalId", "localId");
         verify(eventLog, never()).setClusterId(anyInt());
         verify(modelService, atLeastOnce()).save(eventLog);
     }
@@ -160,7 +160,7 @@ public class EasyExtRedeploymentEventLogHookUnitTest {
         when(clusterService.isClusteringEnabled()).thenReturn(true);
         when(clusterService.getClusterId()).thenReturn(0);
         when(clusterService.getClusterGroups()).thenReturn(List.of("backoffice"));
-        easyExtRedeploymentEventLogHook.beforeDeploy("globalId", "localId");
+        easyExtRedeploymentEventLogHook.beforeDeploy(repository, "globalId", "localId");
         verify(eventLog, atLeastOnce()).setClusterId(clusterService.getClusterId());
         verify(modelService, atLeastOnce()).save(eventLog);
     }

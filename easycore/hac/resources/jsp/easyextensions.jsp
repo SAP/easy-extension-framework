@@ -12,7 +12,7 @@
           rel='stylesheet'>
     <link href='https://unpkg.com/fundamental-styles@latest/dist/theming/sap_fiori_3.css' rel='stylesheet'>
     <link href='https://unpkg.com/fundamental-styles@latest/dist/fundamental-styles.css' rel='stylesheet'>
-
+    <link id="contextPathHolder" data-contextPath="${pageContext.request.contextPath}"/>
     <link href='<spring:url value="/static/css/index.css"/>' rel="stylesheet">
 
     <script src='<spring:url value="/static/bundle.js"/>'></script>
@@ -22,18 +22,9 @@
 <div class="prepend-top span-17 colborder" id="content" data-firstFree="2">
     <button id="toggleSidebarButton">&gt;</button>
     <div class="marginLeft marginBottom">
-        <h2>Easy Extensions</h2>
-        <easy-hac>
-            <easy-repoform configUpdateUrl='<spring:url value="/easyhac/configUpdate"/>' redeployExtUrl='<spring:url value="/easyhac/redeployExtns"/>'
-                           csrfParam="${_csrf.parameterName}" csrf="${_csrf.token}"
-                           inRepoUrl='<spring:url value="${repoURL}"/>' inRepoBranch="${repoBranch}" inRepoUsername="${userId}"
-                           inRepoPwd="${secret}"></easy-repoform>
-            <easy-extensions resultsUrl='<spring:url value="/easyhac/results"/>'></easy-extensions>
-        </easy-hac>
+        <h2>Repositories</h2>
+        <repo-tabs repoUrl="/easyhac/repositories"></repo-tabs>
     </div>
 </div>
-<script type="text/javascript" src=<spring:url value="/static/js/easyextensions.js"/>></script>
 </body>
-
-
 </html>

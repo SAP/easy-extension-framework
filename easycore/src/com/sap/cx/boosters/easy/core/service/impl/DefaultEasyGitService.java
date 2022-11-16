@@ -3,12 +3,22 @@
  */
 package com.sap.cx.boosters.easy.core.service.impl;
 
-import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Utilities;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+import javax.annotation.Nonnull;
+
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jgit.api.Git;
@@ -25,12 +35,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.FileSystemUtils;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.List;
-import java.util.Optional;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 
 import static org.eclipse.jgit.api.Git.open;
 
@@ -45,22 +50,13 @@ public class DefaultEasyGitService implements EasyGitService {
 
     private ConfigurationService configurationService;
 
-    @Override
-    public GIT_STATUS pullRepo(final String destFolder, final String secret) throws EasyCoreException {
-        final var c = configurationService.getConfiguration();
-        final var repoURL = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_URL);
-        final var repoBranch = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_BRANCH, "");
-        final var userId = c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_USERID, "");
-        // fallback to configuration. if secret is null (case for EasyExecuteOnStartup), then try to fetch it from configuration.
-        final var currSecret = Optional.ofNullable(secret)
-                .orElse(c.getString(EasyCoreConstants.CONFIG_EASY_REPOSITORY_SECRET, null));
-
-        if (repoURL == null) {
-            return GIT_STATUS.INVALID_URL;
-        }
-
-        return pullRepo(repoURL, repoBranch, destFolder, userId, currSecret);
-    }
+	@Override
+	public GIT_STATUS pullRepo(@Nonnull
+	final RepositoryModel repo) throws EasyCoreException
+	{
+		Objects.requireNonNull(repo, "repository should be set");
+		return pullRepo(repo.getURL(), repo.getBranch(), repo.getLocation(), repo.getLogin(), repo.getSecret());
+	}
 
     @Override
     public GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String destFolder, final String userId,
@@ -185,17 +181,20 @@ public class DefaultEasyGitService implements EasyGitService {
         return false;
     }
 
-    /**
-     * Returns root easy-extensions absolute path.
-     *
-     * @return Returns root easy-extensions absolute path.
-     */
-    public String getEasyExtensionsDir() {
-        final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
-        final var tmpDir = new File(platformTempDir, EASY_EXTENSIONS_SUB_DIR);
-        if (!tmpDir.isDirectory() && !tmpDir.mkdirs() && LOG.isWarnEnabled()) {
-            LOG.warn("Failed to create tmp directory '{}'.", tmpDir.getAbsolutePath());
-        }
+	/**
+	 * Returns root easy-extensions absolute path.
+	 *
+	 * @return Returns root easy-extensions absolute path.
+	 */
+	@Override
+	public String getEasyExtensionsRootDir()
+	{
+		final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
+		final File tmpDir = new File(platformTempDir, EASY_EXTENSIONS_SUB_DIR);
+		if (!tmpDir.isDirectory() && !tmpDir.mkdirs() && LOG.isWarnEnabled())
+		{
+			LOG.warn(String.format("Failed to create tmp directory '%s'.", tmpDir.getAbsolutePath()));
+		}
 
         return tmpDir.getAbsolutePath();
     }

@@ -3,10 +3,12 @@
  */
 package com.sap.cx.boosters.easy.core;
 
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,22 +28,24 @@ public class EasyExecuteOnStartup {
 
     private final boolean executeForMasterTenantOnly;
 
-    private final KeyGenerator easyExtensionDeploymentIdGenerator;
+	private final GenericDao<RepositoryModel> repositoryDao;
 
     public EasyExecuteOnStartup(final Tenant currentTenant, final EasyExtensionService easyExtensionService,
-                                final ConfigurationService configurationService, final boolean executeForMasterTenantOnly, final KeyGenerator easyExtensionDeploymentIdGenerator) {
+                                final ConfigurationService configurationService,
+								final boolean executeForMasterTenantOnly,
+								final GenericDao<RepositoryModel> repositoryDao) {
         this.currentTenant = currentTenant;
         this.easyExtensionService = easyExtensionService;
         this.configurationService = configurationService;
         this.executeForMasterTenantOnly = executeForMasterTenantOnly;
-        this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
+		this.repositoryDao = repositoryDao;
     }
 
     public void execute() {
         if (executeForMasterTenantOnly && !currentTenant.equals(Registry.getMasterTenant())) {
             LOG.info("Easy execute on startup is enabled only for master tenant...");
         } else {
-            Registry.registerTenantListener(new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService, easyExtensionDeploymentIdGenerator));
+            Registry.registerTenantListener(new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService, repositoryDao));
         }
     }
 
