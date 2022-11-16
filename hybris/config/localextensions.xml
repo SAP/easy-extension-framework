@@ -12,6 +12,6 @@
 		<!-- custom -->
 		<extension name="easycore" />
 		<extension name="easyrest" />
-		<extension name="easybackoffice" />
+		<extension name="easytype" />
 	</extensions>
 </hybrisconfig>
