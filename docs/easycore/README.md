@@ -70,13 +70,13 @@ To deploy *Easy extensions*:
 - Go to *Easy* > *Extensions*
 - Click *Redeploy Extensions*
 
-<img src="docs/hac_easy_2.png"  width="600">
+<img src="./hac_easy_tabs.png"  width="600">
 
 ## Easy extension
 
 Below is the structure expected for an *Easy extension*:
 
-<img src="docs/easy_extension_structure.png"  width="600">
+<img src="./easy_extension_structure.png"  width="600">
 
 ### 1 - Easy extension definition file
 
