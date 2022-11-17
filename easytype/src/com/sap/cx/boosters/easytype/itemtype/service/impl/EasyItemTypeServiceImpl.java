@@ -323,7 +323,7 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         String auditTableNamePostfix = String.format("%s%s", deploymentJSON.get(EasytypeConstants.TYPECODE).toString(), "sn");
         int maxPrefixLength = maxTableNameLength - auditTableNamePostfix.length();
         String auditTableNamePrefix = tableName;
-        if (maxTableNameLength>auditTableNamePrefix.length() && auditTableNamePrefix.length() > maxPrefixLength) {
+        if (maxTableNameLength>0 && auditTableNamePrefix.length() > maxPrefixLength) {
             auditTableNamePrefix = auditTableNamePrefix.substring(0, maxPrefixLength - 1);
         }
         valuesMap.put("auditTableName", String.format("%s%s", auditTableNamePrefix, auditTableNamePostfix));
@@ -362,9 +362,10 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         valuesMap.put("extensionName", EasytypeConstants.EXTENSIONNAME);
         valuesMap.put("typeSystemName", getDatabaseSettings().getTypeSystemName());
         String auditTableNamePostfix = String.format("%s%s", deploymentJSON.get(EasytypeConstants.TYPECODE).toString(), "sn");
+
         int maxPrefixLength = createConnectedDDLUtilsPlatform().getSqlBuilder().getMaxTableNameLength() - auditTableNamePostfix.length();
         String auditTableNamePrefix = tableName;
-        if (auditTableNamePrefix.length() > maxPrefixLength) {
+        if (maxPrefixLength>0 && auditTableNamePrefix.length() > maxPrefixLength) {
             auditTableNamePrefix = auditTableNamePrefix.substring(0, maxPrefixLength - 1);
         }
         valuesMap.put("auditTableName", String.format("%s%s", auditTableNamePrefix, auditTableNamePostfix));
