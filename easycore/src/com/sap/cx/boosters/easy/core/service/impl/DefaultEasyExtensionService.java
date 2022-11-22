@@ -211,11 +211,12 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             // given location doesn't exist, needs to create new one.
             final File repoDir = Paths.get(easyGitService.getEasyExtensionsRootDir(), sanitizeName(repo.getCode())).toFile();
 
-            if (repoDir.mkdirs()) {
-                final String absLocation = repoDir.getAbsolutePath();
-                repo.setLocation(absLocation);
-                modelService.save(repo);
+            if(repoDir.mkdirs()) {
+                LOG.debug("Created directories: {}", repoDir.getAbsolutePath());
             }
+            final String absLocation = repoDir.getAbsolutePath();
+            repo.setLocation(absLocation);
+            modelService.save(repo);
         }
         return existed;
     }
