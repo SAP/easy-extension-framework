@@ -4,6 +4,9 @@ import '@ui5/webcomponents/dist/TableColumn';
 import '@ui5/webcomponents/dist/TableRow';
 import '@ui5/webcomponents/dist/TableCell';
 import '@ui5/webcomponents/dist/Avatar';
+import '@ui5/webcomponents/dist/Icon';
+import '@ui5/webcomponents-icons/dist/refresh';
+import '@ui5/webcomponents/dist/Button';
 
 export default class RepoExt extends LitElement {
   static get properties() {
@@ -56,7 +59,15 @@ export default class RepoExt extends LitElement {
             <ui5-table-cell>${ext.name}</ui5-table-cell>
             <ui5-table-cell>${ext.description}</ui5-table-cell>
             <ui5-table-cell>${ext.version}</ui5-table-cell>
-            <ui5-table-cell>...</ui5-table-cell>
+            <ui5-table-cell>
+              <ui5-button
+                icon="refresh"
+                tooltip="Reload"
+                @click=${this.buttonClick}
+                accessible-name-ref="lblReload"
+                data-url="easyhac/extension/${ext.id}/reload"
+              ></ui5-button>
+            </ui5-table-cell>
           </ui5-table-row>`
         )}
       </ui5-table>
