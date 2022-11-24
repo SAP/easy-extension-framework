@@ -1,2 +1,0 @@
-INSERT_UPDATE EasyGooglePayConfiguration;active[unique=true];site(uid)[unique=true];apiVersion;apiVersionMinor;merchantId;locProp
-;true;test;1;2;test;Loc Prop

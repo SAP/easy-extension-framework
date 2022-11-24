@@ -10,7 +10,7 @@ INSERT_UPDATE NotEmptyConstraint ; descriptor(enclosingType(code),qualifier) ; i
                                  
                                  
 INSERT_UPDATE PatternConstraint ; descriptor(enclosingType(code), qualifier) ; id[unique = true, allownull = true] ; qualifier ; severity(code, itemtype(code)) ; target                                              ; type(code) ; regexp                                                                                                  ; flags(code)      
-                                ; Repository:URL                             ; RepositoryUrlPatternConstraint      ; URL       ; WARN:Severity                  ; com.sap.cx.boosters.easy.core.model.RepositoryModel ; Repository ; '((git@|https:\/\/)([\w\.@]+)(\/|:))([\w,\-,\_]+)\/([\w,\-,\_]+)(.git){0,1}((\/){0,1})' ; CASE_INSENSITIVE ;  
+                                ; Repository:URL                             ; RepositoryUrlPatternConstraint      ; URL       ; WARN:Severity                  ; com.sap.cx.boosters.easy.core.model.RepositoryModel ; Repository ; ((git@|https:\/\/)([\w\.@]+)(\/|:))([\w,\-,\_]+)\/([\w,\-,\_]+)(.git){0,1}((\/){0,1}) ; CASE_INSENSITIVE ;
 
 
 $de.hybris.platform.core.Registry.getApplicationContext().getBean(de.hybris.platform.validation.services.ValidationService.class).reloadValidationEngine()

@@ -27,19 +27,6 @@
         <property name="easyTypesRegistry" ref="easyTypesRegistry" />
     </bean>
 
-    <util:list id="baseColumnsForEasyTypes" value-type="java.lang.String">
-        <value>java.lang.Long</value>
-        <value>java.util.Date</value>
-        <value>HYBRIS.PK</value>
-        <value>java.lang.Boolean</value>
-        <value>long</value>
-        <value>String</value>
-        <value>HYBRIS.LONG_STRING</value>
-        <value>int</value>
-        <value>java.io.Serializable</value>
-        <value>HYBRIS.COMMA_SEPARATED_PKS</value>
-    </util:list>
-
     <alias name="easyItemTypeServiceImpl" alias="easyItemTypeService"/>
     <bean id="easyItemTypeServiceImpl"
           class="com.sap.cx.boosters.easytype.itemtype.service.impl.EasyItemTypeServiceImpl">
@@ -48,7 +35,9 @@
         <property name="typeService" ref="typeService"/>
         <property name="easyTypesRegistry" ref="easyTypesRegistry" />
         <property name="easyTypePersistenceService" ref="easyTypePersistenceService" />
-        <property name="baseColumnsForEasyTypes" ref="baseColumnsForEasyTypes" />
+        <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
+        <property name="easySQLGenerator" ref="easySQLGenerator"/>
+        <property name="compareInDatabase" value="#{configurationService.configuration.getBoolean('easy.type.compare.columns.in.database', false)}"/>
     </bean>
 
     <alias name="easyTypeServiceImpl" alias="easyTypeService"/>
@@ -75,4 +64,34 @@
         <property name="typeService" ref="typeService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion" />
     </bean>
+
+    <alias name="easyPersistenceUtilImpl" alias="easyPersistenceUtil"/>
+    <bean id="easyPersistenceUtilImpl" class="com.sap.cx.boosters.easytype.persistence.utils.impl.EasyPersistenceUtilImpl"/>
+
+    <alias name="easySQLGeneratorImpl" alias="easySQLGenerator"/>
+    <bean id="easySQLGeneratorImpl" class="com.sap.cx.boosters.easytype.persistence.impl.EasySQLGeneratorImpl">
+        <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
+        <property name="typeService" ref="typeService"/>
+        <property name="baseItemTableColumns" ref="easyTypeBaseItemTableColumns"/>
+        <property name="easyItemBaseColumns" ref="easyItemBaseColumns"/>
+    </bean>
+
+    <util:map id="easyTypeBaseItemTableColumns" key-type="java.lang.String" value-type="java.lang.String">
+        <entry key="hjmpTS" value="java.lang.Long"/>
+        <entry key="aCLTS" value="long"/>
+        <entry key="propTS" value="long"/>
+    </util:map>
+
+    <util:list id="easyItemBaseColumns" list-class="java.util.LinkedList" value-type="java.lang.String">
+        <value>hjmpTS</value>
+        <value>createdTS</value>
+        <value>modifiedTS</value>
+        <value>TypePkString</value>
+        <value>OwnerPkString</value>
+        <value>PK</value>
+        <value>sealed</value>
+        <value>aCLTS</value>
+        <value>propTS</value>
+    </util:list>
+
 </beans>

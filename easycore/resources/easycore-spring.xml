@@ -20,7 +20,7 @@
 	   <constructor-arg ref="easyExtensionService" />
        <constructor-arg ref="configurationService"/>
        <constructor-arg
-                value="#{configurationService.configuration.getBoolean('easy.execute.on.startup.for.master.tenant.only', false)}"/>
+                value="#{configurationService.configuration.getBoolean('easy.loadextensions.startup.enabled', true)}"/>
        <constructor-arg ref="repositoryGenericDao" />
 	</bean>
     

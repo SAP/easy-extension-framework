@@ -9,7 +9,7 @@ import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
-import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
+import de.hybris.platform.servicelayer.internal.service.ServicelayerUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,7 +26,7 @@ public class EasyExecuteOnStartup {
 
     private final ConfigurationService configurationService;
 
-    private final boolean executeForMasterTenantOnly;
+    private final boolean loadOnStartup;
 
 	private final GenericDao<RepositoryModel> repositoryDao;
 
@@ -37,12 +37,12 @@ public class EasyExecuteOnStartup {
         this.currentTenant = currentTenant;
         this.easyExtensionService = easyExtensionService;
         this.configurationService = configurationService;
-        this.executeForMasterTenantOnly = executeForMasterTenantOnly;
+        this.loadOnStartup = executeForMasterTenantOnly;
 		this.repositoryDao = repositoryDao;
     }
 
     public void execute() {
-        if (executeForMasterTenantOnly && !currentTenant.equals(Registry.getMasterTenant())) {
+        if (ServicelayerUtils.isSystemInitialized() && loadOnStartup && !currentTenant.equals(Registry.getMasterTenant())) {
             LOG.info("Easy execute on startup is enabled only for master tenant...");
         } else {
             Registry.registerTenantListener(new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService, repositoryDao));

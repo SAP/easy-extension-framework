@@ -23,6 +23,12 @@ public final class EasytypeConstants extends GeneratedEasytypeConstants
 	public static final String TYPECODE = "typecode";
 	public static final String ENCODING = "UTF-8";
 
+	public static final String TABLE_NAME = "tableName";
+
+	public static final String GENERIC_ITEM = "GenericItem";
+
+	public static final String DEPLOYMENT = "deployment";
+
 	private EasytypeConstants()
 	{
 		//empty to avoid instantiating this constant class
