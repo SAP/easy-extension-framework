@@ -7,6 +7,8 @@ import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/BusyIndicator';
 import '@ui5/webcomponents/dist/Badge';
 import '@ui5/webcomponents/dist/Icon';
+import '@ui5/webcomponents-icons/dist/save';
+import '@ui5/webcomponents-icons/dist/refresh';
 import '@ui5/webcomponents-icons/dist/accept';
 import '@ui5/webcomponents-icons/dist/decline';
 import '@ui5/webcomponents-icons/dist/open-folder';
