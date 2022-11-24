@@ -1,1 +1,0 @@
-INSERT INTO ${tablePrefix}ydeployments (hjmpTS, Typecode, TableName, PropsTableName, Name, PackageName, SuperName, ExtensionName, Modifiers, TypeSystemName, AuditTableName) VALUES (NULL, '${typeCode}', '${tableName}', '${propsTableName}', '${name}', '${packageName}', '${supername}', '${extensionName}', '2', '${typeSystemName}', '${auditTableName}');
