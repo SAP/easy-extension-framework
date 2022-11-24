@@ -6,13 +6,16 @@ import '@ui5/webcomponents/dist/TableCell';
 import '@ui5/webcomponents/dist/Avatar';
 import '@ui5/webcomponents/dist/Icon';
 import '@ui5/webcomponents-icons/dist/refresh';
+import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents/dist/Button';
+import '@ui5/webcomponents/dist/BusyIndicator';
 
 export default class RepoExt extends LitElement {
   static get properties() {
     return {
       extensions: { type: Array },
       repoCode: { type: String },
+      busy: { type: Boolean },
     };
   }
 
@@ -89,13 +92,24 @@ export default class RepoExt extends LitElement {
             <ui5-table-cell>${ext.description}</ui5-table-cell>
             <ui5-table-cell>${ext.version}</ui5-table-cell>
             <ui5-table-cell>
-              <ui5-button
-                icon="refresh"
-                tooltip="Reload"
-                @click=${this.buttonClick}
-                accessible-name-ref="lblReload"
-                data-url="easyhac/extension/${ext.id}/reload"
-              ></ui5-button>
+              <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
+                <ui5-button
+                  icon="refresh"
+                  design="Emphasized"
+                  tooltip="Reload"
+                  @click=${this.buttonClick}
+                  accessible-name-ref="lblReload"
+                  data-url="easyhac/extension/${repoCode}/${ext.id}/reload"
+                ></ui5-button>
+                <ui5-button
+                  icon="delete"
+                  tooltip="Uninstall"
+                  design="Negative"
+                  @click=${this.buttonClick}
+                  accessible-name-ref="lblUninstall"
+                  data-url="easyhac/extension/${repoCode}/${ext.id}/uninstall"
+                ></ui5-button>
+              </ui5-busy-indicator>
             </ui5-table-cell>
           </ui5-table-row>`
         )}
