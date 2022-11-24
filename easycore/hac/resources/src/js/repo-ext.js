@@ -107,7 +107,7 @@ export default class RepoExt extends LitElement {
                   design="Negative"
                   @click=${this.buttonClick}
                   accessible-name-ref="lblUninstall"
-                  data-url="easyhac/extension/${repoCode}/${ext.id}/uninstall"
+                  data-url="easyhac/extension/${this.repoCode}/${ext.id}/uninstall"
                 ></ui5-button>
               </ui5-busy-indicator>
             </ui5-table-cell>
