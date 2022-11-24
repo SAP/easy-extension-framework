@@ -23,12 +23,12 @@ export default class RepoExt extends LitElement {
     super();
     this.extensions = [];
     this.repoCode = '';
+    this.busy = false;
   }
 
   buttonClick(event) {
     const ctx = document.querySelector('#contextPathHolder')?.getAttribute('data-contextPath');
     this.busy = true;
-    this.validated = false;
     const button = event.target;
     const actionUrl = button.getAttribute('data-url');
     fetch(ctx + actionUrl, {
