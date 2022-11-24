@@ -16,7 +16,7 @@ jQuery(() => {
 							return '<img src="/static/img/easy.svg" width="20" />';
 						}
     				} 
-    			}, { data: 'name' }, { data: 'description' }, { data: 'version' }],
+    			}, { data: 'name' }, { data: 'description' }, { data: 'version' }, { data: 'id' }],
   });
   window.dt = dataTable;
 });
