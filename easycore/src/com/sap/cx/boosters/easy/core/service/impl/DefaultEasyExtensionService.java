@@ -23,6 +23,7 @@ import de.hybris.platform.jalo.JaloSession;
 import de.hybris.platform.scripting.engine.ScriptingLanguagesService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
+import de.hybris.platform.servicelayer.internal.service.ServicelayerUtils;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.spring.HybrisContextLoaderListener;
@@ -100,7 +101,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public boolean loadEasyExtensionsAtStartup() {
-        return configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_STARTUP_ENABLED, true);
+        return ServicelayerUtils.isSystemInitialized() && configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_STARTUP_ENABLED, true);
     }
 
     @Override
@@ -211,7 +212,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             // given location doesn't exist, needs to create new one.
             final File repoDir = Paths.get(easyGitService.getEasyExtensionsRootDir(), sanitizeName(repo.getCode())).toFile();
 
-            if(repoDir.mkdirs()) {
+            if (repoDir.mkdirs()) {
                 LOG.debug("Created directories: {}", repoDir.getAbsolutePath());
             }
             final String absLocation = repoDir.getAbsolutePath();

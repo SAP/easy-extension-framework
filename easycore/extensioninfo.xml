@@ -9,8 +9,10 @@
     	managersuperclass="de.hybris.platform.jalo.extension.Extension" 
     	name="easycore" 
     	usemaven="true">
-    	            
-        <coremodule generated="true" manager="com.sap.cx.boosters.easy.core.jalo.EasyCoreManager" 
+
+		<requires-extension name="backoffice"/>
+
+		<coremodule generated="true" manager="com.sap.cx.boosters.easy.core.jalo.EasyCoreManager"
         packageroot="com.sap.cx.boosters.easy.core"/>
  
         <meta key="hac-module" value="true"/>
