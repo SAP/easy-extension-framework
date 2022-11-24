@@ -125,4 +125,13 @@
         </context>
 
     </context>
+    <context type="EasyExtension">
+        <context component="base" merge-by="type" parent="GenericItem">
+            <y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:labels>
+                    <y:label>name?:id</y:label>
+                </y:labels>
+            </y:base>
+        </context>
+    </context>
 </config>

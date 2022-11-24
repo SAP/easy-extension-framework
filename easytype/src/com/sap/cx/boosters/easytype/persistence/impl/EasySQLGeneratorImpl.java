@@ -7,8 +7,12 @@ import de.hybris.bootstrap.ddl.DDLGeneratorUtils;
 import de.hybris.bootstrap.ddl.jdbc.JdbcType;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.servicelayer.type.TypeService;
+import org.apache.commons.beanutils.DynaBean;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.text.TextStringBuilder;
+import org.apache.ddlutils.Platform;
 import org.apache.ddlutils.model.Column;
 import org.apache.ddlutils.model.Database;
 import org.apache.ddlutils.model.Table;
@@ -18,37 +22,35 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.StringWriter;
+import java.io.Writer;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.TABLE_NAME;
-import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.TYPE_CODE;
-
 public class EasySQLGeneratorImpl implements EasySQLGenerator {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasySQLGeneratorImpl.class);
 
-    private static final String TYPECODE = "Typecode";
+    public static final String TYPECODE = "Typecode";
 
-    private static final String TABLENAME = "TableName";
+    public static final String TABLENAME = "TableName";
 
-    private static final String PROPSTABLENAME = "PropsTableName";
+    public static final String PROPSTABLENAME = "PropsTableName";
 
-    private static final String NAME = "Name";
+    public static final String NAME = "Name";
 
-    private static final String PACKAGENAME = "PackageName";
+    public static final String PACKAGENAME = "PackageName";
 
-    private static final String SUPERNAME = "SuperName";
+    public static final String SUPERNAME = "SuperName";
 
-    private static final String EXTENSIONNAME = "ExtensionName";
+    public static final String EXTENSIONNAME = "ExtensionName";
 
-    private static final String MODIFIERS = "Modifiers";
+    public static final String MODIFIERS = "Modifiers";
 
-    private static final String TYPESYSTEMNAME = "TypeSystemName";
+    public static final String TYPESYSTEMNAME = "TypeSystemName";
 
-    private static final String AUDITTABLENAME = "AuditTableName";
+    public static final String AUDITTABLENAME = "AuditTableName";
 
     private EasyPersistenceUtil easyPersistenceUtil;
 
@@ -61,9 +63,6 @@ public class EasySQLGeneratorImpl implements EasySQLGenerator {
     @Override
     public synchronized String generateDDLForType(String tableName, String deploymentTypeCode, String superType,
                                                   String propsTableName) {
-        String ddlSQLStatement;
-        SqlBuilder sqlBuilder = easyPersistenceUtil.getPlatform().getSqlBuilder();
-
         Database database = new Database();
 
         addItemTable(database, tableName, superType);
@@ -76,66 +75,148 @@ public class EasySQLGeneratorImpl implements EasySQLGenerator {
 
         addAuditTable(database, tableName, deploymentTypeCode);
 
+        String sql = null;
+        Platform platform = easyPersistenceUtil.getPlatform();
+        final boolean commentsBefore = platform.isSqlCommentsOn();
         try {
-
-            StringWriter writer = new StringWriter();
-            sqlBuilder.setWriter(writer);
+            StringWriter buffer = new StringWriter();
+            platform.setSqlCommentsOn(false);
+            final SqlBuilder sqlBuilder = platform.getSqlBuilder();
+            sqlBuilder.setWriter(buffer);
             sqlBuilder.createTables(database, true);
+            sql = buffer.toString();
+        } catch (IOException exception) {
+            LOG.error("Error occurred while generating DDL statements", exception);
+        } finally {
+            platform.setSqlCommentsOn(commentsBefore);
+        }
+
+        return sql;
+
+
+    }
+
+    @Override
+    public String generateYDeploymentsInsertSQL(Map<String, String> valuesMap) {
+
+        Database database = new Database();
+
+        Table ydeployments = new Table();
+        ydeployments.setName(sanitizeTableName("ydeployments"));
+        database.addTable(ydeployments);
+        ydeployments.addColumn(easyPersistenceUtil.createColumn(TYPECODE,
+                easyPersistenceUtil.getColumnTypeForPersistenceType("int"), false, false));
+        ydeployments.addColumn(easyPersistenceUtil.createColumn(TABLENAME,
+                easyPersistenceUtil.getColumnTypeForPersistenceType("java.lang.String"), true, false));
+        ydeployments.addColumn(easyPersistenceUtil.createColumn(PROPSTABLENAME,
+                easyPersistenceUtil.getColumnTypeForPersistenceType("java.lang.String"), true, false));
+        ydeployments.addColumn(easyPersistenceUtil.createColumn(NAME,
+                easyPersistenceUtil.getColumnTypeForPersistenceType("java.lang.String"), false, true));
+        ydeployments.addColumn(easyPersistenceUtil.createColumn(PACKAGENAME,
+                easyPersistenceUtil.getColumnTypeForPersistenceType("java.lang.String"), false, false));
+        ydeployments.addColumn(easyPersistenceUtil.createColumn(SUPERNAME,
+                easyPersistenceUtil.getColumnTypeForPersistenceType("java.lang.String"), true, false));
+        ydeployments.addColumn(easyPersistenceUtil.createColumn(EXTENSIONNAME,
+                easyPersistenceUtil.getColumnTypeForPersistenceType("java.lang.String"), false, false));
+        ydeployments.addColumn(easyPersistenceUtil.createColumn(MODIFIERS,
+                easyPersistenceUtil.getColumnTypeForPersistenceType("int"), false, false));
+        ydeployments.addColumn(easyPersistenceUtil.createColumn(TYPESYSTEMNAME,
+                easyPersistenceUtil.getColumnTypeForPersistenceType("java.lang.String"), false, true));
+        ydeployments.addColumn(easyPersistenceUtil.createColumn(AUDITTABLENAME,
+                easyPersistenceUtil.getColumnTypeForPersistenceType("java.lang.String"), true, false));
+
+        DynaBean dynaBean = database.createDynaBeanFor(database.findTable(ydeployments.getName()));
+
+        dynaBean.set(TYPECODE, valuesMap.get(TYPECODE));
+        dynaBean.set(TABLENAME, valuesMap.get(TABLENAME));
+        if (valuesMap.containsKey(PROPSTABLENAME)) {
+            dynaBean.set(PROPSTABLENAME, valuesMap.get(PROPSTABLENAME));
+        } else {
+            dynaBean.set(PROPSTABLENAME, "props");
+        }
+        dynaBean.set(NAME, valuesMap.get(NAME));
+        dynaBean.set(PACKAGENAME, EasytypeConstants.DEFAULT_PERSISTENCE_PACKAGE);
+        dynaBean.set(SUPERNAME, EasytypeConstants.GENERIC_ITEM_PERSISTENCE_CLASS);
+        dynaBean.set(EXTENSIONNAME, EasytypeConstants.EXTENSIONNAME);
+        dynaBean.set(MODIFIERS, 2);
+        dynaBean.set(TYPESYSTEMNAME, easyPersistenceUtil.getDatabaseSettings().getTypeSystemName());
+        dynaBean.set(AUDITTABLENAME, sanitizeAuditTableName(valuesMap.get(TABLENAME), valuesMap.get(TYPECODE), false));
+        TextStringBuilder builder = new TextStringBuilder();
+        builder.append(easyPersistenceUtil.getPlatform().getDeleteSql(database, dynaBean))
+                .append(easyPersistenceUtil.getPlatform().getSqlBuilder().getPlatformInfo().getSqlCommandDelimiter())
+                .appendNewLine()
+                .append(easyPersistenceUtil.getPlatform().getInsertSql(database, dynaBean))
+                .append(easyPersistenceUtil.getPlatform().getSqlBuilder().getPlatformInfo().getSqlCommandDelimiter());
+        return builder.toString();
+    }
+
+    @Override
+    public String generateComposedTypeUpdateSQL(Map<String, String> valuesMap) {
+
+        Database database = new Database();
+
+        Table composedtypes = new Table();
+        composedtypes.setName(sanitizeTableName("composedtypes"));
+        database.addTable(composedtypes);
+        composedtypes.addColumn(easyPersistenceUtil.createColumn("ItemJNDIName",
+                easyPersistenceUtil.getColumnTypeForPersistenceType("java.lang.String"), true, false));
+        composedtypes.addColumn(easyPersistenceUtil.createColumn("ItemTypeCode",
+                easyPersistenceUtil.getColumnTypeForPersistenceType("int"), true, false));
+        composedtypes.addColumn(easyPersistenceUtil.createColumn("InternalCode",
+                easyPersistenceUtil.getColumnTypeForPersistenceType("java.lang.String"), false, true));
+
+        DynaBean dynaBean = database.createDynaBeanFor(database.findTable(composedtypes.getName()));
+
+        dynaBean.set("ItemJNDIName", valuesMap.get("ItemJNDIName"));
+        dynaBean.set("ItemTypeCode", valuesMap.get("ItemTypeCode"));
+
+        dynaBean.set("InternalCode", valuesMap.get("InternalCode"));
+
+        return easyPersistenceUtil.getPlatform().getUpdateSql(database, dynaBean) + easyPersistenceUtil.getPlatform().getSqlBuilder().getPlatformInfo().getSqlCommandDelimiter();
+
+    }
+
+    @Override
+    public String generateDDLForAttribute(String itemTableName, String lpTableName, List<Column> columns,
+                                          List<Column> localizedColumns) {
+        Database oldDatabase = new Database();
+        Database newDatabase = new Database();
+        if (CollectionUtils.isNotEmpty(columns)) {
+            Table oldItemTable = new Table();
+            oldItemTable.setName(itemTableName);
+            oldDatabase.addTable(oldItemTable);
+            Table newItemTable = new Table();
+            ;
+            newItemTable.setName(itemTableName);
+            newDatabase.addTable(newItemTable);
+            newItemTable.addColumns(columns);
+        }
+        if (CollectionUtils.isNotEmpty(localizedColumns)) {
+            Table oldLpTable = new Table();
+            oldLpTable.setName(lpTableName);
+            oldDatabase.addTable(oldLpTable);
+            Table newLpTable = new Table();
+            ;
+            newLpTable.setName(lpTableName);
+            newDatabase.addTable(newLpTable);
+            newLpTable.addColumns(localizedColumns);
+        }
+
+        SqlBuilder sqlBuilder = easyPersistenceUtil.getPlatform().getSqlBuilder();
+
+        String ddlSQLStatement;
+        try {
+            Writer writer = new StringWriter();
+            sqlBuilder.setWriter(writer);
+            sqlBuilder.alterDatabase(oldDatabase, newDatabase, null);
             ddlSQLStatement = writer.toString();
         } catch (IOException exception) {
             ddlSQLStatement = null;
         } finally {
             sqlBuilder.setWriter(null);
         }
+
         return ddlSQLStatement;
-    }
-
-    @Override
-    public String generateYDeploymentsInsertSQL(Map<String, String> valuesMap) {
-
-        StringBuilder builder = new StringBuilder("INSERT INTO ").append(sanitizeTableName("ydeployments")).append(" (")
-                .append(TYPECODE).append(",").append(TABLENAME).append(",").append(PROPSTABLENAME).append(",")
-                .append(NAME).append(",").append(PACKAGENAME).append(",").append(SUPERNAME).append(",")
-                .append(EXTENSIONNAME).append(",").append(MODIFIERS).append(",").append(TYPESYSTEMNAME).append(",")
-                .append(AUDITTABLENAME).append(")  VALUES ('");
-        builder.append(valuesMap.get(TYPE_CODE)).append("', '");
-        builder.append(valuesMap.get(TABLE_NAME)).append("', '");
-        if (valuesMap.containsKey(PROPSTABLENAME)) {
-            builder.append(valuesMap.get(PROPSTABLENAME));
-        } else {
-            builder.append("props");
-        }
-        builder.append("', '").append(valuesMap.get(EasytypeConstants.NAME)).append("', '");
-        builder.append(EasytypeConstants.DEFAULT_PERSISTENCE_PACKAGE).append("', '");
-        builder.append(EasytypeConstants.GENERIC_ITEM_PERSISTENCE_CLASS).append("', '");
-        builder.append(EasytypeConstants.EXTENSIONNAME).append("', '2', '");
-        builder.append(easyPersistenceUtil.getDatabaseSettings().getTypeSystemName()).append("', '");
-        builder.append(sanitizeAuditTableName(valuesMap.get(TABLE_NAME), valuesMap.get(TYPE_CODE), false)).append("')");
-        builder.append(easyPersistenceUtil.getPlatform().getSqlBuilder().getPlatformInfo().getSqlCommandDelimiter());
-        return builder.toString();
-    }
-
-    @Override
-    public String generateComposedTypeUpdateSQL(Map<String, String> valuesMap) {
-        StringBuilder builder = new StringBuilder("UPDATE ").append(sanitizeTableName("composedtypes SET "));
-        builder.append("ItemJNDIName = '").append(EasytypeConstants.DEFAULT_PERSISTENCE_PACKAGE).append(".")
-                .append(valuesMap.get(EasytypeConstants.NAME)).append("', ");
-        builder.append("ItemTypeCode = '").append(valuesMap.get(EasytypeConstants.TYPE_CODE)).append("' ");
-        builder.append("WHERE InternalCode= '").append(valuesMap.get(EasytypeConstants.TYPE)).append("' ");
-        builder.append(easyPersistenceUtil.getPlatform().getSqlBuilder().getPlatformInfo().getSqlCommandDelimiter());
-        return builder.toString();
-    }
-
-    @Override
-    public String generateDDLForAttribute(Map<String, String> valuesMap) {
-
-        StringBuilder builder = new StringBuilder("ALTER TABLE ");
-        builder.append(valuesMap.get(TABLE_NAME));
-        builder.append(" ADD COLUMN ");
-        builder.append(sanitizeColumnName(valuesMap.get("columnName"))).append(" ");
-        builder.append(valuesMap.get("columnType"));
-        builder.append(easyPersistenceUtil.getPlatform().getSqlBuilder().getPlatformInfo().getSqlCommandDelimiter());
-        return builder.toString();
     }
 
     private void addItemTable(Database database, String tableName, String superType) {
