@@ -12,6 +12,7 @@ import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.TenantListener;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.internal.service.ServicelayerUtils;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -39,7 +40,7 @@ public class EasyCoreTenantListener implements TenantListener {
 
     @Override
     public void afterTenantStartUp(final Tenant tenant) {
-        if (currentTenant.equals(tenant)) {
+        if (ServicelayerUtils.isSystemInitialized() && currentTenant.equals(tenant)) {
                 processExtensionReload();
         }
     }

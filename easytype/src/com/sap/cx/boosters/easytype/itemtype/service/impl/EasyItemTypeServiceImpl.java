@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import com.sap.cx.boosters.easytype.itemtype.service.EasyItemTypeService;
 import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
 import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
+import com.sap.cx.boosters.easytype.persistence.impl.EasySQLGeneratorImpl;
 import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.Registry;
@@ -16,10 +17,12 @@ import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.core.model.type.DescriptorModel;
 import de.hybris.platform.core.model.type.TypeManagerManagedModel;
 import de.hybris.platform.core.model.type.TypeModel;
+import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
+import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.ddlutils.model.Column;
 import org.json.simple.JSONArray;
@@ -28,13 +31,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.StringReader;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.DEPLOYMENT;
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.GENERIC_ITEM;
-import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.TABLE_NAME;
 
 public class EasyItemTypeServiceImpl implements EasyItemTypeService {
 
@@ -50,11 +53,11 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
 
     private EasyTypePersistenceService easyTypePersistenceService;
 
-    private List<String> baseColumnsForEasyTypes;
-
     private EasyPersistenceUtil easyPersistenceUtil;
 
     private EasySQLGenerator easySQLGenerator;
+
+    private boolean compareInDatabase;
 
     @Override
     public void createOrUpdate(Object object) {
@@ -132,11 +135,10 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         JSONObject deploymentJSON = (JSONObject) itemTypeJSON.get(DEPLOYMENT);
 
         Map<String, String> valuesMap = new HashMap<>();
-        valuesMap.put(EasytypeConstants.PACKAGE_NAME, EasytypeConstants.DEFAULT_PERSISTENCE_PACKAGE);
-        valuesMap.put(EasytypeConstants.NAME, String.format("%s_%s", EasytypeConstants.EXTENSIONNAME,
-                itemTypeJSON.get(TypeModel.CODE).toString()));
-        valuesMap.put(EasytypeConstants.TYPE, itemTypeJSON.get(TypeModel.CODE).toString());
-        valuesMap.put(EasytypeConstants.TYPE_CODE, deploymentJSON.get(EasytypeConstants.TYPECODE).toString());
+        valuesMap.put("ItemJNDIName", String.format("%s.%s_%s", EasytypeConstants.DEFAULT_PERSISTENCE_PACKAGE,
+                EasytypeConstants.EXTENSIONNAME, itemTypeJSON.get(TypeModel.CODE).toString()));
+        valuesMap.put("ItemTypeCode", deploymentJSON.get(EasytypeConstants.TYPECODE).toString());
+        valuesMap.put("InternalCode", itemTypeJSON.get(TypeModel.CODE).toString());
 
         return easySQLGenerator.generateComposedTypeUpdateSQL(valuesMap);
     }
@@ -144,12 +146,20 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
     private void createAttributes(String itemTypeCode, JSONObject itemTypeJSON) {
 
         JSONArray attributesJSONArray = (JSONArray) itemTypeJSON.get("attributes");
-
-        attributesJSONArray.forEach(object -> this.createAttribute(itemTypeCode, object));
-
+        List<Column> columns = new ArrayList<>();
+        List<Column> localizedColumns = new ArrayList<>();
+        attributesJSONArray.forEach(object -> this.createAttribute(itemTypeCode, object, columns, localizedColumns));
+        if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
+            String alterTableSQL = prepareDDLForAttribute(itemTypeCode, columns, localizedColumns);
+            if (StringUtils.isNotEmpty(alterTableSQL)) {
+                LOG.debug("Adding columns to table...");
+                easyPersistenceUtil.getDBScriptExecutor().executeDml(new StringReader(alterTableSQL));
+                LOG.debug("Added columns to table...");
+            }
+        }
     }
 
-    private void createAttribute(String itemTypeCode, Object attributeObject) {
+    private void createAttribute(String itemTypeCode, Object attributeObject, List<Column> columns, List<Column> localizedColumns) {
         JSONObject attributeJSON = (JSONObject) attributeObject;
 
         String qualifier = attributeJSON.get(DescriptorModel.QUALIFIER).toString();
@@ -185,38 +195,33 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
             attributeDescriptor.setGenerate(true);
 
             modelService.save(attributeDescriptor);
-            addColumnForAttribute(attributeDescriptor);
+
+            addColumnForAttribute(attributeDescriptor, columns, localizedColumns);
             LOG.debug("Attribute with qualifier '{}' created for item type '{}'...", qualifier, itemTypeCode);
         }
 
     }
 
-    private void addColumnForAttribute(AttributeDescriptorModel attributeDescriptor) {
-        String columnSQL = prepareDDLForAttribute(attributeDescriptor);
-        if (null != columnSQL) {
-            LOG.debug("Adding column ...");
-            easyPersistenceUtil.getDBScriptExecutor().executeDml(new StringReader(columnSQL));
-            LOG.debug("Column added.");
+    private void addColumnForAttribute(AttributeDescriptorModel attributeDescriptor, List<Column> columns,
+                                       List<Column> localizedColumns) {
+        if (BooleanUtils.isTrue(attributeDescriptor.getLocalized())) {
+            localizedColumns.add(easyPersistenceUtil.createColumn(attributeDescriptor.getDatabaseColumn(),
+                    easyPersistenceUtil.getColumnTypeForAttributeType(attributeDescriptor.getAttributeType()), true,
+                    false));
+        } else {
+            columns.add(easyPersistenceUtil.createColumn(attributeDescriptor.getDatabaseColumn(),
+                    easyPersistenceUtil.getColumnTypeForAttributeType(attributeDescriptor.getAttributeType()), true,
+                    false));
         }
     }
 
-    private String prepareDDLForAttribute(AttributeDescriptorModel attributeDescriptor) {
-        Map<String, String> valuesMap = new HashMap<>();
-        // Prefix not added explicitly because it comes already added from type info
-        if (BooleanUtils.isTrue(attributeDescriptor.getLocalized())) {
-            valuesMap.put(TABLE_NAME,
-                    Registry.getPersistenceManager().getPersistenceInfo(attributeDescriptor.getEnclosingType().getCode()).getTableName(true));
-        } else {
-            valuesMap.put(TABLE_NAME, Registry.getPersistenceManager().getPersistenceInfo(attributeDescriptor.getEnclosingType().getCode()).getItemTableName());
-        }
+    private String prepareDDLForAttribute(String type, List<Column> columns, List<Column> localizedColumns) {
 
-        Column column = easyPersistenceUtil.createColumn(attributeDescriptor.getDatabaseColumn(),
-                easyPersistenceUtil.getColumnTypeForAttributeType(attributeDescriptor.getAttributeType()), true, false);
+        TypeInfoMap persistenceInfo = Registry.getPersistenceManager().getPersistenceInfo(type);
+        String lpTableName = persistenceInfo.getTableName(true);
+        String itemTableName = persistenceInfo.getItemTableName();
 
-        valuesMap.put("columnName", column.getName());
-        valuesMap.put("columnType", column.getType());
-
-        return easySQLGenerator.generateDDLForAttribute(valuesMap);
+        return easySQLGenerator.generateDDLForAttribute(itemTableName, lpTableName, columns, localizedColumns);
     }
 
 
@@ -229,7 +234,7 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         }
         String tablesDDLSQL = prepareDDLForItemType(itemTypeJSON);
         if (null != tablesDDLSQL) {
-            LOG.debug("Creating deployment Tables...");
+            LOG.info("Creating deployment Tables using ddl: {}", tablesDDLSQL);
             easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(tablesDDLSQL));
             LOG.debug("Deployment Tables created.");
         }
@@ -244,10 +249,10 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         Object propsTableProperty = deploymentJSON.get("propstable");
         Object superTypeProperty = itemTypeJSON.get(ComposedTypeModel.SUPERTYPE);
 
-        easySQLGenerator.generateDDLForType(tableProperty, deploymentTypeCode, superTypeProperty == null ? GENERIC_ITEM :
+        return easySQLGenerator.generateDDLForType(tableProperty, deploymentTypeCode, superTypeProperty == null ?
+                GENERIC_ITEM :
                 superTypeProperty.toString(), propsTableProperty == null ? null : propsTableProperty.toString());
 
-        return null;
     }
 
     @Override
@@ -255,12 +260,12 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         JSONObject deploymentJSON = (JSONObject) itemTypeJSON.get(DEPLOYMENT);
 
         Map<String, String> valuesMap = new HashMap<>();
-        valuesMap.put(EasytypeConstants.TABLE_PREFIX, easyPersistenceUtil.getDatabaseSettings().getTablePrefix());
         String tableName = deploymentJSON.get("table").toString();
-        valuesMap.put(TABLE_NAME, tableName);
-        valuesMap.put(EasytypeConstants.TYPE_CODE, deploymentJSON.get(EasytypeConstants.TYPECODE).toString());
-        valuesMap.put(EasytypeConstants.NAME, String.format("%s_%s", EasytypeConstants.EXTENSIONNAME, itemTypeJSON.get("code").toString()));
-        valuesMap.put("PropsTableName", deploymentJSON.get("propstable").toString());
+        valuesMap.put(EasySQLGeneratorImpl.TABLENAME, tableName);
+        valuesMap.put(EasySQLGeneratorImpl.TYPECODE, deploymentJSON.get(EasytypeConstants.TYPECODE).toString());
+        valuesMap.put(EasySQLGeneratorImpl.NAME, String.format("%s_%s", EasytypeConstants.EXTENSIONNAME,
+                itemTypeJSON.get(TypeModel.CODE).toString()));
+        valuesMap.put(EasySQLGeneratorImpl.PROPSTABLENAME, deploymentJSON.get("propstable").toString());
 
         return easySQLGenerator.generateYDeploymentsInsertSQL(valuesMap);
     }
@@ -285,15 +290,15 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         this.easyTypePersistenceService = easyTypePersistenceService;
     }
 
-    public void setBaseColumnsForEasyTypes(List<String> baseColumnsForEasyTypes) {
-        this.baseColumnsForEasyTypes = baseColumnsForEasyTypes;
-    }
-
     public void setEasyPersistenceUtil(EasyPersistenceUtil easyPersistenceUtil) {
         this.easyPersistenceUtil = easyPersistenceUtil;
     }
 
     public void setEasySQLGenerator(EasySQLGenerator easySQLGenerator) {
         this.easySQLGenerator = easySQLGenerator;
+    }
+
+    public void setCompareInDatabase(boolean compareInDatabase) {
+        this.compareInDatabase = compareInDatabase;
     }
 }

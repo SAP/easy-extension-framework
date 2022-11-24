@@ -97,9 +97,8 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
 
     @Override
     public JdbcType getColumnTypeForPersistenceType(String persistenceType) {
-        PlatformJDBCMappingProvider provider = getJdbcProvider();
 
-        return provider.getMapping(persistenceType);
+        return getJdbcProvider().getMapping(persistenceType);
     }
 
     @Override
@@ -133,7 +132,7 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
             props.addColumn(2, createColumn(ITEMTYPEPK, getJdbcProvider().getMapping(HYBRIS_PK), true, false));
         }
         if (props.findColumn(NAME) == null) {
-            props.addColumn(3, createColumn(NAME, getJdbcProvider().getMapping(STRING), false, true));
+            props.addColumn(3, createColumn(NAME, getJdbcProvider().getMapping(String.class.getName()), false, true));
         }
         if (props.findColumn(LANGPK) == null) {
             props.addColumn(4, createColumn(LANGPK, getJdbcProvider().getMapping(HYBRIS_PK), false, true));
@@ -156,6 +155,7 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
 
     private PlatformJDBCMappingProvider getJdbcProvider() {
         PlatformJDBCMappingProvider jdbcProvider = this.getDatabaseSettings().getDataBaseProvider().getJdbcProvider();
+
         return jdbcProvider;
     }
 

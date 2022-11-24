@@ -27,19 +27,6 @@
         <property name="easyTypesRegistry" ref="easyTypesRegistry" />
     </bean>
 
-    <util:list id="baseColumnsForEasyTypes" value-type="java.lang.String">
-        <value>java.lang.Long</value>
-        <value>java.util.Date</value>
-        <value>HYBRIS.PK</value>
-        <value>java.lang.Boolean</value>
-        <value>long</value>
-        <value>String</value>
-        <value>HYBRIS.LONG_STRING</value>
-        <value>int</value>
-        <value>java.io.Serializable</value>
-        <value>HYBRIS.COMMA_SEPARATED_PKS</value>
-    </util:list>
-
     <alias name="easyItemTypeServiceImpl" alias="easyItemTypeService"/>
     <bean id="easyItemTypeServiceImpl"
           class="com.sap.cx.boosters.easytype.itemtype.service.impl.EasyItemTypeServiceImpl">
@@ -48,9 +35,9 @@
         <property name="typeService" ref="typeService"/>
         <property name="easyTypesRegistry" ref="easyTypesRegistry" />
         <property name="easyTypePersistenceService" ref="easyTypePersistenceService" />
-        <property name="baseColumnsForEasyTypes" ref="baseColumnsForEasyTypes" />
         <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
         <property name="easySQLGenerator" ref="easySQLGenerator"/>
+        <property name="compareInDatabase" value="#{configurationService.configuration.getBoolean('easy.type.compare.columns.in.database', false)}"/>
     </bean>
 
     <alias name="easyTypeServiceImpl" alias="easyTypeService"/>
