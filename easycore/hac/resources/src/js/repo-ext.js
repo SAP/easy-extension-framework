@@ -26,6 +26,15 @@ export default class RepoExt extends LitElement {
     this.busy = false;
   }
 
+  // eslint-disable-next-line class-methods-use-this
+  getHeader() {
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
+    const csrf = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
+    const h = new Headers();
+    h.append(csrfHeader, csrf);
+    return h;
+  }
+
   buttonClick(event) {
     const ctx = document.querySelector('#contextPathHolder')?.getAttribute('data-contextPath');
     this.busy = true;
