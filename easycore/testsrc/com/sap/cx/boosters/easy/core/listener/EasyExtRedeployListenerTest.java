@@ -54,7 +54,8 @@ public class EasyExtRedeployListenerTest {
     @Test
     public void testOnEvent_ConfigUpdateSameNode() throws EasyCoreException {
         EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.CONFIG_UPDATE, "test");
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(0);
+        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getString(CLUSTER_ID)).thenReturn(
+                "0");
         easyExtRedeployListener.onEvent(event);
         verify(easyExtRedeployListener.getRepositoryDao(), never()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
@@ -108,7 +109,8 @@ public class EasyExtRedeployListenerTest {
     @Test
     public void testOnEvent_Redeploy_SameNode() throws EasyCoreException {
         EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.REDEPLOYEXTENSIONS, "test");
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(0);
+        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getString(CLUSTER_ID)).thenReturn(
+                "0");
         easyExtRedeployListener.onEvent(event);
         verify(easyExtRedeployListener.getRepositoryDao(), never()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));

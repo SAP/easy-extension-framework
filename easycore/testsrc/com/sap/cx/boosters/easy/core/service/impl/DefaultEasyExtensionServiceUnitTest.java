@@ -31,6 +31,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.MockitoAnnotations.openMocks;
@@ -181,6 +182,7 @@ public class DefaultEasyExtensionServiceUnitTest {
     public void testReloadEasyExtensionsWithConfiguredParallelism() throws EasyCoreException {
         given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.TRUE);
         given(configuration.getString(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM)).willReturn("2");
+        doReturn(EasyCoreConstants.GIT_STATUS.DONE).when(easyGitService).pullRepo(repository);
         try {
             easyExtensionService.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepository(true).withInitProperties(true)
                     .withLoadBeans(true).withInitScript(true).withInitImpex(true), repository.getCode(), easyExtensionDeploymentIdGenerator.generate().toString());

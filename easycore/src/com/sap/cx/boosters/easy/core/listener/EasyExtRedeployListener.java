@@ -73,7 +73,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 	protected void onEvent(final EasyExtensionUpdateEvent event)
 	{
 		final Configuration c = getConfigurationService().getConfiguration();
-		if (event.getClusterId().equals(c.getProperty(CLUSTER_ID)))
+		if (event.getClusterId().equals(c.getString(CLUSTER_ID)))
 		{
 			//For the same node id, no action required.
 			return;

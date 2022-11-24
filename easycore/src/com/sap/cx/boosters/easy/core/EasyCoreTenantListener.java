@@ -40,7 +40,7 @@ public class EasyCoreTenantListener implements TenantListener {
 
     @Override
     public void afterTenantStartUp(final Tenant tenant) {
-        if (ServicelayerUtils.isSystemInitialized() && currentTenant.equals(tenant)) {
+        if (currentTenant.equals(tenant)) {
                 processExtensionReload();
         }
     }

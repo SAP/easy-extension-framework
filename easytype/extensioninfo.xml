@@ -5,8 +5,8 @@
            
     
     <extension abstractclassprefix="Generated" classprefix="Easytype" jaloLogicFree="true" managername="EasytypeManager" managersuperclass="de.hybris.platform.jalo.extension.Extension" name="easytype" usemaven="true">
-                  
 
+        <requires-extension name="backoffice"/>
         <requires-extension name="easycore"/>
 
         <coremodule generated="true" manager="com.sap.cx.boosters.easytype.jalo.EasytypeManager" packageroot="com.sap.cx.boosters.easytype"/>

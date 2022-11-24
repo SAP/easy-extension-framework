@@ -13,7 +13,6 @@ import de.hybris.platform.core.TenantListener;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
-import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import org.apache.commons.configuration.Configuration;
 import org.junit.Before;
 import org.junit.Test;
@@ -32,15 +31,13 @@ import static org.mockito.Mockito.verify;
 @UnitTest
 public class EasyCoreTenantListenerUnitTest {
 
-    private static final String SECRET = "secret";
+    private static final String REPOSITORY_CODE = "demo";
 
     private Tenant currentTenant;
 
     private EasyExtensionService easyExtensionService;
 
     private TenantListener easyCoreTenantListener;
-
-    private KeyGenerator easyExtensionDeploymentIdGenerator;
 
     private GenericDao<RepositoryModel> repositoryDao;
 
@@ -51,17 +48,16 @@ public class EasyCoreTenantListenerUnitTest {
         currentTenant = mock(Tenant.class);
         easyExtensionService = mock(EasyExtensionService.class);
         Configuration configuration = mock(Configuration.class);
-        easyExtensionDeploymentIdGenerator = mock(KeyGenerator.class);
         ConfigurationService configurationService = mock(ConfigurationService.class);
         repositoryDao = (GenericDao<RepositoryModel>) mock(DefaultGenericDao.class);
         easyCoreTenantListener = new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService
                 , repositoryDao);
-        given(easyExtensionDeploymentIdGenerator.generate()).willReturn("globalId");
         given(configurationService.getConfiguration()).willReturn(configuration);
         repository = mock(RepositoryModel.class);
-        given(repository.getCode()).willReturn("demo");
+        given(repository.getCode()).willReturn(REPOSITORY_CODE);
 
         doNothing().when(easyExtensionService).reloadEasyExtensions(anyString(), anyString());
+
     }
 
     @Test
@@ -69,13 +65,14 @@ public class EasyCoreTenantListenerUnitTest {
         Tenant tenant = mock(Tenant.class);
         easyCoreTenantListener.afterTenantStartUp(tenant);
         verify(easyExtensionService, never()).loadEasyExtensionsAtStartup();
+
     }
 
     @Test
     public void afterTenantStartUp_ReloadOnStartupDisabled() throws EasyCoreException {
         given(easyExtensionService.loadEasyExtensionsAtStartup()).willReturn(Boolean.FALSE);
         easyCoreTenantListener.afterTenantStartUp(currentTenant);
-        verify(easyExtensionService, never()).reloadEasyExtensions(SECRET, easyExtensionDeploymentIdGenerator.generate().toString());
+        verify(easyExtensionService, never()).reloadEasyExtensions(REPOSITORY_CODE, null);
     }
 
     @Test
@@ -83,7 +80,7 @@ public class EasyCoreTenantListenerUnitTest {
         given(repositoryDao.find(Map.of(RepositoryModel.VALIDATED, Boolean.TRUE))).willReturn(Collections.emptyList());
         given(easyExtensionService.loadEasyExtensionsAtStartup()).willReturn(Boolean.TRUE);
         easyCoreTenantListener.afterTenantStartUp(currentTenant);
-        verify(easyExtensionService, never()).reloadEasyExtensions(SECRET, easyExtensionDeploymentIdGenerator.generate().toString());
+        verify(easyExtensionService, never()).reloadEasyExtensions(REPOSITORY_CODE, null);
     }
 
     @Test
@@ -91,6 +88,6 @@ public class EasyCoreTenantListenerUnitTest {
         given(repositoryDao.find(Map.of(RepositoryModel.VALIDATED, Boolean.TRUE))).willReturn(Collections.singletonList(repository));
         given(easyExtensionService.loadEasyExtensionsAtStartup()).willReturn(Boolean.TRUE);
         easyCoreTenantListener.afterTenantStartUp(currentTenant);
-        verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(SECRET, easyExtensionDeploymentIdGenerator.generate().toString());
+        verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(REPOSITORY_CODE, null);
     }
 }
