@@ -22,6 +22,35 @@ export default class RepoExt extends LitElement {
     this.repoCode = '';
   }
 
+  buttonClick(event) {
+    const ctx = document.querySelector('#contextPathHolder')?.getAttribute('data-contextPath');
+    this.busy = true;
+    this.validated = false;
+    const button = event.target;
+    const actionUrl = button.getAttribute('data-url');
+    fetch(ctx + actionUrl, {
+      method: 'POST',
+      headers: this.getHeader(),
+    })
+      .then(async (res) => {
+        const data = await res.text();
+        if (res.ok) {
+          this.busy = false;
+          return Promise.resolve();
+        }
+        this.busy = false;
+        const error = data || res.status;
+        window.hac.global.error(`Error in Git settings ${error}`, 10000);
+        return Promise.reject(error);
+      })
+      .catch((error) => {
+        console.error(error);
+        this.busy = false;
+        window.hac.global.error('Error in communication with server', 10000);
+        return Promise.reject(error);
+      });
+  }
+
   createRenderRoot() {
     return this;
   }
