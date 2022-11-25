@@ -108,7 +108,7 @@ export default class RepoExt extends LitElement {
                   tooltip="Reload"
                   @click=${this.buttonClick}
                   accessible-name-ref="lblReload"
-                  data-url="/easyhac/extension/${this.repoCode}/${ext.id}/reload"
+                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/reload"
                 ></ui5-button>
                 <ui5-button
                   icon="delete"
@@ -116,7 +116,7 @@ export default class RepoExt extends LitElement {
                   design="Negative"
                   @click=${this.buttonClick}
                   accessible-name-ref="lblUninstall"
-                  data-url="/easyhac/extension/${this.repoCode}/${ext.id}/uninstall"
+                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/uninstall"
                 ></ui5-button>
               </ui5-busy-indicator>
             </ui5-table-cell>
