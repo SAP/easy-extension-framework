@@ -98,7 +98,7 @@ public class EasyExtensionController {
         return "configparam.redeploy.ext.event.success";
     }
 
-    @PostMapping("extension/{repoCode}/{id}/redeploy")
+    @PostMapping("repository/{repoCode}/extension/{id}/redeploy")
     @ResponseBody
     public String redeployExtension(@PathVariable final String repoCode, @PathVariable final String id) {
 
@@ -107,7 +107,7 @@ public class EasyExtensionController {
         return "configparam.redeploy.ext.event.success";
     }
 
-    @PostMapping("extension/{repoCode}/{id}/uninstall")
+    @PostMapping("repository/{repoCode}/extension/{id}/uninstall")
     @ResponseBody
     public String uninstallExtension(@PathVariable final String repoCode, @PathVariable final String id) {
 
