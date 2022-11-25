@@ -105,10 +105,10 @@ export default class RepoExt extends LitElement {
                 <ui5-button
                   icon="refresh"
                   design="Emphasized"
-                  tooltip="Reload"
+                  tooltip="Redeploy"
                   @click=${this.buttonClick}
-                  accessible-name-ref="lblReload"
-                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/reload"
+                  accessible-name-ref="lblRedeploy"
+                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/redeploy"
                 ></ui5-button>
                 <ui5-button
                   icon="delete"
