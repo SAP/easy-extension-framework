@@ -8,7 +8,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
-import com.sap.cx.boosters.easy.core.service.hook.EasyExtRedeploymentHook;
+import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import de.hybris.bootstrap.annotations.UnitTest;
@@ -60,7 +60,7 @@ public class DefaultEasyExtensionServiceUnitTest {
     private Configuration configuration;
 
     @Mock
-    private EasyExtRedeploymentHook easyExtRedeploymentHook;
+    private EasyEventLogger easyExtRedeploymentHook;
 
     @Mock
     private EasyExtensionInitHook initHook;
@@ -75,14 +75,8 @@ public class DefaultEasyExtensionServiceUnitTest {
     public void setUp() throws Exception {
         easyExtensionService = new DefaultEasyExtensionService();
         openMocks(this).close();
-        easyExtensionService.setRedeploymentHooks(Collections.singletonList(easyExtRedeploymentHook));
-        doNothing().when(easyExtRedeploymentHook).beforeDeploy(any(), anyString(), anyString());
-        doNothing().when(easyExtRedeploymentHook).beforeExtensionDeploy(anyString(), any());
-        doNothing().when(easyExtRedeploymentHook).afterExtensionDeployed(anyString(), any());
-        doNothing().when(easyExtRedeploymentHook).afterException(any(), any(), any());
         doNothing().when(initHook).beforeInit(any());
         doNothing().when(initHook).afterInit(any());
-        easyExtensionService.setInitHooks(Collections.singletonList(initHook));
         given(configurationService.getConfiguration()).willReturn(configuration);
         given(easyExtensionDeploymentIdGenerator.generate()).willReturn("globalId");
         doNothing().when(modelService).save(any());
@@ -126,8 +120,6 @@ public class DefaultEasyExtensionServiceUnitTest {
             // Possible exception if the test is executed without an active tenant.
         }
         verify(easyGitService, atLeastOnce()).pullRepo(repository);
-        verify(easyExtRedeploymentHook, atLeastOnce()).beforeDeploy(repository,
-                easyExtensionDeploymentIdGenerator.generate().toString(), easyExtensionDeploymentIdGenerator.generate().toString());
     }
 
     @Test(expected = EasyCoreException.class)
@@ -174,8 +166,6 @@ public class DefaultEasyExtensionServiceUnitTest {
             // Possible exception if the test is executed without an active tenant.
         }
         verify(easyGitService, atLeastOnce()).pullRepo(repository);
-        verify(easyExtRedeploymentHook, atLeastOnce()).beforeDeploy(repository,
-                easyExtensionDeploymentIdGenerator.generate().toString(), easyExtensionDeploymentIdGenerator.generate().toString());
     }
 
     @Test

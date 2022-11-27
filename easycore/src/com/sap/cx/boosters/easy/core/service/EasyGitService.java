@@ -69,4 +69,6 @@ public interface EasyGitService {
 	 */
 	GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret)
 			throws EasyCoreException;
+
+
 }

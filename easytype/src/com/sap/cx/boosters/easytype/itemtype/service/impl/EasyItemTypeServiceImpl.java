@@ -234,7 +234,7 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         }
         String tablesDDLSQL = prepareDDLForItemType(itemTypeJSON);
         if (null != tablesDDLSQL) {
-            LOG.info("Creating deployment Tables using ddl: {}", tablesDDLSQL);
+            LOG.debug("Creating deployment Tables using ddl: {}", tablesDDLSQL);
             easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(tablesDDLSQL));
             LOG.debug("Deployment Tables created.");
         }

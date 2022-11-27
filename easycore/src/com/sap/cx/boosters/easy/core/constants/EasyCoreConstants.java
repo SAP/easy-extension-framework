@@ -17,7 +17,7 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants
 
 	public enum GIT_STATUS
 	{
-		DONE, INVALID_URL, BRANCH_NOT_FOUND, AUTHENTICATION_REQUIRED, NOT_AUTHORIZED
+		DONE, INVALID_URL, BRANCH_NOT_FOUND, AUTHENTICATION_REQUIRED, NOT_AUTHORIZED, ERROR, UNKNOWN
 	}
 
 	public static final String CONFIG_EASY_REPOSITORY_URL = "easy.repository.url";
