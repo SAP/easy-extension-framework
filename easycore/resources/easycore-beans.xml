@@ -69,4 +69,15 @@
 		</property>
 	</bean>
 
+	<enum class="com.sap.cx.boosters.easycore.enums.EasyEventLogType">
+		<value>START</value>
+		<value>UPDATE</value>
+		<value>END</value>
+	</enum>
+
+	<enum class="com.sap.cx.boosters.easycore.enums.EasyEventLogContext">
+		<value>REPOSITORY</value>
+		<value>EXTENSION</value>
+	</enum>
+
 </beans>

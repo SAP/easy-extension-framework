@@ -6,7 +6,6 @@ package com.sap.cx.boosters.easytype.hooks.impl;
 
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook;
-import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import de.hybris.platform.regioncache.region.CacheRegion;
 import org.slf4j.Logger;

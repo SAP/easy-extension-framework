@@ -8,7 +8,7 @@ import '@ui5/webcomponents/dist/BusyIndicator';
 import '@ui5/webcomponents/dist/Badge';
 import '@ui5/webcomponents/dist/Icon';
 import '@ui5/webcomponents-icons/dist/save';
-import '@ui5/webcomponents-icons/dist/refresh';
+import '@ui5/webcomponents-icons/dist/redo';
 import '@ui5/webcomponents-icons/dist/accept';
 import '@ui5/webcomponents-icons/dist/decline';
 import '@ui5/webcomponents-icons/dist/open-folder';
@@ -140,7 +140,7 @@ export default class RepoTabs extends LitElement {
                   Pull from repository
                 </ui5-button>
                 <ui5-button
-                  icon="refresh"
+                  icon="redo"
                   @click=${this.buttonClick}
                   .disabled=${!repo.validated}
                   id="redeployExtn-button"
