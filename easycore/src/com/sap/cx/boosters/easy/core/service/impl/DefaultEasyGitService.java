@@ -1,28 +1,20 @@
 /*
- * Copyright (c) 2021 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Utilities;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-
-import javax.annotation.Nonnull;
-
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.eclipse.jgit.api.*;
+import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.LsRemoteCommand;
+import org.eclipse.jgit.api.PullResult;
+import org.eclipse.jgit.api.ResetCommand;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
 import org.eclipse.jgit.api.errors.TransportException;
@@ -38,11 +30,17 @@ import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.FileSystemUtils;
 
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import javax.annotation.Nonnull;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
-import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.OBJECTS;
 import static org.eclipse.jgit.api.Git.open;
 
 /**
@@ -79,7 +77,7 @@ public class DefaultEasyGitService implements EasyGitService {
         }
 
         try {
-              var git = getRepo(repoURL, myRepoBranch, destFolder);
+            var git = getRepo(repoURL, myRepoBranch, destFolder);
             // If no git
             if (git == null) {
                 final var directory = new File(destFolder);
@@ -136,11 +134,11 @@ public class DefaultEasyGitService implements EasyGitService {
     @Override
     public Git getRepo(final String repoURL, final String branch, final String destFolder) throws EasyCoreException {
         final var directory = Paths.get(destFolder).toFile();
-        if(!directory.exists()){
+        if (!directory.exists()) {
             return null;
         }
         try (final var git = open(directory)) {
-            if(null == git.getRepository().getBranch()){
+            if (null == git.getRepository().getBranch()) {
                 return null;
             }
             if (!StringUtils.equalsIgnoreCase(branch, git.getRepository().getBranch())) {
@@ -202,10 +200,20 @@ public class DefaultEasyGitService implements EasyGitService {
         return tmpDir.getAbsolutePath();
     }
 
+    /**
+     * Gets configuration service.
+     *
+     * @return the configuration service
+     */
     public ConfigurationService getConfigurationService() {
         return configurationService;
     }
 
+    /**
+     * Sets configuration service.
+     *
+     * @param configurationService the configuration service
+     */
     public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
@@ -224,18 +232,18 @@ public class DefaultEasyGitService implements EasyGitService {
 
             final LsRemoteCommand lsCmd = git.lsRemote();
             lsCmd.setRemote(repoURL);
-            if(null!=userId && null!=secret){
+            if (null != userId && null != secret) {
                 lsCmd.setCredentialsProvider(new UsernamePasswordCredentialsProvider(userId, secret));
             }
 
             Collection<Ref> refs = lsCmd.call();
-            if(CollectionUtils.isEmpty(refs)){
+            if (CollectionUtils.isEmpty(refs)) {
                 return GIT_STATUS.INVALID_URL;
-            }else{
+            } else {
                 LOG.debug("Retrieved refs are : {}", refs);
-                if(refs.stream().map(Ref::getName).anyMatch(("refs/heads/"+repoBranch)::equalsIgnoreCase)){
+                if (refs.stream().map(Ref::getName).anyMatch(("refs/heads/" + repoBranch)::equalsIgnoreCase)) {
                     return GIT_STATUS.DONE;
-                }else {
+                } else {
                     return GIT_STATUS.BRANCH_NOT_FOUND;
                 }
             }

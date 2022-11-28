@@ -30,6 +30,9 @@ import java.util.Map;
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.TABLE_NAME;
 import static org.junit.Assert.assertNotNull;
 
+/**
+ * The type Easy sql generator integration test.
+ */
 @IntegrationTest
 public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
 
@@ -61,6 +64,9 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
     @Resource
     private EasyPersistenceUtil easyPersistenceUtil;
 
+    /**
+     * Test generate create table sql with basic attributes.
+     */
     @Test
     public void testGenerateCreateTableSQLWithBasicAttributes(){
         String sqlStatement = easySQLGenerator.generateDDLForType("testTable", "24000","GenericItem", "testTableProps");
@@ -71,6 +77,9 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
         assertNotNull(sqlStatement);
     }
 
+    /**
+     * Test generate composed type update sql.
+     */
     @Test
     public void testGenerateComposedTypeUpdateSQL(){
         Map<String, String> valuesMap = new HashMap<>();
@@ -86,6 +95,9 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
         assertNotNull(sqlStatement);
     }
 
+    /**
+     * Test generate ddl for attribute.
+     */
     @Test
     public void testGenerateDDLForAttribute(){
 
@@ -102,6 +114,9 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
         assertNotNull(sqlStatement);
     }
 
+    /**
+     * Test insert y deployment.
+     */
     @Test
     public void testInsertYDeployment(){
 

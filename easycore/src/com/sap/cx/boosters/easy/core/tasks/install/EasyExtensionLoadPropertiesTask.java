@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.tasks.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -20,6 +24,9 @@ import java.util.Properties;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_PROPERTIES_FILENAME;
 
+/**
+ * The type Easy extension load properties task.
+ */
 public class EasyExtensionLoadPropertiesTask implements EasyExtensionTask {
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadPropertiesTask.class);
 

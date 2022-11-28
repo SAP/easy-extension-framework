@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.converters;
 
@@ -15,7 +15,7 @@ import java.util.List;
 
 
 /**
- *         converts item model to DTO entity
+ * converts item model to DTO entity
  */
 public class RepositoryModelToEntityConverter implements Converter<RepositoryModel, Repository> {
     private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
@@ -35,6 +35,11 @@ public class RepositoryModelToEntityConverter implements Converter<RepositoryMod
                 .withExtensions(extensionEntities);
     }
 
+    /**
+     * Sets extension model to entity converter.
+     *
+     * @param extensionModelToEntityConverter the extension model to entity converter
+     */
     public void setExtensionModelToEntityConverter(Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter) {
         this.extensionModelToEntityConverter = extensionModelToEntityConverter;
     }

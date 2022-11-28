@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easytype.enumeration.service.impl;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
@@ -124,6 +128,11 @@ public class EasyEnumServiceImpl implements EasyEnumService {
         this.commonI18NService = commonI18NService;
     }
 
+    /**
+     * Sets easy types registry.
+     *
+     * @param easyTypesRegistry the easy types registry
+     */
     public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
         this.easyTypesRegistry = easyTypesRegistry;
     }

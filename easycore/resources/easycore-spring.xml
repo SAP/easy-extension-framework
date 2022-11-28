@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
- Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
--->
+  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+  -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:aop="http://www.springframework.org/schema/aop"
        xmlns:util="http://www.springframework.org/schema/util"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
            http://www.springframework.org/schema/beans/spring-beans.xsd
-           http://www.springframework.org/schema/aop
-           http://www.springframework.org/schema/aop/spring-aop.xsd
 		   http://www.springframework.org/schema/util
            http://www.springframework.org/schema/util/spring-util.xsd">
 
@@ -81,7 +78,7 @@
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyExtensionModel)._TYPECODE }"/>
     </bean>
 
-    <bean id="repositoryValidateInterceptor" class="com.sap.cx.boosters.easy.core.domain.interceptors.RepositoryValidateInterceptor">
+    <bean id="repositoryValidateInterceptor" class="com.sap.cx.boosters.easy.core.interceptors.RepositoryValidateInterceptor">
         <constructor-arg ref="easyGitService"/>
     </bean>
 

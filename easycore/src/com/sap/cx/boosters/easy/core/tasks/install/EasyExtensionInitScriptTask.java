@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.tasks.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -15,6 +19,9 @@ import java.io.File;
 import java.time.Duration;
 import java.time.Instant;
 
+/**
+ * The type Easy extension init script task.
+ */
 public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask {
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionInitScriptTask.class);
 

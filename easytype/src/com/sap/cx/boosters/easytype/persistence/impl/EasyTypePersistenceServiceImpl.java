@@ -23,6 +23,9 @@ import java.util.Map;
 
 import static org.springframework.util.ReflectionUtils.findField;
 
+/**
+ * The type Easy type persistence service.
+ */
 public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceService {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyTypePersistenceServiceImpl.class);
@@ -45,6 +48,13 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
         updatePersistenceInfoInternal(typeCode, deploymentCode, true);
     }
 
+    /**
+     * Update persistence info internal.
+     *
+     * @param typeCode       the type code
+     * @param deploymentCode the deployment code
+     * @param retryOnFailure the retry on failure
+     */
     public void updatePersistenceInfoInternal(String typeCode, int deploymentCode, boolean retryOnFailure) {
         try {
             var loadDeploymentInfoResult = getLoadDeploymentInfoResult();
@@ -101,6 +111,11 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
         Registry.getPersistenceManager().clearComposedType(typeService.getTypeForCode(typeCode).getPk(), typeCode);
     }
 
+    /**
+     * Make accessible.
+     *
+     * @param field the field
+     */
     public static void makeAccessible(Field field) {
         if ((!Modifier.isPublic(field.getModifiers()) || !Modifier.isPublic(field.getDeclaringClass().getModifiers()) || Modifier.isFinal(field.getModifiers())) && !field.isAccessible()) {
             field.setAccessible(true);
@@ -108,10 +123,20 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 
     }
 
+    /**
+     * Sets type service.
+     *
+     * @param typeService the type service
+     */
     public void setTypeService(TypeService typeService) {
         this.typeService = typeService;
     }
 
+    /**
+     * Sets typesystem cache region.
+     *
+     * @param typesystemCacheRegion the typesystem cache region
+     */
     public void setTypesystemCacheRegion(CacheRegion typesystemCacheRegion) {
         this.typesystemCacheRegion = typesystemCacheRegion;
     }

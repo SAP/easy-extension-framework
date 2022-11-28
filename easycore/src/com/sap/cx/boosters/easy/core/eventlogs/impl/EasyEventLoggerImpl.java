@@ -6,14 +6,11 @@ package com.sap.cx.boosters.easy.core.eventlogs.impl;
 
 import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.model.EasyEventLogModel;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
 import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext;
 import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
-import de.hybris.platform.servicelayer.util.ServicesUtil;
-import groovy.json.JsonSlurper;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.util.CollectionUtils;
 
@@ -23,6 +20,9 @@ import java.util.Map;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
 
+/**
+ * The type Easy event logger.
+ */
 public class EasyEventLoggerImpl implements EasyEventLogger {
 
     private ConfigurationService configurationService;
@@ -101,6 +101,11 @@ public class EasyEventLoggerImpl implements EasyEventLogger {
         return CollectionUtils.isEmpty(eventLogs) ? null : eventLogs.get(0);
     }
 
+    /**
+     * Sets configuration service.
+     *
+     * @param configurationService the configuration service
+     */
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }

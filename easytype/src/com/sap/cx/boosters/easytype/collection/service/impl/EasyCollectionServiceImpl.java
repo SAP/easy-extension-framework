@@ -20,6 +20,9 @@ import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * The type Easy collection service.
+ */
 public class EasyCollectionServiceImpl implements EasyCollectionService {
     private static final Logger LOG = LoggerFactory.getLogger(EasyCollectionServiceImpl.class);
 
@@ -65,18 +68,38 @@ public class EasyCollectionServiceImpl implements EasyCollectionService {
         easyTypesRegistry.registerEasyType(collectionTypeCode);
     }
 
+    /**
+     * Sets model service.
+     *
+     * @param modelService the model service
+     */
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
     }
 
+    /**
+     * Sets type service.
+     *
+     * @param typeService the type service
+     */
     public void setTypeService(TypeService typeService) {
         this.typeService = typeService;
     }
 
+    /**
+     * Sets common i 18 n service.
+     *
+     * @param commonI18NService the common i 18 n service
+     */
     public void setCommonI18NService(CommonI18NService commonI18NService) {
         this.commonI18NService = commonI18NService;
     }
 
+    /**
+     * Sets easy types registry.
+     *
+     * @param easyTypesRegistry the easy types registry
+     */
     public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
         this.easyTypesRegistry = easyTypesRegistry;
     }

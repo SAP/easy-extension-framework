@@ -39,6 +39,9 @@ import java.util.Map;
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.DEPLOYMENT;
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.GENERIC_ITEM;
 
+/**
+ * The type Easy item type service.
+ */
 public class EasyItemTypeServiceImpl implements EasyItemTypeService {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyItemTypeServiceImpl.class);
@@ -270,34 +273,74 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
         return easySQLGenerator.generateYDeploymentsInsertSQL(valuesMap);
     }
 
+    /**
+     * Sets model service.
+     *
+     * @param modelService the model service
+     */
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
     }
 
+    /**
+     * Sets type service.
+     *
+     * @param typeService the type service
+     */
     public void setTypeService(TypeService typeService) {
         this.typeService = typeService;
     }
 
+    /**
+     * Sets common i 18 n service.
+     *
+     * @param commonI18NService the common i 18 n service
+     */
     public void setCommonI18NService(CommonI18NService commonI18NService) {
         this.commonI18NService = commonI18NService;
     }
 
+    /**
+     * Sets easy types registry.
+     *
+     * @param easyTypesRegistry the easy types registry
+     */
     public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
         this.easyTypesRegistry = easyTypesRegistry;
     }
 
+    /**
+     * Sets easy type persistence service.
+     *
+     * @param easyTypePersistenceService the easy type persistence service
+     */
     public void setEasyTypePersistenceService(EasyTypePersistenceService easyTypePersistenceService) {
         this.easyTypePersistenceService = easyTypePersistenceService;
     }
 
+    /**
+     * Sets easy persistence util.
+     *
+     * @param easyPersistenceUtil the easy persistence util
+     */
     public void setEasyPersistenceUtil(EasyPersistenceUtil easyPersistenceUtil) {
         this.easyPersistenceUtil = easyPersistenceUtil;
     }
 
+    /**
+     * Sets easy sql generator.
+     *
+     * @param easySQLGenerator the easy sql generator
+     */
     public void setEasySQLGenerator(EasySQLGenerator easySQLGenerator) {
         this.easySQLGenerator = easySQLGenerator;
     }
 
+    /**
+     * Sets compare in database.
+     *
+     * @param compareInDatabase the compare in database
+     */
     public void setCompareInDatabase(boolean compareInDatabase) {
         this.compareInDatabase = compareInDatabase;
     }

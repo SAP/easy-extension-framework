@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.interceptors;
 
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
@@ -15,6 +19,9 @@ import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * The type Repository prepare interceptor.
+ */
 public class RepositoryPrepareInterceptor implements PrepareInterceptor<RepositoryModel> {
 
     private static final Logger LOG = LoggerFactory.getLogger(RepositoryPrepareInterceptor.class);
@@ -24,7 +31,7 @@ public class RepositoryPrepareInterceptor implements PrepareInterceptor<Reposito
     @Override
     public void onPrepare(RepositoryModel repository, InterceptorContext ctx) throws InterceptorException {
 
-        if(StringUtils.isBlank(repository.getLocation())) {
+        if (StringUtils.isBlank(repository.getLocation())) {
 
             final File repoDir = Paths.get(easyGitService.getEasyExtensionsRootDir(), sanitizeName(repository.getCode())).toFile();
 
@@ -44,6 +51,11 @@ public class RepositoryPrepareInterceptor implements PrepareInterceptor<Reposito
                 Optional.ofNullable(input).map(i -> i.replaceAll("[^A-Za-z0-9]", "")).orElse(UUID.randomUUID().toString()), 0, 10);
     }
 
+    /**
+     * Sets easy git service.
+     *
+     * @param easyGitService the easy git service
+     */
     public void setEasyGitService(EasyGitService easyGitService) {
         this.easyGitService = easyGitService;
     }

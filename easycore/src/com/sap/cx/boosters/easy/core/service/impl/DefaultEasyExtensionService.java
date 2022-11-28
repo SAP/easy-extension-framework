@@ -1,11 +1,10 @@
 /*
- * Copyright (c) 2021 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
-import com.sap.cx.boosters.easy.core.converters.RepositoryModelToEntityConverter;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.Repository;
 import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
@@ -19,7 +18,6 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
 import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext;
 import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType;
-import de.hybris.platform.converters.Converters;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.jalo.JaloSession;
@@ -34,7 +32,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.groovy.json.internal.LazyMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.convert.ConversionService;
 
 import java.io.File;
 import java.io.IOException;
@@ -92,7 +89,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     @Override
     public void reloadEasyExtensions(final boolean pullRepo, final String repoCode, final String globalDeploymentId) throws EasyCoreException {
         this.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepositoryEnabled(pullRepo).withInitPropertiesEnabled(true)
-                .withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true), repoCode,
+                        .withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true), repoCode,
                 globalDeploymentId);
     }
 
@@ -233,6 +230,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     /**
+     * Gets easy git service.
+     *
      * @return the easyGitService
      */
     public EasyGitService getEasyGitService() {
@@ -240,6 +239,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     /**
+     * Sets easy git service.
+     *
      * @param easyGitService the easyGitService to set
      */
     public void setEasyGitService(final EasyGitService easyGitService) {
@@ -247,6 +248,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     /**
+     * Gets configuration service.
+     *
      * @return the configurationService
      */
     public ConfigurationService getConfigurationService() {
@@ -254,6 +257,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     /**
+     * Sets configuration service.
+     *
      * @param configurationService the configurationService to set
      */
     public void setConfigurationService(final ConfigurationService configurationService) {
@@ -274,36 +279,65 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         return workerThread;
     }
 
+    /**
+     * Sets easy extension deployment id generator.
+     *
+     * @param easyExtensionDeploymentIdGenerator the easy extension deployment id generator
+     */
     public void setEasyExtensionDeploymentIdGenerator(KeyGenerator easyExtensionDeploymentIdGenerator) {
         this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
     }
 
+    /**
+     * Sets repository generic dao.
+     *
+     * @param repositoryGenericDao the repository generic dao
+     */
     public void setRepositoryGenericDao(DefaultGenericDao<RepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }
 
+    /**
+     * Sets model service.
+     *
+     * @param modelService the model service
+     */
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
     }
 
+    /**
+     * Sets extension installer.
+     *
+     * @param extensionInstaller the extension installer
+     */
     public void setExtensionInstaller(EasyExtensionInstaller extensionInstaller) {
         this.extensionInstaller = extensionInstaller;
     }
 
+    /**
+     * Sets easy event logger.
+     *
+     * @param easyEventLogger the easy event logger
+     */
     public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
         this.easyEventLogger = easyEventLogger;
     }
 
+    /**
+     * Sets repository model to entity converter.
+     *
+     * @param repositoryModelToEntityConverter the repository model to entity converter
+     */
     public void setRepositoryModelToEntityConverter(Converter<RepositoryModel, Repository> repositoryModelToEntityConverter) {
         this.repositoryModelToEntityConverter = repositoryModelToEntityConverter;
     }
 
-    private static class EasyForkJoinWorkerThread extends ForkJoinWorkerThread {
-        EasyForkJoinWorkerThread(final ForkJoinPool pool) {
-            super(pool);
-        }
-    }
-
+    /**
+     * Easy enabled boolean.
+     *
+     * @return the boolean
+     */
     protected boolean easyEnabled() {
         return configurationService.getConfiguration().getBoolean("easy.enabled", true);
     }
@@ -320,6 +354,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     /**
      * wrapping boilerplate check for repo code in method.
+     *
+     * @param code the code
+     *
+     * @return the repository by code
      */
     protected RepositoryModel getRepositoryByCode(final String code) {
         final List<RepositoryModel> repoList = repositoryGenericDao.find(Map.of(RepositoryModel.CODE, code));
@@ -328,6 +366,17 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             throw new NoSuchElementException(String.format("repository with code: %s does not exist", code));
         }
         return r.get();
+    }
+
+    private static class EasyForkJoinWorkerThread extends ForkJoinWorkerThread {
+        /**
+         * Instantiates a new Easy fork join worker thread.
+         *
+         * @param pool the pool
+         */
+        EasyForkJoinWorkerThread(final ForkJoinPool pool) {
+            super(pool);
+        }
     }
 
 }

@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 
 
 /**
- *
+ * The type Easy execute on startup.
  */
 public class EasyExecuteOnStartup {
     private static final Logger LOG = LoggerFactory.getLogger(EasyExecuteOnStartup.class);
@@ -27,6 +27,9 @@ public class EasyExecuteOnStartup {
 
     private GenericDao<RepositoryModel> repositoryDao;
 
+    /**
+     * Execute.
+     */
     public void execute() {
         if (ServicelayerUtils.isSystemInitialized() && loadOnStartup && !currentTenant.equals(Registry.getMasterTenant())) {
             LOG.info("Easy execute on startup is enabled only for master tenant...");
@@ -35,18 +38,38 @@ public class EasyExecuteOnStartup {
         }
     }
 
+    /**
+     * Sets current tenant.
+     *
+     * @param currentTenant the current tenant
+     */
     public void setCurrentTenant(Tenant currentTenant) {
         this.currentTenant = currentTenant;
     }
 
+    /**
+     * Sets easy extension service.
+     *
+     * @param easyExtensionService the easy extension service
+     */
     public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
         this.easyExtensionService = easyExtensionService;
     }
 
+    /**
+     * Sets load on startup.
+     *
+     * @param loadOnStartup the load on startup
+     */
     public void setLoadOnStartup(boolean loadOnStartup) {
         this.loadOnStartup = loadOnStartup;
     }
 
+    /**
+     * Sets repository dao.
+     *
+     * @param repositoryDao the repository dao
+     */
     public void setRepositoryDao(GenericDao<RepositoryModel> repositoryDao) {
         this.repositoryDao = repositoryDao;
     }

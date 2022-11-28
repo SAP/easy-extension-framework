@@ -15,6 +15,9 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Map;
 
+/**
+ * The type Easy core tenant listener.
+ */
 public class EasyCoreTenantListener implements TenantListener {
     private static final Logger LOG = LoggerFactory.getLogger(EasyCoreTenantListener.class);
 
@@ -23,6 +26,13 @@ public class EasyCoreTenantListener implements TenantListener {
 
     private final GenericDao<RepositoryModel> repositoryDao;
 
+    /**
+     * Instantiates a new Easy core tenant listener.
+     *
+     * @param tenant               the tenant
+     * @param easyExtensionService the easy extension service
+     * @param repositoryDao        the repository dao
+     */
     public EasyCoreTenantListener(final Tenant tenant, final EasyExtensionService easyExtensionService,
                                   final GenericDao<RepositoryModel> repositoryDao) {
         this.currentTenant = tenant;

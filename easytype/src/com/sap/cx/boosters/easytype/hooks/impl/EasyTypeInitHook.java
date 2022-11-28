@@ -14,6 +14,9 @@ import org.slf4j.LoggerFactory;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
+/**
+ * The type Easy type init hook.
+ */
 public class EasyTypeInitHook implements EasyExtensionInitHook {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyTypeInitHook.class);
@@ -47,10 +50,20 @@ public class EasyTypeInitHook implements EasyExtensionInitHook {
         LOG.debug("After init is not required for easy types.");
     }
 
+    /**
+     * Sets easy type service.
+     *
+     * @param easyTypeService the easy type service
+     */
     public void setEasyTypeService(EasyTypeService easyTypeService) {
         this.easyTypeService = easyTypeService;
     }
 
+    /**
+     * Sets typesystem cache region.
+     *
+     * @param typesystemCacheRegion the typesystem cache region
+     */
     public void setTypesystemCacheRegion(CacheRegion typesystemCacheRegion) {
         this.typesystemCacheRegion = typesystemCacheRegion;
     }

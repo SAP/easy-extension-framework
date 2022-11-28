@@ -43,11 +43,18 @@ public class DefaultEasyImportService implements EasyImportService {
         }
     }
 
+    /**
+     * Gets file encoding.
+     *
+     * @return the file encoding
+     */
     protected String getFileEncoding() {
         return StandardCharsets.UTF_8.name();
     }
 
     /**
+     * Gets import service.
+     *
      * @return the importService
      */
     public ImportService getImportService() {
@@ -55,6 +62,8 @@ public class DefaultEasyImportService implements EasyImportService {
     }
 
     /**
+     * Sets import service.
+     *
      * @param importService the importService to set
      */
     public void setImportService(final ImportService importService) {

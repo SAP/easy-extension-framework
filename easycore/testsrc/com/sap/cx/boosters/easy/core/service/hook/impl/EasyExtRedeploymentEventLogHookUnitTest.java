@@ -5,32 +5,21 @@
 package com.sap.cx.boosters.easy.core.service.hook.impl;
 
 import com.sap.cx.boosters.easy.core.eventlogs.impl.EasyEventLoggerImpl;
-import com.sap.cx.boosters.easy.core.model.EasyEventLogModel;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.bootstrap.annotations.UnitTest;
-import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.apache.commons.configuration.Configuration;
 import org.junit.Before;
-import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
-import java.util.List;
-
-import static org.mockito.Matchers.anyInt;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.openMocks;
+import static org.mockito.MockitoAnnotations.initMocks;
 
 @UnitTest
 public class EasyExtRedeploymentEventLogHookUnitTest {
@@ -65,7 +54,7 @@ public class EasyExtRedeploymentEventLogHookUnitTest {
     @Before
     public void setUp() throws Exception {
         easyEventLogger = new EasyEventLoggerImpl();
-        openMocks(this).close();
+        initMocks(this);
         when(configurationService.getConfiguration()).thenReturn(configuration);
         when(repository.getBranch()).thenReturn("main");
         when(repository.getLocation()).thenReturn("demo");
