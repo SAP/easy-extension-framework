@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.event.EventService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,22 +32,23 @@ public class EasyExtensionBackofficeConfigUpdateTask implements EasyExtensionTas
     private EventService eventService;
 
     @Override
-    public void perform(EasyExtension easyExtension, final EasyExtensionReloadParameters reloadParameters) throws EasyCoreException {
-        initBackofficeConfigUpdate(easyExtension);
+    public EasyExtensionTaskResult perform(EasyExtension easyExtension,
+                                           final EasyExtensionReloadParameters reloadParameters) throws EasyCoreException {
+        return initBackofficeConfigUpdate(easyExtension);
     }
 
-    private void initBackofficeConfigUpdate(EasyExtension easyExtension) {
-        LOG.info("Initializing backoffice configuration update for extension '{}'", easyExtension.getName());
+    private EasyExtensionTaskResult initBackofficeConfigUpdate(EasyExtension easyExtension) throws EasyCoreException {
+        LOG.debug("Initializing backoffice configuration update for extension '{}'", easyExtension.getName());
         var backofficeDirectory = Paths.get(easyExtension.getPath(), EASY_BACKOFFICE_CONFIG_DIR);
 
         if (!Files.exists(backofficeDirectory)) {
-            LOG.info("No backoffice directory exists in the easy extension to update backoffice configuration ...");
-            return;
+            LOG.debug("No backoffice directory exists in the easy extension to update backoffice configuration ...");
+            return EasyExtensionTaskResult.SUCCESS;
         }
-        LOG.info("backoffice directory exists in easy extension '{}'", easyExtension.getName());
+        LOG.debug("backoffice directory exists in easy extension '{}'", easyExtension.getName());
         try (Stream<Path> pathStream = Files.list(backofficeDirectory)) {
             pathStream.filter(path -> !Files.isDirectory(path)).filter(path -> path.getFileName().toString().endsWith("-backoffice-config.xml")).forEach(path -> {
-                LOG.info("Submitting backoffice configuration update for backoffice configuration '{}'", path);
+                LOG.debug("Submitting backoffice configuration update for backoffice configuration '{}'", path);
                 var configUpdateEvent = new BackofficeConfigurationUpdateEvent();
                 configUpdateEvent.setConfigurationPath(path.toString());
                 configUpdateEvent.setEasyExtensionId(easyExtension.getId());
@@ -54,8 +56,10 @@ public class EasyExtensionBackofficeConfigUpdateTask implements EasyExtensionTas
             });
         } catch (IOException e) {
             LOG.error("Error occurred while processing backoffice configuration update for easy extension '{}'", easyExtension.getName(), e);
+            throw new EasyCoreException("Error occurred while updating backoffice configuraitons", e);
         }
-        LOG.info("Backoffice configuration update for extension '{}' completed.", easyExtension.getName());
+        LOG.debug("Backoffice configuration update for extension '{}' completed.", easyExtension.getName());
+        return EasyExtensionTaskResult.SUCCESS;
     }
 
     /**

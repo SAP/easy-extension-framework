@@ -10,7 +10,6 @@ import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.TenantListener;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import org.apache.commons.configuration.Configuration;
@@ -48,11 +47,8 @@ public class EasyCoreTenantListenerUnitTest {
         currentTenant = mock(Tenant.class);
         easyExtensionService = mock(EasyExtensionService.class);
         Configuration configuration = mock(Configuration.class);
-        ConfigurationService configurationService = mock(ConfigurationService.class);
         repositoryDao = (GenericDao<RepositoryModel>) mock(DefaultGenericDao.class);
-        easyCoreTenantListener = new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService
-                , repositoryDao);
-        given(configurationService.getConfiguration()).willReturn(configuration);
+        easyCoreTenantListener = new EasyCoreTenantListener(currentTenant, easyExtensionService, repositoryDao);
         repository = mock(RepositoryModel.class);
         given(repository.getCode()).willReturn(REPOSITORY_CODE);
 

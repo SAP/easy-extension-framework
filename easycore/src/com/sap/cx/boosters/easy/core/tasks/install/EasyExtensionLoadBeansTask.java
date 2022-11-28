@@ -5,6 +5,7 @@ import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.spring.HybrisContextLoaderListener;
 import groovy.lang.Binding;
@@ -37,7 +38,7 @@ public class EasyExtensionLoadBeansTask implements EasyExtensionTask {
     private ConfigurationService configurationService;
 
     @Override
-    public void perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
+    public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
         if (parameters.shouldLoadBeans()) {
             try {
                 var contexts = getContexts();
@@ -55,6 +56,7 @@ public class EasyExtensionLoadBeansTask implements EasyExtensionTask {
         } else {
             LOG.debug("Reload parameters disabled beans loading for easy extension : {}", easyExtension.getId());
         }
+        return EasyExtensionTaskResult.SUCCESS;
     }
 
     private void loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext) {

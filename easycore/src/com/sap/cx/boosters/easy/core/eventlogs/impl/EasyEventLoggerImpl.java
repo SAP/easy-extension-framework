@@ -4,38 +4,104 @@
 
 package com.sap.cx.boosters.easy.core.eventlogs.impl;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.util.StdDateFormat;
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.model.EasyEventLogModel;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
-import com.sap.cx.boosters.easy.core.service.EasyGitService;
-import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
-import com.sap.cx.boosters.easycore.data.EasyEventData;
-import de.hybris.platform.servicelayer.cluster.ClusterService;
-import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
-import de.hybris.platform.servicelayer.model.ModelService;
-import de.hybris.platform.servicelayer.search.FlexibleSearchService;
-import de.hybris.platform.servicelayer.user.UserService;
-import de.hybris.platform.tx.Transaction;
-import de.hybris.platform.util.Config;
+import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
+import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext;
+import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
+import de.hybris.platform.servicelayer.util.ServicesUtil;
+import groovy.json.JsonSlurper;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.util.CollectionUtils;
 
-import java.util.Calendar;
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
 
 public class EasyEventLoggerImpl implements EasyEventLogger {
 
+    private ConfigurationService configurationService;
+
+    private DefaultGenericDao<EasyEventLogModel> easyEventLogGenericDao;
+
 
     @Override
-    public void logEvent(String repositoryCode, String deploymentId, String globalDeploymentId) {
-        //TODO - Implement logging logic
+    public boolean shouldLog() {
+        return configurationService.getConfiguration().getBoolean("easy.eventlogs.enabled", true);
+    }
+
+    @Override
+    public boolean shouldLogOnStartup() {
+        return configurationService.getConfiguration().getBoolean("easy.eventlogs.on.startup.enabled", false);
+    }
+
+    @Override
+    public void logEvent(EasyEventLogContext context, EasyEventLogType logType, EventLogMessage message) {
+        validateParameterNotNull(context, "Parameter context must not be null");
+        if (context == EasyEventLogContext.REPOSITORY) {
+            this.logForRepository(logType, message);
+        }
+    }
+
+    private void logForRepository(EasyEventLogType logType, EventLogMessage message) {
+        validateParameterNotNull(logType, "Parameter logType must not be null");
+        if (logType == EasyEventLogType.START) {
+            this.logStartForRepository(message);
+        } else if (logType == EasyEventLogType.END) {
+            this.logEndForRepository(message);
+        } else {
+            this.logUpdateForRepository(message);
+        }
+    }
+
+    private void logForExtension(EasyEventLogType logType, EventLogMessage message) {
+        validateParameterNotNull(logType, "Parameter logType must not be null");
+        if (logType == EasyEventLogType.START) {
+            this.logStartForExtension(message);
+        } else if (logType == EasyEventLogType.END) {
+            this.logEndForExtension(message);
+        } else {
+            this.logUpdateForExtension(message);
+        }
+    }
+
+    private void logStartForExtension(EventLogMessage message) {
+    }
+
+    private void logStartForRepository(EventLogMessage message) {
+
+    }
+
+    private void logUpdateForExtension(EventLogMessage message) {
+    }
+
+    private void logUpdateForRepository(EventLogMessage message) {
+    }
+
+    private void logEndForExtension(EventLogMessage message) {
+    }
+
+    private void logEndForRepository(EventLogMessage message) {
+    }
+
+    private EasyEventLogModel getEventLog(String globalId, String localId) {
+        Map<String, String> params = new HashMap<>();
+        if (StringUtils.isNotBlank(globalId)) {
+            params.put(EasyEventLogModel.GLOBALDEPLOYMENTID, globalId);
+        }
+        if (StringUtils.isNotBlank(localId)) {
+            params.put(EasyEventLogModel.DEPLOYMENTID, localId);
+        }
+        List<EasyEventLogModel> eventLogs = easyEventLogGenericDao.find(params);
+        return CollectionUtils.isEmpty(eventLogs) ? null : eventLogs.get(0);
+    }
+
+    public void setConfigurationService(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
     }
 }

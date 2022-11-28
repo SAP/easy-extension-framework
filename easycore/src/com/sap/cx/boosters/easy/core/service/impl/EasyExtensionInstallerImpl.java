@@ -2,16 +2,22 @@ package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook;
 import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
@@ -21,8 +27,15 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     private List<EasyExtensionTask> easyExtensionInstallationTasks;
 
+    private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
+
+    private GenericDao<RepositoryModel> repositoryGenericDao;
+
     @Override
-    public void loadEasyExtension(String repositoryCode, String extensionId, EasyExtensionReloadParameters reloadParameters) {
+    public void loadEasyExtension(String repositoryCode, String extensionId,
+                                  EasyExtensionReloadParameters reloadParameters) {
+
+        this.loadEasyExtension(getEasyExtension(repositoryCode, extensionId), reloadParameters);
 
     }
 
@@ -37,7 +50,7 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
             }
             afterInitExtension(easyExtension);
         } catch (final EasyCoreException exception) {
-            this.handleException(easyExtension, reloadParameters, exception);
+            LOG.error("Error initializing Easy Extension {}", easyExtension.getName(), exception);
         }
 
         final Instant end = Instant.now();
@@ -45,18 +58,36 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
         LOG.debug("Easy Extension {} loaded in {} ms", easyExtension.getName(), timeElapsed.toMillis());
     }
 
-    private void handleException(EasyExtension easyExtension, EasyExtensionReloadParameters reloadParameters, EasyCoreException exception) {
-        //TODO - implement actions to handle extension reloading failure e.g. rollback
-        LOG.error("Error initializing Easy Extension {}", easyExtension.getName(), exception);
+    private EasyExtension getEasyExtension(String repositoryCode, String extensionId) {
+        ServicesUtil.validateParameterNotNullStandardMessage("repositoryCode", repositoryCode);
+        ServicesUtil.validateParameterNotNullStandardMessage("extensionId", extensionId);
+        Map<String, Object> params = new HashMap<>();
+        params.put(RepositoryModel.CODE, repositoryCode);
+        List<RepositoryModel> repositories = repositoryGenericDao.find(params);
+        ServicesUtil.validateIfSingleResult(repositories, String.format("Repository with code '%s' not found",
+                        repositoryCode),
+                String.format("More than one(%s) repositories found with code '%s'", repositories.size(), repositoryCode));
+        params = new HashMap<>();
+        params.put(EasyExtensionModel.ID, extensionId);
+        params.put(EasyExtensionModel.REPOSITORY, repositories.get(0));
+        List<EasyExtensionModel> easyExtensions = easyExtensionGenericDao.find(params);
+        ServicesUtil.validateIfSingleResult(repositories, String.format("Extension with id '%s' not found",
+                        extensionId),
+                String.format("More than one(%s) extensions found with id '%s'", easyExtensions.size(),
+                        extensionId));
+        return convert(easyExtensions.get(0));
+    }
+
+    private EasyExtension convert(EasyExtensionModel model){
+        return EasyExtension.builder().withId(model.getId()).withName(model.getName())
+                .withDescription(model.getDescription()).withInit(model.getInit())
+                .withGroovyMainPath(model.getGroovyMainPath()).withGroovyTestPath(model.getGroovyTestPath())
+                .withIcon(model.getIcon()).withVersion(model.getVersion()).build();
     }
 
     private void beforeInitExtension(EasyExtension easyExtension) {
         initHooks.forEach(hook -> hook.beforeInit(easyExtension));
     }
-
-//    protected void initExtension(final EasyExtension easyExtension, final EasyExtensionReloadParameters reloadParameters) throws EasyCoreException {
-//        initScript(easyExtension, reloadParameters.shouldInitScript());
-//    }
 
     private void afterInitExtension(EasyExtension easyExtension) {
         initHooks.forEach(hook -> hook.afterInit(easyExtension));
@@ -78,5 +109,13 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     public void setEasyExtensionInstallationTasks(List<EasyExtensionTask> easyExtensionInstallationTasks) {
         this.easyExtensionInstallationTasks = easyExtensionInstallationTasks;
+    }
+
+    public void setEasyExtensionGenericDao(GenericDao<EasyExtensionModel> easyExtensionGenericDao) {
+        this.easyExtensionGenericDao = easyExtensionGenericDao;
+    }
+
+    public void setRepositoryGenericDao(GenericDao<RepositoryModel> repositoryGenericDao) {
+        this.repositoryGenericDao = repositoryGenericDao;
     }
 }

@@ -18,6 +18,9 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 
 
 	private String repoCode;
+
+	private String extensionId;
+
 	private final String clusterId;
 	private final UpdateEventType eventType;
 	private String eventOwner;
@@ -81,5 +84,13 @@ public class EasyExtensionUpdateEvent extends AbstractEvent implements ClusterAw
 
 	public String getGlobalDeploymentId() {
 		return globalDeploymentId;
+	}
+
+	public void setExtensionId(String extensionId) {
+		this.extensionId = extensionId;
+	}
+
+	public String getExtensionId() {
+		return extensionId;
 	}
 }

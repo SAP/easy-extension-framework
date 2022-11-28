@@ -66,14 +66,23 @@
 	<bean id="easyExtRedeployListener"
 		class="com.sap.cx.boosters.easy.core.listener.EasyExtRedeployListener"
 		parent="abstractEventListener">
-		<constructor-arg ref="configurationService"/>
-		<constructor-arg ref="easyExtensionService"/>
-        <constructor-arg ref="repositoryGenericDao"/>
-        <constructor-arg ref="userService"/>
+		<property name="configurationService" ref="configurationService"/>
+		<property name="easyExtensionService" ref="easyExtensionService"/>
+		<property name="repositoryDao" ref="repositoryGenericDao"/>
+		<property name="userService" ref="userService"/>
+		<property name="easyExtensionInstaller" ref="easyExtensionInstaller"/>
 	</bean>
 
     <bean name="repositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }"/>
+    </bean>
+
+    <bean name="easyEventLogGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyEventLogModel)._TYPECODE }"/>
+    </bean>
+
+    <bean name="easyExtensionGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyExtensionModel)._TYPECODE }"/>
     </bean>
 
     <bean id="repositoryValidateInterceptor" class="com.sap.cx.boosters.easy.core.domain.interceptors.RepositoryValidateInterceptor">
@@ -92,6 +101,7 @@
     <alias name="easyEventLoggerImpl" alias="easyEventLogger"/>
     <bean id="easyEventLoggerImpl"
           class="com.sap.cx.boosters.easy.core.eventlogs.impl.EasyEventLoggerImpl">
+        <property name="configurationService" ref="configurationService"/>
     </bean>
 
     <bean id="easyExtensionDeploymentIdGenerator" class="de.hybris.platform.servicelayer.keygenerator.impl.PersistentKeyGenerator">
@@ -127,6 +137,8 @@
     <bean id="easyExtensionInstallerImpl" class="com.sap.cx.boosters.easy.core.service.impl.EasyExtensionInstallerImpl">
         <property name="initHooks" ref="easyExtensionInitHooks"/>
         <property name="easyExtensionInstallationTasks" ref="easyExtensionInstallationTasks"/>
+        <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
+        <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTask"

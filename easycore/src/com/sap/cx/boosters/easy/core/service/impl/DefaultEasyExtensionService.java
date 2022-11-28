@@ -15,6 +15,9 @@ import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
+import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext;
+import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.jalo.JaloSession;
@@ -111,7 +114,13 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                 }
             }
             if (existsRepoLocation(repo)) {
-                easyEventLogger.logEvent(repo.getCode(), deploymentId, globalDeploymentId);
+
+                if(easyEventLogger.shouldLog()) {
+                    EventLogMessage logMessage = new EventLogMessage();
+                    logMessage.setLocalEventId(deploymentId);
+                    logMessage.setMessage("Installation triggered for all easy extensions.");
+                    easyEventLogger.logEvent(EasyEventLogContext.REPOSITORY, EasyEventLogType.START, logMessage);
+                }
                 executeReload(reloadParameters, repo, deploymentId);
                 LOG.info("Easy Extensions reloaded");
             } else {

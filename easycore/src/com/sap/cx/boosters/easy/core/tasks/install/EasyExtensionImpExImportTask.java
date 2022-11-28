@@ -6,6 +6,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyImportService;
 import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.spring.HybrisContextLoaderListener;
 import groovy.lang.Binding;
@@ -40,19 +41,20 @@ public class EasyExtensionImpExImportTask implements EasyExtensionTask {
     private EasyImportService easyImportService;
 
     @Override
-    public void perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
+    public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
         if (parameters.shouldInitImpex()) {
             final String file = easyExtension.getPath() + File.separator + EASY_IMPEX_FILENAME;
             final var impexFile = new File(file);
 
             if (!impexFile.exists()) {
-                return;
+                LOG.debug("Impex file '{}' doesn't exist in easy extension '{}'.", file, easyExtension.getId());
+            } else {
+                easyImportService.importImpexFile(impexFile, false);
             }
-
-            easyImportService.importImpexFile(impexFile, false);
         } else {
             LOG.debug("Reload parameters disabled ImpEx import for easy extension : {}", easyExtension.getId());
         }
+        return EasyExtensionTaskResult.SUCCESS;
     }
 
     public void setEasyImportService(EasyImportService easyImportService) {
