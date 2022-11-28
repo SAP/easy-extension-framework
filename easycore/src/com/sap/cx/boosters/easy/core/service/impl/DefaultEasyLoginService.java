@@ -4,8 +4,8 @@
 
 package com.sap.cx.boosters.easy.core.service.impl;
 
-import com.sap.cx.boosters.easy.core.easytype.utils.EasyJwt;
-import com.sap.cx.boosters.easy.core.easytype.utils.impl.JwtUtils;
+import com.sap.cx.boosters.easy.core.jwt.utils.EasyJwt;
+import com.sap.cx.boosters.easy.core.jwt.utils.impl.JwtUtils;
 import com.sap.cx.boosters.easy.core.model.EasyJwtBlackListModel;
 import com.sap.cx.boosters.easy.core.service.EasyLoginService;
 import de.hybris.platform.core.GenericCondition;

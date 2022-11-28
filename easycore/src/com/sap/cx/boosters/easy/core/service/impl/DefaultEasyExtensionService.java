@@ -183,11 +183,15 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         //As the method runs on its own thread, we need to activate the tenant first
         Registry.setCurrentTenant(tenant);
         JaloSession.getCurrentSession().activate();
-        extensionInstaller.loadEasyExtension(easyExtension, reloadParameters);
-        JaloSession.deactivate();
-        JaloSession.getCurrentSession().close();
-        Registry.unsetCurrentTenant();
-
+        try {
+            extensionInstaller.loadEasyExtension(easyExtension, reloadParameters);
+        } catch (EasyCoreException exception) {
+            LOG.info("Error occurred while loading easy extension '{}'", easyExtension.getId(), exception);
+        } finally {
+            JaloSession.deactivate();
+            JaloSession.getCurrentSession().close();
+            Registry.unsetCurrentTenant();
+        }
     }
 
     private boolean existsRepoLocation(final RepositoryModel repo) {

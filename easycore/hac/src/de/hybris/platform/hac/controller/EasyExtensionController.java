@@ -20,7 +20,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -74,8 +73,11 @@ public class EasyExtensionController {
     public ResponseEntity<String> updateRepository(@PathVariable final String code) {
         try {
             easyExtensionService.updateRepository(code);
-            final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-            eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.CONFIG_UPDATE, code));
+            EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
+            event.setClusterId(configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID));
+            event.setEventType(UpdateEventType.CONFIG_UPDATE);
+            event.setRepoCode(code);
+            eventService.publishEvent(event);
             return ResponseEntity.status(HttpStatus.OK).build();
         } catch (final EasyCoreException exception) {
             LOG.info("Couldn't find repository with code: '{}'", code, exception);
@@ -89,8 +91,13 @@ public class EasyExtensionController {
         try {
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
             easyExtensionService.reloadEasyExtensions(code, globalDeploymentId);
-            final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-            eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOY_REPOSITORY, code, userService.getCurrentUser().getUid(), globalDeploymentId));
+            EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
+            event.setClusterId(configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID));
+            event.setEventType(UpdateEventType.REDEPLOY_REPOSITORY);
+            event.setRepoCode(code);
+            event.setEventOwner(userService.getCurrentUser().getUid());
+            event.setGlobalDeploymentId(globalDeploymentId);
+            eventService.publishEvent(event);
         } catch (final EasyCoreException ex) {
             LOG.error("Redeploy Extensions Failed: ", ex);
             return "configparam.redeploy.ext.error";
@@ -109,10 +116,13 @@ public class EasyExtensionController {
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
             easyExtensionInstaller.loadEasyExtension(repoCode, id,
                     EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true));
-            final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-            EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOY_EXTENSION, repoCode, userService.getCurrentUser().getUid(), globalDeploymentId);
-
+            EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
+            event.setClusterId(configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID));
+            event.setEventType(UpdateEventType.REDEPLOY_EXTENSION);
+            event.setRepoCode(repoCode);
             event.setExtensionId(id);
+            event.setEventOwner(userService.getCurrentUser().getUid());
+            event.setGlobalDeploymentId(globalDeploymentId);
             eventService.publishEvent(event);
         } catch (final Exception ex) {
             LOG.error("Redeploy Extensions Failed: ", ex);

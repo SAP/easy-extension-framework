@@ -4,7 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.service;
 
-import com.sap.cx.boosters.easy.core.easytype.utils.EasyJwt;
+import com.sap.cx.boosters.easy.core.jwt.utils.EasyJwt;
 
 import java.util.Map;
 

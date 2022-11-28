@@ -59,16 +59,18 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
             try {
                 if (event.getEventType().equals(UpdateEventType.CONFIG_UPDATE)) {
                     easyExtensionService.updateRepository(repo.getCode());
-                } else if (event.getEventType().equals(UpdateEventType.REDEPLOY_REPOSITORY)) {
+                } else {
                     if (null != event.getEventOwner()) {
                         userService.setCurrentUser(userService.getUserForUID(event.getEventOwner()));
                     }
-                    easyExtensionService.reloadEasyExtensions(repo.getCode(), event.getGlobalDeploymentId());
-                } else if (event.getEventType() == UpdateEventType.REDEPLOY_EXTENSION) {
-                    EasyExtensionReloadParameters parameters =
-                            EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true)
-                                    .withInitPropertiesEnabled(true).withLoadBeansEnabled(true);
-                    easyExtensionInstaller.loadEasyExtension(repo.getCode(), event.getExtensionId(), parameters);
+                    if (event.getEventType().equals(UpdateEventType.REDEPLOY_REPOSITORY)) {
+                        easyExtensionService.reloadEasyExtensions(repo.getCode(), event.getGlobalDeploymentId());
+                    } else if (event.getEventType() == UpdateEventType.REDEPLOY_EXTENSION) {
+                        EasyExtensionReloadParameters parameters =
+                                EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true)
+                                        .withInitPropertiesEnabled(true).withLoadBeansEnabled(true);
+                        easyExtensionInstaller.loadEasyExtension(repo.getCode(), event.getExtensionId(), parameters);
+                    }
                 }
             } catch (final Exception ex) {
                 LOG.error("Error occurred while executing redeploy listener!", ex);
