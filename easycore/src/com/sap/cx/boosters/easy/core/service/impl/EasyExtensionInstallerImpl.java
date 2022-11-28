@@ -41,7 +41,7 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     @Override
     public void loadEasyExtension(EasyExtension easyExtension, EasyExtensionReloadParameters reloadParameters) {
-        LOG.debug("Loading Easy Extension {}", easyExtension.getName());
+        LOG.info("Loading Easy Extension {}", easyExtension.getName());
         final var start = Instant.now();
         try {
             beforeInitExtension(easyExtension);
@@ -55,7 +55,7 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
         final Instant end = Instant.now();
         final Duration timeElapsed = Duration.between(start, end);
-        LOG.debug("Easy Extension {} loaded in {} ms", easyExtension.getName(), timeElapsed.toMillis());
+        LOG.info("Easy Extension {} loaded in {} ms", easyExtension.getName(), timeElapsed.toMillis());
     }
 
     private EasyExtension getEasyExtension(String repositoryCode, String extensionId) {

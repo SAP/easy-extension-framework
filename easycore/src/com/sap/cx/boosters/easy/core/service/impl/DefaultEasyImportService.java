@@ -34,7 +34,7 @@ public class DefaultEasyImportService implements EasyImportService
         final String message = "Importing [" + file.getPath() + "]...";
         try (final InputStream stream = new FileInputStream(file)) {
 
-            LOG.info(message);
+            LOG.debug(message);
 
             final var importConfig = new ImportConfig();
             importConfig.setScript(new StreamBasedImpExResource(stream, getFileEncoding()));

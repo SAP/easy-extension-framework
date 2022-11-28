@@ -175,9 +175,9 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
 
         try {
             String configurationPath = event.getConfigurationPath();
-            LOG.info("Backoffice configuration path is: {}", configurationPath);
+            LOG.debug("Backoffice configuration path is: {}", configurationPath);
             if (this.updateConfiguration(Files.readString(Path.of(configurationPath)))) {
-                LOG.info("Backoffice configuration update is processed...");
+                LOG.debug("Backoffice configuration update is processed...");
             } else {
                 LOG.warn("Backoffice configuration update could not be processed...");
             }
@@ -191,8 +191,8 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     private void registerLabelLocator(BackofficeConfigurationUpdateEvent event) {
         try (Stream<Path> pathStream = Files.list(Path.of(event.getConfigurationPath()).getParent())) {
             pathStream.filter(Files::isDirectory).filter(path -> LABELS.equals(path.getFileName().toString())).forEach(path -> {
-                LOG.info("Registering label locator for for easy extension id '{}'", event.getEasyExtensionId());
-                LOG.info("Labels are located at '{}'", path);
+                LOG.debug("Registering label locator for for easy extension id '{}'", event.getEasyExtensionId());
+                LOG.debug("Labels are located at '{}'", path);
                 EasyResourcesLabelLocator labelLocator;
                 if (easyExtensionResourceLocators.containsKey(path)) {
                     labelLocator = easyExtensionResourceLocators.get(path);
@@ -204,7 +204,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                 labelLocator.setName(LABELS);
                 labelLocator.init();
                 easyExtensionResourceLocators.putIfAbsent(path, labelLocator);
-                LOG.info("Registered label locator for for easy extension id '{}'", event.getEasyExtensionId());
+                LOG.debug("Registered label locator for for easy extension id '{}'", event.getEasyExtensionId());
             });
         } catch (IOException e) {
             LOG.error("Error occurred while registering backoffice labels locator for easy extension id '{}'",
@@ -228,7 +228,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
 
     @Override
     public void afterPropertiesSet() {
-        LOG.info("Registering callback for backoffice configuration update ... ");
+        LOG.debug("Registering callback for backoffice configuration update ... ");
         this.backofficeConfigurationUpdateEventListener.registerCallback(this::listenEvent);
     }
 

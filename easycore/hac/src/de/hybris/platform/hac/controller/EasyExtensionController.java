@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
+import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
@@ -89,8 +90,7 @@ public class EasyExtensionController {
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
             easyExtensionService.reloadEasyExtensions(code, globalDeploymentId);
             final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-            eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOY_REPOSITORY,
-                    code, userService.getCurrentUser().getUid(), globalDeploymentId));
+            eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOY_REPOSITORY, code, userService.getCurrentUser().getUid(), globalDeploymentId));
         } catch (final EasyCoreException ex) {
             LOG.error("Redeploy Extensions Failed: ", ex);
             return "configparam.redeploy.ext.error";
@@ -106,10 +106,9 @@ public class EasyExtensionController {
         LOG.info("Extension Redeployment triggered");
         try {
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
-            easyExtensionInstaller.loadEasyExtension(repoCode, id, null);
+            easyExtensionInstaller.loadEasyExtension(repoCode, id, EasyExtensionReloadParameters.instance().withInitImpex(true).withInitScript(true).withInitProperties(true).withLoadBeans(true));
             final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-            EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOY_EXTENSION,
-                    repoCode, userService.getCurrentUser().getUid(), globalDeploymentId);
+            EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOY_EXTENSION, repoCode, userService.getCurrentUser().getUid(), globalDeploymentId);
 
             event.setExtensionId(id);
             eventService.publishEvent(event);
