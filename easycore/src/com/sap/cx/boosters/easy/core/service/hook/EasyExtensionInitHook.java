@@ -4,7 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.service.hook;
 
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
 
 public interface EasyExtensionInitHook {
     void beforeInit(EasyExtension easyExtension);

@@ -16,12 +16,10 @@
     <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup"/>
 
 	<bean class="com.sap.cx.boosters.easy.core.EasyExecuteOnStartup" init-method="execute">
-	   <constructor-arg ref="tenantFactory" />
-	   <constructor-arg ref="easyExtensionService" />
-       <constructor-arg ref="configurationService"/>
-       <constructor-arg
-                value="#{configurationService.configuration.getBoolean('easy.loadextensions.startup.enabled', true)}"/>
-       <constructor-arg ref="repositoryGenericDao" />
+	   <property name="currentTenant" ref="tenantFactory" />
+	   <property name="easyExtensionService" ref="easyExtensionService" />
+	   <property name="loadOnStartup" value="#{configurationService.configuration.getBoolean('easy.loadextensions.startup.enabled', true)}" />
+	   <property name="repositoryDao" ref="repositoryGenericDao" />
 	</bean>
     
     <alias name="defaultEasyGitService" alias="easyGitService"/>
@@ -30,12 +28,10 @@
         <property name="configurationService" ref="configurationService"/>
     </bean>
 
-    <bean name="extensionModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.EasyExtensionModelToEntityConverter">
-    	<constructor-arg ref="conversionService"></constructor-arg>
-    </bean>
+    <bean name="extensionModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.EasyExtensionModelToEntityConverter"/>
 
 	<bean name="repositoryModelToEntityConverter" class="com.sap.cx.boosters.easy.core.converters.RepositoryModelToEntityConverter">
-		<constructor-arg ref="conversionService"></constructor-arg>
+        <property name="extensionModelToEntityConverter" ref="extensionModelToEntityConverter"/>
 	</bean>
 
     <bean id="conversionService" class="org.springframework.context.support.ConversionServiceFactoryBean"/>
@@ -47,7 +43,7 @@
         <property name="configurationService" ref="configurationService"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
         <property name="modelService" ref="modelService"/>
-        <property name="conversionService" ref="conversionService"/>
+        <property name="repositoryModelToEntityConverter" ref="repositoryModelToEntityConverter"/>
         <property name="easyExtensionDeploymentIdGenerator" ref="easyExtensionDeploymentIdGenerator" />
         <property name="extensionInstaller" ref="easyExtensionInstaller"/>
         <property name="easyEventLogger" ref="easyEventLogger"/>
@@ -89,10 +85,9 @@
         <constructor-arg ref="easyGitService"/>
     </bean>
 
-    <bean id="repositoryValidateInterceptorMapping" class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+    <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
         <property name="interceptor" ref="repositoryValidateInterceptor" />
         <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }" />
-        <property name="order" value="5000" />
     </bean>
 
     <util:list id="easyExtensionInitHooks"
@@ -130,7 +125,14 @@
 
     <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping" >
         <property name="interceptor" ref="repositoryPrepareInterceptor"/>
-        <property name="typeCode" value="Repository"/>
+        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }"/>
+    </bean>
+
+    <bean id="easyExtensionLoadInterceptor" class="com.sap.cx.boosters.easy.core.interceptors.EasyExtensionLoadInterceptor"/>
+
+    <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping" >
+        <property name="interceptor" ref="easyExtensionLoadInterceptor"/>
+        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyExtensionModel)._TYPECODE }"/>
     </bean>
 
     <alias name="easyExtensionInstallerImpl" alias="easyExtensionInstaller"/>

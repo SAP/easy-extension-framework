@@ -1,12 +1,10 @@
 package com.sap.cx.boosters.easy.core.tasks.install;
 
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
-import de.hybris.bootstrap.config.BootstrapConfigException;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Config;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -27,7 +25,7 @@ public class EasyExtensionLoadPropertiesTask implements EasyExtensionTask {
 
     @Override
     public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
-        if (parameters.shouldInitProperties()) {
+        if (parameters.isInitPropertiesEnabled()) {
             final var propertiesFile = Paths.get(easyExtension.getPath(), EASY_PROPERTIES_FILENAME);
             if (!Files.exists(propertiesFile)) {
                 LOG.debug("'{}' file doesn't exist for easy extension '{}'. Skipping ...", EASY_PROPERTIES_FILENAME, easyExtension.getId());

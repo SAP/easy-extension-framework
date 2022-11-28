@@ -1,8 +1,7 @@
 package com.sap.cx.boosters.easy.core.tasks.install;
 
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.core.Registry;
@@ -16,19 +15,20 @@ import java.io.File;
 import java.time.Duration;
 import java.time.Instant;
 
-public class EasyExtensionInitScriptTask implements EasyExtensionTask {
+public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask {
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionInitScriptTask.class);
 
     @Override
     public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
-        if (parameters.shouldInitScript()) {
+        if (parameters.isInitScriptEnabled()) {
             final String initRelativeFilePath = easyExtension.getInit();
             if (StringUtils.isEmpty(initRelativeFilePath)) {
                 LOG.debug("There is no init script configured to import for extension '{}'", easyExtension.getId());
                 return EasyExtensionTaskResult.SUCCESS;
             }
 
-            final var initFile = new File(easyExtension.getGroovySrcExtensionPath() + File.separator + initRelativeFilePath);
+            final var initFile =
+                    new File(this.getGroovySrcExtensionPath(easyExtension) + File.separator + initRelativeFilePath);
             if (!initFile.exists()) {
                 LOG.error("Init Easy Extension {} failed. File '{}' is missing.", easyExtension.getName(), initRelativeFilePath);
                 throw new EasyCoreException("Init Easy Extension failed.");
@@ -39,7 +39,7 @@ public class EasyExtensionInitScriptTask implements EasyExtensionTask {
             final var start = Instant.now();
 
             try {
-                var engine = new GroovyScriptEngine(easyExtension.getGroovySrcExtensionPath());
+                var engine = new GroovyScriptEngine(this.getGroovySrcExtensionPath(easyExtension));
 
                 final var binding = new Binding();
                 binding.setVariable("spring", Registry.getApplicationContext());

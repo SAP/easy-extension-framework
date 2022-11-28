@@ -104,6 +104,7 @@ export default class RepoExt extends LitElement {
               <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
                 <ui5-button
                   icon="redo"
+                  class="easy-buttons-margin"
                   tooltip="Redeploy"
                   @click=${this.buttonClick}
                   accessible-name-ref="lblRedeploy"
@@ -111,6 +112,7 @@ export default class RepoExt extends LitElement {
                 ></ui5-button>
                 <ui5-button
                   icon="undo"
+                  class="easy-buttons-margin"
                   tooltip="Uninstall"
                   design="Negative"
                   @click=${this.buttonClick}

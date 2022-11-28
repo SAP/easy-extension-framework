@@ -4,7 +4,7 @@
 
 package com.sap.cx.boosters.easytype.hooks.impl;
 
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import de.hybris.platform.regioncache.region.CacheRegion;
@@ -34,7 +34,7 @@ public class EasyTypeInitHook implements EasyExtensionInitHook {
 
         try {
             easyTypeService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
-        }catch (Exception exception){
+        } catch (Exception exception) {
             LOG.error("Error occurred while creating/updating easy types for easy extension {}",
                     easyExtension.getName(), exception);
             LOG.error("Error occurred while creating/updating easy types for easy extension {}.", easyExtension.getName());

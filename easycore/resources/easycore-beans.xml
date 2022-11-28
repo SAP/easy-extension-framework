@@ -8,18 +8,6 @@
 
 <beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
 
-	<!--
-		Example Data POJO
-	
-	<bean class="com.sap.cx.boosters.easycore.data.AbstractPojo" abstract="true">
-		<property name="id" type="String"/>
-		<property name="flag" type="boolean"/>
-	</bean>
-
-	<bean class="com.sap.cx.boosters.easycore.data.MyPojo" extends="com.sap.cx.boosters.easycore.data.AbstractPojo">
-		<property name="message" type="String"/>
-	</bean> -->
-
 	<bean class="com.sap.cx.boosters.easycore.data.EasyEventData">
 
 		<import type="javax.xml.bind.annotation.XmlRootElement"/>
@@ -50,21 +38,21 @@
 
 	</bean>
 
-	<bean class="com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters" template="resources/templates/beans/reloadparameters-template.vm">
+	<bean class="com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters" template="resources/templates/beans/domain-template.vm">
 		<description>Simplifies easy extension reloading flags as parameters</description>
-		<property name="pullRepository" type="boolean">
+		<property name="pullRepositoryEnabled" type="boolean">
 			<description>Indicates if the easy extension process should pull the latest code from git repository.</description>
 		</property>
-		<property name="initProperties" type="boolean">
+		<property name="initPropertiesEnabled" type="boolean">
 			<description>Indicates if the easy extension process should initialize the properties defined in easy extension.</description>
 		</property>
-		<property name="loadBeans" type="boolean">
+		<property name="loadBeansEnabled" type="boolean">
 			<description>Indicates if the easy extension process should load the spring beans defined in easy extension.</description>
 		</property>
-		<property name="initScript" type="boolean">
+		<property name="initScriptEnabled" type="boolean">
 			<description>Indicates if the easy extension process should initialize the scripts defined in easy extension.</description>
 		</property>
-		<property name="initImpex" type="boolean">
+		<property name="initImpexEnabled" type="boolean">
 			<description>Indicates if the easy extension process should import the impEx scripts defined in easy extension.</description>
 		</property>
 	</bean>
@@ -99,5 +87,28 @@
 		<value>REDEPLOY_EXTENSION</value>
 		<value>CONFIG_UPDATE</value>
 	</enum>
+
+	<bean class="com.sap.cx.boosters.easy.core.data.Repository" template="resources/templates/beans/domain-template.vm">
+		<property name="code" type="String" />
+		<property name="name" type="String" />
+		<property name="url" type="String" />
+		<property name="branch" type="String" />
+		<property name="login" type="String" />
+		<property name="validated" type="boolean" />
+		<property name="location" type="String" />
+		<property name="extensions" type="java.util.List&lt;com.sap.cx.boosters.easy.core.data.EasyExtension>" />
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.data.EasyExtension" template="resources/templates/beans/domain-template.vm">
+		<property name="id" type="String" />
+		<property name="version" type="String" />
+		<property name="name" type="String" />
+		<property name="icon" type="String" />
+		<property name="description" type="String" />
+		<property name="path" type="String" />
+		<property name="init" type="String" />
+		<property name="groovyMainPath" type="String" />
+		<property name="groovyTestPath" type="String" />
+	</bean>
 
 </beans>

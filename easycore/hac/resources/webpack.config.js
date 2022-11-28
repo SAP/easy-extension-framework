@@ -8,7 +8,7 @@ module.exports = {
     path: `${__dirname}/static`,
     filename: 'bundle.js',
     clean: {
-      keep: /(css|js)\//,
+      keep: /(css|js|img)\//,
     },
   },
   module: {

@@ -3,7 +3,7 @@
  */
 package de.hybris.platform.hac.controller;
 
-import com.sap.cx.boosters.easy.core.domain.Repository;
+import com.sap.cx.boosters.easy.core.data.Repository;
 import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
@@ -65,7 +65,7 @@ public class EasyExtensionController {
     }
 
     @GetMapping(value = "extensions")
-    public String listExtensions(final Model model) {
+    public String listExtensions() {
         return "easyextensions";
     }
 
@@ -103,10 +103,12 @@ public class EasyExtensionController {
     @ResponseBody
     public String redeployExtension(@PathVariable final String repoCode, @PathVariable final String id) {
 
-        LOG.info("Extension Redeployment triggered");
+        LOG.info("Extension deployment triggered. Repository code '{}', Extension id: '{}'", repoCode, id);
+
         try {
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
-            easyExtensionInstaller.loadEasyExtension(repoCode, id, EasyExtensionReloadParameters.instance().withInitImpex(true).withInitScript(true).withInitProperties(true).withLoadBeans(true));
+            easyExtensionInstaller.loadEasyExtension(repoCode, id,
+                    EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true));
             final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
             EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOY_EXTENSION, repoCode, userService.getCurrentUser().getUid(), globalDeploymentId);
 
@@ -124,7 +126,7 @@ public class EasyExtensionController {
     @ResponseBody
     public String uninstallExtension(@PathVariable final String repoCode, @PathVariable final String id) {
 
-        LOG.info("Extension uninstall triggered.");
+        LOG.info("Extension uninstall triggered. Repository code '{}', Extension id: '{}'", repoCode, id);
 
         return "configparam.redeploy.ext.event.success";
     }

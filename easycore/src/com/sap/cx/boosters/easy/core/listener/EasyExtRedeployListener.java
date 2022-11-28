@@ -66,8 +66,8 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
                     easyExtensionService.reloadEasyExtensions(repo.getCode(), event.getGlobalDeploymentId());
                 } else if (event.getEventType() == UpdateEventType.REDEPLOY_EXTENSION) {
                     EasyExtensionReloadParameters parameters =
-                            EasyExtensionReloadParameters.instance().withInitImpex(true).withInitScript(true)
-                                    .withInitProperties(true).withLoadBeans(true);
+                            EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true)
+                                    .withInitPropertiesEnabled(true).withLoadBeansEnabled(true);
                     easyExtensionInstaller.loadEasyExtension(repo.getCode(), event.getExtensionId(), parameters);
                 }
             } catch (final Exception ex) {

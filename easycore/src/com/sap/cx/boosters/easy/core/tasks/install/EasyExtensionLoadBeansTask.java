@@ -1,9 +1,8 @@
 package com.sap.cx.boosters.easy.core.tasks.install;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -31,7 +30,7 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEA
 import static org.springframework.util.ReflectionUtils.findField;
 import static org.springframework.util.ReflectionUtils.makeAccessible;
 
-public class EasyExtensionLoadBeansTask implements EasyExtensionTask {
+public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadBeansTask.class);
 
@@ -39,7 +38,7 @@ public class EasyExtensionLoadBeansTask implements EasyExtensionTask {
 
     @Override
     public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
-        if (parameters.shouldLoadBeans()) {
+        if (parameters.isLoadBeansEnabled()) {
             try {
                 var contexts = getContexts();
                 for (final Map.Entry<ClassLoader, WebApplicationContext> context : contexts.entrySet()) {
@@ -60,9 +59,9 @@ public class EasyExtensionLoadBeansTask implements EasyExtensionTask {
     }
 
     private EasyExtensionTaskResult loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
-        if (!Files.exists(Paths.get(easyExtension.getGroovySrcExtensionPath(), EASY_BEANS_GROOVY))) {
+        if (!Files.exists(Paths.get(getGroovySrcExtensionPath(easyExtension), EASY_BEANS_GROOVY))) {
             LOG.debug("Loading beans for Easy Extension '{}' skipped. File '{}' is missing in directory: {}",
-                    easyExtension.getName(), EASY_BEANS_GROOVY, easyExtension.getGroovySrcExtensionPath());
+                    easyExtension.getName(), EASY_BEANS_GROOVY, getGroovySrcExtensionPath(easyExtension));
             return EasyExtensionTaskResult.SUCCESS;
         }
 
@@ -80,7 +79,7 @@ public class EasyExtensionLoadBeansTask implements EasyExtensionTask {
             final var binding = new Binding();
             binding.setVariable("spring", applicationContext);
 
-            engine = new GroovyScriptEngine(easyExtension.getGroovySrcExtensionPath());
+            engine = new GroovyScriptEngine(getGroovySrcExtensionPath(easyExtension));
             engine.loadScriptByName(EASY_BEANS_GROOVY);
             engine.run(EASY_BEANS_GROOVY, binding);
 
