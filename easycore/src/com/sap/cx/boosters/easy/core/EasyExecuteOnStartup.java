@@ -28,24 +28,24 @@ public class EasyExecuteOnStartup {
 
     private final boolean loadOnStartup;
 
-	private final GenericDao<RepositoryModel> repositoryDao;
+    private final GenericDao<RepositoryModel> repositoryDao;
 
     public EasyExecuteOnStartup(final Tenant currentTenant, final EasyExtensionService easyExtensionService,
                                 final ConfigurationService configurationService,
-								final boolean executeForMasterTenantOnly,
-								final GenericDao<RepositoryModel> repositoryDao) {
+                                final boolean executeForMasterTenantOnly,
+                                final GenericDao<RepositoryModel> repositoryDao) {
         this.currentTenant = currentTenant;
         this.easyExtensionService = easyExtensionService;
         this.configurationService = configurationService;
         this.loadOnStartup = executeForMasterTenantOnly;
-		this.repositoryDao = repositoryDao;
+        this.repositoryDao = repositoryDao;
     }
 
     public void execute() {
         if (ServicelayerUtils.isSystemInitialized() && loadOnStartup && !currentTenant.equals(Registry.getMasterTenant())) {
             LOG.info("Easy execute on startup is enabled only for master tenant...");
         } else {
-            Registry.registerTenantListener(new EasyCoreTenantListener(currentTenant, easyExtensionService, configurationService, repositoryDao));
+            Registry.registerTenantListener(new EasyCoreTenantListener(currentTenant, easyExtensionService, repositoryDao));
         }
     }
 

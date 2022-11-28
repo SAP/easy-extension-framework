@@ -69,15 +69,35 @@
 		</property>
 	</bean>
 
-	<enum class="com.sap.cx.boosters.easycore.enums.EasyEventLogType">
+	<enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType">
 		<value>START</value>
 		<value>UPDATE</value>
 		<value>END</value>
 	</enum>
 
-	<enum class="com.sap.cx.boosters.easycore.enums.EasyEventLogContext">
+	<enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext">
 		<value>REPOSITORY</value>
 		<value>EXTENSION</value>
+	</enum>
+
+	<bean class="com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage">
+		<property name="globalEventId" type="String"/>
+		<property name="localEventId" type="String"/>
+		<property name="contextIdentifier" type="String"/>
+		<property name="message" type="String"/>
+		<property name="error" type="java.lang.Throwable"/>
+	</bean>
+
+	<enum class="com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult">
+		<value>SUCCESS</value>
+		<value>WARNING</value>
+		<value>ERROR</value>
+	</enum>
+
+	<enum class="com.sap.cx.boosters.easy.core.enums.UpdateEventType">
+		<value>REDEPLOY_REPOSITORY</value>
+		<value>REDEPLOY_EXTENSION</value>
+		<value>CONFIG_UPDATE</value>
 	</enum>
 
 </beans>

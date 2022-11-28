@@ -4,11 +4,16 @@
 
 package com.sap.cx.boosters.easy.core.eventlogs;
 
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
+import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext;
+import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType;
 
 public interface EasyEventLogger {
 
-    void logEvent(String repositoryCode, String deploymentId, String globalDeploymentId);
+    boolean shouldLog();
+
+    boolean shouldLogOnStartup();
+
+    void logEvent(EasyEventLogContext context, EasyEventLogType logType, EventLogMessage message);
+
 }

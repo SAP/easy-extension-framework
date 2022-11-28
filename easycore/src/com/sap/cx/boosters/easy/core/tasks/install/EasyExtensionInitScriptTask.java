@@ -1,11 +1,11 @@
 package com.sap.cx.boosters.easy.core.tasks.install;
 
 import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
-import de.hybris.bootstrap.config.BootstrapConfigException;
+import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.core.Registry;
-import de.hybris.platform.util.Config;
 import groovy.lang.Binding;
 import groovy.util.GroovyScriptEngine;
 import org.apache.commons.lang3.StringUtils;
@@ -13,32 +13,25 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Map;
-import java.util.Properties;
-
-import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_PROPERTIES_FILENAME;
 
 public class EasyExtensionInitScriptTask implements EasyExtensionTask {
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionInitScriptTask.class);
 
     @Override
-    public void perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) {
+    public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
         if (parameters.shouldInitScript()) {
             final String initRelativeFilePath = easyExtension.getInit();
             if (StringUtils.isEmpty(initRelativeFilePath)) {
-                return;
+                LOG.debug("There is no init script configured to import for extension '{}'", easyExtension.getId());
+                return EasyExtensionTaskResult.SUCCESS;
             }
 
             final var initFile = new File(easyExtension.getGroovySrcExtensionPath() + File.separator + initRelativeFilePath);
             if (!initFile.exists()) {
                 LOG.error("Init Easy Extension {} failed. File '{}' is missing.", easyExtension.getName(), initRelativeFilePath);
-                return;
+                throw new EasyCoreException("Init Easy Extension failed.");
             }
 
 
@@ -55,12 +48,14 @@ public class EasyExtensionInitScriptTask implements EasyExtensionTask {
 
                 final var end = Instant.now();
                 final var timeElapsed = Duration.between(start, end);
-                LOG.info("Easy Extension {} initialized in {} ms", easyExtension.getName(), timeElapsed.toMillis());
+                LOG.debug("Easy Extension {} initialized in {} ms", easyExtension.getName(), timeElapsed.toMillis());
             } catch (final Exception e) {
                 LOG.error("Init Easy Extension {}", easyExtension.getName(), e);
+                throw new EasyCoreException("Init Easy Extension failed.", e);
             }
         } else {
             LOG.debug("Reload parameters disabled init script for easy extension : {}", easyExtension.getId());
         }
+        return EasyExtensionTaskResult.SUCCESS;
     }
 }

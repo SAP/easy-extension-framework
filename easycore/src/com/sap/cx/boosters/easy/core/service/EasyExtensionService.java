@@ -47,11 +47,7 @@ public interface EasyExtensionService
 	/**
 	 * Reloads the selective features of the easy extensions from the configured git repository
 	 *
-	 * @param pullRepo           indicates if a git pull must execute to take the latest code from git repository
-	 * @param initProperties     indicates if the properties from the git source must initialize in this execution
-	 * @param loadBeans          indicates if the spring beans must reload with reload of extensions
-	 * @param initImpex          indicates if the impex script must import with reload of extensions
-	 * @param initScript         indicates if the groovy scripts must execute with reload of extensions
+	 * @param reloadParameters     the reload parameters to guide what to be reloaded
 	 * @param repoCode             the code for the git repository item
 	 * @param globalDeploymentId the global deployment unique identifier for easy deployments
 	 *

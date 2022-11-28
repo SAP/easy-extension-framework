@@ -7,8 +7,8 @@ import com.sap.cx.boosters.easy.core.domain.Repository;
 import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
-import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
@@ -27,10 +27,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.annotation.Resource;
-import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-import java.util.NoSuchElementException;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.CLUSTER_ID;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.DEFAULT_CLUSTER_ID;
@@ -55,6 +53,9 @@ public class EasyExtensionController {
 
     @Resource
     private KeyGenerator easyExtensionDeploymentIdGenerator;
+
+    @Resource
+    private EasyExtensionInstaller easyExtensionInstaller;
 
     @GetMapping(value = "repositories", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -88,7 +89,7 @@ public class EasyExtensionController {
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
             easyExtensionService.reloadEasyExtensions(code, globalDeploymentId);
             final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
-            eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOYEXTENSIONS,
+            eventService.publishEvent(new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOY_REPOSITORY,
                     code, userService.getCurrentUser().getUid(), globalDeploymentId));
         } catch (final EasyCoreException ex) {
             LOG.error("Redeploy Extensions Failed: ", ex);
@@ -103,6 +104,19 @@ public class EasyExtensionController {
     public String redeployExtension(@PathVariable final String repoCode, @PathVariable final String id) {
 
         LOG.info("Extension Redeployment triggered");
+        try {
+            String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
+            easyExtensionInstaller.loadEasyExtension(repoCode, id, null);
+            final String clusterId = configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID);
+            EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent(clusterId, UpdateEventType.REDEPLOY_EXTENSION,
+                    repoCode, userService.getCurrentUser().getUid(), globalDeploymentId);
+
+            event.setExtensionId(id);
+            eventService.publishEvent(event);
+        } catch (final Exception ex) {
+            LOG.error("Redeploy Extensions Failed: ", ex);
+            return "configparam.redeploy.ext.error";
+        }
 
         return "configparam.redeploy.ext.event.success";
     }
