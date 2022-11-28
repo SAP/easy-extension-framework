@@ -80,7 +80,7 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     private EasyExtension convert(EasyExtensionModel model){
         return EasyExtension.builder().withId(model.getId()).withName(model.getName())
-                .withDescription(model.getDescription()).withInit(model.getInit())
+                .withDescription(model.getDescription()).withInit(model.getInit()).withPath(model.getPath())
                 .withGroovyMainPath(model.getGroovyMainPath()).withGroovyTestPath(model.getGroovyTestPath())
                 .withIcon(model.getIcon()).withVersion(model.getVersion()).build();
     }
