@@ -47,7 +47,7 @@ public class EasyExtensionLoadBeansTask implements EasyExtensionTask {
 
                     final String applicationName = applicationContext.getApplicationName();
                     if (isApplicationIncluded(applicationName)) {
-                        loadBeans(easyExtension, applicationContext);
+                        return loadBeans(easyExtension, applicationContext);
                     }
                 }
             } catch (MultipleCompilationErrorsException exception) {
@@ -59,18 +59,19 @@ public class EasyExtensionLoadBeansTask implements EasyExtensionTask {
         return EasyExtensionTaskResult.SUCCESS;
     }
 
-    private void loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext) {
+    private EasyExtensionTaskResult loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
         if (!Files.exists(Paths.get(easyExtension.getGroovySrcExtensionPath(), EASY_BEANS_GROOVY))) {
-            LOG.warn("Loading beans for Easy Extension '{}' failed. File '{}' is missing in directory: {}", easyExtension.getName(), EASY_BEANS_GROOVY, easyExtension.getGroovySrcExtensionPath());
-            return;
+            LOG.debug("Loading beans for Easy Extension '{}' skipped. File '{}' is missing in directory: {}",
+                    easyExtension.getName(), EASY_BEANS_GROOVY, easyExtension.getGroovySrcExtensionPath());
+            return EasyExtensionTaskResult.SUCCESS;
         }
 
         LOG.debug("Loading beans for web application {} and Easy Extension {}...", applicationContext.getApplicationName(), easyExtension.getName());
 
-        loadBeansWithGroovyEngine(easyExtension, applicationContext);
+        return loadBeansWithGroovyEngine(easyExtension, applicationContext);
     }
 
-    private void loadBeansWithGroovyEngine(final EasyExtension easyExtension, final ApplicationContext applicationContext) {
+    private EasyExtensionTaskResult loadBeansWithGroovyEngine(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
         final var start = Instant.now();
         final GroovyScriptEngine engine;
 
@@ -86,9 +87,11 @@ public class EasyExtensionLoadBeansTask implements EasyExtensionTask {
             final var end = Instant.now();
             final var timeElapsed = Duration.between(start, end);
             LOG.debug("Easy Extension {} beans loaded in {} ms", easyExtension.getName(), timeElapsed.toMillis());
-        } catch (final Exception e) {
-            LOG.error("Load beans for Easy Extension '{}' failed.", easyExtension.getName(), e);
+        } catch (final Exception exception) {
+            LOG.error("Load beans for Easy Extension '{}' failed.", easyExtension.getName(), exception);
+            throw new EasyCoreException(exception.getMessage(), exception);
         }
+        return EasyExtensionTaskResult.SUCCESS;
     }
 
     private Map<ClassLoader, WebApplicationContext> getContexts() throws EasyCoreException {
