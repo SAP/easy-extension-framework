@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.tasks.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -13,6 +17,9 @@ import java.io.File;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_IMPEX_FILENAME;
 
+/**
+ * The type Easy extension imp ex import task.
+ */
 public class EasyExtensionImpExImportTask implements EasyExtensionTask {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionImpExImportTask.class);
@@ -36,6 +43,11 @@ public class EasyExtensionImpExImportTask implements EasyExtensionTask {
         return EasyExtensionTaskResult.SUCCESS;
     }
 
+    /**
+     * Sets easy import service.
+     *
+     * @param easyImportService the easy import service
+     */
     public void setEasyImportService(EasyImportService easyImportService) {
         this.easyImportService = easyImportService;
     }

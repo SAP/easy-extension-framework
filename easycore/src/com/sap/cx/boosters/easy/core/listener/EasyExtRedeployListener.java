@@ -76,22 +76,47 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
         });
     }
 
+    /**
+     * Sets configuration service.
+     *
+     * @param configurationService the configuration service
+     */
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 
+    /**
+     * Sets easy extension service.
+     *
+     * @param easyExtensionService the easy extension service
+     */
     public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
         this.easyExtensionService = easyExtensionService;
     }
 
+    /**
+     * Sets repository dao.
+     *
+     * @param repositoryDao the repository dao
+     */
     public void setRepositoryDao(GenericDao<RepositoryModel> repositoryDao) {
         this.repositoryDao = repositoryDao;
     }
 
+    /**
+     * Sets easy extension installer.
+     *
+     * @param easyExtensionInstaller the easy extension installer
+     */
     public void setEasyExtensionInstaller(EasyExtensionInstaller easyExtensionInstaller) {
         this.easyExtensionInstaller = easyExtensionInstaller;
     }
 
+    /**
+     * Sets user service.
+     *
+     * @param userService the user service
+     */
     public void setUserService(UserService userService) {
         this.userService = userService;
     }

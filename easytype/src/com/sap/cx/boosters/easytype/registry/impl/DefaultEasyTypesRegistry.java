@@ -13,6 +13,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * The type Default easy types registry.
+ */
 public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyTypesRegistry.class);

@@ -1,7 +1,7 @@
 /*
- * Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
-package com.sap.cx.boosters.easy.core.domain.interceptors;
+package com.sap.cx.boosters.easy.core.interceptors;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
@@ -13,12 +13,17 @@ import de.hybris.platform.servicelayer.interceptor.ValidateInterceptor;
 
 
 /**
- *
+ * The type Repository validate interceptor.
  */
 public class RepositoryValidateInterceptor implements ValidateInterceptor<RepositoryModel> {
     private static final String GIT_REPOSITORY_VALIDATION_FAILED = "GIT repository (code: %s). validation failed with error %s";
     private final EasyGitService easyGitService;
 
+    /**
+     * Instantiates a new Repository validate interceptor.
+     *
+     * @param easyGitService the easy git service
+     */
     public RepositoryValidateInterceptor(final EasyGitService easyGitService) {
         this.easyGitService = easyGitService;
     }

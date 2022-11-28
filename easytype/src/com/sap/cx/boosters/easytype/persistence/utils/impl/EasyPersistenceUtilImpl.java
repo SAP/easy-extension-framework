@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easytype.persistence.utils.impl;
 
 import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
@@ -30,35 +34,113 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Properties;
 
+/**
+ * The type Easy persistence util.
+ */
 public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyPersistenceUtilImpl.class);
 
     private static final String MYSQL_WORKAROUND_LANGPK = "mysql.workaround.index.langpk";
+    /**
+     * The constant ITEMPK.
+     */
     public static final String ITEMPK = "ITEMPK";
+    /**
+     * The constant ITEMTYPEPK.
+     */
     public static final String ITEMTYPEPK = "ITEMTYPEPK";
+    /**
+     * The constant LANGPK.
+     */
     public static final String LANGPK = "LANGPK";
+    /**
+     * The constant HJMP_TS.
+     */
     public static final String HJMP_TS = "hjmpTS";
+    /**
+     * The constant HYBRIS_PK.
+     */
     public static final String HYBRIS_PK = "HYBRIS.PK";
+    /**
+     * The constant JAVA_LANG_LONG.
+     */
     public static final String JAVA_LANG_LONG = "java.lang.Long";
+    /**
+     * The constant NAME.
+     */
     public static final String NAME = "NAME";
+    /**
+     * The constant STRING.
+     */
     public static final String STRING = "String";
+    /**
+     * The constant REALNAME.
+     */
     public static final String REALNAME = "REALNAME";
+    /**
+     * The constant TYPE_1.
+     */
     public static final String TYPE_1 = "TYPE1";
+    /**
+     * The constant VALUESTRING_1.
+     */
     public static final String VALUESTRING_1 = "VALUESTRING1";
+    /**
+     * The constant INT.
+     */
     public static final String INT = "int";
+    /**
+     * The constant HYBRIS_LONG_STRING.
+     */
     public static final String HYBRIS_LONG_STRING = "HYBRIS.LONG_STRING";
+    /**
+     * The constant VALUE_1.
+     */
     public static final String VALUE_1 = "VALUE1";
+    /**
+     * The constant JAVA_IO_SERIALIZABLE.
+     */
     public static final String JAVA_IO_SERIALIZABLE = "java.io.Serializable";
+    /**
+     * The constant ID.
+     */
     public static final String ID = "ID";
+    /**
+     * The constant TIMESTAMP.
+     */
     public static final String TIMESTAMP = "timestamp";
+    /**
+     * The constant JAVA_UTIL_DATE.
+     */
     public static final String JAVA_UTIL_DATE = "java.util.Date";
+    /**
+     * The constant CURRENTTIMESTAMP.
+     */
     public static final String CURRENTTIMESTAMP = "currenttimestamp";
+    /**
+     * The constant MYSQL.
+     */
     public static final String MYSQL = "mysql";
+    /**
+     * The constant TRUE.
+     */
     public static final String TRUE = "true";
+    /**
+     * The constant IDX.
+     */
     public static final String IDX = "Idx";
+    /**
+     * The constant LANG_PK.
+     */
     public static final String LANG_PK = "LangPk";
+    /**
+     * The constant HYBRIS_COMMA_SEPARATED_PKS.
+     */
     public static final String HYBRIS_COMMA_SEPARATED_PKS = "HYBRIS.COMMA_SEPARATED_PKS";
+    /**
+     * The constant PK.
+     */
     public static final String PK = "de.hybris.platform.core.PK";
 
     @Override

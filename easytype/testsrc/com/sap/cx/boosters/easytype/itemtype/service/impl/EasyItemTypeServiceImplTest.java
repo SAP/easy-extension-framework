@@ -26,6 +26,9 @@ import java.util.stream.Collectors;
 
 import static org.junit.Assert.*;
 
+/**
+ * The type Easy item type service impl test.
+ */
 @IntegrationTest
 public class EasyItemTypeServiceImplTest extends ServicelayerBaseTest {
 
@@ -34,6 +37,9 @@ public class EasyItemTypeServiceImplTest extends ServicelayerBaseTest {
     @Resource
     private EasyItemTypeService easyItemTypeService;
 
+    /**
+     * Test create deployment.
+     */
     @Test
     public void testCreateDeployment() {
         JSONObject easyTypeJSON;

@@ -19,6 +19,9 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
+/**
+ * The type Easy event log status attribute handler.
+ */
 public class EasyEventLogStatusAttributeHandler implements DynamicAttributeHandler<EasyEventStatus, EasyEventLogModel> {
     private static final Logger LOG = LoggerFactory.getLogger(EasyEventLogStatusAttributeHandler.class);
 

@@ -18,12 +18,18 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * The type Default easy types registry test.
+ */
 @IntegrationTest
 public class DefaultEasyTypesRegistryTest extends ServicelayerTest {
 
     @Resource
     private EasyTypesRegistry easyTypesRegistry;
 
+    /**
+     * Test load class platform class.
+     */
     @Test
     public void testLoadClassPlatformClass() {
         String className = "de.hybris.platform.core.model.product.ProductModel";
@@ -31,6 +37,11 @@ public class DefaultEasyTypesRegistryTest extends ServicelayerTest {
         assertTrue(loadedClass.isAssignableFrom(ProductModel.class));
     }
 
+    /**
+     * Test load class custom type class.
+     *
+     * @throws IOException the io exception
+     */
     @Test
     public void testLoadClassCustomTypeClass() throws IOException {
         String classContent = "package com.sap.cx.boosters.easy.core.easytype.utils.impl" +

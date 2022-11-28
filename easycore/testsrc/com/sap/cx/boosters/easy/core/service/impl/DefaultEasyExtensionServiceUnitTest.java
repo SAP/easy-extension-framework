@@ -25,14 +25,14 @@ import org.mockito.Mock;
 import java.util.Collections;
 import java.util.Map;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.MockitoAnnotations.openMocks;
+import static org.mockito.MockitoAnnotations.initMocks;
 
 @UnitTest
 public class DefaultEasyExtensionServiceUnitTest {
@@ -69,7 +69,7 @@ public class DefaultEasyExtensionServiceUnitTest {
     @Before
     public void setUp() throws Exception {
         easyExtensionService = new DefaultEasyExtensionService();
-        openMocks(this).close();
+        initMocks(this);
         doNothing().when(initHook).beforeInit(any());
         doNothing().when(initHook).afterInit(any());
         given(configurationService.getConfiguration()).willReturn(configuration);

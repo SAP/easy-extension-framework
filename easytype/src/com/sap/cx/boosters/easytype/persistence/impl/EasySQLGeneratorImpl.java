@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easytype.persistence.impl;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
@@ -28,28 +32,61 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * The type Easy sql generator.
+ */
 public class EasySQLGeneratorImpl implements EasySQLGenerator {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasySQLGeneratorImpl.class);
 
+    /**
+     * The constant TYPECODE.
+     */
     public static final String TYPECODE = "Typecode";
 
+    /**
+     * The constant TABLENAME.
+     */
     public static final String TABLENAME = "TableName";
 
+    /**
+     * The constant PROPSTABLENAME.
+     */
     public static final String PROPSTABLENAME = "PropsTableName";
 
+    /**
+     * The constant NAME.
+     */
     public static final String NAME = "Name";
 
+    /**
+     * The constant PACKAGENAME.
+     */
     public static final String PACKAGENAME = "PackageName";
 
+    /**
+     * The constant SUPERNAME.
+     */
     public static final String SUPERNAME = "SuperName";
 
+    /**
+     * The constant EXTENSIONNAME.
+     */
     public static final String EXTENSIONNAME = "ExtensionName";
 
+    /**
+     * The constant MODIFIERS.
+     */
     public static final String MODIFIERS = "Modifiers";
 
+    /**
+     * The constant TYPESYSTEMNAME.
+     */
     public static final String TYPESYSTEMNAME = "TypeSystemName";
 
+    /**
+     * The constant AUDITTABLENAME.
+     */
     public static final String AUDITTABLENAME = "AuditTableName";
 
     private EasyPersistenceUtil easyPersistenceUtil;
@@ -333,18 +370,38 @@ public class EasySQLGeneratorImpl implements EasySQLGenerator {
         return DDLGeneratorUtils.getColumnName(column, easyPersistenceUtil.getPlatform().getSqlBuilder());
     }
 
+    /**
+     * Sets easy persistence util.
+     *
+     * @param easyPersistenceUtil the easy persistence util
+     */
     public void setEasyPersistenceUtil(EasyPersistenceUtil easyPersistenceUtil) {
         this.easyPersistenceUtil = easyPersistenceUtil;
     }
 
+    /**
+     * Sets type service.
+     *
+     * @param typeService the type service
+     */
     public void setTypeService(TypeService typeService) {
         this.typeService = typeService;
     }
 
+    /**
+     * Sets base item table columns.
+     *
+     * @param baseItemTableColumns the base item table columns
+     */
     public void setBaseItemTableColumns(Map<String, String> baseItemTableColumns) {
         this.baseItemTableColumns = baseItemTableColumns;
     }
 
+    /**
+     * Sets easy item base columns.
+     *
+     * @param easyItemBaseColumns the easy item base columns
+     */
     public void setEasyItemBaseColumns(List<String> easyItemBaseColumns) {
         this.easyItemBaseColumns = easyItemBaseColumns;
     }

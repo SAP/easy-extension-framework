@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.tasks.install;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
@@ -30,6 +34,9 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEA
 import static org.springframework.util.ReflectionUtils.findField;
 import static org.springframework.util.ReflectionUtils.makeAccessible;
 
+/**
+ * The type Easy extension load beans task.
+ */
 public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadBeansTask.class);
@@ -130,6 +137,11 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
         return streamEasyApplicationContextIncludeList.anyMatch(name -> name.equals(myApplicationName));
     }
 
+    /**
+     * Sets configuration service.
+     *
+     * @param configurationService the configuration service
+     */
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }

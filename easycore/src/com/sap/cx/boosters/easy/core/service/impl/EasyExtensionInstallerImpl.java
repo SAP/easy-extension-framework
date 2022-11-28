@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -19,6 +23,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The type Easy extension installer.
+ */
 public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionInstallerImpl.class);
@@ -103,18 +110,38 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
         throw new UnsupportedOperationException("Feature not supported yet");
     }
 
+    /**
+     * Sets init hooks.
+     *
+     * @param initHooks the init hooks
+     */
     public void setInitHooks(List<EasyExtensionInitHook> initHooks) {
         this.initHooks = initHooks;
     }
 
+    /**
+     * Sets easy extension installation tasks.
+     *
+     * @param easyExtensionInstallationTasks the easy extension installation tasks
+     */
     public void setEasyExtensionInstallationTasks(List<EasyExtensionTask> easyExtensionInstallationTasks) {
         this.easyExtensionInstallationTasks = easyExtensionInstallationTasks;
     }
 
+    /**
+     * Sets easy extension generic dao.
+     *
+     * @param easyExtensionGenericDao the easy extension generic dao
+     */
     public void setEasyExtensionGenericDao(GenericDao<EasyExtensionModel> easyExtensionGenericDao) {
         this.easyExtensionGenericDao = easyExtensionGenericDao;
     }
 
+    /**
+     * Sets repository generic dao.
+     *
+     * @param repositoryGenericDao the repository generic dao
+     */
     public void setRepositoryGenericDao(GenericDao<RepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }

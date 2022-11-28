@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.easytype.utils;
 
@@ -11,57 +11,90 @@ import java.util.Map;
 /**
  * JWT wrapper for Easy
  */
-public class EasyJwt
-{
-	private boolean valid;
-	private String token;
-	private Map<String, String> claims;
-	private Date expireTime;
+public class EasyJwt {
+    private boolean valid;
+    private String token;
+    private Map<String, String> claims;
+    private Date expireTime;
 
-	public EasyJwt()
-	{
-		valid = false;
-		token = "";
-		claims = new HashMap<>();
-	}
+    /**
+     * Instantiates a new Easy jwt.
+     */
+    public EasyJwt() {
+        valid = false;
+        token = "";
+        claims = new HashMap<>();
+    }
 
-	public boolean isValid()
-	{
-		return valid;
-	}
+    /**
+     * Is valid boolean.
+     *
+     * @return the boolean
+     */
+    public boolean isValid() {
+        return valid;
+    }
 
-	public void setValid(final boolean valid)
-	{
-		this.valid = valid;
-	}
+    /**
+     * Sets valid.
+     *
+     * @param valid the valid
+     */
+    public void setValid(final boolean valid) {
+        this.valid = valid;
+    }
 
-	public String getToken()
-	{
-		return token;
-	}
+    /**
+     * Gets token.
+     *
+     * @return the token
+     */
+    public String getToken() {
+        return token;
+    }
 
-	public void setToken(final String token)
-	{
-		this.token = token;
-	}
+    /**
+     * Sets token.
+     *
+     * @param token the token
+     */
+    public void setToken(final String token) {
+        this.token = token;
+    }
 
-	public Map<String, String> getClaims()
-	{
-		return claims;
-	}
+    /**
+     * Gets claims.
+     *
+     * @return the claims
+     */
+    public Map<String, String> getClaims() {
+        return claims;
+    }
 
-	public void setClaims(final Map<String, String> claims)
-	{
-		this.claims = claims;
-	}
+    /**
+     * Sets claims.
+     *
+     * @param claims the claims
+     */
+    public void setClaims(final Map<String, String> claims) {
+        this.claims = claims;
+    }
 
-	public Date getExpireTime()
-	{
-		return expireTime;
-	}
+    /**
+     * Gets expire time.
+     *
+     * @return the expire time
+     */
+    public Date getExpireTime() {
+        return expireTime;
+    }
 
-	public void setExpireTime(final Date expireTime)
-	{
-		this.expireTime = expireTime;
-	}
+    /**
+     * Sets expire time.
+     *
+     * @param expireTime the expire time
+     */
+    public void setExpireTime(final Date expireTime) {
+        this.expireTime = expireTime;
+    }
 }
