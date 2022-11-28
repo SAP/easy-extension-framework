@@ -5,23 +5,26 @@ package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
-import com.sap.cx.boosters.easy.core.domain.Repository;
+import com.sap.cx.boosters.easy.core.converters.RepositoryModelToEntityConverter;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.Repository;
+import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
-import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
 import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext;
 import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType;
+import de.hybris.platform.converters.Converters;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.jalo.JaloSession;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.servicelayer.internal.service.ServicelayerUtils;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
@@ -33,13 +36,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.convert.ConversionService;
 
-import javax.validation.constraints.NotBlank;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +48,6 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.stream.Collectors;
@@ -55,8 +55,6 @@ import java.util.stream.Stream;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_JSON_FILENAME;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.OBJECTS;
-import static org.springframework.util.ReflectionUtils.findField;
-import static org.springframework.util.ReflectionUtils.makeAccessible;
 
 /**
  * The default implementation of{@link EasyExtensionService}
@@ -71,8 +69,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     private DefaultGenericDao<RepositoryModel> repositoryGenericDao;
 
-    private ConversionService conversionService;
-
     private ModelService modelService;
 
     private EasyEventLogger easyEventLogger;
@@ -80,6 +76,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     private KeyGenerator easyExtensionDeploymentIdGenerator;
 
     private EasyExtensionInstaller extensionInstaller;
+
+    private Converter<RepositoryModel, Repository> repositoryModelToEntityConverter;
 
     @Override
     public boolean loadEasyExtensionsAtStartup() {
@@ -93,8 +91,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public void reloadEasyExtensions(final boolean pullRepo, final String repoCode, final String globalDeploymentId) throws EasyCoreException {
-        this.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepository(pullRepo).withInitProperties(true)
-                .withLoadBeans(true).withInitScript(true).withInitImpex(true), repoCode, globalDeploymentId);
+        this.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepositoryEnabled(pullRepo).withInitPropertiesEnabled(true)
+                .withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true), repoCode,
+                globalDeploymentId);
     }
 
     @Override
@@ -106,7 +105,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             LOG.info("Reloading Easy Extensions...");
             final RepositoryModel repo = getRepositoryByCode(repoCode);
             Objects.requireNonNull(repo, String.format("repository with code %s is not found", repoCode));
-            if (reloadParameters.shouldPullRepository()) {
+            if (reloadParameters.isPullRepositoryEnabled()) {
                 LOG.info("Pulling Easy repository...");
                 final GIT_STATUS gitResult = easyGitService.pullRepo(repo);
                 if (!GIT_STATUS.DONE.equals(gitResult)) {
@@ -115,7 +114,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             }
             if (existsRepoLocation(repo)) {
 
-                if(easyEventLogger.shouldLog()) {
+                if (easyEventLogger.shouldLog()) {
                     EventLogMessage logMessage = new EventLogMessage();
                     logMessage.setLocalEventId(deploymentId);
                     logMessage.setMessage("Installation triggered for all easy extensions.");
@@ -173,12 +172,12 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     private EasyExtension parseEasyExtension(File easyExtensionDir) {
         final LazyMap easyJsonMap = (LazyMap) new JsonSlurper().parse(new File(easyExtensionDir, EASY_JSON_FILENAME));
 
-        return EasyExtension.builder().withId((String) easyJsonMap.get("id"))
+        return EasyExtension.instance().withId((String) easyJsonMap.get("id"))
                 .withVersion((String) easyJsonMap.get("version")).withName((String) easyJsonMap.get("name"))
                 .withIcon((String) easyJsonMap.get("icon"))
                 .withDescription((String) easyJsonMap.get("description")).withPath(easyExtensionDir.getAbsolutePath())
                 .withInit((String) easyJsonMap.get("init")).withGroovyMainPath((String) easyJsonMap.get("groovy_main_path"))
-                .withGroovyTestPath((String) easyJsonMap.get("groovy_test_path")).build();
+                .withGroovyTestPath((String) easyJsonMap.get("groovy_test_path"));
 
     }
 
@@ -264,7 +263,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     @Override
     public List<Repository> getRepositories() {
         final List<RepositoryModel> repositories = this.repositoryGenericDao.find();
-        return repositories.stream().map(model -> conversionService.convert(model, Repository.class)).filter(Objects::nonNull)
+        return repositories.stream().map(model -> repositoryModelToEntityConverter.convert(model)).filter(Objects::nonNull)
                 .sorted(Comparator.comparing(Repository::getCode)).collect(Collectors.toList());
     }
 
@@ -283,10 +282,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         this.repositoryGenericDao = repositoryGenericDao;
     }
 
-    public void setConversionService(ConversionService conversionService) {
-        this.conversionService = conversionService;
-    }
-
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
     }
@@ -297,6 +292,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
         this.easyEventLogger = easyEventLogger;
+    }
+
+    public void setRepositoryModelToEntityConverter(Converter<RepositoryModel, Repository> repositoryModelToEntityConverter) {
+        this.repositoryModelToEntityConverter = repositoryModelToEntityConverter;
     }
 
     private static class EasyForkJoinWorkerThread extends ForkJoinWorkerThread {

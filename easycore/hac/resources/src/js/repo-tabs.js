@@ -131,6 +131,7 @@ export default class RepoTabs extends LitElement {
               <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
                 <ui5-button
                   icon="save"
+                  class="easy-buttons-margin"
                   design="Emphasized"
                   @click=${this.buttonClick}
                   .disabled=${!repo.validated}
@@ -141,6 +142,7 @@ export default class RepoTabs extends LitElement {
                 </ui5-button>
                 <ui5-button
                   icon="redo"
+                  class="easy-buttons-margin"
                   @click=${this.buttonClick}
                   .disabled=${!repo.validated}
                   id="redeployExtn-button"

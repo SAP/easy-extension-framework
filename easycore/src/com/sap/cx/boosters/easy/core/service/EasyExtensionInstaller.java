@@ -1,7 +1,6 @@
 package com.sap.cx.boosters.easy.core.service;
 
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 
 public interface EasyExtensionInstaller {

@@ -1,6 +1,6 @@
 package com.sap.cx.boosters.easy.core.service.impl;
 
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
@@ -78,11 +78,11 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
         return convert(easyExtensions.get(0));
     }
 
-    private EasyExtension convert(EasyExtensionModel model){
-        return EasyExtension.builder().withId(model.getId()).withName(model.getName())
+    private EasyExtension convert(EasyExtensionModel model) {
+        return EasyExtension.instance().withId(model.getId()).withName(model.getName())
                 .withDescription(model.getDescription()).withInit(model.getInit()).withPath(model.getPath())
                 .withGroovyMainPath(model.getGroovyMainPath()).withGroovyTestPath(model.getGroovyTestPath())
-                .withIcon(model.getIcon()).withVersion(model.getVersion()).build();
+                .withIcon(model.getIcon()).withVersion(model.getVersion());
     }
 
     private void beforeInitExtension(EasyExtension easyExtension) {
