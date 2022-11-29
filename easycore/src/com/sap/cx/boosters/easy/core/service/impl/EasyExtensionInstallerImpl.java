@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
@@ -12,6 +13,9 @@ import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook;
 import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
+import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext;
+import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.slf4j.Logger;
@@ -38,10 +42,11 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     private GenericDao<RepositoryModel> repositoryGenericDao;
 
+    private EasyEventLogger easyEventLogger;
+
     @Override
     public void loadEasyExtension(String repositoryCode, String extensionId,
                                   EasyExtensionReloadParameters reloadParameters) {
-
         this.loadEasyExtension(getEasyExtension(repositoryCode, extensionId), reloadParameters);
 
     }
@@ -51,6 +56,7 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
         LOG.info("Loading Easy Extension {}", easyExtension.getName());
         final var start = Instant.now();
         try {
+
             beforeInitExtension(easyExtension);
             for (EasyExtensionTask task : easyExtensionInstallationTasks) {
                 task.perform(easyExtension, reloadParameters);
@@ -144,5 +150,9 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
      */
     public void setRepositoryGenericDao(GenericDao<RepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
+    }
+
+    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
+        this.easyEventLogger = easyEventLogger;
     }
 }
