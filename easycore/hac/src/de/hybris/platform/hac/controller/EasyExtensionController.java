@@ -115,7 +115,7 @@ public class EasyExtensionController {
         try {
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
             easyExtensionInstaller.loadEasyExtension(repoCode, id,
-                    EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true));
+                    EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId));
             EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
             event.setClusterId(configurationService.getConfiguration().getString(CLUSTER_ID, DEFAULT_CLUSTER_ID));
             event.setEventType(UpdateEventType.REDEPLOY_EXTENSION);

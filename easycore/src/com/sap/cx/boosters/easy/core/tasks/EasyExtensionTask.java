@@ -22,8 +22,7 @@ public interface EasyExtensionTask {
      *
      * @return the easy extension task result
      *
-     * @throws EasyCoreException the easy core exception
      */
-    EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException;
+    EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters);
 
 }

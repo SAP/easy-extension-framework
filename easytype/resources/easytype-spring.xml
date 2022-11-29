@@ -50,12 +50,12 @@
     <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />
     <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easytype.registry.impl.DefaultEasyTypesRegistry"/>
 
-    <bean id="easyTypeInitHook" class="com.sap.cx.boosters.easytype.hooks.impl.EasyTypeInitHook">
+    <bean id="easyTypeInitHook" class="com.sap.cx.boosters.easytype.hooks.impl.EasyExtensionEasyTypeTaskHook">
         <property name="easyTypeService" ref="easyTypeService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
     </bean>
 
-    <bean depends-on="easyExtensionInitHooks" parent="listMergeDirective">
+    <bean depends-on="easyExtensionTaskHooks" parent="listMergeDirective">
         <property name="add" ref="easyTypeInitHook"/>
     </bean>
 

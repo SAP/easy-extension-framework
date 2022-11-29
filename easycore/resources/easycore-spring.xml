@@ -87,8 +87,8 @@
         <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }" />
     </bean>
 
-    <util:list id="easyExtensionInitHooks"
-               value-type="com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook"/>
+    <util:list id="easyExtensionTaskHooks"
+               value-type="com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook"/>
 
     <alias name="easyEventLoggerImpl" alias="easyEventLogger"/>
     <bean id="easyEventLoggerImpl"
@@ -141,28 +141,29 @@
 
     <alias name="easyExtensionInstallerImpl" alias="easyExtensionInstaller"/>
     <bean id="easyExtensionInstallerImpl" class="com.sap.cx.boosters.easy.core.service.impl.EasyExtensionInstallerImpl">
-        <property name="initHooks" ref="easyExtensionInitHooks"/>
+        <property name="easyExtensionTaskHooks" ref="easyExtensionTaskHooks"/>
         <property name="easyExtensionInstallationTasks" ref="easyExtensionInstallationTasks"/>
         <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
         <property name="easyEventLogger" ref="easyEventLogger" />
+        <property name="easyExtensionDeploymentIdGenerator" ref="easyExtensionDeploymentIdGenerator"/>
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTask"
-          class="com.sap.cx.boosters.easy.core.tasks.install.EasyExtensionLoadPropertiesTask"/>
+          class="com.sap.cx.boosters.easy.core.tasks.impl.install.EasyExtensionLoadPropertiesTask"/>
 
     <bean id="easyExtensionLoadBeansTask"
-          class="com.sap.cx.boosters.easy.core.tasks.install.EasyExtensionLoadBeansTask">
+          class="com.sap.cx.boosters.easy.core.tasks.impl.install.EasyExtensionLoadBeansTask">
         <property name="configurationService" ref="configurationService"/>
     </bean>
 
     <bean id="easyExtensionImpExImportTask"
-          class="com.sap.cx.boosters.easy.core.tasks.install.EasyExtensionImpExImportTask">
+          class="com.sap.cx.boosters.easy.core.tasks.impl.install.EasyExtensionImpExImportTask">
         <property name="easyImportService" ref="easyImportService"/>
     </bean>
 
     <bean id="easyExtensionInitScriptTask"
-          class="com.sap.cx.boosters.easy.core.tasks.install.EasyExtensionInitScriptTask"/>
+          class="com.sap.cx.boosters.easy.core.tasks.impl.install.EasyExtensionInitScriptTask"/>
 
 
     <util:list id="easyExtensionInstallationTasks" value-type="com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask">
