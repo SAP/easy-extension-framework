@@ -114,6 +114,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                 if (easyEventLogger.shouldLog()) {
                     EventLogMessage logMessage = new EventLogMessage();
                     logMessage.setLocalEventId(deploymentId);
+                    logMessage.setGlobalEventId(globalDeploymentId);
+                    logMessage.setContextIdentifier(repoCode);
                     logMessage.setMessage("Installation triggered for all easy extensions.");
                     easyEventLogger.logEvent(EasyEventLogContext.REPOSITORY, EasyEventLogType.START, logMessage);
                 }

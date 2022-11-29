@@ -94,6 +94,13 @@
     <bean id="easyEventLoggerImpl"
           class="com.sap.cx.boosters.easy.core.eventlogs.impl.EasyEventLoggerImpl">
         <property name="configurationService" ref="configurationService"/>
+        <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
+        <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
+        <property name="easyGitService" ref="easyGitService"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="clusterService" ref="clusterService"/>
+        <property name="easyEventLogGenericDao" ref="easyEventLogGenericDao"/>
+        <property name="userService" ref="userService"/>
     </bean>
 
     <bean id="easyExtensionDeploymentIdGenerator" class="de.hybris.platform.servicelayer.keygenerator.impl.PersistentKeyGenerator">
@@ -138,6 +145,7 @@
         <property name="easyExtensionInstallationTasks" ref="easyExtensionInstallationTasks"/>
         <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
+        <property name="easyEventLogger" ref="easyEventLogger" />
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTask"
