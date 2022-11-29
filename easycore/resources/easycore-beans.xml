@@ -55,6 +55,12 @@
 		<property name="initImpexEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should import the impEx scripts defined in easy extension.</description>
 		</property>
+		<property name="globalEventId" type="String" equals="true">
+			<description>Identifies the global deployment across cluster.</description>
+		</property>
+		<property name="localEventId" type="String" equals="true">
+			<description>Identifies the local deployment on a cluster node.</description>
+		</property>
 	</bean>
 
 	<enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType">

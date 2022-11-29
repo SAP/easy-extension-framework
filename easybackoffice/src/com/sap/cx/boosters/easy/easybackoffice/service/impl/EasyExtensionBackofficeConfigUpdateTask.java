@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.easybackoffice.service.impl;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
+import com.sap.cx.boosters.easy.core.tasks.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
@@ -23,7 +24,7 @@ import java.util.stream.Stream;
 /**
  * The type Backoffice easy extension service.
  */
-public class EasyExtensionBackofficeConfigUpdateTask implements EasyExtensionTask {
+public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensionTask {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionBackofficeConfigUpdateTask.class);
 
@@ -32,7 +33,7 @@ public class EasyExtensionBackofficeConfigUpdateTask implements EasyExtensionTas
     private EventService eventService;
 
     @Override
-    public EasyExtensionTaskResult perform(EasyExtension easyExtension,
+    public EasyExtensionTaskResult performTask(EasyExtension easyExtension,
                                            final EasyExtensionReloadParameters reloadParameters) throws EasyCoreException {
         return initBackofficeConfigUpdate(easyExtension);
     }

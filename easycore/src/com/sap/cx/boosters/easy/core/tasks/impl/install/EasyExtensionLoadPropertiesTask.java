@@ -2,11 +2,11 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easy.core.tasks.install;
+package com.sap.cx.boosters.easy.core.tasks.impl.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
+import com.sap.cx.boosters.easy.core.tasks.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.util.Config;
@@ -27,11 +27,11 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_PRO
 /**
  * The type Easy extension load properties task.
  */
-public class EasyExtensionLoadPropertiesTask implements EasyExtensionTask {
+public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadPropertiesTask.class);
 
     @Override
-    public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
+    public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
         if (parameters.isInitPropertiesEnabled()) {
             final var propertiesFile = Paths.get(easyExtension.getPath(), EASY_PROPERTIES_FILENAME);
             if (!Files.exists(propertiesFile)) {

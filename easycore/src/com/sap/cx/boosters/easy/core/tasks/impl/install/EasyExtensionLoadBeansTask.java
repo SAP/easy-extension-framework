@@ -2,7 +2,7 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easy.core.tasks.install;
+package com.sap.cx.boosters.easy.core.tasks.impl.install;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -44,7 +44,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
     private ConfigurationService configurationService;
 
     @Override
-    public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
+    public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
         if (parameters.isLoadBeansEnabled()) {
             try {
                 var contexts = getContexts();

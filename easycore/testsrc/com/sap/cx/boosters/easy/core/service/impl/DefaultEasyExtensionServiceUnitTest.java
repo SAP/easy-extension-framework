@@ -8,7 +8,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
-import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionInitHook;
+import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -58,7 +58,7 @@ public class DefaultEasyExtensionServiceUnitTest {
     private Configuration configuration;
 
     @Mock
-    private EasyExtensionInitHook initHook;
+    private EasyExtensionTaskHook initHook;
 
     @Mock
     private RepositoryModel repository;
@@ -70,8 +70,8 @@ public class DefaultEasyExtensionServiceUnitTest {
     public void setUp() throws Exception {
         easyExtensionService = new DefaultEasyExtensionService();
         initMocks(this);
-        doNothing().when(initHook).beforeInit(any());
-        doNothing().when(initHook).afterInit(any());
+        doNothing().when(initHook).beforeInit(any(), any());
+        doNothing().when(initHook).afterInit(any(), any());
         given(configurationService.getConfiguration()).willReturn(configuration);
         given(easyExtensionDeploymentIdGenerator.generate()).willReturn("globalId");
         doNothing().when(modelService).save(any());

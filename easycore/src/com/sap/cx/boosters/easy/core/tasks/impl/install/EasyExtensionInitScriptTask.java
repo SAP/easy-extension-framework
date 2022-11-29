@@ -2,7 +2,7 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easy.core.tasks.install;
+package com.sap.cx.boosters.easy.core.tasks.impl.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
@@ -22,11 +22,13 @@ import java.time.Instant;
 /**
  * The type Easy extension init script task.
  */
-public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask {
+public class
+EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask {
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionInitScriptTask.class);
 
     @Override
-    public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
+    public EasyExtensionTaskResult performTask(EasyExtension easyExtension,
+                                                EasyExtensionReloadParameters parameters) throws EasyCoreException {
         if (parameters.isInitScriptEnabled()) {
             final String initRelativeFilePath = easyExtension.getInit();
             if (StringUtils.isEmpty(initRelativeFilePath)) {
