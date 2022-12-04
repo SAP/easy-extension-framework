@@ -8,24 +8,29 @@ import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
+import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.apache.commons.configuration.Configuration;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
 import java.util.Collections;
 import java.util.Map;
 
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.anyString;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -37,152 +42,331 @@ public class EasyExtRedeployListenerTest {
 
     private static final String CLUSTER_ID = "cluster.id";
 
+    @InjectMocks
     private EasyExtRedeployListener easyExtRedeployListener;
+
+    @Mock
+    private ConfigurationService configurationService;
+
+    @Mock
+    private EasyExtensionService easyExtensionService;
+
+    @Mock
+    private EasyExtensionInstaller easyExtensionInstaller;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private GenericDao<RepositoryModel> repositoryDao;
+
+    @Mock
+    private Configuration configuration;
+
 
     @Before
     public void setUp() {
-        ConfigurationService configurationService = mock(ConfigurationService.class);
-        EasyExtensionService easyExtensionService = mock(EasyExtensionService.class);
-        UserService userService = mock(UserService.class);
-        GenericDao<RepositoryModel> repositoryDao = (GenericDao<RepositoryModel>) mock(DefaultGenericDao.class);
-        easyExtRedeployListener = new EasyExtRedeployListener(configurationService, easyExtensionService,
-                repositoryDao, userService);
-        Configuration configuration = mock(Configuration.class);
+        easyExtRedeployListener = new EasyExtRedeployListener();
+        MockitoAnnotations.initMocks(this);
         when(configurationService.getConfiguration()).thenReturn(configuration);
     }
 
     @Test
     public void testOnEvent_ConfigUpdateSameNode() throws EasyCoreException {
-        EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.CONFIG_UPDATE, "test");
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getString(CLUSTER_ID)).thenReturn(
-                "0");
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.CONFIG_UPDATE).when(event).getEventType();
+        doReturn("test").when(event).getRepoCode();
+        when(configuration.getString(CLUSTER_ID)).thenReturn("0");
         easyExtRedeployListener.onEvent(event);
-        verify(easyExtRedeployListener.getRepositoryDao(), never()).find(Map.of(RepositoryModel.CODE,
+        verify(repositoryDao, never()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
-        verify(easyExtRedeployListener.getEasyExtensionService(), never()).updateRepository(event.getRepoCode());
+        verify(easyExtensionService, never()).updateRepository(event.getRepoCode());
     }
 
     @Test
     public void testOnEvent_ConfigUpdate_NoRepositoryFound() throws EasyCoreException {
-        EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.CONFIG_UPDATE, "test");
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(1);
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.CONFIG_UPDATE).when(event).getEventType();
+        doReturn("test").when(event).getRepoCode();
 
-        when(easyExtRedeployListener.getRepositoryDao().find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.emptyList());
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.emptyList());
 
         easyExtRedeployListener.onEvent(event);
-        verify(easyExtRedeployListener.getRepositoryDao(), atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
-        verify(easyExtRedeployListener.getEasyExtensionService(), never()).updateRepository(event.getRepoCode());
+        verify(easyExtensionService, never()).updateRepository(event.getRepoCode());
     }
 
     @Test
     public void testOnEvent_ConfigUpdate_Exception() throws EasyCoreException {
         RepositoryModel repository = mock(RepositoryModel.class);
         when(repository.getCode()).thenReturn("test");
-        EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.CONFIG_UPDATE, repository.getCode());
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(1);
 
-        when(easyExtRedeployListener.getRepositoryDao().find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.CONFIG_UPDATE).when(event).getEventType();
+        doReturn(repository.getCode()).when(event).getRepoCode();
 
-        doThrow(new EasyCoreException("Test exception")).when(easyExtRedeployListener.getEasyExtensionService()).updateRepository(anyString());
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
+
+        doThrow(new EasyCoreException("Test exception")).when(easyExtensionService).updateRepository(anyString());
         easyExtRedeployListener.onEvent(event);
-        verify(easyExtRedeployListener.getRepositoryDao(), atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
-        verify(easyExtRedeployListener.getEasyExtensionService(), atLeastOnce()).updateRepository(event.getRepoCode());
+        verify(easyExtensionService, atLeastOnce()).updateRepository(event.getRepoCode());
     }
 
     @Test
     public void testOnEvent_ConfigUpdate() throws EasyCoreException {
         RepositoryModel repository = mock(RepositoryModel.class);
         when(repository.getCode()).thenReturn("test");
-        EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.CONFIG_UPDATE, repository.getCode());
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(1);
 
-        when(easyExtRedeployListener.getRepositoryDao().find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
-        doNothing().when(easyExtRedeployListener.getEasyExtensionService()).updateRepository(anyString());
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.CONFIG_UPDATE).when(event).getEventType();
+        doReturn(repository.getCode()).when(event).getRepoCode();
+
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
+        doNothing().when(easyExtensionService).updateRepository(anyString());
         easyExtRedeployListener.onEvent(event);
-        verify(easyExtRedeployListener.getRepositoryDao(), atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
-        verify(easyExtRedeployListener.getEasyExtensionService(), atLeastOnce()).updateRepository(event.getRepoCode());
+        verify(easyExtensionService, atLeastOnce()).updateRepository(event.getRepoCode());
     }
 
     @Test
-    public void testOnEvent_Redeploy_SameNode() throws EasyCoreException {
-        EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.REDEPLOYEXTENSIONS, "test");
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getString(CLUSTER_ID)).thenReturn(
+    public void testOnEvent_RedeployRepository_SameNode() throws EasyCoreException {
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.REDEPLOY_REPOSITORY).when(event).getEventType();
+        doReturn("test").when(event).getRepoCode();
+        doReturn("user").when(event).getEventOwner();
+
+        when(configuration.getString(CLUSTER_ID)).thenReturn(
                 "0");
         easyExtRedeployListener.onEvent(event);
-        verify(easyExtRedeployListener.getRepositoryDao(), never()).find(Map.of(RepositoryModel.CODE,
+        verify(repositoryDao, never()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
-        verify(easyExtRedeployListener.getEasyExtensionService(), never()).reloadEasyExtensions(event.getRepoCode(),
-                event.getGlobalDeploymentId());
+        verify(easyExtensionService, never()).reloadEasyExtensions(event.getRepoCode(),
+                event.getGlobalDeploymentId(), event.getEventOwner());
     }
 
     @Test
-    public void testOnEvent_Redeploy_NoRepositoryFound() throws EasyCoreException {
-        EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.REDEPLOYEXTENSIONS, "test");
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(1);
+    public void testOnEvent_RedeployRepository_NoRepositoryFound() throws EasyCoreException {
 
-        when(easyExtRedeployListener.getRepositoryDao().find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.emptyList());
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.REDEPLOY_REPOSITORY).when(event).getEventType();
+        doReturn("test").when(event).getRepoCode();
+        doReturn("user").when(event).getEventOwner();
+
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.emptyList());
 
         easyExtRedeployListener.onEvent(event);
-        verify(easyExtRedeployListener.getRepositoryDao(), atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
-        verify(easyExtRedeployListener.getEasyExtensionService(), never()).reloadEasyExtensions(event.getRepoCode(),
-                event.getGlobalDeploymentId());
+        verify(easyExtensionService, never()).reloadEasyExtensions(event.getRepoCode(),
+                event.getGlobalDeploymentId(), event.getEventOwner());
     }
 
     @Test
-    public void testOnEvent_Redeploy_NoUserInEvent() throws EasyCoreException {
+    public void testOnEvent_RedeployRepository_NoUserInEvent() throws EasyCoreException {
         RepositoryModel repository = mock(RepositoryModel.class);
         when(repository.getCode()).thenReturn("test");
-        EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.REDEPLOYEXTENSIONS, repository.getCode());
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(1);
-        when(easyExtRedeployListener.getRepositoryDao().find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
+
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.REDEPLOY_REPOSITORY).when(event).getEventType();
+        doReturn(repository.getCode()).when(event).getRepoCode();
+
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
         easyExtRedeployListener.onEvent(event);
-        verify(easyExtRedeployListener.getRepositoryDao(), atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
-        verify(easyExtRedeployListener.getUserService(), never()).getUserForUID(any());
-        verify(easyExtRedeployListener.getEasyExtensionService(), atLeastOnce()).reloadEasyExtensions(event.getRepoCode(),
-                event.getGlobalDeploymentId());
+        verify(userService, never()).getUserForUID(any());
+        verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(event.getRepoCode(),
+                event.getGlobalDeploymentId(), event.getEventOwner());
     }
 
     @Test
-    public void testOnEvent_Redeploy_Exception() throws EasyCoreException {
+    public void testOnEvent_RedeployRepository_Exception() throws EasyCoreException {
         RepositoryModel repository = mock(RepositoryModel.class);
         when(repository.getCode()).thenReturn("test");
-        EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.REDEPLOYEXTENSIONS,
-                repository.getCode(), "user", "globalId");
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(1);
-        when(easyExtRedeployListener.getRepositoryDao().find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
+
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.REDEPLOY_REPOSITORY).when(event).getEventType();
+        doReturn(repository.getCode()).when(event).getRepoCode();
+        doReturn("user").when(event).getEventOwner();
+        doReturn("globalId").when(event).getGlobalDeploymentId();
+
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
         UserModel mockUser = mock(UserModel.class);
-        when(easyExtRedeployListener.getUserService().getUserForUID("user")).thenReturn(mockUser);
-        doThrow(new EasyCoreException("Test exception")).when(easyExtRedeployListener.getEasyExtensionService()).updateRepository(anyString());
+        when(userService.getUserForUID("user")).thenReturn(mockUser);
+        doThrow(new EasyCoreException("Test exception")).when(easyExtensionService).reloadEasyExtensions(anyString(),
+                anyString(), anyString());
 
         easyExtRedeployListener.onEvent(event);
-        verify(easyExtRedeployListener.getRepositoryDao(), atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
-        verify(easyExtRedeployListener.getUserService(), atLeastOnce()).setCurrentUser(mockUser);
-        verify(easyExtRedeployListener.getEasyExtensionService(), atLeastOnce()).reloadEasyExtensions(event.getRepoCode(),
-                event.getGlobalDeploymentId());
+        verify(userService, atLeastOnce()).setCurrentUser(mockUser);
+        verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(event.getRepoCode(),
+                event.getGlobalDeploymentId(), event.getEventOwner());
     }
 
     @Test
-    public void testOnEvent_Redeploy() throws EasyCoreException {
+    public void testOnEvent_RedeployRepository() throws EasyCoreException {
         RepositoryModel repository = mock(RepositoryModel.class);
         when(repository.getCode()).thenReturn("test");
-        EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent("0", UpdateEventType.REDEPLOYEXTENSIONS,
-                repository.getCode(), "user", "globalId");
-        when(easyExtRedeployListener.getConfigurationService().getConfiguration().getProperty(CLUSTER_ID)).thenReturn(1);
-        when(easyExtRedeployListener.getRepositoryDao().find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
+
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.REDEPLOY_REPOSITORY).when(event).getEventType();
+        doReturn(repository.getCode()).when(event).getRepoCode();
+        doReturn("user").when(event).getEventOwner();
+        doReturn("globalId").when(event).getGlobalDeploymentId();
+
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
         UserModel mockUser = mock(UserModel.class);
-        when(easyExtRedeployListener.getUserService().getUserForUID("user")).thenReturn(mockUser);
+        when(userService.getUserForUID("user")).thenReturn(mockUser);
 
         easyExtRedeployListener.onEvent(event);
-        verify(easyExtRedeployListener.getRepositoryDao(), atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
-        verify(easyExtRedeployListener.getUserService(), atLeastOnce()).setCurrentUser(mockUser);
-        verify(easyExtRedeployListener.getEasyExtensionService(), atLeastOnce()).reloadEasyExtensions(event.getRepoCode(),
-                event.getGlobalDeploymentId());
+        verify(userService, atLeastOnce()).setCurrentUser(mockUser);
+        verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(event.getRepoCode(),
+                event.getGlobalDeploymentId(), event.getEventOwner());
+    }
+
+    @Test
+    public void testOnEvent_RedeployExtension_SameNode() throws EasyCoreException {
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.REDEPLOY_EXTENSION).when(event).getEventType();
+        doReturn("test").when(event).getRepoCode();
+        doReturn("extId").when(event).getExtensionId();
+        doReturn("user").when(event).getEventOwner();
+
+        when(configuration.getString(CLUSTER_ID)).thenReturn(
+                "0");
+        easyExtRedeployListener.onEvent(event);
+        verify(repositoryDao, never()).find(Map.of(RepositoryModel.CODE,
+                event.getRepoCode()));
+        verify(easyExtensionInstaller, never()).loadEasyExtension(event.getRepoCode(),
+                event.getGlobalDeploymentId(), getReloadParameters());
+    }
+
+    private EasyExtensionReloadParameters getReloadParameters() {
+        return EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true)
+                .withInitPropertiesEnabled(true).withLoadBeansEnabled(true);
+    }
+
+    @Test
+    public void testOnEvent_RedeployExtension_NoRepositoryFound() throws EasyCoreException {
+
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.REDEPLOY_EXTENSION).when(event).getEventType();
+        doReturn("test").when(event).getRepoCode();
+        doReturn("extId").when(event).getExtensionId();
+
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.emptyList());
+
+        easyExtRedeployListener.onEvent(event);
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+                event.getRepoCode()));
+        verify(easyExtensionInstaller, never()).loadEasyExtension(event.getRepoCode(),
+                event.getGlobalDeploymentId(), getReloadParameters());
+    }
+
+    @Test
+    public void testOnEvent_RedeployExtension_NoUserInEvent() throws EasyCoreException {
+        RepositoryModel repository = mock(RepositoryModel.class);
+        when(repository.getCode()).thenReturn("test");
+
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.REDEPLOY_EXTENSION).when(event).getEventType();
+        doReturn(repository.getCode()).when(event).getRepoCode();
+        doReturn("extId").when(event).getExtensionId();
+
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
+        easyExtRedeployListener.onEvent(event);
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+                event.getRepoCode()));
+        verify(userService, never()).getUserForUID(any());
+        verify(easyExtensionInstaller, atLeastOnce()).loadEasyExtension(event.getRepoCode(),
+                event.getExtensionId(), getReloadParameters());
+    }
+
+    @Test
+    public void testOnEvent_RedeployExtension_Exception() throws EasyCoreException {
+        RepositoryModel repository = mock(RepositoryModel.class);
+        when(repository.getCode()).thenReturn("test");
+
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.REDEPLOY_EXTENSION).when(event).getEventType();
+        doReturn(repository.getCode()).when(event).getRepoCode();
+        doReturn("user").when(event).getEventOwner();
+        doReturn("globalId").when(event).getGlobalDeploymentId();
+        doReturn("extId").when(event).getExtensionId();
+
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
+        UserModel mockUser = mock(UserModel.class);
+        when(userService.getUserForUID("user")).thenReturn(mockUser);
+        doThrow(new EasyCoreException("Test exception")).when(easyExtensionInstaller).loadEasyExtension(anyString(),
+                anyString(), any());
+
+        easyExtRedeployListener.onEvent(event);
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+                event.getRepoCode()));
+        verify(userService, atLeastOnce()).setCurrentUser(mockUser);
+        verify(easyExtensionInstaller, atLeastOnce()).loadEasyExtension(event.getRepoCode(),
+                event.getExtensionId(), getReloadParameters());
+    }
+
+    @Test
+    public void testOnEvent_RedeployExtension() throws EasyCoreException {
+        RepositoryModel repository = mock(RepositoryModel.class);
+        when(repository.getCode()).thenReturn("test");
+
+        EasyExtensionUpdateEvent event = mock(EasyExtensionUpdateEvent.class);
+        doReturn("0").when(event).getClusterId();
+        doReturn(UpdateEventType.REDEPLOY_EXTENSION).when(event).getEventType();
+        doReturn(repository.getCode()).when(event).getRepoCode();
+        doReturn("user").when(event).getEventOwner();
+        doReturn("globalId").when(event).getGlobalDeploymentId();
+        doReturn("extId").when(event).getExtensionId();
+        doNothing().when(easyExtensionInstaller).loadEasyExtension(anyString(), anyString(), any());
+
+        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
+        when(repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
+        UserModel mockUser = mock(UserModel.class);
+        when(userService.getUserForUID("user")).thenReturn(mockUser);
+
+        easyExtRedeployListener.onEvent(event);
+        verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
+                event.getRepoCode()));
+        verify(userService, atLeastOnce()).setCurrentUser(mockUser);
+        verify(easyExtensionInstaller, atLeastOnce()).loadEasyExtension(event.getRepoCode(),
+                event.getExtensionId(), getReloadParameters());
     }
 }

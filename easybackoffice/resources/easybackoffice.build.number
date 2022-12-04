@@ -2,10 +2,10 @@
 #Tue Oct 19 19:52:42 CEST 2021
 version.api=2105
 vendor=hybris
-group.id=de.hybris.platform
+group.id=com.sap.cx.boosters
 name=easybackoffice
 description=easybackoffice
-builddate=20211019 1948
-releasedate=20210809 2305
+builddate=21051019 1948
+releasedate=21050809 2305
 version=2105.2
-module.name=platform-module
+module.name=easy-extensibility-framework

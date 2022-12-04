@@ -28,7 +28,7 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.springframework.http.HttpHeaders;
 
-import com.sap.cx.boosters.easy.core.easytype.utils.EasyJwt;
+import com.sap.cx.boosters.easy.core.jwt.utils.EasyJwt;
 import com.sap.cx.boosters.easy.core.service.EasyLoginService;
 
 import de.hybris.bootstrap.annotations.IntegrationTest;

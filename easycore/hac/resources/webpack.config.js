@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 /* eslint-disable no-undef */
 
 module.exports = {
@@ -8,7 +12,7 @@ module.exports = {
     path: `${__dirname}/static`,
     filename: 'bundle.js',
     clean: {
-      keep: /(css|js)\//,
+      keep: /(css|js|img)\//,
     },
   },
   module: {

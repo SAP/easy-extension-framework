@@ -18,6 +18,9 @@ import org.slf4j.LoggerFactory;
 import java.io.FileReader;
 import java.io.IOException;
 
+/**
+ * The type Easy type service.
+ */
 public class EasyTypeServiceImpl implements EasyTypeService {
     private static final Logger LOG = LoggerFactory.getLogger(EasyTypeServiceImpl.class);
 
@@ -49,14 +52,29 @@ public class EasyTypeServiceImpl implements EasyTypeService {
 
     }
 
+    /**
+     * Sets easy item type service.
+     *
+     * @param easyItemTypeService the easy item type service
+     */
     public void setEasyItemTypeService(EasyItemTypeService easyItemTypeService) {
         this.easyItemTypeService = easyItemTypeService;
     }
 
+    /**
+     * Sets easy enum service.
+     *
+     * @param easyEnumService the easy enum service
+     */
     public void setEasyEnumService(EasyEnumService easyEnumService) {
         this.easyEnumService = easyEnumService;
     }
 
+    /**
+     * Sets easy collection service.
+     *
+     * @param easyCollectionService the easy collection service
+     */
     public void setEasyCollectionService(EasyCollectionService easyCollectionService) {
         this.easyCollectionService = easyCollectionService;
     }

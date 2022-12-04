@@ -15,26 +15,20 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.sap.cx.boosters.easy.core.service.EasyImportService;
-
 
 /**
  * The default implementation of {@link EasyImportService}
  */
-public class DefaultEasyImportService implements EasyImportService
-{
-	private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyImportService.class);
-	private ImportService importService;
+public class DefaultEasyImportService implements EasyImportService {
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyImportService.class);
+    private ImportService importService;
 
     @Override
     public void importImpexFile(final File file, final boolean legacyMode) {
         final String message = "Importing [" + file.getPath() + "]...";
         try (final InputStream stream = new FileInputStream(file)) {
 
-            LOG.info(message);
+            LOG.debug(message);
 
             final var importConfig = new ImportConfig();
             importConfig.setScript(new StreamBasedImpExResource(stream, getFileEncoding()));
@@ -49,26 +43,31 @@ public class DefaultEasyImportService implements EasyImportService
         }
     }
 
-	protected String getFileEncoding()
-	{
-		return StandardCharsets.UTF_8.name();
-	}
+    /**
+     * Gets file encoding.
+     *
+     * @return the file encoding
+     */
+    protected String getFileEncoding() {
+        return StandardCharsets.UTF_8.name();
+    }
 
-	/**
-	 * @return the importService
-	 */
-	public ImportService getImportService()
-	{
-		return importService;
-	}
+    /**
+     * Gets import service.
+     *
+     * @return the importService
+     */
+    public ImportService getImportService() {
+        return importService;
+    }
 
-	/**
-	 * @param importService
-	 *           the importService to set
-	 */
-	public void setImportService(final ImportService importService)
-	{
-		this.importService = importService;
-	}
+    /**
+     * Sets import service.
+     *
+     * @param importService the importService to set
+     */
+    public void setImportService(final ImportService importService) {
+        this.importService = importService;
+    }
 
 }
