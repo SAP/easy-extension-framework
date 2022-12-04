@@ -3,6 +3,10 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="hac" uri="/WEB-INF/custom.tld" %>
+<%--
+  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+  --%>
+
 <html>
 <head>
     <title><spring:message text="${pageTitle}"/></title>

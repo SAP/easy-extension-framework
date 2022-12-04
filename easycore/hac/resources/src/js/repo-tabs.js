@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 import { LitElement, html } from 'lit';
 import '@ui5/webcomponents/dist/TabContainer';
 import '@ui5/webcomponents/dist/Tab';
@@ -7,6 +11,8 @@ import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/BusyIndicator';
 import '@ui5/webcomponents/dist/Badge';
 import '@ui5/webcomponents/dist/Icon';
+import '@ui5/webcomponents-icons/dist/save';
+import '@ui5/webcomponents-icons/dist/redo';
 import '@ui5/webcomponents-icons/dist/accept';
 import '@ui5/webcomponents-icons/dist/decline';
 import '@ui5/webcomponents-icons/dist/open-folder';
@@ -129,6 +135,7 @@ export default class RepoTabs extends LitElement {
               <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
                 <ui5-button
                   icon="save"
+                  class="easy-buttons-margin"
                   design="Emphasized"
                   @click=${this.buttonClick}
                   .disabled=${!repo.validated}
@@ -138,7 +145,8 @@ export default class RepoTabs extends LitElement {
                   Pull from repository
                 </ui5-button>
                 <ui5-button
-                  icon="refresh"
+                  icon="redo"
+                  class="easy-buttons-margin"
                   @click=${this.buttonClick}
                   .disabled=${!repo.validated}
                   id="redeployExtn-button"

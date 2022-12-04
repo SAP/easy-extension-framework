@@ -28,7 +28,7 @@ import org.springframework.session.web.http.DefaultCookieSerializer;
 
 import com.google.gson.Gson;
 import com.hybris.cockpitng.util.web.authorization.ResetConfigurationAuthenticationSuccessHandler;
-import com.sap.cx.boosters.easy.core.easytype.utils.EasyJwt;
+import com.sap.cx.boosters.easy.core.jwt.utils.EasyJwt;
 import com.sap.cx.boosters.easy.core.service.EasyLoginService;
 
 /**

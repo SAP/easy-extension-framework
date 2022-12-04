@@ -1,47 +1,46 @@
 /*
- * Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.converters;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import org.springframework.core.convert.converter.Converter;
-import org.springframework.core.convert.support.ConfigurableConversionService;
-
-import com.sap.cx.boosters.easy.core.domain.EasyExtension;
-import com.sap.cx.boosters.easy.core.domain.Repository;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.Repository;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import de.hybris.platform.converters.Converters;
+import de.hybris.platform.servicelayer.dto.converter.ConversionException;
+import de.hybris.platform.servicelayer.dto.converter.Converter;
+
+import java.util.List;
 
 
 /**
- * @author i303764 Pawel Wolanski
- *
- *         converts item model to DTO entity
+ * converts item model to DTO entity
  */
-public class RepositoryModelToEntityConverter implements Converter<RepositoryModel, Repository>
-{
-	private final ConfigurableConversionService conversionService;
+public class RepositoryModelToEntityConverter implements Converter<RepositoryModel, Repository> {
+    private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
 
-	public RepositoryModelToEntityConverter(final ConfigurableConversionService conversionService)
-	{
-		super();
-		this.conversionService = conversionService;
-		this.conversionService.addConverter(this);
-	}
+    @Override
+    public Repository convert(final RepositoryModel repository) {
+        return convert(repository, Repository.instance());
+    }
 
-	@Override
-	public Repository convert(final RepositoryModel from)
-	{
-		final List<EasyExtension> extensionEntities = from.getExtensions().stream()
-				.map(e -> conversionService.convert(e, EasyExtension.class))
-				.sorted(Comparator.comparing(EasyExtension::getName))
-					.collect(Collectors.toList());
+    @Override
+    public Repository convert(RepositoryModel repository, Repository prototype) throws ConversionException {
+        final List<EasyExtension> extensionEntities = Converters.convertAll(repository.getExtensions(),
+                extensionModelToEntityConverter);
 
-		return Repository.builder().withBranch(from.getBranch()).withCode(from.getCode()).withLocation(from.getLocation())
-				.withLogin(from.getLogin()).withName(from.getName()).withURL(from.getURL()).withValidated(from.getValidated())
-				.withExtensions(extensionEntities)
-				.build();
-	}
+        return prototype.withBranch(repository.getBranch()).withCode(repository.getCode()).withLocation(repository.getLocation())
+                .withLogin(repository.getLogin()).withName(repository.getName()).withUrl(repository.getURL()).withValidated(repository.getValidated())
+                .withExtensions(extensionEntities);
+    }
+
+    /**
+     * Sets extension model to entity converter.
+     *
+     * @param extensionModelToEntityConverter the extension model to entity converter
+     */
+    public void setExtensionModelToEntityConverter(Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter) {
+        this.extensionModelToEntityConverter = extensionModelToEntityConverter;
+    }
 }

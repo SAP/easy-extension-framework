@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
- Copyright (c) 2021 SAP SE or an SAP affiliate company. All rights reserved.
--->
+  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+  -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:util="http://www.springframework.org/schema/util"
@@ -50,12 +50,12 @@
     <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />
     <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easytype.registry.impl.DefaultEasyTypesRegistry"/>
 
-    <bean id="easyTypeInitHook" class="com.sap.cx.boosters.easytype.hooks.impl.EasyTypeInitHook">
+    <bean id="easyTypeInitHook" class="com.sap.cx.boosters.easytype.hooks.impl.EasyExtensionEasyTypeTaskHook">
         <property name="easyTypeService" ref="easyTypeService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
     </bean>
 
-    <bean depends-on="easyExtensionInitHooks" parent="listMergeDirective">
+    <bean depends-on="easyExtensionTaskHooks" parent="listMergeDirective">
         <property name="add" ref="easyTypeInitHook"/>
     </bean>
 

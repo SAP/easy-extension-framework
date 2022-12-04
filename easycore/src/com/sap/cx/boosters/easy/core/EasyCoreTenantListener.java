@@ -4,56 +4,55 @@
 
 package com.sap.cx.boosters.easy.core;
 
-import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.TenantListener;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
-import de.hybris.platform.servicelayer.internal.service.ServicelayerUtils;
-import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Map;
 
+/**
+ * The type Easy core tenant listener.
+ */
 public class EasyCoreTenantListener implements TenantListener {
     private static final Logger LOG = LoggerFactory.getLogger(EasyCoreTenantListener.class);
 
     private final Tenant currentTenant;
     private final EasyExtensionService easyExtensionService;
 
-    private final ConfigurationService configurationService;
-
     private final GenericDao<RepositoryModel> repositoryDao;
 
+    /**
+     * Instantiates a new Easy core tenant listener.
+     *
+     * @param tenant               the tenant
+     * @param easyExtensionService the easy extension service
+     * @param repositoryDao        the repository dao
+     */
     public EasyCoreTenantListener(final Tenant tenant, final EasyExtensionService easyExtensionService,
-                                  final ConfigurationService configurationService, final GenericDao<RepositoryModel> repositoryDao) {
+                                  final GenericDao<RepositoryModel> repositoryDao) {
         this.currentTenant = tenant;
         this.easyExtensionService = easyExtensionService;
-        this.configurationService = configurationService;
         this.repositoryDao = repositoryDao;
     }
 
     @Override
     public void afterTenantStartUp(final Tenant tenant) {
         if (currentTenant.equals(tenant)) {
-                processExtensionReload();
+            processExtensionReload();
         }
     }
 
     private void processExtensionReload() {
         if (easyExtensionService.loadEasyExtensionsAtStartup()) {
             repositoryDao.find(Map.of(RepositoryModel.VALIDATED, Boolean.TRUE)).stream().forEach(repository -> {
-                try
-                {
-                    easyExtensionService.reloadEasyExtensions(repository.getCode(), null);
-                }
-                catch (EasyCoreException exception)
-                {
+                try {
+                    easyExtensionService.reloadEasyExtensions(repository.getCode(), null, null);
+                } catch (EasyCoreException exception) {
                     LOG.debug("Error while loading easy extensions at tenant startup for repository '{}'",
                             repository.getCode(), exception);
                     LOG.error("Error while loading easy extensions at tenant startup for repository '{}'",

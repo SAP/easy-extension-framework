@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.service.impl;
 
@@ -41,7 +41,7 @@ public class DefaultEasyGitServiceTest {
 
     @Before
     public void setUp() throws Exception {
-        MockitoAnnotations.openMocks(this).close();
+        MockitoAnnotations.initMocks(this);
         when(configurationService.getConfiguration()).thenReturn(configuration);
         when(configuration.getString("easy.extensions_repo.url"))
                 .thenReturn("https://github.com/YannickRobin/easy_extensions_demo.git");

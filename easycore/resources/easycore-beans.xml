@@ -1,24 +1,12 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <!--
- Copyright (c) 2019 SAP SE or an SAP affiliate company. All rights reserved.
--->
+  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+  -->
 <!--
 	ATTENTION: This is just an example file. You have to edit it according to your needs.
 -->
 
 <beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
-
-	<!--
-		Example Data POJO
-	
-	<bean class="com.sap.cx.boosters.easycore.data.AbstractPojo" abstract="true">
-		<property name="id" type="String"/>
-		<property name="flag" type="boolean"/>
-	</bean>
-
-	<bean class="com.sap.cx.boosters.easycore.data.MyPojo" extends="com.sap.cx.boosters.easycore.data.AbstractPojo">
-		<property name="message" type="String"/>
-	</bean> -->
 
 	<bean class="com.sap.cx.boosters.easycore.data.EasyEventData">
 
@@ -50,23 +38,96 @@
 
 	</bean>
 
-	<bean class="com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters" template="resources/templates/beans/reloadparameters-template.vm">
+	<bean class="com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters" template="resources/templates/beans/domain-template.vm">
 		<description>Simplifies easy extension reloading flags as parameters</description>
-		<property name="pullRepository" type="boolean">
+		<property name="pullRepositoryEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should pull the latest code from git repository.</description>
 		</property>
-		<property name="initProperties" type="boolean">
+		<property name="initPropertiesEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should initialize the properties defined in easy extension.</description>
 		</property>
-		<property name="loadBeans" type="boolean">
+		<property name="loadBeansEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should load the spring beans defined in easy extension.</description>
 		</property>
-		<property name="initScript" type="boolean">
+		<property name="initScriptEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should initialize the scripts defined in easy extension.</description>
 		</property>
-		<property name="initImpex" type="boolean">
+		<property name="initImpexEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should import the impEx scripts defined in easy extension.</description>
 		</property>
+		<property name="globalEventId" type="String" equals="true">
+			<description>Identifies the global deployment across cluster.</description>
+		</property>
+		<property name="localEventId" type="String" equals="true">
+			<description>Identifies the local deployment on a cluster node.</description>
+		</property>
+		<property name="userId" type="String" equals="true">
+			<description>Identifies the user who triggered the deployment.</description>
+		</property>
+	</bean>
+
+	<enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType">
+		<value>START</value>
+		<value>UPDATE</value>
+		<value>END</value>
+	</enum>
+
+	<enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext">
+		<value>REPOSITORY</value>
+		<value>EXTENSION</value>
+	</enum>
+
+	<bean class="com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage">
+		<property name="globalEventId" type="String" equals="true"/>
+		<property name="localEventId" type="String" equals="true"/>
+		<property name="contextIdentifier" type="String" equals="true"/>
+		<property name="message" type="String" equals="true"/>
+		<property name="error" type="java.lang.Throwable" equals="true"/>
+	</bean>
+
+	<enum class="com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult">
+		<value>SUCCESS</value>
+		<value>WARNING</value>
+		<value>ERROR</value>
+	</enum>
+
+	<enum class="com.sap.cx.boosters.easy.core.enums.UpdateEventType">
+		<value>REDEPLOY_REPOSITORY</value>
+		<value>REDEPLOY_EXTENSION</value>
+		<value>CONFIG_UPDATE</value>
+	</enum>
+
+	<bean class="com.sap.cx.boosters.easy.core.data.Repository" template="resources/templates/beans/domain-template.vm">
+		<property name="code" type="String" equals="true"/>
+		<property name="name" type="String" equals="true"/>
+		<property name="url" type="String" equals="true"/>
+		<property name="branch" type="String" equals="true"/>
+		<property name="login" type="String" equals="true"/>
+		<property name="validated" type="boolean" equals="true"/>
+		<property name="location" type="String" equals="true"/>
+		<property name="extensions" type="java.util.List&lt;com.sap.cx.boosters.easy.core.data.EasyExtension>" equals="true"/>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.data.EasyExtension" template="resources/templates/beans/domain-template.vm">
+		<property name="id" type="String" equals="true"/>
+		<property name="version" type="String" equals="true"/>
+		<property name="name" type="String" equals="true"/>
+		<property name="icon" type="String" equals="true"/>
+		<property name="description" type="String" equals="true"/>
+		<property name="path" type="String" equals="true"/>
+		<property name="init" type="String" equals="true"/>
+		<property name="groovyMainPath" type="String" equals="true"/>
+		<property name="groovyTestPath" type="String" equals="true"/>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">
+		<description>The cluster aware event to update easy extensions across cluster</description>
+		<property name="clusterId" type="String" equals="true"/>
+		<property name="eventType" type="com.sap.cx.boosters.easy.core.enums.UpdateEventType" equals="true"/>
+		<property name="repoCode" type="String" equals="true" />
+		<property name="extensionId" type="String" equals="true"/>
+		<property name="eventOwner" type="String" equals="true"/>
+		<property name="globalDeploymentId" type="String" equals="true"/>
 	</bean>
 
 </beans>

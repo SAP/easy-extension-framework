@@ -1,43 +1,46 @@
 /*
- * Copyright (c) 2021 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Utilities;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-
-import javax.annotation.Nonnull;
-
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.LsRemoteCommand;
+import org.eclipse.jgit.api.PullResult;
+import org.eclipse.jgit.api.ResetCommand;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
 import org.eclipse.jgit.api.errors.TransportException;
 import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.Ref;
+import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.revwalk.RevWalk;
+import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.util.FileSystemUtils;
+import org.springframework.util.CollectionUtils;
 
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import javax.annotation.Nonnull;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
-import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.OBJECTS;
 import static org.eclipse.jgit.api.Git.open;
 
 /**
@@ -59,7 +62,7 @@ public class DefaultEasyGitService implements EasyGitService {
     @Override
     public GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String destFolder, final String userId,
                                final String secret) throws EasyCoreException {
-        final String myRepoBranch = Optional.ofNullable(repoBranch).filter(StringUtils::isNotBlank).orElse(null);
+        final String myRepoBranch = Optional.ofNullable(repoBranch).filter(StringUtils::isNotBlank).orElse("main");
         UsernamePasswordCredentialsProvider authentication;
 
         // create authentication for cloning
@@ -74,7 +77,7 @@ public class DefaultEasyGitService implements EasyGitService {
         }
 
         try {
-            final var git = getRepo(repoURL, myRepoBranch, destFolder);
+            var git = getRepo(repoURL, myRepoBranch, destFolder);
             // If no git
             if (git == null) {
                 final var directory = new File(destFolder);
@@ -83,7 +86,10 @@ public class DefaultEasyGitService implements EasyGitService {
                 Git.cloneRepository().setURI(repoURL).setBranch(myRepoBranch).setDirectory(directory)
                         .setCredentialsProvider(authentication).call();
             } else {
-                git.pull().setCredentialsProvider(authentication).call();
+                git.reset().setMode(ResetCommand.ResetType.HARD).call();
+                PullResult result =
+                        git.pull().setCredentialsProvider(authentication).setRemote("origin").setRemoteBranchName(repoBranch).call();
+                LOG.info("Pull repository result: {}", result);
             }
         } catch (final InvalidRemoteException ire) {
             return GIT_STATUS.INVALID_URL;
@@ -128,9 +134,11 @@ public class DefaultEasyGitService implements EasyGitService {
     @Override
     public Git getRepo(final String repoURL, final String branch, final String destFolder) throws EasyCoreException {
         final var directory = Paths.get(destFolder).toFile();
-        createHiddenObjectsDirectory(directory);
+        if (!directory.exists()) {
+            return null;
+        }
         try (final var git = open(directory)) {
-            if(null == git.getRepository().getBranch()){
+            if (null == git.getRepository().getBranch()) {
                 return null;
             }
             if (!StringUtils.equalsIgnoreCase(branch, git.getRepository().getBranch())) {
@@ -160,15 +168,6 @@ public class DefaultEasyGitService implements EasyGitService {
             }
         }
         return null;
-    }
-
-    private void createHiddenObjectsDirectory(File directory) {
-        // Create objects directory for validation
-        if (new File(directory, OBJECTS).mkdirs()) {
-            LOG.debug("Created the 'objects' directory.");
-        } else {
-            LOG.debug("Failed to create the 'objects' directory.");
-        }
     }
 
     private boolean doesRemoteURIMatch(final String repoURL, final List<RemoteConfig> remoteList, final String destFolder) {
@@ -201,10 +200,20 @@ public class DefaultEasyGitService implements EasyGitService {
         return tmpDir.getAbsolutePath();
     }
 
+    /**
+     * Gets configuration service.
+     *
+     * @return the configuration service
+     */
     public ConfigurationService getConfigurationService() {
         return configurationService;
     }
 
+    /**
+     * Sets configuration service.
+     *
+     * @param configurationService the configuration service
+     */
     public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
@@ -213,17 +222,38 @@ public class DefaultEasyGitService implements EasyGitService {
     public GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret)
             throws EasyCoreException {
         LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
-
+        GIT_STATUS status = GIT_STATUS.UNKNOWN;
         try {
-            final String validationsDirectory = Files.createTempDirectory("gitValidations").toFile().getAbsolutePath();
+            final File validationsDirectory = Files.createTempDirectory("gitValidations").toFile();
 
-            final GIT_STATUS result = this.pullRepo(repoURL, repoBranch, validationsDirectory, userId, secret);
-            FileSystemUtils.deleteRecursively(Paths.get(validationsDirectory));
-            LOG.debug("Repositoty with repo URL: [{}] and Branch: [{}] is a valid repository.", repoURL, repoBranch);
-            return result;
-        } catch (final IOException exception) {
-            throw new EasyCoreException(exception.getMessage(), exception);
+            Repository tempLocalRepository = FileRepositoryBuilder.create(validationsDirectory);
+
+            Git git = Git.wrap(tempLocalRepository);
+
+            final LsRemoteCommand lsCmd = git.lsRemote();
+            lsCmd.setRemote(repoURL);
+            if (null != userId && null != secret) {
+                lsCmd.setCredentialsProvider(new UsernamePasswordCredentialsProvider(userId, secret));
+            }
+
+            Collection<Ref> refs = lsCmd.call();
+            if (CollectionUtils.isEmpty(refs)) {
+                return GIT_STATUS.INVALID_URL;
+            } else {
+                LOG.debug("Retrieved refs are : {}", refs);
+                if (refs.stream().map(Ref::getName).anyMatch(("refs/heads/" + repoBranch)::equalsIgnoreCase)) {
+                    return GIT_STATUS.DONE;
+                } else {
+                    return GIT_STATUS.BRANCH_NOT_FOUND;
+                }
+            }
+
+        } catch (final IOException | GitAPIException exception) {
+            status = GIT_STATUS.ERROR;
+            LOG.error("Error occurred while validating git repository. Refer to debug logs for more details...");
+            LOG.debug("Error occurred while validating git repository.", exception);
         }
+        return status;
     }
 
 }

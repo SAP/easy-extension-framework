@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easytype.constants;
 
@@ -8,26 +8,71 @@ package com.sap.cx.boosters.easytype.constants;
  */
 public final class EasytypeConstants extends GeneratedEasytypeConstants
 {
-	public static final String EXTENSIONNAME = "easytype";
+    /**
+     * The constant EXTENSIONNAME.
+     */
+    public static final String EXTENSIONNAME = "easytype";
+    /**
+     * The constant VALUE.
+     */
     public static final String VALUE = "value";
-	public static final String LANG = "lang";
+    /**
+     * The constant LANG.
+     */
+    public static final String LANG = "lang";
 
-	public static final String GENERIC_ITEM_PERSISTENCE_CLASS = "de.hybris.platform.persistence.GenericItem";
+    /**
+     * The constant GENERIC_ITEM_PERSISTENCE_CLASS.
+     */
+    public static final String GENERIC_ITEM_PERSISTENCE_CLASS = "de.hybris.platform.persistence.GenericItem";
 
-	public static final String DEFAULT_PERSISTENCE_PACKAGE = "de.hybris.platform.persistence";
+    /**
+     * The constant DEFAULT_PERSISTENCE_PACKAGE.
+     */
+    public static final String DEFAULT_PERSISTENCE_PACKAGE = "de.hybris.platform.persistence";
+    /**
+     * The constant TABLE_PREFIX.
+     */
     public static final String TABLE_PREFIX = "tablePrefix";
-	public static final String PACKAGE_NAME = "packageName";
-	public static final String NAME = "name";
-	public static final String TYPE = "type";
-	public static final String TYPE_CODE = "typeCode";
-	public static final String TYPECODE = "typecode";
-	public static final String ENCODING = "UTF-8";
+    /**
+     * The constant PACKAGE_NAME.
+     */
+    public static final String PACKAGE_NAME = "packageName";
+    /**
+     * The constant NAME.
+     */
+    public static final String NAME = "name";
+    /**
+     * The constant TYPE.
+     */
+    public static final String TYPE = "type";
+    /**
+     * The constant TYPE_CODE.
+     */
+    public static final String TYPE_CODE = "typeCode";
+    /**
+     * The constant TYPECODE.
+     */
+    public static final String TYPECODE = "typecode";
+    /**
+     * The constant ENCODING.
+     */
+    public static final String ENCODING = "UTF-8";
 
-	public static final String TABLE_NAME = "tableName";
+    /**
+     * The constant TABLE_NAME.
+     */
+    public static final String TABLE_NAME = "tableName";
 
-	public static final String GENERIC_ITEM = "GenericItem";
+    /**
+     * The constant GENERIC_ITEM.
+     */
+    public static final String GENERIC_ITEM = "GenericItem";
 
-	public static final String DEPLOYMENT = "deployment";
+    /**
+     * The constant DEPLOYMENT.
+     */
+    public static final String DEPLOYMENT = "deployment";
 
 	private EasytypeConstants()
 	{
