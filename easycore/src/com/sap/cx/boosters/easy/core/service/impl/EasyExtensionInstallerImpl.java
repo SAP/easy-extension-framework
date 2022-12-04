@@ -18,6 +18,7 @@ import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
+import de.hybris.platform.servicelayer.user.UserService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,25 +47,30 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     private EasyEventLogger easyEventLogger;
 
+    private UserService userService;
+
     private KeyGenerator easyExtensionDeploymentIdGenerator;
 
     @Override
     public void loadEasyExtension(String repositoryCode, String extensionId, EasyExtensionReloadParameters reloadParameters) {
-        if (easyEventLogger.shouldLog()) {
-            reloadParameters.setLocalEventId(easyExtensionDeploymentIdGenerator.generate().toString());
-            EventLogMessage logMessage = new EventLogMessage();
-            logMessage.setGlobalEventId(reloadParameters.getGlobalEventId());
-            logMessage.setLocalEventId(reloadParameters.getLocalEventId());
-            logMessage.setContextIdentifier(extensionId);
-            logMessage.setMessage("Deployment for easy extension started.");
-            easyEventLogger.logEvent(EasyEventLogContext.EXTENSION, EasyEventLogType.START, logMessage);
-        }
         this.loadEasyExtension(getEasyExtension(repositoryCode, extensionId), reloadParameters);
     }
 
     @Override
     public void loadEasyExtension(EasyExtension easyExtension, EasyExtensionReloadParameters reloadParameters) {
         LOG.info("Loading Easy Extension {}", easyExtension.getName());
+        if (null != reloadParameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(reloadParameters.getUserId()))) {
+            userService.setCurrentUser(userService.getUserForUID(reloadParameters.getUserId()));
+        }
+        String localEventId = easyExtensionDeploymentIdGenerator.generate().toString();
+        if (easyEventLogger.shouldLog()) {
+            EventLogMessage logMessage = new EventLogMessage();
+            logMessage.setGlobalEventId(reloadParameters.getGlobalEventId());
+            logMessage.setLocalEventId(localEventId);
+            logMessage.setContextIdentifier(easyExtension.getId());
+            logMessage.setMessage("Deployment for easy extension started.");
+            easyEventLogger.logEvent(EasyEventLogContext.EXTENSION, EasyEventLogType.START, logMessage);
+        }
         final var start = Instant.now();
         List<EasyExtensionTaskResult> taskResults = new ArrayList<>();
         taskResults.addAll(beforeInitExtension(easyExtension, reloadParameters));
@@ -74,7 +80,7 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
         if (easyEventLogger.shouldLog() && !taskResults.contains(EasyExtensionTaskResult.ERROR)) {
             EventLogMessage logMessage = new EventLogMessage();
             logMessage.setGlobalEventId(reloadParameters.getGlobalEventId());
-            logMessage.setLocalEventId(reloadParameters.getLocalEventId());
+            logMessage.setLocalEventId(localEventId);
             logMessage.setContextIdentifier(easyExtension.getId());
             final Instant end = Instant.now();
             final Duration timeElapsed = Duration.between(start, end);
@@ -168,5 +174,9 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     public void setEasyExtensionDeploymentIdGenerator(KeyGenerator easyExtensionDeploymentIdGenerator) {
         this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
+    }
+
+    public void setUserService(UserService userService) {
+        this.userService = userService;
     }
 }

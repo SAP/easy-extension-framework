@@ -148,6 +148,7 @@ public class EasyExtRedeployListenerTest {
         doReturn("0").when(event).getClusterId();
         doReturn(UpdateEventType.REDEPLOY_REPOSITORY).when(event).getEventType();
         doReturn("test").when(event).getRepoCode();
+        doReturn("user").when(event).getEventOwner();
 
         when(configuration.getString(CLUSTER_ID)).thenReturn(
                 "0");
@@ -155,7 +156,7 @@ public class EasyExtRedeployListenerTest {
         verify(repositoryDao, never()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
         verify(easyExtensionService, never()).reloadEasyExtensions(event.getRepoCode(),
-                event.getGlobalDeploymentId());
+                event.getGlobalDeploymentId(), event.getEventOwner());
     }
 
     @Test
@@ -165,6 +166,7 @@ public class EasyExtRedeployListenerTest {
         doReturn("0").when(event).getClusterId();
         doReturn(UpdateEventType.REDEPLOY_REPOSITORY).when(event).getEventType();
         doReturn("test").when(event).getRepoCode();
+        doReturn("user").when(event).getEventOwner();
 
         when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
 
@@ -174,7 +176,7 @@ public class EasyExtRedeployListenerTest {
         verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
         verify(easyExtensionService, never()).reloadEasyExtensions(event.getRepoCode(),
-                event.getGlobalDeploymentId());
+                event.getGlobalDeploymentId(), event.getEventOwner());
     }
 
     @Test
@@ -194,7 +196,7 @@ public class EasyExtRedeployListenerTest {
                 event.getRepoCode()));
         verify(userService, never()).getUserForUID(any());
         verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(event.getRepoCode(),
-                event.getGlobalDeploymentId());
+                event.getGlobalDeploymentId(), event.getEventOwner());
     }
 
     @Test
@@ -214,14 +216,14 @@ public class EasyExtRedeployListenerTest {
         UserModel mockUser = mock(UserModel.class);
         when(userService.getUserForUID("user")).thenReturn(mockUser);
         doThrow(new EasyCoreException("Test exception")).when(easyExtensionService).reloadEasyExtensions(anyString(),
-                anyString());
+                anyString(), anyString());
 
         easyExtRedeployListener.onEvent(event);
         verify(repositoryDao, atLeastOnce()).find(Map.of(RepositoryModel.CODE,
                 event.getRepoCode()));
         verify(userService, atLeastOnce()).setCurrentUser(mockUser);
         verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(event.getRepoCode(),
-                event.getGlobalDeploymentId());
+                event.getGlobalDeploymentId(), event.getEventOwner());
     }
 
     @Test
@@ -246,7 +248,7 @@ public class EasyExtRedeployListenerTest {
                 event.getRepoCode()));
         verify(userService, atLeastOnce()).setCurrentUser(mockUser);
         verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(event.getRepoCode(),
-                event.getGlobalDeploymentId());
+                event.getGlobalDeploymentId(), event.getEventOwner());
     }
 
     @Test
@@ -256,6 +258,7 @@ public class EasyExtRedeployListenerTest {
         doReturn(UpdateEventType.REDEPLOY_EXTENSION).when(event).getEventType();
         doReturn("test").when(event).getRepoCode();
         doReturn("extId").when(event).getExtensionId();
+        doReturn("user").when(event).getEventOwner();
 
         when(configuration.getString(CLUSTER_ID)).thenReturn(
                 "0");
@@ -266,7 +269,7 @@ public class EasyExtRedeployListenerTest {
                 event.getGlobalDeploymentId(), getReloadParameters());
     }
 
-    private EasyExtensionReloadParameters getReloadParameters(){
+    private EasyExtensionReloadParameters getReloadParameters() {
         return EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true)
                 .withInitPropertiesEnabled(true).withLoadBeansEnabled(true);
     }
