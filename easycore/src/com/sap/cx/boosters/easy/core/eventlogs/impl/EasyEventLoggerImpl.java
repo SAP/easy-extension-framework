@@ -63,7 +63,6 @@ public class EasyEventLoggerImpl implements EasyEventLogger {
 
     private EasyGitService easyGitService;
 
-
     @Override
     public boolean shouldLog() {
         boolean logEasyEvents = configurationService.getConfiguration().getBoolean("easy.eventlogs.enabled", true);
@@ -115,8 +114,10 @@ public class EasyEventLoggerImpl implements EasyEventLogger {
     }
 
     private void logEventToLogger(EasyEventLogContext context, EventLogMessage message) {
-        if (null != message.getError()) {
+        if (null == message.getError()) {
             LOG.info("{} [{}] - {}", context, message.getContextIdentifier(), message.getMessage());
+        }else{
+            LOG.error("{} [{}] - {}", context, message.getContextIdentifier(), message.getMessage(), message.getError());
         }
 
     }
@@ -148,16 +149,17 @@ public class EasyEventLoggerImpl implements EasyEventLogger {
 
     private void logUpdateForExtension(EventLogMessage message) {
         EasyEventLogModel logEvent = getEventLog(message.getGlobalEventId(), message.getLocalEventId());
-        if(null!=logEvent) {
-            if(null==message.getError()) {
+        if (null != logEvent) {
+            if (null == message.getError()) {
                 updateEasyEvents(message.getContextIdentifier(), logEvent, "SUCCESS",
                         message.getMessage());
-            }else{
+            } else {
                 updateEasyEvents(message.getContextIdentifier(), logEvent, "ERROR",
-                        message.getMessage());
+                        String.format("%s. %s",message.getMessage(), message.getError().getMessage()));
             }
         }
     }
+
     private void updateEasyEvents(String easyExtensionId, EasyEventLogModel logEvent, String status,
                                   String message) {
         if (null == easyExtensionId) {

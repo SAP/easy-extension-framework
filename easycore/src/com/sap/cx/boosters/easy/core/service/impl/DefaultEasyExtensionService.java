@@ -7,7 +7,6 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.Repository;
-import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
@@ -15,9 +14,6 @@ import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
-import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
-import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext;
-import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.jalo.JaloSession;
@@ -25,7 +21,6 @@ import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.servicelayer.internal.service.ServicelayerUtils;
-import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.model.ModelService;
 import groovy.json.JsonSlurper;
 import org.apache.commons.lang3.StringUtils;
@@ -68,10 +63,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     private ModelService modelService;
 
-    private EasyEventLogger easyEventLogger;
-
-    private KeyGenerator easyExtensionDeploymentIdGenerator;
-
     private EasyExtensionInstaller extensionInstaller;
 
     private Converter<RepositoryModel, Repository> repositoryModelToEntityConverter;
@@ -82,23 +73,19 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     @Override
-    public void reloadEasyExtensions(final String repoCode, final String globalDeploymentId) throws EasyCoreException {
-        this.reloadEasyExtensions(false, repoCode, globalDeploymentId);
+    public void reloadEasyExtensions(final String repoCode, final String globalDeploymentId, String userId) throws EasyCoreException {
+        this.reloadEasyExtensions(false, repoCode, globalDeploymentId, userId);
     }
 
     @Override
-    public void reloadEasyExtensions(final boolean pullRepo, final String repoCode, final String globalDeploymentId) throws EasyCoreException {
+    public void reloadEasyExtensions(final boolean pullRepo, final String repoCode, final String globalDeploymentId, String userId) throws EasyCoreException {
         this.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepositoryEnabled(pullRepo).withInitPropertiesEnabled(true)
-                        .withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true), repoCode,
-                globalDeploymentId);
+                .withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(userId), repoCode);
     }
 
     @Override
-    public synchronized void reloadEasyExtensions(final EasyExtensionReloadParameters reloadParameters, final String repoCode,
-                                                  final String globalDeploymentId) throws EasyCoreException {
+    public synchronized void reloadEasyExtensions(final EasyExtensionReloadParameters reloadParameters, final String repoCode) throws EasyCoreException {
         if (easyEnabled()) {
-            var deploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
-
             LOG.info("Reloading Easy Extensions...");
             final RepositoryModel repo = getRepositoryByCode(repoCode);
             Objects.requireNonNull(repo, String.format("repository with code %s is not found", repoCode));
@@ -110,16 +97,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                 }
             }
             if (existsRepoLocation(repo)) {
-
-                if (easyEventLogger.shouldLog()) {
-                    EventLogMessage logMessage = new EventLogMessage();
-                    logMessage.setLocalEventId(deploymentId);
-                    logMessage.setGlobalEventId(globalDeploymentId);
-                    logMessage.setContextIdentifier(repoCode);
-                    logMessage.setMessage("Installation triggered for all easy extensions.");
-                    easyEventLogger.logEvent(EasyEventLogContext.REPOSITORY, EasyEventLogType.START, logMessage);
-                }
-                executeReload(reloadParameters, repo, deploymentId);
+                executeReload(reloadParameters, repo);
                 LOG.info("Easy Extensions reloaded");
             } else {
                 throw new EasyCoreException("No repository found at the configured repository location.");
@@ -130,7 +108,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     private void executeReload(final EasyExtensionReloadParameters reloadParameters,
-                               RepositoryModel repository, String deploymentId) throws EasyCoreException {
+                               RepositoryModel repository) throws EasyCoreException {
         int parallelism = ForkJoinPool.getCommonPoolParallelism();
         final var sParallelism = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM);
         if (StringUtils.isNotEmpty(sParallelism)) {
@@ -140,7 +118,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         List<EasyExtension> easyExtensions = this.parseEasyExtensions(repository);
         try (Stream<EasyExtension> easyExtensionsStream = easyExtensions.parallelStream()) {
             final Tenant currentTenant = Registry.getCurrentTenant();
-            reloadEasyExtensionsThreadPool.submit(() -> easyExtensionsStream.forEach(easyExtension -> this.loadEasyExtension(currentTenant, easyExtension, reloadParameters, deploymentId)));
+            reloadEasyExtensionsThreadPool.submit(() -> easyExtensionsStream.forEach(easyExtension -> this.loadEasyExtension(currentTenant, easyExtension, reloadParameters)));
             this.updateRepository(repository, easyExtensions);
         } finally {
             reloadEasyExtensionsThreadPool.shutdown();
@@ -181,7 +159,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     private void loadEasyExtension(final Tenant tenant, final EasyExtension easyExtension,
-                                   final EasyExtensionReloadParameters reloadParameters, String deploymentId) {
+                                   final EasyExtensionReloadParameters reloadParameters) {
         //As the method runs on its own thread, we need to activate the tenant first
         Registry.setCurrentTenant(tenant);
         JaloSession.getCurrentSession().activate();
@@ -286,15 +264,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     /**
-     * Sets easy extension deployment id generator.
-     *
-     * @param easyExtensionDeploymentIdGenerator the easy extension deployment id generator
-     */
-    public void setEasyExtensionDeploymentIdGenerator(KeyGenerator easyExtensionDeploymentIdGenerator) {
-        this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
-    }
-
-    /**
      * Sets repository generic dao.
      *
      * @param repositoryGenericDao the repository generic dao
@@ -319,15 +288,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      */
     public void setExtensionInstaller(EasyExtensionInstaller extensionInstaller) {
         this.extensionInstaller = extensionInstaller;
-    }
-
-    /**
-     * Sets easy event logger.
-     *
-     * @param easyEventLogger the easy event logger
-     */
-    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
-        this.easyEventLogger = easyEventLogger;
     }
 
     /**

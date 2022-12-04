@@ -61,6 +61,9 @@
 		<property name="localEventId" type="String" equals="true">
 			<description>Identifies the local deployment on a cluster node.</description>
 		</property>
+		<property name="userId" type="String" equals="true">
+			<description>Identifies the user who triggered the deployment.</description>
+		</property>
 	</bean>
 
 	<enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType">

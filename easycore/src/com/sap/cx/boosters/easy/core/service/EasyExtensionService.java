@@ -28,10 +28,11 @@ public interface EasyExtensionService {
      *
      * @param repoCode           the code for the git repository item
      * @param globalDeploymentId the global deployment unique identifier for easy deployments
+     * @param userId             the user who triggered the deployment
      *
      * @throws EasyCoreException for any error while reloading the easy extensions
      */
-    void reloadEasyExtensions(String repoCode, String globalDeploymentId) throws EasyCoreException;
+    void reloadEasyExtensions(String repoCode, String globalDeploymentId, String userId) throws EasyCoreException;
 
     /**
      * Reload easy extensions: pull the extensions from the repository, initialize the properties, load beans,
@@ -40,22 +41,22 @@ public interface EasyExtensionService {
      * @param pullRepo           the pull repo
      * @param repoCode           the code for the git repository item
      * @param globalDeploymentId the global deployment unique identifier for easy deployments
+     * @param userId             the user who triggered the deployment
      *
      * @throws EasyCoreException for any error while reloading the easy extensions
      */
-    void reloadEasyExtensions(boolean pullRepo, String repoCode, String globalDeploymentId) throws EasyCoreException;
+    void reloadEasyExtensions(boolean pullRepo, String repoCode, String globalDeploymentId, String userId) throws EasyCoreException;
 
     /**
      * Reloads the selective features of the easy extensions from the configured git repository
      *
-     * @param reloadParameters   the reload parameters to guide what to be reloaded
-     * @param repoCode           the code for the git repository item
-     * @param globalDeploymentId the global deployment unique identifier for easy deployments
+     * @param reloadParameters the reload parameters to guide what to be reloaded
+     * @param repoCode         the code for the git repository item
      *
      * @throws EasyCoreException for any error while reloading the easy extensions
      */
     void reloadEasyExtensions(final EasyExtensionReloadParameters reloadParameters,
-                              final String repoCode, String globalDeploymentId) throws EasyCoreException;
+                              final String repoCode) throws EasyCoreException;
 
     /**
      * Retrieves the list of configured repositories

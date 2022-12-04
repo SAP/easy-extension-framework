@@ -52,7 +52,7 @@ public class EasyCoreTenantListenerUnitTest {
         repository = mock(RepositoryModel.class);
         given(repository.getCode()).willReturn(REPOSITORY_CODE);
 
-        doNothing().when(easyExtensionService).reloadEasyExtensions(anyString(), anyString());
+        doNothing().when(easyExtensionService).reloadEasyExtensions(anyString(), anyString(), anyString());
 
     }
 
@@ -68,7 +68,7 @@ public class EasyCoreTenantListenerUnitTest {
     public void afterTenantStartUp_ReloadOnStartupDisabled() throws EasyCoreException {
         given(easyExtensionService.loadEasyExtensionsAtStartup()).willReturn(Boolean.FALSE);
         easyCoreTenantListener.afterTenantStartUp(currentTenant);
-        verify(easyExtensionService, never()).reloadEasyExtensions(REPOSITORY_CODE, null);
+        verify(easyExtensionService, never()).reloadEasyExtensions(REPOSITORY_CODE, null, null);
     }
 
     @Test
@@ -76,7 +76,7 @@ public class EasyCoreTenantListenerUnitTest {
         given(repositoryDao.find(Map.of(RepositoryModel.VALIDATED, Boolean.TRUE))).willReturn(Collections.emptyList());
         given(easyExtensionService.loadEasyExtensionsAtStartup()).willReturn(Boolean.TRUE);
         easyCoreTenantListener.afterTenantStartUp(currentTenant);
-        verify(easyExtensionService, never()).reloadEasyExtensions(REPOSITORY_CODE, null);
+        verify(easyExtensionService, never()).reloadEasyExtensions(REPOSITORY_CODE, null, null);
     }
 
     @Test
@@ -84,6 +84,6 @@ public class EasyCoreTenantListenerUnitTest {
         given(repositoryDao.find(Map.of(RepositoryModel.VALIDATED, Boolean.TRUE))).willReturn(Collections.singletonList(repository));
         given(easyExtensionService.loadEasyExtensionsAtStartup()).willReturn(Boolean.TRUE);
         easyCoreTenantListener.afterTenantStartUp(currentTenant);
-        verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(REPOSITORY_CODE, null);
+        verify(easyExtensionService, atLeastOnce()).reloadEasyExtensions(REPOSITORY_CODE, null, null);
     }
 }

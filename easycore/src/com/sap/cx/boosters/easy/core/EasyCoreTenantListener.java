@@ -51,7 +51,7 @@ public class EasyCoreTenantListener implements TenantListener {
         if (easyExtensionService.loadEasyExtensionsAtStartup()) {
             repositoryDao.find(Map.of(RepositoryModel.VALIDATED, Boolean.TRUE)).stream().forEach(repository -> {
                 try {
-                    easyExtensionService.reloadEasyExtensions(repository.getCode(), null);
+                    easyExtensionService.reloadEasyExtensions(repository.getCode(), null, null);
                 } catch (EasyCoreException exception) {
                     LOG.debug("Error while loading easy extensions at tenant startup for repository '{}'",
                             repository.getCode(), exception);

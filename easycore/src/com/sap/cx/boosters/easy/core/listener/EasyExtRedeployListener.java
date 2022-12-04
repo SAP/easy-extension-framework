@@ -13,6 +13,7 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.apache.commons.configuration.Configuration;
 import org.slf4j.Logger;
@@ -29,9 +30,6 @@ import java.util.Map;
 public class EasyExtRedeployListener extends AbstractEventListener<EasyExtensionUpdateEvent> {
 
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final String CLUSTER_ID = "cluster.id";
-
-    private ConfigurationService configurationService;
 
     private EasyExtensionService easyExtensionService;
 
@@ -39,7 +37,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 
     private EasyExtensionInstaller easyExtensionInstaller;
 
-    private UserService userService;
+    private KeyGenerator easyExtensionDeploymentIdGenerator;
 
 
     /**
@@ -49,11 +47,6 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
      */
     @Override
     protected void onEvent(final EasyExtensionUpdateEvent event) {
-        final Configuration c = configurationService.getConfiguration();
-        if (event.getClusterId().equals(c.getString(CLUSTER_ID))) {
-            //For the same node id, no action required.
-            return;
-        }
 
         final List<RepositoryModel> repoList = repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()));
         repoList.stream().findFirst().ifPresent(repo -> {
@@ -61,15 +54,14 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
                 if (event.getEventType().equals(UpdateEventType.CONFIG_UPDATE)) {
                     easyExtensionService.updateRepository(repo.getCode());
                 } else {
-                    if (null != event.getEventOwner()) {
-                        userService.setCurrentUser(userService.getUserForUID(event.getEventOwner()));
-                    }
+
                     if (event.getEventType().equals(UpdateEventType.REDEPLOY_REPOSITORY)) {
-                        easyExtensionService.reloadEasyExtensions(repo.getCode(), event.getGlobalDeploymentId());
+                        easyExtensionService.reloadEasyExtensions(repo.getCode(), event.getGlobalDeploymentId(), event.getEventOwner());
                     } else if (event.getEventType() == UpdateEventType.REDEPLOY_EXTENSION) {
-                        EasyExtensionReloadParameters parameters =
-                                EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true)
-                                        .withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withGlobalEventId(event.getGlobalDeploymentId());
+                        EasyExtensionReloadParameters parameters = EasyExtensionReloadParameters.instance()
+                                .withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true)
+                                .withLoadBeansEnabled(true).withGlobalEventId(event.getGlobalDeploymentId())
+                                .withUserId(event.getEventOwner());
                         easyExtensionInstaller.loadEasyExtension(repo.getCode(), event.getExtensionId(), parameters);
                     }
                 }
@@ -77,15 +69,6 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
                 LOG.error("Error occurred while executing redeploy listener!", ex);
             }
         });
-    }
-
-    /**
-     * Sets configuration service.
-     *
-     * @param configurationService the configuration service
-     */
-    public void setConfigurationService(ConfigurationService configurationService) {
-        this.configurationService = configurationService;
     }
 
     /**
@@ -115,12 +98,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
         this.easyExtensionInstaller = easyExtensionInstaller;
     }
 
-    /**
-     * Sets user service.
-     *
-     * @param userService the user service
-     */
-    public void setUserService(UserService userService) {
-        this.userService = userService;
+    public void setEasyExtensionDeploymentIdGenerator(KeyGenerator easyExtensionDeploymentIdGenerator) {
+        this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
     }
 }
