@@ -5,9 +5,3 @@ INSERT_UPDATE BackofficeRole;uid[unique=true];name;locName[lang=en];authorities
 INSERT_UPDATE UserGroup;uid[unique=true];name;locName;groups(uid)
 ;easyspabackofficegroup;Easy SPA Backoffice Group;Easy SPA Backoffice Group;employeegroup,easyspabackofficerole
 ;easyspabackofficeadmingroup;Easy SPA Backoffice Admin Group;Easy SPA Backoffice Admin Group;easyspabackofficeadminrole
-
-INSERT_UPDATE Employee;uid[unique=true];name;displayName;groups(uid);loginDisabled[default=true];backOfficeLoginDisabled[default=true]
-;easyspabackofficeuser;Easy SPA Backoffice User;Easy SPA Backoffice User;easyspabackofficegroup
-
-UPDATE Employee;uid[unique=true];groups(uid)[mode=append]
-;admin;easyspabackofficeadmingroup
