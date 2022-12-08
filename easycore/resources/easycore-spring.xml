@@ -62,8 +62,8 @@
           parent="abstractEventListener">
         <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="repositoryDao" ref="repositoryGenericDao"/>
+        <property name="clusterService" ref="clusterService"/>
         <property name="easyExtensionInstaller" ref="easyExtensionInstaller"/>
-        <property name="easyExtensionDeploymentIdGenerator" ref="easyExtensionDeploymentIdGenerator"/>
     </bean>
 
     <bean name="repositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
