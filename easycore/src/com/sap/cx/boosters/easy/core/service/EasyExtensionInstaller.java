@@ -41,13 +41,17 @@ public interface EasyExtensionInstaller {
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
+     *
+     * @throws EasyCoreException the easy core exception
      */
-    void uninstallEasyExtension(String repositoryCode, String extensionId);
+    void uninstallEasyExtension(String repositoryCode, String extensionId) throws EasyCoreException;
 
     /**
      * Uninstall easy extension.
      *
      * @param easyExtension the easy extension
+     *
+     * @throws EasyCoreException the easy core exception
      */
-    void uninstallEasyExtension(EasyExtension easyExtension);
+    void uninstallEasyExtension(EasyExtension easyExtension) throws EasyCoreException;
 }

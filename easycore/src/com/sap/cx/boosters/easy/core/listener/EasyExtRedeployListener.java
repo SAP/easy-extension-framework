@@ -10,12 +10,9 @@ import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
-import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
-import de.hybris.platform.servicelayer.user.UserService;
-import org.apache.commons.configuration.Configuration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,8 +34,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 
     private EasyExtensionInstaller easyExtensionInstaller;
 
-    private KeyGenerator easyExtensionDeploymentIdGenerator;
-
+    private ClusterService clusterService;
 
     /**
      * This method is called by and processes the given event.
@@ -47,7 +43,9 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
      */
     @Override
     protected void onEvent(final EasyExtensionUpdateEvent event) {
-
+        if(clusterService.isClusteringEnabled() && event.getClusterId() == clusterService.getClusterId()){
+            return;
+        }
         final List<RepositoryModel> repoList = repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()));
         repoList.stream().findFirst().ifPresent(repo -> {
             try {
@@ -98,7 +96,9 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
         this.easyExtensionInstaller = easyExtensionInstaller;
     }
 
-    public void setEasyExtensionDeploymentIdGenerator(KeyGenerator easyExtensionDeploymentIdGenerator) {
-        this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
+    @Override
+    public void setClusterService(ClusterService clusterService) {
+        super.setClusterService(clusterService);
+        this.clusterService = clusterService;
     }
 }

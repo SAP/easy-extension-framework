@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easytype.collection.service.EasyCollectionService;
 import com.sap.cx.boosters.easytype.enumeration.service.EasyEnumService;
 import com.sap.cx.boosters.easytype.itemtype.service.EasyItemTypeService;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
+import org.apache.commons.collections.CollectionUtils;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -42,9 +43,15 @@ public class EasyTypeServiceImpl implements EasyTypeService {
             JSONArray collectionTypes = (JSONArray) definitions.get("collectiontypes");
             JSONArray easyItemTypes = (JSONArray) definitions.get("itemtypes");
 
-            enumTypes.forEach(easyEnumService::createOrUpdate);
-            collectionTypes.forEach(easyCollectionService::createOrUpdate);
-            easyItemTypes.forEach(easyItemTypeService::createOrUpdate);
+            if(CollectionUtils.isNotEmpty(enumTypes)) {
+                enumTypes.forEach(easyEnumService::createOrUpdate);
+            }
+            if(CollectionUtils.isNotEmpty(collectionTypes)) {
+                collectionTypes.forEach(easyCollectionService::createOrUpdate);
+            }
+            if(CollectionUtils.isNotEmpty(easyItemTypes)) {
+                easyItemTypes.forEach(easyItemTypeService::createOrUpdate);
+            }
 
         } catch (IOException | ParseException e) {
             LOG.error("Error occurred", e);

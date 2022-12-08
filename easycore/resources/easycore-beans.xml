@@ -94,6 +94,7 @@
 	<enum class="com.sap.cx.boosters.easy.core.enums.UpdateEventType">
 		<value>REDEPLOY_REPOSITORY</value>
 		<value>REDEPLOY_EXTENSION</value>
+		<value>UNINSTALL_EXTENSION</value>
 		<value>CONFIG_UPDATE</value>
 	</enum>
 
@@ -122,7 +123,7 @@
 
 	<bean class="com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">
 		<description>The cluster aware event to update easy extensions across cluster</description>
-		<property name="clusterId" type="String" equals="true"/>
+		<property name="clusterId" type="int" equals="true"/>
 		<property name="eventType" type="com.sap.cx.boosters.easy.core.enums.UpdateEventType" equals="true"/>
 		<property name="repoCode" type="String" equals="true" />
 		<property name="extensionId" type="String" equals="true"/>

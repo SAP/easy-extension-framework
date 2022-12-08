@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
@@ -118,12 +119,12 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
     }
 
     @Override
-    public void uninstallEasyExtension(String repositoryCode, String extensionId) {
+    public void uninstallEasyExtension(String repositoryCode, String extensionId) throws EasyCoreException {
         throw new UnsupportedOperationException("Feature not supported yet");
     }
 
     @Override
-    public void uninstallEasyExtension(EasyExtension easyExtension) {
+    public void uninstallEasyExtension(EasyExtension easyExtension) throws EasyCoreException {
         throw new UnsupportedOperationException("Feature not supported yet");
     }
 
