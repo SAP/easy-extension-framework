@@ -8,7 +8,7 @@ import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
-import com.sap.cx.boosters.easytype.service.EasyTypeSystemService;
+import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import de.hybris.platform.regioncache.region.CacheRegion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
