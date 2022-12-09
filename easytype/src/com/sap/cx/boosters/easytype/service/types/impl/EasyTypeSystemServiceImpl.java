@@ -2,10 +2,10 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easytype.service.impl;
+package com.sap.cx.boosters.easytype.service.types.impl;
 
-import com.sap.cx.boosters.easytype.EasyTypeService;
-import com.sap.cx.boosters.easytype.service.EasyTypeSystemService;
+import com.sap.cx.boosters.easytype.service.EasyTypeService;
+import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import org.apache.commons.collections.CollectionUtils;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;

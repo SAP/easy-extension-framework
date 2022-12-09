@@ -11,7 +11,7 @@
            http://www.springframework.org/schema/util/spring-util.xsd">
 
     <alias name="easyEnumServiceImpl" alias="easyEnumService"/>
-    <bean id="easyEnumServiceImpl" class="com.sap.cx.boosters.easytype.enumeration.service.impl.EasyEnumServiceImpl">
+    <bean id="easyEnumServiceImpl" class="com.sap.cx.boosters.easytype.service.enumeration.impl.EasyEnumServiceImpl">
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
@@ -20,7 +20,7 @@
 
     <alias name="easyCollectionServiceImpl" alias="easyCollectionService"/>
     <bean id="easyCollectionServiceImpl"
-          class="com.sap.cx.boosters.easytype.collection.service.impl.EasyCollectionServiceImpl">
+          class="com.sap.cx.boosters.easytype.service.collection.impl.EasyCollectionServiceImpl">
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
@@ -29,7 +29,7 @@
 
     <alias name="easyItemTypeServiceImpl" alias="easyItemTypeService"/>
     <bean id="easyItemTypeServiceImpl"
-          class="com.sap.cx.boosters.easytype.itemtype.service.impl.EasyItemTypeServiceImpl">
+          class="com.sap.cx.boosters.easytype.service.itemtype.impl.EasyItemTypeServiceImpl">
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
@@ -41,7 +41,7 @@
     </bean>
 
     <alias name="easyTypeSystemServiceImpl" alias="easyTypeSystemService"/>
-    <bean id="easyTypeSystemServiceImpl" class="com.sap.cx.boosters.easytype.service.impl.EasyTypeSystemServiceImpl">
+    <bean id="easyTypeSystemServiceImpl" class="com.sap.cx.boosters.easytype.service.types.impl.EasyTypeSystemServiceImpl">
         <property name="easyCollectionService" ref="easyCollectionService"/>
         <property name="easyEnumService" ref="easyEnumService"/>
         <property name="easyItemTypeService" ref="easyItemTypeService"/>

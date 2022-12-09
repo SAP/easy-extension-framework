@@ -2,9 +2,9 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easytype.enumeration.service.impl;
+package com.sap.cx.boosters.easytype.service.enumeration.impl;
 
-import com.sap.cx.boosters.easytype.EasyTypeService;
+import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
