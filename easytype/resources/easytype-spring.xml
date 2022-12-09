@@ -40,8 +40,8 @@
         <property name="compareInDatabase" value="#{configurationService.configuration.getBoolean('easy.type.compare.columns.in.database', false)}"/>
     </bean>
 
-    <alias name="easyTypeServiceImpl" alias="easyTypeService"/>
-    <bean id="easyTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.impl.EasyTypeServiceImpl">
+    <alias name="easyTypeSystemServiceImpl" alias="easyTypeSystemService"/>
+    <bean id="easyTypeSystemServiceImpl" class="com.sap.cx.boosters.easytype.service.impl.EasyTypeSystemServiceImpl">
         <property name="easyCollectionService" ref="easyCollectionService"/>
         <property name="easyEnumService" ref="easyEnumService"/>
         <property name="easyItemTypeService" ref="easyItemTypeService"/>
@@ -51,7 +51,7 @@
     <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easytype.registry.impl.DefaultEasyTypesRegistry"/>
 
     <bean id="easyTypeInitHook" class="com.sap.cx.boosters.easytype.hooks.impl.EasyExtensionEasyTypeTaskHook">
-        <property name="easyTypeService" ref="easyTypeService"/>
+        <property name="easyTypeSystemService" ref="easyTypeSystemService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
     </bean>
 

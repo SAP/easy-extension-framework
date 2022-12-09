@@ -4,7 +4,7 @@
 
 package com.sap.cx.boosters.easytype.collection.service.impl;
 
-import com.sap.cx.boosters.easytype.collection.service.EasyCollectionService;
+import com.sap.cx.boosters.easytype.EasyTypeService;
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.enums.TypeOfCollectionEnum;
@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 /**
  * The type Easy collection service.
  */
-public class EasyCollectionServiceImpl implements EasyCollectionService {
+public class EasyCollectionServiceImpl implements EasyTypeService {
     private static final Logger LOG = LoggerFactory.getLogger(EasyCollectionServiceImpl.class);
 
     private ModelService modelService;
