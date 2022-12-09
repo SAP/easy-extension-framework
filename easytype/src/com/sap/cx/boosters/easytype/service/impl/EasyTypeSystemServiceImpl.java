@@ -4,10 +4,8 @@
 
 package com.sap.cx.boosters.easytype.service.impl;
 
-import com.sap.cx.boosters.easytype.collection.service.EasyCollectionService;
-import com.sap.cx.boosters.easytype.enumeration.service.EasyEnumService;
-import com.sap.cx.boosters.easytype.itemtype.service.EasyItemTypeService;
-import com.sap.cx.boosters.easytype.service.EasyTypeService;
+import com.sap.cx.boosters.easytype.EasyTypeService;
+import com.sap.cx.boosters.easytype.service.EasyTypeSystemService;
 import org.apache.commons.collections.CollectionUtils;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -22,14 +20,19 @@ import java.io.IOException;
 /**
  * The type Easy type service.
  */
-public class EasyTypeServiceImpl implements EasyTypeService {
-    private static final Logger LOG = LoggerFactory.getLogger(EasyTypeServiceImpl.class);
+public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
+    private static final Logger LOG = LoggerFactory.getLogger(EasyTypeSystemServiceImpl.class);
 
-    private EasyEnumService easyEnumService;
+    private EasyTypeService easyEnumService;
 
-    private EasyCollectionService easyCollectionService;
+    private EasyTypeService easyCollectionService;
 
-    private EasyItemTypeService easyItemTypeService;
+    private EasyTypeService easyItemTypeService;
+
+    private EasyTypeService easyMapTypeService;
+
+    private EasyTypeService easyRelationsService;
+
 
     @Override
     public void createOrUpdateEasyTypes(String itemDefinitionsLocation) {
@@ -41,16 +44,24 @@ public class EasyTypeServiceImpl implements EasyTypeService {
 
             JSONArray enumTypes = (JSONArray) definitions.get("enumtypes");
             JSONArray collectionTypes = (JSONArray) definitions.get("collectiontypes");
+            JSONArray mapTypes = (JSONArray) definitions.get("maptypes");
             JSONArray easyItemTypes = (JSONArray) definitions.get("itemtypes");
+            JSONArray relations = (JSONArray) definitions.get("relations");
 
-            if(CollectionUtils.isNotEmpty(enumTypes)) {
+            if (CollectionUtils.isNotEmpty(enumTypes)) {
                 enumTypes.forEach(easyEnumService::createOrUpdate);
             }
-            if(CollectionUtils.isNotEmpty(collectionTypes)) {
+            if (CollectionUtils.isNotEmpty(collectionTypes)) {
                 collectionTypes.forEach(easyCollectionService::createOrUpdate);
             }
-            if(CollectionUtils.isNotEmpty(easyItemTypes)) {
+            if (CollectionUtils.isNotEmpty(mapTypes)) {
+                mapTypes.forEach(easyMapTypeService::createOrUpdate);
+            }
+            if (CollectionUtils.isNotEmpty(easyItemTypes)) {
                 easyItemTypes.forEach(easyItemTypeService::createOrUpdate);
+            }
+            if (CollectionUtils.isNotEmpty(relations)) {
+                relations.forEach(easyRelationsService::createOrUpdate);
             }
 
         } catch (IOException | ParseException e) {
@@ -64,7 +75,7 @@ public class EasyTypeServiceImpl implements EasyTypeService {
      *
      * @param easyItemTypeService the easy item type service
      */
-    public void setEasyItemTypeService(EasyItemTypeService easyItemTypeService) {
+    public void setEasyItemTypeService(EasyTypeService easyItemTypeService) {
         this.easyItemTypeService = easyItemTypeService;
     }
 
@@ -73,7 +84,7 @@ public class EasyTypeServiceImpl implements EasyTypeService {
      *
      * @param easyEnumService the easy enum service
      */
-    public void setEasyEnumService(EasyEnumService easyEnumService) {
+    public void setEasyEnumService(EasyTypeService easyEnumService) {
         this.easyEnumService = easyEnumService;
     }
 
@@ -82,7 +93,15 @@ public class EasyTypeServiceImpl implements EasyTypeService {
      *
      * @param easyCollectionService the easy collection service
      */
-    public void setEasyCollectionService(EasyCollectionService easyCollectionService) {
+    public void setEasyCollectionService(EasyTypeService easyCollectionService) {
         this.easyCollectionService = easyCollectionService;
+    }
+
+    public void setEasyMapTypeService(EasyTypeService easyMapTypeService) {
+        this.easyMapTypeService = easyMapTypeService;
+    }
+
+    public void setEasyRelationsService(EasyTypeService easyRelationsService) {
+        this.easyRelationsService = easyRelationsService;
     }
 }

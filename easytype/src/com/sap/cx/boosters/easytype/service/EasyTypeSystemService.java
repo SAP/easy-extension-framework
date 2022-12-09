@@ -7,7 +7,7 @@ package com.sap.cx.boosters.easytype.service;
 /**
  * The interface Easy type service.
  */
-public interface EasyTypeService {
+public interface EasyTypeSystemService {
 
     /**
      * Create or update easy types.
