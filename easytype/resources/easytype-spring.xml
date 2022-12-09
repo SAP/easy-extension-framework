@@ -40,11 +40,19 @@
         <property name="compareInDatabase" value="#{configurationService.configuration.getBoolean('easy.type.compare.columns.in.database', false)}"/>
     </bean>
 
+    <alias name="easyMapTypeServiceImpl" alias="easyMapTypeService"/>
+    <bean id="easyMapTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.maps.impl.EasyMapTypeServiceImpl"/>
+
+    <alias name="easyRelationServiceImpl" alias="easyRelationService"/>
+    <bean id="easyRelationServiceImpl" class="com.sap.cx.boosters.easytype.service.relations.impl.EasyRelationServiceImpl"/>
+
     <alias name="easyTypeSystemServiceImpl" alias="easyTypeSystemService"/>
     <bean id="easyTypeSystemServiceImpl" class="com.sap.cx.boosters.easytype.service.types.impl.EasyTypeSystemServiceImpl">
         <property name="easyCollectionService" ref="easyCollectionService"/>
         <property name="easyEnumService" ref="easyEnumService"/>
         <property name="easyItemTypeService" ref="easyItemTypeService"/>
+        <property name="easyMapTypeService" ref="easyMapTypeService"/>
+        <property name="easyRelationsService" ref="easyRelationService"/>
     </bean>
 
     <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />

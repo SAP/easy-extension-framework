@@ -7,7 +7,7 @@ package com.sap.cx.boosters.easytype.service;
 import org.json.simple.JSONObject;
 
 /**
- * The interface Easy item type service.
+ * The interface Easy type service.
  */
 public interface EasyTypeService {
     /**
