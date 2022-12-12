@@ -45,6 +45,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
+        EasyExtensionTaskResult result = EasyExtensionTaskResult.SUCCESS;
         if (parameters.isLoadBeansEnabled()) {
             try {
                 var contexts = getContexts();
@@ -53,7 +54,14 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
                     final String applicationName = applicationContext.getApplicationName();
                     if (isApplicationIncluded(applicationName)) {
-                        return loadBeans(easyExtension, applicationContext);
+                        EasyExtensionTaskResult resultForContext = loadBeans(easyExtension, applicationContext);
+                        if(result == EasyExtensionTaskResult.SUCCESS){
+                            result = resultForContext;
+                        }else{
+                            if(resultForContext == EasyExtensionTaskResult.ERROR){
+                                result = resultForContext;
+                            }
+                        }
                     }
                 }
             } catch (MultipleCompilationErrorsException exception) {
@@ -62,7 +70,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
         } else {
             LOG.debug("Reload parameters disabled beans loading for easy extension : {}", easyExtension.getId());
         }
-        return EasyExtensionTaskResult.SUCCESS;
+        return result;
     }
 
     private EasyExtensionTaskResult loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
