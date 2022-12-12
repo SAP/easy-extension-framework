@@ -11,7 +11,7 @@
            http://www.springframework.org/schema/util/spring-util.xsd">
 
     <alias name="easyEnumServiceImpl" alias="easyEnumService"/>
-    <bean id="easyEnumServiceImpl" class="com.sap.cx.boosters.easytype.enumeration.service.impl.EasyEnumServiceImpl">
+    <bean id="easyEnumServiceImpl" class="com.sap.cx.boosters.easytype.service.enumeration.impl.EasyEnumServiceImpl">
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
@@ -20,7 +20,7 @@
 
     <alias name="easyCollectionServiceImpl" alias="easyCollectionService"/>
     <bean id="easyCollectionServiceImpl"
-          class="com.sap.cx.boosters.easytype.collection.service.impl.EasyCollectionServiceImpl">
+          class="com.sap.cx.boosters.easytype.service.collection.impl.EasyCollectionServiceImpl">
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
@@ -29,7 +29,7 @@
 
     <alias name="easyItemTypeServiceImpl" alias="easyItemTypeService"/>
     <bean id="easyItemTypeServiceImpl"
-          class="com.sap.cx.boosters.easytype.itemtype.service.impl.EasyItemTypeServiceImpl">
+          class="com.sap.cx.boosters.easytype.service.itemtype.impl.EasyItemTypeServiceImpl">
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
@@ -40,18 +40,26 @@
         <property name="compareInDatabase" value="#{configurationService.configuration.getBoolean('easy.type.compare.columns.in.database', false)}"/>
     </bean>
 
-    <alias name="easyTypeServiceImpl" alias="easyTypeService"/>
-    <bean id="easyTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.impl.EasyTypeServiceImpl">
+    <alias name="easyMapTypeServiceImpl" alias="easyMapTypeService"/>
+    <bean id="easyMapTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.maps.impl.EasyMapTypeServiceImpl"/>
+
+    <alias name="easyRelationServiceImpl" alias="easyRelationService"/>
+    <bean id="easyRelationServiceImpl" class="com.sap.cx.boosters.easytype.service.relations.impl.EasyRelationServiceImpl"/>
+
+    <alias name="easyTypeSystemServiceImpl" alias="easyTypeSystemService"/>
+    <bean id="easyTypeSystemServiceImpl" class="com.sap.cx.boosters.easytype.service.types.impl.EasyTypeSystemServiceImpl">
         <property name="easyCollectionService" ref="easyCollectionService"/>
         <property name="easyEnumService" ref="easyEnumService"/>
         <property name="easyItemTypeService" ref="easyItemTypeService"/>
+        <property name="easyMapTypeService" ref="easyMapTypeService"/>
+        <property name="easyRelationsService" ref="easyRelationService"/>
     </bean>
 
     <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />
     <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easytype.registry.impl.DefaultEasyTypesRegistry"/>
 
     <bean id="easyTypeInitHook" class="com.sap.cx.boosters.easytype.hooks.impl.EasyExtensionEasyTypeTaskHook">
-        <property name="easyTypeService" ref="easyTypeService"/>
+        <property name="easyTypeSystemService" ref="easyTypeSystemService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
     </bean>
 

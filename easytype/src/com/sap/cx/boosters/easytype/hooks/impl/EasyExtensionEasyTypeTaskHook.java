@@ -8,7 +8,7 @@ import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
-import com.sap.cx.boosters.easytype.service.EasyTypeService;
+import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import de.hybris.platform.regioncache.region.CacheRegion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +25,7 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
 
     private static final String EASY_TYPE_JSON_FILENAME = "easytypes.json";
 
-    private EasyTypeService easyTypeService;
+    private EasyTypeSystemService easyTypeSystemService;
 
     private CacheRegion typesystemCacheRegion;
 
@@ -34,7 +34,7 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
         final var easyTypesJSONPath = Paths.get(easyExtension.getPath(), EASY_TYPE_JSON_FILENAME);
         if (Files.exists(easyTypesJSONPath)) {
             try {
-                easyTypeService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
+                easyTypeSystemService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
             } catch (Exception exception) {
                 LOG.error("Error occurred while creating/updating easy types for easy extension {}",
                         easyExtension.getName(), exception);
@@ -55,10 +55,10 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
     /**
      * Sets easy type service.
      *
-     * @param easyTypeService the easy type service
+     * @param easyTypeSystemService the easy type service
      */
-    public void setEasyTypeService(EasyTypeService easyTypeService) {
-        this.easyTypeService = easyTypeService;
+    public void setEasyTypeSystemService(EasyTypeSystemService easyTypeSystemService) {
+        this.easyTypeSystemService = easyTypeSystemService;
     }
 
     /**
