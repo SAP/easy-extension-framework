@@ -4,16 +4,16 @@
 
 package com.sap.cx.boosters.easytype.service;
 
+import org.json.simple.JSONObject;
+
 /**
  * The interface Easy type service.
  */
 public interface EasyTypeService {
-
     /**
-     * Create or update easy types.
+     * Create or update.
      *
-     * @param location the location
+     * @param object the object
      */
-    void createOrUpdateEasyTypes(String location);
-
+    void createOrUpdate(Object object);
 }

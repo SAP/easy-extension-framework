@@ -2,10 +2,10 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easytype.itemtype.service.impl;
+package com.sap.cx.boosters.easytype.service.itemtype.impl;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
-import com.sap.cx.boosters.easytype.itemtype.service.EasyItemTypeService;
+import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
 import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
 import com.sap.cx.boosters.easytype.persistence.impl.EasySQLGeneratorImpl;
@@ -42,7 +42,7 @@ import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.GENERIC_I
 /**
  * The type Easy item type service.
  */
-public class EasyItemTypeServiceImpl implements EasyItemTypeService {
+public class EasyItemTypeServiceImpl implements EasyTypeService {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyItemTypeServiceImpl.class);
 
@@ -258,8 +258,7 @@ public class EasyItemTypeServiceImpl implements EasyItemTypeService {
 
     }
 
-    @Override
-    public String prepareYDeploymentSQL(JSONObject itemTypeJSON) {
+    private String prepareYDeploymentSQL(JSONObject itemTypeJSON) {
         JSONObject deploymentJSON = (JSONObject) itemTypeJSON.get(DEPLOYMENT);
 
         Map<String, String> valuesMap = new HashMap<>();

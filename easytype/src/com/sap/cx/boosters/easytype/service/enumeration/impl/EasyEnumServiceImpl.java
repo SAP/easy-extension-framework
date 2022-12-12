@@ -2,10 +2,10 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easytype.enumeration.service.impl;
+package com.sap.cx.boosters.easytype.service.enumeration.impl;
 
+import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
-import com.sap.cx.boosters.easytype.enumeration.service.EasyEnumService;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
 import de.hybris.platform.core.model.enumeration.EnumerationValueModel;
@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 /**
  * The type Easy enum service.
  */
-public class EasyEnumServiceImpl implements EasyEnumService {
+public class EasyEnumServiceImpl implements EasyTypeService {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyEnumServiceImpl.class);
 
@@ -73,8 +73,7 @@ public class EasyEnumServiceImpl implements EasyEnumService {
         easyTypesRegistry.registerEasyType(enumTypeCode);
     }
 
-    @Override
-    public void createEnumValue(String enumTypeCode, Object object) {
+    private void createEnumValue(String enumTypeCode, Object object) {
         JSONObject enumValueJSON = (JSONObject) object;
         String enumValueCode = enumValueJSON.get(EnumerationValueModel.CODE).toString();
         try {
