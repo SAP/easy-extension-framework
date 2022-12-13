@@ -51,6 +51,7 @@
     <bean id="defaultEasyImportService"
           class="com.sap.cx.boosters.easy.core.service.impl.DefaultEasyImportService">
         <property name="importService" ref="importService"/>
+        <property name="configurationService" ref="configurationService"/>
     </bean>
 
     <bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">

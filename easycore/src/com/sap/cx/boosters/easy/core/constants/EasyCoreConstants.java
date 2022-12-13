@@ -75,6 +75,12 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
      * The constant EASY_IMPEX_FILENAME.
      */
     public static final String EASY_IMPEX_FILENAME = "easy.impex";
+
+    /**
+     * The constant EASY_IMPEX_FILENAME.
+     */
+    public static final String EASY_IMPEX_DIR = "impex";
+
     /**
      * The constant DEFAULT_CLUSTER_ID.
      */
