@@ -335,7 +335,7 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
         } else if (attributeType instanceof CollectionTypeModel) {
             persistenceType = HYBRIS_COMMA_SEPARATED_PKS;
         } else if (attributeType instanceof MapTypeModel) {
-            persistenceType = getPersistenceTypeForAttribute(((MapTypeModel) attributeType).getReturntype());
+            persistenceType = JAVA_IO_SERIALIZABLE;
         } else {
             persistenceType = HYBRIS_PK;
         }
