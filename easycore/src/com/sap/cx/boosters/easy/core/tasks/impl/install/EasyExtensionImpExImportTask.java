@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_IMPEX_DIR;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_IMPEX_FILENAME;
 
 /**
@@ -30,14 +31,24 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
         if (parameters.isInitImpexEnabled()) {
-            final String file = easyExtension.getPath() + File.separator + EASY_IMPEX_FILENAME;
+            var file = easyExtension.getPath() + File.separator + EASY_IMPEX_FILENAME;
             final var impexFile = new File(file);
 
             if (!impexFile.exists()) {
                 LOG.debug("Impex file '{}' doesn't exist in easy extension '{}'.", file, easyExtension.getId());
             } else {
-                easyImportService.importImpexFile(impexFile, false);
+                easyImportService.importImpexFile(easyExtension, impexFile, false);
             }
+
+            final var impexDirectory = new File(easyExtension.getPath() + File.separator + EASY_IMPEX_DIR);
+
+            if (!impexDirectory.exists()) {
+                LOG.debug("The directory '{}' doesn't exist in easy extension '{}'.", impexDirectory.getName(),
+                        easyExtension.getId());
+            } else {
+                easyImportService.importImpExScripts(easyExtension, impexDirectory, false);
+            }
+
         } else {
             LOG.debug("Reload parameters disabled ImpEx import for easy extension : {}", easyExtension.getId());
         }
