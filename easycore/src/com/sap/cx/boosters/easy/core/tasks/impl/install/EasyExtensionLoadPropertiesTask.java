@@ -6,6 +6,8 @@ package com.sap.cx.boosters.easy.core.tasks.impl.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.tasks.common.FilePropertiesLoader;
+import com.sap.cx.boosters.easy.core.tasks.history.PropertiesHistoryManager;
 import com.sap.cx.boosters.easy.core.tasks.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
@@ -30,6 +32,10 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_PRO
 public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadPropertiesTask.class);
 
+    private FilePropertiesLoader filePropertiesLoader;
+
+    private PropertiesHistoryManager propertiesHistoryManager;
+
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
         if (parameters.isInitPropertiesEnabled()) {
@@ -37,7 +43,9 @@ public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
             if (!Files.exists(propertiesFile)) {
                 LOG.debug("'{}' file doesn't exist for easy extension '{}'. Skipping ...", EASY_PROPERTIES_FILENAME, easyExtension.getId());
             } else {
-                for (final Map.Entry<Object, Object> envProp : loadProperties(propertiesFile.toFile()).entrySet()) {
+                for (final Map.Entry<Object, Object> envProp :
+                        filePropertiesLoader.loadProperties(propertiesFile.toFile()).entrySet()) {
+                    propertiesHistoryManager.logToHistory(easyExtension, envProp.getKey().toString());
                     setProperty(envProp.getKey().toString(), envProp.getValue());
                 }
             }
@@ -52,13 +60,11 @@ public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
         Config.setParameter(key, value);
     }
 
-    private Properties loadProperties(final File resource) throws EasyCoreException {
-        try (var reader = new FileInputStream(resource)) {
-            final var props = new Properties();
-            props.load(reader);
-            return props;
-        } catch (final IOException e) {
-            throw new EasyCoreException("Can not load properties from " + resource.getAbsolutePath(), e);
-        }
+    public void setFilePropertiesLoader(FilePropertiesLoader filePropertiesLoader) {
+        this.filePropertiesLoader = filePropertiesLoader;
+    }
+
+    public void setPropertiesHistoryManager(PropertiesHistoryManager propertiesHistoryManager) {
+        this.propertiesHistoryManager = propertiesHistoryManager;
     }
 }
