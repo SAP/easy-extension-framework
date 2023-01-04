@@ -1,3 +1,4 @@
+#
 INSERT_UPDATE BackofficeRole;uid[unique=true];name;locName[lang=en];authorities
 ;easyspabackofficerole;Easy SPA Backoffice Role;Easy SPA Backoffice Role;easyspabackofficerole
 ;easyspabackofficeadminrole;Easy SPA Backoffice Admin Role;Easy SPA Backoffice Role;easyspabackofficeadminrole
