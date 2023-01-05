@@ -23,7 +23,7 @@
 			</sourceElement>
 			<targetElement qualifier="extensions" type="EasyExtension" cardinality="many"
 						   collectiontype="set">
-				<modifiers read="true" write="true" search="true" partof="true" optional="true" />
+				<modifiers read="true" write="true" search="true" optional="true" />
 			</targetElement>
 		</relation>
 	</relations>
