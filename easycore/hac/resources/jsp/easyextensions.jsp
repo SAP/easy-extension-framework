@@ -12,10 +12,9 @@
     <title><spring:message text="${pageTitle}"/></title>
 
     <script type="text/javascript" src='<spring:url value="/static/js/jquery.dataTables.min.js"/>'></script>
-    <link href='https://unpkg.com/@sap-theming/theming-base-content/content/Base/baseLib/sap_fiori_3/css_variables.css'
-          rel='stylesheet'>
-    <link href='https://unpkg.com/fundamental-styles@latest/dist/theming/sap_fiori_3.css' rel='stylesheet'>
-    <link href='https://unpkg.com/fundamental-styles@latest/dist/fundamental-styles.css' rel='stylesheet'>
+    <link href='<spring:url value="/static/css/css_variables.css"/>'rel='stylesheet'>
+    <link href='<spring:url value="/static/css/sap_fiori_3.css"/>' rel='stylesheet'>
+    <link href='<spring:url value="/static/css/fundamental-styles.css"/>' rel='stylesheet'>
     <link id="contextPathHolder" data-contextPath="${pageContext.request.contextPath}"/>
     <link href='<spring:url value="/static/css/index.css"/>' rel="stylesheet">
 
