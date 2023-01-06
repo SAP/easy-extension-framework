@@ -58,7 +58,6 @@ The management of the deployment of extensions is done from `SAP Commerce Cloud 
 - Then you can select an extension to install
 
 A deployment of an *Easy extension* consists on the following operations:
-
 - Load Properties
 - Load Easy Beans
 - Load Easy ImpEx files
@@ -69,6 +68,20 @@ A deployment of an *Easy extension* consists on the following operations:
 - Notify cluster about change
 
 <img src="docs/hac_easy_tabs.png"  width="600">
+
+**Developer tip**
+
+During the development of an Easy extension, you may not want to execute all these operations but maybe only the one that are required so it accelerates the deployment.
+Below is a Groovy script that reloads beans only for *helloworld* extension:
+```Groovy
+user= "admin";
+globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
+repoCode = "easy-extension-samples";
+extensionId = "helloworld";
+
+reloadParameters = com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters.instance().withInitImpexEnabled(false).withInitScriptEnabled(false).withInitPropertiesEnabled(false).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
+easyExtensionInstaller.loadEasyExtension(repoCode, extensionId, reloadParameters);
+```
 
 ## Easy extension
 
