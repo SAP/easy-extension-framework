@@ -29,11 +29,11 @@ With *Easy*, you can implement your customizations as *Easy Extensions* and depl
 
 Easy Repositories can be configured from `SAP Commerce Backoffice` application or by ImpEx. You can find dedicated section in Navigation Pane: `Easy > Easy Core > Repositories`
 
-<img src="docs/bo_nav.png"  width="150">
+<img src="./bo_nav.png"  width="150">
 
 Here you can find list of all configured repositories. To add new one, use standard Backoffice approach, by clicking `+` icon, which opens wizard for Repository creation.
 
-<img src="docs/bo_repo_wizard.png"  width="600">
+<img src="./bo_repo_wizard.png"  width="600">
 
 There is button `Validate`, which will check if GIT configuration is valid. After confirmation it will save data, otherwise shows error.
 
@@ -67,7 +67,7 @@ A deployment of an *Easy extension* consists on the following operations:
 - Update `RepositoryModel` with `EasyExtensionModel` data 
 - Notify cluster about change
 
-<img src="docs/hac_easy_tabs.png"  width="600">
+<img src="./hac_easy_tabs.png"  width="600">
 
 **Developer tip**
 
