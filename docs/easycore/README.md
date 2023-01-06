@@ -148,9 +148,9 @@ You can configure the following properties in your *local.properties* file
 | **easy.applicationcontext.include.enabled**  | **true**  | By default, *Easy beans* are loaded only for  web applications indicated in **easy.applicationcontext.include.list**. By setting this property to **false**, *Easy beans*" will be loaded for all web applications during deployment. Please note, this is recommended to restrict the list of web applications to reduce the time of deployment. |
 | **easy.applicationcontext.include.list**  | **/easyrest** | List all web applications separated by a coma that should load *Easy beans* (ex: */easyrest,/easyreport*).  |
 
-## Development
+## HAC Development
 
-For detailed information about development and extension solution, please read [Developer Guide](./docs/developer_guide.md).
+For detailed information about development and extension solution, please read [Developer Guide](./hac_developer_guide.md).
 
 # License
 Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved. This project is licensed under the Apache Software License, version 2.0 except as noted otherwise in the [LICENSE file](LICENSES/Apache-2.0.txt).
