@@ -59,11 +59,12 @@ The management of the deployment of extensions is done from `SAP Commerce Cloud 
 
 A deployment of an *Easy extension* consists on the following operations:
 
-- Initialize Properties
+- Load Properties
 - Load Easy Beans
-- Initialize Easy Type System
-- Execute Easy Script
 - Load Easy ImpEx files
+- Execute Easy Init task
+- Load Easy Type System
+- Load Backoffice configuration
 - Update `RepositoryModel` with `EasyExtensionModel` data 
 - Notify cluster about change
 
@@ -131,11 +132,17 @@ reader.beans {
 }
 ```
 
-### 5 - Easy Init script
+### 5 - Easy ImpEx
+**easy.impex** contains the ImpEx lines that will be imported each time the *Easy extension* is deployed.
+
+### 6 - Easy Init script
 The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **Init.groovy** and it is expected at the root of Groovy main folder. The name can be changed in the *Easy extension definition file*.
 
-### 6 - Easy ImpEx
-**easy.impex** contains the ImpEx lines that will be imported each time the *Easy extension* is deployed. 
+### 7 - Easy Type System
+See [Easy Type](/docs/easytype/README.md)
+
+### 8 - Easy Backoffice
+See [Easy Backoffice](/docs/easybackoffice/README.md)
 
 ## Advanced properties
 
