@@ -11,9 +11,9 @@ With *Easy*, you can implement your customizations as *Easy Extensions* and depl
 ### Prerequisites
 - SAP Commerce 22.11
 
-### Install Easy extensions
+### Install Easy Extensibility Framework extensions
 
-1. Download [Easy extensions](https://github.tools.sap/cx-boosters/easy-extensibility-framework)
+1. Download [Easy Extensibility Framework extensions](https://github.tools.sap/cx-boosters/easy-extensibility-framework)
 2. Add Easy core extensions to your `localextensions.xml` file:
 ```localextensions.xml
     <extension dir="easycore" />
@@ -29,7 +29,7 @@ With *Easy*, you can implement your customizations as *Easy Extensions* and depl
 
 Easy Repositories can be configured from `SAP Commerce Backoffice` application or by ImpEx. You can find dedicated section in Navigation Pane: `Easy > Easy Core > Repositories`
 
-<img src="./bo_nav.png"  width="150">
+<img src="./bo_nav.png"  width="600">
 
 Here you can find list of all configured repositories. To add new one, use standard Backoffice approach, by clicking `+` icon, which opens wizard for Repository creation.
 
