@@ -1,4 +1,4 @@
-# Developer Guide
+# HAC Developer Guide
 
 ## Introduction
 
