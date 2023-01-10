@@ -68,7 +68,7 @@
     </bean>
 
     <bean name="repositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
-        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyRepositoryModel._TYPECODE }"/>
+        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyRepositoryModel)._TYPECODE }"/>
     </bean>
 
     <bean name="easyEventLogGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
@@ -79,14 +79,14 @@
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyExtensionModel)._TYPECODE }"/>
     </bean>
 
-    <bean id="repositoryValidateInterceptor"
-          class="com.sap.cx.boosters.easy.core.interceptors.RepositoryValidateInterceptor">
+    <bean id="easyGitRepositoryValidateInterceptor"
+          class="com.sap.cx.boosters.easy.core.interceptors.EasyGitRepositoryValidateInterceptor">
         <constructor-arg ref="easyGitService"/>
     </bean>
 
     <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
-        <property name="interceptor" ref="repositoryValidateInterceptor"/>
-        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }"/>
+        <property name="interceptor" ref="easyGitRepositoryValidateInterceptor"/>
+        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel)._TYPECODE }"/>
     </bean>
 
     <util:list id="easyExtensionTaskHooks"
@@ -126,14 +126,14 @@
         <property name="genericSearchService" ref="genericSearchService"/>
     </bean>
 
-    <bean id="repositoryPrepareInterceptor"
-          class="com.sap.cx.boosters.easy.core.interceptors.RepositoryPrepareInterceptor">
+    <bean id="easyRepositoryPrepareInterceptor"
+          class="com.sap.cx.boosters.easy.core.interceptors.EasyRepositoryPrepareInterceptor">
         <property name="easyGitService" ref="easyGitService"/>
     </bean>
 
     <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
-        <property name="interceptor" ref="repositoryPrepareInterceptor"/>
-        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }"/>
+        <property name="interceptor" ref="easyRepositoryPrepareInterceptor"/>
+        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyRepositoryModel)._TYPECODE }"/>
     </bean>
 
     <bean id="easyExtensionLoadInterceptor"

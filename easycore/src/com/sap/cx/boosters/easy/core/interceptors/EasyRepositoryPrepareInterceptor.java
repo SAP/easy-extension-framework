@@ -22,9 +22,9 @@ import java.util.UUID;
 /**
  * The type Repository prepare interceptor.
  */
-public class RepositoryPrepareInterceptor implements PrepareInterceptor<EasyRepositoryModel> {
+public class EasyRepositoryPrepareInterceptor implements PrepareInterceptor<EasyRepositoryModel> {
 
-    private static final Logger LOG = LoggerFactory.getLogger(RepositoryPrepareInterceptor.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRepositoryPrepareInterceptor.class);
 
     private EasyGitService easyGitService;
 
