@@ -5,7 +5,7 @@ package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Utilities;
@@ -55,9 +55,9 @@ public class DefaultEasyGitService implements EasyGitService {
     private ConfigurationService configurationService;
 
     @Override
-    public GIT_STATUS pullRepo(@Nonnull final RepositoryModel repo) throws EasyCoreException {
+    public GIT_STATUS pullRepo(@Nonnull final EasyGitRepositoryModel repo) throws EasyCoreException {
         Objects.requireNonNull(repo, "repository should be set");
-        return pullRepo(repo.getURL(), repo.getBranch(), repo.getLocation(), repo.getLogin(), repo.getSecret());
+        return pullRepo(repo.getUrl(), repo.getBranch(), repo.getLocation(), repo.getLogin(), repo.getSecret());
     }
 
     @Override

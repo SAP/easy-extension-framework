@@ -3,7 +3,7 @@
  */
 package com.sap.cx.boosters.easy.core;
 
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
@@ -25,7 +25,7 @@ public class EasyExecuteOnStartup {
 
     private boolean loadOnStartup;
 
-    private GenericDao<RepositoryModel> repositoryDao;
+    private GenericDao<EasyRepositoryModel> repositoryDao;
 
     /**
      * Execute.
@@ -70,7 +70,7 @@ public class EasyExecuteOnStartup {
      *
      * @param repositoryDao the repository dao
      */
-    public void setRepositoryDao(GenericDao<RepositoryModel> repositoryDao) {
+    public void setRepositoryDao(GenericDao<EasyRepositoryModel> repositoryDao) {
         this.repositoryDao = repositoryDao;
     }
 }

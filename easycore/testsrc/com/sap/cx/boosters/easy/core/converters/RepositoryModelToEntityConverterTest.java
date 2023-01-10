@@ -5,9 +5,11 @@
 package com.sap.cx.boosters.easy.core.converters;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.data.Repository;
+import com.sap.cx.boosters.easy.core.data.EasyGitRepository;
+import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.converters.Converters;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import org.junit.Before;
@@ -32,12 +34,12 @@ import static org.mockito.MockitoAnnotations.initMocks;
 public class RepositoryModelToEntityConverterTest {
 
     @InjectMocks
-    private Converter<RepositoryModel, Repository> converter;
+    private Converter<EasyRepositoryModel, EasyRepository> converter;
 
     @Mock
     private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
 
-    private RepositoryModel model;
+    private EasyGitRepositoryModel model;
 
     private EasyExtensionModel extensionModel;
 
@@ -54,13 +56,13 @@ public class RepositoryModelToEntityConverterTest {
         extensionModel = mock(EasyExtensionModel.class);
         extension = mock(EasyExtension.class);
 
-        model = mock(RepositoryModel.class);
+        model = mock(EasyGitRepositoryModel.class);
 
         doReturn(extension).when(extensionModelToEntityConverter).convert(extensionModel);
         doReturn("repocode").when(model).getCode();
         doReturn("main").when(model).getBranch();
         doReturn("Repo").when(model).getName();
-        doReturn("testURL").when(model).getURL();
+        doReturn("testURL").when(model).getUrl();
         doReturn("test").when(model).getLogin();
         doReturn("testLocation").when(model).getLocation();
         doReturn(true).when(model).getValidated();
@@ -73,11 +75,11 @@ public class RepositoryModelToEntityConverterTest {
     @Test
     public void testConvert() {
         doReturn(Collections.singleton(extensionModel)).when(model).getExtensions();
-        Repository repository = converter.convert(model);
+        EasyGitRepository repository = (EasyGitRepository) converter.convert(model);
         assertNotNull(repository);
         assertEquals(model.getCode(), repository.getCode());
         assertEquals(model.getName(), repository.getName());
-        assertEquals(model.getURL(), repository.getUrl());
+        assertEquals(model.getUrl(), repository.getUrl());
         assertEquals(model.getBranch(), repository.getBranch());
         assertEquals(model.getLogin(), repository.getLogin());
         assertEquals(model.getLocation(), repository.getLocation());
@@ -94,11 +96,11 @@ public class RepositoryModelToEntityConverterTest {
     public void testConvertNoExtensions() {
         doReturn(null).when(model).getExtensions();
 
-        Repository repository = converter.convert(model);
+        EasyGitRepository repository = (EasyGitRepository) converter.convert(model);
         assertNotNull(repository);
         assertEquals(model.getCode(), repository.getCode());
         assertEquals(model.getName(), repository.getName());
-        assertEquals(model.getURL(), repository.getUrl());
+        assertEquals(model.getUrl(), repository.getUrl());
         assertEquals(model.getBranch(), repository.getBranch());
         assertEquals(model.getLogin(), repository.getLogin());
         assertEquals(model.getLocation(), repository.getLocation());
@@ -114,11 +116,11 @@ public class RepositoryModelToEntityConverterTest {
     public void testConvertWithTarget() {
         doReturn(Collections.singleton(extensionModel)).when(model).getExtensions();
 
-        Repository repository = converter.convert(model, Repository.instance());
+        EasyGitRepository repository = (EasyGitRepository) converter.convert(model, EasyGitRepository.instance());
         assertNotNull(repository);
         assertEquals(model.getCode(), repository.getCode());
         assertEquals(model.getName(), repository.getName());
-        assertEquals(model.getURL(), repository.getUrl());
+        assertEquals(model.getUrl(), repository.getUrl());
         assertEquals(model.getBranch(), repository.getBranch());
         assertEquals(model.getLogin(), repository.getLogin());
         assertEquals(model.getLocation(), repository.getLocation());
@@ -135,11 +137,11 @@ public class RepositoryModelToEntityConverterTest {
     public void testConvertWithTargetNoExtensions() {
         doReturn(null).when(model).getExtensions();
 
-        Repository repository = converter.convert(model, Repository.instance());
+        EasyGitRepository repository = (EasyGitRepository) converter.convert(model, EasyGitRepository.instance());
         assertNotNull(repository);
         assertEquals(model.getCode(), repository.getCode());
         assertEquals(model.getName(), repository.getName());
-        assertEquals(model.getURL(), repository.getUrl());
+        assertEquals(model.getUrl(), repository.getUrl());
         assertEquals(model.getBranch(), repository.getBranch());
         assertEquals(model.getLogin(), repository.getLogin());
         assertEquals(model.getLocation(), repository.getLocation());
@@ -155,14 +157,14 @@ public class RepositoryModelToEntityConverterTest {
     public void testConvertAll() {
         doReturn(Collections.singleton(extensionModel)).when(model).getExtensions();
 
-        List<Repository> repositories = Converters.convertAll(Collections.singletonList(model), converter);
+        List<EasyRepository> repositories = Converters.convertAll(Collections.singletonList(model), converter);
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        Repository repository = repositories.get(0);
+        EasyGitRepository repository = (EasyGitRepository) repositories.get(0);
         assertEquals(model.getCode(), repository.getCode());
         assertEquals(model.getName(), repository.getName());
-        assertEquals(model.getURL(), repository.getUrl());
+        assertEquals(model.getUrl(), repository.getUrl());
         assertEquals(model.getBranch(), repository.getBranch());
         assertEquals(model.getLogin(), repository.getLogin());
         assertEquals(model.getLocation(), repository.getLocation());
@@ -179,14 +181,14 @@ public class RepositoryModelToEntityConverterTest {
     public void testConvertAllNoExtensions() {
         doReturn(null).when(model).getExtensions();
 
-        List<Repository> repositories = Converters.convertAll(Collections.singletonList(model), converter);
+        List<EasyRepository> repositories = Converters.convertAll(Collections.singletonList(model), converter);
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        Repository repository = repositories.get(0);
+        EasyGitRepository repository = (EasyGitRepository) repositories.get(0);
         assertEquals(model.getCode(), repository.getCode());
         assertEquals(model.getName(), repository.getName());
-        assertEquals(model.getURL(), repository.getUrl());
+        assertEquals(model.getUrl(), repository.getUrl());
         assertEquals(model.getBranch(), repository.getBranch());
         assertEquals(model.getLogin(), repository.getLogin());
         assertEquals(model.getLocation(), repository.getLocation());

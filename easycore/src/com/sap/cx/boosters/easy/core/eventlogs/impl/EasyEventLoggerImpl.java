@@ -11,7 +11,8 @@ import com.fasterxml.jackson.databind.util.StdDateFormat;
 import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.model.EasyEventLogModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easycore.data.EasyEventData;
 import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
@@ -55,7 +56,7 @@ public class EasyEventLoggerImpl implements EasyEventLogger {
 
     private ModelService modelService;
 
-    private GenericDao<RepositoryModel> repositoryGenericDao;
+    private GenericDao<EasyRepositoryModel> repositoryGenericDao;
 
     private GenericDao<EasyEventLogModel> easyEventLogGenericDao;
 
@@ -109,7 +110,7 @@ public class EasyEventLoggerImpl implements EasyEventLogger {
         List<EasyExtensionModel> extensions =
                 easyExtensionGenericDao.find(Collections.singletonMap(EasyExtensionModel.ID,
                         message.getContextIdentifier()));
-        RepositoryModel repository = extensions.get(0).getRepository();
+        EasyRepositoryModel repository = extensions.get(0).getRepository();
         logStart(message, repository);
     }
 
@@ -124,21 +125,24 @@ public class EasyEventLoggerImpl implements EasyEventLogger {
 
     private void logStartForRepository(EventLogMessage message) {
 
-        List<RepositoryModel> repositories =
-                repositoryGenericDao.find(Collections.singletonMap(RepositoryModel.CODE,
+        List<EasyRepositoryModel> repositories =
+                repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE,
                         message.getContextIdentifier()));
-        RepositoryModel repository = repositories.get(0);
+        EasyRepositoryModel repository = repositories.get(0);
 
         logStart(message, repository);
     }
 
-    private void logStart(EventLogMessage message, RepositoryModel repository) {
+    private void logStart(EventLogMessage message, EasyRepositoryModel repository) {
         EasyEventLogModel logEvent = modelService.create(EasyEventLogModel.class);
         logEvent.setGlobalDeploymentId(message.getGlobalEventId());
         logEvent.setDeploymentId(message.getLocalEventId());
         logEvent.setUser(userService.getCurrentUser());
-        logEvent.setBranch(repository.getBranch());
-        logEvent.setCommit(easyGitService.getCommitId(repository.getLocation()));
+        if(repository instanceof EasyGitRepositoryModel) {
+            EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
+            logEvent.setBranch(gitRepository.getBranch());
+            logEvent.setCommit(easyGitService.getCommitId(repository.getLocation()));
+        }
         logEvent.setDate(Calendar.getInstance().getTime());
         if (clusterService.isClusteringEnabled()) {
             logEvent.setClusterGroups(StringUtils.join(clusterService.getClusterGroups(), ","));
@@ -250,7 +254,7 @@ public class EasyEventLoggerImpl implements EasyEventLogger {
         this.modelService = modelService;
     }
 
-    public void setRepositoryGenericDao(GenericDao<RepositoryModel> repositoryGenericDao) {
+    public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }
 

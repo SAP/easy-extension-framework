@@ -3,7 +3,7 @@
  */
 package de.hybris.platform.hac.controller;
 
-import com.sap.cx.boosters.easy.core.data.Repository;
+import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
@@ -56,7 +56,7 @@ public class EasyExtensionController {
 
     @GetMapping(value = "repositories", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public List<Repository> getRepositories() {
+    public List<EasyRepository> getRepositories() {
         return easyExtensionService.getRepositories();
     }
 

@@ -3,7 +3,7 @@
  */
 package com.sap.cx.boosters.easy.core.service;
 
-import com.sap.cx.boosters.easy.core.data.Repository;
+import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 
@@ -61,9 +61,9 @@ public interface EasyExtensionService {
     /**
      * Retrieves the list of configured repositories
      *
-     * @return the list of configured repositories {@link Repository}
+     * @return the list of configured repositories {@link EasyRepository}
      */
-    List<Repository> getRepositories();
+    List<EasyRepository> getRepositories();
 
     /**
      * Updates the repository with details of extensions and location

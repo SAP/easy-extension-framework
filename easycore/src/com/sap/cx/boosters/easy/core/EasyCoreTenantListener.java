@@ -5,7 +5,7 @@
 package com.sap.cx.boosters.easy.core;
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
 import de.hybris.platform.core.Tenant;
@@ -25,7 +25,7 @@ public class EasyCoreTenantListener implements TenantListener {
     private final Tenant currentTenant;
     private final EasyExtensionService easyExtensionService;
 
-    private final GenericDao<RepositoryModel> repositoryDao;
+    private final GenericDao<EasyRepositoryModel> repositoryDao;
 
     /**
      * Instantiates a new Easy core tenant listener.
@@ -35,7 +35,7 @@ public class EasyCoreTenantListener implements TenantListener {
      * @param repositoryDao        the repository dao
      */
     public EasyCoreTenantListener(final Tenant tenant, final EasyExtensionService easyExtensionService,
-                                  final GenericDao<RepositoryModel> repositoryDao) {
+                                  final GenericDao<EasyRepositoryModel> repositoryDao) {
         this.currentTenant = tenant;
         this.easyExtensionService = easyExtensionService;
         this.repositoryDao = repositoryDao;
@@ -50,7 +50,7 @@ public class EasyCoreTenantListener implements TenantListener {
 
     private void processExtensionReload() {
         if (easyExtensionService.loadEasyExtensionsAtStartup()) {
-            repositoryDao.find(Map.of(RepositoryModel.VALIDATED, Boolean.TRUE)).forEach(repository -> {
+            repositoryDao.find(Map.of(EasyRepositoryModel.VALIDATED, Boolean.TRUE)).forEach(repository -> {
                 try {
                     EasyExtensionReloadParameters parameters =
                             EasyExtensionReloadParameters.instance().withInitImpexEnabled(false)

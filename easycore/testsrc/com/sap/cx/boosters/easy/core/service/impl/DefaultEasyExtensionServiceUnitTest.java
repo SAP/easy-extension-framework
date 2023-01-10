@@ -6,7 +6,8 @@ package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
@@ -46,7 +47,7 @@ public class DefaultEasyExtensionServiceUnitTest {
     private ConfigurationService configurationService;
 
     @Mock
-    private DefaultGenericDao<RepositoryModel> repositoryGenericDao;
+    private DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao;
 
     @Mock
     private ModelService modelService;
@@ -61,7 +62,7 @@ public class DefaultEasyExtensionServiceUnitTest {
     private EasyExtensionTaskHook initHook;
 
     @Mock
-    private RepositoryModel repository;
+    private EasyGitRepositoryModel repository;
 
     @InjectMocks
     private DefaultEasyExtensionService easyExtensionService;
@@ -78,7 +79,7 @@ public class DefaultEasyExtensionServiceUnitTest {
 
         given(repository.getCode()).willReturn("test");
         given(repository.getLocation()).willReturn(Utilities.getPlatformTempDir().getAbsolutePath());
-        given(repositoryGenericDao.find(Map.of(RepositoryModel.CODE, repository.getCode()))).willReturn(Collections.singletonList(repository));
+        given(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, repository.getCode()))).willReturn(Collections.singletonList(repository));
 
     }
 

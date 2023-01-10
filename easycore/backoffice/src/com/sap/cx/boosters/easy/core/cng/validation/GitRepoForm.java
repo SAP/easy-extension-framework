@@ -6,12 +6,8 @@ package com.sap.cx.boosters.easy.core.cng.validation;
 
 import javax.validation.constraints.NotBlank;
 
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
 
 
-/**
- * Backoffice {@link RepositoryModel} validation form.
- */
 public class GitRepoForm
 {
     @NotBlank

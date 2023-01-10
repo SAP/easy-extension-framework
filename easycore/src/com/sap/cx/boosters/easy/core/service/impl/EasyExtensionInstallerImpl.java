@@ -8,7 +8,7 @@ import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.eventlogs.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook;
 import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
@@ -44,7 +44,7 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
 
-    private GenericDao<RepositoryModel> repositoryGenericDao;
+    private GenericDao<EasyRepositoryModel> repositoryGenericDao;
 
     private EasyEventLogger easyEventLogger;
 
@@ -95,8 +95,8 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
         ServicesUtil.validateParameterNotNullStandardMessage("repositoryCode", repositoryCode);
         ServicesUtil.validateParameterNotNullStandardMessage("extensionId", extensionId);
         Map<String, Object> params = new HashMap<>();
-        params.put(RepositoryModel.CODE, repositoryCode);
-        List<RepositoryModel> repositories = repositoryGenericDao.find(params);
+        params.put(EasyRepositoryModel.CODE, repositoryCode);
+        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(params);
         ServicesUtil.validateIfSingleResult(repositories, String.format("Repository with code '%s' not found", repositoryCode), String.format("More than one(%s) repositories found with code '%s'", repositories.size(), repositoryCode));
         params = new HashMap<>();
         params.put(EasyExtensionModel.ID, extensionId);
@@ -160,7 +160,7 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
      *
      * @param repositoryGenericDao the repository generic dao
      */
-    public void setRepositoryGenericDao(GenericDao<RepositoryModel> repositoryGenericDao) {
+    public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }
 

@@ -4,7 +4,7 @@
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Utilities;
@@ -92,8 +92,8 @@ public class DefaultEasyGitServiceTest {
         final String repoBranch = "test";
         final String code = "id";
         final String name = "name";
-        final RepositoryModel repo = new RepositoryModel();
-        repo.setURL(repoURL);
+        final EasyGitRepositoryModel repo = new EasyGitRepositoryModel();
+        repo.setUrl(repoURL);
         repo.setName(name);
         repo.setBranch(repoBranch);
         repo.setCode(code);

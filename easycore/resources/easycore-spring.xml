@@ -68,7 +68,7 @@
     </bean>
 
     <bean name="repositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
-        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.RepositoryModel)._TYPECODE }"/>
+        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyRepositoryModel._TYPECODE }"/>
     </bean>
 
     <bean name="easyEventLogGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">

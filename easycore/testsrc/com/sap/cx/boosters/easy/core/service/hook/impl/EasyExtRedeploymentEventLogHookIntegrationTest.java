@@ -6,7 +6,7 @@ package com.sap.cx.boosters.easy.core.service.hook.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.eventlogs.impl.EasyEventLoggerImpl;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
@@ -33,7 +33,7 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
 
     private EasyExtension easyExtension;
 
-    private RepositoryModel repository;
+    private EasyGitRepositoryModel repository;
 
     @Before
     public void setUp() {
@@ -43,7 +43,7 @@ public class EasyExtRedeploymentEventLogHookIntegrationTest extends Servicelayer
         when(easyGitService.getEasyExtensionsRootDir()).thenReturn("test");
         when(easyGitService.getCommitId("test")).thenReturn("78g8g87th877tg78");
 
-        repository = new RepositoryModel();
+        repository = new EasyGitRepositoryModel();
         repository.setBranch("main");
         repository.setLocation("test");
     }

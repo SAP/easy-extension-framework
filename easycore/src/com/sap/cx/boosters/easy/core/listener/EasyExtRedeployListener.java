@@ -6,7 +6,7 @@ package com.sap.cx.boosters.easy.core.listener;
 
 import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
@@ -30,7 +30,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
 
     private EasyExtensionService easyExtensionService;
 
-    private GenericDao<RepositoryModel> repositoryDao;
+    private GenericDao<EasyRepositoryModel> repositoryDao;
 
     private EasyExtensionInstaller easyExtensionInstaller;
 
@@ -46,7 +46,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
         if(clusterService.isClusteringEnabled() && event.getClusterId() == clusterService.getClusterId()){
             return;
         }
-        final List<RepositoryModel> repoList = repositoryDao.find(Map.of(RepositoryModel.CODE, event.getRepoCode()));
+        final List<EasyRepositoryModel> repoList = repositoryDao.find(Map.of(EasyRepositoryModel.CODE, event.getRepoCode()));
         repoList.stream().findFirst().ifPresent(repo -> {
             try {
                 if (event.getEventType().equals(UpdateEventType.CONFIG_UPDATE)) {
@@ -83,7 +83,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
      *
      * @param repositoryDao the repository dao
      */
-    public void setRepositoryDao(GenericDao<RepositoryModel> repositoryDao) {
+    public void setRepositoryDao(GenericDao<EasyRepositoryModel> repositoryDao) {
         this.repositoryDao = repositoryDao;
     }
 
