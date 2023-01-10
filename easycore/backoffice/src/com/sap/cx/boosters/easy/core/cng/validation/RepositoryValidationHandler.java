@@ -12,7 +12,7 @@ import com.hybris.cockpitng.widgets.configurableflow.FlowActionHandlerAdapter;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +23,7 @@ import static org.zkoss.util.resource.Labels.getLabel;
 
 
 /**
- * Validation handler used for {@link RepositoryModel} creation in Backoffice.
+ * Validation handler used for {@link EasyGitRepositoryModel} creation in Backoffice.
  */
 public class RepositoryValidationHandler implements FlowActionHandler {
 
@@ -39,8 +39,9 @@ public class RepositoryValidationHandler implements FlowActionHandler {
 
     @Override
     public void perform(final CustomType customType, final FlowActionHandlerAdapter adapter, final Map<String, String> parameters) {
-        final RepositoryModel target = adapter.getWidgetInstanceManager().getModel().getValue("newItem", RepositoryModel.class);
-        final String url = target.getURL();
+        final EasyGitRepositoryModel target = adapter.getWidgetInstanceManager().getModel().getValue("newItem",
+                EasyGitRepositoryModel.class);
+        final String url = target.getUrl();
         final String branch = target.getBranch();
         final String login = target.getLogin();
         final String secret = target.getSecret();

@@ -5,7 +5,7 @@
 package com.sap.cx.boosters.easy.core.service.hook.impl;
 
 import com.sap.cx.boosters.easy.core.eventlogs.impl.EasyEventLoggerImpl;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
@@ -49,7 +49,7 @@ public class EasyExtRedeploymentEventLogHookUnitTest {
     private FlexibleSearchService flexibleSearchService;
 
     @Mock
-    private RepositoryModel repository;
+    private EasyGitRepositoryModel repository;
 
     @Before
     public void setUp() throws Exception {

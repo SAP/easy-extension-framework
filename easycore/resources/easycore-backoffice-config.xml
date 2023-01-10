@@ -23,14 +23,67 @@
         <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
             <n:navigation-node id="hmc_navnode_easy" merge-mode="append">
                 <n:navigation-node id="hmc_navnode_easycore" merge-mode="append">
-                    <n:type-node id="hmc_typenode_repository" code="Repository"/>
+                    <n:type-node id="hmc_typenode_repository" code="EasyRepository"/>
                 </n:navigation-node>
             </n:navigation-node>
         </n:explorer-tree>
     </context>
 
-    <context type="Repository">
-        <context component="create-wizard" type="Repository">
+    <context type="EasyRepository">
+        <!-- Simple Search -->
+        <context component="simple-search" merge-by="type" parent="GenericItem">
+            <ss:simple-search>
+                <ss:field name="code"/>
+                <ss:field name="name" />
+            </ss:simple-search>
+        </context>
+
+        <!--Advanced Search-->
+        <context component="advanced-search" merge-by="type" parent="GenericItem">
+            <as:advanced-search>
+                <as:field-list>
+                    <as:field name="code" selected="true" />
+                    <as:field name="name" selected="true" />
+                </as:field-list>
+            </as:advanced-search>
+        </context>
+
+        <!-- Listview configuration -->
+        <context component="listview" parent="GenericItem"  merge-by="type">
+            <list-view:list-view>
+                <list-view:column qualifier="code" position="1"/>
+                <list-view:column qualifier="name" position="2"/>
+            </list-view:list-view>
+        </context>
+        <context component="tree-view" parent="GenericItem">
+            <tree:tree-collection-nodes>
+                <list-view:column qualifier="code" position="1" />
+                <list-view:column qualifier="name" position="2"/>
+            </tree:tree-collection-nodes>
+        </context>
+
+        <context component="editor-area" merge-by="type" parent="GenericItem">
+            <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+                <editorArea:essentials>
+                    <editorArea:essentialSection name="hmc.essential">
+                        <editorArea:attribute qualifier="code" />
+                        <editorArea:attribute qualifier="name" />
+                    </editorArea:essentialSection>
+                </editorArea:essentials>
+            </editorArea:editorArea>
+        </context>
+
+        <context component="base" merge-by="type" parent="GenericItem">
+            <y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:labels>
+                    <y:label>Name</y:label>
+                </y:labels>
+            </y:base>
+        </context>
+    </context>
+
+    <context type="EasyGitRepository">
+        <context component="create-wizard" type="EasyGitRepository">
             <wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="as-repository-create-wizard"
                      title="create.title(ctx.TYPE_CODE)">
                 <wz:prepare id="prepare">
@@ -59,21 +112,17 @@
         </context>
 
         <!-- Simple Search -->
-        <context component="simple-search" merge-by="type" parent="GenericItem">
+        <context component="simple-search" merge-by="type" parent="EasyRepository">
             <ss:simple-search>
-                <ss:field name="code"/>
-                <ss:field name="name" />
                 <ss:field name="login" />
             </ss:simple-search>
         </context>
 
         <!--Advanced Search-->
-        <context component="advanced-search" merge-by="type" parent="GenericItem">
+        <context component="advanced-search" merge-by="type" parent="EasyRepository">
             <as:advanced-search>
                 <as:field-list>
-                    <as:field name="code" selected="true" />
-                    <as:field name="name" selected="true" />
-                    <as:field name="URL" />
+                    <as:field name="url" />
                     <as:field name="branch"/>
                     <as:field name="login" />
                 </as:field-list>
@@ -81,28 +130,22 @@
         </context>
 
         <!-- Listview configuration -->
-        <context component="listview" parent="GenericItem"  merge-by="type">
+        <context component="listview" parent="EasyRepository"  merge-by="type">
             <list-view:list-view>
-                <list-view:column qualifier="code" position="1" />
-                <list-view:column qualifier="name" position="2"/>
-                <list-view:column qualifier="URL" position="3"/>
+                <list-view:column qualifier="url" position="3"/>
             </list-view:list-view>
         </context>
 
-        <context component="tree-view" parent="GenericItem" type="Repository">
+        <context component="tree-view" parent="EasyRepository">
             <tree:tree-collection-nodes>
-                <list-view:column qualifier="code" position="1" />
-                <list-view:column qualifier="name" position="2"/>
                 <list-view:column qualifier="URL" position="3"/>
             </tree:tree-collection-nodes>
         </context>
 
-        <context component="editor-area" merge-by="type" parent="GenericItem">
+        <context component="editor-area" merge-by="type" parent="EasyRepository">
             <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
                 <editorArea:essentials>
                     <editorArea:essentialSection name="hmc.essential">
-                        <editorArea:attribute qualifier="code" />
-                        <editorArea:attribute qualifier="name" />
                         <editorArea:attribute qualifier="URL" />
                         <editorArea:attribute qualifier="branch" />
                     </editorArea:essentialSection>
@@ -114,14 +157,6 @@
                     </editorArea:section>
                 </editorArea:tab>
             </editorArea:editorArea>
-        </context>
-
-        <context component="base" merge-by="type" parent="GenericItem">
-            <y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
-                <y:labels>
-                    <y:label>Name</y:label>
-                </y:labels>
-            </y:base>
         </context>
 
     </context>

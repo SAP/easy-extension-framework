@@ -5,7 +5,7 @@ package com.sap.cx.boosters.easy.core.service;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import org.eclipse.jgit.api.Git;
 
 /**
@@ -14,7 +14,7 @@ import org.eclipse.jgit.api.Git;
 public interface EasyGitService {
 
     /**
-     * Pulls Repository based on configuration data stored in {@link RepositoryModel}
+     * Pulls Repository based on configuration data stored in {@link EasyGitRepositoryModel}
      *
      * @param repo repository model configuration
      *
@@ -22,7 +22,7 @@ public interface EasyGitService {
      *
      * @throws EasyCoreException the easy core exception
      */
-    GIT_STATUS pullRepo(RepositoryModel repo) throws EasyCoreException;
+    GIT_STATUS pullRepo(EasyGitRepositoryModel repo) throws EasyCoreException;
 
     /**
      * Pull repo git status.

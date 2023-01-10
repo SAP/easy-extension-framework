@@ -4,7 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.interceptors;
 
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.InterceptorException;
@@ -22,14 +22,14 @@ import java.util.UUID;
 /**
  * The type Repository prepare interceptor.
  */
-public class RepositoryPrepareInterceptor implements PrepareInterceptor<RepositoryModel> {
+public class RepositoryPrepareInterceptor implements PrepareInterceptor<EasyRepositoryModel> {
 
     private static final Logger LOG = LoggerFactory.getLogger(RepositoryPrepareInterceptor.class);
 
     private EasyGitService easyGitService;
 
     @Override
-    public void onPrepare(RepositoryModel repository, InterceptorContext ctx) throws InterceptorException {
+    public void onPrepare(EasyRepositoryModel repository, InterceptorContext ctx) throws InterceptorException {
 
         if (StringUtils.isBlank(repository.getLocation())) {
 
@@ -47,8 +47,7 @@ public class RepositoryPrepareInterceptor implements PrepareInterceptor<Reposito
     }
 
     private String sanitizeName(@NotBlank final String input) {
-        return StringUtils.substring(
-                Optional.ofNullable(input).map(i -> i.replaceAll("[^A-Za-z0-9]", "")).orElse(UUID.randomUUID().toString()), 0, 10);
+        return Optional.ofNullable(input).map(i -> i.replaceAll("[^A-Za-z0-9]", "")).orElse(UUID.randomUUID().toString());
     }
 
     /**

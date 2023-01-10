@@ -98,15 +98,18 @@
 		<value>CONFIG_UPDATE</value>
 	</enum>
 
-	<bean class="com.sap.cx.boosters.easy.core.data.Repository" template="resources/templates/beans/domain-template.vm">
+	<bean class="com.sap.cx.boosters.easy.core.data.EasyRepository" template="resources/templates/beans/domain-template.vm">
 		<property name="code" type="String" equals="true"/>
 		<property name="name" type="String" equals="true"/>
-		<property name="url" type="String" equals="true"/>
-		<property name="branch" type="String" equals="true"/>
-		<property name="login" type="String" equals="true"/>
 		<property name="validated" type="boolean" equals="true"/>
 		<property name="location" type="String" equals="true"/>
 		<property name="extensions" type="java.util.List&lt;com.sap.cx.boosters.easy.core.data.EasyExtension>" equals="true"/>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.data.EasyGitRepository" extends="com.sap.cx.boosters.easy.core.data.EasyRepository"  template="resources/templates/beans/domain-template.vm">
+		<property name="url" type="String" equals="true"/>
+		<property name="branch" type="String" equals="true"/>
+		<property name="login" type="String" equals="true"/>
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.data.EasyExtension" template="resources/templates/beans/domain-template.vm">

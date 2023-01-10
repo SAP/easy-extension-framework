@@ -6,10 +6,11 @@ package com.sap.cx.boosters.easy.core.service.impl;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.data.Repository;
+import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
-import com.sap.cx.boosters.easy.core.model.RepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
@@ -59,13 +60,13 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     private ConfigurationService configurationService;
 
-    private DefaultGenericDao<RepositoryModel> repositoryGenericDao;
+    private DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao;
 
     private ModelService modelService;
 
     private EasyExtensionInstaller extensionInstaller;
 
-    private Converter<RepositoryModel, Repository> repositoryModelToEntityConverter;
+    private Converter<EasyRepositoryModel, EasyRepository> repositoryModelToEntityConverter;
 
     @Override
     public boolean loadEasyExtensionsAtStartup() {
@@ -87,13 +88,15 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     public synchronized void reloadEasyExtensions(final EasyExtensionReloadParameters reloadParameters, final String repoCode) throws EasyCoreException {
         if (easyEnabled()) {
             LOG.info("Reloading Easy Extensions...");
-            final RepositoryModel repo = getRepositoryByCode(repoCode);
+            final EasyRepositoryModel repo = getRepositoryByCode(repoCode);
             Objects.requireNonNull(repo, String.format("repository with code %s is not found", repoCode));
             if (reloadParameters.isPullRepositoryEnabled()) {
                 LOG.info("Pulling Easy repository...");
-                final GIT_STATUS gitResult = easyGitService.pullRepo(repo);
-                if (!GIT_STATUS.DONE.equals(gitResult)) {
-                    throw new EasyCoreException(gitResult.name());
+                if (repo instanceof EasyGitRepositoryModel) {
+                    final GIT_STATUS gitResult = easyGitService.pullRepo((EasyGitRepositoryModel) repo);
+                    if (!GIT_STATUS.DONE.equals(gitResult)) {
+                        throw new EasyCoreException(gitResult.name());
+                    }
                 }
             }
             if (existsRepoLocation(repo)) {
@@ -108,7 +111,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     private void executeReload(final EasyExtensionReloadParameters reloadParameters,
-                               RepositoryModel repository) throws EasyCoreException {
+                               EasyRepositoryModel repository) throws EasyCoreException {
         int parallelism = ForkJoinPool.getCommonPoolParallelism();
         final var sParallelism = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM);
         if (StringUtils.isNotEmpty(sParallelism)) {
@@ -125,7 +128,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         }
     }
 
-    private List<EasyExtension> parseEasyExtensions(final RepositoryModel repository) throws EasyCoreException {
+    private List<EasyExtension> parseEasyExtensions(final EasyRepositoryModel repository) throws EasyCoreException {
         try (Stream<Path> paths = Files.list(Paths.get(repository.getLocation()))) {
             return paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).map(this::parseEasyExtension).collect(Collectors.toList());
         } catch (IOException exception) {
@@ -174,10 +177,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         }
     }
 
-    private boolean existsRepoLocation(final RepositoryModel repo) {
+    private boolean existsRepoLocation(final EasyRepositoryModel repo) {
         final Path location = Paths.get(repo.getLocation());
         try (var pathContentsStream = Files.list(location)) {
-            return pathContentsStream.count() > 0;
+            return pathContentsStream.findAny().isPresent();
         } catch (IOException exception) {
             return false;
         }
@@ -186,7 +189,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     /**
      * Updates DB with all new detected {@link EasyExtensionModel} in repository folder.
      */
-    private void updateRepository(final RepositoryModel repo, final List<EasyExtension> exList) {
+    private void updateRepository(final EasyRepositoryModel repo, final List<EasyExtension> exList) {
         final Set<EasyExtensionModel> extSet = repo.getExtensions();
         if (!extSet.isEmpty()) {
             modelService.removeAll(extSet);
@@ -250,10 +253,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     @Override
-    public List<Repository> getRepositories() {
-        final List<RepositoryModel> repositories = this.repositoryGenericDao.find();
+    public List<EasyRepository> getRepositories() {
+        final List<EasyRepositoryModel> repositories = this.repositoryGenericDao.find();
         return repositories.stream().map(model -> repositoryModelToEntityConverter.convert(model)).filter(Objects::nonNull)
-                .sorted(Comparator.comparing(Repository::getCode)).collect(Collectors.toList());
+                .sorted(Comparator.comparing(EasyRepository::getCode)).collect(Collectors.toList());
     }
 
 
@@ -268,7 +271,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      *
      * @param repositoryGenericDao the repository generic dao
      */
-    public void setRepositoryGenericDao(DefaultGenericDao<RepositoryModel> repositoryGenericDao) {
+    public void setRepositoryGenericDao(DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }
 
@@ -295,7 +298,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      *
      * @param repositoryModelToEntityConverter the repository model to entity converter
      */
-    public void setRepositoryModelToEntityConverter(Converter<RepositoryModel, Repository> repositoryModelToEntityConverter) {
+    public void setRepositoryModelToEntityConverter(Converter<EasyRepositoryModel, EasyRepository> repositoryModelToEntityConverter) {
         this.repositoryModelToEntityConverter = repositoryModelToEntityConverter;
     }
 
@@ -310,11 +313,13 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public void updateRepository(final String code) throws EasyCoreException {
-        final RepositoryModel repository = getRepositoryByCode(code);
-        GIT_STATUS result = easyGitService.pullRepo(repository);
-        if (GIT_STATUS.DONE.equals(result)) {
-            List<EasyExtension> easyExtensions = this.parseEasyExtensions(repository);
-            this.updateRepository(repository, easyExtensions);
+        final EasyRepositoryModel repository = getRepositoryByCode(code);
+        if (repository instanceof EasyGitRepositoryModel) {
+            GIT_STATUS result = easyGitService.pullRepo((EasyGitRepositoryModel) repository);
+            if (GIT_STATUS.DONE.equals(result)) {
+                List<EasyExtension> easyExtensions = this.parseEasyExtensions(repository);
+                this.updateRepository(repository, easyExtensions);
+            }
         }
     }
 
@@ -325,9 +330,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      *
      * @return the repository by code
      */
-    protected RepositoryModel getRepositoryByCode(final String code) {
-        final List<RepositoryModel> repoList = repositoryGenericDao.find(Map.of(RepositoryModel.CODE, code));
-        final Optional<RepositoryModel> r = repoList.stream().findFirst();
+    protected EasyRepositoryModel getRepositoryByCode(final String code) {
+        final List<EasyRepositoryModel> repoList = repositoryGenericDao.find(Map.of(EasyGitRepositoryModel.CODE, code));
+        final Optional<EasyRepositoryModel> r = repoList.stream().findFirst();
         if (r.isEmpty()) {
             throw new NoSuchElementException(String.format("repository with code: %s does not exist", code));
         }
