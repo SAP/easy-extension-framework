@@ -15,7 +15,7 @@ import de.hybris.platform.servicelayer.interceptor.ValidateInterceptor;
 /**
  * The type Repository validate interceptor.
  */
-public class RepositoryValidateInterceptor implements ValidateInterceptor<EasyGitRepositoryModel> {
+public class EasyGitRepositoryValidateInterceptor implements ValidateInterceptor<EasyGitRepositoryModel> {
     private static final String GIT_REPOSITORY_VALIDATION_FAILED = "GIT repository (code: %s). validation failed with error %s";
     private final EasyGitService easyGitService;
 
@@ -24,7 +24,7 @@ public class RepositoryValidateInterceptor implements ValidateInterceptor<EasyGi
      *
      * @param easyGitService the easy git service
      */
-    public RepositoryValidateInterceptor(final EasyGitService easyGitService) {
+    public EasyGitRepositoryValidateInterceptor(final EasyGitService easyGitService) {
         this.easyGitService = easyGitService;
     }
 
