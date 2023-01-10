@@ -144,16 +144,6 @@ export default class RepoTabs extends LitElement {
                 >
                   Pull from repository
                 </ui5-button>
-                <ui5-button
-                  icon="redo"
-                  class="easy-buttons-margin"
-                  @click=${this.buttonClick}
-                  .disabled=${!repo.validated}
-                  id="redeployExtn-button"
-                  data-url="/easyhac/repository/${repo.code}/redeploy"
-                >
-                  Redeploy Extensions
-                </ui5-button>
               </ui5-busy-indicator>
             </div>
           </ui5-tab>`

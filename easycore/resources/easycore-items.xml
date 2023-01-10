@@ -19,7 +19,7 @@
 		<relation code="EasyRepository2ExtensionRel" localized="false" autocreate="true">
 			<description>one-to-many relation between repository and extension.</description>
 			<sourceElement qualifier="repository" type="EasyRepository" cardinality="one">
-				<modifiers read="true" write="true" />
+				<modifiers read="true" write="true" unique="true" />
 			</sourceElement>
 			<targetElement qualifier="extensions" type="EasyExtension" cardinality="many"
 						   collectiontype="set">
@@ -138,6 +138,13 @@
 					<description>location of extensions groovy test script</description>
 					<modifiers initial="true" write="false" />
 					<persistence type="property" />
+				</attribute>
+				<attribute type="java.lang.Boolean"
+						   qualifier="installed">
+					<description>Indicates if the easy extension is installed</description>
+					<persistence type="property" />
+					<modifiers optional="false"/>
+					<defaultvalue>Boolean.FALSE</defaultvalue>
 				</attribute>
 			</attributes>
 		</itemtype>
