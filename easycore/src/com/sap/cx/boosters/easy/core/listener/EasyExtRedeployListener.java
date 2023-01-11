@@ -9,7 +9,7 @@ import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
@@ -56,7 +56,7 @@ public class EasyExtRedeployListener extends AbstractEventListener<EasyExtension
                     if (event.getEventType().equals(UpdateEventType.REDEPLOY_REPOSITORY)) {
                         easyExtensionService.reloadEasyExtensions(repo.getCode(), event.getGlobalDeploymentId(), event.getEventOwner());
                     } else if (event.getEventType() == UpdateEventType.REDEPLOY_EXTENSION) {
-                        EasyExtensionReloadParameters parameters = EasyExtensionReloadParameters.instance()
+                        EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
                                 .withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true)
                                 .withLoadBeansEnabled(true).withGlobalEventId(event.getGlobalDeploymentId())
                                 .withUserId(event.getEventOwner());

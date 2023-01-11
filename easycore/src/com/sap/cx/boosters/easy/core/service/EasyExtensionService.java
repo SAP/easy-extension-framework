@@ -5,7 +5,7 @@ package com.sap.cx.boosters.easy.core.service;
 
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 
 import java.util.List;
 
@@ -55,7 +55,7 @@ public interface EasyExtensionService {
      *
      * @throws EasyCoreException for any error while reloading the easy extensions
      */
-    void reloadEasyExtensions(final EasyExtensionReloadParameters reloadParameters,
+    void reloadEasyExtensions(final EasyExtensionActionParameters reloadParameters,
                               final String repoCode) throws EasyCoreException;
 
     /**

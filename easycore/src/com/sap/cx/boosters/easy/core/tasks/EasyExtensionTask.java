@@ -5,8 +5,7 @@
 package com.sap.cx.boosters.easy.core.tasks;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 
 /**
@@ -21,8 +20,7 @@ public interface EasyExtensionTask {
      * @param parameters    the parameters
      *
      * @return the easy extension task result
-     *
      */
-    EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionReloadParameters parameters);
+    EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionActionParameters parameters);
 
 }

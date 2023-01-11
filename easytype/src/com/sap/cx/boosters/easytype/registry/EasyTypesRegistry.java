@@ -29,11 +29,25 @@ public interface EasyTypesRegistry {
     void registerClass(String type, Class<?> easyClass);
 
     /**
+     * Unregister class.
+     *
+     * @param type      the type
+     */
+    void unregisterClass(String type);
+
+    /**
      * Register easy type.
      *
      * @param type the type
      */
     void registerEasyType(String type);
+
+    /**
+     * Unregister easy type.
+     *
+     * @param type the type
+     */
+    void unregisterEasyType(String type);
 
     /**
      * Gets easy types.

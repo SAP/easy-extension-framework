@@ -7,7 +7,7 @@ package com.sap.cx.boosters.easy.core;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.TenantListener;
@@ -43,7 +43,7 @@ public class EasyCoreTenantListenerUnitTest {
 
     private EasyRepositoryModel repository;
 
-    private EasyExtensionReloadParameters parameters;
+    private EasyExtensionActionParameters parameters;
 
     @Before
     public void setUp() throws Exception {
@@ -54,7 +54,7 @@ public class EasyCoreTenantListenerUnitTest {
         repository = mock(EasyRepositoryModel.class);
         given(repository.getCode()).willReturn(REPOSITORY_CODE);
         parameters =
-                EasyExtensionReloadParameters.instance()
+                EasyExtensionActionParameters.instance()
                         .withInitImpexEnabled(false)
                         .withInitScriptEnabled(true)
                         .withInitPropertiesEnabled(true)

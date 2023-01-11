@@ -40,7 +40,8 @@ public class EasyExtensionModelToEntityConverterUnitTest {
         model = mock(EasyExtensionModel.class);
         doReturn("testExtension").when(model).getId();
         doReturn("Test Extension").when(model).getName();
-        doReturn("0.0.1").when(model).getVersion();
+        doReturn("4dg89hd@0.0.1").when(model).getAvailableVersion();
+        doReturn("353kj6@0.0.1").when(model).getInstalledVersion();
         doReturn("Test Extension Description").when(model).getDescription();
         doReturn("Init.groovy").when(model).getInit();
         doReturn("testIconPath").when(model).getIcon();
@@ -57,7 +58,8 @@ public class EasyExtensionModelToEntityConverterUnitTest {
         assertNotNull(extension);
         assertEquals(model.getId(), extension.getId());
         assertEquals(model.getName(), extension.getName());
-        assertEquals(model.getVersion(), extension.getVersion());
+        assertEquals(model.getAvailableVersion(), extension.getAvailableVersion());
+        assertEquals(model.getInstalledVersion(), extension.getInstalledVersion());
         assertEquals(model.getDescription(), extension.getDescription());
         assertEquals(model.getInit(), extension.getInit());
         assertEquals(model.getIcon(), extension.getIcon());
@@ -74,7 +76,8 @@ public class EasyExtensionModelToEntityConverterUnitTest {
         assertNotNull(extension);
         assertEquals(model.getId(), extension.getId());
         assertEquals(model.getName(), extension.getName());
-        assertEquals(model.getVersion(), extension.getVersion());
+        assertEquals(model.getAvailableVersion(), extension.getAvailableVersion());
+        assertEquals(model.getInstalledVersion(), extension.getInstalledVersion());
         assertEquals(model.getDescription(), extension.getDescription());
         assertEquals(model.getInit(), extension.getInit());
         assertEquals(model.getIcon(), extension.getIcon());
@@ -95,7 +98,8 @@ public class EasyExtensionModelToEntityConverterUnitTest {
         EasyExtension extension = extensions.get(0);
         assertEquals(model.getId(), extension.getId());
         assertEquals(model.getName(), extension.getName());
-        assertEquals(model.getVersion(), extension.getVersion());
+        assertEquals(model.getAvailableVersion(), extension.getAvailableVersion());
+        assertEquals(model.getInstalledVersion(), extension.getInstalledVersion());
         assertEquals(model.getDescription(), extension.getDescription());
         assertEquals(model.getInit(), extension.getInit());
         assertEquals(model.getIcon(), extension.getIcon());

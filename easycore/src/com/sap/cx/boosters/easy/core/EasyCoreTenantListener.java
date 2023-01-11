@@ -7,7 +7,7 @@ package com.sap.cx.boosters.easy.core;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.TenantListener;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
@@ -52,8 +52,10 @@ public class EasyCoreTenantListener implements TenantListener {
         if (easyExtensionService.loadEasyExtensionsAtStartup()) {
             repositoryDao.find(Map.of(EasyRepositoryModel.VALIDATED, Boolean.TRUE)).forEach(repository -> {
                 try {
-                    EasyExtensionReloadParameters parameters =
-                            EasyExtensionReloadParameters.instance().withInitImpexEnabled(false)
+                    EasyExtensionActionParameters parameters =
+                            EasyExtensionActionParameters.instance()
+                                    .withPullRepositoryEnabled(false)
+                                    .withInitImpexEnabled(false)
                                     .withInitPropertiesEnabled(true)
                                     .withInitScriptEnabled(true)
                                     .withLoadBeansEnabled(true);

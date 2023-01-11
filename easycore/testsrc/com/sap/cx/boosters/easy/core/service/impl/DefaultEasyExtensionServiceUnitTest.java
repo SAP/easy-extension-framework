@@ -10,7 +10,7 @@ import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
@@ -71,8 +71,8 @@ public class DefaultEasyExtensionServiceUnitTest {
     public void setUp() throws Exception {
         easyExtensionService = new DefaultEasyExtensionService();
         initMocks(this);
-        doNothing().when(initHook).beforeInit(any(), any());
-        doNothing().when(initHook).afterInit(any(), any());
+        doNothing().when(initHook).before(any(), any());
+        doNothing().when(initHook).after(any(), any());
         given(configurationService.getConfiguration()).willReturn(configuration);
         given(easyExtensionDeploymentIdGenerator.generate()).willReturn("globalId");
         doNothing().when(modelService).save(any());
@@ -123,7 +123,7 @@ public class DefaultEasyExtensionServiceUnitTest {
     public void testReloadEasyExtensionsWithParameters_EasyDisabled() throws EasyCoreException {
         given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.FALSE);
 
-        easyExtensionService.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepositoryEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(easyExtensionDeploymentIdGenerator.generate().toString()), repository.getCode());
+        easyExtensionService.reloadEasyExtensions(EasyExtensionActionParameters.instance().withPullRepositoryEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(easyExtensionDeploymentIdGenerator.generate().toString()), repository.getCode());
     }
 
     @Test(expected = EasyCoreException.class)
@@ -131,14 +131,14 @@ public class DefaultEasyExtensionServiceUnitTest {
         given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.TRUE);
         given(easyGitService.pullRepo(repository)).willThrow(new EasyCoreException("Error"));
 
-        easyExtensionService.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepositoryEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(easyExtensionDeploymentIdGenerator.generate().toString()), repository.getCode());
+        easyExtensionService.reloadEasyExtensions(EasyExtensionActionParameters.instance().withPullRepositoryEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(easyExtensionDeploymentIdGenerator.generate().toString()), repository.getCode());
     }
 
     @Test
     public void testReloadEasyExtensionsWithParametersWithoutPullRepo() throws EasyCoreException {
         given(configuration.getBoolean(EASY_ENABLED, true)).willReturn(Boolean.TRUE);
         try {
-            easyExtensionService.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepositoryEnabled(false).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(easyExtensionDeploymentIdGenerator.generate().toString()), repository.getCode());
+            easyExtensionService.reloadEasyExtensions(EasyExtensionActionParameters.instance().withPullRepositoryEnabled(false).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(easyExtensionDeploymentIdGenerator.generate().toString()), repository.getCode());
         } catch (IllegalStateException exception) {
             // Possible exception if the test is executed without an active tenant.
         }
@@ -151,7 +151,7 @@ public class DefaultEasyExtensionServiceUnitTest {
         given(easyGitService.pullRepo(repository)).willReturn(EasyCoreConstants.GIT_STATUS.DONE);
 
         try {
-            easyExtensionService.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepositoryEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(easyExtensionDeploymentIdGenerator.generate().toString()), repository.getCode());
+            easyExtensionService.reloadEasyExtensions(EasyExtensionActionParameters.instance().withPullRepositoryEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(easyExtensionDeploymentIdGenerator.generate().toString()), repository.getCode());
         } catch (IllegalStateException exception) {
             // Possible exception if the test is executed without an active tenant.
         }
@@ -164,7 +164,7 @@ public class DefaultEasyExtensionServiceUnitTest {
         given(configuration.getString(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM)).willReturn("2");
         doReturn(EasyCoreConstants.GIT_STATUS.DONE).when(easyGitService).pullRepo(repository);
         try {
-            easyExtensionService.reloadEasyExtensions(EasyExtensionReloadParameters.instance().withPullRepositoryEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(easyExtensionDeploymentIdGenerator.generate().toString()), repository.getCode());
+            easyExtensionService.reloadEasyExtensions(EasyExtensionActionParameters.instance().withPullRepositoryEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withInitScriptEnabled(true).withInitImpexEnabled(true).withGlobalEventId(easyExtensionDeploymentIdGenerator.generate().toString()), repository.getCode());
         } catch (IllegalStateException exception) {
             // Possible exception if the test is executed without an active tenant.
         }

@@ -6,7 +6,7 @@ package com.sap.cx.boosters.easy.core.tasks.impl.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.core.Registry;
 import groovy.lang.Binding;
@@ -28,7 +28,7 @@ EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask {
 
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension,
-                                                EasyExtensionReloadParameters parameters) throws EasyCoreException {
+                                               EasyExtensionActionParameters parameters) throws EasyCoreException {
         if (parameters.isInitScriptEnabled()) {
             final String initRelativeFilePath = easyExtension.getInit();
             if (StringUtils.isEmpty(initRelativeFilePath)) {
