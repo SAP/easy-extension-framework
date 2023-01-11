@@ -1,0 +1,13 @@
+package com.sap.cx.boosters.easy.core.tasks.history;
+
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
+
+import java.util.Properties;
+
+public interface PropertiesHistoryManager {
+
+    void logToHistory(EasyExtension easyExtension, String key);
+
+    void restoreFromHistory(EasyExtension easyExtension, String key);
+
+}

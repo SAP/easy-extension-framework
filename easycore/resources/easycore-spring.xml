@@ -168,8 +168,19 @@
         <property name="userService" ref="userService"/>
     </bean>
 
+    <alias name="filePropertiesLoaderImpl" alias="easyFilePropertiesLoader"/>
+    <bean id="filePropertiesLoaderImpl" class="com.sap.cx.boosters.easy.core.tasks.common.impl.FilePropertiesLoaderImpl"/>
+
+    <alias name="propertiesHistoryManagerImpl" alias="propertiesHistoryManager"/>
+    <bean id="propertiesHistoryManagerImpl" class="com.sap.cx.boosters.easy.core.tasks.history.impl.PropertiesHistoryManagerImpl">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
     <bean id="easyExtensionLoadPropertiesTask"
-          class="com.sap.cx.boosters.easy.core.tasks.impl.install.EasyExtensionLoadPropertiesTask"/>
+          class="com.sap.cx.boosters.easy.core.tasks.impl.install.EasyExtensionLoadPropertiesTask">
+        <property name="filePropertiesLoader" ref="easyFilePropertiesLoader"/>
+        <property name="propertiesHistoryManager" ref="propertiesHistoryManager"/>
+    </bean>
 
     <bean id="easyExtensionLoadBeansTask"
           class="com.sap.cx.boosters.easy.core.tasks.impl.install.EasyExtensionLoadBeansTask">
