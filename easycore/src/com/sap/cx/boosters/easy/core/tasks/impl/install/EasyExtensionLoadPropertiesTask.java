@@ -7,7 +7,7 @@ package com.sap.cx.boosters.easy.core.tasks.impl.install;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.tasks.impl.AbstractEasyExtensionTask;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.util.Config;
 import org.apache.commons.lang3.StringUtils;
@@ -31,7 +31,7 @@ public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadPropertiesTask.class);
 
     @Override
-    public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
+    public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         if (parameters.isInitPropertiesEnabled()) {
             final var propertiesFile = Paths.get(easyExtension.getPath(), EASY_PROPERTIES_FILENAME);
             if (!Files.exists(propertiesFile)) {

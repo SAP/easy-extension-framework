@@ -12,11 +12,12 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook;
 import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
 import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext;
 import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
+import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
@@ -38,9 +39,13 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionInstallerImpl.class);
 
-    private List<EasyExtensionTaskHook> easyExtensionTaskHooks;
+    private List<EasyExtensionTaskHook> easyExtensionInstallTaskHooks;
+
+    private List<EasyExtensionTaskHook> easyExtensionUninstallTaskHooks;
 
     private List<EasyExtensionTask> easyExtensionInstallationTasks;
+
+    private List<EasyExtensionTask> easyExtensionUninstallationTasks;
 
     private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
 
@@ -52,43 +57,29 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     private KeyGenerator easyExtensionDeploymentIdGenerator;
 
+    private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
+
     @Override
-    public void loadEasyExtension(String repositoryCode, String extensionId, EasyExtensionReloadParameters reloadParameters) {
+    public void loadEasyExtension(String repositoryCode, String extensionId, EasyExtensionActionParameters reloadParameters) {
         this.loadEasyExtension(getEasyExtension(repositoryCode, extensionId), reloadParameters);
     }
 
     @Override
-    public void loadEasyExtension(EasyExtension easyExtension, EasyExtensionReloadParameters reloadParameters) {
+    public void loadEasyExtension(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
         LOG.info("Loading Easy Extension {}", easyExtension.getName());
-        if (null != reloadParameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(reloadParameters.getUserId()))) {
-            userService.setCurrentUser(userService.getUserForUID(reloadParameters.getUserId()));
+        if (null != parameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(parameters.getUserId()))) {
+            userService.setCurrentUser(userService.getUserForUID(parameters.getUserId()));
         }
         String localEventId = easyExtensionDeploymentIdGenerator.generate().toString();
-        if (easyEventLogger.shouldLog()) {
-            EventLogMessage logMessage = new EventLogMessage();
-            logMessage.setGlobalEventId(reloadParameters.getGlobalEventId());
-            logMessage.setLocalEventId(localEventId);
-            logMessage.setContextIdentifier(easyExtension.getId());
-            logMessage.setMessage("Deployment for easy extension started.");
-            easyEventLogger.logEvent(EasyEventLogContext.EXTENSION, EasyEventLogType.START, logMessage);
-        }
         final var start = Instant.now();
-        List<EasyExtensionTaskResult> taskResults = new ArrayList<>();
-        taskResults.addAll(beforeInitExtension(easyExtension, reloadParameters));
-        taskResults.addAll(easyExtensionInstallationTasks.stream().map(task -> task.perform(easyExtension, reloadParameters)).toList());
-        taskResults.addAll(afterInitExtension(easyExtension, reloadParameters));
+        logStart(parameters, easyExtension, "Deployment", localEventId );
 
-        if (easyEventLogger.shouldLog() && !taskResults.contains(EasyExtensionTaskResult.ERROR)) {
-            EventLogMessage logMessage = new EventLogMessage();
-            logMessage.setGlobalEventId(reloadParameters.getGlobalEventId());
-            logMessage.setLocalEventId(localEventId);
-            logMessage.setContextIdentifier(easyExtension.getId());
-            final Instant end = Instant.now();
-            final Duration timeElapsed = Duration.between(start, end);
-            logMessage.setMessage(String.format("Easy Extension %s loaded in %s ms", easyExtension.getName(),
-                    timeElapsed.toMillis()));
-            easyEventLogger.logEvent(EasyEventLogContext.EXTENSION, EasyEventLogType.UPDATE, logMessage);
-        }
+        List<EasyExtensionTaskResult> deploymentResults = new ArrayList<>();
+        deploymentResults.addAll(beforeInitExtension(easyExtension, parameters));
+        deploymentResults.addAll(easyExtensionInstallationTasks.stream().map(task -> task.perform(easyExtension, parameters)).toList());
+        deploymentResults.addAll(afterInitExtension(easyExtension, parameters));
+
+        logEnd(parameters, easyExtension, deploymentResults, localEventId, start, "deployed");
     }
 
     private EasyExtension getEasyExtension(String repositoryCode, String extensionId) {
@@ -103,38 +94,91 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
         params.put(EasyExtensionModel.REPOSITORY, repositories.get(0));
         List<EasyExtensionModel> easyExtensions = easyExtensionGenericDao.find(params);
         ServicesUtil.validateIfSingleResult(repositories, String.format("Extension with id '%s' not found", extensionId), String.format("More than one(%s) extensions found with id '%s'", easyExtensions.size(), extensionId));
-        return convert(easyExtensions.get(0));
+        return extensionModelToEntityConverter.convert(easyExtensions.get(0));
     }
 
-    private EasyExtension convert(EasyExtensionModel model) {
-        return EasyExtension.instance().withId(model.getId()).withName(model.getName()).withDescription(model.getDescription()).withInit(model.getInit()).withPath(model.getPath()).withGroovyMainPath(model.getGroovyMainPath()).withGroovyTestPath(model.getGroovyTestPath()).withIcon(model.getIcon()).withVersion(model.getVersion());
+    private List<EasyExtensionTaskResult> beforeInitExtension(EasyExtension easyExtension, EasyExtensionActionParameters reloadParameters) {
+        return easyExtensionInstallTaskHooks.stream().map(hook -> hook.before(easyExtension, reloadParameters)).toList();
     }
 
-    private List<EasyExtensionTaskResult> beforeInitExtension(EasyExtension easyExtension, EasyExtensionReloadParameters reloadParameters) {
-        return easyExtensionTaskHooks.stream().map(hook -> hook.beforeInit(easyExtension, reloadParameters)).toList();
+    private List<EasyExtensionTaskResult> afterInitExtension(EasyExtension easyExtension, EasyExtensionActionParameters reloadParameters) {
+        return easyExtensionInstallTaskHooks.stream().map(hook -> hook.after(easyExtension, reloadParameters)).toList();
     }
 
-    private List<EasyExtensionTaskResult> afterInitExtension(EasyExtension easyExtension, EasyExtensionReloadParameters reloadParameters) {
-        return easyExtensionTaskHooks.stream().map(hook -> hook.afterInit(easyExtension, reloadParameters)).toList();
+    private List<EasyExtensionTaskResult> beforeUninstall(EasyExtension easyExtension,
+                                                  EasyExtensionActionParameters reloadParameters) {
+        return easyExtensionUninstallTaskHooks.stream().map(hook -> hook.before(easyExtension, reloadParameters)).toList();
+    }
+
+    private List<EasyExtensionTaskResult> afterUninstall(EasyExtension easyExtension,
+                                                 EasyExtensionActionParameters reloadParameters) {
+        return easyExtensionUninstallTaskHooks.stream().map(hook -> hook.after(easyExtension, reloadParameters)).toList();
     }
 
     @Override
-    public void uninstallEasyExtension(String repositoryCode, String extensionId) throws EasyCoreException {
-        throw new UnsupportedOperationException("Feature not supported yet");
+    public void uninstallEasyExtension(final String repositoryCode, final String extensionId,
+                                       final EasyExtensionActionParameters parameters) throws EasyCoreException {
+        uninstallEasyExtension(getEasyExtension(repositoryCode, extensionId), parameters);
+    }
+
+    private void logStart(final EasyExtensionActionParameters parameters, final EasyExtension easyExtension,
+                          final String type, final String localEventId) {
+        if (null != parameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(parameters.getUserId()))) {
+            userService.setCurrentUser(userService.getUserForUID(parameters.getUserId()));
+        }
+
+        if (easyEventLogger.shouldLog()) {
+            EventLogMessage logMessage = new EventLogMessage();
+            logMessage.setGlobalEventId(parameters.getGlobalEventId());
+            logMessage.setLocalEventId(localEventId);
+            logMessage.setContextIdentifier(easyExtension.getId());
+            logMessage.setMessage(type + " for easy extension started.");
+            easyEventLogger.logEvent(EasyEventLogContext.EXTENSION, EasyEventLogType.START, logMessage);
+        }
+
+    }
+
+    private void logEnd(final EasyExtensionActionParameters parameters, final EasyExtension easyExtension,
+                        final List<EasyExtensionTaskResult> taskResults, final String localEventId,
+                        final Instant start, String type){
+        if (easyEventLogger.shouldLog() && !taskResults.contains(EasyExtensionTaskResult.ERROR)) {
+            EventLogMessage logMessage = new EventLogMessage();
+            logMessage.setGlobalEventId(parameters.getGlobalEventId());
+            logMessage.setLocalEventId(localEventId);
+            logMessage.setContextIdentifier(easyExtension.getId());
+            final Instant end = Instant.now();
+            final Duration timeElapsed = Duration.between(start, end);
+            logMessage.setMessage(String.format("Easy Extension %s %s in %s ms", easyExtension.getName(), type,
+                    timeElapsed.toMillis()));
+            easyEventLogger.logEvent(EasyEventLogContext.EXTENSION, EasyEventLogType.UPDATE, logMessage);
+        }
     }
 
     @Override
-    public void uninstallEasyExtension(EasyExtension easyExtension) throws EasyCoreException {
-        throw new UnsupportedOperationException("Feature not supported yet");
+    public void uninstallEasyExtension(final EasyExtension easyExtension,
+                                       final EasyExtensionActionParameters parameters) throws EasyCoreException {
+        LOG.info("Uninstalling Easy Extension {}", easyExtension.getName());
+        String localEventId = easyExtensionDeploymentIdGenerator.generate().toString();
+        final var start = Instant.now();
+
+        logStart(parameters, easyExtension, "Uninstallation", localEventId );
+
+        List<EasyExtensionTaskResult> taskResults = new ArrayList<>();
+        taskResults.addAll(beforeUninstall(easyExtension, parameters));
+        taskResults.addAll(easyExtensionUninstallationTasks.stream().map(task -> task.perform(easyExtension,
+                parameters)).toList());
+        taskResults.addAll(afterUninstall(easyExtension, parameters));
+
+        logEnd(parameters, easyExtension, taskResults, localEventId, start, "uninstalled");
     }
 
     /**
-     * Sets init hooks.
+     * Sets install hooks.
      *
-     * @param easyExtensionTaskHooks the init hooks
+     * @param easyExtensionInstallTaskHooks the init hooks
      */
-    public void setEasyExtensionTaskHooks(List<EasyExtensionTaskHook> easyExtensionTaskHooks) {
-        this.easyExtensionTaskHooks = easyExtensionTaskHooks;
+    public void setEasyExtensionInstallTaskHooks(List<EasyExtensionTaskHook> easyExtensionInstallTaskHooks) {
+        this.easyExtensionInstallTaskHooks = easyExtensionInstallTaskHooks;
     }
 
     /**
@@ -179,5 +223,17 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
 
     public void setUserService(UserService userService) {
         this.userService = userService;
+    }
+
+    public void setExtensionModelToEntityConverter(Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter) {
+        this.extensionModelToEntityConverter = extensionModelToEntityConverter;
+    }
+
+    public void setEasyExtensionUninstallTaskHooks(List<EasyExtensionTaskHook> easyExtensionUninstallTaskHooks) {
+        this.easyExtensionUninstallTaskHooks = easyExtensionUninstallTaskHooks;
+    }
+
+    public void setEasyExtensionUninstallationTasks(List<EasyExtensionTask> easyExtensionUninstallationTasks) {
+        this.easyExtensionUninstallationTasks = easyExtensionUninstallationTasks;
     }
 }

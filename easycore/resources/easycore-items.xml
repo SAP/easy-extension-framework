@@ -97,9 +97,12 @@
 					<modifiers initial="true" unique="true" write="false" />
 					<persistence type="property" />
 				</attribute>
-				<attribute type="java.lang.String" qualifier="version">
+				<attribute type="java.lang.String" qualifier="availableVersion">
 					<description>extension version</description>
-					<modifiers initial="true" write="false" />
+					<persistence type="property" />
+				</attribute>
+				<attribute type="java.lang.String" qualifier="installedVersion">
+					<description>extension version</description>
 					<persistence type="property" />
 				</attribute>
 				<attribute type="java.lang.String" qualifier="name">
@@ -139,8 +142,7 @@
 					<modifiers initial="true" write="false" />
 					<persistence type="property" />
 				</attribute>
-				<attribute type="java.lang.Boolean"
-						   qualifier="installed">
+				<attribute type="java.lang.Boolean" qualifier="installed">
 					<description>Indicates if the easy extension is installed</description>
 					<persistence type="property" />
 					<modifiers optional="false"/>

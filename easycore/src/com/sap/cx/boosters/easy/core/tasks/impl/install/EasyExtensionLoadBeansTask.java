@@ -7,7 +7,7 @@ package com.sap.cx.boosters.easy.core.tasks.impl.install;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.spring.HybrisContextLoaderListener;
@@ -44,7 +44,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
     private ConfigurationService configurationService;
 
     @Override
-    public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
+    public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         EasyExtensionTaskResult result = EasyExtensionTaskResult.SUCCESS;
         if (parameters.isLoadBeansEnabled()) {
             try {
@@ -55,10 +55,10 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
                     final String applicationName = applicationContext.getApplicationName();
                     if (isApplicationIncluded(applicationName)) {
                         EasyExtensionTaskResult resultForContext = loadBeans(easyExtension, applicationContext);
-                        if(result == EasyExtensionTaskResult.SUCCESS){
+                        if (result == EasyExtensionTaskResult.SUCCESS) {
                             result = resultForContext;
-                        }else{
-                            if(resultForContext == EasyExtensionTaskResult.ERROR){
+                        } else {
+                            if (resultForContext == EasyExtensionTaskResult.ERROR) {
                                 result = resultForContext;
                             }
                         }

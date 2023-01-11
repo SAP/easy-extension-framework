@@ -16,4 +16,5 @@ public interface EasyTypeService {
      * @param object the object
      */
     void createOrUpdate(Object object);
+
 }

@@ -5,7 +5,7 @@
 package com.sap.cx.boosters.easy.core.service.hook;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 
 /**
@@ -13,22 +13,22 @@ import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
  */
 public interface EasyExtensionTaskHook {
     /**
-     * Before init.
+     * Before.
      *
      * @param easyExtension the easy extension
      * @param parameters    the parameters
      *
      * @return the list
      */
-    EasyExtensionTaskResult beforeInit(EasyExtension easyExtension, EasyExtensionReloadParameters parameters);
+    EasyExtensionTaskResult before(EasyExtension easyExtension, EasyExtensionActionParameters parameters);
 
     /**
-     * After init.
+     * After.
      *
      * @param easyExtension the easy extension
      * @param parameters    the parameters
      *
      * @return the list
      */
-    EasyExtensionTaskResult afterInit(EasyExtension easyExtension, EasyExtensionReloadParameters parameters);
+    EasyExtensionTaskResult after(EasyExtension easyExtension, EasyExtensionActionParameters parameters);
 }

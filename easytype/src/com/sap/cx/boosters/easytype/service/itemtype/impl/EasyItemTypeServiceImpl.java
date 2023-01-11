@@ -60,8 +60,6 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
     private EasySQLGenerator easySQLGenerator;
 
-    private boolean compareInDatabase;
-
     @Override
     public void createOrUpdate(Object object) {
         JSONObject itemTypeJSON = (JSONObject) object;
@@ -335,12 +333,4 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         this.easySQLGenerator = easySQLGenerator;
     }
 
-    /**
-     * Sets compare in database.
-     *
-     * @param compareInDatabase the compare in database
-     */
-    public void setCompareInDatabase(boolean compareInDatabase) {
-        this.compareInDatabase = compareInDatabase;
-    }
 }

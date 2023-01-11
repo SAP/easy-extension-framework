@@ -46,9 +46,25 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
         easyClasses.putIfAbsent(type, easyClass);
     }
 
+    /**
+     * @param type      the type
+     */
+    @Override
+    public void unregisterClass(String type) {
+        easyClasses.remove(type);
+    }
+
     @Override
     public void registerEasyType(String type) {
         easyTypes.add(type);
+    }
+
+    /**
+     * @param type the type
+     */
+    @Override
+    public void unregisterEasyType(String type) {
+        easyTypes.remove(type);
     }
 
     @Override

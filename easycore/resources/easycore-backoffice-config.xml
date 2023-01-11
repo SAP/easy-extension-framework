@@ -97,7 +97,7 @@
                             <wz:property qualifier="URL" />
                             <wz:property qualifier="branch" />
                             <wz:property qualifier="login" />
-                            <wz:property qualifier="secret" />
+                            <wz:property qualifier="secret" editor="com.hybris.cockpitng.editor.defaultpassword"/>
                         </wz:property-list>
                     </wz:content>
                     <wz:navigation id="step1.navigation">

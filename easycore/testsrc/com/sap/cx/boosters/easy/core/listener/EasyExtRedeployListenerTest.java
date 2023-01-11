@@ -10,7 +10,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -269,8 +269,8 @@ public class EasyExtRedeployListenerTest {
                 event.getGlobalDeploymentId(), getReloadParameters());
     }
 
-    private EasyExtensionReloadParameters getReloadParameters() {
-        return EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true)
+    private EasyExtensionActionParameters getReloadParameters() {
+        return EasyExtensionActionParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true)
                 .withInitPropertiesEnabled(true).withLoadBeansEnabled(true);
     }
 

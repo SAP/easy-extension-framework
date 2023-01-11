@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
+import org.apache.commons.lang3.BooleanUtils;
 
 
 /**
@@ -22,10 +23,12 @@ public class EasyExtensionModelToEntityConverter implements Converter<EasyExtens
     @Override
     public EasyExtension convert(final EasyExtensionModel source, final EasyExtension prototype) throws ConversionException {
         ServicesUtil.validateParameterNotNullStandardMessage("source", source);
-        return prototype.withId(source.getId()).withVersion(source.getVersion()).withName(source.getName())
+        return prototype.withId(source.getId()).withAvailableVersion(source.getAvailableVersion())
+                .withInstalledVersion(source.getInstalledVersion()).withName(source.getName())
                 .withIcon(source.getIcon()).withDescription(source.getDescription())
-                .withGroovyMainPath(source.getGroovyMainPath())
-                .withGroovyTestPath(source.getGroovyTestPath()).withInit(source.getInit()).withPath(source.getPath());
+                .withInstalled(BooleanUtils.isTrue(source.getInstalled()))
+                .withGroovyMainPath(source.getGroovyMainPath()).withGroovyTestPath(source.getGroovyTestPath())
+                .withInit(source.getInit()).withPath(source.getPath()).withRepoCode(source.getRepository().getCode());
     }
 
 }

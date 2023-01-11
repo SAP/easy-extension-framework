@@ -9,7 +9,7 @@ import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
@@ -123,7 +123,7 @@ public class EasyExtensionController {
         try {
             String user = userService.getCurrentUser().getUid();
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
-            EasyExtensionReloadParameters parameters = EasyExtensionReloadParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
+            EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
             easyExtensionInstaller.loadEasyExtension(repoCode, id, parameters);
             if (clusterService.isClusteringEnabled()) {
                 LOG.info("Dispatching redeployment request to other cluster nodes...");
@@ -152,7 +152,9 @@ public class EasyExtensionController {
         try {
             String user = userService.getCurrentUser().getUid();
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
-            easyExtensionInstaller.uninstallEasyExtension(repoCode, id);
+            EasyExtensionActionParameters parameters =
+                    EasyExtensionActionParameters.instance().withUninstall(true).withGlobalEventId(globalDeploymentId).withUserId(user);
+            easyExtensionInstaller.uninstallEasyExtension(repoCode, id, parameters);
             if (clusterService.isClusteringEnabled()) {
                 LOG.info("Dispatching uninstallation request to other cluster nodes...");
                 EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();

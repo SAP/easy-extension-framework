@@ -7,9 +7,8 @@ package com.sap.cx.boosters.easy.core.tasks.impl.install;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.service.EasyImportService;
-import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easy.core.tasks.impl.AbstractEasyExtensionTask;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,7 +28,7 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
     private EasyImportService easyImportService;
 
     @Override
-    public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) throws EasyCoreException {
+    public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         if (parameters.isInitImpexEnabled()) {
             var file = easyExtension.getPath() + File.separator + EASY_IMPEX_FILENAME;
             final var impexFile = new File(file);

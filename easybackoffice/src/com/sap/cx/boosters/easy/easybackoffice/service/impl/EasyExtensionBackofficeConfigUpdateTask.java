@@ -6,10 +6,9 @@ package com.sap.cx.boosters.easy.easybackoffice.service.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
 import com.sap.cx.boosters.easy.core.tasks.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.event.EventService;
 import org.slf4j.Logger;
@@ -34,7 +33,7 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
 
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension,
-                                           final EasyExtensionReloadParameters reloadParameters) throws EasyCoreException {
+                                               final EasyExtensionActionParameters reloadParameters) throws EasyCoreException {
         return initBackofficeConfigUpdate(easyExtension);
     }
 
