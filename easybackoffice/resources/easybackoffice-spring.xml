@@ -21,6 +21,7 @@
     <bean id="easyExtensionBackofficeConfigUpdateTask"
           class="com.sap.cx.boosters.easy.easybackoffice.service.impl.EasyExtensionBackofficeConfigUpdateTask">
         <property name="eventService" ref="eventService" />
+        <property name="easyExtensionHelper" ref="easyExtensionHelper"/>
     </bean>
 
     <bean depends-on="easyExtensionInstallationTasks" parent="listMergeDirective">

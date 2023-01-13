@@ -9,7 +9,9 @@ import '@ui5/webcomponents/dist/TableRow';
 import '@ui5/webcomponents/dist/TableCell';
 import '@ui5/webcomponents/dist/Avatar';
 import '@ui5/webcomponents/dist/Icon';
+import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/redo';
+import '@ui5/webcomponents-icons/dist/refresh';
 import '@ui5/webcomponents-icons/dist/undo';
 import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/BusyIndicator';
@@ -103,15 +105,27 @@ export default class RepoExt extends LitElement {
             </ui5-table-cell>
             <ui5-table-cell>${ext.name}</ui5-table-cell>
             <ui5-table-cell>${ext.description}</ui5-table-cell>
-            <ui5-table-cell>${ext.version}</ui5-table-cell>
+            <ui5-table-cell>${ext.availableVersion}</ui5-table-cell>
             <ui5-table-cell>
               <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
                 <ui5-button
-                  icon="redo"
+                  icon="${ext.installed ? 'redo' : 'add'}"
                   class="easy-buttons-margin"
-                  tooltip="Redeploy"
+                  tooltip="${ext.installed ? 'Upgrade to version ' + ext.availableVersion : 'Install version ' + ext.availableVersion}"
+                  @click=${this.buttonClick}
+                  accessible-name-ref="lblInstall"
+                  .disabled=${ext.installedVersion === ext.availableVersion}
+                  design="${ext.installed ? 'Emphasized' : 'Positive'}"
+                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
+                ></ui5-button>
+                <ui5-button
+                  icon="refresh"
+                  class="easy-buttons-margin"
+                  tooltip="Redeploy ${ext.installed ? ext.installedVersion : ''}"
+                  .disabled=${!ext.installed}
                   @click=${this.buttonClick}
                   accessible-name-ref="lblRedeploy"
+                  design="Emphasized"
                   data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/redeploy"
                 ></ui5-button>
                 <ui5-button
@@ -119,6 +133,7 @@ export default class RepoExt extends LitElement {
                   class="easy-buttons-margin"
                   tooltip="Uninstall"
                   design="Negative"
+                  .disabled=${!ext.installed}
                   @click=${this.buttonClick}
                   accessible-name-ref="lblUninstall"
                   data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/uninstall"

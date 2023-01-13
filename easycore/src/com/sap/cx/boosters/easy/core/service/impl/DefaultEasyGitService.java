@@ -163,10 +163,7 @@ public class DefaultEasyGitService implements EasyGitService {
         final var directory = new File(destFolder);
         if (directory.exists()) {
             try (final var git = open(directory)) {
-                var walk = new RevWalk(git.getRepository());
-                ObjectId main = git.getRepository().resolve("main");
-                RevCommit lastCommit = walk.parseCommit(main);
-                return lastCommit.getId().getName();
+                return git.getRepository().findRef(git.getRepository().getBranch()).getObjectId().abbreviate(7).name();
             } catch (IOException exception) {
                 LOG.debug("Error occurred while finding the commit details", exception);
             }

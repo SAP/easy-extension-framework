@@ -115,6 +115,23 @@ public class EasyExtensionController {
         return "configparam.redeploy.ext.event.success";
     }
 
+    @PostMapping("repository/{repoCode}/extension/{id}/install")
+    @ResponseBody
+    public String installExtension(@PathVariable final String repoCode, @PathVariable final String id) {
+
+        LOG.info("Deploying easy extension. Repository code '{}', Extension id: '{}'", repoCode, id);
+        try {
+            String user = userService.getCurrentUser().getUid();
+            String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
+            EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
+            loadExtension(repoCode, id, user, globalDeploymentId, parameters);
+        } catch (EasyCoreException exception) {
+            LOG.error("Error occurred while installing extension!!", exception);
+            return "configparam.redeploy.ext.error";
+        }
+        return "configparam.redeploy.ext.event.success";
+    }
+
     @PostMapping("repository/{repoCode}/extension/{id}/redeploy")
     @ResponseBody
     public String redeployExtension(@PathVariable final String repoCode, @PathVariable final String id) {
@@ -123,25 +140,30 @@ public class EasyExtensionController {
         try {
             String user = userService.getCurrentUser().getUid();
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
-            EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance().withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
-            easyExtensionInstaller.loadEasyExtension(repoCode, id, parameters);
-            if (clusterService.isClusteringEnabled()) {
-                LOG.info("Dispatching redeployment request to other cluster nodes...");
-                EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
-                event.setClusterId(clusterService.getClusterId());
-                event.setEventType(UpdateEventType.REDEPLOY_EXTENSION);
-                event.setRepoCode(repoCode);
-                event.setExtensionId(id);
-                event.setEventOwner(user);
-                event.setGlobalDeploymentId(globalDeploymentId);
-                eventService.publishEvent(event);
-                LOG.info("Dispatched redeployment request to other cluster nodes...");
-            }
+            EasyExtensionActionParameters parameters =
+                    EasyExtensionActionParameters.instance().withInitImpexEnabled(false).withInitScriptEnabled(true).withInitPropertiesEnabled(true).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
+            loadExtension(repoCode, id, user, globalDeploymentId, parameters);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while redeploying extension!!", exception);
             return "configparam.redeploy.ext.error";
         }
         return "configparam.redeploy.ext.event.success";
+    }
+
+    private void loadExtension(String repoCode, String id, String user, String globalDeploymentId, EasyExtensionActionParameters parameters) throws EasyCoreException {
+        easyExtensionInstaller.loadEasyExtension(repoCode, id, parameters);
+        if (clusterService.isClusteringEnabled()) {
+            LOG.info("Dispatching redeployment request to other cluster nodes...");
+            EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
+            event.setClusterId(clusterService.getClusterId());
+            event.setEventType(UpdateEventType.REDEPLOY_EXTENSION);
+            event.setRepoCode(repoCode);
+            event.setExtensionId(id);
+            event.setEventOwner(user);
+            event.setGlobalDeploymentId(globalDeploymentId);
+            eventService.publishEvent(event);
+            LOG.info("Dispatched redeployment request to other cluster nodes...");
+        }
     }
 
     @PostMapping("repository/{repoCode}/extension/{id}/uninstall")

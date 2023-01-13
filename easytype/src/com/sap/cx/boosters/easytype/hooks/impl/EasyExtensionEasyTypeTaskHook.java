@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easytype.hooks.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.helpers.EasyExtensionHelper;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
@@ -29,9 +30,12 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
 
     private CacheRegion typesystemCacheRegion;
 
+    private EasyExtensionHelper easyExtensionHelper;
+
     @Override
     public EasyExtensionTaskResult before(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
-        final var easyTypesJSONPath = Paths.get(easyExtension.getPath(), EASY_TYPE_JSON_FILENAME);
+        final var easyTypesJSONPath = Paths.get(easyExtensionHelper.getInstallationDirectory(easyExtension),
+                EASY_TYPE_JSON_FILENAME);
         if (Files.exists(easyTypesJSONPath)) {
             try {
                 easyTypeSystemService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
@@ -68,5 +72,9 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
      */
     public void setTypesystemCacheRegion(CacheRegion typesystemCacheRegion) {
         this.typesystemCacheRegion = typesystemCacheRegion;
+    }
+
+    public void setEasyExtensionHelper(EasyExtensionHelper easyExtensionHelper) {
+        this.easyExtensionHelper = easyExtensionHelper;
     }
 }

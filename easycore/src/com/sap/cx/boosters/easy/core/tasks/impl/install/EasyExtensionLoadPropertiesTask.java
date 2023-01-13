@@ -39,13 +39,13 @@ public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         if (parameters.isInitPropertiesEnabled()) {
-            final var propertiesFile = Paths.get(easyExtension.getPath(), EASY_PROPERTIES_FILENAME);
+            final var propertiesFile = Paths.get(easyExtensionHelper.getInstallationDirectory(easyExtension), EASY_PROPERTIES_FILENAME);
             if (!Files.exists(propertiesFile)) {
                 LOG.debug("'{}' file doesn't exist for easy extension '{}'. Skipping ...", EASY_PROPERTIES_FILENAME, easyExtension.getId());
             } else {
                 for (final Map.Entry<Object, Object> envProp :
                         filePropertiesLoader.loadProperties(propertiesFile.toFile()).entrySet()) {
-                    propertiesHistoryManager.logToHistory(easyExtension, envProp.getKey().toString());
+                    propertiesHistoryManager.logToHistory(easyExtension, envProp.getKey().toString(), envProp.getValue());
                     setProperty(envProp.getKey().toString(), envProp.getValue());
                 }
             }

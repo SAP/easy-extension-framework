@@ -6,7 +6,7 @@ import java.util.Properties;
 
 public interface PropertiesHistoryManager {
 
-    void logToHistory(EasyExtension easyExtension, String key);
+    void logToHistory(EasyExtension easyExtension, String key, Object value);
 
     void restoreFromHistory(EasyExtension easyExtension, String key);
 

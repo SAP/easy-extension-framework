@@ -6,11 +6,14 @@ package com.sap.cx.boosters.easy.core.tasks.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
+import com.sap.cx.boosters.easy.core.helpers.EasyExtensionHelper;
+import com.sap.cx.boosters.easy.core.tasks.common.EasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 
 public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
+
+    protected EasyExtensionHelper easyExtensionHelper;
 
     @Override
     public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
@@ -25,4 +28,8 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
 
     protected abstract EasyExtensionTaskResult performTask(EasyExtension extension,
                                                            EasyExtensionActionParameters params) throws EasyCoreException;
+
+    public void setEasyExtensionHelper(EasyExtensionHelper easyExtensionHelper) {
+        this.easyExtensionHelper = easyExtensionHelper;
+    }
 }

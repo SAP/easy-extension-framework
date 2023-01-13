@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.interceptors;
 
+import com.sap.cx.boosters.easy.core.helpers.EasyExtensionHelper;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
@@ -28,12 +29,15 @@ public class EasyRepositoryPrepareInterceptor implements PrepareInterceptor<Easy
 
     private EasyGitService easyGitService;
 
+    private EasyExtensionHelper easyExtensionHelper;
+
     @Override
     public void onPrepare(EasyRepositoryModel repository, InterceptorContext ctx) throws InterceptorException {
 
         if (StringUtils.isBlank(repository.getLocation())) {
 
-            final File repoDir = Paths.get(easyGitService.getEasyExtensionsRootDir(), sanitizeName(repository.getCode())).toFile();
+            final File repoDir = Paths.get(easyGitService.getEasyExtensionsRootDir(),
+                    easyExtensionHelper.sanitize(repository.getCode())).toFile();
 
             if (!repoDir.exists()) {
                 if (repoDir.mkdirs()) {
@@ -46,10 +50,6 @@ public class EasyRepositoryPrepareInterceptor implements PrepareInterceptor<Easy
 
     }
 
-    private String sanitizeName(@NotBlank final String input) {
-        return Optional.ofNullable(input).map(i -> i.replaceAll("[^A-Za-z0-9]", "")).orElse(UUID.randomUUID().toString());
-    }
-
     /**
      * Sets easy git service.
      *
@@ -57,5 +57,9 @@ public class EasyRepositoryPrepareInterceptor implements PrepareInterceptor<Easy
      */
     public void setEasyGitService(EasyGitService easyGitService) {
         this.easyGitService = easyGitService;
+    }
+
+    public void setEasyExtensionHelper(EasyExtensionHelper easyExtensionHelper) {
+        this.easyExtensionHelper = easyExtensionHelper;
     }
 }

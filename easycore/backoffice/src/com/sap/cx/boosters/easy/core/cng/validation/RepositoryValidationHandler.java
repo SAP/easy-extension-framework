@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.cng.validation;
 import com.hybris.cockpitng.config.jaxb.wizard.CustomType;
 import com.hybris.cockpitng.util.notifications.NotificationService;
 import com.hybris.cockpitng.util.notifications.event.NotificationEvent;
+import com.hybris.cockpitng.util.notifications.event.NotificationEventTypes;
 import com.hybris.cockpitng.widgets.configurableflow.FlowActionHandler;
 import com.hybris.cockpitng.widgets.configurableflow.FlowActionHandlerAdapter;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
@@ -57,19 +58,19 @@ public class RepositoryValidationHandler implements FlowActionHandler {
                 if (LOG.isInfoEnabled()) {
                     LOG.info(String.format("OK connection to git repository: url: %s, branch: %s", url, branch));
                 }
-                getNotificationService().notifyUser(adapter.getWidgetInstanceManager(), EasyCoreConstants.CONFIG_EASY_BO_VALIDATION,
+                getNotificationService().notifyUser(adapter.getWidgetInstanceManager(), NotificationEventTypes.EVENT_TYPE_GENERAL,
                         NotificationEvent.Level.SUCCESS, getLabel(EasyCoreConstants.CONFIG_EASY_BO_VALIDATION_OK));
                 adapter.done();
             } else {
                 if (LOG.isWarnEnabled()) {
                     LOG.warn(String.format("NOK connection to git repository. Error: %s url: %s, branch: %s", result, url, branch));
                 }
-                getNotificationService().notifyUser(adapter.getWidgetInstanceManager(), EasyCoreConstants.CONFIG_EASY_BO_VALIDATION,
+                getNotificationService().notifyUser(adapter.getWidgetInstanceManager(), NotificationEventTypes.EVENT_TYPE_GENERAL,
                         NotificationEvent.Level.FAILURE, getLabel(EasyCoreConstants.CONFIG_EASY_BO_VALIDATION_ERROR), result);
             }
 
         } catch (EasyCoreException e) {
-            getNotificationService().notifyUser(adapter.getWidgetInstanceManager(), EasyCoreConstants.CONFIG_EASY_BO_VALIDATION,
+            getNotificationService().notifyUser(adapter.getWidgetInstanceManager(), NotificationEventTypes.EVENT_TYPE_GENERAL,
                     NotificationEvent.Level.FAILURE, getLabel(EasyCoreConstants.CONFIG_EASY_BO_VALIDATION_ERROR), e);
         }
         adapter.getWidgetInstanceManager().getModel().setValue("newItem", target);

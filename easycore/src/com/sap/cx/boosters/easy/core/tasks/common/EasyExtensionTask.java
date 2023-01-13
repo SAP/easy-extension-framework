@@ -2,7 +2,7 @@
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
 
-package com.sap.cx.boosters.easy.core.tasks;
+package com.sap.cx.boosters.easy.core.tasks.common;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;

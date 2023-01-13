@@ -11,7 +11,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook;
-import com.sap.cx.boosters.easy.core.tasks.EasyExtensionTask;
+import com.sap.cx.boosters.easy.core.tasks.common.EasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage;
 import com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext;
@@ -73,7 +73,9 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
         String localEventId = easyExtensionDeploymentIdGenerator.generate().toString();
         final var start = Instant.now();
         logStart(parameters, easyExtension, "Deployment", localEventId );
-
+        if(parameters.isInitImpexEnabled()){
+            easyExtension.setInstalledVersion(null);
+        }
         List<EasyExtensionTaskResult> deploymentResults = new ArrayList<>();
         deploymentResults.addAll(beforeInitExtension(easyExtension, parameters));
         deploymentResults.addAll(easyExtensionInstallationTasks.stream().map(task -> task.perform(easyExtension, parameters)).toList());
@@ -133,7 +135,7 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
             logMessage.setLocalEventId(localEventId);
             logMessage.setContextIdentifier(easyExtension.getId());
             logMessage.setMessage(type + " for easy extension started.");
-            easyEventLogger.logEvent(EasyEventLogContext.EXTENSION, EasyEventLogType.START, logMessage);
+            //easyEventLogger.logEvent(EasyEventLogContext.EXTENSION, EasyEventLogType.START, logMessage);
         }
 
     }
@@ -150,7 +152,7 @@ public class EasyExtensionInstallerImpl implements EasyExtensionInstaller {
             final Duration timeElapsed = Duration.between(start, end);
             logMessage.setMessage(String.format("Easy Extension %s %s in %s ms", easyExtension.getName(), type,
                     timeElapsed.toMillis()));
-            easyEventLogger.logEvent(EasyEventLogContext.EXTENSION, EasyEventLogType.UPDATE, logMessage);
+            //easyEventLogger.logEvent(EasyEventLogContext.EXTENSION, EasyEventLogType.UPDATE, logMessage);
         }
     }
 
