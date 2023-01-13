@@ -4,6 +4,7 @@
 package com.sap.cx.boosters.easy.core.service.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.helpers.EasyExtensionHelper;
 import com.sap.cx.boosters.easy.core.service.EasyImportService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.impex.ImportConfig;
@@ -35,12 +36,15 @@ public class DefaultEasyImportService implements EasyImportService {
 
     private ConfigurationService configurationService;
 
+    private EasyExtensionHelper easyExtensionHelper;
+
     @Override
     public void importImpexFile(final EasyExtension easyExtension, final File file, final boolean legacyMode) {
         try (final InputStream stream = new FileInputStream(file)) {
 
             LOG.info("Importing [{}]...", file.getPath());
-            String extensionHeader = String.format("$extensionPath=file://%s %s", easyExtension.getPath(),
+            String extensionHeader = String.format("$extensionPath=file://%s %s",
+                    easyExtensionHelper.getInstallationDirectory(easyExtension),
                     System.lineSeparator());
             InputStream headerInputStream = new ByteArrayInputStream(extensionHeader.getBytes(StandardCharsets.UTF_8));
             SequenceInputStream sequenceInputStream = new SequenceInputStream(headerInputStream, stream);
@@ -116,5 +120,9 @@ public class DefaultEasyImportService implements EasyImportService {
      */
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
+    }
+
+    public void setEasyExtensionHelper(EasyExtensionHelper easyExtensionHelper) {
+        this.easyExtensionHelper = easyExtensionHelper;
     }
 }

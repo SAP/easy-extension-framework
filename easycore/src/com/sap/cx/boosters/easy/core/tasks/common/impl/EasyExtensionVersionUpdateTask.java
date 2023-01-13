@@ -1,10 +1,11 @@
-package com.sap.cx.boosters.easy.core.tasks.impl;
+package com.sap.cx.boosters.easy.core.tasks.common.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.service.EasyGitService;
+import com.sap.cx.boosters.easy.core.tasks.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
@@ -28,41 +29,37 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
 
     private GenericDao<EasyRepositoryModel> repositoryGenericDao;
 
-    private EasyGitService easyGitService;
-
     @Override
     protected EasyExtensionTaskResult performTask(EasyExtension extension, EasyExtensionActionParameters params) {
-        if (StringUtils.equals(extension.getInstalledVersion(), extension.getAvailableVersion())) {
-            LOG.debug("Installed version '{}' and available version '{}' are same", extension.getInstalledVersion(),
-                    extension.getAvailableVersion());
-        } else if (params.isInitImpexEnabled() || params.isUninstall()) {
-            EasyRepositoryModel repository =
-                    repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE,
-                            extension.getRepoCode())).get(0);
-            Map<String, Object> searchParameters = new HashMap<>();
-            searchParameters.put(EasyExtensionModel.ID, extension.getId());
-            searchParameters.put(EasyExtensionModel.REPOSITORY, repository);
-            List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(searchParameters);
-            EasyExtensionModel model = extensions.get(0);
-            if(params.isUninstall()){
-                model.setInstalled(false);
-            }else {
-                model.setInstalledVersion(getExtensionVersion(repository, extension.getAvailableVersion()));
-            }
-
+        if(params.isUninstall()){
+            // From Uninstall process
+            EasyExtensionModel model = getExtensionModel(extension);
+            model.setInstalled(false);
             modelService.save(model);
-        } else {
-            LOG.debug("Version update is not required for extension reloading.");
+        }else{
+            // Installation Process
+            if (params.isInitImpexEnabled()){
+                // Install/Upgrade extension scenario
+                EasyExtensionModel model = getExtensionModel(extension);
+                model.setInstalledVersion(extension.getAvailableVersion());
+                modelService.save(model);
+            }else{
+                // Reload extension scenario
+                LOG.debug("Version update is not required for extension reloading.");
+            }
         }
         return EasyExtensionTaskResult.SUCCESS;
     }
 
-    private String getExtensionVersion(final EasyRepositoryModel repo, final String availableVersion) {
-        if (repo instanceof EasyGitRepositoryModel) {
-            return String.format("%s@%s", easyGitService.getCommitId(repo.getLocation()), availableVersion);
-        } else {
-            return availableVersion;
-        }
+    private EasyExtensionModel getExtensionModel(EasyExtension extension) {
+        EasyRepositoryModel repository =
+                repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE,
+                        extension.getRepoCode())).get(0);
+        Map<String, Object> searchParameters = new HashMap<>();
+        searchParameters.put(EasyExtensionModel.ID, extension.getId());
+        searchParameters.put(EasyExtensionModel.REPOSITORY, repository);
+        List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(searchParameters);
+        return extensions.get(0);
     }
 
     public void setModelService(ModelService modelService) {
@@ -77,7 +74,4 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
         this.repositoryGenericDao = repositoryGenericDao;
     }
 
-    public void setEasyGitService(EasyGitService easyGitService) {
-        this.easyGitService = easyGitService;
-    }
 }

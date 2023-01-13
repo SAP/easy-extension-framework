@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.helpers.EasyExtensionHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -68,6 +69,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     private EasyExtensionInstaller extensionInstaller;
 
     private Converter<EasyRepositoryModel, EasyRepository> repositoryModelToEntityConverter;
+
+    private EasyExtensionHelper easyExtensionHelper;
 
     @Override
     public boolean loadEasyExtensionsAtStartup() {
@@ -146,7 +149,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         return EasyExtension.instance().withId((String) easyJsonMap.get("id"))
                 .withAvailableVersion((String) easyJsonMap.get("version")).withName((String) easyJsonMap.get("name"))
                 .withIcon((String) easyJsonMap.get("icon"))
-                .withDescription((String) easyJsonMap.get("description")).withPath(easyExtensionDir.getAbsolutePath())
+                .withDescription((String) easyJsonMap.get("description")).withPath(easyExtensionDir.getName())
                 .withInit((String) easyJsonMap.get("init")).withGroovyMainPath((String) easyJsonMap.get("groovy_main_path"))
                 .withGroovyTestPath((String) easyJsonMap.get("groovy_test_path"));
 
@@ -174,13 +177,13 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     private void updateRepository(final EasyRepositoryModel repo, final List<EasyExtension> exList) {
         Set<Pair<EasyExtension, EasyExtensionModel>> extensionDomainToModelPairs = mapExtensionDomain(repo.getExtensions(), exList);
         Set<EasyExtensionModel> mExSet = extensionDomainToModelPairs.stream().map(pair -> {
-            EasyExtensionModel model = pair.getValue();
-            EasyExtension domain = pair.getKey();
+            EasyExtensionModel model = pair.getRight();
+            EasyExtension domain = pair.getLeft();
             if (null == model) {
                 model = modelService.create(EasyExtensionModel.class);
             }
             model.setId(domain.getId());
-            model.setAvailableVersion(getExtensionVersion(repo, domain.getAvailableVersion()));
+            model.setAvailableVersion(easyExtensionHelper.formatVersion(repo, domain.getAvailableVersion()));
             model.setName(domain.getName());
             model.setIcon(domain.getIcon());
             model.setDescription(domain.getDescription());
@@ -195,14 +198,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         }).collect(Collectors.toSet());
 
         modelService.saveAll(mExSet);
-    }
-
-    private String getExtensionVersion(final EasyRepositoryModel repo, final String availableVersion) {
-        if (repo instanceof EasyGitRepositoryModel) {
-            return String.format("%s@%s", easyGitService.getCommitId(repo.getLocation()), availableVersion);
-        } else {
-            return availableVersion;
-        }
     }
 
     private Set<Pair<EasyExtension, EasyExtensionModel>> mapExtensionDomain(Set<EasyExtensionModel> extensions, List<EasyExtension> exList) {
@@ -295,6 +290,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             throw new NoSuchElementException(String.format("repository with code: %s does not exist", code));
         }
         return r.get();
+    }
+
+    public void setEasyExtensionHelper(EasyExtensionHelper easyExtensionHelper) {
+        this.easyExtensionHelper = easyExtensionHelper;
     }
 
     private static class EasyForkJoinWorkerThread extends ForkJoinWorkerThread {
