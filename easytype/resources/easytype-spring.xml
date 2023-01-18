@@ -65,7 +65,7 @@
     <bean id="easyTypeInitHook" class="com.sap.cx.boosters.easytype.hooks.impl.EasyExtensionEasyTypeTaskHook">
         <property name="easyTypeSystemService" ref="easyTypeSystemService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
-        <property name="easyExtensionHelper" ref="easyExtensionHelper"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
     <bean depends-on="easyExtensionInstallTaskHooks" parent="listMergeDirective">

@@ -4,11 +4,11 @@
 package de.hybris.platform.hac.controller;
 
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
-import com.sap.cx.boosters.easy.core.enums.UpdateEventType;
-import com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent;
+import com.sap.cx.boosters.easy.core.enums.EasyEventType;
+import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.service.EasyExtensionInstaller;
-import com.sap.cx.boosters.easy.core.service.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventService;
@@ -40,6 +40,9 @@ public class EasyExtensionController {
     private EasyExtensionService easyExtensionService;
 
     @Resource
+    private EasyRepositoryService easyRepositoryService;
+
+    @Resource
     private EventService eventService;
 
     @Resource
@@ -49,15 +52,12 @@ public class EasyExtensionController {
     private UserService userService;
 
     @Resource
-    private EasyExtensionInstaller easyExtensionInstaller;
-
-    @Resource
     private KeyGenerator easyExtensionDeploymentIdGenerator;
 
     @GetMapping(value = "repositories", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<EasyRepository> getRepositories() {
-        return easyExtensionService.getRepositories();
+        return easyRepositoryService.getRepositories();
     }
 
     @GetMapping(value = "extensions")
@@ -70,13 +70,13 @@ public class EasyExtensionController {
     public ResponseEntity<String> updateRepository(@PathVariable final String code) {
         try {
             LOG.info("Pulling repository from remote...");
-            easyExtensionService.updateRepository(code);
+            easyRepositoryService.updateRepository(code);
             LOG.info("Pulled repository successfully.");
             if (clusterService.isClusteringEnabled()) {
                 LOG.info("Dispatching pull repository request to other cluster nodes...");
-                EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
+                EasyExtensionEvent event = new EasyExtensionEvent();
                 event.setClusterId(clusterService.getClusterId());
-                event.setEventType(UpdateEventType.CONFIG_UPDATE);
+                event.setEventType(EasyEventType.UPDATE_REPOSITORY);
                 event.setRepoCode(code);
                 eventService.publishEvent(event);
                 LOG.info("Dispatched pull repository request to other cluster nodes.");
@@ -86,33 +86,6 @@ public class EasyExtensionController {
             return ResponseEntity.status(HttpStatus.EXPECTATION_FAILED).build();
         }
         return ResponseEntity.status(HttpStatus.OK).build();
-    }
-
-    @PostMapping("repository/{code}/redeploy")
-    @ResponseBody
-    public String redeployExtensions(@PathVariable final String code) {
-        LOG.info("Redeploying all extensions for repository '{}' ...", code);
-        String user = userService.getCurrentUser().getUid();
-        String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
-        LOG.info("Redeployed all extensions for repository '{}'.", code);
-        try {
-            easyExtensionService.reloadEasyExtensions(code, globalDeploymentId, user);
-            if (clusterService.isClusteringEnabled()) {
-                LOG.info("Dispatching redeployment request to other cluster nodes...");
-                EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
-                event.setClusterId(clusterService.getClusterId());
-                event.setEventType(UpdateEventType.REDEPLOY_REPOSITORY);
-                event.setRepoCode(code);
-                event.setEventOwner(user);
-                event.setGlobalDeploymentId(globalDeploymentId);
-                eventService.publishEvent(event);
-                LOG.info("Dispatched redeployment request to other cluster nodes...");
-            }
-        } catch (EasyCoreException exception) {
-            LOG.error("Error occurred while redeploying extensions!!", exception);
-            return "configparam.redeploy.ext.error";
-        }
-        return "configparam.redeploy.ext.event.success";
     }
 
     @PostMapping("repository/{repoCode}/extension/{id}/install")
@@ -151,12 +124,12 @@ public class EasyExtensionController {
     }
 
     private void loadExtension(String repoCode, String id, String user, String globalDeploymentId, EasyExtensionActionParameters parameters) throws EasyCoreException {
-        easyExtensionInstaller.loadEasyExtension(repoCode, id, parameters);
+        easyExtensionService.installExtension(repoCode, id, parameters);
         if (clusterService.isClusteringEnabled()) {
             LOG.info("Dispatching redeployment request to other cluster nodes...");
-            EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
+            EasyExtensionEvent event = new EasyExtensionEvent();
             event.setClusterId(clusterService.getClusterId());
-            event.setEventType(UpdateEventType.REDEPLOY_EXTENSION);
+            event.setEventType(EasyEventType.INSTALL_EXTENSION);
             event.setRepoCode(repoCode);
             event.setExtensionId(id);
             event.setEventOwner(user);
@@ -176,12 +149,12 @@ public class EasyExtensionController {
             String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
             EasyExtensionActionParameters parameters =
                     EasyExtensionActionParameters.instance().withUninstall(true).withGlobalEventId(globalDeploymentId).withUserId(user);
-            easyExtensionInstaller.uninstallEasyExtension(repoCode, id, parameters);
+            easyExtensionService.uninstallExtension(repoCode, id, parameters);
             if (clusterService.isClusteringEnabled()) {
                 LOG.info("Dispatching uninstallation request to other cluster nodes...");
-                EasyExtensionUpdateEvent event = new EasyExtensionUpdateEvent();
+                EasyExtensionEvent event = new EasyExtensionEvent();
                 event.setClusterId(clusterService.getClusterId());
-                event.setEventType(UpdateEventType.UNINSTALL_EXTENSION);
+                event.setEventType(EasyEventType.UNINSTALL_EXTENSION);
                 event.setRepoCode(repoCode);
                 event.setExtensionId(id);
                 event.setEventOwner(user);
