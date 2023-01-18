@@ -94,16 +94,15 @@
                         <wz:property-list root="newItem">
                             <wz:property qualifier="code" />
                             <wz:property qualifier="name" />
-                            <wz:property qualifier="URL" />
+                            <wz:property qualifier="url" />
                             <wz:property qualifier="branch" />
                             <wz:property qualifier="login" />
-                            <wz:property qualifier="secret" editor="com.hybris.cockpitng.editor.defaultpassword"/>
+                            <wz:property qualifier="secret"/>
                         </wz:property-list>
                     </wz:content>
                     <wz:navigation id="step1.navigation">
                         <wz:cancel />
-                        <wz:custom align="left" label="create.repository.validate" handler="repositoryValidationHandler"/>
-                        <wz:done visible="newItem.validated">
+                        <wz:done>
                             <wz:save property="newItem" />
                         </wz:done>
                     </wz:navigation>
@@ -138,7 +137,7 @@
 
         <context component="tree-view" parent="EasyRepository">
             <tree:tree-collection-nodes>
-                <list-view:column qualifier="URL" position="3"/>
+                <list-view:column qualifier="url" position="3"/>
             </tree:tree-collection-nodes>
         </context>
 
@@ -146,14 +145,14 @@
             <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
                 <editorArea:essentials>
                     <editorArea:essentialSection name="hmc.essential">
-                        <editorArea:attribute qualifier="URL" />
+                        <editorArea:attribute qualifier="url" />
                         <editorArea:attribute qualifier="branch" />
                     </editorArea:essentialSection>
                 </editorArea:essentials>
                 <editorArea:tab name="credential_tab" tooltipText="credential_tab">
                     <editorArea:section name="credential_section_auth">
                         <editorArea:attribute qualifier="login" readonly="true" description="field.basiccredentail.username.description"/>
-                        <editorArea:attribute qualifier="secret" readonly="true" description="field.basiccredentail.password.description" editor="com.hybris.cockpitng.editor.defaultpassword"/>
+                        <editorArea:attribute qualifier="secret" readonly="true" description="field.basiccredentail.password.description"/>
                     </editorArea:section>
                 </editorArea:tab>
             </editorArea:editorArea>

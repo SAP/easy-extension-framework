@@ -25,8 +25,29 @@
                        property="exceptionHandlers"
                        bean="exceptionTranslationService" sort="true">
     <cng:add value-type="com.hybris.cockpitng.service.ExceptionTranslationHandler">
-        <bean class="com.sap.cx.boosters.easy.core.cng.exception.handler.EasyRepositoryRemovalExceptionTranslationHandler"/>
+        <bean class="de.hybris.platform.platformbackoffice.services.handlers.SimpleExceptionTranslationHandler">
+            <property name="labelKey" value="easy.repository.remove.installed.extensions.error"/>
+            <property name="exceptionClass"
+                      value="com.sap.cx.boosters.easy.core.exception.EasyRepositoryWhenInstalledExtensionsInterceptorException"/>
+        </bean>
+        <bean class="de.hybris.platform.platformbackoffice.services.handlers.SimpleExceptionTranslationHandler">
+            <property name="labelKey" value="easy.repository.remove.location.error"/>
+            <property name="exceptionClass"
+                      value="com.sap.cx.boosters.easy.core.exception.EasyRepositoryCannotRemoveDirectoryInterceptorException"/>
+        </bean>
+        <bean class="de.hybris.platform.platformbackoffice.services.handlers.SimpleExceptionTranslationHandler">
+            <property name="labelKey" value="easy.git.repository.unable.to.connect"/>
+            <property name="exceptionClass"
+                      value="com.sap.cx.boosters.easy.core.exception.EasyRepositoryUnableToConnectInterceptorException"/>
+        </bean>
+        <bean class="de.hybris.platform.platformbackoffice.services.handlers.SimpleExceptionTranslationHandler">
+            <property name="labelKey" value="easy.repository.validation.failed"/>
+            <property name="exceptionClass"
+                      value="com.sap.cx.boosters.easy.core.exception.EasyRepositoryValidationFailedInterceptorException"/>
+        </bean>
     </cng:add>
     </cng:list-extender>
+
+
 
 </beans>

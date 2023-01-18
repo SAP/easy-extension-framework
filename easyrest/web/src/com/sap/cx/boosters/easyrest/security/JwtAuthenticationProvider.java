@@ -13,8 +13,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-import com.sap.cx.boosters.easy.core.jwt.utils.EasyJwt;
-import com.sap.cx.boosters.easy.core.service.EasyLoginService;
+import com.sap.cx.boosters.easy.core.auth.jwt.utils.EasyJwt;
+import com.sap.cx.boosters.easy.core.auth.jwt.EasyLoginService;
 
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.core.model.user.UserModel;

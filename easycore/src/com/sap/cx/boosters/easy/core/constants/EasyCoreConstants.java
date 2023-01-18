@@ -54,7 +54,13 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     /**
      * The constant CONFIG_EASY_BO_VALIDATION_ERROR.
      */
-    public static final String CONFIG_EASY_BO_VALIDATION_ERROR = "easy_repository_validation_error";
+    public static final String CONFIG_EASY_BO_VALIDATION_ERROR = "easy.git.repository.validation.error";
+
+    /**
+     * The constant CONFIG_EASY_BO_VALIDATION_ERROR_COULD_NOT_CONNECT.
+     */
+    public static final String CONFIG_EASY_BO_VALIDATION_ERROR_COULD_NOT_CONNECT =
+            "easy.git.repository.validation.error.could.not.connect";
     /**
      * The constant CONFIG_EASY_BO_VALIDATION_OK.
      */

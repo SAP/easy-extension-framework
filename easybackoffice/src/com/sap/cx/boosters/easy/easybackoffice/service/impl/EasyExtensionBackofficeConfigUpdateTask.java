@@ -6,8 +6,7 @@ package com.sap.cx.boosters.easy.easybackoffice.service.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.helpers.EasyExtensionHelper;
-import com.sap.cx.boosters.easy.core.tasks.impl.AbstractEasyExtensionTask;
+import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
@@ -40,7 +39,7 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
 
     private EasyExtensionTaskResult initBackofficeConfigUpdate(EasyExtension easyExtension) throws EasyCoreException {
         LOG.debug("Initializing backoffice configuration update for extension '{}'", easyExtension.getName());
-        var backofficeDirectory = Paths.get(easyExtensionHelper.getInstallationDirectory(easyExtension),
+        var backofficeDirectory = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension),
                 EASY_BACKOFFICE_CONFIG_DIR);
 
         if (!Files.exists(backofficeDirectory)) {

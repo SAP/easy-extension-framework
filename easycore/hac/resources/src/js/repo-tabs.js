@@ -110,30 +110,39 @@ export default class RepoTabs extends LitElement {
 
   // eslint-disable-next-line class-methods-use-this
   render() {
-    return html`
-      <ui5-tabcontainer fixed="true" class="full-width" id="repo-tabc">
-        ${this.repoList.map(
-          (repo) => html`<ui5-tab text="${repo.name}">
-            <repo-ext .repoCode=${repo.code} .extensions=${repo.extensions}></repo-ext>
-            <div class="prepend-top">
-              <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
-                <ui5-button
-                  icon="save"
-                  class="easy-buttons-margin"
-                  design="Emphasized"
-                  @click=${this.buttonClick}
-                  .disabled=${!repo.validated}
-                  id="updateConfig-button"
-                  data-url="/easyhac/repository/${repo.code}/update"
-                >
-                  Pull from repository
-                </ui5-button>
-              </ui5-busy-indicator>
-            </div>
-          </ui5-tab>`
-        )}
-      </ui5-tabcontainer>
-    `;
+    if (this.repoList.length === 0) {
+      return html`
+        <ui5-panel fixed="true" accessible-role="Complementary" class="full-width">
+          <h1 class="content-color">No repository configured.</h1>
+          <ui5-label wrapping-type="Normal">Please configure an easy repository that contains easy extensions.</ui5-label>
+        </ui5-panel>
+      `;
+    } else {
+      return html`
+        <ui5-tabcontainer fixed="true" class="full-width" id="repo-tabc">
+          ${this.repoList.map(
+            (repo) => html` <ui5-tab text="${repo.name}">
+              <repo-ext .repoCode=${repo.code} .extensions=${repo.extensions}></repo-ext>
+              <div class="prepend-top">
+                <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
+                  <ui5-button
+                    icon="save"
+                    class="easy-buttons-margin"
+                    design="Emphasized"
+                    @click=${this.buttonClick}
+                    .disabled=${!repo.validated}
+                    id="updateConfig-button"
+                    data-url="/easyhac/repository/${repo.code}/update"
+                  >
+                    Pull from repository
+                  </ui5-button>
+                </ui5-busy-indicator>
+              </div>
+            </ui5-tab>`
+          )}
+        </ui5-tabcontainer>
+      `;
+    }
   }
 }
 
