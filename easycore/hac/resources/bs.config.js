@@ -14,7 +14,10 @@ const REPOS = [
     extensions: [
       {
         name: 'demo',
-        version: '0.0.1',
+        installedVersion: '0.0.1',
+        availableVersion: '0.0.1',
+        repoCode: 'sample',
+        installed: true,
         path: '/opt/temp/easy_extensions/a/demo',
         init: null,
         groovyMainPath: 'lib/src/main/groovy',
@@ -25,7 +28,10 @@ const REPOS = [
       },
       {
         name: 'easyrest',
-        version: '0.0.1',
+        installedVersion: '0.0.1',
+        availableVersion: '0.0.1',
+        repoCode: 'sample',
+        installed: true,
         path: '/opt/temp/easy_extensions/a/easyrest',
         init: '',
         groovyMainPath: null,
@@ -36,7 +42,10 @@ const REPOS = [
       },
       {
         name: 'flexiblesearch',
-        version: '0.0.1',
+        installedVersion: '0.0.1',
+        availableVersion: '0.0.1',
+        repoCode: 'sample',
+        installed: true,
         path: '/opt/temp/easy_extensions/a/flexiblesearch',
         init: '',
         groovyMainPath: null,
@@ -47,7 +56,10 @@ const REPOS = [
       },
       {
         name: 'helloworld',
-        version: '0.0.1',
+        installedVersion: '0.0.1',
+        availableVersion: '0.0.1',
+        repoCode: 'sample',
+        installed: true,
         path: '/opt/temp/easy_extensions/a/helloworld',
         init: 'Init.groovy',
         groovyMainPath: 'src/main/groovy',
@@ -252,7 +264,7 @@ module.exports = {
   watchEvents: ['change'],
   middleware: [
     {
-      route: '/hac/easyhac/repositories',
+      route: '/hac/easyhac/repositories/list',
       handle: function (req, res, next) {
         res.write(JSON.stringify(REPOS));
         res.end();

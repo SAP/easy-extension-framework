@@ -38,8 +38,8 @@
 
 	</bean>
 
-	<bean class="com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters" template="resources/templates/beans/domain-template.vm">
-		<description>Simplifies easy extension reloading flags as parameters</description>
+	<bean class="com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters" template="resources/templates/beans/domain-template.vm">
+		<description>Simplifies easy extension action flags as parameters</description>
 		<property name="pullRepositoryEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should pull the latest code from git repository.</description>
 		</property>
@@ -63,6 +63,12 @@
 		</property>
 		<property name="userId" type="String" equals="true">
 			<description>Identifies the user who triggered the deployment.</description>
+		</property>
+		<property name="uninstall" type="boolean" equals="true">
+			<description>Identifies if the easy extension should be uninstalled.</description>
+		</property>
+		<property name="startup" type="boolean" equals="true">
+			<description>Identifies if the easy extension re-installation is triggered from server startup.</description>
 		</property>
 	</bean>
 
@@ -91,27 +97,28 @@
 		<value>ERROR</value>
 	</enum>
 
-	<enum class="com.sap.cx.boosters.easy.core.enums.UpdateEventType">
-		<value>REDEPLOY_REPOSITORY</value>
-		<value>REDEPLOY_EXTENSION</value>
+	<enum class="com.sap.cx.boosters.easy.core.enums.EasyEventType">
+		<value>UPDATE_REPOSITORY</value>
+		<value>INSTALL_EXTENSION</value>
 		<value>UNINSTALL_EXTENSION</value>
-		<value>CONFIG_UPDATE</value>
 	</enum>
 
-	<bean class="com.sap.cx.boosters.easy.core.data.Repository" template="resources/templates/beans/domain-template.vm">
+	<bean class="com.sap.cx.boosters.easy.core.data.EasyRepository" template="resources/templates/beans/domain-template.vm">
 		<property name="code" type="String" equals="true"/>
 		<property name="name" type="String" equals="true"/>
-		<property name="url" type="String" equals="true"/>
-		<property name="branch" type="String" equals="true"/>
-		<property name="login" type="String" equals="true"/>
 		<property name="validated" type="boolean" equals="true"/>
 		<property name="location" type="String" equals="true"/>
 		<property name="extensions" type="java.util.List&lt;com.sap.cx.boosters.easy.core.data.EasyExtension>" equals="true"/>
+		<property name="url" type="String" equals="true"/>
+		<property name="branch" type="String" equals="true"/>
+		<property name="login" type="String" equals="true"/>
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.data.EasyExtension" template="resources/templates/beans/domain-template.vm">
 		<property name="id" type="String" equals="true"/>
-		<property name="version" type="String" equals="true"/>
+		<property name="availableVersion" type="String" equals="true"/>
+		<property name="installedVersion" type="String" equals="true"/>
+		<property name="installed" type="boolean" equals="true"/>
 		<property name="name" type="String" equals="true"/>
 		<property name="icon" type="String" equals="true"/>
 		<property name="description" type="String" equals="true"/>
@@ -119,12 +126,13 @@
 		<property name="init" type="String" equals="true"/>
 		<property name="groovyMainPath" type="String" equals="true"/>
 		<property name="groovyTestPath" type="String" equals="true"/>
+		<property name="repoCode" type="String" equals="true"/>
 	</bean>
 
-	<bean class="com.sap.cx.boosters.easy.core.event.EasyExtensionUpdateEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">
+	<bean class="com.sap.cx.boosters.easy.core.event.EasyExtensionEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">
 		<description>The cluster aware event to update easy extensions across cluster</description>
 		<property name="clusterId" type="int" equals="true"/>
-		<property name="eventType" type="com.sap.cx.boosters.easy.core.enums.UpdateEventType" equals="true"/>
+		<property name="eventType" type="com.sap.cx.boosters.easy.core.enums.EasyEventType" equals="true"/>
 		<property name="repoCode" type="String" equals="true" />
 		<property name="extensionId" type="String" equals="true"/>
 		<property name="eventOwner" type="String" equals="true"/>

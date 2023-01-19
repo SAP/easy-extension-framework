@@ -4,8 +4,8 @@
     "mainTabLabel": "Easy",
     "subTabs": [
       {
-        "path": "/extensions/",
-        "label": "Extensions",
+        "path": "/repositories/",
+        "label": "Repositories",
         "skipPrefix": false
       }
     ]

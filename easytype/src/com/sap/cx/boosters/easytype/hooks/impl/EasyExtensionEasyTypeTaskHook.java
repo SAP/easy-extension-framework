@@ -5,8 +5,9 @@
 package com.sap.cx.boosters.easytype.hooks.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.service.hook.EasyExtensionTaskHook;
-import com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import de.hybris.platform.regioncache.region.CacheRegion;
@@ -29,9 +30,12 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
 
     private CacheRegion typesystemCacheRegion;
 
+    private EasyCoreHelper easyCoreHelper;
+
     @Override
-    public EasyExtensionTaskResult beforeInit(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) {
-        final var easyTypesJSONPath = Paths.get(easyExtension.getPath(), EASY_TYPE_JSON_FILENAME);
+    public EasyExtensionTaskResult before(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
+        final var easyTypesJSONPath = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension),
+                EASY_TYPE_JSON_FILENAME);
         if (Files.exists(easyTypesJSONPath)) {
             try {
                 easyTypeSystemService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
@@ -47,7 +51,7 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
     }
 
     @Override
-    public EasyExtensionTaskResult afterInit(EasyExtension easyExtension, EasyExtensionReloadParameters parameters) {
+    public EasyExtensionTaskResult after(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
         LOG.debug("After init is not required for easy types.");
         return EasyExtensionTaskResult.SUCCESS;
     }
@@ -68,5 +72,9 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
      */
     public void setTypesystemCacheRegion(CacheRegion typesystemCacheRegion) {
         this.typesystemCacheRegion = typesystemCacheRegion;
+    }
+
+    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+        this.easyCoreHelper = easyCoreHelper;
     }
 }
