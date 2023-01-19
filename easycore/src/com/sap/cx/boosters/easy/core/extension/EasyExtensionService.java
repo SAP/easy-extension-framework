@@ -26,4 +26,5 @@ public interface EasyExtensionService {
     void uninstallExtension(EasyExtension extension, EasyExtensionActionParameters parameters)  throws EasyCoreException;
 
     EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repository, String extensionId) throws EasyCoreException;
+
 }

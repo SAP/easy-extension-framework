@@ -11,7 +11,7 @@ import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/BusyIndicator';
 import '@ui5/webcomponents/dist/Badge';
 import '@ui5/webcomponents/dist/Icon';
-import '@ui5/webcomponents-icons/dist/save';
+import '@ui5/webcomponents-icons/dist/download';
 import '@ui5/webcomponents-icons/dist/redo';
 import '@ui5/webcomponents-icons/dist/accept';
 import '@ui5/webcomponents-icons/dist/decline';
@@ -113,7 +113,7 @@ export default class RepoTabs extends LitElement {
     if (this.repoList.length === 0) {
       return html`
         <ui5-panel fixed="true" accessible-role="Complementary" class="full-width">
-          <h1 class="content-color">No repository configured.</h1>
+          <h3 class="content-color">No repository configured.</h3>
           <ui5-label wrapping-type="Normal">Please configure an easy repository that contains easy extensions.</ui5-label>
         </ui5-panel>
       `;
@@ -126,15 +126,17 @@ export default class RepoTabs extends LitElement {
               <div class="prepend-top">
                 <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
                   <ui5-button
-                    icon="save"
+                    icon="download"
                     class="easy-buttons-margin"
                     design="Emphasized"
                     @click=${this.buttonClick}
                     .disabled=${!repo.validated}
                     id="updateConfig-button"
                     data-url="/easyhac/repository/${repo.code}/update"
+                    tooltip="Retrieve latest extension versions from remote repository"
+                    icon-end
                   >
-                    Pull from repository
+                    Update
                   </ui5-button>
                 </ui5-busy-indicator>
               </div>

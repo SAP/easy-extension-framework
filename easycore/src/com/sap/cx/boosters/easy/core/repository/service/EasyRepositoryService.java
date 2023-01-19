@@ -26,6 +26,8 @@ public interface EasyRepositoryService {
 
     List<EasyRepository> getRepositories();
 
+    EasyRepository getRepositoryForCode(String code);
+
     void installExtensions(EasyRepositoryModel repository,
                            EasyExtensionActionParameters parameters, boolean onlyInstalled) throws EasyCoreException;
 }

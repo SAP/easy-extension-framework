@@ -134,6 +134,11 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     }
 
     @Override
+    public EasyRepository getRepositoryForCode(String code) {
+        return repositoryModelToDomainConverter.convert(getRepositoryByCode(code));
+    }
+
+    @Override
     public void installExtensions(EasyRepositoryModel repository, EasyExtensionActionParameters parameters, boolean onlyInstalled) throws EasyCoreException {
         EasyRepository domainRepository = repositoryModelToDomainConverter.convert(repository);
         if (null != domainRepository) {
