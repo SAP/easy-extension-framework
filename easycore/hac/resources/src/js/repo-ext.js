@@ -81,11 +81,12 @@ export default class RepoExt extends LitElement {
         const data = await res.text();
         if (res.ok) {
           this.busy = false;
+          hac.global.notify(data);
           return Promise.resolve();
         }
         this.busy = false;
         const error = data || res.status;
-        window.hac.global.error(`Error in retrieving extensions ${error}`, 10000);
+        hac.global.error(error);
         return Promise.reject(error);
       })
       .then(() => {
@@ -95,7 +96,7 @@ export default class RepoExt extends LitElement {
       .catch((error) => {
         console.error(error);
         this.busy = false;
-        window.hac.global.error('Error in communication with server', 10000);
+        hac.global.error('Error in communication with server.');
         return Promise.reject(error);
       });
   }
@@ -157,7 +158,7 @@ export default class RepoExt extends LitElement {
                   @click=${this.buttonClick}
                   accessible-name-ref="lblRedeploy"
                   design="Emphasized"
-                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/redeploy"
+                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/reinstall"
                 ></ui5-button>
                 <ui5-button
                   icon="delete"
