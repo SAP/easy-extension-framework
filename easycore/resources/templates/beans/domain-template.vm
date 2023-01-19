@@ -59,12 +59,12 @@ private static final long serialVersionUID = 1L;#end
 private $v.type $v.name;
 #end
 
-private ${constructorName}()
+public ${constructorName}()
 {
-// default constructor
+	super();
 }
 
-public static final $shortClassName instance(){
+public static $shortClassName instance(){
 	return new $shortClassName();
 }
 

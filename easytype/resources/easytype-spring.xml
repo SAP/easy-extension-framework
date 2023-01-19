@@ -37,7 +37,6 @@
         <property name="easyTypePersistenceService" ref="easyTypePersistenceService" />
         <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
         <property name="easySQLGenerator" ref="easySQLGenerator"/>
-        <property name="compareInDatabase" value="#{configurationService.configuration.getBoolean('easy.type.compare.columns.in.database', false)}"/>
     </bean>
 
     <alias name="easyMapTypeServiceImpl" alias="easyMapTypeService"/>
@@ -66,9 +65,10 @@
     <bean id="easyTypeInitHook" class="com.sap.cx.boosters.easytype.hooks.impl.EasyExtensionEasyTypeTaskHook">
         <property name="easyTypeSystemService" ref="easyTypeSystemService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
-    <bean depends-on="easyExtensionTaskHooks" parent="listMergeDirective">
+    <bean depends-on="easyExtensionInstallTaskHooks" parent="listMergeDirective">
         <property name="add" ref="easyTypeInitHook"/>
     </bean>
 

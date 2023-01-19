@@ -1,0 +1,31 @@
+package com.sap.cx.boosters.easy.core.repository.populator;
+
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.EasyRepository;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import de.hybris.platform.converters.Converters;
+import de.hybris.platform.converters.Populator;
+import de.hybris.platform.servicelayer.dto.converter.ConversionException;
+import de.hybris.platform.servicelayer.dto.converter.Converter;
+import org.apache.commons.collections.CollectionUtils;
+
+public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepositoryModel, EasyRepository> {
+
+    private Converter<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainConverter;
+
+    @Override
+    public void populate(EasyRepositoryModel model, EasyRepository domain) throws ConversionException {
+        domain.setCode(model.getCode());
+        domain.setName(model.getName());
+        domain.setLocation(model.getLocation());
+        domain.setValidated(model.getValidated());
+        if(CollectionUtils.isNotEmpty(model.getExtensions())) {
+            domain.setExtensions(Converters.convertAll(model.getExtensions(), easyExtensionModelToDomainConverter));
+        }
+    }
+
+    public void setEasyExtensionModelToDomainConverter(Converter<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainConverter) {
+        this.easyExtensionModelToDomainConverter = easyExtensionModelToDomainConverter;
+    }
+}

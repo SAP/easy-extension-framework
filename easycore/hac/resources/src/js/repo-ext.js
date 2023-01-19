@@ -9,8 +9,9 @@ import '@ui5/webcomponents/dist/TableRow';
 import '@ui5/webcomponents/dist/TableCell';
 import '@ui5/webcomponents/dist/Avatar';
 import '@ui5/webcomponents/dist/Icon';
-import '@ui5/webcomponents-icons/dist/redo';
-import '@ui5/webcomponents-icons/dist/undo';
+import '@ui5/webcomponents-icons/dist/add';
+import '@ui5/webcomponents-icons/dist/synchronize';
+import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/BusyIndicator';
 
@@ -39,6 +40,34 @@ export default class RepoExt extends LitElement {
     return h;
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    this.getExtensions();
+  }
+
+  async getExtensions() {
+    const ctx = document.querySelector('#contextPathHolder')?.getAttribute('data-contextPath');
+    fetch(ctx + '/easyhac/repository/' + this.repoCode + '/extensions', {
+      method: 'GET',
+      headers: this.getHeader(),
+    })
+      .then(async (res) => {
+        if (res.ok) {
+          const data = await res.json();
+          this.extensions = data || [];
+          console.log(data);
+          return Promise.resolve();
+        }
+        const data = res.text();
+        const error = data || res.status;
+        return Promise.reject(error);
+      })
+      .catch((error) => {
+        console.error(error);
+        return Promise.reject(error);
+      });
+  }
+
   buttonClick(event) {
     const ctx = document.querySelector('#contextPathHolder')?.getAttribute('data-contextPath');
     this.busy = true;
@@ -52,17 +81,22 @@ export default class RepoExt extends LitElement {
         const data = await res.text();
         if (res.ok) {
           this.busy = false;
+          hac.global.notify(data);
           return Promise.resolve();
         }
         this.busy = false;
         const error = data || res.status;
-        window.hac.global.error(`Error in Git settings ${error}`, 10000);
+        hac.global.error(error);
         return Promise.reject(error);
+      })
+      .then(() => {
+        this.getExtensions();
+        return Promise.resolve();
       })
       .catch((error) => {
         console.error(error);
         this.busy = false;
-        window.hac.global.error('Error in communication with server', 10000);
+        hac.global.error('Error in communication with server.');
         return Promise.reject(error);
       });
   }
@@ -87,7 +121,7 @@ export default class RepoExt extends LitElement {
         </ui5-table-column>
 
         <ui5-table-column slot="columns" min-width="600" popin-text="Version">
-          <span style="line-height: 1.4rem">Version</span>
+          <span style="line-height: 1.4rem">Installed Version</span>
         </ui5-table-column>
 
         <ui5-table-column slot="columns" popin-text="Actions" demand-popin>
@@ -103,22 +137,35 @@ export default class RepoExt extends LitElement {
             </ui5-table-cell>
             <ui5-table-cell>${ext.name}</ui5-table-cell>
             <ui5-table-cell>${ext.description}</ui5-table-cell>
-            <ui5-table-cell>${ext.version}</ui5-table-cell>
+            <ui5-table-cell>${ext.installedVersion}</ui5-table-cell>
             <ui5-table-cell>
               <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
                 <ui5-button
-                  icon="redo"
+                  icon="add"
                   class="easy-buttons-margin"
-                  tooltip="Redeploy"
+                  tooltip="Install version ${ext.availableVersion}"
                   @click=${this.buttonClick}
-                  accessible-name-ref="lblRedeploy"
-                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/redeploy"
+                  accessible-name-ref="lblInstall"
+                  .disabled=${ext.installedVersion === ext.availableVersion}
+                  design="${ext.installed ? 'Emphasized' : 'Positive'}"
+                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
                 ></ui5-button>
                 <ui5-button
-                  icon="undo"
+                  icon="synchronize"
+                  class="easy-buttons-margin"
+                  tooltip="Reinstall"
+                  .disabled=${!ext.installed}
+                  @click=${this.buttonClick}
+                  accessible-name-ref="lblRedeploy"
+                  design="Emphasized"
+                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/reinstall"
+                ></ui5-button>
+                <ui5-button
+                  icon="delete"
                   class="easy-buttons-margin"
                   tooltip="Uninstall"
                   design="Negative"
+                  .disabled=${!ext.installed}
                   @click=${this.buttonClick}
                   accessible-name-ref="lblUninstall"
                   data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/uninstall"
