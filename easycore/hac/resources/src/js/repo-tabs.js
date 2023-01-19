@@ -88,12 +88,13 @@ export default class RepoTabs extends LitElement {
         const data = await res.text();
         if (res.ok) {
           this.busy = false;
+          hac.global.notify(data);
           return Promise.resolve();
         }
         this.validated = false;
         this.busy = false;
         const error = data || res.status;
-        window.hac.global.error(`Error in Git settings ${error}`, 10000);
+        hac.global.error(error);
         return Promise.reject(error);
       })
       .then(() => {
@@ -103,7 +104,7 @@ export default class RepoTabs extends LitElement {
       .catch((error) => {
         console.error(error);
         this.busy = false;
-        window.hac.global.error('Error in communication with server', 10000);
+        hac.global.error('Error in communication with server');
         return Promise.reject(error);
       });
   }

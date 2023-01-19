@@ -264,7 +264,7 @@ module.exports = {
   watchEvents: ['change'],
   middleware: [
     {
-      route: '/hac/easyhac/repositories',
+      route: '/hac/easyhac/repositories/list',
       handle: function (req, res, next) {
         res.write(JSON.stringify(REPOS));
         res.end();
