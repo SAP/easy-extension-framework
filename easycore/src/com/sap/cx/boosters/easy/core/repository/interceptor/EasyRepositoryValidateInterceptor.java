@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.repository.interceptor;
 
@@ -13,11 +13,17 @@ import de.hybris.platform.servicelayer.interceptor.ValidateInterceptor;
 
 
 /**
- * The type Repository validate interceptor.
+ * This interceptor validates the git repository from remote location on save operation
  */
 public class EasyRepositoryValidateInterceptor implements ValidateInterceptor<EasyRepositoryModel> {
+    /**
+     * The message constant for repository validation failure
+     */
     private static final String GIT_REPOSITORY_VALIDATION_FAILED = "GIT repository (code: %s). validation failed with error [%s]";
 
+    /**
+     * The instance of {@link EasyRepositoryService}
+     */
     private EasyRepositoryService easyRepositoryService;
 
     @Override
@@ -31,6 +37,11 @@ public class EasyRepositoryValidateInterceptor implements ValidateInterceptor<Ea
         }
     }
 
+    /**
+     * Sets easy repository service.
+     *
+     * @param easyRepositoryService the easy repository service
+     */
     public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
         this.easyRepositoryService = easyRepositoryService;
     }

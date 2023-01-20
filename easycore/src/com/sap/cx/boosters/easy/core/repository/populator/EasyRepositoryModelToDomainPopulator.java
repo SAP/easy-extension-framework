@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.repository.populator;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -10,6 +14,9 @@ import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import org.apache.commons.collections.CollectionUtils;
 
+/**
+ * This populator populates the {@link EasyRepository} attributes from {@link EasyRepositoryModel}
+ */
 public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepositoryModel, EasyRepository> {
 
     private Converter<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainConverter;
@@ -20,11 +27,16 @@ public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepos
         domain.setName(model.getName());
         domain.setLocation(model.getLocation());
         domain.setValidated(model.getValidated());
-        if(CollectionUtils.isNotEmpty(model.getExtensions())) {
+        if (CollectionUtils.isNotEmpty(model.getExtensions())) {
             domain.setExtensions(Converters.convertAll(model.getExtensions(), easyExtensionModelToDomainConverter));
         }
     }
 
+    /**
+     * Sets easy extension model to domain converter.
+     *
+     * @param easyExtensionModelToDomainConverter the easy extension model to domain converter
+     */
     public void setEasyExtensionModelToDomainConverter(Converter<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainConverter) {
         this.easyExtensionModelToDomainConverter = easyExtensionModelToDomainConverter;
     }

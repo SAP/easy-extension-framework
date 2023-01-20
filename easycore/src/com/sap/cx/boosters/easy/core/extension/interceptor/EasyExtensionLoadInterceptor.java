@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 
 package com.sap.cx.boosters.easy.core.extension.interceptor;
@@ -11,7 +11,7 @@ import de.hybris.platform.servicelayer.interceptor.LoadInterceptor;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * The type Easy extension load interceptor.
+ * The load interceptor to use the default icon for the easy extension if an icon is not configured.
  */
 public class EasyExtensionLoadInterceptor implements LoadInterceptor<EasyExtensionModel> {
 

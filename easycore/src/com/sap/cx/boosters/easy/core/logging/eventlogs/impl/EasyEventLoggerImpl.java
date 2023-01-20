@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 
 package com.sap.cx.boosters.easy.core.logging.eventlogs.impl;
@@ -239,26 +239,56 @@ public class EasyEventLoggerImpl implements EasyEventLogger {
         this.configurationService = configurationService;
     }
 
+    /**
+     * Sets user service.
+     *
+     * @param userService the user service
+     */
     public void setUserService(UserService userService) {
         this.userService = userService;
     }
 
+    /**
+     * Sets cluster service.
+     *
+     * @param clusterService the cluster service
+     */
     public void setClusterService(ClusterService clusterService) {
         this.clusterService = clusterService;
     }
 
+    /**
+     * Sets model service.
+     *
+     * @param modelService the model service
+     */
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
     }
 
+    /**
+     * Sets repository generic dao.
+     *
+     * @param repositoryGenericDao the repository generic dao
+     */
     public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }
 
+    /**
+     * Sets easy event log generic dao.
+     *
+     * @param easyEventLogGenericDao the easy event log generic dao
+     */
     public void setEasyEventLogGenericDao(GenericDao<EasyEventLogModel> easyEventLogGenericDao) {
         this.easyEventLogGenericDao = easyEventLogGenericDao;
     }
 
+    /**
+     * Sets easy extension generic dao.
+     *
+     * @param easyExtensionGenericDao the easy extension generic dao
+     */
     public void setEasyExtensionGenericDao(GenericDao<EasyExtensionModel> easyExtensionGenericDao) {
         this.easyExtensionGenericDao = easyExtensionGenericDao;
     }

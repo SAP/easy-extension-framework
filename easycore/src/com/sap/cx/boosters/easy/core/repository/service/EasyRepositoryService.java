@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.repository.service;
 
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
@@ -8,6 +12,16 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 
 import java.util.List;
 
+/**
+ * This class provides service APIs to:
+ * <ul>
+ *     <li>update the repository from its remote location</li>
+ *     <li>get the repository provider for the repository type</li>
+ *     <li>get the version of repository</li>
+ *     <li>get the list of extensions from repository</li>
+ *     <li>get the repository for repository code</li>
+ * </ul>
+ */
 public interface EasyRepositoryService {
 
     /**
@@ -20,14 +34,37 @@ public interface EasyRepositoryService {
     void updateRepository(String code) throws EasyCoreException;
 
 
+    /**
+     * Gets repository provider.
+     *
+     * @param type the type
+     *
+     * @return the repository provider
+     */
     EasyRepositoryProvider getRepositoryProvider(String type);
 
+    /**
+     * Gets repository version.
+     *
+     * @param repository the repository
+     *
+     * @return the repository version
+     */
     String getRepositoryVersion(EasyRepositoryModel repository);
 
+    /**
+     * Gets repositories.
+     *
+     * @return the repositories
+     */
     List<EasyRepository> getRepositories();
 
+    /**
+     * Gets repository for code.
+     *
+     * @param code the code
+     *
+     * @return the repository for code
+     */
     EasyRepository getRepositoryForCode(String code);
-
-    void installExtensions(EasyRepositoryModel repository,
-                           EasyExtensionActionParameters parameters, boolean onlyInstalled) throws EasyCoreException;
 }

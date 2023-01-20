@@ -41,7 +41,7 @@ public class EasyCollectionServiceImpl implements EasyTypeService {
 
         try {
             typeService.getTypeForCode(collectionTypeCode);
-            LOG.debug("A collection with code '{}' already exists, ignoring creation...", collectionTypeCode);
+            LOG.info("A collection with code '{}' already exists, ignoring creation...", collectionTypeCode);
         } catch (UnknownIdentifierException exception) {
             LOG.debug("No existing collection found with code '{}', creating new ...", collectionTypeCode);
             CollectionTypeModel collectionType = modelService.create(CollectionTypeModel.class);
@@ -63,7 +63,7 @@ public class EasyCollectionServiceImpl implements EasyTypeService {
             collectionType.setGenerate(false);
 
             modelService.save(collectionType);
-            LOG.debug("Collection '{}'  created...", collectionTypeCode);
+            LOG.info("Collection '{}'  created...", collectionTypeCode);
         }
         easyTypesRegistry.registerEasyType(collectionTypeCode);
     }

@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.repository.provider.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
@@ -8,9 +12,18 @@ import com.sap.cx.boosters.easy.core.git.EasyGitService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * The implementation of {@link EasyRepositoryProvider} for a git repository
+ */
 public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
+    /**
+     * The logger constant for {@link EasyGitRepositoryProvider}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(EasyGitRepositoryProvider.class);
 
+    /**
+     * The instance of {@link EasyGitService}
+     */
     private EasyGitService easyGitService;
 
     @Override
@@ -42,6 +55,11 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
         return easyGitService.getCommitId(location);
     }
 
+    /**
+     * Sets easy git service.
+     *
+     * @param easyGitService the easy git service
+     */
     public void setEasyGitService(EasyGitService easyGitService) {
         this.easyGitService = easyGitService;
     }

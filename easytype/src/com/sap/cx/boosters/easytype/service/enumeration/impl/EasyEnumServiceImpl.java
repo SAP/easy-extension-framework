@@ -41,7 +41,7 @@ public class EasyEnumServiceImpl implements EasyTypeService {
         String enumTypeCode = enumType.get(TypeModel.CODE).toString();
         try {
             typeService.getEnumerationTypeForCode(enumTypeCode);
-            LOG.debug("An enumeration with code '{}' already exists, ignoring creation...", enumTypeCode);
+            LOG.info("An enumeration with code '{}' already exists, ignoring creation...", enumTypeCode);
         } catch (UnknownIdentifierException exception) {
             LOG.debug("No existing enumeration found with code '{}', creating new ...", enumTypeCode);
             EnumerationMetaTypeModel enumerationType = modelService.create(EnumerationMetaTypeModel.class);
@@ -61,7 +61,7 @@ public class EasyEnumServiceImpl implements EasyTypeService {
 
             enumerationType.setValueType(typeService.getComposedTypeForCode(EnumerationValueModel._TYPECODE));
             modelService.save(enumerationType);
-            LOG.debug("Enumeration '{}'  created...", enumTypeCode);
+            LOG.info("Enumeration '{}'  created...", enumTypeCode);
         }
 
         // Create enum values for enumeration
@@ -78,7 +78,7 @@ public class EasyEnumServiceImpl implements EasyTypeService {
         String enumValueCode = enumValueJSON.get(EnumerationValueModel.CODE).toString();
         try {
             typeService.getEnumerationValue(enumTypeCode, enumValueCode);
-            LOG.debug("An enumeration value with code '{}' already exists for type '{}', ignoring creation...",
+            LOG.info("An enumeration value with code '{}' already exists for type '{}', ignoring creation...",
                     enumValueCode, enumTypeCode);
         } catch (UnknownIdentifierException exception) {
             LOG.debug("No existing enumeration value with code '{}' found for type '{}', creating new ...",
@@ -96,7 +96,7 @@ public class EasyEnumServiceImpl implements EasyTypeService {
             enumerationValue.setExtensionName(EasytypeConstants.EXTENSIONNAME);
 
             modelService.save(enumerationValue);
-            LOG.debug("Enumeration value '{}'  created for type '{}'.", enumValueCode, enumTypeCode);
+            LOG.info("Enumeration value '{}'  created for type '{}'.", enumValueCode, enumTypeCode);
         }
     }
 

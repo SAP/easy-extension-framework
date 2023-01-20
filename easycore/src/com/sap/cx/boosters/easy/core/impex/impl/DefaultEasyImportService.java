@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.impex.impl;
 
@@ -30,11 +30,17 @@ import java.util.stream.Collectors;
  * The default implementation of {@link EasyImportService}
  */
 public class DefaultEasyImportService implements EasyImportService {
+
+    /** The logger constant for {@link DefaultEasyImportService} */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyImportService.class);
+
+    /** The instance of {@link ImportService} */
     private ImportService importService;
 
+    /** The instance of {@link ConfigurationService} */
     private ConfigurationService configurationService;
 
+    /** The instance of {@link EasyCoreHelper} */
     private EasyCoreHelper easyCoreHelper;
 
     @Override
@@ -77,6 +83,12 @@ public class DefaultEasyImportService implements EasyImportService {
         }
     }
 
+    /**
+     * Processes the import recursively if the path is a directory otherwise import as a file
+     * @param easyExtension the easy extension
+     * @param path the path to import the impex from
+     * @param legacyMode if the legacy more import to be used for impex import process
+     */
     private void processImport(final EasyExtension easyExtension, final Path path, boolean legacyMode) {
         if (Files.isDirectory(path)) {
             this.importImpExScripts(easyExtension, path.toFile(), legacyMode);
@@ -121,6 +133,11 @@ public class DefaultEasyImportService implements EasyImportService {
         this.configurationService = configurationService;
     }
 
+    /**
+     * Sets easy core helper.
+     *
+     * @param easyCoreHelper the easy core helper
+     */
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }

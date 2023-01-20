@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.helper.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -18,7 +22,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,6 +32,20 @@ import java.util.stream.Stream;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_JSON_FILENAME;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.OBJECTS;
 
+/**
+ * The default implementation of {@link EasyCoreHelper} to support following utilities:
+ * <ul>
+ *     <li>format the version from repository version and extension version</li>
+ *     <li>get the path of installation directory for an easy extension</li>
+ *     <li>get the path of base data directory</li>
+ *     <li>get the path of available version directory for an easy extension</li>
+ *     <li>get the path of repository directory for an easy extension</li>
+ *     <li>identify if a directory is an easy extension</li>
+ *     <li>parse easy extension from a directory</li>
+ *     <li>parse easy extension from a repository</li>
+ *     <li>sanitize a string to make it alphanumeric</li>
+ * </ul>
+ */
 public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyCoreHelper.class);
@@ -132,6 +149,16 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     }
 
+    /**
+     * Easy enabled boolean.
+     *
+     * @return the boolean
+     */
+    @Override
+    public boolean easyEnabled() {
+        return configurationService.getConfiguration().getBoolean("easy.enabled", true);
+    }
+
     private String getInstallationVersion(EasyExtension easyExtension) {
         return StringUtils.isEmpty(easyExtension.getInstalledVersion()) ?
                 easyExtension.getAvailableVersion() : easyExtension.getInstalledVersion();
@@ -150,10 +177,20 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         return Optional.ofNullable(input).map(i -> i.replaceAll("[^A-Za-z0-9]", "")).orElse(UUID.randomUUID().toString());
     }
 
+    /**
+     * Sets configuration service.
+     *
+     * @param configurationService the configuration service
+     */
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 
+    /**
+     * Sets repository generic dao.
+     *
+     * @param repositoryGenericDao the repository generic dao
+     */
     public void setRepositoryGenericDao(DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }
