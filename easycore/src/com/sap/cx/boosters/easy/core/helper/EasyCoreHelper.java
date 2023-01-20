@@ -17,7 +17,7 @@ import java.util.List;
  */
 public interface EasyCoreHelper {
     /**
-     * Format version string.
+     * Format version string from repository version and extension version.
      *
      * @param repositoryVersion the repository version
      * @param extensionVersion  the extension version
@@ -61,38 +61,42 @@ public interface EasyCoreHelper {
     String getRepositoryBaseDirectory();
 
     /**
-     * Is easy extension boolean.
+     * indicates if a file system directory is an easy extension
      *
-     * @param easyExtensionDir the easy extension dir
+     * @param easyExtensionDir the easy extension directory on file system
      *
-     * @return the boolean
+     * @return true if file system directory is an easy extension
      */
     boolean isEasyExtension(File easyExtensionDir);
 
     /**
-     * Parse easy extensions list.
+     * Retrieves easy extensions list from the repository.
      *
      * @param repository the repository
      *
-     * @return the list
+     * @return the list of easy extensions
      *
-     * @throws EasyCoreException the easy core exception
+     * @throws EasyCoreException for any error that occurs while retrieving the easy extensions for the repository
      */
     List<EasyExtension> parseEasyExtensions(EasyRepositoryModel repository) throws EasyCoreException;
 
     /**
-     * Parse easy extension easy extension.
+     * Parse easy extension from an easy extension file system directory.
      *
-     * @param easyExtensionDir the easy extension dir
+     * @param easyExtensionDir the easy extension directory on the file system
      *
      * @return the easy extension
      */
     EasyExtension parseEasyExtension(File easyExtensionDir);
 
+    /**
+     * provides the flat to indicate if easy is enabled
+     * @return true if easy is enabled
+     */
     boolean easyEnabled();
 
     /**
-     * Sanitize string.
+     * Sanitize string to remove special characters from the input and keep it alphanumeric.
      *
      * @param input the input
      *

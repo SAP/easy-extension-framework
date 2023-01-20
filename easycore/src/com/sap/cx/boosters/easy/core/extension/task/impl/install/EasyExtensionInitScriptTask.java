@@ -20,10 +20,12 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * The type Easy extension init script task.
+ * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} to execute the init
+ * groovy script (Init.groovy) for the extension.
  */
-public class
-EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask {
+public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask {
+
+    /** The logger constant for {@link EasyExtensionInitScriptTask} */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionInitScriptTask.class);
 
     @Override

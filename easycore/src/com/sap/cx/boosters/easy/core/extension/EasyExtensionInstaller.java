@@ -9,7 +9,11 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 
 /**
- * The interface Easy extension installer.
+ * The installer to provide the following capabilities:
+ * <ul>
+ *     <li>install an extension</li>
+ *     <li>uninstall an extension</li>
+ * </ul>
  */
 public interface EasyExtensionInstaller {
 

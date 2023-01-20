@@ -21,16 +21,21 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The type Easy extension version update task.
+ * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} to update the
+ * installation status and installed version information after extension's installation/uninstallation.
  */
 public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
 
+    /** The logger instance for {@link EasyExtensionVersionUpdateTask} */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionVersionUpdateTask.class);
 
+    /** The instance of {@link ModelService}*/
     private ModelService modelService;
 
+    /** The instance of {@link GenericDao} for {@link EasyExtensionModel} */
     private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
 
+    /** The instance of {@link GenericDao} for {@link EasyRepositoryModel} */
     private GenericDao<EasyRepositoryModel> repositoryGenericDao;
 
     @Override
@@ -55,6 +60,11 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
         return EasyExtensionTaskResult.SUCCESS;
     }
 
+    /**
+     * Retrieves the mode instance form the database for the easy extension domain instance
+     * @param extension the domain instance of {@link EasyExtension}
+     * @return the mode instance from the database
+     */
     private EasyExtensionModel getExtensionModel(EasyExtension extension) {
         EasyRepositoryModel repository =
                 repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE,

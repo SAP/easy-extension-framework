@@ -12,16 +12,10 @@ import java.io.IOException;
 import java.util.Properties;
 
 /**
- * The type File properties loader.
+ * The default implementation of {@link FilePropertiesLoader}
  */
 public class FilePropertiesLoaderImpl implements FilePropertiesLoader {
-    /**
-     * @param resource
-     *
-     * @return
-     *
-     * @throws EasyCoreException
-     */
+
     @Override
     public Properties loadProperties(File resource) throws EasyCoreException {
         try (var reader = new FileInputStream(resource)) {

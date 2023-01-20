@@ -9,26 +9,30 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 
 /**
- * The interface Easy extension init hook.
+ * The definition of hook to provide the following capabilities:
+ * <ul>
+ *     <li>execute some operations before executing easy extension tasks</li>
+ *     <li>execute some operations after executing easy extension tasks</li>
+ * </ul>
  */
 public interface EasyExtensionTaskHook {
     /**
-     * Before.
+     * Executes operations before executing easy extension tasks
      *
      * @param easyExtension the easy extension
-     * @param parameters    the parameters
+     * @param parameters    the action parameters
      *
-     * @return the list
+     * @return the results of execution
      */
     EasyExtensionTaskResult before(EasyExtension easyExtension, EasyExtensionActionParameters parameters);
 
     /**
-     * After.
+     * Executes operations after executing easy extension tasks
      *
      * @param easyExtension the easy extension
-     * @param parameters    the parameters
+     * @param parameters    the action parameters
      *
-     * @return the list
+     * @return the results of execution
      */
     EasyExtensionTaskResult after(EasyExtension easyExtension, EasyExtensionActionParameters parameters);
 }

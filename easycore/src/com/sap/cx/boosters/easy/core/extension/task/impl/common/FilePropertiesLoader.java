@@ -10,17 +10,17 @@ import java.io.File;
 import java.util.Properties;
 
 /**
- * The interface File properties loader.
+ * The definition of properties loading behaviour from and file.
  */
 public interface FilePropertiesLoader {
     /**
-     * Load properties properties.
+     * Loads properties from a file.
      *
-     * @param resource the resource
+     * @param resource the file resource
      *
-     * @return the properties
+     * @return the loaded properties
      *
-     * @throws EasyCoreException the easy core exception
+     * @throws EasyCoreException if an error occurs while loading properties
      */
     Properties loadProperties(final File resource) throws EasyCoreException;
 }

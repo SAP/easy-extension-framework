@@ -18,10 +18,12 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 /**
- * The type Easy extension copy task.
+ * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} to copy the easy
+ * extension from one directory to another
  */
 public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
 
+    /** The logger instance for {@link EasyExtensionCopyTask} */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionCopyTask.class);
 
     @Override

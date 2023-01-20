@@ -18,19 +18,21 @@ import java.nio.file.Path;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_IMPEX_FILENAME;
 
 /**
- * The type Easy extension imp ex import task.
+ * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} for importing the
+ * impex scripts from an extension.
  */
 public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
 
+    /** The logger constant for {@link EasyExtensionImpExImportTask} */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionImpExImportTask.class);
 
-    /**
-     * The Easy import service.
-     */
+    /** The instance {@link EasyImportService}. */
     protected EasyImportService easyImportService;
 
+    /** The impex directory to import */
     private String impExDirectory;
 
+    /** The flag to indicate if the default impex file (easy.impex) to be imported from extension */
     private boolean importDefaultImpExFile;
 
     @Override
@@ -46,6 +48,10 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
         return EasyExtensionTaskResult.SUCCESS;
     }
 
+    /**
+     * imports the impex scripts from the impex folder of easy extension
+     * @param easyExtension the easy extension
+     */
     private void importImpExFolder(EasyExtension easyExtension) {
         final var impexDirectory =
                 Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension), getImpExDirectory()).toFile();
@@ -58,6 +64,10 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
         }
     }
 
+    /**
+     * imports the impex script (easy.impex) from easy extension if it's import is enabled
+     * @param easyExtension the easy extension
+     */
     private void importDefaultImpExFile(EasyExtension easyExtension) {
         if (importDefaultImpExFile) {
             final var impexFile = Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension),

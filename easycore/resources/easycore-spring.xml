@@ -233,7 +233,7 @@
     <bean id="filePropertiesLoaderImpl" class="com.sap.cx.boosters.easy.core.extension.task.impl.common.FilePropertiesLoaderImpl"/>
 
     <alias name="propertiesHistoryManagerImpl" alias="propertiesHistoryManager"/>
-    <bean id="propertiesHistoryManagerImpl" class="com.sap.cx.boosters.easy.core.extension.task.history.impl.PropertiesHistoryManagerImpl">
+    <bean id="propertiesHistoryManagerImpl" class="com.sap.cx.boosters.easy.core.extension.task.history.impl.DefaultPropertiesHistoryManager">
         <property name="configurationService" ref="configurationService"/>
     </bean>
 
