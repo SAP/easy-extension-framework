@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.setup;
 
@@ -8,7 +8,7 @@ import de.hybris.platform.core.initialization.SystemSetup;
 
 
 /**
- * The type Easy core system setup.
+ * The system setup implementation for easy core extension
  */
 @SystemSetup(extension = EasyCoreConstants.EXTENSIONNAME)
 public class EasyCoreSystemSetup {

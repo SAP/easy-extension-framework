@@ -60,8 +60,6 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
     private EasySQLGenerator easySQLGenerator;
 
-    private boolean compareInDatabase;
-
     @Override
     public void createOrUpdate(Object object) {
         JSONObject itemTypeJSON = (JSONObject) object;
@@ -70,9 +68,9 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
         try {
             typeService.getComposedTypeForCode(itemTypeCode);
-            LOG.debug("An Item type with code '{}' already exists, ignoring creation...", itemTypeCode);
+            LOG.info("An Item type with code '{}' already exists, ignoring creation...", itemTypeCode);
         } catch (UnknownIdentifierException exception) {
-            LOG.debug("No existing Item type found with code '{}', creating new ...", itemTypeCode);
+            LOG.info("No existing Item type found with code '{}', creating new ...", itemTypeCode);
             final ComposedTypeModel itemType = modelService.create(ComposedTypeModel.class);
             itemType.setCode(itemTypeCode);
             JSONArray names = (JSONArray) itemTypeJSON.get(TypeManagerManagedModel.NAME);
@@ -113,7 +111,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
                 easyTypePersistenceService.updatePersistenceInfo(itemTypeCode, deploymentTypeCode);
             }
 
-            LOG.debug("Item type '{}'  created...", itemTypeCode);
+            LOG.info("Item type '{}'  created...", itemTypeCode);
         }
 
         LOG.debug("Creating attribute descriptors for item type '{}' ...", itemTypeCode);
@@ -169,7 +167,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
         try {
             typeService.getAttributeDescriptor(itemTypeCode, qualifier);
-            LOG.debug("An attribute with qualifier '{}' for item type '{}' already exists, ignoring creation...",
+            LOG.info("An attribute with qualifier '{}' for item type '{}' already exists, ignoring creation...",
                     qualifier, itemTypeCode);
         } catch (UnknownIdentifierException exception) {
             LOG.debug("No existing attribute with qualifier '{}' for item type '{}' found, creating new...",
@@ -200,7 +198,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             modelService.save(attributeDescriptor);
 
             addColumnForAttribute(attributeDescriptor, columns, localizedColumns);
-            LOG.debug("Attribute with qualifier '{}' created for item type '{}'...", qualifier, itemTypeCode);
+            LOG.info("Attribute with qualifier '{}' created for item type '{}'...", qualifier, itemTypeCode);
         }
 
     }
@@ -335,12 +333,4 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         this.easySQLGenerator = easySQLGenerator;
     }
 
-    /**
-     * Sets compare in database.
-     *
-     * @param compareInDatabase the compare in database
-     */
-    public void setCompareInDatabase(boolean compareInDatabase) {
-        this.compareInDatabase = compareInDatabase;
-    }
 }

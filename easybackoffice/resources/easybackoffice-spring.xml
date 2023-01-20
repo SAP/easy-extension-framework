@@ -4,23 +4,19 @@
 -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:aop="http://www.springframework.org/schema/aop"
-       xmlns:util="http://www.springframework.org/schema/util"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-           http://www.springframework.org/schema/beans/spring-beans.xsd
-           http://www.springframework.org/schema/aop
-           http://www.springframework.org/schema/aop/spring-aop.xsd
-		   http://www.springframework.org/schema/util
-           http://www.springframework.org/schema/util/spring-util.xsd">
+           http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <alias name="defaultBackofficeConfigurationUpdateEventListener" alias="backofficeConfigurationUpdateEventListener"/>
     <bean id="defaultBackofficeConfigurationUpdateEventListener"
-          class="com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEventListener" lazy-init="false"
+          class="com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEventListener"
+          lazy-init="false"
           parent="abstractEventListener"/>
 
     <bean id="easyExtensionBackofficeConfigUpdateTask"
           class="com.sap.cx.boosters.easy.easybackoffice.service.impl.EasyExtensionBackofficeConfigUpdateTask">
-        <property name="eventService" ref="eventService" />
+        <property name="eventService" ref="eventService"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
     <bean depends-on="easyExtensionInstallationTasks" parent="listMergeDirective">
@@ -28,9 +24,10 @@
     </bean>
 
     <alias name="defaultEasyBackofficeService" alias="easyBackofficeService"/>
-    <bean id="defaultEasyBackofficeService" class="com.sap.cx.boosters.easy.easybackoffice.service.impl.DefaultEasyBackofficeService">
-        <property name="flexibleSearchService" ref="flexibleSearchService" />
-        <property name="userService" ref="userService" />
+    <bean id="defaultEasyBackofficeService"
+          class="com.sap.cx.boosters.easy.easybackoffice.service.impl.DefaultEasyBackofficeService">
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+        <property name="userService" ref="userService"/>
     </bean>
 
 </beans>

@@ -28,8 +28,8 @@ import org.springframework.session.web.http.DefaultCookieSerializer;
 
 import com.google.gson.Gson;
 import com.hybris.cockpitng.util.web.authorization.ResetConfigurationAuthenticationSuccessHandler;
-import com.sap.cx.boosters.easy.core.jwt.utils.EasyJwt;
-import com.sap.cx.boosters.easy.core.service.EasyLoginService;
+import com.sap.cx.boosters.easy.core.auth.jwt.utils.EasyJwt;
+import com.sap.cx.boosters.easy.core.auth.jwt.EasyLoginService;
 
 /**
  * The type Easy backoffice reset configuration authentication success handler.
