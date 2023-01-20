@@ -21,10 +21,8 @@
 	
 	<bean id="easyRestExecutionCacheManager" class="com.sap.cx.boosters.easyrest.cache.EasyRestExecutionCacheManager"/>
 
-    <bean id="easyRestService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService">
-		<property name="executeByScriptEnabled" value="#{configurationService.configuration.getProperty('development.mode')}"/>
-	</bean>
-    
+    <bean id="easyRestService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService"/>
+
     <bean id="easyRestServiceScriptController" class="com.sap.cx.boosters.easyrest.controller.impl.EasyRestServiceScriptController">
     </bean>
     
