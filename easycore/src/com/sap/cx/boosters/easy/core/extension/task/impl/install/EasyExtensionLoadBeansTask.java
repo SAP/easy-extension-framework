@@ -40,47 +40,59 @@ import static org.springframework.util.ReflectionUtils.makeAccessible;
  */
 public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask {
 
-    /** The logger constant for {@link EasyExtensionLoadBeansTask} */
+    /**
+     * The logger constant for {@link EasyExtensionLoadBeansTask}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadBeansTask.class);
 
-    /** The instance of {@link ConfigurationService} */
+    /**
+     * The instance of {@link ConfigurationService}
+     */
     private ConfigurationService configurationService;
 
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
+        LOG.info("Executing load beans task for easy extension '{}' and repository '{}'", easyExtension.getId(),
+                easyExtension.getRepoCode());
         EasyExtensionTaskResult result = EasyExtensionTaskResult.SUCCESS;
-        if (parameters.isLoadBeansEnabled()) {
-            try {
-                var contexts = getContexts();
-                for (final Map.Entry<ClassLoader, WebApplicationContext> context : contexts.entrySet()) {
-                    final ApplicationContext applicationContext = context.getValue();
+        try {
+            var contexts = getContexts();
+            for (final Map.Entry<ClassLoader, WebApplicationContext> context : contexts.entrySet()) {
+                final ApplicationContext applicationContext = context.getValue();
 
-                    final String applicationName = applicationContext.getApplicationName();
-                    if (isApplicationIncluded(applicationName)) {
-                        EasyExtensionTaskResult resultForContext = loadBeans(easyExtension, applicationContext);
-                        if (result == EasyExtensionTaskResult.SUCCESS) {
+                final String applicationName = applicationContext.getApplicationName();
+                if (isApplicationIncluded(applicationName)) {
+                    EasyExtensionTaskResult resultForContext = loadBeans(easyExtension, applicationContext);
+                    if (result == EasyExtensionTaskResult.SUCCESS) {
+                        result = resultForContext;
+                    } else {
+                        if (resultForContext == EasyExtensionTaskResult.ERROR) {
                             result = resultForContext;
-                        } else {
-                            if (resultForContext == EasyExtensionTaskResult.ERROR) {
-                                result = resultForContext;
-                            }
                         }
                     }
                 }
-            } catch (MultipleCompilationErrorsException exception) {
-                throw new EasyCoreException(exception.getMessage(), exception);
             }
-        } else {
-            LOG.debug("Reload parameters disabled beans loading for easy extension : {}", easyExtension.getId());
+        } catch (MultipleCompilationErrorsException exception) {
+            throw new EasyCoreException(exception.getMessage(), exception);
         }
+        LOG.info("Executed load beans task for easy extension '{}' and repository '{}'", easyExtension.getId(),
+                easyExtension.getRepoCode());
         return result;
+    }
+
+    @Override
+    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+        return parameters.isLoadBeansEnabled() || parameters.isStartup();
     }
 
     /**
      * Validates if the (EasyBeans.groovy) file exists and performs its load operation for the application context
-     * @param easyExtension the easy extension
+     *
+     * @param easyExtension      the easy extension
      * @param applicationContext the application context to which the easy beans to be loaded
+     *
      * @return the result of the task
+     *
      * @throws EasyCoreException if any error occurs in loading beans
      */
     private EasyExtensionTaskResult loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
@@ -97,9 +109,12 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
     /**
      * Performs its load operation easy beans in the application context
-     * @param easyExtension the easy extension
+     *
+     * @param easyExtension      the easy extension
      * @param applicationContext the application context to which the easy beans to be loaded
+     *
      * @return the result of the task
+     *
      * @throws EasyCoreException if any error occurs in loading beans
      */
     private EasyExtensionTaskResult loadBeansWithGroovyEngine(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
@@ -127,7 +142,9 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
     /**
      * Retrieves the list of web application context from the context loader
+     *
      * @return the list of web application contexts
+     *
      * @throws EasyCoreException if an error occurs while retrieving the web application contexts
      */
     private Map<ClassLoader, WebApplicationContext> getContexts() throws EasyCoreException {
@@ -145,9 +162,13 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
     }
 
     /**
-     * Validates if the application context is included to perform the {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask}
+     * Validates if the application context is included to perform the
+     * {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask}
+     *
      * @param applicationName the name of application
-     * @return true if the application is included for {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask}
+     *
+     * @return true if the application is included for
+     *         {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask}
      */
     private boolean isApplicationIncluded(String applicationName) {
 

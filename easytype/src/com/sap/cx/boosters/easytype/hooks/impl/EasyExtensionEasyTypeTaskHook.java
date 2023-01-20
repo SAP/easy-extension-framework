@@ -34,9 +34,14 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
 
     @Override
     public EasyExtensionTaskResult before(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
+        LOG.info("Executing easy type update task for easy extension '{}' and repository '{}'", easyExtension.getId(),
+                easyExtension.getRepoCode());
         final var easyTypesJSONPath = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension),
                 EASY_TYPE_JSON_FILENAME);
         if (Files.exists(easyTypesJSONPath)) {
+            LOG.info("No easy type configured for easy extension '{}' and repository '{}'. Skipping..",
+                    easyExtension.getId(),
+                    easyExtension.getRepoCode());
             try {
                 easyTypeSystemService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
             } catch (Exception exception) {
@@ -47,6 +52,8 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
             }
             typesystemCacheRegion.clearCache();
         }
+        LOG.info("Executed easy type update task for easy extension '{}' and repository '{}'", easyExtension.getId(),
+                easyExtension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
     }
 

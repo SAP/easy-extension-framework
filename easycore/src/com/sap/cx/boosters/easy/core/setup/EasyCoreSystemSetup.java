@@ -8,7 +8,7 @@ import de.hybris.platform.core.initialization.SystemSetup;
 
 
 /**
- * The type Easy core system setup.
+ * The system setup implementation for easy core extension
  */
 @SystemSetup(extension = EasyCoreConstants.EXTENSIONNAME)
 public class EasyCoreSystemSetup {

@@ -6,9 +6,9 @@ package com.sap.cx.boosters.easy.core.extension.task.impl.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.extension.task.impl.common.FilePropertiesLoader;
-import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.core.extension.task.history.PropertiesHistoryManager;
+import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
+import com.sap.cx.boosters.easy.core.extension.task.impl.common.FilePropertiesLoader;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.util.Config;
@@ -23,42 +23,54 @@ import java.util.Map;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_PROPERTIES_FILENAME;
 
 /**
- * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} to load the
- * properties defined in easy.properties file of an extension
+ * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} to load the properties
+ * defined in easy.properties file of an extension
  */
 public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
 
-    /** The logger constant for {@link EasyExtensionLoadPropertiesTask} */
+    /**
+     * The logger constant for {@link EasyExtensionLoadPropertiesTask}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadPropertiesTask.class);
 
-    /** The instance of {@link FilePropertiesLoader} */
+    /**
+     * The instance of {@link FilePropertiesLoader}
+     */
     private FilePropertiesLoader filePropertiesLoader;
 
-    /** The instance of {@link PropertiesHistoryManager} */
+    /**
+     * The instance of {@link PropertiesHistoryManager}
+     */
     private PropertiesHistoryManager propertiesHistoryManager;
 
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
-        if (parameters.isInitPropertiesEnabled()) {
-            final var propertiesFile = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension), EASY_PROPERTIES_FILENAME);
-            if (!Files.exists(propertiesFile)) {
-                LOG.debug("'{}' file doesn't exist for easy extension '{}'. Skipping ...", EASY_PROPERTIES_FILENAME, easyExtension.getId());
-            } else {
-                for (final Map.Entry<Object, Object> envProp :
-                        filePropertiesLoader.loadProperties(propertiesFile.toFile()).entrySet()) {
-                    propertiesHistoryManager.logToHistory(easyExtension, envProp.getKey().toString(), envProp.getValue());
-                    setProperty(envProp.getKey().toString(), envProp.getValue());
-                }
-            }
+        LOG.info("Executing load properties task for easy extension '{}' and repository '{}'", easyExtension.getId(),
+                easyExtension.getRepoCode());
+        final var propertiesFile = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension), EASY_PROPERTIES_FILENAME);
+        if (!Files.exists(propertiesFile)) {
+            LOG.debug("'{}' file doesn't exist for easy extension '{}'. Skipping ...", EASY_PROPERTIES_FILENAME, easyExtension.getId());
         } else {
-            LOG.debug("Reload parameters disabled properties loading for easy extension : {}", easyExtension.getId());
+            for (final Map.Entry<Object, Object> envProp :
+                    filePropertiesLoader.loadProperties(propertiesFile.toFile()).entrySet()) {
+                propertiesHistoryManager.logToHistory(easyExtension, envProp.getKey().toString(), envProp.getValue());
+                setProperty(envProp.getKey().toString(), envProp.getValue());
+            }
         }
+        LOG.info("Executed load properties task for easy extension '{}' and repository '{}'", easyExtension.getId(),
+                easyExtension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
+    }
+
+    @Override
+    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+        return parameters.isInitPropertiesEnabled() || parameters.isStartup();
     }
 
     /**
      * Sets the property in SAp Commerce configurations
-     * @param key key of the property
+     *
+     * @param key         key of the property
      * @param valueObject value of the property
      */
     private void setProperty(String key, Object valueObject) {

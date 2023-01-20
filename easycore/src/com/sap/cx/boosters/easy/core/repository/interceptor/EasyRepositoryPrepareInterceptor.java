@@ -14,18 +14,26 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The type Repository prepare interceptor.
+ * The interceptor to set the location of the repository.
  */
 public class EasyRepositoryPrepareInterceptor implements PrepareInterceptor<EasyRepositoryModel> {
 
+    /**
+     * The logger constant for {@link EasyRepositoryPrepareInterceptor}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(EasyRepositoryPrepareInterceptor.class);
 
+    /**
+     * The instance of {@link EasyCoreHelper}
+     */
     private EasyCoreHelper easyCoreHelper;
 
     @Override
     public void onPrepare(EasyRepositoryModel repository, InterceptorContext ctx) throws InterceptorException {
         if (StringUtils.isBlank(repository.getLocation())) {
+            LOG.info("Repository location is blank. Setting it...");
             repository.setLocation(String.format("/%s", easyCoreHelper.sanitize(repository.getCode())));
+            LOG.info("Repository location is updated to '{}'", repository.getLocation());
         }
     }
 

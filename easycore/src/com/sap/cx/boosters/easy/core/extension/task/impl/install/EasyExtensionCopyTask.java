@@ -23,16 +23,20 @@ import java.nio.file.Path;
  */
 public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
 
-    /** The logger instance for {@link EasyExtensionCopyTask} */
+    /**
+     * The logger instance for {@link EasyExtensionCopyTask}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionCopyTask.class);
 
     @Override
     protected EasyExtensionTaskResult performTask(EasyExtension extension, EasyExtensionActionParameters params) throws EasyCoreException {
-        if (!params.isInitImpexEnabled()) {
-            LOG.debug("Extension copy is not executed on startup or on slave nodes.");
-        }
+        LOG.info("Executing extension copy task for easy extension '{}' and repository '{}'", extension.getId(),
+                extension.getRepoCode());
         try {
             File sourceDirectory = Path.of(easyCoreHelper.getRepositoryDirectory(extension)).toFile();
+            if(!sourceDirectory.exists()){
+                throw new EasyCoreException("easy extension is not available in repository directory.");
+            }
             File targetDirectory;
             if (extension.isInstalled()) {
                 targetDirectory =
@@ -48,6 +52,13 @@ public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
         } catch (IOException exception) {
             throw new EasyCoreException("Could not copy extension for installation.", exception);
         }
+        LOG.info("Executed extension copy task for easy extension '{}' and repository '{}'", extension.getId(),
+                extension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
+    }
+
+    @Override
+    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+        return !parameters.isStartup();
     }
 }

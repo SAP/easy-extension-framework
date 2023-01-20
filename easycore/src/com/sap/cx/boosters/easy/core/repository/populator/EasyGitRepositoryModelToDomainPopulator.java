@@ -11,7 +11,7 @@ import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 
 /**
- * The type Easy git repository model to domain populator.
+ * This populator populates the {@link EasyGitRepositoryModel} attributes from {@link EasyRepositoryModel}
  */
 public class EasyGitRepositoryModelToDomainPopulator implements Populator<EasyRepositoryModel, EasyRepository> {
 

@@ -26,43 +26,62 @@ import java.util.Map;
  */
 public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
 
-    /** The logger instance for {@link EasyExtensionVersionUpdateTask} */
+    /**
+     * The logger instance for {@link EasyExtensionVersionUpdateTask}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionVersionUpdateTask.class);
 
-    /** The instance of {@link ModelService}*/
+    /**
+     * The instance of {@link ModelService}
+     */
     private ModelService modelService;
 
-    /** The instance of {@link GenericDao} for {@link EasyExtensionModel} */
+    /**
+     * The instance of {@link GenericDao} for {@link EasyExtensionModel}
+     */
     private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
 
-    /** The instance of {@link GenericDao} for {@link EasyRepositoryModel} */
+    /**
+     * The instance of {@link GenericDao} for {@link EasyRepositoryModel}
+     */
     private GenericDao<EasyRepositoryModel> repositoryGenericDao;
 
     @Override
     protected EasyExtensionTaskResult performTask(EasyExtension extension, EasyExtensionActionParameters params) {
-        if(params.isUninstall()){
+        LOG.info("Executing version update task for easy extension '{}' and repository '{}'", extension.getId(),
+                extension.getRepoCode());
+        if (params.isUninstall()) {
             // From Uninstall process
             EasyExtensionModel model = getExtensionModel(extension);
             model.setInstalled(false);
             modelService.save(model);
-        }else{
+        } else {
             // Installation Process
-            if (params.isInitImpexEnabled()){
+            if (params.isInitImpexEnabled()) {
                 // Install/Upgrade extension scenario
                 EasyExtensionModel model = getExtensionModel(extension);
                 model.setInstalledVersion(extension.getAvailableVersion());
                 modelService.save(model);
-            }else{
+            } else {
                 // Reload extension scenario
                 LOG.debug("Version update is not required for extension reloading.");
             }
         }
+        LOG.info("Executed version update task for easy extension '{}' and repository '{}'", extension.getId(),
+                extension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
+    }
+
+    @Override
+    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+        return !parameters.isStartup();
     }
 
     /**
      * Retrieves the mode instance form the database for the easy extension domain instance
+     *
      * @param extension the domain instance of {@link EasyExtension}
+     *
      * @return the mode instance from the database
      */
     private EasyExtensionModel getExtensionModel(EasyExtension extension) {

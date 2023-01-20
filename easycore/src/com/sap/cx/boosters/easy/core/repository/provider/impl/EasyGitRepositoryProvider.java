@@ -13,11 +13,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The type Easy git repository provider.
+ * The implementation of {@link EasyRepositoryProvider} for a git repository
  */
 public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
+    /**
+     * The logger constant for {@link EasyGitRepositoryProvider}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(EasyGitRepositoryProvider.class);
 
+    /**
+     * The instance of {@link EasyGitService}
+     */
     private EasyGitService easyGitService;
 
     @Override

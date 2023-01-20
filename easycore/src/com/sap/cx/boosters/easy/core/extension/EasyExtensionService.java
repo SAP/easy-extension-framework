@@ -38,7 +38,7 @@ public interface EasyExtensionService {
      *
      * @throws EasyCoreException if installation fails
      */
-    void installExtension(String repoCode, String extensionId, EasyExtensionActionParameters parameters)  throws EasyCoreException;
+    void installExtension(String repoCode, String extensionId, EasyExtensionActionParameters parameters) throws EasyCoreException;
 
     /**
      * Installa an extension.
@@ -48,7 +48,7 @@ public interface EasyExtensionService {
      *
      * @throws EasyCoreException if installation fails
      */
-    void installExtension(EasyExtension extension, EasyExtensionActionParameters parameters)  throws EasyCoreException;
+    void installExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException;
 
     /**
      * Uninstalls an extension.
@@ -59,7 +59,7 @@ public interface EasyExtensionService {
      *
      * @throws EasyCoreException if uninstallation fails
      */
-    void uninstallExtension(String repoCode, String extensionId, EasyExtensionActionParameters parameters)  throws EasyCoreException;
+    void uninstallExtension(String repoCode, String extensionId, EasyExtensionActionParameters parameters) throws EasyCoreException;
 
     /**
      * Uninstalls an extension.
@@ -69,7 +69,7 @@ public interface EasyExtensionService {
      *
      * @throws EasyCoreException if uninstallation fails
      */
-    void uninstallExtension(EasyExtension extension, EasyExtensionActionParameters parameters)  throws EasyCoreException;
+    void uninstallExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException;
 
     /**
      * Gets extension by repository code and extension id.
@@ -83,4 +83,9 @@ public interface EasyExtensionService {
      */
     EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repository, String extensionId) throws EasyCoreException;
 
+    /**
+     * Retrieves the list of already installed extensions across repositories
+     * @return list of already installed extensions
+     */
+    List<EasyExtension> getInstalledExtensions();
 }

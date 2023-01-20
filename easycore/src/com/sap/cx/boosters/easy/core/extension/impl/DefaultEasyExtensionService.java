@@ -3,32 +3,33 @@
  */
 package com.sap.cx.boosters.easy.core.extension.impl;
 
-import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.extension.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
+import com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
-import de.hybris.platform.core.Registry;
-import de.hybris.platform.core.Tenant;
-import de.hybris.platform.jalo.JaloSession;
+import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
+import de.hybris.platform.converters.Converters;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.user.UserService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.collections.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ForkJoinPool;
-import java.util.concurrent.ForkJoinWorkerThread;
-import java.util.stream.Stream;
+
+import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNullStandardMessage;
 
 /**
  * The default implementation class for {@link EasyExtensionService} to perform the following operations for an
@@ -41,45 +42,74 @@ import java.util.stream.Stream;
  */
 public class DefaultEasyExtensionService implements EasyExtensionService {
 
-    /** The logger constant for {@link DefaultEasyExtensionService} */
+    /**
+     * The logger constant for {@link DefaultEasyExtensionService}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyExtensionService.class);
 
-    /** The instance of {@link ConfigurationService} */
+    /**
+     * The instance of {@link ConfigurationService}
+     */
     private ConfigurationService configurationService;
 
-    /** The instance of {@link EasyCoreHelper} */
+    /**
+     * The instance of {@link EasyCoreHelper}
+     */
     private EasyCoreHelper easyCoreHelper;
 
-    /** The instance of {@link EasyExtensionInstaller} */
-    private EasyExtensionInstaller extensionInstaller;
-
-    /** The instance of {@link GenericDao} for {@link EasyExtensionModel} */
+    /**
+     * The instance of {@link GenericDao} for {@link EasyExtensionModel}
+     */
     private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
 
-    /** The instance of {@link GenericDao} for {@link EasyRepositoryModel} */
+    /**
+     * The instance of {@link GenericDao} for {@link EasyRepositoryModel}
+     */
     private GenericDao<EasyRepositoryModel> repositoryGenericDao;
 
-    /** The instance of {@link Converter} for converting {@link EasyExtensionModel} to {@link EasyExtension} */
+    /**
+     * The instance of {@link Converter} for converting {@link EasyExtensionModel} to {@link EasyExtension}
+     */
     private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
+
+    /**
+     * The instance for list of  {@link EasyExtensionTaskHook} for installation hooks.
+     */
+    private List<EasyExtensionTaskHook> easyExtensionInstallTaskHooks;
+
+    /**
+     * The instance for list of  {@link EasyExtensionTaskHook} for uninstallation hooks.
+     */
+    private List<EasyExtensionTaskHook> easyExtensionUninstallTaskHooks;
+
+    /**
+     * The instance for list of  {@link EasyExtensionTask} for tasks to perform for installation of an extension.
+     */
+    private List<EasyExtensionTask> easyExtensionInstallationTasks;
+
+    /**
+     * The instance for list of  {@link EasyExtensionTask} for tasks to perform for uninstallation of an extension.
+     */
+    private List<EasyExtensionTask> easyExtensionUninstallationTasks;
+
+    /**
+     * The instance of {@link UserService}
+     */
+    private UserService userService;
 
     @Override
     public synchronized void installExtensions(List<EasyExtension> extensions,
                                                final EasyExtensionActionParameters parameters) {
         if (easyCoreHelper.easyEnabled()) {
-            LOG.info("Submitting background installation easy extensions...");
-            int parallelism = ForkJoinPool.getCommonPoolParallelism();
-            final var sParallelism = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM);
-            if (StringUtils.isNotEmpty(sParallelism)) {
-                parallelism = Integer.parseInt(sParallelism);
+            LOG.info("Submitting background installation for easy extensions...");
+            for (var extension : extensions) {
+                try {
+                    this.installExtension(extension, parameters);
+                } catch (EasyCoreException e) {
+                    LOG.error("Error occurred while installing extensions", e);
+                }
             }
-            final var reloadEasyExtensionsThreadPool = new ForkJoinPool(parallelism, this::getWorkerThread, null, false);
-            try (Stream<EasyExtension> easyExtensionsStream = extensions.parallelStream()) {
-                final Tenant currentTenant = Registry.getCurrentTenant();
-                reloadEasyExtensionsThreadPool.submit(() -> easyExtensionsStream.filter(EasyExtension::isInstalled)
-                        .forEach(easyExtension -> this.installInLocalThread(currentTenant, easyExtension, parameters)));
-            } finally {
-                reloadEasyExtensionsThreadPool.shutdown();
-            }
+
         } else {
             throw new UnsupportedOperationException("Easy is disabled.");
         }
@@ -87,13 +117,30 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public void installExtension(String repoCode, String extensionId, EasyExtensionActionParameters parameters) throws EasyCoreException {
+        validateParameterNotNullStandardMessage("repoCode", repoCode);
+        validateParameterNotNullStandardMessage("extensionId", extensionId);
+        validateParameterNotNullStandardMessage("parameters", parameters);
         this.installExtension(this.getExtensionByRepositoryCodeAndExtensionId(repoCode, extensionId), parameters);
     }
 
     @Override
     public void installExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         if (easyCoreHelper.easyEnabled()) {
-            extensionInstaller.install(extension, parameters);
+            validateParameterNotNullStandardMessage("extension", extension);
+            validateParameterNotNullStandardMessage("parameters", parameters);
+            LOG.info("Installing Easy Extension '{}' from repository '{}'", extension.getName(),
+                    extension.getRepoCode());
+            if (null != parameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(parameters.getUserId()))) {
+                userService.setCurrentUser(userService.getUserForUID(parameters.getUserId()));
+            }
+            if (parameters.isInitImpexEnabled()) {
+                extension.setInstalledVersion(null);
+            }
+            List<EasyExtensionTaskResult> deploymentResults = new ArrayList<>();
+            deploymentResults.addAll(beforeInstall(extension, parameters));
+            deploymentResults.addAll(easyExtensionInstallationTasks.stream().map(task -> task.perform(extension, parameters)).toList());
+            deploymentResults.addAll(afterInstall(extension, parameters));
+            LOG.info("Installed Easy Extension '{}' from repository '{}' ...", extension.getName(), extension.getRepoCode());
         } else {
             throw new UnsupportedOperationException("Easy is disabled.");
         }
@@ -101,13 +148,24 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public void uninstallExtension(String repoCode, String extensionId, EasyExtensionActionParameters parameters) throws EasyCoreException {
+        validateParameterNotNullStandardMessage("repoCode", repoCode);
+        validateParameterNotNullStandardMessage("extensionId", extensionId);
+        validateParameterNotNullStandardMessage("parameters", parameters);
         this.uninstallExtension(this.getExtensionByRepositoryCodeAndExtensionId(repoCode, extensionId), parameters);
     }
 
     @Override
     public void uninstallExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         if (easyCoreHelper.easyEnabled()) {
-            extensionInstaller.uninstall(extension, parameters);
+            validateParameterNotNullStandardMessage("extension", extension);
+            validateParameterNotNullStandardMessage("parameters", parameters);
+            LOG.info("Uninstalling Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
+            List<EasyExtensionTaskResult> taskResults = new ArrayList<>();
+            taskResults.addAll(beforeUninstall(extension, parameters));
+            taskResults.addAll(easyExtensionUninstallationTasks.stream().map(task -> task.perform(extension,
+                    parameters)).toList());
+            taskResults.addAll(afterUninstall(extension, parameters));
+            LOG.info("Uninstalled Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
         } else {
             throw new UnsupportedOperationException("Easy is disabled.");
         }
@@ -128,21 +186,63 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         return extensionModelToEntityConverter.convert(extensions.get(0));
     }
 
+    @Override
+    public List<EasyExtension> getInstalledExtensions() {
+        List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(Map.of(EasyExtensionModel.INSTALLED,
+                Boolean.TRUE));
+        return CollectionUtils.isEmpty(extensions) ? Collections.emptyList() : Converters.convertAll(extensions, extensionModelToEntityConverter);
+    }
 
-    private void installInLocalThread(final Tenant tenant, final EasyExtension easyExtension,
-                                      final EasyExtensionActionParameters reloadParameters) {
-        //As the method runs on its own thread, we need to activate the tenant first
-        Registry.setCurrentTenant(tenant);
-        JaloSession.getCurrentSession().activate();
-        try {
-            extensionInstaller.install(easyExtension, reloadParameters);
-        } catch (EasyCoreException exception) {
-            LOG.info("Error occurred while installing easy extension '{}'", easyExtension.getId(), exception);
-        } finally {
-            JaloSession.deactivate();
-            JaloSession.getCurrentSession().close();
-            Registry.unsetCurrentTenant();
-        }
+    /**
+     * executes the before methods of all injected installation hooks before installation/re-installation
+     *
+     * @param easyExtension the easy extension
+     * @param parameters    the action parameters containing the details of the task to be performed
+     *
+     * @return the results of hooks executions
+     */
+    private List<EasyExtensionTaskResult> beforeInstall(EasyExtension easyExtension,
+                                                        EasyExtensionActionParameters parameters) {
+        return easyExtensionInstallTaskHooks.stream().map(hook -> hook.before(easyExtension, parameters)).toList();
+    }
+
+    /**
+     * executes the after methods of all injected installation hooks after installation/re-installation
+     *
+     * @param easyExtension the easy extension
+     * @param parameters    the action parameters containing the details of the task to be performed
+     *
+     * @return the results of hooks executions
+     */
+    private List<EasyExtensionTaskResult> afterInstall(EasyExtension easyExtension,
+                                                       EasyExtensionActionParameters parameters) {
+        return easyExtensionInstallTaskHooks.stream().map(hook -> hook.after(easyExtension, parameters)).toList();
+    }
+
+    /**
+     * executes the before methods of all injected installation hooks before uninstallation
+     *
+     * @param easyExtension the easy extension
+     * @param parameters    the action parameters containing the details of the task to be performed
+     *
+     * @return the results of hooks executions
+     */
+    private List<EasyExtensionTaskResult> beforeUninstall(EasyExtension easyExtension,
+                                                          EasyExtensionActionParameters parameters) {
+        return easyExtensionUninstallTaskHooks.stream().map(hook -> hook.before(easyExtension, parameters)).toList();
+    }
+
+    /**
+     * executes the after methods of all injected installation hooks after installation
+     *
+     * @param easyExtension the easy extension
+     * @param parameters    the action parameters containing the details of the task to be performed
+     *
+     * @return the results of hooks executions
+     */
+    private List<EasyExtensionTaskResult> afterUninstall(EasyExtension easyExtension,
+                                                         EasyExtensionActionParameters parameters) {
+        return easyExtensionUninstallTaskHooks.stream().map(hook -> hook.after(easyExtension, parameters)).toList();
     }
 
     /**
@@ -161,13 +261,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      */
     public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
-    }
-
-
-    private EasyForkJoinWorkerThread getWorkerThread(ForkJoinPool pool) {
-        var workerThread = new EasyForkJoinWorkerThread(pool);
-        workerThread.setContextClassLoader(Thread.currentThread().getContextClassLoader());
-        return workerThread;
     }
 
     /**
@@ -210,24 +303,49 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         this.easyCoreHelper = easyCoreHelper;
     }
 
-    private static class EasyForkJoinWorkerThread extends ForkJoinWorkerThread {
-        /**
-         * Instantiates a new Easy fork join worker thread.
-         *
-         * @param pool the pool
-         */
-        EasyForkJoinWorkerThread(final ForkJoinPool pool) {
-            super(pool);
-        }
+    /**
+     * Sets install hooks.
+     *
+     * @param easyExtensionInstallTaskHooks the init hooks
+     */
+    public void setEasyExtensionInstallTaskHooks(List<EasyExtensionTaskHook> easyExtensionInstallTaskHooks) {
+        this.easyExtensionInstallTaskHooks = easyExtensionInstallTaskHooks;
     }
 
     /**
-     * Sets extension installer.
+     * Sets easy extension installation tasks.
      *
-     * @param extensionInstaller the extension installer
+     * @param easyExtensionInstallationTasks the easy extension installation tasks
      */
-    public void setExtensionInstaller(EasyExtensionInstaller extensionInstaller) {
-        this.extensionInstaller = extensionInstaller;
+    public void setEasyExtensionInstallationTasks(List<EasyExtensionTask> easyExtensionInstallationTasks) {
+        this.easyExtensionInstallationTasks = easyExtensionInstallationTasks;
+    }
+
+    /**
+     * Sets user service.
+     *
+     * @param userService the user service
+     */
+    public void setUserService(UserService userService) {
+        this.userService = userService;
+    }
+
+    /**
+     * Sets easy extension uninstall task hooks.
+     *
+     * @param easyExtensionUninstallTaskHooks the easy extension uninstall task hooks
+     */
+    public void setEasyExtensionUninstallTaskHooks(List<EasyExtensionTaskHook> easyExtensionUninstallTaskHooks) {
+        this.easyExtensionUninstallTaskHooks = easyExtensionUninstallTaskHooks;
+    }
+
+    /**
+     * Sets easy extension uninstallation tasks.
+     *
+     * @param easyExtensionUninstallationTasks the easy extension uninstallation tasks
+     */
+    public void setEasyExtensionUninstallationTasks(List<EasyExtensionTask> easyExtensionUninstallationTasks) {
+        this.easyExtensionUninstallationTasks = easyExtensionUninstallationTasks;
     }
 
 }
