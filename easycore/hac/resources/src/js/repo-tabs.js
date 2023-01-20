@@ -115,7 +115,7 @@ export default class RepoTabs extends LitElement {
       return html`
         <ui5-panel fixed="true" accessible-role="Complementary" class="full-width">
           <h3 class="content-color">No repository configured.</h3>
-          <ui5-label wrapping-type="Normal">Please configure an easy repository that contains easy extensions.</ui5-label>
+          <ui5-label wrapping-type="Normal">Please configure an Easy repository that contains valid Easy extensions.</ui5-label>
         </ui5-panel>
       `;
     } else {
