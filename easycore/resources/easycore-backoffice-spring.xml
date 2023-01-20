@@ -15,11 +15,6 @@
         <property name="name" value="labels"/>
     </bean>
 
-    <bean id="repositoryValidationHandler" class="com.sap.cx.boosters.easy.core.cng.validation.RepositoryValidationHandler">
-        <constructor-arg name="notificationService" ref="notificationService"></constructor-arg>
-        <constructor-arg name="easyGitService" ref="easyGitService"></constructor-arg>
-    </bean>
-
     <alias name="defaultEasyExceptionTranslationExtender" alias="easyExceptionTranslationExtender"/>
     <cng:list-extender id="defaultEasyExceptionTranslationExtender"
                        property="exceptionHandlers"
