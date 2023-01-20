@@ -83,7 +83,7 @@ globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
 parameters = EasyExtensionActionParameters.instance().withInitImpexEnabled(false).withInitScriptEnabled(false).withInitPropertiesEnabled(false).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
 
 easyRepositoryService.updateRepository(repoCode);
-easyExtensionService.uninstallExtension(repoCode, extensionId, parameters);
+easyExtensionService.installExtension(repoCode, extensionId, parameters);
 ```
 
 ## Easy extension
