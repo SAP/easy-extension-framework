@@ -192,6 +192,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             attributeDescriptor.setOptional(Boolean.valueOf(modifiersJSON.get(AttributeDescriptorModel.OPTIONAL).toString()));
             attributeDescriptor.setWritable(Boolean.valueOf(modifiersJSON.get("write").toString()));
             attributeDescriptor.setPartOf(Boolean.valueOf(modifiersJSON.get("partof").toString()));
+            attributeDescriptor.setEncrypted(Boolean.valueOf(modifiersJSON.get("encrypted").toString()));
             attributeDescriptor.setAutocreate(true);
             attributeDescriptor.setGenerate(true);
 
