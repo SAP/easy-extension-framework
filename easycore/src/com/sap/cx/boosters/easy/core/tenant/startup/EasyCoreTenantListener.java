@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 
 package com.sap.cx.boosters.easy.core.tenant.startup;
@@ -62,6 +62,11 @@ public class EasyCoreTenantListener implements TenantListener {
         });
     }
 
+    /**
+     * Gets easy extension action parameters.
+     *
+     * @return the easy extension action parameters
+     */
     protected EasyExtensionActionParameters getEasyExtensionActionParameters() {
         return EasyExtensionActionParameters.instance()
                 .withStartup(true)

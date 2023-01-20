@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.extension.task.history.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -11,6 +15,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * The type Properties history manager.
+ */
 public class PropertiesHistoryManagerImpl implements PropertiesHistoryManager {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PropertiesHistoryManagerImpl.class);
@@ -69,6 +76,11 @@ public class PropertiesHistoryManagerImpl implements PropertiesHistoryManager {
         LOGGER.debug("Restoring property value history for easy extension '{}'", easyExtension.getId());
     }
 
+    /**
+     * Sets configuration service.
+     *
+     * @param configurationService the configuration service
+     */
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }

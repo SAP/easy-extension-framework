@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.impex.impl;
 
@@ -121,6 +121,11 @@ public class DefaultEasyImportService implements EasyImportService {
         this.configurationService = configurationService;
     }
 
+    /**
+     * Sets easy core helper.
+     *
+     * @param easyCoreHelper the easy core helper
+     */
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }

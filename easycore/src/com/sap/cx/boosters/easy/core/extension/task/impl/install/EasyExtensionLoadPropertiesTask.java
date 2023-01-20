@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 
 package com.sap.cx.boosters.easy.core.extension.task.impl.install;
@@ -56,10 +56,20 @@ public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
         Config.setParameter(key, value);
     }
 
+    /**
+     * Sets file properties loader.
+     *
+     * @param filePropertiesLoader the file properties loader
+     */
     public void setFilePropertiesLoader(FilePropertiesLoader filePropertiesLoader) {
         this.filePropertiesLoader = filePropertiesLoader;
     }
 
+    /**
+     * Sets properties history manager.
+     *
+     * @param propertiesHistoryManager the properties history manager
+     */
     public void setPropertiesHistoryManager(PropertiesHistoryManager propertiesHistoryManager) {
         this.propertiesHistoryManager = propertiesHistoryManager;
     }

@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.repository.service.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -30,6 +34,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * The type Default easy repository service.
+ */
 public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyRepositoryService.class);
@@ -57,6 +64,9 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     /**
      * Updates DB with all new detected {@link EasyExtensionModel} in repository folder.
+     *
+     * @param repo   the repo
+     * @param exList the ex list
      */
     protected void updateRepository(final EasyRepositoryModel repo, final List<EasyExtension> exList) {
         Set<Pair<EasyExtension, EasyExtensionModel>> extensionDomainToModelPairs = mapExtensionDomain(repo.getExtensions(), exList);
@@ -107,6 +117,11 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         return r.get();
     }
 
+    /**
+     * Sets repository providers.
+     *
+     * @param repositoryProviders the repository providers
+     */
     public void setRepositoryProviders(Map<String, EasyRepositoryProvider> repositoryProviders) {
         this.repositoryProviders = repositoryProviders;
     }
@@ -156,22 +171,47 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         }
     }
 
+    /**
+     * Sets easy core helper.
+     *
+     * @param easyCoreHelper the easy core helper
+     */
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
 
+    /**
+     * Sets model service.
+     *
+     * @param modelService the model service
+     */
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
     }
 
+    /**
+     * Sets repository generic dao.
+     *
+     * @param repositoryGenericDao the repository generic dao
+     */
     public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }
 
+    /**
+     * Sets easy extension service.
+     *
+     * @param easyExtensionService the easy extension service
+     */
     public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
         this.easyExtensionService = easyExtensionService;
     }
 
+    /**
+     * Sets repository model to domain converter.
+     *
+     * @param repositoryModelToDomainConverter the repository model to domain converter
+     */
     public void setRepositoryModelToDomainConverter(Converter<EasyRepositoryModel, EasyRepository> repositoryModelToDomainConverter) {
         this.repositoryModelToDomainConverter = repositoryModelToDomainConverter;
     }

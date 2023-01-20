@@ -1,15 +1,16 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.extension.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
-import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionInstaller;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
@@ -30,27 +31,42 @@ import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.stream.Stream;
 
 /**
- * The default implementation of{@link EasyExtensionService}
+ * The default implementation class for {@link EasyExtensionService} to perform the following operations for an
+ * extension:
+ * <ul>
+ *     <li>installation/re-installation of multiple extensions</li>
+ *     <li>installation/re-installation of single extension</li>
+ *     <li>uninstallation of single extension</li>
+ * </ul>
  */
 public class DefaultEasyExtensionService implements EasyExtensionService {
 
+    /** The logger constant for {@link DefaultEasyExtensionService} */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyExtensionService.class);
 
+    /** The instance of {@link ConfigurationService} */
     private ConfigurationService configurationService;
 
+    /** The instance of {@link EasyCoreHelper} */
+    private EasyCoreHelper easyCoreHelper;
+
+    /** The instance of {@link EasyExtensionInstaller} */
     private EasyExtensionInstaller extensionInstaller;
 
+    /** The instance of {@link GenericDao} for {@link EasyExtensionModel} */
     private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
 
+    /** The instance of {@link GenericDao} for {@link EasyRepositoryModel} */
     private GenericDao<EasyRepositoryModel> repositoryGenericDao;
 
+    /** The instance of {@link Converter} for converting {@link EasyExtensionModel} to {@link EasyExtension} */
     private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
 
     @Override
     public synchronized void installExtensions(List<EasyExtension> extensions,
                                                final EasyExtensionActionParameters parameters) {
-        if (easyEnabled()) {
-            LOG.info("Reloading Easy Extensions...");
+        if (easyCoreHelper.easyEnabled()) {
+            LOG.info("Submitting background installation easy extensions...");
             int parallelism = ForkJoinPool.getCommonPoolParallelism();
             final var sParallelism = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM);
             if (StringUtils.isNotEmpty(sParallelism)) {
@@ -64,6 +80,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             } finally {
                 reloadEasyExtensionsThreadPool.shutdown();
             }
+        } else {
+            throw new UnsupportedOperationException("Easy is disabled.");
         }
     }
 
@@ -74,7 +92,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public void installExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException {
-        extensionInstaller.install(extension, parameters);
+        if (easyCoreHelper.easyEnabled()) {
+            extensionInstaller.install(extension, parameters);
+        } else {
+            throw new UnsupportedOperationException("Easy is disabled.");
+        }
     }
 
     @Override
@@ -84,7 +106,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public void uninstallExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException {
-        extensionInstaller.uninstall(extension, parameters);
+        if (easyCoreHelper.easyEnabled()) {
+            extensionInstaller.uninstall(extension, parameters);
+        } else {
+            throw new UnsupportedOperationException("Easy is disabled.");
+        }
     }
 
     @Override
@@ -97,7 +123,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         parameters.put(EasyExtensionModel.ID, extensionId);
         List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(parameters);
         ServicesUtil.validateIfSingleResult(extensions, String.format("No easy extension found with id '%s' in " +
-                        "repository '%s'", extensionId, repoCode), String.format("Multiple extensions found with code" +
+                "repository '%s'", extensionId, repoCode), String.format("Multiple extensions found with code" +
                 "'%s' in repository '%s'", extensionId, repoCode));
         return extensionModelToEntityConverter.convert(extensions.get(0));
     }
@@ -111,7 +137,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         try {
             extensionInstaller.install(easyExtension, reloadParameters);
         } catch (EasyCoreException exception) {
-            LOG.info("Error occurred while loading easy extension '{}'", easyExtension.getId(), exception);
+            LOG.info("Error occurred while installing easy extension '{}'", easyExtension.getId(), exception);
         } finally {
             JaloSession.deactivate();
             JaloSession.getCurrentSession().close();
@@ -145,28 +171,43 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     /**
-     * Easy enabled boolean.
+     * Sets easy extension generic dao.
      *
-     * @return the boolean
+     * @param easyExtensionGenericDao the easy extension generic dao
      */
-    protected boolean easyEnabled() {
-        return configurationService.getConfiguration().getBoolean("easy.enabled", true);
-    }
-
     public void setEasyExtensionGenericDao(GenericDao<EasyExtensionModel> easyExtensionGenericDao) {
         this.easyExtensionGenericDao = easyExtensionGenericDao;
     }
 
+    /**
+     * Gets easy extension generic dao.
+     *
+     * @return the easy extension generic dao
+     */
     public GenericDao<EasyExtensionModel> getEasyExtensionGenericDao() {
         return easyExtensionGenericDao;
     }
 
+    /**
+     * Sets extension model to entity converter.
+     *
+     * @param extensionModelToEntityConverter the extension model to entity converter
+     */
     public void setExtensionModelToEntityConverter(Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter) {
         this.extensionModelToEntityConverter = extensionModelToEntityConverter;
     }
 
+    /**
+     * Sets repository generic dao.
+     *
+     * @param repositoryGenericDao the repository generic dao
+     */
     public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
+    }
+
+    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+        this.easyCoreHelper = easyCoreHelper;
     }
 
     private static class EasyForkJoinWorkerThread extends ForkJoinWorkerThread {
