@@ -74,8 +74,6 @@ A deployment of an *Easy extension* consists on the following operations:
 During the development of an Easy extension, you may not want to execute all these operations but maybe only the one that are required so it accelerates the deployment.
 Below is a Groovy script that pulls the repository and reloads beans only for *helloworld* extension:
 ```Groovy
-import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
-
 repoCode = "easy-extension-samples";
 extensionId = "helloworld";
 
