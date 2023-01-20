@@ -72,6 +72,7 @@
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
         <property name="extensionModelToEntityConverter" ref="extensionModelToEntityConverter"/>
         <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
     <alias name="defaultEasyImportService" alias="easyImportService"/>

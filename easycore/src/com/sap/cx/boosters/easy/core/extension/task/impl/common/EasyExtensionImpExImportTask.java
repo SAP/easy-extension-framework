@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 
 package com.sap.cx.boosters.easy.core.extension.task.impl.common;
@@ -24,6 +24,9 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionImpExImportTask.class);
 
+    /**
+     * The Easy import service.
+     */
     protected EasyImportService easyImportService;
 
     private String impExDirectory;
@@ -76,14 +79,29 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
         this.easyImportService = easyImportService;
     }
 
+    /**
+     * Gets imp ex directory.
+     *
+     * @return the imp ex directory
+     */
     public String getImpExDirectory() {
         return impExDirectory;
     }
 
+    /**
+     * Sets imp ex directory.
+     *
+     * @param impExDirectory the imp ex directory
+     */
     public void setImpExDirectory(String impExDirectory) {
         this.impExDirectory = impExDirectory;
     }
 
+    /**
+     * Sets import default imp ex file.
+     *
+     * @param importDefaultImpExFile the import default imp ex file
+     */
     public void setImportDefaultImpExFile(boolean importDefaultImpExFile) {
         this.importDefaultImpExFile = importDefaultImpExFile;
     }

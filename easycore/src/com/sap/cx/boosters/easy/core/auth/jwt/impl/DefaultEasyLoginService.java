@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 
 package com.sap.cx.boosters.easy.core.auth.jwt.impl;
@@ -29,23 +29,48 @@ import java.util.Map;
 
 
 /**
- * The type Default easy login service.
+ * The Login Service implementation to support login based on JWT token. This also takes care of blacklisting of JWT
+ * token.
  */
 public class DefaultEasyLoginService implements EasyLoginService {
+
+    /** The Logger constant for {@link DefaultEasyLoginService} */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyLoginService.class);
 
+    /**  The string constant holding the key for JWT token private key path configuration */
     private static final String CONFIGURATION_JWT_PRIVATEKEYPATH = "easycore.jwt.private.key";
+
+    /**  The string constant holding the key for JWT token public key path configuration */
     private static final String CONFIGURATION_JWT_PUBLICKEYPATH = "easycore.jwt.public.key";
+
+    /**  The string constant holding the key for JWT token algorithm configuration */
     private static final String CONFIGURATION_JWT_ALGORITHM = "easycore.jwt.algorithm";
+
+    /**  The string constant holding the key for JWT token expiry configuration */
     private static final String CONFIGURATION_JWT_EXPIRY = "easycore.jwt.token.expiry";
+
+    /**  The string constant holding JWT token issuer name */
     private static final String JWT_ISSUER = "easy";
+
+    /**  The string constant holding default JWY algorithm */
     private static final String DEFAULT_JWT_ALGORITHM = "RSA";
+
+    /**  The integer constant holding the default expiry for JWT token */
     private static final int DEFAULT_JWT_EXPIRY = 86400;
 
+    /**  The instance of {@link UserService} */
     private UserService userService;
+
+    /**  The instance of {@link ModelService} */
     private ModelService modelService;
+
+    /**  The instance of {@link UserManager} */
     private UserManager userManager;
+
+    /**  The instance of {@link ConfigurationService} */
     private ConfigurationService configurationService;
+
+    /**  The instance of {@link GenericSearchService} */
     private GenericSearchService genericSearchService;
 
     @Override

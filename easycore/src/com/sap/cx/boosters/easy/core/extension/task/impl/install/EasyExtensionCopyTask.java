@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.extension.task.impl.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -13,6 +17,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 
+/**
+ * The type Easy extension copy task.
+ */
 public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionCopyTask.class);

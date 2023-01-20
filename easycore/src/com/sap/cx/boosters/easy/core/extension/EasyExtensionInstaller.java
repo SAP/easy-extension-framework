@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 
 package com.sap.cx.boosters.easy.core.extension;
@@ -16,9 +16,9 @@ public interface EasyExtensionInstaller {
     /**
      * Load easy extension.
      *
-     * @param repositoryCode   the repository code
-     * @param extensionId      the extension id
-     * @param parameters the action parameters
+     * @param repositoryCode the repository code
+     * @param extensionId    the extension id
+     * @param parameters     the action parameters
      *
      * @throws EasyCoreException the easy core exception
      */
@@ -29,8 +29,8 @@ public interface EasyExtensionInstaller {
     /**
      * Load easy extension.
      *
-     * @param easyExtension    the easy extension
-     * @param parameters the action parameters
+     * @param easyExtension the easy extension
+     * @param parameters    the action parameters
      *
      * @throws EasyCoreException the easy core exception
      */
@@ -41,7 +41,7 @@ public interface EasyExtensionInstaller {
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
-     * @param parameters the action parameters
+     * @param parameters     the action parameters
      *
      * @throws EasyCoreException the easy core exception
      */
@@ -51,7 +51,7 @@ public interface EasyExtensionInstaller {
      * Uninstall easy extension.
      *
      * @param easyExtension the easy extension
-     * @param parameters the action parameters
+     * @param parameters    the action parameters
      *
      * @throws EasyCoreException the easy core exception
      */

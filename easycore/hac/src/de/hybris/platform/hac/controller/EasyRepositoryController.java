@@ -142,7 +142,7 @@ public class EasyRepositoryController {
      *
      * @param code the code of the repository
      *
-     * @return the status of repository update
+     * @return the status of repository update with message to display
      */
     @PostMapping(value = "repository/{code}/update", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -173,7 +173,7 @@ public class EasyRepositoryController {
      * @param repoCode the code of the repository
      * @param id       the id of easy extension
      *
-     * @return the status of installation
+     * @return the status of extension installation with message to display
      */
     @PostMapping("repository/{repoCode}/extension/{id}/install")
     @ResponseBody
@@ -193,10 +193,10 @@ public class EasyRepositoryController {
     /**
      * re-installs the already installed version of an easy extension.
      *
-     * @param repoCode the repo code
-     * @param id       the id
+     * @param repoCode the code of the repository
+     * @param id       the id of easy extension
      *
-     * @return the status of installation
+     * @return the status of re-installation with message to display
      */
     @PostMapping("repository/{repoCode}/extension/{id}/reinstall")
     @ResponseBody
@@ -214,6 +214,15 @@ public class EasyRepositoryController {
         return ResponseEntity.ok("Extension re-installed successfully.");
     }
 
+    /**
+     * executes the installation of the easy extension
+     * @param repoCode the code of repository
+     * @param id the id of easy extension
+     * @param user the user who invokes the installation
+     * @param globalDeploymentId the global installation id for installation
+     * @param parameters the action parameters having conditions of installation
+     * @throws EasyCoreException if installation fails
+     */
     private void installExtension(String repoCode, String id, String user, String globalDeploymentId, EasyExtensionActionParameters parameters) throws EasyCoreException {
         LOG.info("Installing easy extension. Repository code '{}', Extension id: '{}'", repoCode, id);
         easyExtensionService.installExtension(repoCode, id, parameters);
@@ -233,12 +242,12 @@ public class EasyRepositoryController {
     }
 
     /**
-     * Uninstall extension string.
+     * uninstalls the already installed version of an easy extension.
      *
-     * @param repoCode the repo code
-     * @param id       the id
+     * @param repoCode the code of the repository
+     * @param id       the id of easy extension
      *
-     * @return the string
+     * @return the status of uninstallation with message to display
      */
     @PostMapping("repository/{repoCode}/extension/{id}/uninstall")
     @ResponseBody

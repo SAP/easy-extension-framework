@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.repository.interceptor;
 
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryCannotRemoveDirectoryInterceptorException;
@@ -15,6 +19,9 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Set;
 
+/**
+ * The type Easy repository remove interceptor.
+ */
 public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRepositoryModel> {
 
     private EasyCoreHelper easyCoreHelper;
@@ -39,6 +46,11 @@ public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRe
         }
     }
 
+    /**
+     * Sets easy core helper.
+     *
+     * @param easyCoreHelper the easy core helper
+     */
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }

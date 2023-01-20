@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.extension.task.impl.common;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -16,6 +20,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * The type Easy extension version update task.
+ */
 public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionVersionUpdateTask.class);
@@ -59,14 +66,29 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
         return extensions.get(0);
     }
 
+    /**
+     * Sets model service.
+     *
+     * @param modelService the model service
+     */
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
     }
 
+    /**
+     * Sets easy extension generic dao.
+     *
+     * @param easyExtensionGenericDao the easy extension generic dao
+     */
     public void setEasyExtensionGenericDao(GenericDao<EasyExtensionModel> easyExtensionGenericDao) {
         this.easyExtensionGenericDao = easyExtensionGenericDao;
     }
 
+    /**
+     * Sets repository generic dao.
+     *
+     * @param repositoryGenericDao the repository generic dao
+     */
     public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }
