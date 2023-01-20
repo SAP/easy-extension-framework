@@ -78,12 +78,9 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 
 repoCode = "easy-extension-samples";
 extensionId = "helloworld";
-user = userService.getCurrentUser().getUid();
-globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
-parameters = EasyExtensionActionParameters.instance().withInitImpexEnabled(false).withInitScriptEnabled(false).withInitPropertiesEnabled(false).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
 
-easyRepositoryService.updateRepository(repoCode);
-easyExtensionService.installExtension(repoCode, extensionId, parameters);
+easyInstaller.updateRepository(repoCode);
+easyInstaller.reinstall(repoCode, extensionId);
 ```
 
 ## Easy extension
