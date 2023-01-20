@@ -38,7 +38,7 @@ public class EasyMapTypeServiceImpl implements EasyTypeService {
         String mapTypeCode = mapTypeJSON.get(TypeModel.CODE).toString();
         try {
             typeService.getTypeForCode(mapTypeCode);
-            LOG.debug("A map type with code '{}' already exists, ignoring creation...", mapTypeCode);
+            LOG.info("A map type with code '{}' already exists, ignoring creation...", mapTypeCode);
         } catch (UnknownIdentifierException exception) {
             LOG.debug("No existing map type found with code '{}', creating new ...", mapTypeCode);
             MapTypeModel mapType = modelService.create(MapTypeModel.class);
@@ -59,7 +59,7 @@ public class EasyMapTypeServiceImpl implements EasyTypeService {
             mapType.setGenerate(false);
 
             modelService.save(mapType);
-            LOG.debug("Map type '{}'  created...", mapTypeCode);
+            LOG.info("Map type '{}'  created...", mapTypeCode);
         }
         easyTypesRegistry.registerEasyType(mapTypeCode);
     }

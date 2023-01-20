@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 package com.sap.cx.boosters.easy.core.extension.converter;
 
@@ -12,7 +12,7 @@ import org.apache.commons.lang3.BooleanUtils;
 
 
 /**
- * The type Easy extension model to entity converter.
+ * This implementation class populates the attributed of {@link EasyExtension} domain from {@link EasyExtensionModel}
  */
 public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtensionModel, EasyExtension> {
 

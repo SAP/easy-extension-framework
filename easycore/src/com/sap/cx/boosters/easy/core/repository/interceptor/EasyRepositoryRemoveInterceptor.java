@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easy.core.repository.interceptor;
 
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryCannotRemoveDirectoryInterceptorException;
@@ -15,6 +19,13 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Set;
 
+/**
+ * The interceptor to:
+ * <ul>
+ *     <li>allow repository deletion only if there are no installed extensions from this repository.</li>
+ *     <li>cleanup the repository from the file system on repository item deletion</li>
+ * </ul>
+ */
 public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRepositoryModel> {
 
     private EasyCoreHelper easyCoreHelper;
@@ -30,6 +41,12 @@ public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRe
         processPreRemoveTasks(repository);
     }
 
+    /**
+     * removes the repository directory from the file system on repository item deletion
+     *
+     * @param repository the repository item
+     * @throws InterceptorException if deletion fails
+     */
     private void processPreRemoveTasks(EasyRepositoryModel repository) throws InterceptorException {
         try {
             FileSystemUtils.deleteRecursively(Path.of(easyCoreHelper.getRepositoryBaseDirectory(),
@@ -39,6 +56,11 @@ public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRe
         }
     }
 
+    /**
+     * Sets easy core helper.
+     *
+     * @param easyCoreHelper the easy core helper
+     */
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }

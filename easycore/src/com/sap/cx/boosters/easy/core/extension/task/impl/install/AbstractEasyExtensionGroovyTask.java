@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
  */
 
 package com.sap.cx.boosters.easy.core.extension.task.impl.install;
@@ -11,7 +11,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.nio.file.Paths;
 
 /**
- * The type Abstract easy extension groovy task.
+ * The abstract implementation of groovy tasks to have common definition of src path retrieval
  */
 public abstract class AbstractEasyExtensionGroovyTask extends AbstractEasyExtensionTask {
 
