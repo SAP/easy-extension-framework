@@ -57,7 +57,7 @@ public class EasyExtensionInstallerEventListener extends AbstractEventListener<E
                 easyRepositoryService.updateRepository(event.getRepoCode());
             } else if (event.getEventType() == EasyEventType.INSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
-                        .withInitImpexEnabled(true).withInitScriptEnabled(true).withInitPropertiesEnabled(true)
+                        .withInitScriptEnabled(true).withInitPropertiesEnabled(true)
                         .withLoadBeansEnabled(true).withGlobalEventId(event.getGlobalDeploymentId())
                         .withUserId(event.getEventOwner());
                 easyExtensionService.installExtension(event.getRepoCode(), event.getExtensionId(), parameters);

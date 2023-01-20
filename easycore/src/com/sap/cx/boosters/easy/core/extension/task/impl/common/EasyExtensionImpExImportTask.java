@@ -18,38 +18,50 @@ import java.nio.file.Path;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_IMPEX_FILENAME;
 
 /**
- * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} for importing the
- * impex scripts from an extension.
+ * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} for importing the impex
+ * scripts from an extension.
  */
 public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
 
-    /** The logger constant for {@link EasyExtensionImpExImportTask} */
+    /**
+     * The logger constant for {@link EasyExtensionImpExImportTask}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionImpExImportTask.class);
 
-    /** The instance {@link EasyImportService}. */
+    /**
+     * The instance {@link EasyImportService}.
+     */
     protected EasyImportService easyImportService;
 
-    /** The impex directory to import */
+    /**
+     * The impex directory to import
+     */
     private String impExDirectory;
 
-    /** The flag to indicate if the default impex file (easy.impex) to be imported from extension */
+    /**
+     * The flag to indicate if the default impex file (easy.impex) to be imported from extension
+     */
     private boolean importDefaultImpExFile;
 
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
-        if (parameters.isInitImpexEnabled() || parameters.isUninstall()) {
-
-            importDefaultImpExFile(easyExtension);
-            importImpExFolder(easyExtension);
-
-        } else {
-            LOG.debug("Action parameters disabled ImpEx import for easy extension : {}", easyExtension.getId());
-        }
+        LOG.info("Executing impex import task for easy extension '{}' and repository '{}'", easyExtension.getId(),
+                easyExtension.getRepoCode());
+        importDefaultImpExFile(easyExtension);
+        importImpExFolder(easyExtension);
+        LOG.info("Executed impex import task for easy extension '{}' and repository '{}'", easyExtension.getId(),
+                easyExtension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
+    }
+
+    @Override
+    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+        return !parameters.isStartup() && (parameters.isInitImpexEnabled() || parameters.isUninstall());
     }
 
     /**
      * imports the impex scripts from the impex folder of easy extension
+     *
      * @param easyExtension the easy extension
      */
     private void importImpExFolder(EasyExtension easyExtension) {
@@ -66,6 +78,7 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
 
     /**
      * imports the impex script (easy.impex) from easy extension if it's import is enabled
+     *
      * @param easyExtension the easy extension
      */
     private void importDefaultImpExFile(EasyExtension easyExtension) {

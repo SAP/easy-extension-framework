@@ -21,13 +21,16 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
 
     @Override
     public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
-        EasyExtensionTaskResult result;
-        try {
-            result = performTask(easyExtension, parameters);
-        } catch (EasyCoreException exception) {
-            result = EasyExtensionTaskResult.ERROR;
+        if(canHandle(parameters)) {
+            EasyExtensionTaskResult result;
+            try {
+                result = performTask(easyExtension, parameters);
+            } catch (EasyCoreException exception) {
+                result = EasyExtensionTaskResult.ERROR;
+            }
+            return result;
         }
-        return result;
+        return EasyExtensionTaskResult.SUCCESS;
     }
 
     /**
@@ -51,4 +54,11 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
+
+    /**
+     * controls if the task should execute
+     * @param parameters
+     * @return
+     */
+    protected abstract boolean canHandle(EasyExtensionActionParameters parameters);
 }

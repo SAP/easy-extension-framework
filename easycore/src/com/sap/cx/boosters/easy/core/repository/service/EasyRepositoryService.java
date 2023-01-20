@@ -13,7 +13,14 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import java.util.List;
 
 /**
- * The interface Easy repository service.
+ * This class provides service APIs to:
+ * <ul>
+ *     <li>update the repository from its remote location</li>
+ *     <li>get the repository provider for the repository type</li>
+ *     <li>get the version of repository</li>
+ *     <li>get the list of extensions from repository</li>
+ *     <li>get the repository for repository code</li>
+ * </ul>
  */
 public interface EasyRepositoryService {
 
@@ -60,16 +67,4 @@ public interface EasyRepositoryService {
      * @return the repository for code
      */
     EasyRepository getRepositoryForCode(String code);
-
-    /**
-     * Install extensions.
-     *
-     * @param repository    the repository
-     * @param parameters    the parameters
-     * @param onlyInstalled the only installed
-     *
-     * @throws EasyCoreException the easy core exception
-     */
-    void installExtensions(EasyRepositoryModel repository,
-                           EasyExtensionActionParameters parameters, boolean onlyInstalled) throws EasyCoreException;
 }

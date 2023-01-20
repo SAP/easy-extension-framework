@@ -12,46 +12,55 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
-import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
-import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.converters.Converters;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
-import de.hybris.platform.util.Utilities;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.File;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * The type Default easy repository service.
+ * The default implementation of {@link EasyRepositoryService}
  */
 public class DefaultEasyRepositoryService implements EasyRepositoryService {
-
+    /**
+     * The logger constant for {@link DefaultEasyRepositoryService}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyRepositoryService.class);
 
+    /**
+     * The instance of {@link GenericDao} for {@link EasyRepositoryModel}
+     */
     private GenericDao<EasyRepositoryModel> repositoryGenericDao;
 
+    /**
+     * The repository providers mapping for each supported easy repository type
+     */
     private Map<String, EasyRepositoryProvider> repositoryProviders;
 
+    /**
+     * The instance of {@link EasyCoreHelper}
+     */
     private EasyCoreHelper easyCoreHelper;
 
+    /**
+     * The instance of {@link ModelService}
+     */
     private ModelService modelService;
 
+    /**
+     * The converter to convert {@link EasyRepositoryModel} to {@link EasyRepository}
+     */
     private Converter<EasyRepositoryModel, EasyRepository> repositoryModelToDomainConverter;
-
-    private EasyExtensionService easyExtensionService;
 
     @Override
     public void updateRepository(String code) throws EasyCoreException {
@@ -96,6 +105,12 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         modelService.saveAll(mExSet);
     }
 
+    /**
+     * gets the pairs of {@link EasyExtension} to {@link EasyExtensionModel}
+     * @param extensions the list of extension models
+     * @param exList the list of extension domains
+     * @return the pairs of {@link EasyExtension} to {@link EasyExtensionModel}
+     */
     private Set<Pair<EasyExtension, EasyExtensionModel>> mapExtensionDomain(Set<EasyExtensionModel> extensions, List<EasyExtension> exList) {
         return exList.stream().map(domain -> Pair.of(domain,
                 extensions.stream().filter(model -> StringUtils.equals(model.getId(), domain.getId())).findFirst().orElse(null))).collect(Collectors.toSet());
@@ -153,24 +168,6 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         return repositoryModelToDomainConverter.convert(getRepositoryByCode(code));
     }
 
-    @Override
-    public void installExtensions(EasyRepositoryModel repository, EasyExtensionActionParameters parameters, boolean onlyInstalled) throws EasyCoreException {
-        EasyRepository domainRepository = repositoryModelToDomainConverter.convert(repository);
-        if (null != domainRepository) {
-            List<EasyExtension> extensions = domainRepository.getExtensions();
-            List<EasyExtension> extensionsToInstall;
-            if (onlyInstalled) {
-                extensionsToInstall =
-                        Objects.requireNonNullElse(extensions,
-                                Collections.<EasyExtension>emptyList()).stream().filter(EasyExtension::isInstalled).collect(Collectors.toList());
-            } else {
-                extensionsToInstall =
-                        extensions.stream().filter(extension -> !extension.isInstalled()).collect(Collectors.toList());
-            }
-            easyExtensionService.installExtensions(extensionsToInstall, parameters);
-        }
-    }
-
     /**
      * Sets easy core helper.
      *
@@ -196,15 +193,6 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
      */
     public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
-    }
-
-    /**
-     * Sets easy extension service.
-     *
-     * @param easyExtensionService the easy extension service
-     */
-    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
-        this.easyExtensionService = easyExtensionService;
     }
 
     /**

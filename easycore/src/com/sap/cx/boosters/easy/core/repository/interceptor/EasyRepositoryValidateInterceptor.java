@@ -13,11 +13,17 @@ import de.hybris.platform.servicelayer.interceptor.ValidateInterceptor;
 
 
 /**
- * The type Repository validate interceptor.
+ * This interceptor validates the git repository from remote location on save operation
  */
 public class EasyRepositoryValidateInterceptor implements ValidateInterceptor<EasyRepositoryModel> {
+    /**
+     * The message constant for repository validation failure
+     */
     private static final String GIT_REPOSITORY_VALIDATION_FAILED = "GIT repository (code: %s). validation failed with error [%s]";
 
+    /**
+     * The instance of {@link EasyRepositoryService}
+     */
     private EasyRepositoryService easyRepositoryService;
 
     @Override

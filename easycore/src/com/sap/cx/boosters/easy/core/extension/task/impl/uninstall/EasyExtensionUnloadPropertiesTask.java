@@ -28,27 +28,36 @@ public class EasyExtensionUnloadPropertiesTask extends AbstractEasyExtensionTask
     /* The logger constant for {@link EasyExtensionUnloadPropertiesTask} */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionUnloadPropertiesTask.class);
 
-    /** The instance of {@link FilePropertiesLoader} */
+    /**
+     * The instance of {@link FilePropertiesLoader}
+     */
     private FilePropertiesLoader filePropertiesLoader;
 
-    /** The instance of {@link PropertiesHistoryManager} */
+    /**
+     * The instance of {@link PropertiesHistoryManager}
+     */
     private PropertiesHistoryManager propertiesHistoryManager;
 
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
-        if (parameters.isUninstall()) {
-            final var propertiesFile = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension), EASY_PROPERTIES_FILENAME);
-            if (!Files.exists(propertiesFile)) {
-                LOG.debug("'{}' file doesn't exist for easy extension '{}'. Skipping ...", EASY_PROPERTIES_FILENAME, easyExtension.getId());
-            } else {
-                for (final Object key : filePropertiesLoader.loadProperties(propertiesFile.toFile()).entrySet()) {
-                    propertiesHistoryManager.restoreFromHistory(easyExtension, key.toString());
-                }
-            }
+        LOG.info("Executing unload properties task for easy extension '{}' and repository '{}'", easyExtension.getId(),
+                easyExtension.getRepoCode());
+        final var propertiesFile = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension), EASY_PROPERTIES_FILENAME);
+        if (!Files.exists(propertiesFile)) {
+            LOG.debug("'{}' file doesn't exist for easy extension '{}'. Skipping ...", EASY_PROPERTIES_FILENAME, easyExtension.getId());
         } else {
-            LOG.debug("Reload parameters disabled properties loading for easy extension : {}", easyExtension.getId());
+            for (final Object key : filePropertiesLoader.loadProperties(propertiesFile.toFile()).entrySet()) {
+                propertiesHistoryManager.restoreFromHistory(easyExtension, key.toString());
+            }
         }
+        LOG.info("Executed unload properties task for easy extension '{}' and repository '{}'", easyExtension.getId(),
+                easyExtension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
+    }
+
+    @Override
+    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+        return parameters.isUninstall();
     }
 
     /**

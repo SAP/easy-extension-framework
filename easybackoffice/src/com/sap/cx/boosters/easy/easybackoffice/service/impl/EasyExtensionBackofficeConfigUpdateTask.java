@@ -33,11 +33,18 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
 
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension,
-                                               final EasyExtensionActionParameters reloadParameters) throws EasyCoreException {
+                                               final EasyExtensionActionParameters parameters) throws EasyCoreException {
         return initBackofficeConfigUpdate(easyExtension);
     }
 
+    @Override
+    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+        return !parameters.isStartup();
+    }
+
     private EasyExtensionTaskResult initBackofficeConfigUpdate(EasyExtension easyExtension) throws EasyCoreException {
+        LOG.info("Executing backoffice configuration update task for extension '{}' and repository '{}'",
+                easyExtension.getId(), easyExtension.getRepoCode());
         LOG.debug("Initializing backoffice configuration update for extension '{}'", easyExtension.getName());
         var backofficeDirectory = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension),
                 EASY_BACKOFFICE_CONFIG_DIR);
@@ -60,6 +67,8 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
             throw new EasyCoreException("Error occurred while updating backoffice configuraitons", e);
         }
         LOG.debug("Backoffice configuration update for extension '{}' completed.", easyExtension.getName());
+        LOG.info("Executed backoffice configuration update task for extension '{}' and repository '{}'",
+                easyExtension.getId(), easyExtension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
     }
 
