@@ -52,6 +52,7 @@ public class DefaultEasyRestService implements EasyRestService {
     public static final int INTERNAL_SERVER_ERROR = 500;
     public static final int HTTP_SUCCESS = 200;
     public static final String RESPONSE_CODE = "responseCode";
+    public static final String MODELT = "modelt";
 
     @Autowired
     private EasyRestDao easyrestDaoImpl;
@@ -64,8 +65,6 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Autowired
     private EasyRestExecutionCacheManager cacheManager;
-
-    private boolean executeByScriptEnabled;
 
     @Override
     public List<EasyRestModel> getAllEasyRests() {
@@ -127,11 +126,15 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Override
     public EasyRestResponse executeByScript(final String script, final EasyRestContext ctx) {
-        if (!executeByScriptEnabled) {
-            throw new UnsupportedOperationException("Execute by script is supported only in development mode.");
+        if (isDeployedOnModelT()) {
+            throw new UnsupportedOperationException("Execute by script is supported only in developer environment.");
         }
         ctx.setScript(script);
         return executeBySpring("easyRestServiceScriptController", ctx);
+    }
+
+    private boolean isDeployedOnModelT() {
+        return Registry.getCurrentTenant().getTenantSpecificExtensionNames().contains(MODELT);
     }
 
     @Override
@@ -242,10 +245,6 @@ public class DefaultEasyRestService implements EasyRestService {
         }
 
         return true;
-    }
-
-    public void setExecuteByScriptEnabled(boolean executeByScriptEnabled) {
-        this.executeByScriptEnabled = executeByScriptEnabled;
     }
 
     public class EasyRestPathMethod {
