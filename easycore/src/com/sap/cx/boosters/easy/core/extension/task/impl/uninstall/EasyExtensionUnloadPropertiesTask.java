@@ -6,9 +6,9 @@ package com.sap.cx.boosters.easy.core.extension.task.impl.uninstall;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.extension.task.impl.common.FilePropertiesLoader;
-import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.core.extension.task.history.PropertiesHistoryManager;
+import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
+import com.sap.cx.boosters.easy.core.extension.task.impl.common.FilePropertiesLoader;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import org.slf4j.Logger;
@@ -20,13 +20,18 @@ import java.nio.file.Paths;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_PROPERTIES_FILENAME;
 
 /**
- * The type Easy extension unload properties task.
+ * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} to unload the properties
+ * from SAP Commerce Configurations for an extension
  */
 public class EasyExtensionUnloadPropertiesTask extends AbstractEasyExtensionTask {
+
+    /* The logger constant for {@link EasyExtensionUnloadPropertiesTask} */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionUnloadPropertiesTask.class);
 
+    /** The instance of {@link FilePropertiesLoader} */
     private FilePropertiesLoader filePropertiesLoader;
 
+    /** The instance of {@link PropertiesHistoryManager} */
     private PropertiesHistoryManager propertiesHistoryManager;
 
     @Override

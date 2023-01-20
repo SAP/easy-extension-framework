@@ -14,7 +14,7 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * The type Easy extension load interceptor.
+ * The interceptor for easy extension to update the installed status and installation version
  */
 public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyExtensionModel> {
 

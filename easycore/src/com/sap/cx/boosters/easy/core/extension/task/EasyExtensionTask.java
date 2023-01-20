@@ -9,15 +9,15 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 
 /**
- * The interface Easy extension task.
+ * The definition of an easy extension task to perform based on the provided action parameters
  */
 public interface EasyExtensionTask {
 
     /**
-     * Perform easy extension task result.
+     * Perform easy extension task.
      *
      * @param easyExtension the easy extension
-     * @param parameters    the parameters
+     * @param parameters    the action parameters
      *
      * @return the easy extension task result
      */

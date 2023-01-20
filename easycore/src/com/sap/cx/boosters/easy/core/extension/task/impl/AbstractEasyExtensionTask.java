@@ -12,13 +12,11 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 
 /**
- * The type Abstract easy extension task.
+ * The abstract implementation of {@link EasyExtensionTask} that handles exceptions from an easy extension task
  */
 public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
 
-    /**
-     * The Easy core helper.
-     */
+    /** The instance of {@link EasyCoreHelper}. */
     protected EasyCoreHelper easyCoreHelper;
 
     @Override
@@ -33,14 +31,14 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
     }
 
     /**
-     * Perform task easy extension task result.
+     * Performs an easy extension task.
      *
      * @param extension the extension
-     * @param params    the params
+     * @param params    the action parameters
      *
      * @return the easy extension task result
      *
-     * @throws EasyCoreException the easy core exception
+     * @throws EasyCoreException if an error occurs while performing the task
      */
     protected abstract EasyExtensionTaskResult performTask(EasyExtension extension,
                                                            EasyExtensionActionParameters params) throws EasyCoreException;

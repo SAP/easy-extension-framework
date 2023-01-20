@@ -11,7 +11,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.nio.file.Paths;
 
 /**
- * The type Abstract easy extension groovy task.
+ * The abstract implementation of groovy tasks to have common definition of src path retrieval
  */
 public abstract class AbstractEasyExtensionGroovyTask extends AbstractEasyExtensionTask {
 

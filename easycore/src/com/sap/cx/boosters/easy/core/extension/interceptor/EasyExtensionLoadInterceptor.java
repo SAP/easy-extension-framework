@@ -11,7 +11,7 @@ import de.hybris.platform.servicelayer.interceptor.LoadInterceptor;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * The type Easy extension load interceptor.
+ * The load interceptor to use the default icon for the easy extension if an icon is not configured.
  */
 public class EasyExtensionLoadInterceptor implements LoadInterceptor<EasyExtensionModel> {
 

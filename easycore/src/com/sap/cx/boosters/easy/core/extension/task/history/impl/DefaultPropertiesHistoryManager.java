@@ -16,15 +16,18 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The type Properties history manager.
+ * The default implementation of {@link PropertiesHistoryManager}.
  */
-public class PropertiesHistoryManagerImpl implements PropertiesHistoryManager {
+public class DefaultPropertiesHistoryManager implements PropertiesHistoryManager {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(PropertiesHistoryManagerImpl.class);
+    /** The logger constant {@link DefaultPropertiesHistoryManager}*/
+    private static final Logger LOGGER = LoggerFactory.getLogger(DefaultPropertiesHistoryManager.class);
 
+    /** The map instance to maintain the extension's properties modification history */
     private static final Map<String, Map<String, Pair<Object, Object>>> EXTENSIONS_PROPERTIES_HISTORY =
             new ConcurrentHashMap<>();
 
+    /** The instance of {@link ConfigurationService} */
     private ConfigurationService configurationService;
 
     @Override
@@ -49,10 +52,6 @@ public class PropertiesHistoryManagerImpl implements PropertiesHistoryManager {
 
     }
 
-    /**
-     * @param easyExtension
-     * @param key
-     */
     @Override
     public void restoreFromHistory(EasyExtension easyExtension, String key) {
         LOGGER.debug("Restoring property value history for easy extension '{}'", easyExtension.getId());

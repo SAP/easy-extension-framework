@@ -23,13 +23,18 @@ import java.util.Map;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_PROPERTIES_FILENAME;
 
 /**
- * The type Easy extension load properties task.
+ * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} to load the
+ * properties defined in easy.properties file of an extension
  */
 public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
+
+    /** The logger constant for {@link EasyExtensionLoadPropertiesTask} */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadPropertiesTask.class);
 
+    /** The instance of {@link FilePropertiesLoader} */
     private FilePropertiesLoader filePropertiesLoader;
 
+    /** The instance of {@link PropertiesHistoryManager} */
     private PropertiesHistoryManager propertiesHistoryManager;
 
     @Override
@@ -51,6 +56,11 @@ public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
         return EasyExtensionTaskResult.SUCCESS;
     }
 
+    /**
+     * Sets the property in SAp Commerce configurations
+     * @param key key of the property
+     * @param valueObject value of the property
+     */
     private void setProperty(String key, Object valueObject) {
         String value = valueObject == null ? StringUtils.EMPTY : valueObject.toString();
         Config.setParameter(key, value);

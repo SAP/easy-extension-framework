@@ -35,12 +35,15 @@ import static org.springframework.util.ReflectionUtils.findField;
 import static org.springframework.util.ReflectionUtils.makeAccessible;
 
 /**
- * The type Easy extension load beans task.
+ * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} to load easy beans
+ * (EasyBeans.groovy) for an easy extension
  */
 public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask {
 
+    /** The logger constant for {@link EasyExtensionLoadBeansTask} */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadBeansTask.class);
 
+    /** The instance of {@link ConfigurationService} */
     private ConfigurationService configurationService;
 
     @Override
@@ -73,6 +76,13 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
         return result;
     }
 
+    /**
+     * Validates if the (EasyBeans.groovy) file exists and performs its load operation for the application context
+     * @param easyExtension the easy extension
+     * @param applicationContext the application context to which the easy beans to be loaded
+     * @return the result of the task
+     * @throws EasyCoreException if any error occurs in loading beans
+     */
     private EasyExtensionTaskResult loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
         if (!Files.exists(Path.of(getGroovySrcExtensionPath(easyExtension), EASY_BEANS_GROOVY))) {
             LOG.debug("Loading beans for Easy Extension '{}' skipped. File '{}' is missing in directory: {}",
@@ -85,6 +95,13 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
         return loadBeansWithGroovyEngine(easyExtension, applicationContext);
     }
 
+    /**
+     * Performs its load operation easy beans in the application context
+     * @param easyExtension the easy extension
+     * @param applicationContext the application context to which the easy beans to be loaded
+     * @return the result of the task
+     * @throws EasyCoreException if any error occurs in loading beans
+     */
     private EasyExtensionTaskResult loadBeansWithGroovyEngine(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
         final var start = Instant.now();
         final GroovyScriptEngine engine;
@@ -108,6 +125,11 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
         return EasyExtensionTaskResult.SUCCESS;
     }
 
+    /**
+     * Retrieves the list of web application context from the context loader
+     * @return the list of web application contexts
+     * @throws EasyCoreException if an error occurs while retrieving the web application contexts
+     */
     private Map<ClassLoader, WebApplicationContext> getContexts() throws EasyCoreException {
         try {
             final var field = findField(ContextLoader.class, "currentContextPerThread");
@@ -122,6 +144,11 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
         return Collections.emptyMap();
     }
 
+    /**
+     * Validates if the application context is included to perform the {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask}
+     * @param applicationName the name of application
+     * @return true if the application is included for {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask}
+     */
     private boolean isApplicationIncluded(String applicationName) {
 
         final var easyApplicationContextIncludeEnabled = configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED);

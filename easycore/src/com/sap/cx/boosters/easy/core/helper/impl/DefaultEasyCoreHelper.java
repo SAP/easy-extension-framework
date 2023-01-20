@@ -33,7 +33,18 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_JSO
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.OBJECTS;
 
 /**
- * The type Default easy core helper.
+ * The default implementation of {@link EasyCoreHelper} to support following utilities:
+ * <ul>
+ *     <li>format the version from repository version and extension version</li>
+ *     <li>get the path of installation directory for an easy extension</li>
+ *     <li>get the path of base data directory</li>
+ *     <li>get the path of available version directory for an easy extension</li>
+ *     <li>get the path of repository directory for an easy extension</li>
+ *     <li>identify if a directory is an easy extension</li>
+ *     <li>parse easy extension from a directory</li>
+ *     <li>parse easy extension from a repository</li>
+ *     <li>sanitize a string to make it alphanumeric</li>
+ * </ul>
  */
 public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
