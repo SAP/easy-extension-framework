@@ -74,14 +74,16 @@ A deployment of an *Easy extension* consists on the following operations:
 During the development of an Easy extension, you may not want to execute all these operations but maybe only the one that are required so it accelerates the deployment.
 Below is a Groovy script that pulls the repository and reloads beans only for *helloworld* extension:
 ```Groovy
-user= "admin";
-globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
+
 repoCode = "easy-extension-samples";
 extensionId = "helloworld";
+user = userService.getCurrentUser().getUid();
+globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
+parameters = EasyExtensionActionParameters.instance().withInitImpexEnabled(false).withInitScriptEnabled(false).withInitPropertiesEnabled(false).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
 
-easyExtensionService.updateRepository(repoCode);
-reloadParameters = com.sap.cx.boosters.easycore.data.EasyExtensionReloadParameters.instance().withInitImpexEnabled(false).withInitScriptEnabled(false).withInitPropertiesEnabled(false).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
-easyExtensionInstaller.loadEasyExtension(repoCode, extensionId, reloadParameters);
+easyRepositoryService.updateRepository(repoCode);
+easyExtensionService.uninstallExtension(repoCode, extensionId, parameters);
 ```
 
 ## Easy extension
