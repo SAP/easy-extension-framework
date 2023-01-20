@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.handler;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatus;
+import com.sap.cx.boosters.easy.core.logging.eventlogs.handler.EasyEventLogStatusAttributeHandler;
 import com.sap.cx.boosters.easy.core.model.EasyEventLogModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;

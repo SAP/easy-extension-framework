@@ -1,0 +1,199 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+package de.hybris.platform.hac.controller;
+
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.EasyRepository;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
+import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
+import org.apache.commons.collections.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import javax.annotation.Resource;
+import java.util.Collections;
+import java.util.List;
+
+
+/**
+ * The controller implementation responsible for:
+ * <ul>
+ *     <li>listing the easy repositories</li>
+ *     <li>updating an easy repository from remote location</li>
+ *     <li>listing extensions from a repository</li>
+ *     <li>actions on extension:
+ *      <ul>
+ *          <li>install an extension</li>
+ *          <li>reinstall an extension</li>
+ *          <li>uninstall an installed extension</li>
+ *      </ul>
+ *     </li>
+ * </ul>
+ */
+@Controller
+@RequestMapping(value = "/easyhac")
+public class EasyRepositoryController {
+
+    /**
+     * The logger for {@link EasyRepositoryController}
+     */
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRepositoryController.class);
+
+    /**
+     * The instance of {@link EasyInstaller}
+     */
+    @Resource
+    private EasyInstaller easyInstaller;
+
+    /**
+     * The instance of {@link EasyRepositoryService}
+     */
+    @Resource
+    private EasyRepositoryService easyRepositoryService;
+
+    /**
+     * Gets repositories.
+     *
+     * @return the repositories
+     */
+    @GetMapping(value = "repositories/list", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public List<EasyRepository> getRepositories() {
+        LOG.info("Retrieving all configured repositories...");
+        List<EasyRepository> repositories = easyRepositoryService.getRepositories();
+        if (CollectionUtils.isEmpty(repositories)) {
+            LOG.warn("No repositories configured yet!!!");
+            return Collections.emptyList();
+        } else {
+            LOG.info("Retrieved {} configured and valid repositories.", repositories.size());
+            return repositories;
+        }
+    }
+
+    /**
+     * retrieves the list of easy extensions for a repository.
+     *
+     * @param code the code of repository
+     *
+     * @return easy extensions in the repository
+     */
+    @GetMapping(value = "repository/{code}/extensions", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public List<EasyExtension> getExtensions(@PathVariable final String code) {
+        LOG.info("Retrieving all configured extensions for repository [{}]...", code);
+        EasyRepository repository = easyRepositoryService.getRepositoryForCode(code);
+        if (null == repository) {
+            throw new UnknownIdentifierException("No repository found with code: " + code);
+        } else {
+            List<EasyExtension> extensions = repository.getExtensions();
+            if (CollectionUtils.isEmpty(extensions)) {
+                LOG.warn("No configured extensions found from repository '{}' ", code);
+                return Collections.emptyList();
+            }
+            LOG.info("Retrieved {} configured and extensions from repository with code: {}.", extensions.size(), code);
+            return extensions;
+        }
+    }
+
+
+    /**
+     * Renders the repositories on SAP Commerce Administration Console (HAC)
+     *
+     * @return the mvc view of the repositories
+     */
+    @GetMapping(value = "repositories")
+    public String renderRepositories() {
+        return "repositories";
+    }
+
+    /**
+     * rest endpoint for SAP Commerce Administration Console (HAC) to update the repository from remote.
+     *
+     * @param code the code of the repository
+     *
+     * @return the status of repository update with message to display
+     */
+    @PostMapping(value = "repository/{code}/update", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<String> updateRepository(@PathVariable final String code) {
+        try {
+            easyInstaller.updateRepository(code);
+        } catch (EasyCoreException exception) {
+            LOG.error("Error occurred while updating repository from remote!!", exception);
+            return ResponseEntity.internalServerError().body("Error occurred while updating repository from remote!!");
+        }
+        return ResponseEntity.ok("Repository has been updated from remote successfully.");
+    }
+
+    /**
+     * installs/updates an easy extension
+     *
+     * @param repoCode the code of the repository
+     * @param id       the id of easy extension
+     *
+     * @return the status of extension installation with message to display
+     */
+    @PostMapping("repository/{repoCode}/extension/{id}/install")
+    @ResponseBody
+    public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id) {
+        try {
+            easyInstaller.install(repoCode, id);
+        } catch (EasyCoreException exception) {
+            LOG.error("Error occurred while installing extension!!", exception);
+            return ResponseEntity.internalServerError().body("Error occurred while installing extension!!");
+        }
+        return ResponseEntity.ok("Extension installed successfully.");
+    }
+
+    /**
+     * re-installs the already installed version of an easy extension.
+     *
+     * @param repoCode the code of the repository
+     * @param id       the id of easy extension
+     *
+     * @return the status of re-installation with message to display
+     */
+    @PostMapping("repository/{repoCode}/extension/{id}/reinstall")
+    @ResponseBody
+    public ResponseEntity<String> reinstallExtension(@PathVariable final String repoCode, @PathVariable final String id) {
+        try {
+            easyInstaller.reinstall(repoCode, id);
+        } catch (EasyCoreException exception) {
+            LOG.error("Error occurred while reinstalling extension!!", exception);
+            return ResponseEntity.internalServerError().body("Error occurred while installing extension!!");
+        }
+        return ResponseEntity.ok("Extension re-installed successfully.");
+    }
+
+    /**
+     * uninstalls the already installed version of an easy extension.
+     *
+     * @param repoCode the code of the repository
+     * @param id       the id of easy extension
+     *
+     * @return the status of uninstallation with message to display
+     */
+    @PostMapping("repository/{repoCode}/extension/{id}/uninstall")
+    @ResponseBody
+    public ResponseEntity<String> uninstallExtension(@PathVariable final String repoCode,
+                                                     @PathVariable final String id) {
+        try {
+            easyInstaller.uninstall(repoCode, id);
+        } catch (EasyCoreException exception) {
+            LOG.error("Error occurred while uninstalling extension!!", exception);
+            return ResponseEntity.internalServerError().body("Error occurred while uninstalling extension!!");
+        }
+        return ResponseEntity.ok("Extension uninstalled successfully.");
+    }
+}

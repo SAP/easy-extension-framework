@@ -20,7 +20,7 @@ import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.security.web.authentication.logout.SimpleUrlLogoutSuccessHandler;
 
-import com.sap.cx.boosters.easy.core.service.EasyLoginService;
+import com.sap.cx.boosters.easy.core.auth.jwt.EasyLoginService;
 
 
 public class EasyBackofficeLogoutSuccessHandler extends SimpleUrlLogoutSuccessHandler

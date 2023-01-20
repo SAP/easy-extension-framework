@@ -4,73 +4,87 @@
 This repo contains the core features of *Easy* extensibility framework, the new extensibility suite for SAP Commerce Cloud.
 The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud project by improving development productivity and developer experience.
 
-With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your Git repository. 
+With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your Git repository.
 
-## How to configure
+## Installation
 
-To configure your repo, add the following properties in your *local.properties* file
+### Prerequisites
+- SAP Commerce 22.11
 
-```properties
-# git repository URL
-easy.repository.url=
-# git repository branch
-easy.repository.branch=
-# git authorization login
-easy.repository.login=
-# git authorization secret/token
-easy.repository.secret=
-# flag if secret should be stored in-memory configuration map. By default it is false. 
-# ATTENTION: then secret can be exposed through listing configuration in hac/groovy
-easy.repository.secret.store=false
+### Install Easy Extensibility Framework extensions
+
+1. Download [Easy Extensibility Framework extensions](https://github.tools.sap/cx-boosters/easy-extensibility-framework)
+2. Add Easy core extensions to your `localextensions.xml` file:
+```localextensions.xml
+    <extension dir="easycore" />
+    <extension dir="easytype" />    
+    <extension dir="easybackoffice" />    
+    <extension dir="easyrest" /> 
 ```
+3. Run `ant clean all`
+4. `ant initialize -Dtenant=master`
+5. Start SAP Commerce Cloud server `<HYBRIS_HOME>/bin/platform/hybrisserver.sh`
 
-Here is an example of repo that contains pre-built *Easy extensions* for SAP Commerce Cloud that you can use for testing purpose: 
-```properties
-easy.repository.url=https://github.com/YannickRobin/easy_extensions_demo
-easy.repository.branch=
-```
+### Setup your Easy Repository with Backoffice
 
-Check the _Hello World_ extension here: https://github.com/YannickRobin/easy_extensions_demo/tree/main/helloworld
+Easy Repositories can be configured from `SAP Commerce Backoffice` application or by ImpEx. You can find dedicated section in Navigation Pane: `Easy > Easy Core > Repositories`
 
-| Property      | Default       | Comments      |
+<img src="./bo_nav.png"  width="600">
+
+Here you can find list of all configured repositories. To add new one, use standard Backoffice approach, by clicking `+` icon, which opens wizard for Repository creation.
+
+<img src="./bo_repo_wizard.png"  width="600">
+
+There is button `Validate`, which will check if GIT configuration is valid. After confirmation it will save data, otherwise shows error.
+
+| Property      | Info       | Comments      |
 | ------------- | ------------- | ------------- |
-| **easy.repository.url**| (empty) | Git repository URL starting from `https`|
-| **easy.repository.branch** | main | Git repository branch, which will be cloned |
-| **easy.repository.login** | (empty) | Git repository credential, login field |
-| **easy.repository.secret** | (empty) | Git repository credential, secret field |
-| **easy.repository.secret.store**| false | Security flag, which by default set to `false` and doesn't allow to store password in project configuration, and it will not allow to sniff password from e.g. groovy scripts | 
+| **Code**| (Required) | Git repository code - user friendly|
+| **Name**| (Required) | Git repository name - user friendly|
+| **Git URL**| (Required) | Git repository URL starting from `https`|
+| **Git Branch** | default=main | Git repository branch, which will be cloned |
+| **Login** | (empty) | Git repository credential, login field |
+| **Secret** | (empty) | Git repository credential, secret field |
 
-## Git repository configuration
-
-Git configuration form contains 3 fields:
- - **checkbox**: Add user/secret authentication
- - **input field**: Username
- - **input password field**: Secret
-
-To enable user/secret configuration it is required to enable checkbox, set up user credentials fields and click **Validate** to check if configuration is correct.
-
-If configuration is correct, it is required to click **Update Configuration** to propagate settings to nodes in cluster.
+There is publicly available sample repository that contains sample *Easy extensions* for testing purpose here: https://github.tools.sap/cx-boosters/easy-extension-samples
 
 > GitHub allows to generate **Personal Access Token** to access repositories. That should be used in a way that `username` is empty and token is inserted to `secret` field.
 
+### Deploy your Easy Extensions from HAC
 
-## How to deploy
+The management of the deployment of extensions is done from `SAP Commerce Cloud HAC`. You can find dedicated section in menu: `Easy > Extensions`
+
+- You need first to pull the latest version of the GIT repository
+- Then you can select an extension to install
 
 A deployment of an *Easy extension* consists on the following operations:
-- Pulling extensions from the repository
-- Loading each extensions
-    - Initialising properties
-    - Loading properties
-    - Loading *Easy beans*
-    - Running initialization script
-    - Loading ImpEx file
-
-To deploy *Easy extensions*:
-- Connect to HAC
-- Go to *Easy* > *Extensions*
-- Click *Redeploy Extensions*
+- Load Properties
+- Load Easy Beans
+- Load Easy ImpEx files
+- Execute Easy Init task
+- Load Easy Type System
+- Load Backoffice configuration
+- Update `RepositoryModel` with `EasyExtensionModel` data 
+- Notify cluster about change
 
 <img src="./hac_easy_tabs.png"  width="600">
+
+**Developer tip**
+
+During the development of an Easy extension, you may not want to execute all these operations but maybe only the one that are required so it accelerates the deployment.
+Below is a Groovy script that pulls the repository and reloads beans only for *helloworld* extension:
+```Groovy
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
+
+repoCode = "easy-extension-samples";
+extensionId = "helloworld";
+user = userService.getCurrentUser().getUid();
+globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
+parameters = EasyExtensionActionParameters.instance().withInitImpexEnabled(false).withInitScriptEnabled(false).withInitPropertiesEnabled(false).withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
+
+easyRepositoryService.updateRepository(repoCode);
+easyExtensionService.installExtension(repoCode, extensionId, parameters);
+```
 
 ## Easy extension
 
@@ -134,11 +148,17 @@ reader.beans {
 }
 ```
 
-### 5 - Easy Init script
+### 5 - Easy ImpEx
+**easy.impex** contains the ImpEx lines that will be imported each time the *Easy extension* is deployed.
+
+### 6 - Easy Init script
 The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **Init.groovy** and it is expected at the root of Groovy main folder. The name can be changed in the *Easy extension definition file*.
 
-### 6 - Easy ImpEx
-**easy.impex** contains the ImpEx lines that will be imported each time the *Easy extension* is deployed. 
+### 7 - Easy Type System
+See [Easy Type](/docs/easytype/README.md)
+
+### 8 - Easy Backoffice
+See [Easy Backoffice](/docs/easybackoffice/README.md)
 
 ## Advanced properties
 
@@ -149,34 +169,11 @@ You can configure the following properties in your *local.properties* file
 | **easy.loadextensions.startup.enabled** | **true**  |  If **false**, *Easy extensions* will not be deployed at startup |
 | **easy.loadextensions.parrallelism**  | Number of processors of the machine | Indicate the number of threads the server will use to deploy *Easy extensions* |
 | **easy.applicationcontext.include.enabled**  | **true**  | By default, *Easy beans* are loaded only for  web applications indicated in **easy.applicationcontext.include.list**. By setting this property to **false**, *Easy beans*" will be loaded for all web applications during deployment. Please note, this is recommended to restrict the list of web applications to reduce the time of deployment. |
-| **easy.applicationcontext.include.list**  | **/easyrest** | List all web applications separated by a coma that should load *Easy beans* (ex: */easyrest,/easyreport*).  |
+| **easy.applicationcontext.include.list**  | **/easyrest** | List all web applications separated by a coma that should load *Easy beans* (ex: */easyrest,/occ,default*) where **default** represents empty context (hac in development).  |
 
-## Development
+## HAC Development
 
-### Pre-requisites
-
-If you use tanuki-wrapper in project, system should automatically reload tomcat after build, so no need to do any changes.
-Personally due to Mac M1 I cut-out tanuki and using vanilla tomcat. To allow default Tomcat reloading it is required to modify context, which is in hybris auto-generated. It is possible to customize `<context>` section by properties:
-
-```properties
-hac.tomcat60.context.reloadable=true
-```
-
-Front-end part is built from web-component elements provided by SAP: [UI5 Web Components][1]. It is recommended to use them but nothing limits you from using other UI components from external [Design Systems][4] or [component libraries][5]
-# References
-
-* [yhac @SAP Help][2]
-* [Adding Functionality to Administration Console][3]
-* [UI5 Web Components][1]
-
-
-[1]: https://sap.github.io/ui5-webcomponents/playground/components
-[2]: https://help.sap.com/docs/SAP_COMMERCE/d0224eca81e249cb821f2cdf45a82ace/7854961470a64894af76b8f424c302af.html?locale=en-US&q=yhacext
-[3]: https://help.sap.com/docs/SAP_COMMERCE/5c9ea0c629214e42b727bf08800d8dfa/df4994dfb4464ede8ffe61366c9cff5b.html?locale=en-US
-[4]: https://github.com/web-padawan/awesome-lit#design-systems
-[5]: https://github.com/web-padawan/awesome-lit#component-libraries
-[6]: https://github.com/web-padawan/awesome-lit
-
+For detailed information about development and extension solution, please read [HAC Developer Guide](./hac_developer_guide.md).
 
 # License
 Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved. This project is licensed under the Apache Software License, version 2.0 except as noted otherwise in the [LICENSE file](LICENSES/Apache-2.0.txt).
