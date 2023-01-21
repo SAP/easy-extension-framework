@@ -1,7 +1,5 @@
 package com.sap.cx.boosters.easyrest;
 
-import com.sap.cx.boosters.easyrest.jalo.EasyRestTest;
-import com.sap.cx.boosters.easyrest.service.impl.EasyRestServiceIntegrationTest;
 import com.sap.cx.boosters.easyrest.service.impl.EasyRestServiceTest;
 import com.sap.cx.boosters.easyrest.util.EasyRestImpexGeneratorTest;
 import de.hybris.bootstrap.annotations.IntegrationTest;
