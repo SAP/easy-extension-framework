@@ -235,11 +235,6 @@
                     <persistence type="property"/>
                 </attribute>
             </attributes>
-            <indexes>
-                <index name="idx_jwtblacklisttoken" unique="true">
-                    <key attribute="token"/>
-                </index>
-            </indexes>
         </itemtype>
     </itemtypes>
 </items>
