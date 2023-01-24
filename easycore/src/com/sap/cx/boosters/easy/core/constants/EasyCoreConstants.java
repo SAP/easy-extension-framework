@@ -28,6 +28,11 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_LIST = "easy.applicationcontext.include.list";
 
     /**
+     * The constant EASY_BASE_DATA_DIRECTORY.
+     */
+    public static final String CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED = "easy.reinstallOnStartup.enabled";
+
+    /**
      * The constant EASY_BEANS_GROOVY.
      */
     public static final String EASY_BEANS_GROOVY = "EasyBeans.groovy";

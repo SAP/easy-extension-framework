@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.installer.impl;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
@@ -13,6 +14,7 @@ import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
@@ -64,6 +66,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
      * The instance of {@link KeyGenerator}
      */
     private KeyGenerator easyExtensionDeploymentIdGenerator;
+
+    /**
+     * The instance of {@link ConfigurationService}
+     */
+    private ConfigurationService configurationService;
 
     @Override
     public void updateRepository(String code) throws EasyCoreException {
@@ -146,10 +153,12 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public void reinstallOnStartup(){
-        EasyExtensionActionParameters parameters =
-                EasyExtensionActionParameters.instance().withStartup(true);
-        easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), parameters);
+    public void reinstallOnStartup() {
+        if (configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED))
+        {
+            EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance().withStartup(true);
+            easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), parameters);
+        }
     }
 
     @Override
@@ -187,5 +196,10 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     public void setEasyExtensionDeploymentIdGenerator(KeyGenerator easyExtensionDeploymentIdGenerator) {
         this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
+    }
+
+    public void setConfigurationService(final ConfigurationService configurationService)
+    {
+        this.configurationService = configurationService;
     }
 }
