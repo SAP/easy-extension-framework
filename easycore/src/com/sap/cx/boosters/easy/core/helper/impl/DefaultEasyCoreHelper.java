@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.helper.impl;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
@@ -81,7 +82,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     private String getBaseDataDirectory() {
-        return configurationService.getConfiguration().getString("HYBRIS_DATA_DIR");
+        return configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY);
     }
 
     @Override
