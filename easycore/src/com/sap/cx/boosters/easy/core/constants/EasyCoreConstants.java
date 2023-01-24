@@ -30,6 +30,11 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     /**
      * The constant EASY_BASE_DATA_DIRECTORY.
      */
+    public static final String CONFIG_EASY_BASE_DATA_DIRECTORY = "easy.baseDataDirectory";
+
+    /**
+     * The constant EASY_BASE_DATA_DIRECTORY.
+     */
     public static final String CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED = "easy.reinstallOnStartup.enabled";
 
     /**
