@@ -5,6 +5,8 @@
 package com.sap.cx.boosters.easytype.hooks.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
+import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
@@ -18,11 +20,11 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 
 /**
- * The type Easy type init hook.
+ * The type Easy type init task.
  */
-public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
+public class EasyExtensionEasyTypeTask extends AbstractEasyExtensionTask {
 
-    private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionEasyTypeTaskHook.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionEasyTypeTask.class);
 
     private static final String EASY_TYPE_JSON_FILENAME = "easytypes.json";
 
@@ -30,10 +32,8 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
 
     private CacheRegion typesystemCacheRegion;
 
-    private EasyCoreHelper easyCoreHelper;
-
     @Override
-    public EasyExtensionTaskResult before(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
+    public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
         LOG.info("Executing easy type update task for easy extension '{}' and repository '{}'", easyExtension.getId(),
                 easyExtension.getRepoCode());
         final var easyTypesJSONPath = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension),
@@ -57,10 +57,10 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
         return EasyExtensionTaskResult.SUCCESS;
     }
 
+
     @Override
-    public EasyExtensionTaskResult after(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
-        LOG.debug("After init is not required for easy types.");
-        return EasyExtensionTaskResult.SUCCESS;
+    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+        return !parameters.isUninstall();
     }
 
     /**
@@ -79,9 +79,5 @@ public class EasyExtensionEasyTypeTaskHook implements EasyExtensionTaskHook {
      */
     public void setTypesystemCacheRegion(CacheRegion typesystemCacheRegion) {
         this.typesystemCacheRegion = typesystemCacheRegion;
-    }
-
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
     }
 }
