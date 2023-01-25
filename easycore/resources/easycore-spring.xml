@@ -223,6 +223,7 @@
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
         <property name="clusterService" ref="clusterService"/>
         <property name="eventService" ref="eventService"/>
+        <property name="configurationService" ref="configurationService"/>
     </bean>
 
     <alias name="filePropertiesLoaderImpl" alias="easyFilePropertiesLoader"/>
