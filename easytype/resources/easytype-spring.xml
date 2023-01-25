@@ -62,15 +62,23 @@
     <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />
     <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easytype.registry.impl.DefaultEasyTypesRegistry"/>
 
-    <bean id="easyTypeInitTask" class="com.sap.cx.boosters.easytype.hooks.impl.EasyExtensionEasyTypeTask">
+    <bean id="easyTypeInitTask" class="com.sap.cx.boosters.easytype.hooks.impl.EasyExtensionEasyTypeTask" parent="abstractEasyExtensionTask">
         <property name="easyTypeSystemService" ref="easyTypeSystemService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
+
+    <util:list id="beforeEasyTypeTaskBeans" value-type="java.lang.String">
+        <value>easyExtensionCopyTask</value>
+    </util:list>
+
+    <util:list id="afterEasyTypeTaskBeans" value-type="java.lang.String">
+        <value>easyExtensionLoadBeansTask</value>
+    </util:list>
 
     <bean depends-on="easyExtensionInstallationTasks" parent="listMergeDirective">
         <property name="add" ref="easyTypeInitTask"/>
-        <property name="afterBeanNames" value="easyExtensionCopyTask"/>
+        <property name="afterBeanNames" ref="beforeEasyTypeTaskBeans"/>
+        <property name="beforeBeanNames" ref="afterEasyTypeTaskBeans"/>
     </bean>
 
     <alias name="easyTypePersistenceServiceImpl" alias="easyTypePersistenceService"/>
