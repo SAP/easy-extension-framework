@@ -168,7 +168,7 @@ You can configure the following properties in your *local.properties* file
 
 ## IDE Setup
 
-Here are the instructions to configure [Eclipse IDE](./ide_eclipse_setup.md). 
+Here are the instructions to configure [Eclipse](./ide_eclipse_setup.md) or [IntelliJ](./ide_intellij_setup.md).
 
 ## HAC Development
 
