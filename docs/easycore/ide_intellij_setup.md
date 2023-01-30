@@ -17,27 +17,27 @@ Watch the video here: https://www.youtube.com/watch?v=SnwyiUICx8I
 - Go to `File` > `Project Structure`
 - Click on `Add` > `Import Module` and browse to your Easy extension folder
 
-!(img/intellij_project_structure_import.png)
+![intellij_project_structure_import](img/intellij_project_structure_import.png)
 
 - Select `Create module from existing source` and click `Next`
 
-!(img/intellij_project_structure_import_wizard_1.png)
+![intellij_project_structure_import_wizard_1](img/intellij_project_structure_import_wizard_1.png)
 
 - Groovy source directory should be automatically detected, click `Next`
 
-!(img/intellij_project_structure_import_wizard_2.png)
+![intellij_project_structure_import_wizard_2](img/intellij_project_structure_import_wizard_2.png)
 
 - Click `Next`
 
-!(img/intellij_project_structure_import_wizard_3.png)
+![intellij_project_structure_import_wizard_3](img/intellij_project_structure_import_wizard_3.png)
 
 - Click `Next`
 
-!(img/intellij_project_structure_import_wizard_4.png)
+![intellij_project_structure_import_wizard_4](img/intellij_project_structure_import_wizard_4.png)
 
 - Click `Create`
 
-!(img/intellij_project_structure_import_wizard_5.png)
+![intellij_project_structure_import_wizard_5](img/intellij_project_structure_import_wizard_5.png)
 
 
 ## Configure Easy extension
@@ -48,14 +48,12 @@ Watch the video here: https://www.youtube.com/watch?v=SnwyiUICx8I
 - Select `Platform Bootstrap` and click `Add Selected`
 - Click on `Add` > `Module Dependency...`
 
-!(img/intellij_project_structure_modules_1.png)
+![intellij_project_structure_modules_1](img/intellij_project_structure_modules_1.png)
 
 - Select all modules and click `OK`
 
-!(img/intellij_project_structure_modules_2.png)
+![intellij_project_structure_modules_2](img/intellij_project_structure_modules_2.png)
 
 - Click `OK` and voilà! Your extension is ready for development.
 
-!(img/intellij_project_structure_modules.png)
-
-
+![img/intellij_project_structure_modules](img/intellij_project_structure_modules.png)
