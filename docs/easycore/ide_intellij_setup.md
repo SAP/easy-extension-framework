@@ -17,27 +17,27 @@ Watch the video here: https://www.youtube.com/watch?v=SnwyiUICx8I
 - Go to `File` > `Project Structure`
 - Click on `Add` > `Import Module` and browse to your Easy extension folder
 
-<img width="500" alt="intellij_project_structure_import Marketplace" src="img/intellij_project_structure_import">
+<img width="500" alt="intellij_project_structure_import" src="img/intellij_project_structure_import.png">
 
 - Select `Create module from existing source` and click `Next`
 
-<img width="500" alt="intellij_project_structure_import_wizard_1 Marketplace" src="img/intellij_project_structure_import_wizard_1">
+<img width="500" alt="intellij_project_structure_import_wizard_1" src="img/intellij_project_structure_import_wizard_1.png">
 
 - Groovy source directory should be automatically detected, click `Next`
 
-<img width="500" alt="intellij_project_structure_import_wizard_2 Marketplace" src="img/intellij_project_structure_import_wizard_2">
+<img width="500" alt="intellij_project_structure_import_wizard_2" src="img/intellij_project_structure_import_wizard_2.png">
 
 - Click `Next`
 
-<img width="500" alt="intellij_project_structure_import_wizard_3 Marketplace" src="img/intellij_project_structure_import_wizard_3">
+<img width="500" alt="intellij_project_structure_import_wizard_3" src="img/intellij_project_structure_import_wizard_3.png">
 
 - Click `Next`
 
-<img width="500" alt="intellij_project_structure_import_wizard_4 Marketplace" src="img/intellij_project_structure_import_wizard_4">
+<img width="500" alt="intellij_project_structure_import_wizard_4" src="img/intellij_project_structure_import_wizard_4.png">
 
 - Click `Create`
 
-<img width="500" alt="intellij_project_structure_import_wizard_5 Marketplace" src="img/intellij_project_structure_import_wizard_5">
+<img width="500" alt="intellij_project_structure_import_wizard_5" src="img/intellij_project_structure_import_wizard_5.png">
 
 
 ## Configure Easy extension
@@ -48,12 +48,12 @@ Watch the video here: https://www.youtube.com/watch?v=SnwyiUICx8I
 - Select `Platform Bootstrap` and click `Add Selected`
 - Click on `Add` > `Module Dependency...`
 
-<img width="500" alt="intellij_project_structure_modules_1 Marketplace" src="img/intellij_project_structure_modules_1">
+<img width="500" alt="intellij_project_structure_modules_1" src="img/intellij_project_structure_modules_1.png">
 
 - Select all modules and click `OK`
 
-<img width="500" alt="intellij_project_structure_modules_2 Marketplace" src="img/intellij_project_structure_modules_2">
+<img width="500" alt="intellij_project_structure_modules_2" src="img/intellij_project_structure_modules_2.png">
 
 - Click `OK` and voilà! Your extension is ready for development.
 
-<img width="500" alt="intellij_project_structure_modules Marketplace" src="img/intellij_project_structure_modules">
+<img width="500" alt="intellij_project_structure_modules" src="img/intellij_project_structure_modules.png">
