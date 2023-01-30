@@ -17,27 +17,27 @@ Watch the video here: https://www.youtube.com/watch?v=SnwyiUICx8I
 - Go to `File` > `Project Structure`
 - Click on `Add` > `Import Module` and browse to your Easy extension folder
 
-  !(img/intellij_project_structure_import.png)
+!(img/intellij_project_structure_import.png)
 
 - Select `Create module from existing source` and click `Next`
 
-  !(img/intellij_project_structure_import_wizard_1.png)
+!(img/intellij_project_structure_import_wizard_1.png)
 
 - Groovy source directory should be automatically detected, click `Next`
 
-  !(img/intellij_project_structure_import_wizard_2.png)
+!(img/intellij_project_structure_import_wizard_2.png)
 
 - Click `Next`
 
-  !(img/intellij_project_structure_import_wizard_3.png)
+!(img/intellij_project_structure_import_wizard_3.png)
 
 - Click `Next`
 
-  !(img/intellij_project_structure_import_wizard_4.png)
+!(img/intellij_project_structure_import_wizard_4.png)
 
 - Click `Create`
 
-  !(img/intellij_project_structure_import_wizard_5.png)
+!(img/intellij_project_structure_import_wizard_5.png)
 
 
 ## Configure Easy extension
@@ -48,14 +48,14 @@ Watch the video here: https://www.youtube.com/watch?v=SnwyiUICx8I
 - Select `Platform Bootstrap` and click `Add Selected`
 - Click on `Add` > `Module Dependency...`
 
-  !(img/intellij_project_structure_modules_1.png)
+!(img/intellij_project_structure_modules_1.png)
 
 - Select all modules and click `OK`
 
-  !(img/intellij_project_structure_modules_2.png)
+!(img/intellij_project_structure_modules_2.png)
 
 - Click `OK` and voilà! Your extension is ready for development.
 
-  !(img/intellij_project_structure_modules.png)
+!(img/intellij_project_structure_modules.png)
 
 
