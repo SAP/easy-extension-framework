@@ -9,7 +9,7 @@ Before proceeding, ensure that you have installed SAP Commerce Cloud on your loc
 
 ## Install and setup [y] hybris Integration plugin for IntelliJ
 
-Install the (hybris Integration plugin for IntelliJ)[https://plugins.jetbrains.com/plugin/7525-hybris-integration] and import your SAP Commerce project in IntelliJ.
+Install the [hybris Integration plugin for IntelliJ](https://plugins.jetbrains.com/plugin/7525-hybris-integration) and import your SAP Commerce project in IntelliJ.
 
 Watch the video here: https://www.youtube.com/watch?v=SnwyiUICx8I
 
