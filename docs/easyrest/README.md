@@ -205,12 +205,22 @@ You can activate Cross-Site Request Forgery protection from Easy REST service co
 
 ## Caching
 
-## Webhooks
+### Client caching
 
+On the client send, you can configure the **HTTP Cache-Control** and **Max-Age** header directives.
 
-
-## Easy REST Group
+<img width="600" alt="Easy REST cache configuration" src="img/easyrest-cache-configuration.png">
   
+**HTTP Cache-Control** accepts the following values:
+- **NO_CACHE**
+- **NO_STORE**
+- **Private**
+- **Public**
+  
+### Server caching
+
+On the server caching, you can set a TTL in seconds. When TTL is configured to -1, there is no server caching.
+
 ## Export to ImpEx
 
 With a simple click from the Backoffice, you can export the Easy REST services definition.
