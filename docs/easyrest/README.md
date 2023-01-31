@@ -219,7 +219,7 @@ On the client send, you can configure the **HTTP Cache-Control** and **Max-Age**
   
 ### Server caching
 
-On the server caching, you can set a TTL in seconds. When TTL is configured to -1, there is no server caching.
+On the server caching, you can set a time to live (TTL) in seconds. When TTL is configured to **-1**, there is no server caching.
 
 ## Export to ImpEx
 
