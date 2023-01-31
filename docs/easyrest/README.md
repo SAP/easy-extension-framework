@@ -29,7 +29,11 @@ Easy REST extension provides the following features:
 ## Getting started
 
 ### Easy REST Service definition
-EasyREST services can be configured from the backoffice or by ImpEx file.
+Easy REST services can be configured from the backoffice or by ImpEx file.
+
+<img width="600" alt="Easy REST general configuration" src="img/easyrest-general-configuration.png">
+
+<img width="600" alt="Easy REST script configuration" src="img/easyrest-script-configuration.png">
 
 ```
 INSERT_UPDATE EasyRest  ;Name[unique=true]  ;Path[unique=true]  ;SSL    ;Method(code)   ;Scope(code)    ;Format(code)   ;Script
@@ -156,8 +160,12 @@ log.info('body :' + body);
 ## Swagger
 Swagger is an Interface Description Language build around OpenAPI 3.0 for describing RESTful APIs expressed using JSON.
   
-Swagger is used by Easy REST to generate automated documentation. Swagger UI can be used to explore the generated documentation and test services. Swagger UI is available directly in the browser here: https://localhost:9002/easyrest/swagger-ui/.
+<img width="600" alt="Swagger configuration" src="img/swagger-configuration.png">
   
+Swagger is used by Easy REST to generate automated documentation. Swagger UI can be used to explore the generated documentation and test services. Swagger UI is available directly in the browser here: https://localhost:9002/easyrest/swagger-ui/.
+
+<img width="600" alt="Swagger-ui" src="img/swagger-ui.png">
+
 By default, each Easy REST service is documented with basic information. Below are the attributes to enrich swagger documentation.
 
 | Attribute            | Comments                                                                                                                                                                                                                                                                                                      | Example                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
