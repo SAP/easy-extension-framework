@@ -59,7 +59,7 @@ Below is the data model of Easy Rest service.
 
 The actual processing of the service is done by the Groovy script associated with the service. 
 
-The best way to understand how Easy REST API works is to check our test cases and the associated Groovy scripts that are self-explanatory: CX Boosters - Easy REST - Test Cases and https://github.tools.sap/cx-boosters/easyrest/blob/master/easyrest/resources/impex/projectdata_easyrest.impex.
+The best way to understand how Easy REST API works is to check our test cases and the associated Groovy scripts that are self-explanatory: CX Boosters - Easy REST - Test Cases and [projectdata_easyrest.impex](/../../blob/main/easyrest/resources/impex/projectdata_easyrest.impex).
 
 This section describes how to retrieve request information and return a response.
 
