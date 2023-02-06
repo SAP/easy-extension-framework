@@ -113,11 +113,22 @@
         <property name="easyGitService" ref="easyGitService"/>
     </bean>
 
+    <bean id="easyLocalRepositoryProvider" class="com.sap.cx.boosters.easy.core.repository.provider.impl.LocalRepositoryProvider">
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+    </bean>
+
     <bean depends-on="repositoryProviders" parent="mapMergeDirective">
         <property name="key">
             <util:constant static-field="com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel._TYPECODE"/>
         </property>
         <property name="value" ref="easyGitRepositoryProvider"/>
+    </bean>
+
+    <bean depends-on="repositoryProviders" parent="mapMergeDirective">
+        <property name="key">
+            <util:constant static-field="com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel._TYPECODE"/>
+        </property>
+        <property name="value" ref="easyLocalRepositoryProvider"/>
     </bean>
 
     <bean name="repositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
@@ -139,7 +150,7 @@
 
     <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
         <property name="interceptor" ref="easyRepositoryValidateInterceptor"/>
-        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel)._TYPECODE }"/>
+        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyRepositoryModel)._TYPECODE }"/>
     </bean>
 
     <util:list id="easyExtensionInstallTaskHooks"
