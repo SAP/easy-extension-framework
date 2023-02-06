@@ -327,10 +327,11 @@ public class EasySQLGeneratorImpl implements EasySQLGenerator {
 
     private void addColumnForAttributeDescriptor(Map<String, Column> columns,
                                                  AttributeDescriptorModel attributeDescriptor, boolean localized) {
+        String databaseColumnName = attributeDescriptor.getDatabaseColumn() == null ? attributeDescriptor.getProposedDatabaseColumn() : attributeDescriptor.getDatabaseColumn();
 
-        if (null == attributeDescriptor.getAttributeHandler() && null != attributeDescriptor.getDatabaseColumn() && localized == BooleanUtils.isTrue(attributeDescriptor.getLocalized())) {
+        if (null == attributeDescriptor.getAttributeHandler() && null != databaseColumnName && localized == BooleanUtils.isTrue(attributeDescriptor.getLocalized())) {
             Column column;
-            String columnName = this.sanitizeColumnName(attributeDescriptor.getDatabaseColumn());
+            String columnName = this.sanitizeColumnName(databaseColumnName);
             JdbcType jdbcType =
                     easyPersistenceUtil.getColumnTypeForAttributeType(attributeDescriptor.getAttributeType());
 
