@@ -185,14 +185,18 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
                         commonI18NService.getLocaleForIsoCode(nameJSONObject.get(EasytypeConstants.LANG).toString()));
             });
             JSONObject persistenceJSON = (JSONObject) attributeJSON.get("persistence");
-            attributeDescriptor.setDatabaseColumn(persistenceJSON.get("column").toString());
+            Object column = persistenceJSON.get("column");
+            if (null != column) {
+                attributeDescriptor.setDatabaseColumn(column.toString());
+            }
+
             JSONObject modifiersJSON = (JSONObject) attributeJSON.get("modifiers");
-            attributeDescriptor.setUnique(Boolean.valueOf(modifiersJSON.get(AttributeDescriptorModel.UNIQUE).toString()));
-            attributeDescriptor.setInitial(Boolean.valueOf(modifiersJSON.get(AttributeDescriptorModel.INITIAL).toString()));
-            attributeDescriptor.setOptional(Boolean.valueOf(modifiersJSON.get(AttributeDescriptorModel.OPTIONAL).toString()));
-            attributeDescriptor.setWritable(Boolean.valueOf(modifiersJSON.get("write").toString()));
-            attributeDescriptor.setPartOf(Boolean.valueOf(modifiersJSON.get("partof").toString()));
-            attributeDescriptor.setEncrypted(Boolean.valueOf(modifiersJSON.get("encrypted").toString()));
+            attributeDescriptor.setUnique(getModifierValue(modifiersJSON.get(AttributeDescriptorModel.UNIQUE), false));
+            attributeDescriptor.setInitial(getModifierValue(modifiersJSON.get(AttributeDescriptorModel.INITIAL), false));
+            attributeDescriptor.setOptional(getModifierValue(modifiersJSON.get(AttributeDescriptorModel.OPTIONAL), true));
+            attributeDescriptor.setWritable(getModifierValue(modifiersJSON.get("write"), true));
+            attributeDescriptor.setPartOf(getModifierValue(modifiersJSON.get("partof"), false));
+            attributeDescriptor.setEncrypted(getModifierValue(modifiersJSON.get(AttributeDescriptorModel.ENCRYPTED), false));
             attributeDescriptor.setAutocreate(true);
             attributeDescriptor.setGenerate(true);
 
@@ -204,14 +208,23 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
     }
 
+    private boolean getModifierValue(Object object, boolean defaultValue) {
+        if (null == object) {
+            return defaultValue;
+        } else {
+            return Boolean.valueOf(object.toString());
+        }
+    }
+
     private void addColumnForAttribute(AttributeDescriptorModel attributeDescriptor, List<Column> columns,
                                        List<Column> localizedColumns) {
+        String databaseColumnName = attributeDescriptor.getDatabaseColumn() == null ? attributeDescriptor.getProposedDatabaseColumn() : attributeDescriptor.getDatabaseColumn();
         if (BooleanUtils.isTrue(attributeDescriptor.getLocalized())) {
-            localizedColumns.add(easyPersistenceUtil.createColumn(attributeDescriptor.getDatabaseColumn(),
+            localizedColumns.add(easyPersistenceUtil.createColumn(databaseColumnName,
                     easyPersistenceUtil.getColumnTypeForAttributeType(attributeDescriptor.getAttributeType()), true,
                     false));
         } else {
-            columns.add(easyPersistenceUtil.createColumn(attributeDescriptor.getDatabaseColumn(),
+            columns.add(easyPersistenceUtil.createColumn(databaseColumnName,
                     easyPersistenceUtil.getColumnTypeForAttributeType(attributeDescriptor.getAttributeType()), true,
                     false));
         }
