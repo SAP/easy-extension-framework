@@ -13,7 +13,7 @@
 
 
     <!-- Explorer Tree configuration -->
-    <context component="explorer-tree" parent="auto" merge-by="module">
+    <context component="explorer-tree" merge-by="module">
         <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
             <n:navigation-node id="hmc_navnode_easy" merge-mode="append">
                 <n:navigation-node id="hmc_navnode_easycore" merge-mode="append">
@@ -51,8 +51,8 @@
         </context>
         <context component="tree-view" parent="GenericItem">
             <tree:tree-collection-nodes>
-                <list-view:column qualifier="code" position="1"/>
-                <list-view:column qualifier="name" position="2"/>
+                <tree:node attribute="code" position="1"/>
+                <tree:node attribute="name" position="2"/>
             </tree:tree-collection-nodes>
         </context>
 
@@ -143,7 +143,7 @@
 
         <context component="tree-view" parent="EasyRepository">
             <tree:tree-collection-nodes>
-                <list-view:column qualifier="url" position="3"/>
+                <tree:node attribute="url" position="3"/>
             </tree:tree-collection-nodes>
         </context>
 
@@ -161,6 +161,45 @@
         </context>
 
     </context>
+
+    <context type="EasyLocalRepository">
+        <context component="create-wizard" type="EasyLocalRepository">
+            <wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="local-repository-create-wizard"
+                     title="create.title(ctx.TYPE_CODE)">
+                <wz:prepare id="prepare">
+                    <wz:initialize property="newItem" type="ctx.TYPE_CODE"/>
+                </wz:prepare>
+                <wz:step id="step1" label="create.repository.essential.label"
+                         sublabel="create.easyrest.essential.sublabel">
+                    <wz:content id="step1.content">
+                        <wz:property-list root="newItem">
+                            <wz:property qualifier="code"/>
+                            <wz:property qualifier="name"/>
+                            <wz:property qualifier="sourceLocation"/>
+                        </wz:property-list>
+                    </wz:content>
+                    <wz:navigation id="step1.navigation">
+                        <wz:cancel/>
+                        <wz:done>
+                            <wz:save property="newItem"/>
+                        </wz:done>
+                    </wz:navigation>
+                </wz:step>
+            </wz:flow>
+        </context>
+
+        <context component="editor-area" merge-by="type" parent="EasyRepository">
+            <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+                <editorArea:tab name="easy.tab.local">
+                    <editorArea:section name="easy.section.local">
+                        <editorArea:attribute qualifier="sourceLocation"/>
+                    </editorArea:section>
+                </editorArea:tab>
+            </editorArea:editorArea>
+        </context>
+
+    </context>
+
     <context type="EasyExtension">
         <context component="base" merge-by="type" parent="GenericItem">
             <y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
@@ -205,10 +244,10 @@
 
         <context component="tree-view" parent="GenericItem">
             <tree:tree-collection-nodes>
-                <list-view:column qualifier="id" />
-                <list-view:column qualifier="name" />
-                <list-view:column qualifier="repository" />
-                <list-view:column qualifier="installedVersion" />
+                <tree:node attribute="id" position="1"/>
+                <tree:node attribute="name" position="2"/>
+                <tree:node attribute="repository" position="3"/>
+                <tree:node attribute="installedVersion" position="4"/>
             </tree:tree-collection-nodes>
         </context>
 
