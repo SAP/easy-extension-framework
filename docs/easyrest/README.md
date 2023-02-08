@@ -163,8 +163,9 @@ Swagger is an Interface Description Language build around OpenAPI 3.0 for descri
 <img width="600" alt="Swagger configuration" src="img/swagger-configuration.png">
   
 Swagger is used by Easy REST to generate automated documentation. Swagger UI can be used to explore the generated documentation and test services. By default, Swagger UI is available directly in the browser here: https://localhost:9002/easyrest/swagger-ui/.
-On SAP Commerce Cloud (CCv2), it uses Backoffice property ``ccv2.services.backoffice.url.0`` to build the URL.
-This is possible to override the URL by updating property ``easyrest.swagger.url ``. Here is
+On SAP Commerce Cloud (CCv2), we use Backoffice property ``ccv2.services.backoffice.url.0`` to build Swagger URL.
+This is possible to override the URL by updating the property ``easyrest.swagger.url ``.
+Here is an example:
   
 ```
 easyrest.swagger.url=https://api.c65i60w-esapjnew1-d7-public.model-t.cc.commerce.ondemand.com/easyrest/swagger-ui
