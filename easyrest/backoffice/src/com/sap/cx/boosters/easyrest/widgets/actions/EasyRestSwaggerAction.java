@@ -19,7 +19,7 @@ import javax.annotation.Resource;
 
 public class EasyRestSwaggerAction implements CockpitAction<EasyRestModel, Object>
 {
-	private static final String PROPERTY_SWAGGER_BASE_URL = "easyrest.swagger.url";
+	private static final String PROPERTY_SWAGGER_BASE_URL = "easyrest.swagger.baseUrl";
 	private static final String PROPERTY_CCV2_BASE_URL = "ccv2.services.api.url.0";
 
 	@Resource
