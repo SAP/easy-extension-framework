@@ -37,7 +37,7 @@ public class EasyRestSwaggerAction implements CockpitAction<EasyRestModel, Objec
 			if(StringUtils.isBlank(baseUrl)) {
 				baseUrl = "https://" + currentExecution.getLocalName() + ":" + currentExecution.getLocalPort();
 			}
-			baseUrl = baseUrl + "/easyrest/swagger-ui"
+			baseUrl = baseUrl + "/easyrest/swagger-ui";
 		}
 
 		currentExecution.sendRedirect(baseUrl + "/#/default/" + actionContext.getData().getPath(),"_blank");
