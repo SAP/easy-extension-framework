@@ -13,6 +13,16 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String EXTENSIONNAME = "easycore";
 
     /**
+     * The constant BASE_INSTALLATION_DIR.
+     */
+    public static final String BASE_INSTALLATION_DIR = "easy";
+
+    /**
+     * The constant EASY_EXTENSIONS_DIR.
+     */
+    public static final String EASY_EXTENSIONS_DIR = "easy_extensions";
+
+    /**
      * The constant CONFIG_EASY_REPOSITORY_URL.
      */
     public static final String CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM = "easy.loadextensions.parrallelism";

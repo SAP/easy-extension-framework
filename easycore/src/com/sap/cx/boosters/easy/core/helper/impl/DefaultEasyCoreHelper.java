@@ -51,10 +51,6 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyCoreHelper.class);
 
-    private static final String BASE_INSTALLATION_DIR = "easy";
-
-    private static final String EASY_EXTENSIONS_DIR = "easy_extensions";
-
     private ConfigurationService configurationService;
 
     private DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao;
@@ -76,7 +72,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public String getInstallationDirectory(EasyExtension easyExtension) {
-        return Path.of(getBaseDataDirectory(), BASE_INSTALLATION_DIR, EASY_EXTENSIONS_DIR,
+        return Path.of(getBaseDataDirectory(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
                 sanitize(easyExtension.getRepoCode()),
                 getExtensionPath(easyExtension, getInstallationVersion(easyExtension))).toString();
     }
@@ -87,7 +83,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public String getAvailableVersionDirectory(EasyExtension easyExtension) {
-        return Path.of(getBaseDataDirectory(), BASE_INSTALLATION_DIR, EASY_EXTENSIONS_DIR,
+        return Path.of(getBaseDataDirectory(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
                 sanitize(easyExtension.getRepoCode()), getExtensionPath(easyExtension, easyExtension.getAvailableVersion())).toString();
     }
 
@@ -106,7 +102,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public String getRepositoryBaseDirectory() {
         final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
-        final File tmpDir = new File(platformTempDir, EASY_EXTENSIONS_DIR);
+        final File tmpDir = new File(platformTempDir, EasyCoreConstants.EASY_EXTENSIONS_DIR);
         if (!tmpDir.isDirectory() && !tmpDir.mkdirs() && LOG.isWarnEnabled()) {
             LOG.warn(String.format("Failed to create base directory '%s'.", tmpDir.getAbsolutePath()));
         }
