@@ -153,12 +153,6 @@
         <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyRepositoryModel)._TYPECODE }"/>
     </bean>
 
-    <util:list id="easyExtensionInstallTaskHooks"
-               value-type="com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook"/>
-
-    <util:list id="easyExtensionUninstallTaskHooks"
-               value-type="com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook"/>
-
     <alias name="easyEventLoggerImpl" alias="easyEventLogger"/>
     <bean id="easyEventLoggerImpl"
           class="com.sap.cx.boosters.easy.core.logging.eventlogs.impl.EasyEventLoggerImpl">
@@ -308,5 +302,25 @@
         <ref bean="easyExtensionUninstallationImpExImportTask"/>
         <ref bean="easyExtensionVersionUpdateTask"/>
     </util:list>
+
+    <alias name="easyAzureBlobStorageSynchronizer" alias="easyCloudStorageSynchronizer"/>
+    <bean id="easyAzureBlobStorageSynchronizer" class="com.sap.cx.boosters.easy.core.cloudstorage.impl.EasyAzureBlobStorageSynchronizer">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
+    <bean id="abstractEasyExtensionTaskHook" class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.AbstractEasyExtensionTaskHook" abstract="true"/>
+
+    <bean id="easyExtensionCloudStorageSynchronizationHook" class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.EasyExtensionCloudStorageSynchronizationHook" parent="abstractEasyExtensionTaskHook">
+        <property name="configurationService" ref="configurationService"/>
+        <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
+    </bean>
+
+    <util:list id="easyExtensionInstallTaskHooks" list-class="java.util.LinkedList"
+               value-type="com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook">
+        <ref bean="easyExtensionCloudStorageSynchronizationHook"/>
+    </util:list>
+
+    <util:list id="easyExtensionUninstallTaskHooks"
+               value-type="com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook"/>
 
 </beans>
