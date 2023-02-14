@@ -109,4 +109,11 @@
 			</exec>
 		</sequential>
 	</macrodef>
+	
+    <macrodef name="easycore_before_build">
+		<sequential>
+			<register_sass_extension extensionname="easycore"/>
+			<register_sass_extension extensionname="easycore" resources="resources" destination=""/>
+		</sequential>
+	</macrodef>	
 </project>
