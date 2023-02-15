@@ -347,59 +347,13 @@ To add an attribute to an existing type:
         ]
     }
 ```
-* Define a new model class to extend the existing model class by adding accessors for the new attributes. An example is given below:
-```groovy
-    package com.sap.cx.boosters.easy.extension.easytype.model
+* These attributes can be accessed for the existing types using the following methods of `modelService`
+```java
+// To Retrieve value of testAttribute
+modelService.getAttributeValue(customeModel, "testAttribute");
 
-    import de.hybris.bootstrap.annotations.Accessor
-    import de.hybris.platform.core.model.user.CustomerModel
-    import de.hybris.platform.servicelayer.model.ItemModelContext
-
-    class EasyCustomerModel extends CustomerModel{
-        
-        public static final String TESTATTRIBUTE = "testAttribute"
-
-
-        EasyCustomerModel(){
-            super()
-        }
-
-        EasyCustomerModel(final ItemModelContext ctx)
-        {
-            super(ctx)
-        }
-
-        @Accessor(qualifier = TESTATTRIBUTE, type = Accessor.Type.GETTER)
-        String getTestAttribute()
-        {
-            return getPersistenceContext().getPropertyValue(TESTATTRIBUTE)
-        }
-
-        @Accessor(qualifier = TESTATTRIBUTE, type = Accessor.Type.SETTER)
-        void setTestAttribute(final String value)
-        {
-            getPersistenceContext().setPropertyValue(TESTATTRIBUTE, value)
-        }
-
-    }
-```
-* Add the import statement for your `model` class in the init script of your easy extension i.e. `Init.groovy`.
-* Register the `ItemModelConverter` for your `type` and `model` class.
-* Register your `model` class to `easyTypesRegistry`. An example for the same is provided below:
-```groovy
-    import com.sap.cx.boosters.easy.extension.easytype.model.EasyCustomerModel
-    def defaultConverterRegistry =spring.getBean("defaultConverterRegistry")
-
-    LOG.info("Re-Registering model converter for Customer ")
-
-    defaultConverterRegistry.registerModelConverter("Customer", EasyCustomerModel.class, null)
-
-    LOG.info("Registered model converter for Customer ")
-
-    def easyTypesRegistry = spring.getBean("easyTypesRegistry")
-
-    easyTypesRegistry.registerClass("com.sap.cx.boosters.easy.extension.easytype.model.EasyCustomerModel", EasyCustomerModel.class);
-
+// To set value of testAttribute
+modelService.setAttributeValue(customerModel, "testAttribute", "Test Attribute Value");
 ```
 
 ## Easy Enumerations
