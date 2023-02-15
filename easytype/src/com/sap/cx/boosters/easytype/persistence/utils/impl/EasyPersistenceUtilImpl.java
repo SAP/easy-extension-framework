@@ -19,6 +19,7 @@ import de.hybris.bootstrap.ddl.jdbc.PlatformJDBCMappingProvider;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.TenantPropertiesLoader;
+import de.hybris.platform.core.model.c2l.LanguageModel;
 import de.hybris.platform.core.model.type.AtomicTypeModel;
 import de.hybris.platform.core.model.type.CollectionTypeModel;
 import de.hybris.platform.core.model.type.MapTypeModel;
@@ -335,7 +336,11 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
         } else if (attributeType instanceof CollectionTypeModel) {
             persistenceType = HYBRIS_COMMA_SEPARATED_PKS;
         } else if (attributeType instanceof MapTypeModel) {
-            persistenceType = JAVA_IO_SERIALIZABLE;
+            if(StringUtils.equals(((MapTypeModel) attributeType).getArgumentType().getCode(), LanguageModel._TYPECODE)){
+                return getPersistenceTypeForAttribute(((MapTypeModel) attributeType).getReturntype());
+            }else{
+                persistenceType = JAVA_IO_SERIALIZABLE;
+            }
         } else {
             persistenceType = HYBRIS_PK;
         }
