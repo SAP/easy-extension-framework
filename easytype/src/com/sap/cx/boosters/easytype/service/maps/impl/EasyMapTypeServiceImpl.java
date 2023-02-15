@@ -61,7 +61,6 @@ public class EasyMapTypeServiceImpl implements EasyTypeService {
             modelService.save(mapType);
             LOG.info("Map type '{}'  created...", mapTypeCode);
         }
-        easyTypesRegistry.registerEasyType(mapTypeCode);
     }
 
     public void setModelService(ModelService modelService) {
