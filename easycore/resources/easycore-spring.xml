@@ -229,6 +229,7 @@
         <property name="clusterService" ref="clusterService"/>
         <property name="eventService" ref="eventService"/>
         <property name="configurationService" ref="configurationService"/>
+        <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
     </bean>
 
     <alias name="filePropertiesLoaderImpl" alias="easyFilePropertiesLoader"/>
