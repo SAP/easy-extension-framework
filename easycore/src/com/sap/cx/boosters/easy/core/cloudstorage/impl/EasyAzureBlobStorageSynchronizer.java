@@ -65,8 +65,7 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
             String blobItemPath = blobItem.getUri().getPath();
             String relativePath = blobItemPath.substring(blobItemPath.indexOf(container.getName()) + container.getName().length() + 1);
             File file = Paths.get(targetPath, relativePath).toFile();
-            if (blobItem instanceof CloudBlobDirectory) {
-                CloudBlobDirectory directory = (CloudBlobDirectory) blobItem;
+            if (blobItem instanceof CloudBlobDirectory directory) {
                 String newPrefix = directory.getPrefix();
                 if(!file.exists()){
                     file.mkdirs();

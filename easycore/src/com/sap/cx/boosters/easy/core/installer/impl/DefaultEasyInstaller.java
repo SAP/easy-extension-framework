@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.installer.impl;
 
+import com.sap.cx.boosters.easy.core.cloudstorage.CloudStorageSynchronizer;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventType;
@@ -18,8 +19,15 @@ import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.io.File;
+import java.nio.file.Path;
+
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.CLOUD_AZURE_BLOB_STORAGE_STRATEGY;
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.MEDIA_DEFAULT_STORAGE_STRATEGY;
 
 /**
  * The default implementation class for {@link EasyInstaller} to perform the following operations:
@@ -72,6 +80,8 @@ public class DefaultEasyInstaller implements EasyInstaller {
      */
     private ConfigurationService configurationService;
 
+    private CloudStorageSynchronizer easyCloudStorageSynchronizer;
+
     @Override
     public void updateRepository(String code) throws EasyCoreException {
         LOG.info("Updating repository [{}] from remote...", code);
@@ -107,7 +117,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         String user = userService.getCurrentUser().getUid();
         String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
         EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
-                        .withInitImpexEnabled(false).withInitScriptEnabled(true).withInitPropertiesEnabled(true)
+                .withInitImpexEnabled(false).withInitScriptEnabled(true).withInitPropertiesEnabled(true)
                 .withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
         this.install(repositoryCode, extensionId, parameters);
         LOG.info("Installed easy extension. Repository code '{}', Extension id: '{}'", repositoryCode, extensionId);
@@ -115,7 +125,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public void uninstall(String repositoryCode, String extensionId) throws EasyCoreException{
+    public void uninstall(String repositoryCode, String extensionId) throws EasyCoreException {
         LOG.info("Uninstalling easy extension. Repository code '{}', Extension id: '{}'", repositoryCode, extensionId);
         String user = userService.getCurrentUser().getUid();
         String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
@@ -127,7 +137,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     private void dispatchExtensionEvent(String repositoryCode, String extensionId,
-                                        EasyExtensionActionParameters parameters, EasyEventType eventType){
+                                        EasyExtensionActionParameters parameters, EasyEventType eventType) {
         if (clusterService.isClusteringEnabled()) {
             LOG.info("Dispatching installation event to other cluster nodes...");
             EasyExtensionEvent event = new EasyExtensionEvent();
@@ -154,11 +164,19 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public void reinstallOnStartup() {
-        if (configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED))
-        {
+        if (configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED)) {
+            String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
+
+            if (StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY)) {
+                easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
+            }
             EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance().withStartup(true);
             easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), parameters);
         }
+    }
+
+    private File getInstalledBaseEasyDirectory() {
+        return Path.of(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY), EasyCoreConstants.BASE_INSTALLATION_DIR).toFile();
     }
 
     @Override
@@ -198,8 +216,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
         this.easyExtensionDeploymentIdGenerator = easyExtensionDeploymentIdGenerator;
     }
 
-    public void setConfigurationService(final ConfigurationService configurationService)
-    {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
+    }
+
+    public void setEasyCloudStorageSynchronizer(CloudStorageSynchronizer easyCloudStorageSynchronizer) {
+        this.easyCloudStorageSynchronizer = easyCloudStorageSynchronizer;
     }
 }

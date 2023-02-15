@@ -3,7 +3,6 @@ package com.sap.cx.boosters.easy.core.extension.task.hook.impl;
 import com.sap.cx.boosters.easy.core.cloudstorage.CloudStorageSynchronizer;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -14,12 +13,12 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.nio.file.Path;
 
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.CLOUD_AZURE_BLOB_STORAGE_STRATEGY;
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.MEDIA_DEFAULT_STORAGE_STRATEGY;
+
 public class EasyExtensionCloudStorageSynchronizationHook extends AbstractEasyExtensionTaskHook {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionCloudStorageSynchronizationHook.class);
-
-    private static final String CLOUD_AZURE_BLOB_STORAGE_STRATEGY = "cloudAzureBlobStorageStrategy";
-    private static final String MEDIA_DEFAULT_STORAGE_STRATEGY = "media.default.storage.strategy";
 
     private ConfigurationService configurationService;
 
@@ -27,7 +26,7 @@ public class EasyExtensionCloudStorageSynchronizationHook extends AbstractEasyEx
 
     @Override
     protected boolean canHandleBefore(EasyExtension extension, EasyExtensionActionParameters parameters) {
-        return isCloudStorageEnabled() && parameters.isStartup() && extension.isInstalled();
+        return false;
     }
 
     @Override
@@ -37,7 +36,6 @@ public class EasyExtensionCloudStorageSynchronizationHook extends AbstractEasyEx
 
     @Override
     public EasyExtensionTaskResult performBefore(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
-        synchronizeFromBlobStorage();
         return EasyExtensionTaskResult.SUCCESS;
     }
 

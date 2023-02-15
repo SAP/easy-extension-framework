@@ -13,6 +13,16 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String EXTENSIONNAME = "easycore";
 
     /**
+     * The constant CLOUD_AZURE_BLOB_STORAGE_STRATEGY.
+     */
+    public static final String CLOUD_AZURE_BLOB_STORAGE_STRATEGY = "cloudAzureBlobStorageStrategy";
+
+    /**
+     * The constant CLOUD_AZURE_BLOB_STORAGE_STRATEGY.
+     */
+    public static final String MEDIA_DEFAULT_STORAGE_STRATEGY = "media.default.storage.strategy";
+
+    /**
      * The constant BASE_INSTALLATION_DIR.
      */
     public static final String BASE_INSTALLATION_DIR = "easy";
