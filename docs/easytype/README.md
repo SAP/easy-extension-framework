@@ -294,18 +294,17 @@ Following are the steps to create a new easy item type:
 * Register the `ItemModelConverter` for your `type` and `model` class.
 * Register your `model` class to `easyTypesRegistry`. An example for the same is provided below:
 ```groovy
-    import com.sap.cx.boosters.easy.extension.easytype.model.EasyItemModel
-    def defaultConverterRegistry =spring.getBean("defaultConverterRegistry")
+    import org.slf4j.LoggerFactory
 
-    LOG.info("Registering model converter for EasyItem ")
-
-    defaultConverterRegistry.registerModelConverter("EasyItem", EasyItemModel.class, null)
-
-    LOG.info("Registered model converter for EasyItem ")
+    LOG = LoggerFactory.getLogger("easytype")
 
     def easyTypesRegistry = spring.getBean("easyTypesRegistry")
 
-    easyTypesRegistry.registerClass("com.sap.cx.boosters.easy.extension.easytype.model.EasyItemModel", EasyItemModel.class);
+    LOG.info("Registering model class for easy types.")
+    easyTypesRegistry.registerClass("EasyItem", com.sap.cx.boosters.easy.extension.easytype.model.EasyItemModel.class)
+    LOG.info("Registered model class for easy types.")
+
+    LOG.info("Init completed for easytype...")
 
 ```
 
