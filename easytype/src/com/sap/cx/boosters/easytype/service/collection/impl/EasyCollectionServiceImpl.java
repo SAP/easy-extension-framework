@@ -65,7 +65,6 @@ public class EasyCollectionServiceImpl implements EasyTypeService {
             modelService.save(collectionType);
             LOG.info("Collection '{}'  created...", collectionTypeCode);
         }
-        easyTypesRegistry.registerEasyType(collectionTypeCode);
     }
 
     /**

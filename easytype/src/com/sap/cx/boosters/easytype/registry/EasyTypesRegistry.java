@@ -4,6 +4,8 @@
 
 package com.sap.cx.boosters.easytype.registry;
 
+import de.hybris.platform.servicelayer.model.AbstractItemModel;
+
 import java.util.Set;
 
 /**
@@ -26,7 +28,7 @@ public interface EasyTypesRegistry {
      * @param type      the type
      * @param easyClass the easy class
      */
-    void registerClass(String type, Class<?> easyClass);
+    void registerClass(String type, Class easyClass);
 
     /**
      * Unregister class.

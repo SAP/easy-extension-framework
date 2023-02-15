@@ -60,7 +60,16 @@
     </bean>
 
     <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />
-    <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easytype.registry.impl.DefaultEasyTypesRegistry"/>
+    <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easytype.registry.impl.DefaultEasyTypesRegistry">
+        <property name="converterRegistry" ref="converterRegistry"/>
+        <property name="typeService" ref="typeService"/>
+        <property name="commonI18NService" ref="commonI18NService"/>
+        <property name="i18nService" ref="i18NService"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="selfHealingService" ref="selfHealingService"/>
+        <property name="serializationStrategy" ref="leanSerializationStrategy"/>
+        <property name="sourceTransformer" ref="sourceTransformer"/>
+    </bean>
 
     <bean id="easyTypeInitTask" class="com.sap.cx.boosters.easytype.hooks.impl.EasyExtensionEasyTypeTask" parent="abstractEasyExtensionTask">
         <property name="easyTypeSystemService" ref="easyTypeSystemService"/>
