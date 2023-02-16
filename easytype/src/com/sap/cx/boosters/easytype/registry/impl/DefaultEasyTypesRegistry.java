@@ -73,6 +73,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     @Override
     public void registerClass(String type, Class easyClass) {
         easyClasses.putIfAbsent(type, easyClass);
+        easyClasses.putIfAbsent(easyClass.getName(), easyClass);
         LOG.info("Registering the model converter for {}", type);
         ItemModelConverter modelConverter = new EasyTypeItemModelConverter(modelService, i18nService, commonI18NService, type, easyClass, serializationStrategy, sourceTransformer, selfHealingService, typeService);
         ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, easyClass, modelConverter);
