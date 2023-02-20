@@ -42,7 +42,8 @@
         <property name="easyExtensionModelToDomainConverter" ref="extensionModelToEntityConverter"/>
     </bean>
 
-    <bean name="easyGitRepositoryModelToDomainPopulator" class="com.sap.cx.boosters.easy.core.repository.populator.EasyGitRepositoryModelToDomainPopulator"/>
+    <bean name="easyGitRepositoryModelToDomainPopulator"
+          class="com.sap.cx.boosters.easy.core.repository.populator.EasyGitRepositoryModelToDomainPopulator"/>
 
     <alias name="defaultRepositoryModelToDomainConverter" alias="repositoryModelToDomainConverter"/>
     <bean id="defaultRepositoryModelToDomainConverter" parent="abstractPopulatingConverter">
@@ -81,7 +82,7 @@
           class="com.sap.cx.boosters.easy.core.impex.impl.DefaultEasyImportService">
         <property name="importService" ref="importService"/>
         <property name="configurationService" ref="configurationService"/>
-        <property name="easyCoreHelper" ref="easyCoreHelper" />
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
 
     </bean>
 
@@ -93,27 +94,31 @@
           class="com.sap.cx.boosters.easy.core.event.listener.EasyExtensionInstallerEventListener"
           parent="abstractEventListener">
         <property name="clusterService" ref="clusterService"/>
-        <property name="easyRepositoryService" ref="easyRepositoryService" />
+        <property name="easyRepositoryService" ref="easyRepositoryService"/>
         <property name="easyExtensionService" ref="easyExtensionService"/>
     </bean>
 
     <alias name="defaultEasyRepositoryService" alias="easyRepositoryService"/>
-    <bean id="defaultEasyRepositoryService" class="com.sap.cx.boosters.easy.core.repository.service.impl.DefaultEasyRepositoryService">
+    <bean id="defaultEasyRepositoryService"
+          class="com.sap.cx.boosters.easy.core.repository.service.impl.DefaultEasyRepositoryService">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
         <property name="modelService" ref="modelService"/>
         <property name="repositoryProviders" ref="repositoryProviders"/>
-        <property name="repositoryModelToDomainConverter" ref="repositoryModelToDomainConverter" />
+        <property name="repositoryModelToDomainConverter" ref="repositoryModelToDomainConverter"/>
     </bean>
 
     <alias name="defaultRepositoryProviders" alias="repositoryProviders"/>
-    <util:map id="defaultRepositoryProviders" key-type="java.lang.String" value-type="com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider"/>
+    <util:map id="defaultRepositoryProviders" key-type="java.lang.String"
+              value-type="com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider"/>
 
-    <bean id="easyGitRepositoryProvider" class="com.sap.cx.boosters.easy.core.repository.provider.impl.EasyGitRepositoryProvider">
+    <bean id="easyGitRepositoryProvider"
+          class="com.sap.cx.boosters.easy.core.repository.provider.impl.EasyGitRepositoryProvider">
         <property name="easyGitService" ref="easyGitService"/>
     </bean>
 
-    <bean id="easyLocalRepositoryProvider" class="com.sap.cx.boosters.easy.core.repository.provider.impl.LocalRepositoryProvider">
+    <bean id="easyLocalRepositoryProvider"
+          class="com.sap.cx.boosters.easy.core.repository.provider.impl.LocalRepositoryProvider">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
@@ -191,7 +196,8 @@
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
-    <bean id="easyRepositoryRemoveInterceptor" class="com.sap.cx.boosters.easy.core.repository.interceptor.EasyRepositoryRemoveInterceptor">
+    <bean id="easyRepositoryRemoveInterceptor"
+          class="com.sap.cx.boosters.easy.core.repository.interceptor.EasyRepositoryRemoveInterceptor">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
@@ -206,9 +212,12 @@
     </bean>
 
     <bean id="easyExtensionLoadInterceptor"
-          class="com.sap.cx.boosters.easy.core.extension.interceptor.EasyExtensionLoadInterceptor"/>
+          class="com.sap.cx.boosters.easy.core.extension.interceptor.EasyExtensionLoadInterceptor">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
 
-    <bean id="easyExtensionPrepareInterceptor" class="com.sap.cx.boosters.easy.core.extension.interceptor.EasyExtensionPrepareInterceptor"/>
+    <bean id="easyExtensionPrepareInterceptor"
+          class="com.sap.cx.boosters.easy.core.extension.interceptor.EasyExtensionPrepareInterceptor"/>
 
     <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
         <property name="interceptor" ref="easyExtensionLoadInterceptor"/>
@@ -233,53 +242,67 @@
     </bean>
 
     <alias name="filePropertiesLoaderImpl" alias="easyFilePropertiesLoader"/>
-    <bean id="filePropertiesLoaderImpl" class="com.sap.cx.boosters.easy.core.extension.task.impl.common.FilePropertiesLoaderImpl"/>
+    <bean id="filePropertiesLoaderImpl"
+          class="com.sap.cx.boosters.easy.core.extension.task.impl.common.FilePropertiesLoaderImpl"/>
 
     <alias name="propertiesHistoryManagerImpl" alias="propertiesHistoryManager"/>
-    <bean id="propertiesHistoryManagerImpl" class="com.sap.cx.boosters.easy.core.extension.task.history.impl.DefaultPropertiesHistoryManager">
+    <bean id="propertiesHistoryManagerImpl"
+          class="com.sap.cx.boosters.easy.core.extension.task.history.impl.DefaultPropertiesHistoryManager">
         <property name="configurationService" ref="configurationService"/>
     </bean>
 
-    <bean id="abstractEasyExtensionTask" class="com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask" abstract="true">
+    <bean id="abstractEasyExtensionTask"
+          class="com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask" abstract="true">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTask"
-          class="com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionLoadPropertiesTask" parent="abstractEasyExtensionTask">
+          class="com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionLoadPropertiesTask"
+          parent="abstractEasyExtensionTask">
         <property name="filePropertiesLoader" ref="easyFilePropertiesLoader"/>
         <property name="propertiesHistoryManager" ref="propertiesHistoryManager"/>
     </bean>
 
-    <bean id="abstractEasyExtensionGroovyTask" class="com.sap.cx.boosters.easy.core.extension.task.impl.install.AbstractEasyExtensionGroovyTask" abstract="true" parent="abstractEasyExtensionTask"/>
+    <bean id="abstractEasyExtensionGroovyTask"
+          class="com.sap.cx.boosters.easy.core.extension.task.impl.install.AbstractEasyExtensionGroovyTask"
+          abstract="true" parent="abstractEasyExtensionTask"/>
 
     <bean id="easyExtensionLoadBeansTask"
-          class="com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionLoadBeansTask" parent="abstractEasyExtensionGroovyTask">
+          class="com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionLoadBeansTask"
+          parent="abstractEasyExtensionGroovyTask">
         <property name="configurationService" ref="configurationService"/>
     </bean>
 
     <bean id="abstractEasyExtensionImpExImportTask"
-          class="com.sap.cx.boosters.easy.core.extension.task.impl.common.EasyExtensionImpExImportTask" parent="abstractEasyExtensionTask">
+          class="com.sap.cx.boosters.easy.core.extension.task.impl.common.EasyExtensionImpExImportTask"
+          parent="abstractEasyExtensionTask">
         <property name="easyImportService" ref="easyImportService"/>
     </bean>
 
     <bean id="easyExtensionInstallationImpExImportTask" parent="abstractEasyExtensionImpExImportTask">
         <property name="impExDirectory" value="install/impex"/>
-        <property name="importDefaultImpExFile" value="true" />
+        <property name="importDefaultImpExFile" value="true"/>
     </bean>
 
     <bean id="easyExtensionInitScriptTask"
-          class="com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionInitScriptTask" parent="abstractEasyExtensionGroovyTask"/>
+          class="com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionInitScriptTask"
+          parent="abstractEasyExtensionGroovyTask"/>
 
-    <bean id="easyExtensionVersionUpdateTask" class="com.sap.cx.boosters.easy.core.extension.task.impl.common.EasyExtensionVersionUpdateTask" parent="abstractEasyExtensionTask">
-        <property name="modelService" ref="modelService" />
-        <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao" />
-        <property name="repositoryGenericDao" ref="repositoryGenericDao" />
+    <bean id="easyExtensionVersionUpdateTask"
+          class="com.sap.cx.boosters.easy.core.extension.task.impl.common.EasyExtensionVersionUpdateTask"
+          parent="abstractEasyExtensionTask">
+        <property name="modelService" ref="modelService"/>
+        <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
+        <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
     </bean>
 
-    <bean id="easyExtensionCopyTask" class="com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionCopyTask" parent="abstractEasyExtensionTask"/>
+    <bean id="easyExtensionCopyTask"
+          class="com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionCopyTask"
+          parent="abstractEasyExtensionTask"/>
 
-    <util:list id="easyExtensionInstallationTasks" list-class="java.util.LinkedList" value-type="com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask">
-        <ref bean="easyExtensionCopyTask" />
+    <util:list id="easyExtensionInstallationTasks" list-class="java.util.LinkedList"
+               value-type="com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask">
+        <ref bean="easyExtensionCopyTask"/>
         <ref bean="easyExtensionLoadPropertiesTask"/>
         <ref bean="easyExtensionLoadBeansTask"/>
         <ref bean="easyExtensionInstallationImpExImportTask"/>
@@ -288,30 +311,36 @@
     </util:list>
 
     <bean id="easyExtensionUnloadPropertiesTask"
-          class="com.sap.cx.boosters.easy.core.extension.task.impl.uninstall.EasyExtensionUnloadPropertiesTask" parent="abstractEasyExtensionTask">
+          class="com.sap.cx.boosters.easy.core.extension.task.impl.uninstall.EasyExtensionUnloadPropertiesTask"
+          parent="abstractEasyExtensionTask">
         <property name="filePropertiesLoader" ref="easyFilePropertiesLoader"/>
         <property name="propertiesHistoryManager" ref="propertiesHistoryManager"/>
     </bean>
 
     <bean id="easyExtensionUninstallationImpExImportTask" parent="abstractEasyExtensionImpExImportTask">
         <property name="impExDirectory" value="uninstall/impex"/>
-        <property name="importDefaultImpExFile" value="false" />
+        <property name="importDefaultImpExFile" value="false"/>
     </bean>
 
-    <util:list id="easyExtensionUninstallationTasks" list-class="java.util.LinkedList" value-type="com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask">
+    <util:list id="easyExtensionUninstallationTasks" list-class="java.util.LinkedList"
+               value-type="com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask">
         <ref bean="easyExtensionUnloadPropertiesTask"/>
         <ref bean="easyExtensionUninstallationImpExImportTask"/>
         <ref bean="easyExtensionVersionUpdateTask"/>
     </util:list>
 
     <alias name="easyAzureBlobStorageSynchronizer" alias="easyCloudStorageSynchronizer"/>
-    <bean id="easyAzureBlobStorageSynchronizer" class="com.sap.cx.boosters.easy.core.cloudstorage.impl.EasyAzureBlobStorageSynchronizer">
+    <bean id="easyAzureBlobStorageSynchronizer"
+          class="com.sap.cx.boosters.easy.core.cloudstorage.impl.EasyAzureBlobStorageSynchronizer">
         <property name="configurationService" ref="configurationService"/>
     </bean>
 
-    <bean id="abstractEasyExtensionTaskHook" class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.AbstractEasyExtensionTaskHook" abstract="true"/>
+    <bean id="abstractEasyExtensionTaskHook"
+          class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.AbstractEasyExtensionTaskHook" abstract="true"/>
 
-    <bean id="easyExtensionCloudStorageSynchronizationHook" class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.EasyExtensionCloudStorageSynchronizationHook" parent="abstractEasyExtensionTaskHook">
+    <bean id="easyExtensionCloudStorageSynchronizationHook"
+          class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.EasyExtensionCloudStorageSynchronizationHook"
+          parent="abstractEasyExtensionTaskHook">
         <property name="configurationService" ref="configurationService"/>
         <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
     </bean>
