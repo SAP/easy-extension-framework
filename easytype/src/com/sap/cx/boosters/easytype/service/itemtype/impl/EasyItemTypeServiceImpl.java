@@ -175,6 +175,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             AttributeDescriptorModel attributeDescriptor = modelService.create(AttributeDescriptorModel.class);
             attributeDescriptor.setQualifier(qualifier);
             attributeDescriptor.setEnclosingType(typeService.getComposedTypeForCode(itemTypeCode));
+            attributeDescriptor.setExtensionName(EasytypeConstants.EXTENSIONNAME);
             attributeDescriptor.setAttributeType(typeService.getTypeForCode(attributeJSON.get(EasytypeConstants.TYPE).toString()));
             JSONArray names = (JSONArray) attributeJSON.get(TypeManagerManagedModel.NAME);
             names.forEach(nameObject -> {
