@@ -13,9 +13,9 @@
 
     <inputType>EasyRestModel</inputType>
 
-    <iconUri>icons/icon_action_swagger_default.ico</iconUri>
-    <iconDisabledUri>icons/icon_action_swagger_disabled.ico</iconDisabledUri>
-    <iconHoverUri>icons/icon_action_swagger_hover.ico</iconHoverUri>
+    <iconUri>icons/easyrest_swagger_default.png</iconUri>
+    <iconDisabledUri>icons/easyrest_swagger_disabled.png</iconDisabledUri>
+    <iconHoverUri>icons/easyrest_swagger_hover.png</iconHoverUri>
 
 </action-definition>
 
