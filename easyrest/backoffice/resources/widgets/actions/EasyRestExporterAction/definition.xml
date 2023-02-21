@@ -13,9 +13,9 @@
 
     <inputType>java.lang.Object</inputType>
 
-    <iconUri>/icons/icon_action_export_default.ico</iconUri>
-    <iconHoverUri>/icons/icon_action_export_hover.ico</iconHoverUri>
-    <iconDisabledUri>/icons/icon_action_export_disabled.ico</iconDisabledUri>
+    <iconUri>/icons/easyrest_export_default.png</iconUri>
+    <iconHoverUri>/icons/easyrest_export_disabled.png</iconHoverUri>
+    <iconDisabledUri>/icons/easyrest_export_hover.png</iconDisabledUri>
 
     <sockets>
         <output id="data" type="java.util.Collection" />
