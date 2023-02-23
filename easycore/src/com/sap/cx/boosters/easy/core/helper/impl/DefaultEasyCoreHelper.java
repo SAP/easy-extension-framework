@@ -166,7 +166,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     private String getCommitIdFromVersion(String version) {
-        return StringUtils.substringAfter(version, '@');
+        return StringUtils.substringAfter(version, "@");
     }
 
     @Override
