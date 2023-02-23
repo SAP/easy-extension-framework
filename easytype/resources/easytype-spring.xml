@@ -69,25 +69,46 @@
         <property name="selfHealingService" ref="selfHealingService"/>
         <property name="serializationStrategy" ref="leanSerializationStrategy"/>
         <property name="sourceTransformer" ref="sourceTransformer"/>
+        <property name="configurationService" ref="configurationService"/>
     </bean>
 
-    <bean id="easyTypeInitTask" class="com.sap.cx.boosters.easytype.hooks.impl.EasyExtensionEasyTypeTask" parent="abstractEasyExtensionTask">
+    <bean id="easyExtensionEasyTypeTask" class="com.sap.cx.boosters.easytype.tasks.impl.EasyExtensionEasyTypeTask" parent="abstractEasyExtensionTask">
         <property name="easyTypeSystemService" ref="easyTypeSystemService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
     </bean>
 
-    <util:list id="beforeEasyTypeTaskBeans" value-type="java.lang.String">
-        <value>easyExtensionCopyTask</value>
+    <bean id="easyExtensionLoadModelClassesTask" class="com.sap.cx.boosters.easytype.tasks.impl.EasyExtensionLoadModelClassesTask" parent="abstractEasyExtensionTask">
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="configurationService" ref="configurationService"/>
+        <property name="easyTypesRegistry" ref="easyTypesRegistry" />
+    </bean>
+
+    <util:list id="afterBeansForEasyTypeTask" value-type="java.lang.String">
+        <value>easyExtensionLoadModelClassesTask</value>
     </util:list>
 
-    <util:list id="afterEasyTypeTaskBeans" value-type="java.lang.String">
+    <util:list id="beforeBeansForEasyTypeTask" value-type="java.lang.String">
+        <value>easyExtensionLoadBeansTask</value>
+    </util:list>
+
+    <util:list id="afterBeansForLoadModelClassesTask" value-type="java.lang.String">
+        <value>easyExtensionLoadPropertiesTask</value>
+    </util:list>
+
+    <util:list id="beforeBeansForLoadModelClassesTask" value-type="java.lang.String">
         <value>easyExtensionLoadBeansTask</value>
     </util:list>
 
     <bean depends-on="easyExtensionInstallationTasks" parent="listMergeDirective">
-        <property name="add" ref="easyTypeInitTask"/>
-        <property name="afterBeanNames" ref="beforeEasyTypeTaskBeans"/>
-        <property name="beforeBeanNames" ref="afterEasyTypeTaskBeans"/>
+        <property name="add" ref="easyExtensionLoadModelClassesTask"/>
+        <property name="afterBeanNames" ref="afterBeansForLoadModelClassesTask"/>
+        <property name="beforeBeanNames" ref="beforeBeansForLoadModelClassesTask"/>
+    </bean>
+
+    <bean depends-on="easyExtensionInstallationTasks" parent="listMergeDirective">
+        <property name="add" ref="easyExtensionEasyTypeTask"/>
+        <property name="afterBeanNames" ref="afterBeansForEasyTypeTask"/>
+        <property name="beforeBeanNames" ref="beforeBeansForEasyTypeTask"/>
     </bean>
 
     <alias name="easyTypePersistenceServiceImpl" alias="easyTypePersistenceService"/>

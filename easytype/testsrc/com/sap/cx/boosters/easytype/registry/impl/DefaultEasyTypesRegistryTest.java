@@ -62,7 +62,7 @@ public class DefaultEasyTypesRegistryTest extends ServicelayerTest {
         Class<?> loadedClass = easyTypesRegistry.loadClass(className, this.getClass().getClassLoader());
         assertNull(loadedClass);
         try (GroovyClassLoader groovyClassLoader = new GroovyClassLoader(this.getClass().getClassLoader())) {
-            easyTypesRegistry.registerClass(className, groovyClassLoader.parseClass(classContent));
+            easyTypesRegistry.registerClass(groovyClassLoader.parseClass(classContent));
             loadedClass = easyTypesRegistry.loadClass(className, this.getClass().getClassLoader());
             assertNotNull(loadedClass);
         }
