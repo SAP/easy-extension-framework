@@ -6,19 +6,23 @@ package com.sap.cx.boosters.easytype.registry.impl;
 
 import com.sap.cx.boosters.easytype.model.converter.EasyTypeItemModelConverter;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
-import de.hybris.platform.core.model.type.ComposedTypeModel;
-import de.hybris.platform.core.model.type.TypeModel;
+import de.hybris.platform.core.HybrisEnumValue;
+import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.directpersistence.selfhealing.SelfHealingService;
 import de.hybris.platform.regioncache.ConcurrentHashSet;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.i18n.I18NService;
 import de.hybris.platform.servicelayer.internal.converter.ConverterRegistry;
+import de.hybris.platform.servicelayer.internal.converter.ModelConverter;
 import de.hybris.platform.servicelayer.internal.converter.impl.DefaultModelConverterRegistry;
+import de.hybris.platform.servicelayer.internal.converter.impl.EnumValueModelConverter;
 import de.hybris.platform.servicelayer.internal.converter.impl.ItemModelConverter;
 import de.hybris.platform.servicelayer.internal.model.impl.SourceTransformer;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.model.strategies.SerializationStrategy;
 import de.hybris.platform.servicelayer.type.TypeService;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,7 +37,13 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyTypesRegistry.class);
 
-    private final Map<String, Class<?>> easyClasses = new ConcurrentHashMap<>();
+    private static final String MODEL_CLASS_PROPERTY = "easytype.%s.modelClass";
+
+    private static final String MODEL_CLASS_CAN_HANDLE_PROPERTY = "%s.canHandle";
+
+    private static final String TRUE = "true";
+
+    private final Map<String, Class> easyClasses = new ConcurrentHashMap<>();
 
     private final Set<String> easyTypes = new ConcurrentHashSet<>();
 
@@ -53,6 +63,8 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     private SelfHealingService selfHealingService;
 
+    private ConfigurationService configurationService;
+
     @Override
     public Class<?> loadClass(String type, final ClassLoader loader) {
         try {
@@ -71,13 +83,13 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     }
 
     @Override
-    public void registerClass(String type, Class easyClass) {
-        easyClasses.putIfAbsent(type, easyClass);
+    public void registerClass(String type, String easyClass) {
+        easyClasses.putIfAbsent(type, easyClasses.get(easyClass));
+    }
+
+    @Override
+    public void registerClass(Class easyClass) {
         easyClasses.putIfAbsent(easyClass.getName(), easyClass);
-        LOG.info("Registering the model converter for {}", type);
-        ItemModelConverter modelConverter = new EasyTypeItemModelConverter(modelService, i18nService, commonI18NService, type, easyClass, serializationStrategy, sourceTransformer, selfHealingService, typeService);
-        ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, easyClass, modelConverter);
-        LOG.info("Registering the model converter for {}", type);
     }
 
     /**
@@ -90,12 +102,40 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     @Override
     public void registerEasyType(String type) {
-        TypeModel typeModel = typeService.getTypeForCode(type);
-        if (typeModel instanceof ComposedTypeModel && converterRegistry.hasModelConverterForSourceType(type)) {
-            registerClass(type, ((ItemModelConverter) converterRegistry.getModelConverterBySourceType(type)).getModelClass());
+        LOG.info("Registering the eay type '{}'", type);
+        String modelClassNameString = configurationService.getConfiguration().getString(String.format(MODEL_CLASS_PROPERTY, type));
+
+        ModelConverter existingModelConverter=null;
+        if (converterRegistry.hasModelConverterForSourceType(type)){
+            existingModelConverter = converterRegistry.getModelConverterBySourceType(type);
         }
 
+        if(StringUtils.isEmpty(modelClassNameString)){
+            if(existingModelConverter instanceof ItemModelConverter itemModelConverter){
+                ModelConverter converter = new EasyTypeItemModelConverter(modelService, i18nService, commonI18NService, type, itemModelConverter.getModelClass(), serializationStrategy, sourceTransformer, selfHealingService, typeService);
+                ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, itemModelConverter.getModelClass(), converter);
+                modelClassNameString = itemModelConverter.getModelClass().getName();
+            }
+        }else {
+            if (easyClasses.containsKey(modelClassNameString)) {
+                easyClasses.put(type, easyClasses.get(modelClassNameString));
+            }
+            Class modelClass;
+            if (easyClasses.containsKey(type)) {
+                modelClass = easyClasses.get(type);
+                ModelConverter converter = null;
+                if (HybrisEnumValue.class.isAssignableFrom(modelClass)) {
+                    converter = new EnumValueModelConverter(modelClass, sourceTransformer);
+                }
+
+                ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, converter);
+            } else {
+                LOG.warn("Model class is not defined for the easy type '{}'. Existing or parent's model class will be used", type);
+            }
+        }
+        configurationService.getConfiguration().setProperty(String.format(MODEL_CLASS_CAN_HANDLE_PROPERTY, modelClassNameString), TRUE);
         easyTypes.add(type);
+        LOG.info("Registered the eay type '{}'", type);
     }
 
     /**
@@ -141,5 +181,9 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     public void setSelfHealingService(SelfHealingService selfHealingService) {
         this.selfHealingService = selfHealingService;
+    }
+
+    public void setConfigurationService(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
     }
 }

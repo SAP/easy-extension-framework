@@ -290,21 +290,18 @@ Following are the steps to create a new easy item type:
 
     }
 ```
-* Add the import statement for your `model` class in the init script of your easy extension i.e. `Init.groovy`.
-* Register the `ItemModelConverter` for your `type` and `model` class.
-* Register your `model` class to `easyTypesRegistry`. An example for the same is provided below:
-```groovy
-    import org.slf4j.LoggerFactory
+* Add the following property in `easy.properties` to tell the base package where all model classes are defined.
+```properties
+    #easyextension.<Id of your easy extension as defined in easy.json>.easy.type.base.models.package=<Fully qualified name of your package>
+    # For example
+    easyextension.easytype.easy.type.base.models.package=com.sap.cx.boosters.easy.extension.easytype
 
-    LOG = LoggerFactory.getLogger("easytype")
-
-    def easyTypesRegistry = spring.getBean("easyTypesRegistry")
-
-    LOG.info("Registering model class for easy types.")
-    easyTypesRegistry.registerClass("EasyItem", com.sap.cx.boosters.easy.extension.easytype.model.EasyItemModel.class)
-    LOG.info("Registered model class for easy types.")
-
-    LOG.info("Init completed for easytype...")
+```
+* Add the following property in `easy.properties` to identify the model classs for the defined easytype.
+```properties
+    #easytype.<Code of your Easy Type>.modelClass=<Fully qualified name of your model class>
+    # For example
+    easytype.EasyItem.modelClass=com.sap.cx.boosters.easy.extension.easytype.model.EasyItemModel
 
 ```
 
@@ -399,6 +396,99 @@ Following are the steps to create a new easy enumeration:
         ]
     }
 ```
+* Create the `Model` class implementation for your easy item type in your easy extention. An example for the same is given below:
+```groovy
+package com.sap.cx.boosters.easy.extension.easytype.enums
+
+import de.hybris.platform.core.HybrisEnumValue
+
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentMap
+
+class EasyEnum implements HybrisEnumValue
+{
+    public final static String _TYPECODE = "EasyEnum"
+    public final static String SIMPLE_CLASSNAME = "EasyEnum"
+    private static final ConcurrentMap<String, HybrisEnumValue> cache = new ConcurrentHashMap<String, HybrisEnumValue>()
+
+    public static final EasyEnum TEST = valueOf("TEST")
+    public static final EasyEnum TEST = valueOf("TEST")
+
+    private final String code
+    private final String codeLowerCase
+    private static final long serialVersionUID = 0L
+
+    private AuthMethodsEnum(final String code)
+    {
+        this.code = code.intern();
+        this.codeLowerCase = this.code.toLowerCase().intern()
+    }
+
+    @Override
+    String getType() {
+        return SIMPLE_CLASSNAME
+    }
+
+    @Override
+    String getCode() {
+        return this.code
+    }
+
+    static EasyEnum valueOf(final String code)
+    {
+        final String key = code.toLowerCase();
+        AuthMethodsEnum result = cache.get(key);
+        if (result == null)
+        {
+            EasyEnum newValue = new EasyEnum(code)
+            EasyEnum previous = cache.putIfAbsent(key, newValue)
+            result = previous != null ? previous : newValue
+        }
+        return result;
+    }
+
+    @Override
+    boolean equals(final Object obj)
+    {
+        try
+        {
+            final HybrisEnumValue enum2 = (HybrisEnumValue) obj
+
+            return this.is(enum2) || (enum2 != null && !this.getClass().isEnum() && !enum2.getClass().isEnum() && this.getType().equalsIgnoreCase(enum2.getType()) && this.getCode().equalsIgnoreCase(enum2.getCode()))
+        }
+        catch (final ClassCastException e)
+        {
+            return false
+        }
+    }
+
+    @Override
+    int hashCode()
+    {
+        return this.codeLowerCase.hashCode()
+    }
+
+    @Override
+    String toString()
+    {
+        return this.code.toString()
+    }
+}
+```
+* Add the following property in `easy.properties` to tell the base package where all model classes are defined.
+```properties
+    #easyextension.<Id of your easy extension as defined in easy.json>.easy.type.base.models.package=<Fully qualified name of your package>
+    # For example
+    easyextension.easytype.easy.type.base.models.package=com.sap.cx.boosters.easy.extension.easytype
+
+```
+* Add the following property in `easy.properties` to identify the enum classs for the defined easytype.
+```properties
+    #easytype.<Code of your Easy Type>.modelClass=<Fully qualified name of your enum class>
+    # For example
+    easytype.EasyItem.modelClass=com.sap.cx.boosters.easy.extension.easytype.enum.EasyEnum
+
+```
 
 ## Adding an enumeration value to an existing enumerations type
 Easy enumerations values can be added to exisitng enumerations using easy types. Following are the steps to add a new enumeration value to an existing enumeration type:
@@ -425,6 +515,7 @@ Easy enumerations values can be added to exisitng enumerations using easy types.
         ]
     }
 ```
+
 
 ## Easy Map Types
 Easy map types can be added using easy types.
@@ -455,12 +546,7 @@ Following are the steps to create a new easy map type:
 
 
 ## Backoffice Configurations for Easy Types
-The backoffice requires few adjustments to support the easy types. To make sure that you are able to define the backoffice confgurations for your easy types, configure the the easy type for backoffice in the following steps:
-* Add the following property in `easy.properies` for your type:
-    ```
-    <FULLY QUALIFIED NAME of YOUR Easy Type's MODEL Class>.canHandle=true
-    ```
-* Configure the backoffice configurations for your easy type as explained at [Easy Backoffice Configuration](/docs/easy_backoffice_configuration.md)
+The backoffice requires few adjustments to support the easy types. To make sure that you are able to define the backoffice confgurations for your easy types, configure the backoffice configurations for your easy type as explained at [Easy Backoffice Configuration](/docs/easy_backoffice_configuration.md)
 
 ## Examples
 Please refer to the [easy extension samples](https://github.tools.sap/cx-boosters/easy-extension-samples/tree/main/easytype)
@@ -470,7 +556,3 @@ Please refer to the [easy extension samples](https://github.tools.sap/cx-booster
 
 While the easy types can be defined at run time, following points must be of the consideration while creating the easy types:
 * Cleanup of the Easy types is not supported as part of uninstall process for an easy extension.
-
-#
->__Known Issues__
-* `modelService.getAttribute(qualifier)` and `modelService.setAttribute(qualifier, value)` methods are not supported for new attributes of existing item types if if the model classes for such item types are not re-defined in easy extension.
