@@ -70,6 +70,7 @@ public class EasyEnumServiceImpl implements EasyTypeService {
         enumValues.forEach(enumValue -> createEnumValue(enumTypeCode, enumValue));
         LOG.debug("Non existing enum values (if any) for enumeration '{}' created ...", enumTypeCode);
 
+        easyTypesRegistry.registerEasyType(enumTypeCode);
     }
 
     private void createEnumValue(String enumTypeCode, Object object) {

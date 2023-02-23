@@ -28,7 +28,9 @@ public interface EasyTypesRegistry {
      * @param type      the type
      * @param easyClass the easy class
      */
-    void registerClass(String type, Class easyClass);
+    void registerClass(String type, String easyClass);
+
+    void registerClass(Class easyClass);
 
     /**
      * Unregister class.
