@@ -4,19 +4,19 @@ import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import de.hybris.platform.core.model.c2l.LanguageModel;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.directpersistence.selfhealing.SelfHealingService;
+import de.hybris.platform.jalo.type.ComposedType;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.i18n.I18NService;
 import de.hybris.platform.servicelayer.internal.converter.impl.ItemModelConverter;
 import de.hybris.platform.servicelayer.internal.model.impl.SourceTransformer;
-import de.hybris.platform.servicelayer.model.AbstractItemModel;
-import de.hybris.platform.servicelayer.model.ItemModelInternalContext;
-import de.hybris.platform.servicelayer.model.ModelContextUtils;
-import de.hybris.platform.servicelayer.model.ModelService;
+import de.hybris.platform.servicelayer.model.*;
 import de.hybris.platform.servicelayer.model.strategies.SerializationStrategy;
 import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 
+import java.lang.reflect.InvocationTargetException;
+import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
 
@@ -112,5 +112,22 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
             }
         }
         return true;
+    }
+
+    @Override
+    protected AbstractItemModel createModelInstance(ItemModelInternalContext ctx) {
+        try {
+            return super.getModelClass().getDeclaredConstructor(new Class[]{ItemModelContext.class}).newInstance(ctx);
+        } catch (InstantiationException | IllegalAccessException | InvocationTargetException |
+                 NoSuchMethodException e) {
+            return super.createModelInstance(ctx);
+        }
+    }
+
+    @Override
+    protected Collection<TypeAttributeInfo> calculateTypeAttributeInfos(ComposedType ct) {
+        Collection<TypeAttributeInfo> typeAttributeInfos =  super.calculateTypeAttributeInfos(ct);
+        typeAttributeInfos.stream().filter(info -> EasytypeConstants.EXTENSIONNAME.equals(info.getExtensionName())).forEach(info -> info.setRuntime(true));
+        return typeAttributeInfos;
     }
 }
