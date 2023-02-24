@@ -25,7 +25,7 @@ public class EasyExtensionLoadInterceptor implements LoadInterceptor<EasyExtensi
     @Override
     public void onLoad(EasyExtensionModel extension, InterceptorContext ctx) throws InterceptorException {
         if (StringUtils.isBlank(extension.getIcon())) {
-            extension.setIcon(String.format("%%", configurationService.getConfiguration().getString(HAC_WEBROOT, StringUtils.EMPTY), STATIC_IMG_EASY_PNG));
+            extension.setIcon(String.format("%s%s", configurationService.getConfiguration().getString(HAC_WEBROOT, StringUtils.EMPTY), STATIC_IMG_EASY_PNG));
         }
     }
 
