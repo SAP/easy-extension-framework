@@ -8,8 +8,8 @@ import mpern.sap.commerce.build.tasks.HybrisAntTask
 group = "com.sap.cx.boosters"
 
 cxBooster {
-    commerceVersion.set("2205.6")
-    commerceVersionRange.set("[1905,]")
+    commerceVersion.set("2211.3")
+    commerceVersionRange.set("[2211,]")
     customExtensions.set(listOf("easycore", "easyrest", "easytype", "easybackoffice"))
     baseStandaloneJavaOptions.set("-Xmx2g -Djava.locale.providers=COMPAT,CLDR -Djavax.xml.transform.TransformerFactory=com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl -Deasyrest.tests.embedded.server.enabled=true")
 }
