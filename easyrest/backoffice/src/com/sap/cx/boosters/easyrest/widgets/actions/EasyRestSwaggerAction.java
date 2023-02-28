@@ -40,7 +40,7 @@ public class EasyRestSwaggerAction implements CockpitAction<EasyRestModel, Objec
 			baseUrl = baseUrl + "/easyrest/swagger-ui";
 		}
 
-		currentExecution.sendRedirect(baseUrl + "/#/default/" + actionContext.getData().getPath(),"_blank");
+		currentExecution.sendRedirect(baseUrl + "/#/" + actionContext.getData().getEasyRestGroup().getName() + "/" + actionContext.getData().getPath(),"_blank");
 		return new ActionResult<>(ActionResult.SUCCESS);
 	}
 
