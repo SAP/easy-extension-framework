@@ -3,6 +3,7 @@ general:
   vaultAppRoleTokenCredentialsId: 'vault-approle-role-id-3176-16316'
   vaultAppRoleSecretTokenCredentialsId: 'vault-approle-secret-id-accessor-3176-16316'
   vaultPipelineName: 'PIPELINE-16316'
+  verbose: true
 steps:
   fortifyExecuteScan:
     projectName: 'easy-extensibility-framework'
