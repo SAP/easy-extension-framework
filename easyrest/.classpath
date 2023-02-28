@@ -6,16 +6,11 @@
 	<classpathentry exported="true" kind="lib" path="lib/json-path-4.2.0.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/rest-assured-4.2.0.jar"/>
 	<classpathentry exported="true" kind="lib" path="lib/xml-path-4.2.0.jar"/>
-	<classpathentry kind="src" output="eclipsebin/classes" path="gensrc"/>
 	<classpathentry kind="src" output="eclipsebin/classes" path="testsrc"/>
+	<classpathentry kind="src" output="easyrest/eclipsebin/gensrc/notused" path="gensrc"/>
 	<classpathentry kind="src" output="eclipsebin/backoffice/classes" path="backoffice/src"/>
 	<classpathentry exported="true" kind="lib" path="web/webroot/WEB-INF/lib/spring-plugin-metadata-1.2.0.RELEASE.jar"/>
 	<classpathentry kind="src" output="eclipsebin/web/classes" path="web/src"/>
-	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER">
-		<attributes>
-			<attribute name="module" value="true"/>
-		</attributes>
-	</classpathentry>
 	<classpathentry kind="lib" path="web/webroot/WEB-INF/lib/javax.servlet.jsp.jstl-1.2.5.jar"/>
 	<classpathentry exported="true" kind="lib" path="resources"/>
 	<classpathentry kind="src" output="eclipsebin/classes" path="src"/>
