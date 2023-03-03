@@ -6,7 +6,6 @@ package com.sap.cx.boosters.easy.core.impex;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 
 import java.io.File;
-import java.io.File;
 
 /**
  * The service for importing the data for easy extensions

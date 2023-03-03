@@ -86,7 +86,6 @@ public class EasyRestController {
         ctx.setScript(easyrest.getScript());
         ctx.setEasyRest(easyrest);
         ctx.setParts(parts);
-        LOG.debug("Context built: {}", ctx);
         return ctx;
     }
 }

@@ -237,9 +237,7 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
     }
 
     private PlatformJDBCMappingProvider getJdbcProvider() {
-        PlatformJDBCMappingProvider jdbcProvider = this.getDatabaseSettings().getDataBaseProvider().getJdbcProvider();
-
-        return jdbcProvider;
+        return this.getDatabaseSettings().getDataBaseProvider().getJdbcProvider();
     }
 
     @Override
@@ -335,8 +333,8 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
             persistenceType = attributeType.getCode();
         } else if (attributeType instanceof CollectionTypeModel) {
             persistenceType = HYBRIS_COMMA_SEPARATED_PKS;
-        } else if (attributeType instanceof MapTypeModel) {
-            if(StringUtils.equals(((MapTypeModel) attributeType).getArgumentType().getCode(), LanguageModel._TYPECODE)){
+        } else if (attributeType instanceof MapTypeModel mapType) {
+            if(StringUtils.equals(mapType.getArgumentType().getCode(), LanguageModel._TYPECODE)){
                 return getPersistenceTypeForAttribute(((MapTypeModel) attributeType).getReturntype());
             }else{
                 persistenceType = JAVA_IO_SERIALIZABLE;

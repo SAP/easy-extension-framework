@@ -165,7 +165,6 @@ public class DefaultEasyRestService implements EasyRestService {
 
     private EasyRestResponse executeInternal(final String springBean, final EasyRestContext ctx) {
         LOG.debug("Spring bean:[{}]", springBean);
-        LOG.debug("Executing Groovy script with parameters:{}", ctx);
 
         var easyRestResponse = new EasyRestResponse();
         Map<String, Object> response;

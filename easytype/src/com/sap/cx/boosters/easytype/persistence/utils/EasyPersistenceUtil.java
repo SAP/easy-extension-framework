@@ -9,7 +9,6 @@ import de.hybris.bootstrap.ddl.DataSourceCreator;
 import de.hybris.bootstrap.ddl.DatabaseSettings;
 import de.hybris.bootstrap.ddl.HybrisDbScriptsExecutor;
 import de.hybris.bootstrap.ddl.jdbc.JdbcType;
-import de.hybris.bootstrap.ddl.jdbc.PlatformJDBCMappingProvider;
 import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.model.type.TypeModel;
 import org.apache.ddlutils.Platform;

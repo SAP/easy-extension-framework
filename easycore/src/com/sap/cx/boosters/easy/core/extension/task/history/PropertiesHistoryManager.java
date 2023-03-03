@@ -6,8 +6,6 @@ package com.sap.cx.boosters.easy.core.extension.task.history;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 
-import java.util.Properties;
-
 /**
  * The Properties history manager maintains
  * <ul>
