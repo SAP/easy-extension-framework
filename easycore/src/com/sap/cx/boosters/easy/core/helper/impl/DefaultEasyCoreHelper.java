@@ -78,7 +78,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     private String getBaseDataDirectory() {
-        return configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY);
+        return Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath();
     }
 
     @Override

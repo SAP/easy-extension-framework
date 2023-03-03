@@ -8,7 +8,6 @@ import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
-import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 
 import java.util.List;
 

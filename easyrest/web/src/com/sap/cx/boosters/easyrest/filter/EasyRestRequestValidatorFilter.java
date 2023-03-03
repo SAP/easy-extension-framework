@@ -22,11 +22,9 @@ import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.Part;
 import javax.ws.rs.core.MediaType;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.Collection;
 import java.util.Map;
 
 public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
@@ -40,8 +38,6 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, FilterChain filterChain) throws ServletException, IOException {
-        logRequest();
-
         String path = httpServletRequest.getServletPath();
 
         //Redirect to /swagger-ui/
@@ -81,18 +77,6 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
         final var uri = String.format("%s/", builder.build().getPath());
         builder.replacePath(uri);
         httpServletResponse.sendRedirect(uri);
-    }
-
-    private void logRequest() {
-        String method = requestHandler.getMethod();
-        String ctxPath = requestHandler.getPath();
-        String contentType = requestHandler.getContentType();
-        Map<String, String[]> parameters = requestHandler.getParameters();
-        Map<String, String> requestHeaders = requestHandler.getHeaders();
-        String body = requestHandler.getBody();
-        Collection<Part> parts = requestHandler.getParts();
-
-        LOG.debug("path:{}\n content-type:{}\n method:{}\n parameters:{}\n headers:{}\n parts: {}\n body:{}\n", ctxPath, contentType, method, parameters, requestHeaders, parts, body);
     }
 
     private void logResponse(HttpServletResponse httpServletResponse) {
