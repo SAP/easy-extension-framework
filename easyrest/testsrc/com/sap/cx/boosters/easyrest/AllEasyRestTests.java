@@ -10,6 +10,8 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
+import static org.junit.Assert.assertEquals;
+
 
 @RunWith(Suite.class)
 @SuiteClasses({EasyRestServiceTest.class, EasyRestImpexGeneratorTest.class})
@@ -28,8 +30,8 @@ public class AllEasyRestTests {
     }
 
     @Test
-    public static void testing()
+    public void dummyTest()
     {
-        //dummy test class
+        assertEquals("com.sap.cx.boosters.easyrest.AllEasyRestTests", AllEasyRestTests.class.getName());
     }
 }
