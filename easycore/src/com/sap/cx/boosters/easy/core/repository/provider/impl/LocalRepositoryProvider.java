@@ -42,7 +42,7 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider {
                     return !file.isHidden();
                 }
             };
-            FileUtils.copyDirectory(sourceDirectory.toFile(), Path.of(easyCoreHelper.getRepositoryBaseDirectory(), localRepository.getLocation()).toFile(), fileFilter);
+            FileUtils.copyDirectory(sourceDirectory.toFile(), Path.of(easyCoreHelper.getRepositoryBaseDirectory(), localRepository.getLocation()).toFile(), fileFilter, false);
         } catch (IOException e) {
             throw new EasyCoreException("Unable to copy repository from source location.", e);
         }
