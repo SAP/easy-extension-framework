@@ -6,8 +6,8 @@ package com.sap.cx.boosters.easy.core.event.listener;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
-import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
@@ -23,16 +23,24 @@ import java.lang.invoke.MethodHandles;
  */
 public class EasyExtensionInstallerEventListener extends AbstractEventListener<EasyExtensionEvent> {
 
-    /** The Logger constant for {@link EasyExtensionInstallerEventListener} */
+    /**
+     * The Logger constant for {@link EasyExtensionInstallerEventListener}
+     */
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    /** The instance of {@link EasyRepositoryService} */
+    /**
+     * The instance of {@link EasyRepositoryService}
+     */
     private EasyRepositoryService easyRepositoryService;
 
-    /** The instance of {@link EasyExtensionService} */
+    /**
+     * The instance of {@link EasyExtensionService}
+     */
     private EasyExtensionService easyExtensionService;
 
-    /** The instance of {@link ClusterService} */
+    /**
+     * The instance of {@link ClusterService}
+     */
     private ClusterService clusterService;
 
     /**
@@ -47,21 +55,22 @@ public class EasyExtensionInstallerEventListener extends AbstractEventListener<E
      */
     @Override
     protected void onEvent(final EasyExtensionEvent event) {
-        LOG.debug("Processing the easy extension event of type '{}' ", event.getEventType().name());
+        EasyEventType eventType = event.getEventType();
+        LOG.debug("Processing the easy extension event of type '{}' ", eventType);
         if (clusterService.isClusteringEnabled() && event.getClusterId() == clusterService.getClusterId()) {
             LOG.debug("Easy extension event was published from this node only. Skipping execution ...");
             return;
         }
         try {
-            if (event.getEventType().equals(EasyEventType.UPDATE_REPOSITORY)) {
+            if (eventType.equals(EasyEventType.UPDATE_REPOSITORY)) {
                 easyRepositoryService.updateRepository(event.getRepoCode());
-            } else if (event.getEventType() == EasyEventType.INSTALL_EXTENSION) {
+            } else if (eventType == EasyEventType.INSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
                         .withInitScriptEnabled(true).withInitPropertiesEnabled(true)
                         .withLoadBeansEnabled(true).withGlobalEventId(event.getGlobalDeploymentId())
                         .withUserId(event.getEventOwner());
                 easyExtensionService.installExtension(event.getRepoCode(), event.getExtensionId(), parameters);
-            } else if (event.getEventType() == EasyEventType.UNINSTALL_EXTENSION) {
+            } else if (eventType == EasyEventType.UNINSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters =
                         EasyExtensionActionParameters.instance().withUninstall(true)
                                 .withGlobalEventId(event.getGlobalDeploymentId())
@@ -74,7 +83,7 @@ public class EasyExtensionInstallerEventListener extends AbstractEventListener<E
         } catch (final Exception ex) {
             LOG.error("Error occurred while executing redeploy listener!", ex);
         }
-        LOG.debug("Processed the easy extension event of type '{}' ", event.getEventType().name());
+        LOG.debug("Processed the easy extension event of type '{}' ", eventType);
     }
 
     @Override

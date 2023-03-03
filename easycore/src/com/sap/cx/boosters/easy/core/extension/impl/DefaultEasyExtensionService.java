@@ -23,11 +23,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNullStandardMessage;
 
@@ -46,6 +42,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      * The logger constant for {@link DefaultEasyExtensionService}
      */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyExtensionService.class);
+    private static final String REPO_CODE = "repoCode";
+    private static final String EXTENSION_ID = "extensionId";
+    private static final String PARAMETERS = "parameters";
+    private static final String EXTENSION = "extension";
 
     /**
      * The instance of {@link ConfigurationService}
@@ -111,23 +111,27 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             }
 
         } else {
-            throw new UnsupportedOperationException("Easy is disabled.");
+            throwEasyDisabledException();
         }
+    }
+
+    private static void throwEasyDisabledException() {
+        throw new UnsupportedOperationException("Easy is disabled.");
     }
 
     @Override
     public void installExtension(String repoCode, String extensionId, EasyExtensionActionParameters parameters) throws EasyCoreException {
-        validateParameterNotNullStandardMessage("repoCode", repoCode);
-        validateParameterNotNullStandardMessage("extensionId", extensionId);
-        validateParameterNotNullStandardMessage("parameters", parameters);
+        validateParameterNotNullStandardMessage(REPO_CODE, repoCode);
+        validateParameterNotNullStandardMessage(EXTENSION_ID, extensionId);
+        validateParameterNotNullStandardMessage(PARAMETERS, parameters);
         this.installExtension(this.getExtensionByRepositoryCodeAndExtensionId(repoCode, extensionId), parameters);
     }
 
     @Override
     public void installExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         if (easyCoreHelper.easyEnabled()) {
-            validateParameterNotNullStandardMessage("extension", extension);
-            validateParameterNotNullStandardMessage("parameters", parameters);
+            validateParameterNotNullStandardMessage(EXTENSION, extension);
+            validateParameterNotNullStandardMessage(PARAMETERS, parameters);
             LOG.info("Installing Easy Extension '{}' from repository '{}'", extension.getName(),
                     extension.getRepoCode());
             if (null != parameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(parameters.getUserId()))) {
@@ -142,23 +146,23 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             deploymentResults.addAll(afterInstall(extension, parameters));
             LOG.info("Installed Easy Extension '{}' from repository '{}' ...", extension.getName(), extension.getRepoCode());
         } else {
-            throw new UnsupportedOperationException("Easy is disabled.");
+            throwEasyDisabledException();
         }
     }
 
     @Override
     public void uninstallExtension(String repoCode, String extensionId, EasyExtensionActionParameters parameters) throws EasyCoreException {
-        validateParameterNotNullStandardMessage("repoCode", repoCode);
-        validateParameterNotNullStandardMessage("extensionId", extensionId);
-        validateParameterNotNullStandardMessage("parameters", parameters);
+        validateParameterNotNullStandardMessage(REPO_CODE, repoCode);
+        validateParameterNotNullStandardMessage(EXTENSION_ID, extensionId);
+        validateParameterNotNullStandardMessage(PARAMETERS, parameters);
         this.uninstallExtension(this.getExtensionByRepositoryCodeAndExtensionId(repoCode, extensionId), parameters);
     }
 
     @Override
     public void uninstallExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         if (easyCoreHelper.easyEnabled()) {
-            validateParameterNotNullStandardMessage("extension", extension);
-            validateParameterNotNullStandardMessage("parameters", parameters);
+            validateParameterNotNullStandardMessage(EXTENSION, extension);
+            validateParameterNotNullStandardMessage(PARAMETERS, parameters);
             LOG.info("Uninstalling Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
             List<EasyExtensionTaskResult> taskResults = new ArrayList<>();
             taskResults.addAll(beforeUninstall(extension, parameters));
@@ -167,7 +171,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             taskResults.addAll(afterUninstall(extension, parameters));
             LOG.info("Uninstalled Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
         } else {
-            throw new UnsupportedOperationException("Easy is disabled.");
+            throwEasyDisabledException();
         }
     }
 
@@ -198,7 +202,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      *
      * @param easyExtension the easy extension
      * @param parameters    the action parameters containing the details of the task to be performed
-     *
      * @return the results of hooks executions
      */
     private List<EasyExtensionTaskResult> beforeInstall(EasyExtension easyExtension,
@@ -211,7 +214,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      *
      * @param easyExtension the easy extension
      * @param parameters    the action parameters containing the details of the task to be performed
-     *
      * @return the results of hooks executions
      */
     private List<EasyExtensionTaskResult> afterInstall(EasyExtension easyExtension,
@@ -224,7 +226,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      *
      * @param easyExtension the easy extension
      * @param parameters    the action parameters containing the details of the task to be performed
-     *
      * @return the results of hooks executions
      */
     private List<EasyExtensionTaskResult> beforeUninstall(EasyExtension easyExtension,
@@ -237,7 +238,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      *
      * @param easyExtension the easy extension
      * @param parameters    the action parameters containing the details of the task to be performed
-     *
      * @return the results of hooks executions
      */
     private List<EasyExtensionTaskResult> afterUninstall(EasyExtension easyExtension,

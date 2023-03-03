@@ -72,7 +72,7 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
             if (null != field) {
                 makeAccessible(field);
                 if (typeCode2JndiMappings.containsKey(deploymentCode)) {
-                    field.set(persistenceManager, typeCode2JndiMappings);
+                    field.set(persistenceManager, typeCode2JndiMappings); //NOSONAR
                     deploymentInfoKey = typeCode2JndiMappings.get(deploymentCode);
                     LOG.debug("deploymentInfoKey for deploymentCode: {} ia: {}", deploymentCode, deploymentInfoKey);
                 }
@@ -81,11 +81,11 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
             field = findField(DBPersistenceManager.class, "deploymentInfos");
             if (null != field) {
                 makeAccessible(field);
-                Map<String, ItemDeployment> deploymentInfosExisting = (Map<String, ItemDeployment>) field.get(persistenceManager);
+                Map<String, ItemDeployment> deploymentInfosExisting = (Map<String, ItemDeployment>) field.get(persistenceManager); //NOSONAR
                 if (null != deploymentInfoKey && deploymentInfos.containsKey(deploymentInfoKey)) {
                     deploymentInfosExisting.put(deploymentInfoKey, deploymentInfos.get(deploymentInfoKey));
                     Map<String, ItemDeployment> updatedDeploymentInfos =
-                            (Map<String, ItemDeployment>) field.get(Registry.getPersistenceManager());
+                            (Map<String, ItemDeployment>) field.get(Registry.getPersistenceManager()); //NOSONAR
                     LOG.debug("Deployment info for deploymentInfoKey: {} ia: {}", deploymentInfoKey,
                             updatedDeploymentInfos.get(deploymentInfoKey));
                 }
@@ -117,8 +117,8 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
      * @param field the field
      */
     public static void makeAccessible(Field field) {
-        if ((!Modifier.isPublic(field.getModifiers()) || !Modifier.isPublic(field.getDeclaringClass().getModifiers()) || Modifier.isFinal(field.getModifiers())) && !field.isAccessible()) {
-            field.setAccessible(true);
+        if ((!Modifier.isPublic(field.getModifiers()) || !Modifier.isPublic(field.getDeclaringClass().getModifiers()) || Modifier.isFinal(field.getModifiers())) && !field.isAccessible()) { //NOSONAR
+            field.setAccessible(true); //NOSONAR
         }
 
     }

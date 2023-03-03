@@ -5,9 +5,9 @@ package com.sap.cx.boosters.easy.core.git.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.git.EasyGitService;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
-import com.sap.cx.boosters.easy.core.git.EasyGitService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -19,6 +19,7 @@ import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
 import org.eclipse.jgit.api.errors.TransportException;
 import org.eclipse.jgit.errors.RepositoryNotFoundException;
+import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
@@ -59,8 +60,8 @@ public class DefaultEasyGitService implements EasyGitService {
     }
 
     private GIT_STATUS pullRepo(final String repoURL, final String repoBranch, final String repoLocation,
-                             final String userId,
-                               final String secret) throws EasyCoreException {
+                                final String userId,
+                                final String secret) throws EasyCoreException {
         final String myRepoBranch = Optional.ofNullable(repoBranch).filter(StringUtils::isNotBlank).orElse("main");
         UsernamePasswordCredentialsProvider authentication;
 
@@ -133,7 +134,6 @@ public class DefaultEasyGitService implements EasyGitService {
      * @param repoURL    searched URL in remote urls
      * @param branch     the branch in the repository
      * @param destFolder directory where Git repository is looked for
-     *
      * @return returns {@link Git} instance if exists and matches URL from repository URL.
      */
     @Override
@@ -153,10 +153,10 @@ public class DefaultEasyGitService implements EasyGitService {
             if (doesRemoteURIMatch(repoURL, git.remoteList().call(), destFolder)) {
                 return git;
             }
-        }catch (RepositoryNotFoundException exception){
+        } catch (RepositoryNotFoundException exception) {
             LOG.info("No existing checked out repository available. Cloning repository...");
             return null;
-        }catch (IOException | GitAPIException exception) {
+        } catch (IOException | GitAPIException exception) {
             throw new EasyCoreException("Exception while retrieving the repository.", exception);
         }
         return null;
@@ -164,13 +164,30 @@ public class DefaultEasyGitService implements EasyGitService {
 
     @Override
     public String getCommitId(String location) {
-
         final var directory = new File(getDestFolder(location));
         if (directory.exists()) {
             try (final var git = open(directory)) {
-                return git.getRepository().findRef(git.getRepository().getBranch()).getObjectId().abbreviate(7).name();
+                Repository repository = git.getRepository();
+                String objectId = getObjectId(repository);
+                if (objectId != null) return objectId;
             } catch (IOException exception) {
                 LOG.debug("Error occurred while finding the commit details", exception);
+            }
+        }
+        return null;
+    }
+
+    private static String getObjectId(Repository repository) throws IOException {
+        if (repository != null) {
+            String branch = repository.getBranch();
+            if (branch != null) {
+                Ref repositoryRef = repository.findRef(branch);
+                if (null != repositoryRef) {
+                    ObjectId objectId = repositoryRef.getObjectId();
+                    if (null != objectId) {
+                        return objectId.abbreviate(7).name();
+                    }
+                }
             }
         }
         return null;
@@ -194,7 +211,7 @@ public class DefaultEasyGitService implements EasyGitService {
     public GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret)
             throws EasyCoreException {
         LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
-        GIT_STATUS status = GIT_STATUS.UNKNOWN;
+        GIT_STATUS status;
         try {
             final File validationsDirectory = Files.createTempDirectory("gitValidations").toFile();
 

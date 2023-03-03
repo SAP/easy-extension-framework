@@ -17,7 +17,7 @@ public abstract class AbstractEasyExtensionTaskHook implements EasyExtensionTask
 
     @Override
     public EasyExtensionTaskResult before(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
-        if(canHandleBefore(easyExtension, parameters)){
+        if (canHandleBefore(easyExtension, parameters)) {
             return performBefore(easyExtension, parameters);
         }
         return EasyExtensionTaskResult.SUCCESS;
@@ -25,7 +25,7 @@ public abstract class AbstractEasyExtensionTaskHook implements EasyExtensionTask
 
     @Override
     public EasyExtensionTaskResult after(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
-        if(canHandleAfter(easyExtension, parameters)){
+        if (canHandleAfter(easyExtension, parameters)) {
             return performAfter(easyExtension, parameters);
         }
         return EasyExtensionTaskResult.SUCCESS;

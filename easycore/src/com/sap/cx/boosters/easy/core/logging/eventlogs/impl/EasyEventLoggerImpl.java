@@ -29,14 +29,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
 
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
 
@@ -135,10 +128,8 @@ public class EasyEventLoggerImpl implements EasyEventLogger {
         logEvent.setGlobalDeploymentId(message.getGlobalEventId());
         logEvent.setDeploymentId(message.getLocalEventId());
         logEvent.setUser(userService.getCurrentUser());
-        if (repository instanceof EasyGitRepositoryModel) {
-            EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
+        if (repository instanceof EasyGitRepositoryModel gitRepository) {
             logEvent.setBranch(gitRepository.getBranch());
-            // logEvent.setCommit(easyGitService.getCommitId(repository.getLocation()));
         }
         logEvent.setDate(Calendar.getInstance().getTime());
         if (clusterService.isClusteringEnabled()) {

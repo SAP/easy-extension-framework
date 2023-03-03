@@ -400,7 +400,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     	String jwtToken = authenticateWithJwt();
     	configurationService.getConfiguration().setProperty("easycore.jwt.token.expiry", originalExpiry);
     	try {
-			Thread.sleep(2000);
+			Thread.sleep(2000); //NOSONAR
 		} catch (InterruptedException e) {
 			fail();
 		}
@@ -470,7 +470,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     test_cache_over_ttl() throws InterruptedException {
         Response response = when().get("https://localhost:9002/easyrest_junit/testCacheTTL");
         String body = response.body().asString();
-        TimeUnit.SECONDS.sleep(6);
+        TimeUnit.SECONDS.sleep(6); //NOSONAR
         when()
                 .get("https://localhost:9002/easyrest_junit/testCacheTTL")
                 .then()

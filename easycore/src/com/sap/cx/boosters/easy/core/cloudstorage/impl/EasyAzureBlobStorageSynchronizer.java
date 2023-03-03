@@ -8,17 +8,17 @@ import de.hybris.platform.core.Registry;
 import de.hybris.platform.media.exceptions.MediaStoreException;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Paths;
 import java.security.InvalidKeyException;
 
 public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronizer {
-
-    private static final Logger LOG = LoggerFactory.getLogger(EasyAzureBlobStorageSynchronizer.class);
 
     private ConfigurationService configurationService;
 
@@ -67,11 +67,11 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
             File file = Paths.get(targetPath, relativePath).toFile();
             if (blobItem instanceof CloudBlobDirectory directory) {
                 String newPrefix = directory.getPrefix();
-                if(!file.exists()){
+                if (!file.exists()) {
                     file.mkdirs();
                 }
                 synchronizeFromBlob(container, newPrefix, targetPath);
-            }else{
+            } else {
                 CloudBlockBlob blob = container.getBlockBlobReference(relativePath);
                 file.getParentFile().mkdirs();
                 FileOutputStream stream = new FileOutputStream(file);

@@ -39,5 +39,5 @@ public interface EasyRepositoryProvider {
      *
      * @return the repository version
      */
-    <T> String getRepositoryVersion(String location);
+    String getRepositoryVersion(String location);
 }
