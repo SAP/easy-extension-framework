@@ -7,7 +7,6 @@ package com.sap.cx.boosters.easytype.registry.impl;
 import com.sap.cx.boosters.easytype.model.converter.EasyTypeItemModelConverter;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.HybrisEnumValue;
-import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.directpersistence.selfhealing.SelfHealingService;
 import de.hybris.platform.regioncache.ConcurrentHashSet;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -43,7 +42,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     private static final String TRUE = "true";
 
-    private final Map<String, Class> easyClasses = new ConcurrentHashMap<>();
+    private final Map<String, Class<?>> easyClasses = new ConcurrentHashMap<>();
 
     private final Set<String> easyTypes = new ConcurrentHashSet<>();
 
@@ -88,7 +87,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     }
 
     @Override
-    public void registerClass(Class easyClass) {
+    public void registerClass(Class<?> easyClass) {
         easyClasses.putIfAbsent(easyClass.getName(), easyClass);
     }
 
@@ -105,22 +104,22 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
         LOG.info("Registering the eay type '{}'", type);
         String modelClassNameString = configurationService.getConfiguration().getString(String.format(MODEL_CLASS_PROPERTY, type));
 
-        ModelConverter existingModelConverter=null;
-        if (converterRegistry.hasModelConverterForSourceType(type)){
+        ModelConverter existingModelConverter = null;
+        if (converterRegistry.hasModelConverterForSourceType(type)) {
             existingModelConverter = converterRegistry.getModelConverterBySourceType(type);
         }
 
-        if(StringUtils.isEmpty(modelClassNameString)){
-            if(existingModelConverter instanceof ItemModelConverter itemModelConverter){
+        if (StringUtils.isEmpty(modelClassNameString)) {
+            if (existingModelConverter instanceof ItemModelConverter itemModelConverter) {
                 ModelConverter converter = new EasyTypeItemModelConverter(modelService, i18nService, commonI18NService, type, itemModelConverter.getModelClass(), serializationStrategy, sourceTransformer, selfHealingService, typeService);
                 ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, itemModelConverter.getModelClass(), converter);
                 modelClassNameString = itemModelConverter.getModelClass().getName();
             }
-        }else {
+        } else {
             if (easyClasses.containsKey(modelClassNameString)) {
                 easyClasses.put(type, easyClasses.get(modelClassNameString));
             }
-            Class modelClass;
+            Class<?> modelClass;
             if (easyClasses.containsKey(type)) {
                 modelClass = easyClasses.get(type);
                 ModelConverter converter = null;

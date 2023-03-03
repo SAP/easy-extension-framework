@@ -18,24 +18,14 @@ import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
  * The default implementation of {@link EasyRepositoryService}
  */
 public class DefaultEasyRepositoryService implements EasyRepositoryService {
-    /**
-     * The logger constant for {@link DefaultEasyRepositoryService}
-     */
-    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyRepositoryService.class);
 
     /**
      * The instance of {@link GenericDao} for {@link EasyRepositoryModel}
@@ -107,8 +97,9 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     /**
      * gets the pairs of {@link EasyExtension} to {@link EasyExtensionModel}
+     *
      * @param extensions the list of extension models
-     * @param exList the list of extension domains
+     * @param exList     the list of extension domains
      * @return the pairs of {@link EasyExtension} to {@link EasyExtensionModel}
      */
     private Set<Pair<EasyExtension, EasyExtensionModel>> mapExtensionDomain(Set<EasyExtensionModel> extensions, List<EasyExtension> exList) {
@@ -120,7 +111,6 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
      * wrapping boilerplate check for repo code in method.
      *
      * @param code the code
-     *
      * @return the repository by code
      */
     protected EasyRepositoryModel getRepositoryByCode(final String code) {

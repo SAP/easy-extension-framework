@@ -4,9 +4,8 @@
 
 package com.sap.cx.boosters.easytype.service.collection.impl;
 
-import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
-import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import de.hybris.platform.core.enums.TypeOfCollectionEnum;
 import de.hybris.platform.core.model.type.CollectionTypeModel;
 import de.hybris.platform.core.model.type.TypeManagerManagedModel;
@@ -31,8 +30,6 @@ public class EasyCollectionServiceImpl implements EasyTypeService {
     private TypeService typeService;
 
     private CommonI18NService commonI18NService;
-
-    private EasyTypesRegistry easyTypesRegistry;
 
     @Override
     public void createOrUpdate(Object object) {
@@ -94,12 +91,4 @@ public class EasyCollectionServiceImpl implements EasyTypeService {
         this.commonI18NService = commonI18NService;
     }
 
-    /**
-     * Sets easy types registry.
-     *
-     * @param easyTypesRegistry the easy types registry
-     */
-    public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
-        this.easyTypesRegistry = easyTypesRegistry;
-    }
 }

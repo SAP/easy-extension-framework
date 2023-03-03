@@ -90,9 +90,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
      *
      * @param easyExtension      the easy extension
      * @param applicationContext the application context to which the easy beans to be loaded
-     *
      * @return the result of the task
-     *
      * @throws EasyCoreException if any error occurs in loading beans
      */
     private EasyExtensionTaskResult loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
@@ -112,9 +110,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
      *
      * @param easyExtension      the easy extension
      * @param applicationContext the application context to which the easy beans to be loaded
-     *
      * @return the result of the task
-     *
      * @throws EasyCoreException if any error occurs in loading beans
      */
     private EasyExtensionTaskResult loadBeansWithGroovyEngine(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
@@ -134,7 +130,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
             final var timeElapsed = Duration.between(start, end);
             LOG.debug("Easy Extension {} beans loaded in {} ms", easyExtension.getName(), timeElapsed.toMillis());
         } catch (final Exception exception) {
-            LOG.error("Load beans for Easy Extension '{}' failed.", easyExtension.getName(), exception);
+            LOG.debug("Load beans for Easy Extension '{}' failed.", easyExtension.getName());
             throw new EasyCoreException(exception.getMessage(), exception);
         }
         return EasyExtensionTaskResult.SUCCESS;
@@ -144,7 +140,6 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
      * Retrieves the list of web application context from the context loader
      *
      * @return the list of web application contexts
-     *
      * @throws EasyCoreException if an error occurs while retrieving the web application contexts
      */
     private Map<ClassLoader, WebApplicationContext> getContexts() throws EasyCoreException {
@@ -166,9 +161,8 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
      * {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask}
      *
      * @param applicationName the name of application
-     *
      * @return true if the application is included for
-     *         {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask}
+     * {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask}
      */
     private boolean isApplicationIncluded(String applicationName) {
 

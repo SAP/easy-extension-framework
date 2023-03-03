@@ -5,9 +5,7 @@
 package com.sap.cx.boosters.easytype.service.maps.impl;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
-import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
-import com.sap.cx.boosters.easytype.service.collection.impl.EasyCollectionServiceImpl;
 import de.hybris.platform.core.model.type.MapTypeModel;
 import de.hybris.platform.core.model.type.TypeManagerManagedModel;
 import de.hybris.platform.core.model.type.TypeModel;
@@ -22,15 +20,13 @@ import org.slf4j.LoggerFactory;
 
 public class EasyMapTypeServiceImpl implements EasyTypeService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(EasyCollectionServiceImpl.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyMapTypeServiceImpl.class);
 
     private ModelService modelService;
 
     private TypeService typeService;
 
     private CommonI18NService commonI18NService;
-
-    private EasyTypesRegistry easyTypesRegistry;
 
     @Override
     public void createOrUpdate(Object object) {
@@ -75,7 +71,4 @@ public class EasyMapTypeServiceImpl implements EasyTypeService {
         this.commonI18NService = commonI18NService;
     }
 
-    public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
-        this.easyTypesRegistry = easyTypesRegistry;
-    }
 }

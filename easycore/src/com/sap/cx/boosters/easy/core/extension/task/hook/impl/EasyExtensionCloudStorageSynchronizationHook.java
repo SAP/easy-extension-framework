@@ -7,8 +7,6 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -18,7 +16,6 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.MEDIA_DE
 
 public class EasyExtensionCloudStorageSynchronizationHook extends AbstractEasyExtensionTaskHook {
 
-    private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionCloudStorageSynchronizationHook.class);
 
     private ConfigurationService configurationService;
 
@@ -37,10 +34,6 @@ public class EasyExtensionCloudStorageSynchronizationHook extends AbstractEasyEx
     @Override
     public EasyExtensionTaskResult performBefore(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
         return EasyExtensionTaskResult.SUCCESS;
-    }
-
-    private void synchronizeFromBlobStorage() {
-        easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
     }
 
     private File getInstalledBaseEasyDirectory() {

@@ -63,8 +63,8 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
                 eventService.publishEvent(configUpdateEvent);
             });
         } catch (IOException e) {
-            LOG.error("Error occurred while processing backoffice configuration update for easy extension '{}'", easyExtension.getName(), e);
-            throw new EasyCoreException("Error occurred while updating backoffice configuraitons", e);
+            LOG.debug("Error occurred while processing backoffice configuration update for easy extension '{}'", easyExtension.getName());
+            throw new EasyCoreException("Error occurred while updating backoffice configurations", e);
         }
         LOG.debug("Backoffice configuration update for extension '{}' completed.", easyExtension.getName());
         LOG.info("Executed backoffice configuration update task for extension '{}' and repository '{}'",

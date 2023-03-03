@@ -24,7 +24,6 @@
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
-        <property name="easyTypesRegistry" ref="easyTypesRegistry" />
     </bean>
 
     <alias name="easyItemTypeServiceImpl" alias="easyItemTypeService"/>
@@ -43,7 +42,6 @@
     <bean id="easyMapTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.maps.impl.EasyMapTypeServiceImpl">
         <property name="typeService" ref="typeService"/>
         <property name="modelService" ref="modelService"/>
-        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
         <property name="commonI18NService" ref="commonI18NService"/>
     </bean>
 

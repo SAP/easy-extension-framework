@@ -33,10 +33,8 @@ public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRe
     @Override
     public void onRemove(EasyRepositoryModel repository, InterceptorContext interceptorContext) throws InterceptorException {
         Set<EasyExtensionModel> extensions = repository.getExtensions();
-        if (CollectionUtils.isNotEmpty(extensions)) {
-            if(extensions.stream().anyMatch(EasyExtensionModel::getInstalled)){
-                throw new EasyRepositoryWhenInstalledExtensionsInterceptorException("Installed extensions exist for this repository");
-            }
+        if (CollectionUtils.isNotEmpty(extensions) && extensions.stream().anyMatch(EasyExtensionModel::getInstalled)) {
+            throw new EasyRepositoryWhenInstalledExtensionsInterceptorException("Installed extensions exist for this repository");
         }
         processPreRemoveTasks(repository);
     }
