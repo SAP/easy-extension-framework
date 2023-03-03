@@ -3,7 +3,6 @@ package com.sap.cx.boosters.easytype.tasks.impl;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
@@ -23,8 +22,6 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
     private static final String DEFAULT_BASE_MODELS_PACKAGE = "com.sap.cx.boosters.easy.extension";
 
     private static final String BASE_MODELS_PACKAGE_PROPERTY = "easyextension.%s.easy.type.base.models.package";
-
-    private EasyCoreHelper easyCoreHelper;
 
     private ConfigurationService configurationService;
 
@@ -62,7 +59,7 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
                     loadModels(file, groovyClassLoader);
                 } else {
                     try {
-                        Class clazz = groovyClassLoader.parseClass(file);
+                        Class<?> clazz = groovyClassLoader.parseClass(file);
 
                         easyTypesRegistry.registerClass(clazz);
                     } catch (IOException e) {
@@ -77,11 +74,6 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return !parameters.isUninstall();
-    }
-
-    @Override
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
     }
 
     public void setConfigurationService(ConfigurationService configurationService) {

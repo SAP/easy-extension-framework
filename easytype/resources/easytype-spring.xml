@@ -78,7 +78,6 @@
     </bean>
 
     <bean id="easyExtensionLoadModelClassesTask" class="com.sap.cx.boosters.easytype.tasks.impl.EasyExtensionLoadModelClassesTask" parent="abstractEasyExtensionTask">
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
         <property name="configurationService" ref="configurationService"/>
         <property name="easyTypesRegistry" ref="easyTypesRegistry" />
     </bean>
