@@ -13,7 +13,11 @@ import org.junit.runners.Suite.SuiteClasses;
 import static org.junit.Assert.assertEquals;
 
 
-
+@RunWith(Suite.class)
+@SuiteClasses({
+        EasyRestServiceTest.class
+})
+@IntegrationTest
 public class AllEasyRestTests {
     @BeforeClass
     public static void setUpClass() throws Exception {
@@ -27,4 +31,8 @@ public class AllEasyRestTests {
         TestSetupUtils.stopServer();
     }
 
+    @Test
+    public void dummyTest() {
+        assertEquals("com.sap.cx.boosters.easyrest.AllEasyRestTests", AllEasyRestTests.class.getName());
+    }
 }

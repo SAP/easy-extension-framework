@@ -38,13 +38,11 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 
-@IntegrationTest
 public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Resource
     private ConfigurationService configurationService;
-    @Resource
-    private UserService userService;
+
     @Resource
     private EasyLoginService easyLoginService;
 
@@ -58,18 +56,6 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Rule
     public TemporaryFolder tempFolder = new TemporaryFolder();
-
-    @BeforeClass
-    public static void setUpClass() throws Exception {
-        TestSetupUtils.loadData();
-        TestSetupUtils.startServer();
-    }
-
-    @AfterClass
-    public static void tearDownClass() {
-
-        TestSetupUtils.stopServer();
-    }
 
     @Before
     public void setUp() {

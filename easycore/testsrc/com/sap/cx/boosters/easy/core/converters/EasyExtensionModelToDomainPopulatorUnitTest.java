@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.converters;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.converters.Populator;
 import org.junit.Before;
@@ -35,6 +36,7 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
     public void setUp() {
         easyExtensionModelToDomainPopulator = new EasyExtensionModelToDomainPopulator();
         model = mock(EasyExtensionModel.class);
+        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn("testExtension").when(model).getId();
         doReturn("Test Extension").when(model).getName();
         doReturn("4dg89hd@0.0.1").when(model).getAvailableVersion();
@@ -44,6 +46,8 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
         doReturn("testIconPath").when(model).getIcon();
         doReturn("src/main/groovy").when(model).getGroovyMainPath();
         doReturn("src/test/groovy").when(model).getGroovyTestPath();
+        doReturn(repository).when(model).getRepository();
+        doReturn("test-repository").when(repository).getCode();
     }
 
     /**
