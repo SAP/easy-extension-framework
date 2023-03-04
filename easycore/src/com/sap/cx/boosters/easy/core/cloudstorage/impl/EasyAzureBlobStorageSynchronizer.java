@@ -8,6 +8,7 @@ import de.hybris.platform.core.Registry;
 import de.hybris.platform.media.exceptions.MediaStoreException;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
@@ -20,6 +21,8 @@ import java.security.InvalidKeyException;
 
 public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronizer {
 
+    private static final Logger LOG = LoggerFactory.getLogger(EasyAzureBlobStorageSynchronizer.class);
+
     private ConfigurationService configurationService;
 
     @Override
@@ -30,7 +33,7 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
             uploadDirectory(container, source.getAbsolutePath(), source.getAbsolutePath());
 
         } catch (IOException | URISyntaxException | InvalidKeyException | StorageException e) {
-            e.printStackTrace();
+            LOG.error("Synchronization to Azure blob storage failed for easy extensions...", e);
         }
     }
 
@@ -56,7 +59,7 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
             synchronizeFromBlob(container, StringUtils.EMPTY, target.getAbsolutePath());
 
         } catch (IOException | URISyntaxException | InvalidKeyException | StorageException e) {
-            e.printStackTrace();
+            LOG.error("Synchronization failed from Azure blob storage for easy extensions...", e);
         }
     }
 
