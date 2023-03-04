@@ -21,8 +21,6 @@ import static org.mockito.Mockito.when;
 @UnitTest
 public class EasyEventLogStatusAttributeHandlerTest {
 
-    private static final Logger LOG = LoggerFactory.getLogger(EasyEventLogStatusAttributeHandlerTest.class);
-
     private DynamicAttributeHandler<EasyEventStatus, EasyEventLogModel> easyEventLogStatusAttributeHandler;
 
     @Before

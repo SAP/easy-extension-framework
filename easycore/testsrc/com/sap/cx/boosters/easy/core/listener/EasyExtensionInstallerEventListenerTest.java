@@ -11,6 +11,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import org.apache.commons.configuration.Configuration;
@@ -36,8 +37,6 @@ import static org.mockito.Mockito.when;
 @UnitTest
 public class EasyExtensionInstallerEventListenerTest {
 
-    private static final String CLUSTER_ID = "cluster.id";
-
     @InjectMocks
     private EasyExtensionInstallerEventListener eventListener;
 
@@ -48,10 +47,10 @@ public class EasyExtensionInstallerEventListenerTest {
     private EasyRepositoryService easyRepositoryService;
 
     @Mock
-    private GenericDao<EasyRepositoryModel> repositoryDao;
+    private Configuration configuration;
 
     @Mock
-    private Configuration configuration;
+    private ClusterService clusterService;
 
 
     @Before
@@ -64,30 +63,12 @@ public class EasyExtensionInstallerEventListenerTest {
     @Test
     public void testOnEvent_ConfigUpdateSameNode() throws EasyCoreException {
         EasyExtensionEvent event = mock(EasyExtensionEvent.class);
-        doReturn("0").when(event).getClusterId();
+        doReturn(true).when(clusterService).isClusteringEnabled();
+        doReturn(0).when(clusterService).getClusterId();
+        doReturn(0).when(event).getClusterId();
         doReturn(EasyEventType.UPDATE_REPOSITORY).when(event).getEventType();
         doReturn("test").when(event).getRepoCode();
-        when(configuration.getString(CLUSTER_ID)).thenReturn("0");
         eventListener.onApplicationEvent(event);
-        verify(repositoryDao, never()).find(Map.of(EasyRepositoryModel.CODE,
-                event.getRepoCode()));
-        verify(easyRepositoryService, never()).updateRepository(event.getRepoCode());
-    }
-
-    @Test
-    public void testOnEvent_ConfigUpdate_NoRepositoryFound() throws EasyCoreException {
-        EasyExtensionEvent event = mock(EasyExtensionEvent.class);
-        doReturn("0").when(event).getClusterId();
-        doReturn(EasyEventType.UPDATE_REPOSITORY).when(event).getEventType();
-        doReturn("test").when(event).getRepoCode();
-
-        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
-
-        when(repositoryDao.find(Map.of(EasyRepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.emptyList());
-
-        eventListener.onApplicationEvent(event);
-        verify(repositoryDao, atLeastOnce()).find(Map.of(EasyRepositoryModel.CODE,
-                event.getRepoCode()));
         verify(easyRepositoryService, never()).updateRepository(event.getRepoCode());
     }
 
@@ -95,20 +76,15 @@ public class EasyExtensionInstallerEventListenerTest {
     public void testOnEvent_ConfigUpdate_Exception() throws EasyCoreException {
         EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         when(repository.getCode()).thenReturn("test");
-
+        doReturn(true).when(clusterService).isClusteringEnabled();
+        doReturn(1).when(clusterService).getClusterId();
         EasyExtensionEvent event = mock(EasyExtensionEvent.class);
-        doReturn("0").when(event).getClusterId();
+        doReturn(0).when(event).getClusterId();
         doReturn(EasyEventType.UPDATE_REPOSITORY).when(event).getEventType();
         doReturn(repository.getCode()).when(event).getRepoCode();
 
-        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
-
-        when(repositoryDao.find(Map.of(EasyRepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
-
         doThrow(new EasyCoreException("Test exception")).when(easyRepositoryService).updateRepository(anyString());
         eventListener.onApplicationEvent(event);
-        verify(repositoryDao, atLeastOnce()).find(Map.of(EasyRepositoryModel.CODE,
-                event.getRepoCode()));
         verify(easyRepositoryService, atLeastOnce()).updateRepository(event.getRepoCode());
     }
 
@@ -116,19 +92,15 @@ public class EasyExtensionInstallerEventListenerTest {
     public void testOnEvent_ConfigUpdate() throws EasyCoreException {
         EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         when(repository.getCode()).thenReturn("test");
-
+        doReturn(true).when(clusterService).isClusteringEnabled();
+        doReturn(1).when(clusterService).getClusterId();
         EasyExtensionEvent event = mock(EasyExtensionEvent.class);
-        doReturn("0").when(event).getClusterId();
+        doReturn(0).when(event).getClusterId();
         doReturn(EasyEventType.UPDATE_REPOSITORY).when(event).getEventType();
         doReturn(repository.getCode()).when(event).getRepoCode();
 
-        when(configuration.getProperty(CLUSTER_ID)).thenReturn(1);
-
-        when(repositoryDao.find(Map.of(EasyRepositoryModel.CODE, event.getRepoCode()))).thenReturn(Collections.singletonList(repository));
         doNothing().when(easyRepositoryService).updateRepository(anyString());
         eventListener.onApplicationEvent(event);
-        verify(repositoryDao, atLeastOnce()).find(Map.of(EasyRepositoryModel.CODE,
-                event.getRepoCode()));
         verify(easyRepositoryService, atLeastOnce()).updateRepository(event.getRepoCode());
     }
 
