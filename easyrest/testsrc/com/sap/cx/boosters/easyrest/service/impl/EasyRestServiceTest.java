@@ -22,9 +22,8 @@ import java.util.concurrent.TimeUnit;
 
 import javax.annotation.Resource;
 
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import com.sap.cx.boosters.easyrest.TestSetupUtils;
+import org.junit.*;
 import org.junit.rules.TemporaryFolder;
 import org.springframework.http.HttpHeaders;
 
@@ -59,6 +58,18 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Rule
     public TemporaryFolder tempFolder = new TemporaryFolder();
+
+    @BeforeClass
+    public static void setUpClass() throws Exception {
+        TestSetupUtils.loadData();
+        TestSetupUtils.startServer();
+    }
+
+    @AfterClass
+    public static void tearDownClass() {
+
+        TestSetupUtils.stopServer();
+    }
 
     @Before
     public void setUp() {
