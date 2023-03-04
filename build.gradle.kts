@@ -25,5 +25,5 @@ repositories {
 }
 
 tasks.named<HybrisAntTask>("alltests") {
-    antProperty("testclasses.extensions", "easycore,easytype,easybackoffice,easyrest")
+    antProperty("testclasses.extensions", "easycore,easyrest,easytype,easybackoffice")
 }
