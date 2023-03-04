@@ -13,8 +13,6 @@ import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler;
 import groovy.json.JsonSlurper;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,8 +28,6 @@ import java.util.Map.Entry;
 
 @Controller
 public class EasyRestController {
-
-    private static final Logger LOG = LoggerFactory.getLogger(EasyRestController.class);
 
     @Resource
     private EasyRestService easyRestService;
