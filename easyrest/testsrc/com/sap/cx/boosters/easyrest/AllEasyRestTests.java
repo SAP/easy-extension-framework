@@ -27,8 +27,4 @@ public class AllEasyRestTests {
         TestSetupUtils.stopServer();
     }
 
-    @Test
-    public void dummyTest() {
-        assertEquals("com.sap.cx.boosters.easyrest.AllEasyRestTests", AllEasyRestTests.class.getName());
-    }
 }
