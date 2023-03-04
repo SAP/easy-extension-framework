@@ -27,7 +27,7 @@ public interface EasyExtensionService {
      * @param extensions the extensions
      * @param parameters the action parameters
      */
-    void installExtensions(List<EasyExtension> extensions, EasyExtensionActionParameters parameters);
+    void installExtensions(List<EasyExtension> extensions, EasyExtensionActionParameters parameters) throws EasyCoreException;
 
     /**
      * Installs an extension.

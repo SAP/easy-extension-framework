@@ -171,7 +171,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
                 easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
             }
             EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance().withStartup(true);
-            easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), parameters);
+            try {
+                easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), parameters);
+            }catch (EasyCoreException exception){
+                LOG.error("Easy extension re-installation failed on server startup.", exception);
+            }
         }
     }
 

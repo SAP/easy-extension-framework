@@ -99,15 +99,13 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public synchronized void installExtensions(List<EasyExtension> extensions,
-                                               final EasyExtensionActionParameters parameters) {
+                                               final EasyExtensionActionParameters parameters) throws EasyCoreException {
+        validateParameterNotNullStandardMessage("extensions", extensions);
+        validateParameterNotNullStandardMessage(PARAMETERS, parameters);
         if (easyCoreHelper.easyEnabled()) {
             LOG.info("Submitting background installation for easy extensions...");
             for (var extension : extensions) {
-                try {
-                    this.installExtension(extension, parameters);
-                } catch (EasyCoreException e) {
-                    LOG.error("Error occurred while installing extensions", e);
-                }
+                this.installExtension(extension, parameters);
             }
 
         } else {
@@ -129,9 +127,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public void installExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException {
+        validateParameterNotNullStandardMessage(EXTENSION, extension);
+        validateParameterNotNullStandardMessage(PARAMETERS, parameters);
         if (easyCoreHelper.easyEnabled()) {
-            validateParameterNotNullStandardMessage(EXTENSION, extension);
-            validateParameterNotNullStandardMessage(PARAMETERS, parameters);
             LOG.info("Installing Easy Extension '{}' from repository '{}'", extension.getName(),
                     extension.getRepoCode());
             if (null != parameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(parameters.getUserId()))) {
@@ -144,6 +142,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             deploymentResults.addAll(beforeInstall(extension, parameters));
             deploymentResults.addAll(easyExtensionInstallationTasks.stream().map(task -> task.perform(extension, parameters)).toList());
             deploymentResults.addAll(afterInstall(extension, parameters));
+            if(deploymentResults.contains(EasyExtensionTaskResult.ERROR)){
+                throw new EasyCoreException("Extension could not be installed successfully. Refer to debug logs for errors");
+            }
             LOG.info("Installed Easy Extension '{}' from repository '{}' ...", extension.getName(), extension.getRepoCode());
         } else {
             throwEasyDisabledException();
@@ -169,6 +170,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             taskResults.addAll(easyExtensionUninstallationTasks.stream().map(task -> task.perform(extension,
                     parameters)).toList());
             taskResults.addAll(afterUninstall(extension, parameters));
+            if(taskResults.contains(EasyExtensionTaskResult.ERROR)){
+                throw new EasyCoreException("Extension could not be uninstalled successfully. Refer to debug logs for errors");
+            }
             LOG.info("Uninstalled Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
         } else {
             throwEasyDisabledException();
@@ -177,6 +181,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repoCode, String extensionId) throws EasyCoreException {
+        validateParameterNotNullStandardMessage(REPO_CODE, repoCode);
+        validateParameterNotNullStandardMessage(EXTENSION_ID, extensionId);
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, repoCode));
         ServicesUtil.validateIfSingleResult(repositories, String.format("No repository found with code '%s'",
                 repoCode), String.format("Multiple repositories found with code '%s'", repoCode));
