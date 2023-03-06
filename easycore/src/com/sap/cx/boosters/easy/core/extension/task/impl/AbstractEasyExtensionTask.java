@@ -4,6 +4,9 @@
 
 package com.sap.cx.boosters.easy.core.extension.task.impl;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
@@ -16,8 +19,15 @@ import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
  */
 public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
 
+    private final Logger logger = LoggerFactory.getLogger(getClass());
+
     /** The instance of {@link EasyCoreHelper}. */
     protected EasyCoreHelper easyCoreHelper;
+
+    protected Logger getLogger()
+    {
+        return logger;
+    }
 
     @Override
     public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
@@ -26,6 +36,7 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
             try {
                 result = performTask(easyExtension, parameters);
             } catch (EasyCoreException exception) {
+                getLogger().error("Unexpected error!", exception);
                 result = EasyExtensionTaskResult.ERROR;
             }
             return result;
