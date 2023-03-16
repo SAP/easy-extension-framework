@@ -43,6 +43,9 @@
     </cng:add>
     </cng:list-extender>
 
+    <bean id="easyStartupListener" class="com.sap.cx.boosters.easy.core.initializer.EasyStartupListener">
+        <property name="easyInstaller" ref="easyInstaller"/>
+    </bean>
 
 
 </beans>

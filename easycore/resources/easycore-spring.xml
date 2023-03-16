@@ -12,10 +12,10 @@
 
     <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup"/>
 
-    <bean class="com.sap.cx.boosters.easy.core.tenant.startup.EasyExecuteOnStartup" init-method="execute">
+<!--    <bean class="com.sap.cx.boosters.easy.core.tenant.startup.EasyExecuteOnStartup" init-method="execute">-->
 
-        <property name="easyInstaller" ref="easyInstaller"/>
-    </bean>
+<!--        <property name="easyInstaller" ref="easyInstaller"/>-->
+<!--    </bean>-->
 
     <alias name="defaultEasyGitService" alias="easyGitService"/>
     <bean id="defaultEasyGitService"
