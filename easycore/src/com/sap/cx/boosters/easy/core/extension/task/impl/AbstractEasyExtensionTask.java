@@ -4,24 +4,30 @@
 
 package com.sap.cx.boosters.easy.core.extension.task.impl;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * The abstract implementation of {@link EasyExtensionTask} that handles exceptions from an easy extension task
  */
 public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
 
-    private static final Logger LOG = LoggerFactory.getLogger(AbstractEasyExtensionTask.class);
+    private final Logger logger = LoggerFactory.getLogger(getClass());
 
     /** The instance of {@link EasyCoreHelper}. */
     protected EasyCoreHelper easyCoreHelper;
+
+    protected Logger getLogger()
+    {
+        return logger;
+    }
 
     @Override
     public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
@@ -30,7 +36,7 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
             try {
                 result = performTask(easyExtension, parameters);
             } catch (EasyCoreException exception) {
-                LOG.debug("Error occurred while performing task!", exception);
+                getLogger().error("Unexpected error!", exception);
                 result = EasyExtensionTaskResult.ERROR;
             }
             return result;
