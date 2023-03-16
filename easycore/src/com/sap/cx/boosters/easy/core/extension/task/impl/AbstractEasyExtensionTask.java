@@ -10,11 +10,15 @@ import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The abstract implementation of {@link EasyExtensionTask} that handles exceptions from an easy extension task
  */
 public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
+
+    private static final Logger LOG = LoggerFactory.getLogger(AbstractEasyExtensionTask.class);
 
     /** The instance of {@link EasyCoreHelper}. */
     protected EasyCoreHelper easyCoreHelper;
@@ -26,6 +30,7 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
             try {
                 result = performTask(easyExtension, parameters);
             } catch (EasyCoreException exception) {
+                LOG.debug("Error occurred while performing task!", exception);
                 result = EasyExtensionTaskResult.ERROR;
             }
             return result;
