@@ -13,14 +13,24 @@
           lazy-init="false"
           parent="abstractEventListener"/>
 
-    <bean id="easyExtensionBackofficeConfigUpdateTask"
-          class="com.sap.cx.boosters.easy.easybackoffice.service.impl.EasyExtensionBackofficeConfigUpdateTask">
+    <bean id="abstractEasyExtensionBackofficeConfigTask" class="com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.common.AbstractEasyExtensionBackofficeConfigTask" abstract="true" parent="abstractEasyExtensionTask">
         <property name="eventService" ref="eventService"/>
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+    </bean>
+
+    <bean id="easyExtensionBackofficeConfigUpdateTask"
+          class="com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.install.EasyExtensionBackofficeConfigUpdateTask" parent="abstractEasyExtensionBackofficeConfigTask"/>
+
+    <bean id="easyExtensionBackofficeConfigUninstallTask"
+          class="com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.uninstall.EasyExtensionBackofficeConfigUninstallTask" parent="abstractEasyExtensionBackofficeConfigTask">
+        <property name="easyExtensionService" ref="easyExtensionService"/>
     </bean>
 
     <bean depends-on="easyExtensionInstallationTasks" parent="listMergeDirective">
         <property name="add" ref="easyExtensionBackofficeConfigUpdateTask"/>
+    </bean>
+
+    <bean depends-on="easyExtensionUninstallationTasks" parent="listMergeDirective">
+        <property name="add" ref="easyExtensionBackofficeConfigUninstallTask"/>
     </bean>
 
     <alias name="defaultEasyBackofficeService" alias="easyBackofficeService"/>

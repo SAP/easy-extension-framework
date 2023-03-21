@@ -1,14 +1,10 @@
-/*
- * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
- */
-
-package com.sap.cx.boosters.easy.easybackoffice.service.impl;
+package com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.common;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
-import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
+import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.event.EventService;
 import org.slf4j.Logger;
@@ -20,29 +16,14 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.stream.Stream;
 
-/**
- * The type Backoffice easy extension service.
- */
-public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensionTask {
-
-    private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionBackofficeConfigUpdateTask.class);
+public abstract class AbstractEasyExtensionBackofficeConfigTask extends AbstractEasyExtensionTask {
+    private static final Logger LOG = LoggerFactory.getLogger(AbstractEasyExtensionBackofficeConfigTask.class);
 
     private static final String EASY_BACKOFFICE_CONFIG_DIR = "backoffice";
 
-    private EventService eventService;
+    protected EventService eventService;
 
-    @Override
-    public EasyExtensionTaskResult performTask(EasyExtension easyExtension,
-                                               final EasyExtensionActionParameters parameters) throws EasyCoreException {
-        return initBackofficeConfigUpdate(easyExtension);
-    }
-
-    @Override
-    protected boolean canHandle(EasyExtensionActionParameters parameters) {
-        return !parameters.isStartup();
-    }
-
-    private EasyExtensionTaskResult initBackofficeConfigUpdate(EasyExtension easyExtension) throws EasyCoreException {
+    protected EasyExtensionTaskResult initBackofficeConfigUpdate(EasyExtension easyExtension) throws EasyCoreException {
         LOG.info("Executing backoffice configuration update task for extension '{}' and repository '{}'",
                 easyExtension.getId(), easyExtension.getRepoCode());
         LOG.debug("Initializing backoffice configuration update for extension '{}'", easyExtension.getName());
@@ -59,6 +40,7 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
                 LOG.debug("Submitting backoffice configuration update for backoffice configuration '{}'", path);
                 var configUpdateEvent = new BackofficeConfigurationUpdateEvent();
                 configUpdateEvent.setConfigurationPath(path.toString());
+                configUpdateEvent.setEventType(BackofficeConfigurationEventType.UPDATE);
                 configUpdateEvent.setEasyExtensionId(easyExtension.getId());
                 eventService.publishEvent(configUpdateEvent);
             });
@@ -71,6 +53,7 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
                 easyExtension.getId(), easyExtension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
     }
+
 
     /**
      * Sets event service.
