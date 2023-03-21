@@ -11,6 +11,7 @@ import com.hybris.cockpitng.core.config.impl.DefaultCockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.jaxb.Config;
 import com.hybris.cockpitng.core.config.impl.jaxb.Context;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
+import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
 import com.sap.cx.boosters.easy.easybackoffice.labels.EasyResourcesLabelLocator;
 import com.sap.cx.boosters.easy.easybackoffice.services.BackofficeConfigUpdateService;
 import org.apache.commons.collections.CollectionUtils;
@@ -29,11 +30,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -53,7 +50,6 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     private CockpitConfigurationService cockpitConfigurationService;
 
     private AbstractBackofficeEventListener<BackofficeConfigurationUpdateEvent> backofficeConfigurationUpdateEventListener;
-
 
     @Override
     public Config parseConfiguration(String configString) {
@@ -174,14 +170,20 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     protected void listenEvent(BackofficeConfigurationUpdateEvent event) {
 
         try {
-            String configurationPath = event.getConfigurationPath();
-            LOG.debug("Backoffice configuration path is: {}", configurationPath);
-            if (this.updateConfiguration(Files.readString(Path.of(configurationPath)))) {
-                LOG.debug("Backoffice configuration update is processed...");
+            if (event.getEventType() == BackofficeConfigurationEventType.UPDATE) {
+                String configurationPath = event.getConfigurationPath();
+                LOG.debug("Backoffice configuration path is: {}", configurationPath);
+                if (this.updateConfiguration(Files.readString(Path.of(configurationPath)))) {
+                    LOG.debug("Backoffice configuration update is processed...");
+                } else {
+                    LOG.warn("Backoffice configuration update could not be processed...");
+                }
+                registerLabelLocator(event);
+            } else if (event.getEventType() == BackofficeConfigurationEventType.RESET) {
+                cockpitConfigurationService.resetToDefaults();
             } else {
-                LOG.warn("Backoffice configuration update could not be processed...");
+                throw new UnsupportedOperationException("Unknown event type: " + event.getEventType());
             }
-            registerLabelLocator(event);
 
         } catch (CockpitConfigurationException | IOException e) {
             LOG.error("Error occurred while updating backoffice configurations.", e);
