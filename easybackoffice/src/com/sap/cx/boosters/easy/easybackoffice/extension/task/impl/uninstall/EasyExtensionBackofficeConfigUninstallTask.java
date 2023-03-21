@@ -29,6 +29,9 @@ public class EasyExtensionBackofficeConfigUninstallTask extends AbstractEasyExte
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension,
                                                final EasyExtensionActionParameters parameters) throws EasyCoreException {
+
+        LOG.info("Executing backoffice configuration uninstallation task for extension '{}' and repository '{}'",
+                easyExtension.getId(), easyExtension.getRepoCode());
         // Reset Configurations
         var configResetEvent = new BackofficeConfigurationUpdateEvent();
         configResetEvent.setEventType(BackofficeConfigurationEventType.RESET);
@@ -40,6 +43,8 @@ public class EasyExtensionBackofficeConfigUninstallTask extends AbstractEasyExte
                 this.initBackofficeConfigUpdate(extension);
             }
         }
+        LOG.info("Executed backoffice configuration uninstallation task for extension '{}' and repository '{}'",
+                easyExtension.getId(), easyExtension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
     }
 
