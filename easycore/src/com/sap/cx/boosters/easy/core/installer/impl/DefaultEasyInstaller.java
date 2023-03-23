@@ -170,12 +170,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
             if (StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY)) {
                 easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
             }
-            EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance().withStartup(true);
-            try {
-                easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), parameters);
-            }catch (EasyCoreException exception){
-                LOG.error("Easy extension re-installation failed on server startup.", exception);
-            }
+            easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), EasyExtensionActionParameters.instance().withStartup(true));
         }
     }
 
