@@ -99,13 +99,17 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public synchronized void installExtensions(List<EasyExtension> extensions,
-                                               final EasyExtensionActionParameters parameters) throws EasyCoreException {
+                                               final EasyExtensionActionParameters parameters) {
         validateParameterNotNullStandardMessage("extensions", extensions);
         validateParameterNotNullStandardMessage(PARAMETERS, parameters);
         if (easyCoreHelper.easyEnabled()) {
             LOG.info("Submitting background installation for easy extensions...");
             for (var extension : extensions) {
-                this.installExtension(extension, parameters);
+                try {
+                    this.installExtension(extension, parameters);
+                }catch (EasyCoreException exception){
+                    LOG.error("Re-installation of Easy extension '{}' from repository '{}' failed on server startup.", extension.getId(), extension.getRepoCode(), exception);
+                }
             }
 
         } else {
