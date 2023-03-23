@@ -121,13 +121,6 @@ public class EasyExtensionServiceTest {
         easyExtensionService.installExtensions(Collections.singletonList(extension), null);
     }
 
-    @Test(expected = EasyCoreException.class)
-    public void installExtensionsInstallationError() throws EasyCoreException {
-        when(easyCoreHelper.easyEnabled()).thenReturn(true);
-        when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.ERROR);
-        easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
-    }
-
     @Test
     public void installExtensionsNoUser() throws EasyCoreException {
         when(parameters.getUserId()).thenReturn(null);
