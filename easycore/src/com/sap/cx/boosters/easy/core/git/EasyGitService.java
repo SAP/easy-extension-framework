@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.transport.CredentialsProvider;
 
 /**
  * Performs the git operations on a git repository
@@ -30,12 +31,13 @@ public interface EasyGitService {
      * @param repoURL    searched URL in remote urls
      * @param branch     the branch in the repository
      * @param destFolder directory where Git repository is looked for
+     * @param authentication the credentials provider
      *
      * @return returns {@link Git} instance if exists and matches URL from repository URL.
      *
      * @throws EasyCoreException the easy core exception
      */
-    Git getRepo(String repoURL, String branch, String destFolder) throws EasyCoreException;
+    Git getRepo(String repoURL, String branch, String destFolder, CredentialsProvider authentication) throws EasyCoreException;
 
     /**
      * Returns the commit id of the checked-out repository branch

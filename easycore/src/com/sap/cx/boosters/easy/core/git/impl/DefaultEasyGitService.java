@@ -11,10 +11,7 @@ import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.eclipse.jgit.api.Git;
-import org.eclipse.jgit.api.LsRemoteCommand;
-import org.eclipse.jgit.api.PullResult;
-import org.eclipse.jgit.api.ResetCommand;
+import org.eclipse.jgit.api.*;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
 import org.eclipse.jgit.api.errors.TransportException;
@@ -23,6 +20,7 @@ import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
+import org.eclipse.jgit.transport.CredentialsProvider;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
@@ -48,6 +46,7 @@ import static org.eclipse.jgit.api.Git.open;
  */
 public class DefaultEasyGitService implements EasyGitService {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyGitService.class);
+    private static final String REMOTE = "origin";
 
     private ConfigurationService configurationService;
 
@@ -79,7 +78,7 @@ public class DefaultEasyGitService implements EasyGitService {
         String destFolder = getDestFolder(repoLocation);
 
         try {
-            var git = getRepo(repoURL, myRepoBranch, destFolder);
+            var git = getRepo(repoURL, myRepoBranch, destFolder, authentication);
             // If no git
             if (git == null) {
                 final var directory = new File(destFolder);
@@ -90,7 +89,7 @@ public class DefaultEasyGitService implements EasyGitService {
             } else {
                 git.reset().setMode(ResetCommand.ResetType.HARD).call();
                 PullResult result =
-                        git.pull().setCredentialsProvider(authentication).setRemote("origin").setRemoteBranchName(repoBranch).call();
+                        git.pull().setCredentialsProvider(authentication).setRemote(REMOTE).setRemoteBranchName(repoBranch).call();
                 LOG.info("Pull repository result: {}", result);
             }
         } catch (final InvalidRemoteException ire) {
@@ -134,10 +133,12 @@ public class DefaultEasyGitService implements EasyGitService {
      * @param repoURL    searched URL in remote urls
      * @param branch     the branch in the repository
      * @param destFolder directory where Git repository is looked for
+     * @param authentication the credentials provider
+     *
      * @return returns {@link Git} instance if exists and matches URL from repository URL.
      */
     @Override
-    public Git getRepo(final String repoURL, final String branch, final String destFolder) throws EasyCoreException {
+    public Git getRepo(final String repoURL, final String branch, final String destFolder, CredentialsProvider authentication) throws EasyCoreException {
         final var directory = Paths.get(destFolder).toFile();
         if (!directory.exists()) {
             return null;
@@ -147,7 +148,8 @@ public class DefaultEasyGitService implements EasyGitService {
                 return null;
             }
             if (!StringUtils.equalsIgnoreCase(branch, git.getRepository().getBranch())) {
-                git.checkout().setName(branch).call();
+                git.fetch().setRemote(REMOTE).setCredentialsProvider(authentication).call();
+                git.checkout().setName(branch).setCreateBranch(true).setUpstreamMode(CreateBranchCommand.SetupUpstreamMode.TRACK).setStartPoint(String.format("%s/%s", REMOTE, branch)).call();
             }
             //Check URI
             if (doesRemoteURIMatch(repoURL, git.remoteList().call(), destFolder)) {
