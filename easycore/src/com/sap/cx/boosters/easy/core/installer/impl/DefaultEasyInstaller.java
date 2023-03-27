@@ -167,7 +167,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public void reinstallOnStartup() {
-        if (configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED, true) && !startupReinstallRunning) {
+        if (configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED, true)) {
             this.reinstallOnStartup(EasyExtensionActionParameters.instance().withStartup(true));
             if (clusterService.isClusteringEnabled()) {
                 LOG.info("Dispatching startup event to other cluster nodes...");
@@ -182,16 +182,19 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public void reinstallOnStartup(EasyExtensionActionParameters parameters) {
-        try {
-            String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
-            if (StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY)) {
-                easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
+        if (!startupReinstallRunning) {
+            try {
+                String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
+                if (StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY)) {
+                    easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
+                }
+                startupReinstallRunning = true;
+                easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), parameters);
+            } finally {
+                startupReinstallRunning = false;
             }
-            startupReinstallRunning = true;
-            easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), parameters);
-        } finally {
-            startupReinstallRunning = false;
         }
+
     }
 
     private File getInstalledBaseEasyDirectory() {
