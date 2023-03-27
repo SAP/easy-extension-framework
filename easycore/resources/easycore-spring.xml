@@ -94,8 +94,14 @@
           class="com.sap.cx.boosters.easy.core.event.listener.EasyExtensionInstallerEventListener"
           parent="abstractEventListener">
         <property name="clusterService" ref="clusterService"/>
-        <property name="easyRepositoryService" ref="easyRepositoryService"/>
-        <property name="easyExtensionService" ref="easyExtensionService"/>
+        <property name="easyInstaller" ref="easyInstaller"/>
+    </bean>
+
+    <bean id="easyStartupEventListener"
+          class="com.sap.cx.boosters.easy.core.event.listener.EasyStartupEventListener"
+          parent="abstractEventListener">
+        <property name="clusterService" ref="clusterService"/>
+        <property name="easyInstaller" ref="easyInstaller"/>
     </bean>
 
     <alias name="defaultEasyRepositoryService" alias="easyRepositoryService"/>

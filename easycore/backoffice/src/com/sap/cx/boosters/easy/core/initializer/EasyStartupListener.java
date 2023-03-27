@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easy.core.initializer;
 
+import com.sap.cx.boosters.easy.core.event.EasyStartupEvent;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
