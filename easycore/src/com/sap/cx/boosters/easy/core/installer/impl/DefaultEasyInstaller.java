@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
+import com.sap.cx.boosters.easy.core.event.EasyStartupEvent;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
@@ -82,7 +83,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     private CloudStorageSynchronizer easyCloudStorageSynchronizer;
 
-    private boolean startupReinstallRunning=false;
+    private boolean startupReinstallRunning = false;
 
     @Override
     public void updateRepository(String code) throws EasyCoreException {
@@ -167,16 +168,29 @@ public class DefaultEasyInstaller implements EasyInstaller {
     @Override
     public void reinstallOnStartup() {
         if (configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED, true) && !startupReinstallRunning) {
+            this.reinstallOnStartup(EasyExtensionActionParameters.instance().withStartup(true));
+            if (clusterService.isClusteringEnabled()) {
+                LOG.info("Dispatching startup event to other cluster nodes...");
+                EasyStartupEvent event = new EasyStartupEvent();
+                event.setClusterId(clusterService.getClusterId());
+                eventService.publishEvent(event);
+                LOG.info("Dispatched startup event to other cluster nodes...");
+            }
+
+        }
+    }
+
+    @Override
+    public void reinstallOnStartup(EasyExtensionActionParameters parameters) {
+        try {
             String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
             if (StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY)) {
                 easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
             }
-            try {
-                startupReinstallRunning = true;
-                easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), EasyExtensionActionParameters.instance().withStartup(true));
-            }finally{
-                startupReinstallRunning = false;
-            }
+            startupReinstallRunning = true;
+            easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), parameters);
+        } finally {
+            startupReinstallRunning = false;
         }
     }
 
