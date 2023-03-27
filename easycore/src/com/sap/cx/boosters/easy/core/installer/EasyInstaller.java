@@ -74,6 +74,8 @@ public interface EasyInstaller {
     void reinstallOnStartup();
 
 
+    void reinstallOnStartup(EasyExtensionActionParameters parameters);
+
     /**
      * Uninstall easy extension.
      *

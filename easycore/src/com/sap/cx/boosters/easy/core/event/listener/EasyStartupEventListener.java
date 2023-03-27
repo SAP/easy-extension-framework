@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
 import com.sap.cx.boosters.easy.core.event.EasyStartupEvent;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import org.slf4j.Logger;
@@ -52,7 +53,7 @@ public class EasyStartupEventListener extends AbstractEventListener<EasyStartupE
             return;
         }
         try {
-            easyInstaller.reinstallOnStartup();
+            easyInstaller.reinstallOnStartup(EasyExtensionActionParameters.instance().withStartup(true));
         } catch (final Exception ex) {
             LOG.error("Error occurred while executing startup event listener!", ex);
         }
