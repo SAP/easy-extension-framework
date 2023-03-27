@@ -82,6 +82,8 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     private CloudStorageSynchronizer easyCloudStorageSynchronizer;
 
+    private boolean startupReinstallRunning=false;
+
     @Override
     public void updateRepository(String code) throws EasyCoreException {
         LOG.info("Updating repository [{}] from remote...", code);
@@ -164,13 +166,17 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public void reinstallOnStartup() {
-        if (configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED)) {
+        if (configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED, true) && !startupReinstallRunning) {
             String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
-
             if (StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY)) {
                 easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
             }
-            easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), EasyExtensionActionParameters.instance().withStartup(true));
+            try {
+                startupReinstallRunning = true;
+                easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), EasyExtensionActionParameters.instance().withStartup(true));
+            }finally{
+                startupReinstallRunning = false;
+            }
         }
     }
 
