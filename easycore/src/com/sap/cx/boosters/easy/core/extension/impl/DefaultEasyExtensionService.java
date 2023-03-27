@@ -107,7 +107,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             for (var extension : extensions) {
                 try {
                     this.installExtension(extension, parameters);
-                }catch (EasyCoreException exception){
+                }catch (Exception exception){
                     LOG.error("Re-installation of Easy extension '{}' from repository '{}' failed on server startup.", extension.getId(), extension.getRepoCode(), exception);
                 }
             }
