@@ -139,4 +139,9 @@
 		<property name="globalDeploymentId" type="String" equals="true"/>
 	</bean>
 
+	<bean class="com.sap.cx.boosters.easy.core.event.EasyStartupEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">
+		<description>The cluster aware event to reinstall easy extensions across cluster on startup.</description>
+		<property name="clusterId" type="int" equals="true"/>
+	</bean>
+
 </beans>

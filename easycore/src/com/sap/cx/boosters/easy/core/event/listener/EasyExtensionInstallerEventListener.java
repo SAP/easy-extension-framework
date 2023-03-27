@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.event.listener;
 import com.sap.cx.boosters.easy.core.enums.EasyEventType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
@@ -28,15 +29,7 @@ public class EasyExtensionInstallerEventListener extends AbstractEventListener<E
      */
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    /**
-     * The instance of {@link EasyRepositoryService}
-     */
-    private EasyRepositoryService easyRepositoryService;
-
-    /**
-     * The instance of {@link EasyExtensionService}
-     */
-    private EasyExtensionService easyExtensionService;
+    private EasyInstaller easyInstaller;
 
     /**
      * The instance of {@link ClusterService}
@@ -63,19 +56,19 @@ public class EasyExtensionInstallerEventListener extends AbstractEventListener<E
         }
         try {
             if (eventType.equals(EasyEventType.UPDATE_REPOSITORY)) {
-                easyRepositoryService.updateRepository(event.getRepoCode());
+                easyInstaller.updateRepository(event.getRepoCode());
             } else if (eventType == EasyEventType.INSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
                         .withInitScriptEnabled(true).withInitPropertiesEnabled(true)
                         .withLoadBeansEnabled(true).withGlobalEventId(event.getGlobalDeploymentId())
                         .withUserId(event.getEventOwner());
-                easyExtensionService.installExtension(event.getRepoCode(), event.getExtensionId(), parameters);
+                easyInstaller.install(event.getRepoCode(), event.getExtensionId(), parameters);
             } else if (eventType == EasyEventType.UNINSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters =
                         EasyExtensionActionParameters.instance().withUninstall(true)
                                 .withGlobalEventId(event.getGlobalDeploymentId())
                                 .withUserId(event.getEventOwner());
-                easyExtensionService.uninstallExtension(event.getRepoCode(), event.getExtensionId(), parameters);
+                easyInstaller.uninstall(event.getRepoCode(), event.getExtensionId(), parameters);
             } else {
                 LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
                 throw new UnsupportedOperationException("Unknown event");
@@ -92,21 +85,7 @@ public class EasyExtensionInstallerEventListener extends AbstractEventListener<E
         this.clusterService = clusterService;
     }
 
-    /**
-     * Sets easy repository service.
-     *
-     * @param easyRepositoryService the easy repository service
-     */
-    public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
-        this.easyRepositoryService = easyRepositoryService;
-    }
-
-    /**
-     * Sets easy extension service.
-     *
-     * @param easyExtensionService the easy extension service
-     */
-    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
-        this.easyExtensionService = easyExtensionService;
+    public void setEasyInstaller(EasyInstaller easyInstaller) {
+        this.easyInstaller = easyInstaller;
     }
 }
