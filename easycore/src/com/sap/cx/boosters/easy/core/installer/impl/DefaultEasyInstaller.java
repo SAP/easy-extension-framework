@@ -87,9 +87,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public void updateRepository(String code) throws EasyCoreException {
-        LOG.info("Updating repository [{}] from remote...", code);
-        easyRepositoryService.updateRepository(code);
-        LOG.info("Updated repository [{}] from remote successfully.", code);
+        this.updateRepositoryOnCurrentNode(code);
         if (clusterService.isClusteringEnabled()) {
             LOG.info("Dispatching update repository request to other cluster nodes...");
             EasyExtensionEvent event = new EasyExtensionEvent();
@@ -99,6 +97,13 @@ public class DefaultEasyInstaller implements EasyInstaller {
             eventService.publishEvent(event);
             LOG.info("Dispatched update repository event to other cluster nodes.");
         }
+    }
+
+    @Override
+    public void updateRepositoryOnCurrentNode(String code) throws EasyCoreException {
+        LOG.info("Updating repository [{}] from remote...", code);
+        easyRepositoryService.updateRepository(code);
+        LOG.info("Updated repository [{}] from remote successfully.", code);
     }
 
     @Override
