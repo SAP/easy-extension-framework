@@ -25,6 +25,8 @@ public interface EasyInstaller {
      */
     void updateRepository(String code) throws EasyCoreException;
 
+    void updateRepositoryOnCurrentNode(String code) throws EasyCoreException;
+
     /**
      * Installs an easy extension.
      *
