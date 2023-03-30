@@ -121,6 +121,8 @@
     <bean id="easyGitRepositoryProvider"
           class="com.sap.cx.boosters.easy.core.repository.provider.impl.EasyGitRepositoryProvider">
         <property name="easyGitService" ref="easyGitService"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="configurationService" ref="configurationService"/>
     </bean>
 
     <bean id="easyLocalRepositoryProvider"

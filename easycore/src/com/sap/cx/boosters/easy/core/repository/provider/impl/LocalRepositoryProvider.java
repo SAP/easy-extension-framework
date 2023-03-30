@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -59,6 +60,16 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider {
     @Override
     public String getRepositoryVersion(String location) {
         return String.valueOf(Path.of(easyCoreHelper.getRepositoryBaseDirectory(), location).toFile().lastModified());
+    }
+
+    @Override
+    public <T> String calculateRepositoryHash(T repository) {
+        return StringUtils.EMPTY;
+    }
+
+    @Override
+    public <T> boolean isRepositoryHashValid(T repository) {
+        return true;
     }
 
     /**
