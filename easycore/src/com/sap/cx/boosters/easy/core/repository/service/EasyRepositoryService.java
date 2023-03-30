@@ -66,4 +66,13 @@ public interface EasyRepositoryService {
      * @return the repository for code
      */
     EasyRepository getRepositoryForCode(String code);
+
+    /**
+     * Validates the repository Hash.
+     *
+     * @param code the code
+     *
+     * @throws EasyCoreException if the repository hash is not valid
+     */
+    void validateRepositoryHash(String code) throws EasyCoreException;
 }
