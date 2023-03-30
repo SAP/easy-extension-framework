@@ -159,6 +159,14 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         return repositoryModelToDomainConverter.convert(getRepositoryByCode(code));
     }
 
+    @Override
+    public void validateRepositoryHash(String code) throws EasyCoreException{
+        EasyRepositoryModel repository = getRepositoryByCode(code);
+        if(!getRepositoryProvider(repository.getItemtype()).isRepositoryHashValid(repository)){
+            throw new EasyCoreException("Cannon perform the action due to invalid repository state. Please fix the repository security before installation.");
+        }
+    }
+
     /**
      * Sets easy core helper.
      *

@@ -127,7 +127,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
                 .withInitImpexEnabled(false).withInitScriptEnabled(true).withInitPropertiesEnabled(true)
                 .withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
-        this.install(repositoryCode, extensionId, parameters);
+        easyExtensionService.installExtension(repositoryCode, extensionId, parameters);
         LOG.info("Installed easy extension. Repository code '{}', Extension id: '{}'", repositoryCode, extensionId);
         dispatchExtensionEvent(repositoryCode, extensionId, parameters, EasyEventType.INSTALL_EXTENSION);
     }
@@ -162,11 +162,13 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public void install(String repositoryCode, String extensionId, EasyExtensionActionParameters parameters) throws EasyCoreException {
+        easyRepositoryService.validateRepositoryHash(repositoryCode);
         easyExtensionService.installExtension(repositoryCode, extensionId, parameters);
     }
 
     @Override
     public void install(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
+        easyRepositoryService.validateRepositoryHash(easyExtension.getRepoCode());
         easyExtensionService.installExtension(easyExtension, parameters);
     }
 
