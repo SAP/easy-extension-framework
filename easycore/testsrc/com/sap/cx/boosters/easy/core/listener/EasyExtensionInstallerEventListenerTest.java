@@ -58,7 +58,7 @@ public class EasyExtensionInstallerEventListenerTest {
         doReturn(EasyEventType.UPDATE_REPOSITORY).when(event).getEventType();
         doReturn("test").when(event).getRepoCode();
         eventListener.onApplicationEvent(event);
-        verify(easyInstaller, never()).updateRepository(event.getRepoCode());
+        verify(easyInstaller, never()).updateRepositoryOnCurrentNode(event.getRepoCode());
     }
 
     @Test
@@ -72,9 +72,9 @@ public class EasyExtensionInstallerEventListenerTest {
         doReturn(EasyEventType.UPDATE_REPOSITORY).when(event).getEventType();
         doReturn(repository.getCode()).when(event).getRepoCode();
 
-        doThrow(new EasyCoreException("Test exception")).when(easyInstaller).updateRepository(anyString());
+        doThrow(new EasyCoreException("Test exception")).when(easyInstaller).updateRepositoryOnCurrentNode(anyString());
         eventListener.onApplicationEvent(event);
-        verify(easyInstaller, atLeastOnce()).updateRepository(event.getRepoCode());
+        verify(easyInstaller, atLeastOnce()).updateRepositoryOnCurrentNode(event.getRepoCode());
     }
 
     @Test
