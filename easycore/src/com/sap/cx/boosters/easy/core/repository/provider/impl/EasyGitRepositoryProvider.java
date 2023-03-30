@@ -6,11 +6,22 @@ package com.sap.cx.boosters.easy.core.repository.provider.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import com.sap.cx.boosters.easy.core.git.EasyGitService;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.model.ModelContextUtils;
+import org.apache.commons.codec.digest.MessageDigestAlgorithms;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.DigestUtils;
+
+import java.io.*;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Objects;
 
 /**
  * The implementation of {@link EasyRepositoryProvider} for a git repository
@@ -22,9 +33,24 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
     private static final Logger LOG = LoggerFactory.getLogger(EasyGitRepositoryProvider.class);
 
     /**
+     * The constant REPOSITORY_HASH_PROPERTY_KEY_PATTERN
+     */
+    public static final String REPOSITORY_HASH_PROPERTY_KEY_PATTERN = "easy.repository.%s.hash";
+
+    /**
      * The instance of {@link EasyGitService}
      */
     private EasyGitService easyGitService;
+
+    /**
+     * The instance of {@link EasyCoreHelper}
+     */
+    private EasyCoreHelper easyCoreHelper;
+
+    /**
+     * The instance of {@link ConfigurationService}
+     */
+    private ConfigurationService configurationService;
 
     @Override
     public <T> void getLatestFromRepository(T repository) throws EasyCoreException {
@@ -55,6 +81,53 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
         return easyGitService.getCommitId(location);
     }
 
+    @Override
+    public <T> String calculateRepositoryHash(T repository) throws EasyCoreException {
+        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
+        try {
+            return hashDirectory(Path.of(easyCoreHelper.getRepositoryBaseDirectory(), gitRepository.getLocation()).toString());
+        }catch (IOException | NoSuchAlgorithmException exception){
+            throw new EasyCoreException("Error occurred while calculating has for repository", exception);
+        }
+    }
+
+    private String hashDirectory(String path) throws IOException, NoSuchAlgorithmException {
+        MessageDigest md = MessageDigest.getInstance(MessageDigestAlgorithms.SHA_256);
+        traverseDirectory(path, md);
+        byte[] hashBytes = md.digest();
+        return DigestUtils.md5DigestAsHex(hashBytes);
+    }
+
+    private void traverseDirectory(String path, MessageDigest md) throws IOException {
+        File file = new File(path);
+        if (file.isDirectory()) {
+            for (File subFile : Objects.requireNonNull(file.listFiles())) {
+                traverseDirectory(subFile.getAbsolutePath(), md);
+            }
+        } else {
+            try (InputStream is = new FileInputStream(file)) {
+                byte[] buffer = new byte[1024];
+                int numRead;
+                while ((numRead = is.read(buffer)) != -1) {
+                    md.update(buffer, 0, numRead);
+                }
+            }
+        }
+    }
+
+    @Override
+    public <T> boolean isRepositoryHashValid(T repository) {
+        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
+        try {
+            String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
+            String configuredRepositoryHash = configurationService.getConfiguration().getString(String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()));
+            return Objects.equals(calculatedRepositoryHash, configuredRepositoryHash);
+        }catch (EasyCoreException exception){
+            LOG.error("Failed to calculate repository hash.", exception);
+            return false;
+        }
+    }
+
     /**
      * Sets easy git service.
      *
@@ -62,5 +135,13 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
      */
     public void setEasyGitService(EasyGitService easyGitService) {
         this.easyGitService = easyGitService;
+    }
+
+    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+        this.easyCoreHelper = easyCoreHelper;
+    }
+
+    public void setConfigurationService(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
     }
 }
