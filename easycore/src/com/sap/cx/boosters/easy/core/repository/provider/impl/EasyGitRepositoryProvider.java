@@ -37,7 +37,13 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
     /**
      * The constant REPOSITORY_HASH_PROPERTY_KEY_PATTERN
      */
-    public static final String REPOSITORY_HASH_PROPERTY_KEY_PATTERN = "easy.repository.%s.hash";
+    public static final String REPOSITORY_HASH_PROPERTY_KEY_PATTERN = "easy.repository.checkhash.repo.%s.hash";
+
+    /**
+     * The constant REPOSITORY_HASH_PROPERTY_KEY_PATTERN
+     */
+    public static final String REPOSITORY_CHECKHASH_ENABLED = "easy.repository.checkhash.enabled";
+
 
     /**
      * The instance of {@link EasyGitService}
@@ -88,7 +94,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
         try {
             return hashDirectory(Path.of(easyCoreHelper.getRepositoryBaseDirectory(), gitRepository.getLocation()).toString());
-        }catch (IOException | NoSuchAlgorithmException exception){
+        } catch (IOException | NoSuchAlgorithmException exception) {
             throw new EasyCoreException("Error occurred while calculating has for repository", exception);
         }
     }
@@ -119,14 +125,18 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
 
     @Override
     public <T> boolean isRepositoryHashValid(T repository) {
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
-        try {
-            String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
-            String configuredRepositoryHash = configurationService.getConfiguration().getString(String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()));
-            return Objects.equals(calculatedRepositoryHash, configuredRepositoryHash);
-        }catch (EasyCoreException exception){
-            LOG.error("Failed to calculate repository hash.", exception);
-            return false;
+        if (configurationService.getConfiguration().getBoolean(REPOSITORY_CHECKHASH_ENABLED, false)) {
+            EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
+            try {
+                String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
+                String configuredRepositoryHash = configurationService.getConfiguration().getString(String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()));
+                return Objects.equals(calculatedRepositoryHash, configuredRepositoryHash);
+            } catch (EasyCoreException exception) {
+                LOG.error("Failed to calculate repository hash.", exception);
+                return false;
+            }
+        } else {
+            return true;
         }
     }
 

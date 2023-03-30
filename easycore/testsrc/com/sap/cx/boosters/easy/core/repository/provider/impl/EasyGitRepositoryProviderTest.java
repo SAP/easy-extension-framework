@@ -122,6 +122,20 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
     }
 
     @Test
+    public void isRepositoryHashValid_HashDisabled() throws EasyCoreException {
+        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository"));
+        assertNotNull(repositories);
+        assertFalse(repositories.isEmpty());
+        assertEquals(1, repositories.size());
+        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
+        easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
+
+        configurationService.getConfiguration().setProperty(EasyGitRepositoryProvider.REPOSITORY_CHECKHASH_ENABLED, false);
+
+        assertTrue(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
+    }
+
+    @Test
     public void isRepositoryHashValid_InvalidHash() throws EasyCoreException {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository"));
         assertNotNull(repositories);
@@ -131,8 +145,9 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
         configurationService.getConfiguration().setProperty(String.format(EasyGitRepositoryProvider.REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()), "unknown");
+        configurationService.getConfiguration().setProperty(EasyGitRepositoryProvider.REPOSITORY_CHECKHASH_ENABLED, true);
 
-        easyGitRepositoryProvider.isRepositoryHashValid(gitRepository);
+        assertFalse(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
     }
 
     @Test
@@ -147,7 +162,8 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         String calculatedHash = easyGitRepositoryProvider.calculateRepositoryHash(gitRepository);
 
         configurationService.getConfiguration().setProperty(String.format(EasyGitRepositoryProvider.REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()), calculatedHash);
+        configurationService.getConfiguration().setProperty(EasyGitRepositoryProvider.REPOSITORY_CHECKHASH_ENABLED, true);
 
-        easyGitRepositoryProvider.isRepositoryHashValid(gitRepository);
+        assertTrue(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
     }
 }
