@@ -5,7 +5,6 @@
 package com.sap.cx.boosters.easy.core.repository.provider;
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 
 /**
  * The interface Easy repository provider.
@@ -16,7 +15,6 @@ public interface EasyRepositoryProvider {
      *
      * @param <T>        the type parameter
      * @param repository the repository
-     *
      * @throws EasyCoreException the easy core exception
      */
     <T> void getLatestFromRepository(T repository) throws EasyCoreException;
@@ -26,7 +24,6 @@ public interface EasyRepositoryProvider {
      *
      * @param <T>        the type parameter
      * @param repository the repository
-     *
      * @throws EasyCoreException the easy core exception
      */
     <T> void validateRepository(T repository) throws EasyCoreException;
@@ -34,9 +31,7 @@ public interface EasyRepositoryProvider {
     /**
      * Gets repository version.
      *
-     * @param <T>      the type parameter
      * @param location the location
-     *
      * @return the repository version
      */
     String getRepositoryVersion(String location);
@@ -46,7 +41,6 @@ public interface EasyRepositoryProvider {
      *
      * @param <T>        the type parameter
      * @param repository the repository
-     *
      * @return the repository hash
      * @throws EasyCoreException the easy core exception
      */
@@ -57,7 +51,6 @@ public interface EasyRepositoryProvider {
      *
      * @param <T>        the type parameter
      * @param repository the repository
-     *
      * @return true if repository hash is valid
      */
     <T> boolean isRepositoryHashValid(T repository);
