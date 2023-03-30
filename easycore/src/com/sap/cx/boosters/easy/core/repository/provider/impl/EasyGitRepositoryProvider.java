@@ -6,18 +6,20 @@ package com.sap.cx.boosters.easy.core.repository.provider.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.git.EasyGitService;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
-import com.sap.cx.boosters.easy.core.git.EasyGitService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.model.ModelContextUtils;
 import org.apache.commons.codec.digest.MessageDigestAlgorithms;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.DigestUtils;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;

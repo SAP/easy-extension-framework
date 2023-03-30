@@ -35,7 +35,6 @@ public interface EasyExtensionService {
      * @param repoCode    the repository code
      * @param extensionId the extension id
      * @param parameters  the action parameters
-     *
      * @throws EasyCoreException if installation fails
      */
     void installExtension(String repoCode, String extensionId, EasyExtensionActionParameters parameters) throws EasyCoreException;
@@ -45,7 +44,6 @@ public interface EasyExtensionService {
      *
      * @param extension  the extension
      * @param parameters the action parameters
-     *
      * @throws EasyCoreException if installation fails
      */
     void installExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException;
@@ -56,7 +54,6 @@ public interface EasyExtensionService {
      * @param repoCode    the repository code
      * @param extensionId the extension id
      * @param parameters  the action parameters
-     *
      * @throws EasyCoreException if uninstallation fails
      */
     void uninstallExtension(String repoCode, String extensionId, EasyExtensionActionParameters parameters) throws EasyCoreException;
@@ -66,7 +63,6 @@ public interface EasyExtensionService {
      *
      * @param extension  the extension
      * @param parameters the action parameters
-     *
      * @throws EasyCoreException if uninstallation fails
      */
     void uninstallExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException;
@@ -76,15 +72,14 @@ public interface EasyExtensionService {
      *
      * @param repository  the repository code
      * @param extensionId the extension id
-     *
      * @return the extension by repository code and extension id
-     *
      * @throws EasyCoreException if an error occurs while retrieving the easy extension
      */
     EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repository, String extensionId) throws EasyCoreException;
 
     /**
      * Retrieves the list of already installed extensions across repositories
+     *
      * @return list of already installed extensions
      */
     List<EasyExtension> getInstalledExtensions();
