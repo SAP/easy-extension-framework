@@ -107,7 +107,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
         gitRepository.setLocation("unknown");
-        easyGitRepositoryProvider.calculateRepositoryHash(gitRepository)
+        easyGitRepositoryProvider.calculateRepositoryHash(gitRepository);
     }
 
     @Test
