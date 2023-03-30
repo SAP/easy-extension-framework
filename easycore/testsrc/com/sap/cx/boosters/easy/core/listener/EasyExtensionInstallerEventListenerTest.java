@@ -88,9 +88,9 @@ public class EasyExtensionInstallerEventListenerTest {
         doReturn(EasyEventType.UPDATE_REPOSITORY).when(event).getEventType();
         doReturn(repository.getCode()).when(event).getRepoCode();
 
-        doNothing().when(easyInstaller).updateRepository(anyString());
+        doNothing().when(easyInstaller).updateRepositoryOnCurrentNode(anyString());
         eventListener.onApplicationEvent(event);
-        verify(easyInstaller, atLeastOnce()).updateRepository(event.getRepoCode());
+        verify(easyInstaller, atLeastOnce()).updateRepositoryOnCurrentNode(event.getRepoCode());
     }
 
 }
