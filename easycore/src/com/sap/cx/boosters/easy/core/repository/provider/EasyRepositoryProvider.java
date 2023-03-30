@@ -40,4 +40,25 @@ public interface EasyRepositoryProvider {
      * @return the repository version
      */
     String getRepositoryVersion(String location);
+
+    /**
+     * Gets repository hash.
+     *
+     * @param <T>        the type parameter
+     * @param repository the repository
+     *
+     * @return the repository hash
+     * @throws EasyCoreException the easy core exception
+     */
+    <T> String calculateRepositoryHash(T repository) throws EasyCoreException;
+
+    /**
+     * Validates repository hash.
+     *
+     * @param <T>        the type parameter
+     * @param repository the repository
+     *
+     * @return true if repository hash is valid
+     */
+    <T> boolean isRepositoryHashValid(T repository);
 }
