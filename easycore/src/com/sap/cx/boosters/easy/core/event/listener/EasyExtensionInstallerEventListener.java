@@ -56,7 +56,7 @@ public class EasyExtensionInstallerEventListener extends AbstractEventListener<E
         }
         try {
             if (eventType.equals(EasyEventType.UPDATE_REPOSITORY)) {
-                easyInstaller.updateRepository(event.getRepoCode());
+                easyInstaller.updateRepositoryOnCurrentNode(event.getRepoCode());
             } else if (eventType == EasyEventType.INSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
                         .withInitScriptEnabled(true).withInitPropertiesEnabled(true)
