@@ -25,6 +25,12 @@ public interface EasyInstaller {
      */
     void updateRepository(String code) throws EasyCoreException;
 
+
+    /**
+     * updates the repository to latest from remote location on current node
+     * @param code the repository code
+     * @throws EasyCoreException if repository update fails
+     */
     void updateRepositoryOnCurrentNode(String code) throws EasyCoreException;
 
     /**
