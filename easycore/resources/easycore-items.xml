@@ -54,6 +54,11 @@
                     <description>location of the pulled repository</description>
                     <persistence type="property"/>
                 </attribute>
+                <attribute type="java.lang.String" qualifier="checksumHash">
+                    <description>Checksum hash of the pulled repository</description>
+                    <persistence type="dynamic" attributeHandler="easyRepositoryChecksumHashAttributeHandler"/>
+                    <modifiers search="false" write="false"/>
+                </attribute>
             </attributes>
             <indexes>
                 <index name="easyrepository_code_uk" unique="true">

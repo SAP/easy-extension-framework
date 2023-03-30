@@ -66,6 +66,7 @@
                 </editorArea:essentials>
                 <editorArea:tab name="hmc.properties">
                     <editorArea:section name="easy.backoffice.validation">
+                        <editorArea:attribute qualifier="checksumHash"/>
                         <editorArea:attribute qualifier="validated"/>
                     </editorArea:section>
                     <editorArea:section name="easy.backoffice.location">

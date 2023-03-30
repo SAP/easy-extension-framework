@@ -91,11 +91,15 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
 
     @Override
     public <T> String calculateRepositoryHash(T repository) throws EasyCoreException {
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
-        try {
-            return hashDirectory(Path.of(easyCoreHelper.getRepositoryBaseDirectory(), gitRepository.getLocation()).toString());
-        } catch (IOException | NoSuchAlgorithmException exception) {
-            throw new EasyCoreException("Error occurred while calculating has for repository", exception);
+        if (configurationService.getConfiguration().getBoolean(REPOSITORY_CHECKHASH_ENABLED, false)) {
+            EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
+            try {
+                return hashDirectory(Path.of(easyCoreHelper.getRepositoryBaseDirectory(), gitRepository.getLocation()).toString());
+            } catch (IOException | NoSuchAlgorithmException exception) {
+                throw new EasyCoreException("Error occurred while calculating has for repository", exception);
+            }
+        } else {
+            return null;
         }
     }
 
