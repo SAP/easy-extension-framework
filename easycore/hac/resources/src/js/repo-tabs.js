@@ -56,7 +56,7 @@ export default class RepoTabs extends LitElement {
         if (res.ok) {
           const data = await res.json();
           this.repoList = data || [];
-          console.log(data);
+          console.debug(data);
           return Promise.resolve();
         }
         const data = res.text();
@@ -65,7 +65,8 @@ export default class RepoTabs extends LitElement {
       })
       .catch((error) => {
         console.error(error);
-        return Promise.reject(error);
+        hac.global.error(error);
+        return Promise.resolve();
       });
   }
 
@@ -89,20 +90,15 @@ export default class RepoTabs extends LitElement {
         if (res.ok) {
           this.busy = false;
           hac.global.notify(data);
-          return Promise.resolve();
-        }
-        this.validated = false;
+        } else{
+          this.validated = false;
         this.busy = false;
         const error = data || res.status;
         hac.global.error(error);
-        return Promise.reject(error);
-      })
-      .then(() => {
-        this.getRepositories();
-        return Promise.resolve();
+      }
+        return this.getRepositories();
       })
       .catch((error) => {
-        console.error(error);
         this.busy = false;
         hac.global.error('Error in communication with server');
         return Promise.reject(error);
