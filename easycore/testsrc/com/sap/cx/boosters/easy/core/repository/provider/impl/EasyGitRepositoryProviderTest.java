@@ -109,6 +109,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertEquals(1, repositories.size());
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
+        configurationService.getConfiguration().setProperty(EasyGitRepositoryProvider.REPOSITORY_CHECKHASH_ENABLED, "true");
         assertNotNull(easyGitRepositoryProvider.calculateRepositoryHash(gitRepository));
     }
 
@@ -150,10 +151,9 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
-        String calculatedHash = easyGitRepositoryProvider.calculateRepositoryHash(gitRepository);
-
-        configurationService.getConfiguration().setProperty(String.format(EasyGitRepositoryProvider.REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()), calculatedHash);
         configurationService.getConfiguration().setProperty(EasyGitRepositoryProvider.REPOSITORY_CHECKHASH_ENABLED, "true");
+        String calculatedHash = easyGitRepositoryProvider.calculateRepositoryHash(gitRepository);
+        configurationService.getConfiguration().setProperty(String.format(EasyGitRepositoryProvider.REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()), calculatedHash);
 
         assertTrue(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
     }
