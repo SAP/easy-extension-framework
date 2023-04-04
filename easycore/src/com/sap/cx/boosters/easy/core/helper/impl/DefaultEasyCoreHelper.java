@@ -13,20 +13,23 @@ import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.util.Utilities;
 import groovy.json.JsonSlurper;
+import org.apache.commons.codec.digest.MessageDigestAlgorithms;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.groovy.json.internal.LazyMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.DigestUtils;
 
 import javax.validation.constraints.NotBlank;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -172,6 +175,31 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public String sanitize(@NotBlank final String input) {
         return Optional.ofNullable(input).map(i -> i.replaceAll("[^A-Za-z0-9]", "")).orElse(UUID.randomUUID().toString());
+    }
+
+    @Override
+    public String getHashForDirectory(String path) throws IOException, NoSuchAlgorithmException {
+        MessageDigest md = MessageDigest.getInstance(MessageDigestAlgorithms.SHA_256);
+        traverseDirectory(path, md);
+        byte[] hashBytes = md.digest();
+        return DigestUtils.md5DigestAsHex(hashBytes);
+    }
+
+    private void traverseDirectory(String path, MessageDigest md) throws IOException {
+        File file = new File(path);
+        if (file.isDirectory()) {
+            for (File subFile : Objects.requireNonNull(file.listFiles())) {
+                traverseDirectory(subFile.getAbsolutePath(), md);
+            }
+        } else {
+            try (InputStream is = new FileInputStream(file)) {
+                byte[] buffer = new byte[1024];
+                int numRead;
+                while ((numRead = is.read(buffer)) != -1) {
+                    md.update(buffer, 0, numRead);
+                }
+            }
+        }
     }
 
     /**

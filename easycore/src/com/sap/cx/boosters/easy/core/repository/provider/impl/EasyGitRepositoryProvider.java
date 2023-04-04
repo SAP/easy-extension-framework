@@ -7,7 +7,6 @@ package com.sap.cx.boosters.easy.core.repository.provider.impl;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.git.EasyGitService;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -17,12 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.DigestUtils;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.Charset;
-import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Objects;
@@ -51,11 +45,6 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
      * The instance of {@link EasyGitService}
      */
     private EasyGitService easyGitService;
-
-    /**
-     * The instance of {@link EasyCoreHelper}
-     */
-    private EasyCoreHelper easyCoreHelper;
 
     /**
      * The instance of {@link ConfigurationService}
@@ -119,33 +108,9 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
         return DigestUtils.md5DigestAsHex(md.digest());
     }
 
-    private void updateMessageDigestForString(MessageDigest md, String value){
-        if(null!=value){
+    private void updateMessageDigestForString(MessageDigest md, String value) {
+        if (null != value) {
             md.update(value.getBytes(Charset.defaultCharset()));
-        }
-    }
-
-    private String getHashForDirectory(String path) throws IOException, NoSuchAlgorithmException {
-        MessageDigest md = MessageDigest.getInstance(MessageDigestAlgorithms.SHA_256);
-        traverseDirectory(path, md);
-        byte[] hashBytes = md.digest();
-        return DigestUtils.md5DigestAsHex(hashBytes);
-    }
-
-    private void traverseDirectory(String path, MessageDigest md) throws IOException {
-        File file = new File(path);
-        if (file.isDirectory()) {
-            for (File subFile : Objects.requireNonNull(file.listFiles())) {
-                traverseDirectory(subFile.getAbsolutePath(), md);
-            }
-        } else {
-            try (InputStream is = new FileInputStream(file)) {
-                byte[] buffer = new byte[1024];
-                int numRead;
-                while ((numRead = is.read(buffer)) != -1) {
-                    md.update(buffer, 0, numRead);
-                }
-            }
         }
     }
 
@@ -173,10 +138,6 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
      */
     public void setEasyGitService(EasyGitService easyGitService) {
         this.easyGitService = easyGitService;
-    }
-
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
     }
 
     public void setConfigurationService(ConfigurationService configurationService) {
