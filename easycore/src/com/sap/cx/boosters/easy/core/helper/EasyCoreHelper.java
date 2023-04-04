@@ -10,6 +10,8 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 
 import javax.validation.constraints.NotBlank;
 import java.io.File;
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
 
 /**
@@ -103,4 +105,13 @@ public interface EasyCoreHelper {
      * @return the string
      */
     String sanitize(@NotBlank String input);
+
+    /**
+     * Generates hash for a directory
+     * @param path the directory path
+     * @return the hash for the directory
+     * @throws IOException if problem accessing the directory
+     * @throws NoSuchAlgorithmException if the algorithm is not found
+     */
+    String getHashForDirectory(String path) throws IOException, NoSuchAlgorithmException;
 }
