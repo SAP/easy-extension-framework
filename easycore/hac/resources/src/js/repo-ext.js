@@ -55,7 +55,7 @@ export default class RepoExt extends LitElement {
         if (res.ok) {
           const data = await res.json();
           this.extensions = data || [];
-          console.log(data);
+          console.debug(data);
           return Promise.resolve();
         }
         const data = res.text();
@@ -82,19 +82,14 @@ export default class RepoExt extends LitElement {
         if (res.ok) {
           this.busy = false;
           hac.global.notify(data);
-          return Promise.resolve();
+        } else {
+          this.busy = false;
+          const error = data || res.status;
+          hac.global.error(error);
         }
-        this.busy = false;
-        const error = data || res.status;
-        hac.global.error(error);
-        return Promise.reject(error);
-      })
-      .then(() => {
-        this.getExtensions();
-        return Promise.resolve();
+        return this.getExtensions();
       })
       .catch((error) => {
-        console.error(error);
         this.busy = false;
         hac.global.error('Error in communication with server.');
         return Promise.reject(error);
