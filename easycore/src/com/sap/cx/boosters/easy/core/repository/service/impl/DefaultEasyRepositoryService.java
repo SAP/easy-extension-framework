@@ -163,7 +163,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     public void validateRepositoryHash(String code) throws EasyCoreException{
         EasyRepositoryModel repository = getRepositoryByCode(code);
         if(!getRepositoryProvider(repository.getItemtype()).isRepositoryHashValid(repository)){
-            throw new EasyCoreException("Cannon perform the action due to invalid repository state. Please fix the repository security before installation.");
+            throw new EasyCoreException("Cannot perform the action due to invalid repository state. Please fix the repository security before installation.");
         }
     }
 

@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.apache.commons.codec.digest.MessageDigestAlgorithms;
+import org.apache.commons.lang3.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.DigestUtils;
@@ -20,6 +21,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -91,15 +93,39 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
 
     @Override
     public <T> String calculateRepositoryHash(T repository) throws EasyCoreException {
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
-        try {
-            return hashDirectory(Path.of(easyCoreHelper.getRepositoryBaseDirectory(), gitRepository.getLocation()).toString());
-        } catch (IOException | NoSuchAlgorithmException exception) {
-            throw new EasyCoreException("Error occurred while calculating has for repository", exception);
+        if (configurationService.getConfiguration().getBoolean(REPOSITORY_CHECKHASH_ENABLED, false)) {
+            EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
+            try {
+                return getHashForGitRepositoryModel(gitRepository);
+            } catch (NoSuchAlgorithmException exception) {
+                throw new EasyCoreException("Error occurred while calculating has for repository", exception);
+            }
+        } else {
+            return null;
         }
     }
 
-    private String hashDirectory(String path) throws IOException, NoSuchAlgorithmException {
+    private String getHashForGitRepositoryModel(EasyGitRepositoryModel model) throws NoSuchAlgorithmException {
+        MessageDigest md = MessageDigest.getInstance(MessageDigestAlgorithms.SHA_256);
+
+        updateMessageDigestForString(md, model.getCode());
+        updateMessageDigestForString(md, model.getName());
+        updateMessageDigestForString(md, model.getUrl());
+        updateMessageDigestForString(md, model.getBranch());
+        updateMessageDigestForString(md, model.getLogin());
+        updateMessageDigestForString(md, model.getSecret());
+        updateMessageDigestForString(md, BooleanUtils.toStringTrueFalse(model.getValidated()));
+
+        return DigestUtils.md5DigestAsHex(md.digest());
+    }
+
+    private void updateMessageDigestForString(MessageDigest md, String value){
+        if(null!=value){
+            md.update(value.getBytes(Charset.defaultCharset()));
+        }
+    }
+
+    private String getHashForDirectory(String path) throws IOException, NoSuchAlgorithmException {
         MessageDigest md = MessageDigest.getInstance(MessageDigestAlgorithms.SHA_256);
         traverseDirectory(path, md);
         byte[] hashBytes = md.digest();

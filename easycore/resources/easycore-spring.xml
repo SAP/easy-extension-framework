@@ -361,4 +361,8 @@
     <util:list id="easyExtensionUninstallTaskHooks"
                value-type="com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook"/>
 
+    <bean id="easyRepositoryChecksumHashAttributeHandler" class="com.sap.cx.boosters.easy.core.repository.handler.EasyRepositoryChecksumHashAttributeHandler">
+        <property name="easyRepositoryService" ref="easyRepositoryService"/>
+    </bean>
+
 </beans>
