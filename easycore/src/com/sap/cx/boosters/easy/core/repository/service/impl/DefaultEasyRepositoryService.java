@@ -54,7 +54,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     @Override
     public void updateRepository(String code) throws EasyCoreException {
-
+        this.validateRepositoryHash(code);
         final EasyRepositoryModel repository = getRepositoryByCode(code);
         var provider = getRepositoryProvider(repository.getItemtype());
         provider.getLatestFromRepository(repository);
