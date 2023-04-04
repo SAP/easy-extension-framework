@@ -131,7 +131,7 @@ public class EasyRepositoryController {
             easyInstaller.updateRepository(code);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while updating repository from remote!!", exception);
-            return ResponseEntity.internalServerError().body("Error occurred while updating repository from remote!!");
+            return ResponseEntity.internalServerError().body(exception.getMessage());
         }
         return ResponseEntity.ok("Repository has been updated from remote successfully.");
     }
@@ -151,7 +151,7 @@ public class EasyRepositoryController {
             easyInstaller.install(repoCode, id);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while installing extension!!", exception);
-            return ResponseEntity.internalServerError().body("Error occurred while installing extension!!");
+            return ResponseEntity.internalServerError().body(exception.getMessage());
         }
         return ResponseEntity.ok("Extension installed successfully.");
     }
@@ -171,7 +171,7 @@ public class EasyRepositoryController {
             easyInstaller.reinstall(repoCode, id);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while reinstalling extension!!", exception);
-            return ResponseEntity.internalServerError().body("Error occurred while installing extension!!");
+            return ResponseEntity.internalServerError().body(exception.getMessage());
         }
         return ResponseEntity.ok("Extension re-installed successfully.");
     }
@@ -192,7 +192,7 @@ public class EasyRepositoryController {
             easyInstaller.uninstall(repoCode, id);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while uninstalling extension!!", exception);
-            return ResponseEntity.internalServerError().body("Error occurred while uninstalling extension!!");
+            return ResponseEntity.internalServerError().body(exception.getMessage());
         }
         return ResponseEntity.ok("Extension uninstalled successfully.");
     }
