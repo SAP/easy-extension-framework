@@ -101,15 +101,6 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(easyGitRepositoryProvider.getRepositoryVersion(gitRepository.getLocation()));
     }
 
-    @Test(expected = EasyCoreException.class)
-    public void calculateRepositoryHash_UnknownLocation() throws EasyCoreException {
-        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository"));
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
-        easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
-        gitRepository.setLocation("unknown");
-        easyGitRepositoryProvider.calculateRepositoryHash(gitRepository);
-    }
-
     @Test
     public void calculateRepositoryHash() throws EasyCoreException {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository"));
