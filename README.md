@@ -1,7 +1,7 @@
-# Easy Extensibility Framework
+# Easy Extension Framework
 
 ## Overview
-Easy extension framework is a lightweight framework to create *Runtime Add-ons* for SAP Commerce Cloud.
+*Easy* is a lightweight framework to create *Runtime Add-ons* for SAP Commerce Cloud.
 
 The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud project by improving development productivity and developer experience.
 
