@@ -69,17 +69,6 @@ A deployment of an *Easy extension* consists on the following operations:
 
 <img src="./hac_easy_tabs.png"  width="600">
 
-**Developer tip**
-
-During the development of an Easy extension, you may not want to execute all these operations but maybe only the one that are required so it accelerates the deployment.
-Below is a Groovy script that pulls the repository and reloads beans only for *helloworld* extension:
-```Groovy
-repoCode = "easy-extension-samples";
-extensionId = "helloworld";
-
-easyInstaller.updateRepository(repoCode);
-easyInstaller.reinstall(repoCode, extensionId);
-```
 
 ## Easy extension
 
