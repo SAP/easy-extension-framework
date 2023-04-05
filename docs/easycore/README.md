@@ -35,7 +35,7 @@ Here you can find list of all configured repositories. To add new one, use stand
 
 <img src="./bo_repo_wizard.png"  width="600">
 
-There is button `Validate`, which will check if GIT configuration is valid. After confirmation it will save data, otherwise shows error.
+There is button `Finish`, which will check if GIT configuration is valid. After confirmation it will save data, otherwise shows error.
 
 | Property      | Info       | Comments      |
 | ------------- | ------------- | ------------- |
