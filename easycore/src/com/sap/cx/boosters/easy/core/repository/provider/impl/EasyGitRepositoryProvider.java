@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.repository.provider.impl;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.git.EasyGitService;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -36,12 +37,6 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
     public static final String REPOSITORY_HASH_PROPERTY_KEY_PATTERN = "easy.repository.checkhash.repo.%s.hash";
 
     /**
-     * The constant REPOSITORY_HASH_PROPERTY_KEY_PATTERN
-     */
-    public static final String REPOSITORY_CHECKHASH_ENABLED = "easy.repository.checkhash.enabled";
-
-
-    /**
      * The instance of {@link EasyGitService}
      */
     private EasyGitService easyGitService;
@@ -50,6 +45,8 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
      * The instance of {@link ConfigurationService}
      */
     private ConfigurationService configurationService;
+
+    private EasyCoreHelper easyCoreHelper;
 
     @Override
     public <T> void getLatestFromRepository(T repository) throws EasyCoreException {
@@ -82,7 +79,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
 
     @Override
     public <T> String calculateRepositoryHash(T repository) throws EasyCoreException {
-        if (configurationService.getConfiguration().getBoolean(REPOSITORY_CHECKHASH_ENABLED, false)) {
+        if (easyCoreHelper.isRepositoryHashChecksumEnabled()) {
             EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
             try {
                 return getHashForGitRepositoryModel(gitRepository);
@@ -116,7 +113,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
 
     @Override
     public <T> boolean isRepositoryHashValid(T repository) {
-        if (configurationService.getConfiguration().getBoolean(REPOSITORY_CHECKHASH_ENABLED, false)) {
+        if (easyCoreHelper.isRepositoryHashChecksumEnabled()) {
             EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
             try {
                 String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
@@ -142,5 +139,9 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
 
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
+    }
+
+    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+        this.easyCoreHelper = easyCoreHelper;
     }
 }

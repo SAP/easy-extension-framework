@@ -12,11 +12,6 @@
 
     <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup"/>
 
-<!--    <bean class="com.sap.cx.boosters.easy.core.tenant.startup.EasyExecuteOnStartup" init-method="execute">-->
-
-<!--        <property name="easyInstaller" ref="easyInstaller"/>-->
-<!--    </bean>-->
-
     <alias name="defaultEasyGitService" alias="easyGitService"/>
     <bean id="defaultEasyGitService"
           class="com.sap.cx.boosters.easy.core.git.impl.DefaultEasyGitService">
@@ -60,6 +55,8 @@
     <bean id="defaultEasyCoreHelper" class="com.sap.cx.boosters.easy.core.helper.impl.DefaultEasyCoreHelper">
         <property name="configurationService" ref="configurationService"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
+        <property name="ccv2ExtensionIdentifier" value="#{configurationService.configuration.getString('ccv2.extension.identifier', 'ccv2internal')}"/>
+        <property name="repositoryHashChecksumEnabled" value="#{configurationService.configuration.getBoolean('easy.repository.checkhash.enabled', true)}"/>
     </bean>
 
     <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
@@ -122,6 +119,7 @@
           class="com.sap.cx.boosters.easy.core.repository.provider.impl.EasyGitRepositoryProvider">
         <property name="easyGitService" ref="easyGitService"/>
         <property name="configurationService" ref="configurationService"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
     <bean id="easyLocalRepositoryProvider"

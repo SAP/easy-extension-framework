@@ -64,7 +64,7 @@ public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
 
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
-        return parameters.isInitPropertiesEnabled() || parameters.isStartup();
+        return parameters.isInitPropertiesEnabled() || parameters.isStartup() || parameters.isReinstall();
     }
 
     /**

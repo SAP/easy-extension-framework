@@ -18,7 +18,11 @@ import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -26,6 +30,8 @@ import java.util.stream.Collectors;
  * The default implementation of {@link EasyRepositoryService}
  */
 public class DefaultEasyRepositoryService implements EasyRepositoryService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyRepositoryService.class);
 
     /**
      * The instance of {@link GenericDao} for {@link EasyRepositoryModel}
@@ -53,13 +59,15 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     private Converter<EasyRepositoryModel, EasyRepository> repositoryModelToDomainConverter;
 
     @Override
-    public void updateRepository(String code) throws EasyCoreException {
+    public void updateRepository(String code, boolean updateInDB) throws EasyCoreException {
         this.validateRepositoryHash(code);
         final EasyRepositoryModel repository = getRepositoryByCode(code);
         var provider = getRepositoryProvider(repository.getItemtype());
         provider.getLatestFromRepository(repository);
         List<EasyExtension> easyExtensions = easyCoreHelper.parseEasyExtensions(repository);
-        this.updateRepository(repository, easyExtensions);
+        if(updateInDB) {
+            this.updateRepository(repository, easyExtensions);
+        }
     }
 
     /**
@@ -89,11 +97,44 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
             model.setDescription(domain.getDescription());
             model.setGroovyMainPath(domain.getGroovyMainPath());
             model.setGroovyTestPath(domain.getGroovyTestPath());
+            model.setOrphaned(false);
             model.setRepository(repo);
+            try {
+                domain.setRepoCode(repo.getCode());
+                model.setRepoVersionHash(easyCoreHelper.getHashForDirectory(easyCoreHelper.getRepositoryDirectory(domain)));
+            }catch (IOException | NoSuchAlgorithmException exception){
+                LOG.error("Couldn't calculate repository version hash for easy extension '{}'", domain.getId(), exception);
+            }
             return model;
         }).collect(Collectors.toSet());
 
         modelService.saveAll(mExSet);
+
+        // cleanup deleted extensions
+        cleanup(repo, exList);
+    }
+
+    private void cleanup(EasyRepositoryModel repo, List<EasyExtension> exList) {
+        modelService.refresh(repo);
+        List<String> updatedEasyExtensionIds = exList.stream().map(EasyExtension::getId).toList();
+        List<EasyExtensionModel> missingExtensions = repo.getExtensions().stream().filter(ext -> !updatedEasyExtensionIds.contains(ext.getId())).toList();
+        List<EasyExtensionModel> orphanedExtensions = new ArrayList<>();
+        List<EasyExtensionModel> toDelete = new ArrayList<>();
+        missingExtensions.forEach(ext-> {
+            if(ext.getInstalled()) {
+                ext.setOrphaned(true);
+                ext.setAvailableVersion(null);
+                orphanedExtensions.add(ext);
+            }else{
+                toDelete.add(ext);
+            }
+        });
+        if(!orphanedExtensions.isEmpty()) {
+            modelService.saveAll(orphanedExtensions);
+        }
+        if(!toDelete.isEmpty()) {
+            modelService.removeAll(toDelete);
+        }
     }
 
     /**

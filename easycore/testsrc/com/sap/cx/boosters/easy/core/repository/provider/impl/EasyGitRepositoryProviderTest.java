@@ -2,6 +2,7 @@ package com.sap.cx.boosters.easy.core.repository.provider.impl;
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.impl.DefaultEasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
@@ -109,8 +110,13 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertEquals(1, repositories.size());
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
-        configurationService.getConfiguration().setProperty(EasyGitRepositoryProvider.REPOSITORY_CHECKHASH_ENABLED, "true");
+        setCheckHashValidation(true);
         assertNotNull(easyGitRepositoryProvider.calculateRepositoryHash(gitRepository));
+    }
+
+    private void setCheckHashValidation(boolean flag) {
+        DefaultEasyCoreHelper defaultEasyCoreHelper = (DefaultEasyCoreHelper) easyCoreHelper;
+        defaultEasyCoreHelper.setRepositoryHashChecksumEnabled(flag);
     }
 
     @Test
@@ -122,8 +128,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
-        configurationService.getConfiguration().setProperty(EasyGitRepositoryProvider.REPOSITORY_CHECKHASH_ENABLED, "false");
-
+        setCheckHashValidation(false);
         assertTrue(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
     }
 
@@ -137,7 +142,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
         configurationService.getConfiguration().setProperty(String.format(EasyGitRepositoryProvider.REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()), "unknown");
-        configurationService.getConfiguration().setProperty(EasyGitRepositoryProvider.REPOSITORY_CHECKHASH_ENABLED, "true");
+        setCheckHashValidation(true);
 
         assertFalse(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
     }
@@ -151,7 +156,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
-        configurationService.getConfiguration().setProperty(EasyGitRepositoryProvider.REPOSITORY_CHECKHASH_ENABLED, "true");
+        setCheckHashValidation(true);
         String calculatedHash = easyGitRepositoryProvider.calculateRepositoryHash(gitRepository);
         configurationService.getConfiguration().setProperty(String.format(EasyGitRepositoryProvider.REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()), calculatedHash);
 

@@ -70,6 +70,9 @@
 		<property name="startup" type="boolean" equals="true">
 			<description>Identifies if the easy extension re-installation is triggered from server startup.</description>
 		</property>
+		<property name="reinstall" type="boolean" equals="true">
+			<description>Identifies if the easy extension is to be re-installed.</description>
+		</property>
 	</bean>
 
 	<enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType">
@@ -127,6 +130,7 @@
 		<property name="groovyMainPath" type="String" equals="true"/>
 		<property name="groovyTestPath" type="String" equals="true"/>
 		<property name="repoCode" type="String" equals="true"/>
+		<property name="orphaned" type="boolean" equals="true"/>
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.EasyExtensionEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">

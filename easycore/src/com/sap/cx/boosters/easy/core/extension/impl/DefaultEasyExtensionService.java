@@ -23,6 +23,9 @@ import org.apache.commons.collections.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.nio.file.Path;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNullStandardMessage;
@@ -106,6 +109,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             LOG.info("Submitting background installation for easy extensions...");
             for (var extension : extensions) {
                 try {
+                    this.validateHash(extension, false, true);
                     this.installExtension(extension, parameters);
                 }catch (Exception exception){
                     LOG.error("Re-installation of Easy extension '{}' from repository '{}' failed on server startup.", extension.getId(), extension.getRepoCode(), exception);
@@ -185,6 +189,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repoCode, String extensionId) throws EasyCoreException {
+        return extensionModelToEntityConverter.convert(getExtensionForRepositoryCodeAndExtensionId(repoCode, extensionId));
+    }
+
+    private EasyExtensionModel getExtensionForRepositoryCodeAndExtensionId(String repoCode, String extensionId) throws EasyCoreException {
         validateParameterNotNullStandardMessage(REPO_CODE, repoCode);
         validateParameterNotNullStandardMessage(EXTENSION_ID, extensionId);
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, repoCode));
@@ -197,7 +205,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         ServicesUtil.validateIfSingleResult(extensions, String.format("No easy extension found with id '%s' in " +
                 "repository '%s'", extensionId, repoCode), String.format("Multiple extensions found with code" +
                 "'%s' in repository '%s'", extensionId, repoCode));
-        return extensionModelToEntityConverter.convert(extensions.get(0));
+        return extensions.get(0);
     }
 
     @Override
@@ -205,6 +213,42 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(Map.of(EasyExtensionModel.INSTALLED,
                 Boolean.TRUE));
         return CollectionUtils.isEmpty(extensions) ? Collections.emptyList() : Converters.convertAll(extensions, extensionModelToEntityConverter);
+    }
+
+    @Override
+    public void validateHash(EasyExtension extension, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException {
+        try {
+            if (validateRepoVersion) {
+                String extensionDirectoryPath = easyCoreHelper.getRepositoryDirectory(extension);
+                if(!Path.of(extensionDirectoryPath).toFile().exists()){
+                    throw new EasyCoreException("Easy extension '" + extension.getId() + "' is not found. Please update repository.");
+                }
+                String calculatedRepositoryVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
+                String storedRepositoryVersionHash = getExtensionForRepositoryCodeAndExtensionId(extension.getRepoCode(), extension.getId()).getRepoVersionHash();
+                if(!Objects.equals(storedRepositoryVersionHash, calculatedRepositoryVersionHash)){
+                    throw new EasyCoreException("Invalidate extension state. It seems unauthorised modification has been done to the extension files at file system.");
+                }
+            }
+
+            if (validateInstalledVersion) {
+                String extensionDirectoryPath = easyCoreHelper.getInstallationDirectory(extension);
+                if(!Path.of(extensionDirectoryPath).toFile().exists()){
+                    throw new EasyCoreException("Easy extension '" + extension.getId() + "' is not found. Cannot proceed with action!");
+                }
+                String calculatedInstalledVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
+                String storedInstalledVersionHash = getExtensionForRepositoryCodeAndExtensionId(extension.getRepoCode(), extension.getId()).getInstalledVersionHash();
+                if(!Objects.equals(storedInstalledVersionHash, calculatedInstalledVersionHash)){
+                    throw new EasyCoreException("Invalidate extension state. It seems unauthorised modification has been done to the extension files at file system.");
+                }
+            }
+        }catch (IOException | NoSuchAlgorithmException exception){
+            throw new EasyCoreException("Could not calculate hash for easy extension", exception);
+        }
+    }
+
+    @Override
+    public void validateHash(String repoCode, String id, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException {
+        this.validateHash(this.getExtensionByRepositoryCodeAndExtensionId(repoCode, id), validateRepoVersion, validateInstalledVersion);
     }
 
     /**

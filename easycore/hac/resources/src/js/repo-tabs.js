@@ -90,12 +90,12 @@ export default class RepoTabs extends LitElement {
         if (res.ok) {
           this.busy = false;
           hac.global.notify(data);
-        } else{
+        } else {
           this.validated = false;
-        this.busy = false;
-        const error = data || res.status;
-        hac.global.error(error);
-      }
+          this.busy = false;
+          const error = data || res.status;
+          hac.global.error(error);
+        }
         return this.getRepositories();
       })
       .catch((error) => {

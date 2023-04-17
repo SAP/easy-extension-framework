@@ -5,6 +5,9 @@ package com.sap.cx.boosters.easy.core.repository.interceptor;
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryUnableToConnectInterceptorException;
+import com.sap.cx.boosters.easy.core.exception.EasyRepositoryValidationFailedInterceptorException;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
@@ -26,8 +29,13 @@ public class EasyRepositoryValidateInterceptor implements ValidateInterceptor<Ea
      */
     private EasyRepositoryService easyRepositoryService;
 
+    private EasyCoreHelper easyCoreHelper;
+
     @Override
     public void onValidate(final EasyRepositoryModel model, final InterceptorContext ctx) throws InterceptorException {
+        if(model instanceof EasyLocalRepositoryModel && easyCoreHelper.isDeployedOnModelT()){
+            throw new EasyRepositoryValidationFailedInterceptorException("Local repositories are not supported on SAP Commerce Cloud.");
+        }
         try {
             var provider = easyRepositoryService.getRepositoryProvider(model.getItemtype());
             provider.validateRepository(model);

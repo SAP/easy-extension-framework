@@ -24,7 +24,8 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
                 .withIcon(source.getIcon()).withDescription(source.getDescription())
                 .withInstalled(BooleanUtils.isTrue(source.getInstalled()))
                 .withGroovyMainPath(source.getGroovyMainPath()).withGroovyTestPath(source.getGroovyTestPath())
-                .withInit(source.getInit()).withPath(source.getPath()).withRepoCode(source.getRepository().getCode());
+                .withInit(source.getInit()).withPath(source.getPath()).withRepoCode(source.getRepository().getCode())
+                .withOrphaned(BooleanUtils.isTrue(source.getOrphaned()));
     }
 
 }

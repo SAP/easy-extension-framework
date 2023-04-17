@@ -20,6 +20,7 @@ public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyE
     public void onPrepare(EasyExtensionModel extension, InterceptorContext ctx) throws InterceptorException {
         if(ctx.isModified(extension, EasyExtensionModel.INSTALLED) && BooleanUtils.isFalse(extension.getInstalled())){
             extension.setInstalledVersion(null);
+            extension.setInstalledVersionHash(null);
         }
 
         if(ctx.isModified(extension, EasyExtensionModel.INSTALLEDVERSION) && StringUtils.isNotEmpty(extension.getInstalledVersion())){
