@@ -5,6 +5,7 @@ package com.sap.cx.boosters.easyrest.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.MoreObjects;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.cache.EastRestResponseCacheKey;
@@ -52,7 +53,6 @@ public class DefaultEasyRestService implements EasyRestService {
     public static final int INTERNAL_SERVER_ERROR = 500;
     public static final int HTTP_SUCCESS = 200;
     public static final String RESPONSE_CODE = "responseCode";
-    public static final String MODELT = "modelt";
 
     @Autowired
     private EasyRestDao easyrestDaoImpl;
@@ -62,6 +62,9 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Autowired
     private CacheRegionProvider cacheRegionProvider;
+
+    @Autowired
+    private EasyCoreHelper easyCoreHelper;
 
     @Autowired
     private EasyRestExecutionCacheManager cacheManager;
@@ -126,15 +129,11 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Override
     public EasyRestResponse executeByScript(final String script, final EasyRestContext ctx) {
-        if (isDeployedOnModelT()) {
+        if (easyCoreHelper.isDeployedOnModelT()) {
             throw new UnsupportedOperationException("Execute by script is supported only in developer environment.");
         }
         ctx.setScript(script);
         return executeBySpring("easyRestServiceScriptController", ctx);
-    }
-
-    private boolean isDeployedOnModelT() {
-        return Registry.getCurrentTenant().getTenantSpecificExtensionNames().contains(MODELT);
     }
 
     @Override

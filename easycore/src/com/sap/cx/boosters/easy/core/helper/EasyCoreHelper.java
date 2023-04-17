@@ -114,4 +114,8 @@ public interface EasyCoreHelper {
      * @throws NoSuchAlgorithmException if the algorithm is not found
      */
     String getHashForDirectory(String path) throws IOException, NoSuchAlgorithmException;
+
+    boolean isDeployedOnModelT();
+
+    boolean isRepositoryHashChecksumEnabled();
 }

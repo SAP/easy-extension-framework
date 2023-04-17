@@ -27,10 +27,11 @@ public interface EasyRepositoryService {
      * Updates the repository with details of extensions and location
      *
      * @param code the code
+     * @param updateInDB the flag to control update in database
      *
      * @throws EasyCoreException the easy core exception
      */
-    void updateRepository(String code) throws EasyCoreException;
+    void updateRepository(String code, boolean updateInDB) throws EasyCoreException;
 
 
     /**

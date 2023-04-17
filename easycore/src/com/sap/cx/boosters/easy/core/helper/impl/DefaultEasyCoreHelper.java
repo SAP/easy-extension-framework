@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.util.Utilities;
@@ -30,7 +31,6 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_JSON_FILENAME;
@@ -57,6 +57,10 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     private ConfigurationService configurationService;
 
     private DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao;
+
+    private String ccv2ExtensionIdentifier;
+
+    private boolean repositoryHashChecksumEnabled;
 
     @Override
     public String formatVersion(String repositoryVersion, String extensionVersion) {
@@ -130,7 +134,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public List<EasyExtension> parseEasyExtensions(final EasyRepositoryModel repository) throws EasyCoreException {
         try (Stream<Path> paths = Files.list(Path.of(getRepositoryBaseDirectory(), repository.getLocation()))) {
-            return paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).map(this::parseEasyExtension).collect(Collectors.toList());
+            return paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).map(this::parseEasyExtension).toList();
         } catch (IOException exception) {
             throw new EasyCoreException("Unable to list easy extensions...", exception);
         }
@@ -193,13 +197,14 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             }
         } else {
             try (InputStream is = new FileInputStream(file)) {
-                byte[] buffer = new byte[1024];
-                int numRead;
-                while ((numRead = is.read(buffer)) != -1) {
-                    md.update(buffer, 0, numRead);
-                }
+                md.update(is.readAllBytes());
             }
         }
+    }
+
+    @Override
+    public boolean isDeployedOnModelT() {
+        return Registry.getCurrentTenant().getTenantSpecificExtensionNames().contains(ccv2ExtensionIdentifier);
     }
 
     /**
@@ -218,5 +223,18 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
      */
     public void setRepositoryGenericDao(DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
+    }
+
+    public void setCcv2ExtensionIdentifier(String ccv2ExtensionIdentifier) {
+        this.ccv2ExtensionIdentifier = ccv2ExtensionIdentifier;
+    }
+
+    public void setRepositoryHashChecksumEnabled(boolean repositoryHashChecksumEnabled) {
+        this.repositoryHashChecksumEnabled = repositoryHashChecksumEnabled;
+    }
+
+    @Override
+    public boolean isRepositoryHashChecksumEnabled() {
+        return repositoryHashChecksumEnabled;
     }
 }
