@@ -162,7 +162,7 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
         EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.get(0);
-        easyRepositoryService.updateRepository("local-test-repository");
+        easyRepositoryService.updateRepository("local-test-repository", true);
         List<EasyExtension> extensions = easyCoreHelper.parseEasyExtensions(localRepository);
         assertNotNull(extensions);
         assertFalse(extensions.isEmpty());
