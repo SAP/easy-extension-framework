@@ -13,6 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.io.FileFilter;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -38,7 +39,11 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider {
         var sourceDirectory = Path.of(localRepository.getSourceLocation());
         try {
             FileFilter fileFilter = file -> !file.isHidden();
-            FileUtils.copyDirectory(sourceDirectory.toFile(), Path.of(easyCoreHelper.getRepositoryBaseDirectory(), localRepository.getLocation()).toFile(), fileFilter, false);
+            File targetDirectory = Path.of(easyCoreHelper.getRepositoryBaseDirectory(), localRepository.getLocation()).toFile();
+            FileUtils.deleteQuietly(targetDirectory);
+            LOG.info("Copying repository from source location...");
+            FileUtils.copyDirectory(sourceDirectory.toFile(), targetDirectory, fileFilter, false);
+            LOG.info("Copied repository from source location.");
         } catch (IOException e) {
             throw new EasyCoreException("Unable to copy repository from source location.", e);
         }

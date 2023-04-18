@@ -229,6 +229,9 @@
                         <editorArea:attribute qualifier="init" readonly="true"/>
                         <editorArea:attribute qualifier="groovyMainPath" readonly="true"/>
                         <editorArea:attribute qualifier="groovyTestPath" readonly="true"/>
+                        <editorArea:attribute qualifier="orphaned" readonly="true"/>
+                        <editorArea:attribute qualifier="repoVersionHash" readonly="true"/>
+                        <editorArea:attribute qualifier="installedVersionHash" readonly="true"/>
                     </editorArea:section>
                 </editorArea:tab>
             </editorArea:editorArea>

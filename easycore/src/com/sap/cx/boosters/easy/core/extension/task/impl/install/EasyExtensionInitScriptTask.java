@@ -37,7 +37,7 @@ public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask
                 easyExtension.getRepoCode());
         final String initRelativeFilePath = easyExtension.getInit();
         if (StringUtils.isEmpty(initRelativeFilePath)) {
-            LOG.debug("There is no init script configured to import for extension '{}'", easyExtension.getId());
+            LOG.debug("There is no init script configured to execute for extension '{}'", easyExtension.getId());
             return EasyExtensionTaskResult.SUCCESS;
         }
 

@@ -9,6 +9,8 @@ import '@ui5/webcomponents/dist/TableRow';
 import '@ui5/webcomponents/dist/TableCell';
 import '@ui5/webcomponents/dist/Avatar';
 import '@ui5/webcomponents/dist/Icon';
+import '@ui5/webcomponents/dist/Label';
+import '@ui5/webcomponents/dist/Badge';
 import '@ui5/webcomponents-icons/dist/add';
 import '@ui5/webcomponents-icons/dist/synchronize';
 import '@ui5/webcomponents-icons/dist/delete';
@@ -102,7 +104,7 @@ export default class RepoExt extends LitElement {
 
   render() {
     return html`
-      <ui5-table class="ext-table" no-data-text="No Data">
+      <ui5-table class="ext-table" no-data-text="No Data" growing="Scroll">
         <ui5-table-column slot="columns" style="width: 5rem">
           <span style="line-height: 1.4rem">Icon</span>
         </ui5-table-column>
@@ -130,7 +132,10 @@ export default class RepoExt extends LitElement {
                 <img src="${ext.icon}" alt="extension icon" />
               </ui5-avatar>
             </ui5-table-cell>
-            <ui5-table-cell>${ext.name}</ui5-table-cell>
+            <ui5-table-cell>
+              <ui5-label>${ext.name}</ui5-label>
+              ${ext.orphaned ? html`<ui5-badge color-scheme="1">Orphaned</ui5-badge>` : ''}
+            </ui5-table-cell>
             <ui5-table-cell>${ext.description}</ui5-table-cell>
             <ui5-table-cell>${ext.installedVersion}</ui5-table-cell>
             <ui5-table-cell>
@@ -141,7 +146,7 @@ export default class RepoExt extends LitElement {
                   tooltip="Install version ${ext.availableVersion}"
                   @click=${this.buttonClick}
                   accessible-name-ref="lblInstall"
-                  .disabled=${ext.installedVersion === ext.availableVersion}
+                  .disabled=${ext.orphaned || ext.installedVersion === ext.availableVersion}
                   design="${ext.installed ? 'Emphasized' : 'Positive'}"
                   data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
                 ></ui5-button>

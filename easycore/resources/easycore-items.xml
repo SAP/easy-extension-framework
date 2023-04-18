@@ -1,9 +1,77 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 
-<!--
-  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
-  -->
-
+<!DOCTYPE items [
+        <!ELEMENT items (enumtypes|relations|itemtypes)*>
+        <!ATTLIST items
+                xmlns:xsi CDATA #REQUIRED
+                xsi:noNamespaceSchemaLocation CDATA #REQUIRED>
+        <!ELEMENT enumtypes (enumtype)*>
+        <!ELEMENT enumtype (value)*>
+        <!ATTLIST enumtype
+                code CDATA #REQUIRED>
+        <!ELEMENT value (#PCDATA)>
+        <!ATTLIST value
+                code CDATA #IMPLIED>
+        <!ELEMENT relations (relation)*>
+        <!ELEMENT relation (description|sourceElement|targetElement)*>
+        <!ATTLIST relation
+                code CDATA #REQUIRED
+                localized CDATA #REQUIRED
+                autocreate CDATA #REQUIRED>
+        <!ELEMENT description (#PCDATA)>
+        <!ELEMENT sourceElement (modifiers)*>
+        <!ATTLIST sourceElement
+                qualifier CDATA #REQUIRED
+                type CDATA #REQUIRED
+                cardinality CDATA #REQUIRED>
+        <!ELEMENT modifiers (#PCDATA)>
+        <!ATTLIST modifiers
+                encrypted CDATA #IMPLIED
+                initial CDATA #IMPLIED
+                optional CDATA #IMPLIED
+                partof CDATA #IMPLIED
+                read CDATA #IMPLIED
+                search CDATA #IMPLIED
+                unique CDATA #IMPLIED
+                write CDATA #IMPLIED>
+        <!ELEMENT targetElement (modifiers)*>
+        <!ATTLIST targetElement
+                qualifier CDATA #REQUIRED
+                type CDATA #REQUIRED
+                cardinality CDATA #REQUIRED
+                collectiontype CDATA #REQUIRED>
+        <!ELEMENT itemtypes (itemtype)*>
+        <!ELEMENT itemtype (description|deployment|attributes|indexes)*>
+        <!ATTLIST itemtype
+                abstract CDATA #IMPLIED
+                autocreate CDATA #IMPLIED
+                code CDATA #REQUIRED
+                extends CDATA #IMPLIED
+                generate CDATA #IMPLIED>
+        <!ELEMENT deployment (#PCDATA)>
+        <!ATTLIST deployment
+                table CDATA #REQUIRED
+                typecode CDATA #REQUIRED>
+        <!ELEMENT attributes (attribute)*>
+        <!ELEMENT attribute (description|modifiers|persistence|defaultvalue)*>
+        <!ATTLIST attribute
+                qualifier CDATA #REQUIRED
+                type CDATA #REQUIRED>
+        <!ELEMENT persistence (columntype)*>
+        <!ATTLIST persistence
+                attributeHandler CDATA #IMPLIED
+                type CDATA #REQUIRED>
+        <!ELEMENT defaultvalue (#PCDATA)>
+        <!ELEMENT indexes (index)*>
+        <!ELEMENT index (key)*>
+        <!ATTLIST index
+                name CDATA #REQUIRED
+                unique CDATA #IMPLIED>
+        <!ELEMENT key (#PCDATA)>
+        <!ATTLIST key
+                attribute CDATA #REQUIRED>
+        <!ELEMENT columntype (value)*>
+        ]>
 <items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="items.xsd">
 
     <enumtypes>
@@ -35,18 +103,19 @@
             <attributes>
                 <attribute type="java.lang.String" qualifier="code">
                     <description>repository code</description>
-                    <modifiers initial="true" write="false"/>
+                    <modifiers initial="true" write="false" optional="false"/>
                     <persistence type="property"/>
                 </attribute>
                 <attribute type="java.lang.String" qualifier="name">
                     <description>repository name</description>
-                    <modifiers initial="true" write="false"/>
+                    <modifiers initial="true" write="false" optional="false"/>
                     <persistence type="property"/>
                 </attribute>
                 <!-- state -->
                 <attribute type="java.lang.Boolean" qualifier="validated">
                     <description>validation flag for configuration</description>
                     <persistence type="property"/>
+                    <modifiers optional="false"/>
                     <defaultvalue>Boolean.FALSE</defaultvalue>
                 </attribute>
                 <!-- repository location -->
@@ -156,6 +225,22 @@
                     <modifiers optional="false"/>
                     <defaultvalue>Boolean.FALSE</defaultvalue>
                 </attribute>
+                <attribute type="java.lang.String" qualifier="repoVersionHash">
+                    <description>Checksum hash of the extension for repository version</description>
+                    <persistence type="property"/>
+                    <modifiers search="false"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="installedVersionHash">
+                    <description>Checksum hash of the extension for installed version</description>
+                    <persistence type="property"/>
+                    <modifiers search="false"/>
+                </attribute>
+                <attribute type="java.lang.Boolean" qualifier="orphaned">
+                    <description>Has the extension become orphaned (deletion scenario)</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
             </attributes>
             <indexes>
                 <index name="idx_extofrepo" unique="true">
@@ -221,7 +306,7 @@
             </indexes>
         </itemtype>
 
-        <itemtype code="EasyJwtBlackList" generate="true" autocreate="true">
+        <itemtype code="EasyJwtBlackList" generate="true" autocreate="true" >
             <description>Blacklist for easy generated JWTs</description>
             <deployment table="easyjwtblacklist" typecode="22203"/>
             <attributes>

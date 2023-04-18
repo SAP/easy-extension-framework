@@ -87,7 +87,9 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public void updateRepository(String code) throws EasyCoreException {
-        this.updateRepositoryOnCurrentNode(code);
+        LOG.info("Updating repository [{}] from remote...", code);
+        easyRepositoryService.updateRepository(code, true);
+        LOG.info("Updated repository [{}] from remote successfully.", code);
         if (clusterService.isClusteringEnabled()) {
             LOG.info("Dispatching update repository request to other cluster nodes...");
             EasyExtensionEvent event = new EasyExtensionEvent();
@@ -102,7 +104,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     @Override
     public void updateRepositoryOnCurrentNode(String code) throws EasyCoreException {
         LOG.info("Updating repository [{}] from remote...", code);
-        easyRepositoryService.updateRepository(code);
+        easyRepositoryService.updateRepository(code, false);
         LOG.info("Updated repository [{}] from remote successfully.", code);
     }
 
@@ -126,7 +128,8 @@ public class DefaultEasyInstaller implements EasyInstaller {
         String globalDeploymentId = easyExtensionDeploymentIdGenerator.generate().toString();
         EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
                 .withInitImpexEnabled(false).withInitScriptEnabled(true).withInitPropertiesEnabled(true)
-                .withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user);
+                .withLoadBeansEnabled(true).withGlobalEventId(globalDeploymentId).withUserId(user).withReinstall(true);
+        easyExtensionService.validateHash(repositoryCode, extensionId, false, true);
         easyExtensionService.installExtension(repositoryCode, extensionId, parameters);
         LOG.info("Installed easy extension. Repository code '{}', Extension id: '{}'", repositoryCode, extensionId);
         dispatchExtensionEvent(repositoryCode, extensionId, parameters, EasyEventType.INSTALL_EXTENSION);
@@ -163,12 +166,14 @@ public class DefaultEasyInstaller implements EasyInstaller {
     @Override
     public void install(String repositoryCode, String extensionId, EasyExtensionActionParameters parameters) throws EasyCoreException {
         easyRepositoryService.validateRepositoryHash(repositoryCode);
+        easyExtensionService.validateHash(repositoryCode, extensionId, true, false);
         easyExtensionService.installExtension(repositoryCode, extensionId, parameters);
     }
 
     @Override
     public void install(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         easyRepositoryService.validateRepositoryHash(easyExtension.getRepoCode());
+        easyExtensionService.validateHash(easyExtension, true, false);
         easyExtensionService.installExtension(easyExtension, parameters);
     }
 
@@ -211,6 +216,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     @Override
     public void uninstall(final String repositoryCode, final String extensionId,
                           final EasyExtensionActionParameters parameters) throws EasyCoreException {
+        easyExtensionService.validateHash(repositoryCode, extensionId, false, true);
         easyExtensionService.uninstallExtension(repositoryCode, extensionId, parameters);
     }
 
@@ -218,6 +224,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     @Override
     public void uninstall(final EasyExtension easyExtension,
                           final EasyExtensionActionParameters parameters) throws EasyCoreException {
+        easyExtensionService.validateHash(easyExtension, false, true);
         easyExtensionService.uninstallExtension(easyExtension, parameters);
     }
 

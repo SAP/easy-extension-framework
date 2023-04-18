@@ -28,7 +28,7 @@ public class EasyExtensionCloudStorageSynchronizationHook extends AbstractEasyEx
 
     @Override
     protected boolean canHandleAfter(EasyExtension extension, EasyExtensionActionParameters parameters) {
-        return isCloudStorageEnabled() && !parameters.isStartup() && !extension.isInstalled();
+        return isCloudStorageEnabled() && !parameters.isStartup() && !parameters.isReinstall();
     }
 
     @Override
