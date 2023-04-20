@@ -79,7 +79,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
 
     @Override
     public <T> String calculateRepositoryHash(T repository) throws EasyCoreException {
-        if (easyCoreHelper.isRepositoryHashChecksumEnabled()) {
+        if (easyCoreHelper.isEasyCheckHashEnabled()) {
             EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
             try {
                 return getHashForGitRepositoryModel(gitRepository);
@@ -113,7 +113,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
 
     @Override
     public <T> boolean isRepositoryHashValid(T repository) {
-        if (easyCoreHelper.isRepositoryHashChecksumEnabled()) {
+        if (easyCoreHelper.isEasyCheckHashEnabled()) {
             EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
             try {
                 String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
