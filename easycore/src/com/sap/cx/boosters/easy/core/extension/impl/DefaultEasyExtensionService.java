@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easy.core.extension.impl;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.extension.dao.EasyExtensionDao;
 import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
 import com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
@@ -63,7 +64,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     /**
      * The instance of {@link GenericDao} for {@link EasyExtensionModel}
      */
-    private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
+    private EasyExtensionDao easyExtensionGenericDao;
 
     /**
      * The instance of {@link GenericDao} for {@link EasyRepositoryModel}
@@ -205,6 +206,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         ServicesUtil.validateIfSingleResult(extensions, String.format("No easy extension found with id '%s' in " +
                 "repository '%s'", extensionId, repoCode), String.format("Multiple extensions found with code" +
                 "'%s' in repository '%s'", extensionId, repoCode));
+
         return extensions.get(0);
     }
 
@@ -318,20 +320,20 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     /**
-     * Sets easy extension generic dao.
+     * Sets easy extension dao.
      *
      * @param easyExtensionGenericDao the easy extension generic dao
      */
-    public void setEasyExtensionGenericDao(GenericDao<EasyExtensionModel> easyExtensionGenericDao) {
+    public void setEasyExtensionGenericDao(EasyExtensionDao easyExtensionGenericDao) {
         this.easyExtensionGenericDao = easyExtensionGenericDao;
     }
 
     /**
-     * Gets easy extension generic dao.
+     * Gets easy extension dao.
      *
      * @return the easy extension generic dao
      */
-    public GenericDao<EasyExtensionModel> getEasyExtensionGenericDao() {
+    public EasyExtensionDao getEasyExtensionGenericDao() {
         return easyExtensionGenericDao;
     }
 
