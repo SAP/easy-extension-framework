@@ -112,7 +112,7 @@ public class TestSetupUtils {
             FlexibleSearchService flexibleSearchService = Registry.getApplicationContext().getBean("flexibleSearchService", FlexibleSearchService.class);
             oAuthClientDetails = flexibleSearchService.getModelByExample(oAuthClientDetails);
         }catch (ModelNotFoundException ex) {
-            LOG.error(ex.getMessage(),ex);
+            LOG.debug(ex.getMessage(),ex);
             oAuthClientDetails.setClientSecret(EasyRestServiceTest.CLIENT_SECRET);
             oAuthClientDetails.setResourceIds(Collections.singleton("hybris"));
             oAuthClientDetails.setScope(Collections.singleton("basic"));

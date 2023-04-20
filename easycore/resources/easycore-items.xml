@@ -241,6 +241,9 @@
                     <modifiers optional="false"/>
                     <defaultvalue>Boolean.FALSE</defaultvalue>
                 </attribute>
+                <attribute qualifier="priority" type="java.lang.Integer">
+                    <persistence type="property"/>
+                </attribute>
             </attributes>
             <indexes>
                 <index name="idx_extofrepo" unique="true">
