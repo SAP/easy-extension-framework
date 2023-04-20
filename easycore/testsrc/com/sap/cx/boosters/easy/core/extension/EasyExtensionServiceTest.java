@@ -2,6 +2,7 @@ package com.sap.cx.boosters.easy.core.extension;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.extension.dao.EasyExtensionDao;
 import com.sap.cx.boosters.easy.core.extension.impl.DefaultEasyExtensionService;
 import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
@@ -10,13 +11,13 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.bootstrap.annotations.UnitTest;
-import de.hybris.bootstrap.config.SystemConfig;
 import de.hybris.platform.core.model.user.CustomerModel;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.exceptions.AmbiguousIdentifierException;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.internal.dao.SortParameters;
 import de.hybris.platform.servicelayer.user.UserService;
 import de.hybris.platform.util.Utilities;
 import org.junit.Before;
@@ -60,7 +61,7 @@ public class EasyExtensionServiceTest {
     private EasyExtensionActionParameters parameters;
 
     @Mock
-    private GenericDao<EasyRepositoryModel>  repositoryGenericDao;
+    private GenericDao<EasyRepositoryModel> repositoryGenericDao;
 
     @Mock
     private EasyRepositoryModel repository;
@@ -69,13 +70,13 @@ public class EasyExtensionServiceTest {
     private EasyExtensionModel extensionModel;
 
     @Mock
-    private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
+    private EasyExtensionDao easyExtensionGenericDao;
 
     @Mock
     private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
 
     @Before
-    public void setUp(){
+    public void setUp() {
         easyExtensionService = new DefaultEasyExtensionService();
         initMocks(this);
         easyExtensionService.setEasyExtensionInstallationTasks(Collections.singletonList(task));
@@ -99,7 +100,6 @@ public class EasyExtensionServiceTest {
         params.put(EasyExtensionModel.ID, extension.getId());
 
         when(easyExtensionGenericDao.find(params)).thenReturn(Collections.singletonList(extensionModel));
-
         when(easyExtensionGenericDao.find(Map.of(EasyExtensionModel.INSTALLED, Boolean.TRUE))).thenReturn(Collections.singletonList(extensionModel));
 
         when(extensionModelToEntityConverter.convert(extensionModel)).thenReturn(extension);
@@ -484,6 +484,7 @@ public class EasyExtensionServiceTest {
     public void getExtensionByRepositoryCodeNullAndExtensionId() throws EasyCoreException {
         easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(null, "demo");
     }
+
     @Test(expected = AmbiguousIdentifierException.class)
     public void getExtensionByRepositoryCodeAndExtensionIdMultipleRepositories() throws EasyCoreException {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Arrays.asList(repository, repository));
@@ -523,12 +524,13 @@ public class EasyExtensionServiceTest {
         params.put(EasyExtensionModel.REPOSITORY, repository);
         params.put(EasyExtensionModel.ID, "test");
         when(easyExtensionGenericDao.find(params)).thenReturn(Collections.singletonList(extensionModel));
-        EasyExtension easyExtension  = easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test");
+        EasyExtension easyExtension = easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test");
         assertNotNull(easyExtension);
     }
 
     @Test
     public void getInstalledExtensions() {
+        when(easyExtensionGenericDao.find(any(Map.class), any(SortParameters.class))).thenReturn(Collections.singletonList(extensionModel));
         List<EasyExtension> installedExtensions = easyExtensionService.getInstalledExtensions();
         assertNotNull(installedExtensions);
         assertFalse(installedExtensions.isEmpty());
