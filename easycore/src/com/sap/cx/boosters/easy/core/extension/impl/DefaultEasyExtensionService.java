@@ -190,7 +190,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     @Override
-    public EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repoCode, String extensionId) throws EasyCoreException {
+    public EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repoCode, String extensionId) {
         return extensionModelToEntityConverter.convert(getExtensionForRepositoryCodeAndExtensionId(repoCode, extensionId));
     }
 
@@ -221,31 +221,41 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     @Override
     public void validateHash(EasyExtension extension, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException {
         try {
-            if (validateRepoVersion) {
-                String extensionDirectoryPath = easyCoreHelper.getRepositoryDirectory(extension);
-                if(!Path.of(extensionDirectoryPath).toFile().exists()){
-                    throw new EasyCoreException("Easy extension '" + extension.getId() + "' is not found. Please update repository.");
-                }
-                String calculatedRepositoryVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
-                String storedRepositoryVersionHash = getExtensionForRepositoryCodeAndExtensionId(extension.getRepoCode(), extension.getId()).getRepoVersionHash();
-                if(!Objects.equals(storedRepositoryVersionHash, calculatedRepositoryVersionHash)){
-                    throw new EasyCoreException("Invalidate extension state. It seems unauthorised modification has been done to the extension files at file system.");
-                }
-            }
+            if(easyCoreHelper.isEasyCheckHashEnabled()) {
+                validateHashForRepositoryVersion(extension, validateRepoVersion);
 
-            if (validateInstalledVersion) {
-                String extensionDirectoryPath = easyCoreHelper.getInstallationDirectory(extension);
-                if(!Path.of(extensionDirectoryPath).toFile().exists()){
-                    throw new EasyCoreException("Easy extension '" + extension.getId() + "' is not found. Cannot proceed with action!");
-                }
-                String calculatedInstalledVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
-                String storedInstalledVersionHash = getExtensionForRepositoryCodeAndExtensionId(extension.getRepoCode(), extension.getId()).getInstalledVersionHash();
-                if(!Objects.equals(storedInstalledVersionHash, calculatedInstalledVersionHash)){
-                    throw new EasyCoreException("Invalidate extension state. It seems unauthorised modification has been done to the extension files at file system.");
-                }
+                validateHashForInstalledVersion(extension, validateInstalledVersion);
             }
         }catch (IOException | NoSuchAlgorithmException exception){
             throw new EasyCoreException("Could not calculate hash for easy extension", exception);
+        }
+    }
+
+    private void validateHashForInstalledVersion(EasyExtension extension, boolean validateInstalledVersion) throws EasyCoreException, IOException, NoSuchAlgorithmException {
+        if (validateInstalledVersion) {
+            String extensionDirectoryPath = easyCoreHelper.getInstallationDirectory(extension);
+            if (!Path.of(extensionDirectoryPath).toFile().exists()) {
+                throw new EasyCoreException("Easy extension '" + extension.getId() + "' is not found. Cannot proceed with action!");
+            }
+            String calculatedInstalledVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
+            String storedInstalledVersionHash = getExtensionForRepositoryCodeAndExtensionId(extension.getRepoCode(), extension.getId()).getInstalledVersionHash();
+            if (!Objects.equals(storedInstalledVersionHash, calculatedInstalledVersionHash)) {
+                throw new EasyCoreException("Invalidate extension state. It seems unauthorised modification has been done to the extension files at file system.");
+            }
+        }
+    }
+
+    private void validateHashForRepositoryVersion(EasyExtension extension, boolean validateRepoVersion) throws EasyCoreException, IOException, NoSuchAlgorithmException {
+        if (validateRepoVersion) {
+            String extensionDirectoryPath = easyCoreHelper.getRepositoryDirectory(extension);
+            if (!Path.of(extensionDirectoryPath).toFile().exists()) {
+                throw new EasyCoreException("Easy extension '" + extension.getId() + "' is not found. Please update repository.");
+            }
+            String calculatedRepositoryVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
+            String storedRepositoryVersionHash = getExtensionForRepositoryCodeAndExtensionId(extension.getRepoCode(), extension.getId()).getRepoVersionHash();
+            if (!Objects.equals(storedRepositoryVersionHash, calculatedRepositoryVersionHash)) {
+                throw new EasyCoreException("Invalidate extension state. It seems unauthorised modification has been done to the extension files at file system.");
+            }
         }
     }
 

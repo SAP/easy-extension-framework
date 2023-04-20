@@ -60,11 +60,11 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     private String ccv2ExtensionIdentifier;
 
-    private boolean repositoryHashChecksumEnabled;
+    private boolean easyCheckHashEnabled;
 
     @Override
     public String formatVersion(String repositoryVersion, String extensionVersion) {
-        String formattedVersion = null;
+        String formattedVersion;
         if (StringUtils.contains(extensionVersion, "@")) {
             formattedVersion = extensionVersion;
         } else {
@@ -229,12 +229,12 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         this.ccv2ExtensionIdentifier = ccv2ExtensionIdentifier;
     }
 
-    public void setRepositoryHashChecksumEnabled(boolean repositoryHashChecksumEnabled) {
-        this.repositoryHashChecksumEnabled = repositoryHashChecksumEnabled;
+    public void setEasyCheckHashEnabled(boolean easyCheckHashEnabled) {
+        this.easyCheckHashEnabled = easyCheckHashEnabled;
     }
 
     @Override
-    public boolean isRepositoryHashChecksumEnabled() {
-        return repositoryHashChecksumEnabled;
+    public boolean isEasyCheckHashEnabled() {
+        return easyCheckHashEnabled;
     }
 }
