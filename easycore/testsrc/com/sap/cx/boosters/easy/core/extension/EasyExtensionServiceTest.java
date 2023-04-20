@@ -105,10 +105,11 @@ public class EasyExtensionServiceTest {
         when(extensionModelToEntityConverter.convert(extensionModel)).thenReturn(extension);
 
         when(easyCoreHelper.isDeployedOnModelT()).thenReturn(false);
+        when(easyCoreHelper.isEasyCheckHashEnabled()).thenReturn(true);
     }
 
     @Test(expected = UnsupportedOperationException.class)
-    public void installExtensionsEasyDisabled() throws EasyCoreException {
+    public void installExtensionsEasyDisabled() {
         EasyExtension extension = mock(EasyExtension.class);
         EasyExtensionActionParameters parameters = mock(EasyExtensionActionParameters.class);
         when(easyCoreHelper.easyEnabled()).thenReturn(false);
@@ -116,13 +117,13 @@ public class EasyExtensionServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void installExtensionsNullExtensions() throws EasyCoreException {
+    public void installExtensionsNullExtensions() {
         when(easyCoreHelper.easyEnabled()).thenReturn(false);
         easyExtensionService.installExtensions(null, parameters);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void installExtensionsNullParameters() throws EasyCoreException {
+    public void installExtensionsNullParameters() {
         when(easyCoreHelper.easyEnabled()).thenReturn(false);
         easyExtensionService.installExtensions(Collections.singletonList(extension), null);
     }
@@ -471,34 +472,34 @@ public class EasyExtensionServiceTest {
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void getExtensionByRepositoryCodeNullAndExtensionIdNull() throws EasyCoreException {
+    public void getExtensionByRepositoryCodeNullAndExtensionIdNull() {
         easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(null, null);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void getExtensionByRepositoryCodeAndExtensionIdNull() throws EasyCoreException {
+    public void getExtensionByRepositoryCodeAndExtensionIdNull() {
         easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", null);
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void getExtensionByRepositoryCodeNullAndExtensionId() throws EasyCoreException {
+    public void getExtensionByRepositoryCodeNullAndExtensionId() {
         easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(null, "demo");
     }
 
     @Test(expected = AmbiguousIdentifierException.class)
-    public void getExtensionByRepositoryCodeAndExtensionIdMultipleRepositories() throws EasyCoreException {
+    public void getExtensionByRepositoryCodeAndExtensionIdMultipleRepositories() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Arrays.asList(repository, repository));
         easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test");
     }
 
     @Test(expected = UnknownIdentifierException.class)
-    public void getExtensionByRepositoryCodeAndExtensionIdNoRepositories() throws EasyCoreException {
+    public void getExtensionByRepositoryCodeAndExtensionIdNoRepositories() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Collections.emptyList());
         easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test");
     }
 
     @Test(expected = UnknownIdentifierException.class)
-    public void getExtensionByRepositoryCodeAndExtensionIdNoExtension() throws EasyCoreException {
+    public void getExtensionByRepositoryCodeAndExtensionIdNoExtension() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Collections.singletonList(repository));
         Map<String, Object> params = new HashMap<>();
         params.put(EasyExtensionModel.REPOSITORY, repository);
@@ -508,7 +509,7 @@ public class EasyExtensionServiceTest {
     }
 
     @Test(expected = AmbiguousIdentifierException.class)
-    public void getExtensionByRepositoryCodeAndExtensionIdMultipleExtensions() throws EasyCoreException {
+    public void getExtensionByRepositoryCodeAndExtensionIdMultipleExtensions() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Collections.singletonList(repository));
         Map<String, Object> params = new HashMap<>();
         params.put(EasyExtensionModel.REPOSITORY, repository);
@@ -518,7 +519,7 @@ public class EasyExtensionServiceTest {
     }
 
     @Test
-    public void getExtensionByRepositoryCodeAndExtensionId() throws EasyCoreException {
+    public void getExtensionByRepositoryCodeAndExtensionId() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Collections.singletonList(repository));
         Map<String, Object> params = new HashMap<>();
         params.put(EasyExtensionModel.REPOSITORY, repository);
