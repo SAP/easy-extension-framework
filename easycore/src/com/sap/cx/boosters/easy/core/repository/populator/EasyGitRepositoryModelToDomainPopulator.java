@@ -17,8 +17,7 @@ public class EasyGitRepositoryModelToDomainPopulator implements Populator<EasyRe
 
     @Override
     public void populate(EasyRepositoryModel repository, EasyRepository domain) throws ConversionException {
-        if (repository instanceof EasyGitRepositoryModel) {
-            EasyGitRepositoryModel model = (EasyGitRepositoryModel) repository;
+        if (repository instanceof EasyGitRepositoryModel model) {
             domain.setUrl(model.getUrl());
             domain.setLogin(model.getLogin());
             domain.setBranch(model.getBranch());
