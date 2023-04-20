@@ -18,6 +18,7 @@ import de.hybris.platform.converters.Converters;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.internal.dao.SortParameters;
 import de.hybris.platform.servicelayer.user.UserService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.apache.commons.collections.CollectionUtils;
@@ -213,7 +214,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     @Override
     public List<EasyExtension> getInstalledExtensions() {
         List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(Map.of(EasyExtensionModel.INSTALLED,
-                Boolean.TRUE));
+                Boolean.TRUE), SortParameters.singletonAscending(EasyExtensionModel.PRIORITY));
         return CollectionUtils.isEmpty(extensions) ? Collections.emptyList() : Converters.convertAll(extensions, extensionModelToEntityConverter);
     }
 

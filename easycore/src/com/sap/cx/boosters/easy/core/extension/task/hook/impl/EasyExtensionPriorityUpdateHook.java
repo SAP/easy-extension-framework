@@ -71,6 +71,7 @@ public class EasyExtensionPriorityUpdateHook extends AbstractEasyExtensionTaskHo
             }else{
                 extension.setPriority(maxPriority + 100);
             }
+            modelService.save(extension);
         }
         return EasyExtensionTaskResult.SUCCESS;
     }
