@@ -14,16 +14,11 @@ import de.hybris.platform.util.ThreadUtilities;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStream;
-import java.io.SequenceInputStream;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.stream.Collectors;
 
 
 /**
@@ -74,7 +69,7 @@ public class DefaultEasyImportService implements EasyImportService {
     public void importImpExScripts(final EasyExtension easyExtension, File impExDirectory, boolean legacyMode) {
         try (var pathStream = Files.list(impExDirectory.toPath())) {
             List<Path> impexFilesOrSubDirectories =
-                    pathStream.sorted().filter(path -> Files.isDirectory(path) || path.toString().endsWith(".impex")).collect(Collectors.toList());
+                    pathStream.sorted().filter(path -> Files.isDirectory(path) || path.toString().endsWith(".impex")).toList();
 
             impexFilesOrSubDirectories.forEach(path -> processImport(easyExtension, path, legacyMode));
 
