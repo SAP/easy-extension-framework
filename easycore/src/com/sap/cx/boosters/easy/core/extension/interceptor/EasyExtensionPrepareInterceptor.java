@@ -21,6 +21,7 @@ public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyE
         if(ctx.isModified(extension, EasyExtensionModel.INSTALLED) && BooleanUtils.isFalse(extension.getInstalled())){
             extension.setInstalledVersion(null);
             extension.setInstalledVersionHash(null);
+            extension.setPriority(-1);
         }
 
         if(ctx.isModified(extension, EasyExtensionModel.INSTALLEDVERSION) && StringUtils.isNotEmpty(extension.getInstalledVersion())){

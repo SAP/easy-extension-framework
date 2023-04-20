@@ -232,6 +232,7 @@
                         <editorArea:attribute qualifier="orphaned" readonly="true"/>
                         <editorArea:attribute qualifier="repoVersionHash" readonly="true"/>
                         <editorArea:attribute qualifier="installedVersionHash" readonly="true"/>
+                        <editorArea:attribute qualifier="priority"/>
                     </editorArea:section>
                 </editorArea:tab>
             </editorArea:editorArea>
