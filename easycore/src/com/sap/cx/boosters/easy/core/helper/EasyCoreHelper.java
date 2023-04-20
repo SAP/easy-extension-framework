@@ -117,5 +117,5 @@ public interface EasyCoreHelper {
 
     boolean isDeployedOnModelT();
 
-    boolean isRepositoryHashChecksumEnabled();
+    boolean isEasyCheckHashEnabled();
 }
