@@ -53,4 +53,8 @@ public class EasyRepositoryValidateInterceptor implements ValidateInterceptor<Ea
     public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
         this.easyRepositoryService = easyRepositoryService;
     }
+
+    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+        this.easyCoreHelper = easyCoreHelper;
+    }
 }

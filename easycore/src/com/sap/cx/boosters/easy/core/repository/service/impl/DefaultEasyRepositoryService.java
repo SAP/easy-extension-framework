@@ -16,6 +16,7 @@ import de.hybris.platform.converters.Converters;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
@@ -121,7 +122,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         List<EasyExtensionModel> orphanedExtensions = new ArrayList<>();
         List<EasyExtensionModel> toDelete = new ArrayList<>();
         missingExtensions.forEach(ext-> {
-            if(ext.getInstalled()) {
+            if(BooleanUtils.isTrue(ext.getInstalled())) {
                 ext.setOrphaned(true);
                 ext.setAvailableVersion(null);
                 orphanedExtensions.add(ext);

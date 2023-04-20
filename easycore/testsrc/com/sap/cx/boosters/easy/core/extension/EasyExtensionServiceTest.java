@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.bootstrap.config.SystemConfig;
 import de.hybris.platform.core.model.user.CustomerModel;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
@@ -17,11 +18,14 @@ import de.hybris.platform.servicelayer.exceptions.AmbiguousIdentifierException;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.user.UserService;
+import de.hybris.platform.util.Utilities;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 import static org.junit.Assert.*;
@@ -99,6 +103,8 @@ public class EasyExtensionServiceTest {
         when(easyExtensionGenericDao.find(Map.of(EasyExtensionModel.INSTALLED, Boolean.TRUE))).thenReturn(Collections.singletonList(extensionModel));
 
         when(extensionModelToEntityConverter.convert(extensionModel)).thenReturn(extension);
+
+        when(easyCoreHelper.isDeployedOnModelT()).thenReturn(false);
     }
 
     @Test(expected = UnsupportedOperationException.class)
@@ -122,9 +128,10 @@ public class EasyExtensionServiceTest {
     }
 
     @Test
-    public void installExtensionsNoUser() throws EasyCoreException {
+    public void installExtensionsNoUser() throws IOException, NoSuchAlgorithmException {
         when(parameters.getUserId()).thenReturn(null);
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        validateHashSuccessfully();
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
@@ -132,9 +139,44 @@ public class EasyExtensionServiceTest {
     }
 
     @Test
-    public void installExtensionsAnonymousUser() throws EasyCoreException {
+    public void installExtensionsNoUser_HashValidationFailed() throws IOException, NoSuchAlgorithmException {
+        when(parameters.getUserId()).thenReturn(null);
+        when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        failHashValidation();
+        easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
+        verifyNoInteractions(task);
+    }
+
+    private void validateHashSuccessfully() throws IOException, NoSuchAlgorithmException {
+        when(easyCoreHelper.getInstallationDirectory(any())).thenReturn(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getAbsolutePath());
+        when(repositoryGenericDao.find(any(Map.class))).thenReturn(List.of(repository));
+        when(easyExtensionGenericDao.find(any(Map.class))).thenReturn(List.of(extensionModel));
+        when(extensionModel.getInstalledVersionHash()).thenReturn("testHash");
+        when(easyCoreHelper.getHashForDirectory(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getAbsolutePath())).thenReturn("testHash");
+    }
+
+    private void failHashValidation() throws IOException, NoSuchAlgorithmException {
+        when(easyCoreHelper.getInstallationDirectory(any())).thenReturn(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getAbsolutePath());
+        when(repositoryGenericDao.find(any(Map.class))).thenReturn(List.of(repository));
+        when(easyExtensionGenericDao.find(any(Map.class))).thenReturn(List.of(extensionModel));
+        when(extensionModel.getInstalledVersionHash()).thenReturn("testHash");
+        when(easyCoreHelper.getHashForDirectory(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getAbsolutePath())).thenReturn("someOtherHash");
+    }
+
+    @Test
+    public void installExtensionsAnonymousUser_HashValidationFailed() throws IOException, NoSuchAlgorithmException {
         when(parameters.getUserId()).thenReturn("anonymous");
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        failHashValidation();
+        easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
+        verifyNoInteractions(task);
+    }
+
+    @Test
+    public void installExtensionsAnonymousUser() throws IOException, NoSuchAlgorithmException {
+        when(parameters.getUserId()).thenReturn("anonymous");
+        when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        validateHashSuccessfully();
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
@@ -142,9 +184,19 @@ public class EasyExtensionServiceTest {
     }
 
     @Test
-    public void installExtensionsAdminUser() throws EasyCoreException {
+    public void installExtensionsAdminUser_HashValidationFailed() throws IOException, NoSuchAlgorithmException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
         when(parameters.getUserId()).thenReturn("admin");
+        failHashValidation();
+        easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
+        verifyNoInteractions(task);
+    }
+
+    @Test
+    public void installExtensionsAdminUser() throws IOException, NoSuchAlgorithmException {
+        when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(parameters.getUserId()).thenReturn("admin");
+        validateHashSuccessfully();
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
@@ -152,8 +204,17 @@ public class EasyExtensionServiceTest {
     }
 
     @Test
-    public void installExtensions() throws EasyCoreException {
+    public void installExtensions_HashValidationFailed() throws IOException, NoSuchAlgorithmException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        failHashValidation();
+        easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
+        verifyNoInteractions(task);
+    }
+
+    @Test
+    public void installExtensions() throws IOException, NoSuchAlgorithmException {
+        when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        validateHashSuccessfully();
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);

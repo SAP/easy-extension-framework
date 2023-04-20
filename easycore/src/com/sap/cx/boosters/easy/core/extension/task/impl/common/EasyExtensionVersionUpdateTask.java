@@ -12,12 +12,10 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
 import java.util.Collections;
 import java.util.HashMap;
@@ -76,7 +74,7 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
             LOG.info("Executed version update task for easy extension '{}' and repository '{}'", extension.getId(),
                     extension.getRepoCode());
             return EasyExtensionTaskResult.SUCCESS;
-        }catch (IOException | NoSuchAlgorithmException exception){
+        } catch (IOException | NoSuchAlgorithmException exception) {
             LOG.error("Couldn't update extension version information.", exception);
             return EasyExtensionTaskResult.ERROR;
         }
@@ -91,7 +89,6 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
      * Retrieves the mode instance form the database for the easy extension domain instance
      *
      * @param extension the domain instance of {@link EasyExtension}
-     *
      * @return the mode instance from the database
      */
     private EasyExtensionModel getExtensionModel(EasyExtension extension) {
