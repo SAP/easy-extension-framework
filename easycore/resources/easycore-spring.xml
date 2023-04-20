@@ -56,7 +56,7 @@
         <property name="configurationService" ref="configurationService"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
         <property name="ccv2ExtensionIdentifier" value="#{configurationService.configuration.getString('ccv2.extension.identifier', 'ccv2internal')}"/>
-        <property name="repositoryHashChecksumEnabled" value="#{configurationService.configuration.getBoolean('easy.repository.checkhash.enabled', true)}"/>
+        <property name="easyCheckHashEnabled" value="#{configurationService.configuration.getBoolean('easy.checkhash.enabled', true)}"/>
     </bean>
 
     <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
