@@ -193,7 +193,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         return extensionModelToEntityConverter.convert(getExtensionForRepositoryCodeAndExtensionId(repoCode, extensionId));
     }
 
-    private EasyExtensionModel getExtensionForRepositoryCodeAndExtensionId(String repoCode, String extensionId) throws EasyCoreException {
+    private EasyExtensionModel getExtensionForRepositoryCodeAndExtensionId(String repoCode, String extensionId) {
         validateParameterNotNullStandardMessage(REPO_CODE, repoCode);
         validateParameterNotNullStandardMessage(EXTENSION_ID, extensionId);
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, repoCode));

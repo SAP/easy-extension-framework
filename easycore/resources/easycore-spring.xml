@@ -154,6 +154,7 @@
     <bean id="easyRepositoryValidateInterceptor"
           class="com.sap.cx.boosters.easy.core.repository.interceptor.EasyRepositoryValidateInterceptor">
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
     <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
