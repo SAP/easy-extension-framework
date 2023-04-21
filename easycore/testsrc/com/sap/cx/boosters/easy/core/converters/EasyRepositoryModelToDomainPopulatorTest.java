@@ -18,10 +18,7 @@ import org.mockito.Mock;
 
 import java.util.Collections;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.*;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.MockitoAnnotations.initMocks;
@@ -93,6 +90,7 @@ public class EasyRepositoryModelToDomainPopulatorTest {
         assertEquals(model.getName(), repository.getName());
         assertEquals(model.getLocation(), repository.getLocation());
         assertEquals(model.getValidated(), repository.isValidated());
-        assertNull(repository.getExtensions());
+        assertNotNull(repository.getExtensions());
+        assertTrue(repository.getExtensions().isEmpty());
     }
 }

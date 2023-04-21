@@ -14,6 +14,8 @@ import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import org.apache.commons.collections.CollectionUtils;
 
+import java.util.Collections;
+
 /**
  * This populator populates the {@link EasyRepository} attributes from {@link EasyRepositoryModel}
  */
@@ -29,6 +31,8 @@ public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepos
         domain.setValidated(model.getValidated());
         if (CollectionUtils.isNotEmpty(model.getExtensions())) {
             domain.setExtensions(Converters.convertAll(model.getExtensions(), easyExtensionModelToDomainConverter));
+        }else {
+            domain.setExtensions(Collections.emptyList());
         }
     }
 
