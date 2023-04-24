@@ -15,6 +15,7 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.converters.Converters;
+import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
@@ -111,7 +112,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             LOG.info("Submitting background installation for easy extensions...");
             for (var extension : extensions) {
                 try {
-                    this.validateHash(extension, false, true);
                     this.installExtension(extension, parameters);
                 }catch (Exception exception){
                     LOG.error("Re-installation of Easy extension '{}' from repository '{}' failed on server startup.", extension.getId(), extension.getRepoCode(), exception);
@@ -121,6 +121,25 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         } else {
             throwEasyDisabledException();
         }
+    }
+
+    private void validateInstallation(EasyExtension extension) throws EasyCoreException {
+        if(CollectionUtils.isNotEmpty(extension.getRequiresEasyExtensions())){
+            for(String id: extension.getRequiresEasyExtensions()){
+                if(CollectionUtils.isEmpty(this.easyExtensionGenericDao.find(Map.of(EasyExtensionModel.ID, id, EasyExtensionModel.INSTALLED, true)))){
+                    throw new EasyCoreException("Required easy extensions are not installed. Please install required easy extensions first");
+                }
+            }
+        }
+        if(CollectionUtils.isNotEmpty(extension.getRequiresCommerceExtensions())){
+            List<String> deployedCommerceExtensions = Registry.getCurrentTenant().getTenantSpecificExtensionNames();
+            for(String extName: extension.getRequiresCommerceExtensions()) {
+                if (!deployedCommerceExtensions.contains(extName)) {
+                    throw new EasyCoreException("Required commerce extensions are not deployed. Please deploy required commerce extensions first");
+                }
+            }
+        }
+        this.validateHash(extension, false, true);
     }
 
     private static void throwEasyDisabledException() {
@@ -139,6 +158,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     public void installExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         validateParameterNotNullStandardMessage(EXTENSION, extension);
         validateParameterNotNullStandardMessage(PARAMETERS, parameters);
+        this.validateInstallation(extension);
         if (easyCoreHelper.easyEnabled()) {
             LOG.info("Installing Easy Extension '{}' from repository '{}'", extension.getName(),
                     extension.getRepoCode());
