@@ -17,7 +17,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask {
@@ -55,10 +54,10 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
         List<File> toRetry = new ArrayList<>();
         loadModels(directory, groovyClassLoader, toRetry);
         List<File> toRetryAgain = new ArrayList<>();
-        for(File file : toRetry){
+        for (File file : toRetry) {
             loadModelFromFile(groovyClassLoader, toRetryAgain, file, false);
         }
-        if(!toRetryAgain.isEmpty()){
+        if (!toRetryAgain.isEmpty()) {
             throw new EasyCoreException("Couldn't load all model classes from easy extension");
         }
     }
@@ -83,10 +82,10 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
         } catch (IOException e) {
             LOG.error("Could not load groovy class from file {}", file.getName());
             throw new EasyCoreException("Could not load groovy class.", e);
-        } catch (MultipleCompilationErrorsException gce){
-            if(retry) {
+        } catch (MultipleCompilationErrorsException gce) {
+            if (retry) {
                 toRetry.add(file);
-            }else{
+            } else {
                 throw gce;
             }
         }
