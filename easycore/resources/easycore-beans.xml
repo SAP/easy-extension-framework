@@ -2,9 +2,6 @@
 <!--
   ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
   -->
-<!--
-	ATTENTION: This is just an example file. You have to edit it according to your needs.
--->
 
 <beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
 
@@ -87,11 +84,19 @@
 	</enum>
 
 	<bean class="com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage">
-		<property name="globalEventId" type="String" equals="true"/>
-		<property name="localEventId" type="String" equals="true"/>
+		<property name="globalEventId" type="String" equals="true">
+			<description>Identifier of an easy extension event (global to cluster)</description>
+		</property>
+		<property name="localEventId" type="String" equals="true">
+			<description>Identifier of an easy extension event (at cluster node)</description>
+		</property>
 		<property name="contextIdentifier" type="String" equals="true"/>
-		<property name="message" type="String" equals="true"/>
-		<property name="error" type="java.lang.Throwable" equals="true"/>
+		<property name="message" type="String" equals="true">
+			<description>The event message (JSON)</description>
+		</property>
+		<property name="error" type="java.lang.Throwable" equals="true">
+			<description>Exception trace if an error occurs.</description>
+		</property>
 	</bean>
 
 	<enum class="com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult">
@@ -107,30 +112,99 @@
 	</enum>
 
 	<bean class="com.sap.cx.boosters.easy.core.data.EasyRepository" template="resources/templates/beans/domain-template.vm">
-		<property name="code" type="String" equals="true"/>
-		<property name="name" type="String" equals="true"/>
-		<property name="validated" type="boolean" equals="true"/>
-		<property name="location" type="String" equals="true"/>
-		<property name="extensions" type="java.util.List&lt;com.sap.cx.boosters.easy.core.data.EasyExtension>" equals="true"/>
-		<property name="url" type="String" equals="true"/>
-		<property name="branch" type="String" equals="true"/>
-		<property name="login" type="String" equals="true"/>
+		<description>The domain definition of an easy repository.</description>
+		<property name="code" type="String" equals="true">
+			<description>Identifier of an easy extension repository.</description>
+		</property>
+		<property name="name" type="String" equals="true">
+			<description>Name of an easy extension repository.</description>
+		</property>
+		<property name="validated" type="boolean" equals="true">
+			<description>Indicates if the repository configurations are valid.</description>
+		</property>
+		<property name="location" type="String" equals="true">
+			<description>Relative location of the repository on server.</description>
+		</property>
+		<property name="extensions" type="java.util.List&lt;com.sap.cx.boosters.easy.core.data.EasyExtension>" equals="true">
+			<description>Easy extensions belonging to this repository.</description>
+		</property>
+		<property name="url" type="String" equals="true">
+			<description>URL of the easy extension repository.</description>
+		</property>
+		<property name="branch" type="String" equals="true">
+			<description>Branch of the git repository.</description>
+		</property>
+		<property name="login" type="String" equals="true">
+			<description>Login id of the easy extension repository.</description>
+		</property>
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.data.EasyExtension" template="resources/templates/beans/domain-template.vm">
-		<property name="id" type="String" equals="true"/>
-		<property name="availableVersion" type="String" equals="true"/>
-		<property name="installedVersion" type="String" equals="true"/>
-		<property name="installed" type="boolean" equals="true"/>
-		<property name="name" type="String" equals="true"/>
-		<property name="icon" type="String" equals="true"/>
-		<property name="description" type="String" equals="true"/>
-		<property name="path" type="String" equals="true"/>
-		<property name="init" type="String" equals="true"/>
-		<property name="groovyMainPath" type="String" equals="true"/>
-		<property name="groovyTestPath" type="String" equals="true"/>
-		<property name="repoCode" type="String" equals="true"/>
-		<property name="orphaned" type="boolean" equals="true"/>
+		<description>The domain definitions of an easy extension.</description>
+		<import type="java.util.List"/>
+		<property name="id" type="String" equals="true">
+			<description>Identifier of an easy extension.</description>
+		</property>
+		<property name="easyVersion" type="String" equals="true">
+			<description>The easy version for the extension.</description>
+		</property>
+		<property name="availableVersion" type="String" equals="true">
+			<description>The available version for easy extension in the repository.</description>
+		</property>
+		<property name="installedVersion" type="String" equals="true">
+			<description>The installed version for easy extension.</description>
+		</property>
+		<property name="installed" type="boolean" equals="true">
+			<description>indicates if the extension is installed.</description>
+		</property>
+		<property name="name" type="String" equals="true">
+			<description>Name of the easy extension.</description>
+		</property>
+		<property name="icon" type="String" equals="true" deprecated="true" deprecatedSince="0.2">
+			<description>Icon of the easy extension (Deprecated).</description>
+		</property>
+		<property name="thumbnail" type="String" equals="true">
+			<description>Thumbnail of the easy extension.</description>
+		</property>
+		<property name="description" type="String" equals="true">
+			<description>Description of the easy extension.</description>
+		</property>
+		<property name="path" type="String" equals="true">
+			<description>Relative path of the easy extension at server.</description>
+		</property>
+		<property name="init" type="String" equals="true">
+			<description>Name of init script.</description>
+		</property>
+		<property name="groovyMainPath" type="String" equals="true">
+			<description>Path of groovy main source.</description>
+		</property>
+		<property name="groovyTestPath" type="String" equals="true">
+			<description>Path of groovy test source.</description>
+		</property>
+		<property name="repoCode" type="String" equals="true">
+			<description>Code of the repository this extension belongs to.</description>
+		</property>
+		<property name="orphaned" type="boolean" equals="true">
+			<description>Indicates if the easy extension is orphaned (No more exists in the repository).</description>
+		</property>
+		<property name="authors" type="List&lt;String>" equals="true">
+			<description>Authors of the easy extension.</description>
+		</property>
+		<property name="vendor" type="String" equals="true">
+			<description>Vendor of the easy extension.</description>
+		</property>
+		<property name="tags" type="List&lt;String>" equals="true">
+			<description>Tags for the easy extension.</description>
+		</property>
+		<property name="requiresEasyExtensions" type="List&lt;String>" equals="true">
+			<description>Easy extensions required to be installed before installation of the easy extensions.</description>
+		</property>
+		<property name="requiresCommerceExtensions" type="List&lt;String>" equals="true">
+			<description>Commerce extensions those must be available to install this easy extension.</description>
+		</property>
+		<property name="documentation" type="String" equals="true">
+			<description>URL of the documentation for this easy extnesion.</description>
+		</property>
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.EasyExtensionEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">

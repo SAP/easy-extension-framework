@@ -1,77 +1,7 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-
-<!DOCTYPE items [
-        <!ELEMENT items (enumtypes|relations|itemtypes)*>
-        <!ATTLIST items
-                xmlns:xsi CDATA #REQUIRED
-                xsi:noNamespaceSchemaLocation CDATA #REQUIRED>
-        <!ELEMENT enumtypes (enumtype)*>
-        <!ELEMENT enumtype (value)*>
-        <!ATTLIST enumtype
-                code CDATA #REQUIRED>
-        <!ELEMENT value (#PCDATA)>
-        <!ATTLIST value
-                code CDATA #IMPLIED>
-        <!ELEMENT relations (relation)*>
-        <!ELEMENT relation (description|sourceElement|targetElement)*>
-        <!ATTLIST relation
-                code CDATA #REQUIRED
-                localized CDATA #REQUIRED
-                autocreate CDATA #REQUIRED>
-        <!ELEMENT description (#PCDATA)>
-        <!ELEMENT sourceElement (modifiers)*>
-        <!ATTLIST sourceElement
-                qualifier CDATA #REQUIRED
-                type CDATA #REQUIRED
-                cardinality CDATA #REQUIRED>
-        <!ELEMENT modifiers (#PCDATA)>
-        <!ATTLIST modifiers
-                encrypted CDATA #IMPLIED
-                initial CDATA #IMPLIED
-                optional CDATA #IMPLIED
-                partof CDATA #IMPLIED
-                read CDATA #IMPLIED
-                search CDATA #IMPLIED
-                unique CDATA #IMPLIED
-                write CDATA #IMPLIED>
-        <!ELEMENT targetElement (modifiers)*>
-        <!ATTLIST targetElement
-                qualifier CDATA #REQUIRED
-                type CDATA #REQUIRED
-                cardinality CDATA #REQUIRED
-                collectiontype CDATA #REQUIRED>
-        <!ELEMENT itemtypes (itemtype)*>
-        <!ELEMENT itemtype (description|deployment|attributes|indexes)*>
-        <!ATTLIST itemtype
-                abstract CDATA #IMPLIED
-                autocreate CDATA #IMPLIED
-                code CDATA #REQUIRED
-                extends CDATA #IMPLIED
-                generate CDATA #IMPLIED>
-        <!ELEMENT deployment (#PCDATA)>
-        <!ATTLIST deployment
-                table CDATA #REQUIRED
-                typecode CDATA #REQUIRED>
-        <!ELEMENT attributes (attribute)*>
-        <!ELEMENT attribute (description|modifiers|persistence|defaultvalue)*>
-        <!ATTLIST attribute
-                qualifier CDATA #REQUIRED
-                type CDATA #REQUIRED>
-        <!ELEMENT persistence (columntype)*>
-        <!ATTLIST persistence
-                attributeHandler CDATA #IMPLIED
-                type CDATA #REQUIRED>
-        <!ELEMENT defaultvalue (#PCDATA)>
-        <!ELEMENT indexes (index)*>
-        <!ELEMENT index (key)*>
-        <!ATTLIST index
-                name CDATA #REQUIRED
-                unique CDATA #IMPLIED>
-        <!ELEMENT key (#PCDATA)>
-        <!ATTLIST key
-                attribute CDATA #REQUIRED>
-        <!ELEMENT columntype (value)*>
-        ]>
+<!--
+  ~ Copyright (c) 2023. SAP SE or an SAP affiliate company. All rights reserved.
+  -->
 <items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="items.xsd">
 
     <enumtypes>
@@ -242,6 +172,31 @@
                     <defaultvalue>Boolean.FALSE</defaultvalue>
                 </attribute>
                 <attribute qualifier="priority" type="java.lang.Integer">
+                    <description>Installation priority to control order of loading on startup</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="authors" type="StringSet">
+                    <description>Authors of easy extension</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="vendor" type="java.lang.String">
+                    <description>Vendor of easy extension</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="tags" type="StringSet">
+                    <description>Tags for easy extension</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="requiredCommerceExtensions" type="StringSet">
+                    <description>Required commerce extensions to install for an easy extension</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="requiredEasyExtensions" type="StringSet">
+                    <description>Required easy extensions to install for an easy extension</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="documentation" type="java.lang.String">
+                    <description>Documentation URL for this easy extension</description>
                     <persistence type="property"/>
                 </attribute>
             </attributes>
