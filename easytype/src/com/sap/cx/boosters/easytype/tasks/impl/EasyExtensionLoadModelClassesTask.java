@@ -9,12 +9,16 @@ import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import groovy.lang.GroovyClassLoader;
 import org.codehaus.groovy.control.CompilerConfiguration;
+import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask {
 
@@ -48,25 +52,42 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
         CompilerConfiguration compilerConfig = new CompilerConfiguration();
         compilerConfig.setClasspath(directory.getAbsolutePath());
         GroovyClassLoader groovyClassLoader = new GroovyClassLoader(getClass().getClassLoader(), compilerConfig);
-        loadModels(directory, groovyClassLoader);
+        List<File> toRetry = new ArrayList<>();
+        loadModels(directory, groovyClassLoader, toRetry);
+        List<File> toRetryAgain = new ArrayList<>();
+        for(File file : toRetry){
+            loadModelFromFile(groovyClassLoader, toRetryAgain, file, false);
+        }
+        if(!toRetryAgain.isEmpty()){
+            throw new EasyCoreException("Couldn't load all model classes from easy extension");
+        }
     }
 
-    private void loadModels(File directory, GroovyClassLoader groovyClassLoader) throws EasyCoreException {
+    private void loadModels(File directory, GroovyClassLoader groovyClassLoader, List<File> toRetry) throws EasyCoreException {
         File[] files = directory.listFiles();
         if (files != null) {
             for (File file : files) {
                 if (file.isDirectory()) {
-                    loadModels(file, groovyClassLoader);
+                    loadModels(file, groovyClassLoader, toRetry);
                 } else {
-                    try {
-                        Class<?> clazz = groovyClassLoader.parseClass(file);
-
-                        easyTypesRegistry.registerClass(clazz);
-                    } catch (IOException e) {
-                        LOG.error("Could not load groovy class from file {}", file.getName());
-                        throw new EasyCoreException("Could not load groovy class.", e);
-                    }
+                    loadModelFromFile(groovyClassLoader, toRetry, file, true);
                 }
+            }
+        }
+    }
+
+    private void loadModelFromFile(GroovyClassLoader groovyClassLoader, List<File> toRetry, File file, boolean retry) throws EasyCoreException {
+        try {
+            Class<?> clazz = groovyClassLoader.parseClass(file);
+            easyTypesRegistry.registerClass(clazz);
+        } catch (IOException e) {
+            LOG.error("Could not load groovy class from file {}", file.getName());
+            throw new EasyCoreException("Could not load groovy class.", e);
+        } catch (MultipleCompilationErrorsException gce){
+            if(retry) {
+                toRetry.add(file);
+            }else{
+                throw gce;
             }
         }
     }
