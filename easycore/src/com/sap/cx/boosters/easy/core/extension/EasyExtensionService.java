@@ -85,21 +85,23 @@ public interface EasyExtensionService {
     List<EasyExtension> getInstalledExtensions();
 
     /**
-     * Validates the extension
+     * Validates the extension installation
      * @param extension the easy extension
+     * @param validatePrerequisites if the prerequisites should be validated
      * @param validateRepoVersion if the repository version should be validated
      * @param validateInstalledVersion if the repository version should be validated
      * @throws EasyCoreException if validation fails
      */
-    void validateHash(EasyExtension extension, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException;
+    void validateInstallation(EasyExtension extension, boolean validatePrerequisites, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException;
 
     /**
-     * Validates the extension
+     * Validates the extension installation
      * @param repoCode the code of the repository to which easy extension belongs
      * @param id the easy extension id
+     * @param validatePrerequisites if the prerequisites should be validated
      * @param validateRepoVersion if the repository version should be validated
      * @param validateInstalledVersion if the repository version should be validated
      * @throws EasyCoreException if validation fails
      */
-    void validateHash(String repoCode, String id, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException;
+    void validateInstallation(String repoCode, String id, boolean validatePrerequisites, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException;
 }
