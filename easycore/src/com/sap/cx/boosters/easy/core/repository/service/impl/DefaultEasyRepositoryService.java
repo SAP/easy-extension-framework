@@ -16,7 +16,6 @@ import de.hybris.platform.converters.Converters;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -67,7 +66,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         var provider = getRepositoryProvider(repository.getItemtype());
         provider.getLatestFromRepository(repository);
         List<EasyExtension> easyExtensions = easyCoreHelper.parseEasyExtensions(repository);
-        if(updateInDB) {
+        if (updateInDB) {
             this.updateRepository(repository, easyExtensions);
         }
     }
@@ -109,7 +108,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
             try {
                 domain.setRepoCode(repo.getCode());
                 model.setRepoVersionHash(easyCoreHelper.getHashForDirectory(easyCoreHelper.getRepositoryDirectory(domain)));
-            }catch (IOException | NoSuchAlgorithmException exception){
+            } catch (IOException | NoSuchAlgorithmException exception) {
                 LOG.error("Couldn't calculate repository version hash for easy extension '{}'", domain.getId(), exception);
             }
             return model;
@@ -127,19 +126,19 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         List<EasyExtensionModel> missingExtensions = repo.getExtensions().stream().filter(ext -> !updatedEasyExtensionIds.contains(ext.getId())).toList();
         List<EasyExtensionModel> orphanedExtensions = new ArrayList<>();
         List<EasyExtensionModel> toDelete = new ArrayList<>();
-        missingExtensions.forEach(ext-> {
-            if(BooleanUtils.isTrue(ext.getInstalled())) {
+        missingExtensions.forEach(ext -> {
+            if (BooleanUtils.isTrue(ext.getInstalled())) {
                 ext.setOrphaned(true);
                 ext.setAvailableVersion(null);
                 orphanedExtensions.add(ext);
-            }else{
+            } else {
                 toDelete.add(ext);
             }
         });
-        if(!orphanedExtensions.isEmpty()) {
+        if (!orphanedExtensions.isEmpty()) {
             modelService.saveAll(orphanedExtensions);
         }
-        if(!toDelete.isEmpty()) {
+        if (!toDelete.isEmpty()) {
             modelService.removeAll(toDelete);
         }
     }
@@ -208,9 +207,9 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     }
 
     @Override
-    public void validateRepositoryHash(String code) throws EasyCoreException{
+    public void validateRepositoryHash(String code) throws EasyCoreException {
         EasyRepositoryModel repository = getRepositoryByCode(code);
-        if(!getRepositoryProvider(repository.getItemtype()).isRepositoryHashValid(repository)){
+        if (!getRepositoryProvider(repository.getItemtype()).isRepositoryHashValid(repository)) {
             throw new EasyCoreException("Cannot perform the action due to invalid repository state. Please fix the repository security before installation.");
         }
     }

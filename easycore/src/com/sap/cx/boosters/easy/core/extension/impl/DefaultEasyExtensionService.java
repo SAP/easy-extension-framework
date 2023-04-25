@@ -112,9 +112,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             LOG.info("Submitting background installation for easy extensions...");
             for (var extension : extensions) {
                 try {
-                    this.validateInstallation(extension, false,false, true);
+                    this.validateInstallation(extension, false, false, true);
                     this.installExtension(extension, parameters);
-                }catch (Exception exception){
+                } catch (Exception exception) {
                     LOG.error("Re-installation of Easy extension '{}' from repository '{}' failed on server startup.", extension.getId(), extension.getRepoCode(), exception);
                 }
             }
@@ -126,24 +126,32 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public void validateInstallation(EasyExtension extension, boolean validatePrerequisites, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException {
-        if(validatePrerequisites) {
-            if (CollectionUtils.isNotEmpty(extension.getRequiresEasyExtensions())) {
-                for (String id : extension.getRequiresEasyExtensions()) {
-                    if (CollectionUtils.isEmpty(this.easyExtensionGenericDao.find(Map.of(EasyExtensionModel.ID, id, EasyExtensionModel.INSTALLED, true)))) {
-                        throw new EasyCoreException("Required easy extensions are not installed. Please install required easy extensions first");
-                    }
-                }
-            }
-            if (CollectionUtils.isNotEmpty(extension.getRequiresCommerceExtensions())) {
-                List<String> deployedCommerceExtensions = Registry.getCurrentTenant().getTenantSpecificExtensionNames();
-                for (String extName : extension.getRequiresCommerceExtensions()) {
-                    if (!deployedCommerceExtensions.contains(extName)) {
-                        throw new EasyCoreException("Required commerce extensions are not deployed. Please deploy required commerce extensions first");
-                    }
+        if (validatePrerequisites) {
+            validateRequiredEasyExtensions(extension);
+            validateRequiredCommerceExtensions(extension);
+        }
+        this.validateHash(extension, validateRepoVersion, validateInstalledVersion);
+    }
+
+    private static void validateRequiredCommerceExtensions(EasyExtension extension) throws EasyCoreException {
+        if (CollectionUtils.isNotEmpty(extension.getRequiresCommerceExtensions())) {
+            List<String> deployedCommerceExtensions = Registry.getCurrentTenant().getTenantSpecificExtensionNames();
+            for (String extName : extension.getRequiresCommerceExtensions()) {
+                if (!deployedCommerceExtensions.contains(extName)) {
+                    throw new EasyCoreException("Required commerce extensions are not deployed. Please deploy required commerce extensions first");
                 }
             }
         }
-        this.validateHash(extension, validateRepoVersion, validateInstalledVersion);
+    }
+
+    private void validateRequiredEasyExtensions(EasyExtension extension) throws EasyCoreException {
+        if (CollectionUtils.isNotEmpty(extension.getRequiresEasyExtensions())) {
+            for (String id : extension.getRequiresEasyExtensions()) {
+                if (CollectionUtils.isEmpty(this.easyExtensionGenericDao.find(Map.of(EasyExtensionModel.ID, id, EasyExtensionModel.INSTALLED, true)))) {
+                    throw new EasyCoreException("Required easy extensions are not installed. Please install required easy extensions first");
+                }
+            }
+        }
     }
 
     @Override
@@ -180,7 +188,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             deploymentResults.addAll(beforeInstall(extension, parameters));
             deploymentResults.addAll(easyExtensionInstallationTasks.stream().map(task -> task.perform(extension, parameters)).toList());
             deploymentResults.addAll(afterInstall(extension, parameters));
-            if(deploymentResults.contains(EasyExtensionTaskResult.ERROR)){
+            if (deploymentResults.contains(EasyExtensionTaskResult.ERROR)) {
                 throw new EasyCoreException("Extension could not be installed successfully. Refer to debug logs for errors");
             }
             LOG.info("Installed Easy Extension '{}' from repository '{}' ...", extension.getName(), extension.getRepoCode());
@@ -208,7 +216,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             taskResults.addAll(easyExtensionUninstallationTasks.stream().map(task -> task.perform(extension,
                     parameters)).toList());
             taskResults.addAll(afterUninstall(extension, parameters));
-            if(taskResults.contains(EasyExtensionTaskResult.ERROR)){
+            if (taskResults.contains(EasyExtensionTaskResult.ERROR)) {
                 throw new EasyCoreException("Extension could not be uninstalled successfully. Refer to debug logs for errors");
             }
             LOG.info("Uninstalled Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
@@ -248,12 +256,12 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     private void validateHash(EasyExtension extension, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException {
         try {
-            if(easyCoreHelper.isEasyCheckHashEnabled()) {
+            if (easyCoreHelper.isEasyCheckHashEnabled()) {
                 validateHashForRepositoryVersion(extension, validateRepoVersion);
 
                 validateHashForInstalledVersion(extension, validateInstalledVersion);
             }
-        }catch (IOException | NoSuchAlgorithmException exception){
+        } catch (IOException | NoSuchAlgorithmException exception) {
             throw new EasyCoreException("Could not calculate hash for easy extension", exception);
         }
     }
