@@ -64,7 +64,7 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
         assertEquals(model.getInstalledVersion(), extension.getInstalledVersion());
         assertEquals(model.getDescription(), extension.getDescription());
         assertEquals(model.getInit(), extension.getInit());
-        assertEquals(model.getIcon(), extension.getIcon());
+        assertEquals(model.getIcon(), extension.getThumbnail());
         assertEquals(model.getGroovyMainPath(), extension.getGroovyMainPath());
         assertEquals(model.getGroovyTestPath(), extension.getGroovyTestPath());
     }

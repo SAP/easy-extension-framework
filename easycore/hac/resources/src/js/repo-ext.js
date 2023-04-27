@@ -106,7 +106,7 @@ export default class RepoExt extends LitElement {
     return html`
       <ui5-table class="ext-table" no-data-text="No Data" growing="Scroll">
         <ui5-table-column slot="columns" style="width: 5rem">
-          <span style="line-height: 1.4rem">Icon</span>
+          <span style="line-height: 1.4rem">Thumbnail</span>
         </ui5-table-column>
 
         <ui5-table-column slot="columns" style="width: 12rem">
@@ -129,7 +129,7 @@ export default class RepoExt extends LitElement {
           (ext) => html`<ui5-table-row>
             <ui5-table-cell>
               <ui5-avatar shape="Square">
-                <img src="${ext.icon}" alt="extension icon" />
+                <img src="${ext.thumbnail}" alt="extension icon" />
               </ui5-avatar>
             </ui5-table-cell>
             <ui5-table-cell>

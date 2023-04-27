@@ -132,6 +132,7 @@ public class EasyExtensionServiceTest {
     public void installExtensionsNoUser() throws IOException, NoSuchAlgorithmException {
         when(parameters.getUserId()).thenReturn(null);
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         validateHashSuccessfully();
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
@@ -177,6 +178,7 @@ public class EasyExtensionServiceTest {
     public void installExtensionsAnonymousUser() throws IOException, NoSuchAlgorithmException {
         when(parameters.getUserId()).thenReturn("anonymous");
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         validateHashSuccessfully();
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
@@ -196,6 +198,7 @@ public class EasyExtensionServiceTest {
     @Test
     public void installExtensionsAdminUser() throws IOException, NoSuchAlgorithmException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(parameters.getUserId()).thenReturn("admin");
         validateHashSuccessfully();
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
@@ -215,6 +218,7 @@ public class EasyExtensionServiceTest {
     @Test
     public void installExtensions() throws IOException, NoSuchAlgorithmException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         validateHashSuccessfully();
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtensions(Collections.singletonList(extension), parameters);
@@ -225,6 +229,13 @@ public class EasyExtensionServiceTest {
     @Test(expected = UnsupportedOperationException.class)
     public void installExtensionEasyDisabled() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(false);
+        easyExtensionService.installExtension(extension, parameters);
+    }
+
+    @Test(expected = EasyCoreException.class)
+    public void installExtensionInCompatibleEasyVersion() throws EasyCoreException {
+        when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(false);
         easyExtensionService.installExtension(extension, parameters);
     }
 
@@ -243,6 +254,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = EasyCoreException.class)
     public void installExtensionInstallationError() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.ERROR);
         easyExtensionService.installExtension(extension, parameters);
     }
@@ -251,6 +263,7 @@ public class EasyExtensionServiceTest {
     public void installExtensionNoUser() throws EasyCoreException {
         when(parameters.getUserId()).thenReturn(null);
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtension(extension, parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
@@ -261,6 +274,7 @@ public class EasyExtensionServiceTest {
     public void installExtensionAnonymousUser() throws EasyCoreException {
         when(parameters.getUserId()).thenReturn("anonymous");
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtension(extension, parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
@@ -270,6 +284,7 @@ public class EasyExtensionServiceTest {
     @Test
     public void installExtensionAdminUser() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(parameters.getUserId()).thenReturn("admin");
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtension(extension, parameters);
@@ -280,6 +295,7 @@ public class EasyExtensionServiceTest {
     @Test
     public void installExtension() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtension(extension, parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
@@ -336,6 +352,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = EasyCoreException.class)
     public void installExtensionRepoCodeWithParametersInstallationError() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.ERROR);
         easyExtensionService.installExtension(extension.getRepoCode(), extension.getId(), parameters);
     }
@@ -344,6 +361,7 @@ public class EasyExtensionServiceTest {
     public void installExtensionRepoCodeWithParametersNoUser() throws EasyCoreException {
         when(parameters.getUserId()).thenReturn(null);
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtension(extension.getRepoCode(), extension.getId(), parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
@@ -354,6 +372,7 @@ public class EasyExtensionServiceTest {
     public void installExtensionRepoCodeWithParametersAnonymousUser() throws EasyCoreException {
         when(parameters.getUserId()).thenReturn("anonymous");
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtension(extension.getRepoCode(), extension.getId(), parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
@@ -363,6 +382,7 @@ public class EasyExtensionServiceTest {
     @Test
     public void installExtensionRepoCodeWithParametersAdminUser() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(parameters.getUserId()).thenReturn("admin");
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtension(extension.getRepoCode(), extension.getId(), parameters);
@@ -373,6 +393,7 @@ public class EasyExtensionServiceTest {
     @Test
     public void installExtensionRepoCodeWithParameters() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.installExtension(extension.getRepoCode(), extension.getId(), parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
@@ -381,6 +402,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void uninstallExtensionNullExtension() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(null, parameters);
     }
@@ -388,6 +410,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void uninstallExtensionNullParameters() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(null, parameters);
     }
@@ -395,6 +418,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void uninstallExtensionNullArguments() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(null, null);
     }
@@ -402,6 +426,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = UnsupportedOperationException.class)
     public void uninstallExtensionEasyDisabled() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(false);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(extension, parameters);
     }
@@ -409,6 +434,7 @@ public class EasyExtensionServiceTest {
     @Test
     public void uninstallExtension() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(extension, parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
@@ -417,6 +443,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void uninstallExtensionWithNullArguments() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(null, null, null);
     }
@@ -424,6 +451,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void uninstallExtensionWithNullRepoCode() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(null, extension.getId(), parameters);
     }
@@ -431,6 +459,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void uninstallExtensionWithNullRepoCodeAndNullExtensionId() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(null, null, parameters);
     }
@@ -438,6 +467,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void uninstallExtensionWithNullRepoCodeAndNullParameters() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(null, extension.getId(), null);
     }
@@ -445,6 +475,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void uninstallExtensionWithNullExtensionIdAndNullParameters() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(extension.getRepoCode(), null, null);
     }
@@ -452,6 +483,7 @@ public class EasyExtensionServiceTest {
     @Test(expected = IllegalArgumentException.class)
     public void uninstallExtensionWithNullParameters() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(extension.getRepoCode(), extension.getId(), null);
     }
@@ -466,6 +498,7 @@ public class EasyExtensionServiceTest {
     @Test
     public void uninstallExtensionWithRepoCodeExtensionIdAndParametersArguments() throws EasyCoreException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
         easyExtensionService.uninstallExtension(extension.getRepoCode(), extension.getId(), parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
