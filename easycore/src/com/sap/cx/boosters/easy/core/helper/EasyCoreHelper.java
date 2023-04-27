@@ -92,6 +92,13 @@ public interface EasyCoreHelper {
     EasyExtension parseEasyExtension(File easyExtensionDir);
 
     /**
+     * Checks if the easy extension available at a directory is supported on current deployed easy version
+     * @param easyExtensionDir the easy extension directory on the file system
+     * @return true if supported, false otherwise
+     */
+    boolean isExtensionSupportedWithDeployedEasyVersion(String easyExtensionDir);
+
+    /**
      * provides the flat to indicate if easy is enabled
      * @return true if easy is enabled
      */
@@ -115,7 +122,15 @@ public interface EasyCoreHelper {
      */
     String getHashForDirectory(String path) throws IOException, NoSuchAlgorithmException;
 
+    /**
+     * Validates if the current commerce code is deployed on Model-t
+     * @return true if deployed on model-t, false otherwise
+     */
     boolean isDeployedOnModelT();
 
+    /**
+     * Tells if the checkhash is enabled for easy extension framework.
+     * @return true of enabled, false otherwise
+     */
     boolean isEasyCheckHashEnabled();
 }

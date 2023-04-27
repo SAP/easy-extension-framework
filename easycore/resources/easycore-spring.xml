@@ -284,7 +284,7 @@
     </bean>
 
     <bean id="easyExtensionInstallationImpExImportTask" parent="abstractEasyExtensionImpExImportTask">
-        <property name="impExDirectory" value="install/impex"/>
+        <property name="impExDirectory" value="impex/install"/>
         <property name="importDefaultImpExFile" value="true"/>
     </bean>
 
@@ -322,7 +322,7 @@
     </bean>
 
     <bean id="easyExtensionUninstallationImpExImportTask" parent="abstractEasyExtensionImpExImportTask">
-        <property name="impExDirectory" value="uninstall/impex"/>
+        <property name="impExDirectory" value="impex/uninstall"/>
         <property name="importDefaultImpExFile" value="false"/>
     </bean>
 
@@ -355,14 +355,26 @@
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
     </bean>
 
+    <util:list id="easyExtensionCacheHookRegions"  value-type="de.hybris.platform.regioncache.region.CacheRegion">
+            <ref bean="entityCacheRegion"/>
+            <ref bean="queryCacheRegion"/>
+    </util:list>
+
+    <bean id="easyExtensionCacheHook" class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.EasyExtensionCacheHook" parent="abstractEasyExtensionTaskHook">
+        <property name="cacheRegions" ref="easyExtensionCacheHookRegions"/>
+    </bean>
+
     <util:list id="easyExtensionInstallTaskHooks" list-class="java.util.LinkedList"
                value-type="com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook">
         <ref bean="easyExtensionCloudStorageSynchronizationHook"/>
         <ref bean="easyExtensionPriorityUpdateHook"/>
+        <ref bean="easyExtensionCacheHook" />
     </util:list>
 
     <util:list id="easyExtensionUninstallTaskHooks"
-               value-type="com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook"/>
+               value-type="com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook">
+        <ref bean="easyExtensionCacheHook" />
+    </util:list>
 
     <bean id="easyRepositoryChecksumHashAttributeHandler" class="com.sap.cx.boosters.easy.core.repository.handler.EasyRepositoryChecksumHashAttributeHandler">
         <property name="easyRepositoryService" ref="easyRepositoryService"/>

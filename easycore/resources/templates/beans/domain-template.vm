@@ -49,24 +49,29 @@ public #if ($isAbstract)abstract #end class $shortClassName #if($superclassName)
 {
 #if( ! $superclassName)	/** Default serialVersionUID value. */
 
-private static final long serialVersionUID = 1L;#end
+	private static final long serialVersionUID = 1L;#end
+
+#foreach($v in $memberVariables)
+
+	$v.comment
+	public static final String ${StringUtils.upperCase($v.name)} = "$v.name";
+#end
 
 #foreach($v in $memberVariables)
 
 	$v.comment
 	#if ("$!v.memberAnnotations" != "")$v.memberAnnotations.trim() #end
-
-private $v.type $v.name;
+	private $v.type $v.name;
 #end
 
-public ${constructorName}()
-{
-	super();
-}
+	public ${constructorName}()
+	{
+		super();
+	}
 
-public static $shortClassName instance(){
-	return new $shortClassName();
-}
+	public static $shortClassName instance(){
+		return new $shortClassName();
+	}
 
 #foreach($v in $memberVariables)
 	#if ($v.deprecated)
@@ -120,47 +125,44 @@ public static $shortClassName instance(){
 #end
 
 #if ($hasEqualsProperties)
-@Override
-public boolean equals(final Object o)
-{
+	@Override
+	public boolean equals(final Object o)
+	{
 	#if ($superEquals)
-	boolean superEquals = super.equals(o);
-	if( !superEquals ) return false;
+		boolean superEquals = super.equals(o);
+		if( !superEquals ) return false;
 	#end
-if (o == null) return false;
-if (o == this) return true;
+		if (o == null) return false;
+		if (o == this) return true;
 
-if (getClass() != o.getClass()) return false;
+		if (getClass() != o.getClass()) return false;
 
-final $shortClassName other = ($shortClassName) o;
-return #foreach($v in $equalsProperties)
-	#if ($v.type == 'boolean')
-	Objects.equals(is${StringUtils.capitalize($v.name)}(), other.is${StringUtils.capitalize($v.name)}())#if(! $foreach.hasNext);#end
-	#else
-	Objects.equals(get${StringUtils.capitalize($v.name)}(), other.get${StringUtils.capitalize($v.name)}())#if(! $foreach.hasNext);#end
+		final $shortClassName other = ($shortClassName) o;
+		return #foreach($v in $equalsProperties)
+	#if ($v.type == 'boolean') Objects.equals(is${StringUtils.capitalize($v.name)}(), other.is${StringUtils.capitalize($v.name)}())#if(! $foreach.hasNext);#end
+	#else Objects.equals(get${StringUtils.capitalize($v.name)}(), other.get${StringUtils.capitalize($v.name)}())#if(! $foreach.hasNext);#end
 	#end
-
-	#if($foreach.hasNext)			&& #end
+	#if($foreach.hasNext)					&& #end
 #end
-}
+	}
 
-@Override
-public int hashCode()
-{
-int result = 1;
-Object attribute;
+	@Override
+	public int hashCode()
+	{
+		int result = 1;
+		Object attribute;
 
-	#foreach($v in $equalsProperties)
-	attribute = $v.name;
-	result = 31 * result + (attribute == null ? 0 : attribute.hashCode());
+		#foreach($v in $equalsProperties)
+		attribute = $v.name;
+		result = 31 * result + (attribute == null ? 0 : attribute.hashCode());
+		#end
+
+		return result;
+	}
 	#end
 
-return result;
-}
-#end
-
-@Override
-public String toString() {
-	return new ToStringBuilder(this).toString();
-}
+	@Override
+	public String toString() {
+		return new ToStringBuilder(this).toString();
+	}
 }

@@ -105,6 +105,12 @@
             <description>Runtime extension holder</description>
             <deployment table="easyextensions" typecode="22204"/>
             <attributes>
+                <attribute type="java.lang.String" qualifier="groupId">
+                    <description>Group id for extension</description>
+                    <modifiers initial="true" unique="true" write="false"/>
+                    <persistence type="property"/>
+                    <defaultvalue>"com.sap.cx.boosters.easy"</defaultvalue>
+                </attribute>
                 <attribute type="java.lang.String" qualifier="id">
                     <description>extension id</description>
                     <modifiers initial="true" unique="true" write="false"/>
@@ -135,8 +141,10 @@
                     <persistence type="property"/>
                 </attribute>
                 <attribute type="java.lang.String" qualifier="init">
-                    <description>Extension init</description>
+                    <description>Extension init script name</description>
+                    <modifiers optional="false"/>
                     <persistence type="property"/>
+                    <defaultvalue>"Init.groovy"</defaultvalue>
                 </attribute>
                 <!-- authentication -->
                 <attribute type="java.lang.String"
@@ -202,6 +210,11 @@
             </attributes>
             <indexes>
                 <index name="idx_extofrepo" unique="true">
+                    <key attribute="groupId"/>
+                    <key attribute="id"/>
+                    <key attribute="repository"/>
+                </index>
+                <index name="idx_idrepo">
                     <key attribute="id"/>
                     <key attribute="repository"/>
                 </index>

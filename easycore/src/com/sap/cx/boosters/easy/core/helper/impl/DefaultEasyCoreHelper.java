@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import de.hybris.bootstrap.config.ConfigUtil;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
@@ -33,8 +34,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Stream;
 
-import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_JSON_FILENAME;
-import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.OBJECTS;
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.*;
 
 /**
  * The default implementation of {@link EasyCoreHelper} to support following utilities:
@@ -144,12 +144,13 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     public EasyExtension parseEasyExtension(File easyExtensionDir) {
         final LazyMap easyJsonMap = (LazyMap) new JsonSlurper().parse(new File(easyExtensionDir, EASY_JSON_FILENAME));
 
-        EasyExtension easyExtension = EasyExtension.instance().withId((String) easyJsonMap.get("id"))
-                .withAvailableVersion((String) easyJsonMap.get("version")).withName((String) easyJsonMap.get("name"))
-                .withDescription((String) easyJsonMap.get("description")).withPath(easyExtensionDir.getName())
-                .withInit((String) easyJsonMap.get("init")).withGroovyMainPath((String) easyJsonMap.get("groovy_main_path"))
-                .withGroovyTestPath((String) easyJsonMap.get("groovy_test_path")).withVendor((String) easyJsonMap.get("vendor"))
-                .withDocumentation((String) easyJsonMap.get("documentation")).withEasyVersion((String) easyJsonMap.get("easyVersion"));
+        EasyExtension easyExtension = EasyExtension.instance().withGroupId((String) easyJsonMap.get(EasyExtension.GROUPID))
+                .withId((String) easyJsonMap.get(EasyExtension.ID)).withAvailableVersion((String) easyJsonMap.get(VERSION))
+                .withEasyVersion((String) easyJsonMap.get(EasyExtension.EASYVERSION)).withName((String) easyJsonMap.get(EasyExtension.NAME))
+                .withDescription((String) easyJsonMap.get(EasyExtension.DESCRIPTION)).withPath(easyExtensionDir.getName())
+                .withInit((String) easyJsonMap.get(EasyExtension.INIT)).withGroovyMainPath((String) easyJsonMap.get(GROOVY_MAIN_PATH))
+                .withGroovyTestPath((String) easyJsonMap.get(GROOVY_TEST_PATH)).withVendor((String) easyJsonMap.get(EasyExtension.VENDOR))
+                .withDocumentation((String) easyJsonMap.get(EasyExtension.DOCUMENTATION));
 
         parseAuthors(easyJsonMap, easyExtension);
         parseTags(easyJsonMap, easyExtension);
@@ -158,33 +159,53 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         return easyExtension;
     }
 
+    @Override
+    public boolean isExtensionSupportedWithDeployedEasyVersion(String easyExtensionDirPath) {
+        if (configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
+            File easyExtensionDir = Path.of(easyExtensionDirPath).toFile();
+            if (easyExtensionDir.exists()) {
+                final LazyMap easyJsonMap = (LazyMap) new JsonSlurper().parse(new File(easyExtensionDir, EASY_JSON_FILENAME));
+                if (easyJsonMap.containsKey(EasyExtension.EASYVERSION)) {
+                    String extensionEasyVersion = String.valueOf(easyJsonMap.get(EasyExtension.EASYVERSION));
+                    return ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion().equals(extensionEasyVersion);
+                } else {
+                    return true;
+                }
+            } else {
+                return false;
+            }
+        } else {
+            return true;
+        }
+    }
+
     private void parseThumbnail(LazyMap easyJsonMap, EasyExtension easyExtension) {
-        if(easyJsonMap.containsKey("thumbnail")) {
-            easyExtension.withThumbnail((String) easyJsonMap.get("thumbnail"));
-        }else{
-            easyExtension.withThumbnail((String) easyJsonMap.get("icon"));
+        if (easyJsonMap.containsKey(EasyExtension.THUMBNAIL)) {
+            easyExtension.withThumbnail((String) easyJsonMap.get(EasyExtension.THUMBNAIL));
+        } else {
+            easyExtension.withThumbnail((String) easyJsonMap.get(EasyExtension.ICON));
         }
     }
 
     private void parseRequires(LazyMap easyJsonMap, EasyExtension easyExtension) {
-        if(easyJsonMap.containsKey("requires") && easyJsonMap.get("requires") instanceof LazyMap requires){
-            if(requires.containsKey("easy") && easyJsonMap.get("easy") instanceof List requiredEasyExtensions){
+        if (easyJsonMap.containsKey(REQUIRES) && easyJsonMap.get(REQUIRES) instanceof LazyMap requires) {
+            if (requires.containsKey(EASY) && requires.get(EASY) instanceof List requiredEasyExtensions) {
                 easyExtension.withRequiresEasyExtensions(requiredEasyExtensions);
             }
-            if(requires.containsKey("commerce") && easyJsonMap.get("commerce") instanceof List requiredCommerceExtensions){
+            if (requires.containsKey(COMMERCE) && requires.get(COMMERCE) instanceof List requiredCommerceExtensions) {
                 easyExtension.withRequiresCommerceExtensions(requiredCommerceExtensions);
             }
         }
     }
 
     private void parseTags(LazyMap easyJsonMap, EasyExtension easyExtension) {
-        if(easyJsonMap.containsKey("tags") && easyJsonMap.get("tags") instanceof List tags){
+        if (easyJsonMap.containsKey(EasyExtension.TAGS) && easyJsonMap.get(EasyExtension.TAGS) instanceof List tags) {
             easyExtension.withTags(tags);
         }
     }
 
     private void parseAuthors(LazyMap easyJsonMap, EasyExtension easyExtension) {
-        if(easyJsonMap.containsKey("authors") && easyJsonMap.get("authors") instanceof List authors){
+        if (easyJsonMap.containsKey(EasyExtension.AUTHORS) && easyJsonMap.get(EasyExtension.AUTHORS) instanceof List authors) {
             easyExtension.withAuthors(authors);
         }
     }
@@ -196,7 +217,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
      */
     @Override
     public boolean easyEnabled() {
-        return configurationService.getConfiguration().getBoolean("easy.enabled", true);
+        return configurationService.getConfiguration().getBoolean(EASY_ENABLED, true);
     }
 
     private String getInstallationVersion(EasyExtension easyExtension) {
@@ -214,7 +235,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public String sanitize(@NotBlank final String input) {
-        return Optional.ofNullable(input).map(i -> i.replaceAll("[^A-Za-z0-9]", "")).orElse(UUID.randomUUID().toString());
+        return Optional.ofNullable(input).map(i -> i.replaceAll("[^A-Za-z0-9]", StringUtils.EMPTY)).orElse(UUID.randomUUID().toString());
     }
 
     @Override
