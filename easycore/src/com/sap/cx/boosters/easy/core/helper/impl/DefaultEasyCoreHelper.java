@@ -160,8 +160,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public boolean isExtensionSupportedWithDeployedEasyVersion(String easyExtensionDirPath){
-        if(configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
+    public boolean isExtensionSupportedWithDeployedEasyVersion(String easyExtensionDirPath) {
+        if (configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
             File easyExtensionDir = Path.of(easyExtensionDirPath).toFile();
             if (easyExtensionDir.exists()) {
                 final LazyMap easyJsonMap = (LazyMap) new JsonSlurper().parse(new File(easyExtensionDir, EASY_JSON_FILENAME));
@@ -174,38 +174,38 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             } else {
                 return false;
             }
-        }else{
+        } else {
             return true;
         }
     }
 
     private void parseThumbnail(LazyMap easyJsonMap, EasyExtension easyExtension) {
-        if(easyJsonMap.containsKey(EasyExtension.THUMBNAIL)) {
+        if (easyJsonMap.containsKey(EasyExtension.THUMBNAIL)) {
             easyExtension.withThumbnail((String) easyJsonMap.get(EasyExtension.THUMBNAIL));
-        }else{
+        } else {
             easyExtension.withThumbnail((String) easyJsonMap.get(EasyExtension.ICON));
         }
     }
 
     private void parseRequires(LazyMap easyJsonMap, EasyExtension easyExtension) {
-        if(easyJsonMap.containsKey(REQUIRES) && easyJsonMap.get(REQUIRES) instanceof LazyMap requires){
-            if(requires.containsKey(EASY) && easyJsonMap.get(EASY) instanceof List requiredEasyExtensions){
+        if (easyJsonMap.containsKey(REQUIRES) && easyJsonMap.get(REQUIRES) instanceof LazyMap requires) {
+            if (requires.containsKey(EASY) && requires.get(EASY) instanceof List requiredEasyExtensions) {
                 easyExtension.withRequiresEasyExtensions(requiredEasyExtensions);
             }
-            if(requires.containsKey(COMMERCE) && easyJsonMap.get(COMMERCE) instanceof List requiredCommerceExtensions){
+            if (requires.containsKey(COMMERCE) && requires.get(COMMERCE) instanceof List requiredCommerceExtensions) {
                 easyExtension.withRequiresCommerceExtensions(requiredCommerceExtensions);
             }
         }
     }
 
     private void parseTags(LazyMap easyJsonMap, EasyExtension easyExtension) {
-        if(easyJsonMap.containsKey(EasyExtension.TAGS) && easyJsonMap.get(EasyExtension.TAGS) instanceof List tags){
+        if (easyJsonMap.containsKey(EasyExtension.TAGS) && easyJsonMap.get(EasyExtension.TAGS) instanceof List tags) {
             easyExtension.withTags(tags);
         }
     }
 
     private void parseAuthors(LazyMap easyJsonMap, EasyExtension easyExtension) {
-        if(easyJsonMap.containsKey(EasyExtension.AUTHORS) && easyJsonMap.get(EasyExtension.AUTHORS) instanceof List authors){
+        if (easyJsonMap.containsKey(EasyExtension.AUTHORS) && easyJsonMap.get(EasyExtension.AUTHORS) instanceof List authors) {
             easyExtension.withAuthors(authors);
         }
     }

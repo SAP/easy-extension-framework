@@ -245,6 +245,7 @@
                         <editorArea:attribute qualifier="priority"/>
                     </editorArea:section>
                     <editorArea:section name="easy.extension.additional.info">
+                        <editorArea:attribute qualifier="icon" readonly="true"/>
                         <editorArea:attribute qualifier="authors" readonly="true"/>
                         <editorArea:attribute qualifier="vendor" readonly="true"/>
                         <editorArea:attribute qualifier="tags" readonly="true"/>
