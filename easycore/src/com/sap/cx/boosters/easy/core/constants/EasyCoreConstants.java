@@ -33,11 +33,6 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String EASY_EXTENSIONS_DIR = "easy_extensions";
 
     /**
-     * The constant CONFIG_EASY_REPOSITORY_URL.
-     */
-    public static final String CONFIG_EASY_LOADEXTENSIONS_PARRALLELISM = "easy.loadextensions.parrallelism";
-
-    /**
      * The constant CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED.
      */
     public static final String CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED = "easy.applicationcontext.include.enabled";
@@ -68,6 +63,11 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String EASY_JSON_FILENAME = "easy.json";
 
     /**
+     * The constant EASY_ENABLED.
+     */
+    public static final String EASY_ENABLED = "easy.enabled";
+
+    /**
      * The constant EASY_PROPERTIES_FILENAME.
      */
     public static final String EASY_PROPERTIES_FILENAME = "easy.properties";
@@ -81,6 +81,25 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
      * The constant OBJECTS.
      */
     public static final String OBJECTS = "objects";
+
+    /** The COMMERCE constant */
+    public static final String COMMERCE = "commerce";
+
+    /** The EASY constant */
+    public static final String EASY = "easy";
+
+    /** The REQUIRES constant */
+    public static final String REQUIRES = "requires";
+
+    /** The GROOVY_TEST_PATH constant */
+    public static final String GROOVY_TEST_PATH = "groovy_test_path";
+
+    /** The GROOVY_MAIN_PATH constant */
+    public static final String GROOVY_MAIN_PATH = "groovy_main_path";
+
+    /** The VERSION constant */
+    public static final String VERSION = "version";
+    public static final String EASY_VALIDATE_EASY_VERSION = "easy.validate.easy.version";
 
     private EasyCoreConstants() {
         //empty to avoid instantiating this constant class

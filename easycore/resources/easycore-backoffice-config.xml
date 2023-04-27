@@ -205,7 +205,7 @@
         <context component="base" merge-by="type" parent="GenericItem">
             <y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
                 <y:labels>
-                    <y:label>name?:id</y:label>
+                    <y:label>name?:(groupId?:'com.sap.cx.boosters.easy' + ':' + id)</y:label>
                 </y:labels>
             </y:base>
         </context>
@@ -214,6 +214,7 @@
             <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
                 <editorArea:essentials>
                     <editorArea:essentialSection name="hmc.essential">
+                        <editorArea:attribute qualifier="groupId" readonly="true"/>
                         <editorArea:attribute qualifier="id" readonly="true"/>
                         <editorArea:attribute qualifier="repository" readonly="true"/>
                     </editorArea:essentialSection>
@@ -222,17 +223,32 @@
                     <editorArea:section name="hmc.properties">
                         <editorArea:attribute qualifier="name" readonly="true"/>
                         <editorArea:attribute qualifier="description" readonly="true"/>
-                        <editorArea:attribute qualifier="availableVersion" readonly="true"/>
-                        <editorArea:attribute qualifier="installed" readonly="true"/>
-                        <editorArea:attribute qualifier="installedVersion" readonly="true"/>
                         <editorArea:attribute qualifier="path" readonly="true"/>
                         <editorArea:attribute qualifier="init" readonly="true"/>
                         <editorArea:attribute qualifier="groovyMainPath" readonly="true"/>
                         <editorArea:attribute qualifier="groovyTestPath" readonly="true"/>
-                        <editorArea:attribute qualifier="orphaned" readonly="true"/>
+                    </editorArea:section>
+                    <editorArea:section name="easy.extension.hash.info">
                         <editorArea:attribute qualifier="repoVersionHash" readonly="true"/>
                         <editorArea:attribute qualifier="installedVersionHash" readonly="true"/>
+                    </editorArea:section>
+                    <editorArea:section name="easy.extension.prerequisites">
+                        <editorArea:attribute qualifier="requiredCommerceExtensions" readonly="true"/>
+                        <editorArea:attribute qualifier="requiredEasyExtensions" readonly="true"/>
+                    </editorArea:section>
+                    <editorArea:section name="easy.extension.version.and.installation.info">
+                        <editorArea:attribute qualifier="easyVersion" readonly="true"/>
+                        <editorArea:attribute qualifier="availableVersion" readonly="true"/>
+                        <editorArea:attribute qualifier="installed" readonly="true"/>
+                        <editorArea:attribute qualifier="installedVersion" readonly="true"/>
+                        <editorArea:attribute qualifier="orphaned" readonly="true"/>
                         <editorArea:attribute qualifier="priority"/>
+                    </editorArea:section>
+                    <editorArea:section name="easy.extension.additional.info">
+                        <editorArea:attribute qualifier="authors" readonly="true"/>
+                        <editorArea:attribute qualifier="vendor" readonly="true"/>
+                        <editorArea:attribute qualifier="tags" readonly="true"/>
+                        <editorArea:attribute qualifier="documentation" readonly="true"/>
                     </editorArea:section>
                 </editorArea:tab>
             </editorArea:editorArea>
@@ -240,6 +256,7 @@
 
         <context component="listview" parent="GenericItem" merge-by="type">
             <list-view:list-view>
+                <list-view:column qualifier="groupId" />
                 <list-view:column qualifier="id" />
                 <list-view:column qualifier="name" />
                 <list-view:column qualifier="repository" />
@@ -249,6 +266,7 @@
 
         <context component="tree-view" parent="GenericItem">
             <tree:tree-collection-nodes>
+                <tree:node attribute="groupId" position="1"/>
                 <tree:node attribute="id" position="1"/>
                 <tree:node attribute="name" position="2"/>
                 <tree:node attribute="repository" position="3"/>
@@ -259,6 +277,7 @@
         <!-- Simple Search -->
         <context component="simple-search" merge-by="type" parent="GenericItem">
             <ss:simple-search>
+                <ss:field name="groupId"/>
                 <ss:field name="id"/>
                 <ss:field name="name"/>
             </ss:simple-search>
@@ -268,6 +287,7 @@
         <context component="advanced-search" merge-by="type" parent="GenericItem">
             <as:advanced-search>
                 <as:field-list>
+                    <as:field name="groupId" selected="true"/>
                     <as:field name="id" selected="true"/>
                     <as:field name="name"  selected="true"/>
                     <as:field name="repository"  selected="true"/>
