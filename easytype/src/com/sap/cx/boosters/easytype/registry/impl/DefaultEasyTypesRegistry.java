@@ -101,7 +101,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     @Override
     public void registerEasyType(String type) {
-        LOG.info("Registering the eay type '{}'", type);
+        LOG.info("Registering the easy type '{}'", type);
         String modelClassNameString = configurationService.getConfiguration().getString(String.format(MODEL_CLASS_PROPERTY, type));
 
         ModelConverter existingModelConverter = null;
@@ -134,7 +134,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
         }
         configurationService.getConfiguration().setProperty(String.format(MODEL_CLASS_CAN_HANDLE_PROPERTY, modelClassNameString), TRUE);
         easyTypes.add(type);
-        LOG.info("Registered the eay type '{}'", type);
+        LOG.info("Registered the easy type '{}'", type);
     }
 
     /**
