@@ -44,27 +44,25 @@ public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask
         final var initFile =
                 Path.of(this.getGroovySrcExtensionPath(easyExtension), initRelativeFilePath).toFile();
         if (!initFile.exists()) {
-            LOG.error("Init Easy Extension {} failed. File '{}' is missing.", easyExtension.getName(), initRelativeFilePath);
-            throw new EasyCoreException("Init Easy Extension failed.");
-        }
+            LOG.info("Init script is not configured for extension '{}'. Skipping...", easyExtension.getName());
+        }else {
+            LOG.info("Initializing Easy Extension {} ...", easyExtension.getName());
+            final var start = Instant.now();
 
+            try {
+                var engine = new GroovyScriptEngine(this.getGroovySrcExtensionPath(easyExtension));
 
-        LOG.info("Initializing Easy Extension {} ...", easyExtension.getName());
-        final var start = Instant.now();
+                final var binding = new Binding();
+                binding.setVariable("spring", Registry.getApplicationContext());
 
-        try {
-            var engine = new GroovyScriptEngine(this.getGroovySrcExtensionPath(easyExtension));
+                engine.run(initRelativeFilePath, binding);
 
-            final var binding = new Binding();
-            binding.setVariable("spring", Registry.getApplicationContext());
-
-            engine.run(initRelativeFilePath, binding);
-
-            final var end = Instant.now();
-            final var timeElapsed = Duration.between(start, end);
-            LOG.debug("Easy Extension {} initialized in {} ms", easyExtension.getName(), timeElapsed.toMillis());
-        } catch (final Exception e) {
-            LOG.error("Failed to execute Init script for Easy Extension {}", easyExtension.getName(), e);
+                final var end = Instant.now();
+                final var timeElapsed = Duration.between(start, end);
+                LOG.debug("Easy Extension {} initialized in {} ms", easyExtension.getName(), timeElapsed.toMillis());
+            } catch (final Exception e) {
+                LOG.error("Failed to execute Init script for Easy Extension {}", easyExtension.getName(), e);
+            }
         }
         LOG.info("Executed init script task for easy extension '{}' and repository '{}'", easyExtension.getId(),
                 easyExtension.getRepoCode());
