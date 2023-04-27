@@ -107,9 +107,9 @@
             <attributes>
                 <attribute type="java.lang.String" qualifier="groupId">
                     <description>Group id for extension</description>
-                    <modifiers initial="true" unique="true"/>
+                    <modifiers initial="true" unique="true" write="false"/>
                     <persistence type="property"/>
-                    <defaultvalue>com.sap.cx.boosters.easy</defaultvalue>
+                    <defaultvalue>"com.sap.cx.boosters.easy"</defaultvalue>
                 </attribute>
                 <attribute type="java.lang.String" qualifier="id">
                     <description>extension id</description>

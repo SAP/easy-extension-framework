@@ -87,12 +87,15 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
                 model = modelService.create(EasyExtensionModel.class);
             }
             model.setId(domain.getId());
+            model.setGroupId(domain.getGroupId());
             model.setAvailableVersion(easyCoreHelper.formatVersion(repositoryVersion,
                     domain.getAvailableVersion()));
             model.setName(domain.getName());
             model.setDescription(domain.getDescription());
             model.setPath(domain.getPath());
-            model.setInit(domain.getInit());
+            if(null!=domain.getInit()) {
+                model.setInit(domain.getInit());
+            }
             model.setIcon(domain.getThumbnail());
             model.setDescription(domain.getDescription());
             model.setGroovyMainPath(domain.getGroovyMainPath());
