@@ -179,6 +179,11 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
     }
 
     @Test
+    public void isExtensionSupportedWithDeployedEasyVersion() {
+        assertTrue(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(Path.of(getLocalTestRepoPath(), "demo").toString()));
+    }
+
+    @Test
     public void easyEnabled() {
         assertEquals(configurationService.getConfiguration().getBoolean("easy.enabled"), easyCoreHelper.easyEnabled());
     }

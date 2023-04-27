@@ -284,7 +284,7 @@
     </bean>
 
     <bean id="easyExtensionInstallationImpExImportTask" parent="abstractEasyExtensionImpExImportTask">
-        <property name="impExDirectory" value="install/impex"/>
+        <property name="impExDirectory" value="impex/install"/>
         <property name="importDefaultImpExFile" value="true"/>
     </bean>
 
@@ -322,7 +322,7 @@
     </bean>
 
     <bean id="easyExtensionUninstallationImpExImportTask" parent="abstractEasyExtensionImpExImportTask">
-        <property name="impExDirectory" value="uninstall/impex"/>
+        <property name="impExDirectory" value="impex/uninstall"/>
         <property name="importDefaultImpExFile" value="false"/>
     </bean>
 

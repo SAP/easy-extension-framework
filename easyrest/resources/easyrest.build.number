@@ -1,11 +1,11 @@
 #Ant properties
-#Mon May 11 11:23:48 UTC 2020
-version.api=2105
-vendor=hybris
-group.id=com.sap.cx.boosters
-name=easyrest
+#Fri May 24 12:48:50 UTC 2019
+version.api=2211
+vendor=SAP
+group.id=com.sap.cx.boosters.easy
+name=easycore
 description=easyrest
-builddate=21050511 1122
-releasedate=21050511 1122
-version=2105.0
+builddate=23040424 1248
+releasedate=23040424 1248
+version=0.2
 module.name=easy-extensibility-framework

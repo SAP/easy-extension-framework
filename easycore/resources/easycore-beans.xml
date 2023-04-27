@@ -142,6 +142,9 @@
 	<bean class="com.sap.cx.boosters.easy.core.data.EasyExtension" template="resources/templates/beans/domain-template.vm">
 		<description>The domain definitions of an easy extension.</description>
 		<import type="java.util.List"/>
+		<property name="groupId" type="String" equals="true">
+			<description>Group identifier of an easy extension.</description>
+		</property>
 		<property name="id" type="String" equals="true">
 			<description>Identifier of an easy extension.</description>
 		</property>
@@ -173,7 +176,7 @@
 			<description>Relative path of the easy extension at server.</description>
 		</property>
 		<property name="init" type="String" equals="true">
-			<description>Name of init script.</description>
+			<description>Name of init script</description>
 		</property>
 		<property name="groovyMainPath" type="String" equals="true">
 			<description>Path of groovy main source.</description>

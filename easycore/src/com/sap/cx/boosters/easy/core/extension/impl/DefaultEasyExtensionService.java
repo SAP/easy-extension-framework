@@ -31,7 +31,7 @@ import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
-import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNullStandardMessage;
+import static de.hybris.platform.servicelayer.util.ServicesUtil.*;
 
 /**
  * The default implementation class for {@link EasyExtensionService} to perform the following operations for an
@@ -106,7 +106,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     @Override
     public synchronized void installExtensions(List<EasyExtension> extensions,
                                                final EasyExtensionActionParameters parameters) {
-        validateParameterNotNullStandardMessage("extensions", extensions);
+        validateParameterNotNullStandardMessage(EasyRepositoryModel.EXTENSIONS, extensions);
         validateParameterNotNullStandardMessage(PARAMETERS, parameters);
         if (easyCoreHelper.easyEnabled()) {
             LOG.info("Submitting background installation for easy extensions...");
@@ -146,9 +146,18 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     private void validateRequiredEasyExtensions(EasyExtension extension) throws EasyCoreException {
         if (CollectionUtils.isNotEmpty(extension.getRequiresEasyExtensions())) {
-            for (String id : extension.getRequiresEasyExtensions()) {
-                if (CollectionUtils.isEmpty(this.easyExtensionGenericDao.find(Map.of(EasyExtensionModel.ID, id, EasyExtensionModel.INSTALLED, true)))) {
-                    throw new EasyCoreException("Required easy extensions are not installed. Please install required easy extensions first");
+            for (String requiredExtension : extension.getRequiresEasyExtensions()) {
+                String[] requiredExtensionAttributes=requiredExtension.split(":");
+                Map<String, Object> params = new HashMap<>();
+                params.put(EasyExtensionModel.GROUPID, requiredExtensionAttributes[0]);
+                params.put(EasyExtensionModel.ID, requiredExtensionAttributes[1]);
+                params.put(EasyExtensionModel.INSTALLED, true);
+                List<EasyExtensionModel> models = this.easyExtensionGenericDao.find(params);
+                if (CollectionUtils.isEmpty(models)) {
+                    throw new EasyCoreException("Required easy extensions is/are not installed. Please install required easy extensions first");
+                }
+                if(null!= models.get(0).getInstalledVersion() && models.get(0).getInstalledVersion().endsWith(String.format("@%s", requiredExtensionAttributes[2]))){
+                    throw new EasyCoreException("Required easy extensions is/are not installed. Please update the easy extensions to required version.");
                 }
             }
         }
@@ -176,6 +185,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         validateParameterNotNullStandardMessage(EXTENSION, extension);
         validateParameterNotNullStandardMessage(PARAMETERS, parameters);
         if (easyCoreHelper.easyEnabled()) {
+            if(!easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(easyCoreHelper.getRepositoryDirectory(extension))){
+                throw new EasyCoreException("This extension is not supported on the deployed easy version.");
+            }
             LOG.info("Installing Easy Extension '{}' from repository '{}'", extension.getName(),
                     extension.getRepoCode());
             if (null != parameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(parameters.getUserId()))) {
