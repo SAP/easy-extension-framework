@@ -3,33 +3,27 @@ package com.sap.cx.boosters.easy.core.helper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.helper.impl.DefaultEasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
-import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.bootstrap.config.ConfigUtil;
 import de.hybris.bootstrap.config.ExtensionInfo;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.util.Utilities;
 import org.apache.commons.collections.CollectionUtils;
-import org.apache.commons.configuration.Configuration;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
 
 import javax.annotation.Resource;
 import java.io.File;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
@@ -37,9 +31,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.Assert.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.initMocks;
 
 @IntegrationTest
 public class EasyCoreHelperTest extends ServicelayerBaseTest {
@@ -61,7 +52,7 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
     @Before
     public void setUp() throws Exception {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "local-test-repository"));
-        if(CollectionUtils.isEmpty(repositories)) {
+        if (CollectionUtils.isEmpty(repositories)) {
             EasyLocalRepositoryModel localRepository = modelService.create(EasyLocalRepositoryModel.class);
             localRepository.setCode("local-test-repository");
             localRepository.setName("Local Test Repository");
@@ -105,33 +96,33 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
 
     @Test
     public void getInstallationDirectoryExtensionInstalled() {
-        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withInstalledVersion("0.0.1@4387hvr834").withPath("/demo");
+        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withRevision(Map.of(EasyCoreConstants.AVAILABLE, "4387hvr834")).withPath("/demo");
         String installationDirectory = easyCoreHelper.getInstallationDirectory(extension);
-        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,extension.getRepoCode(),"4387hvr834", "demo").toString(), installationDirectory);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, extension.getRepoCode(), "4387hvr834", "demo").toString(), installationDirectory);
     }
 
     @Test
     public void getInstallationDirectoryExtensionNotInstalled() {
-        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withAvailableVersion("0.0.1@4387hvr834").withPath("/demo");
+        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withRevision(Map.of(EasyCoreConstants.AVAILABLE, "4387hvr834")).withPath("/demo");
         String installationDirectory = easyCoreHelper.getInstallationDirectory(extension);
-        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,extension.getRepoCode(),"4387hvr834", "demo").toString(), installationDirectory);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, extension.getRepoCode(), "4387hvr834", "demo").toString(), installationDirectory);
     }
 
     @Test
     public void getAvailableVersionDirectory() {
-        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withAvailableVersion("0.0.1@4387hvr834").withPath("/demo");
+        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withRevision(Map.of(EasyCoreConstants.AVAILABLE, "4387hvr834")).withPath("/demo");
         String installationDirectory = easyCoreHelper.getAvailableVersionDirectory(extension);
-        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,extension.getRepoCode(),"4387hvr834", "demo").toString(), installationDirectory);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, extension.getRepoCode(), "4387hvr834", "demo").toString(), installationDirectory);
     }
 
     @Test
-    public void getRepositoryBaseDirectory(){
+    public void getRepositoryBaseDirectory() {
         assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath(), EasyCoreConstants.EASY_EXTENSIONS_DIR).toString(), easyCoreHelper.getRepositoryBaseDirectory());
     }
 
     @Test
     public void getRepositoryDirectory() {
-        EasyExtension extension = EasyExtension.instance().withRepoCode("local-test-repository").withAvailableVersion("0.0.1@4387hvr834").withPath("/demo");
+        EasyExtension extension = EasyExtension.instance().withRepoCode("local-test-repository").withRevision(Map.of(EasyCoreConstants.AVAILABLE, "4387hvr834")).withPath("/demo");
         assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath(), EasyCoreConstants.EASY_EXTENSIONS_DIR, "localtestrepository", "demo").toString(), easyCoreHelper.getRepositoryDirectory(extension));
 
     }
@@ -148,11 +139,11 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
         assertFalse(easyCoreHelper.isEasyExtension(extensionDirectory));
     }
 
-    private static String getLocalTestRepoPath() {
+    private String getLocalTestRepoPath() {
         Optional<String> extensionPath = ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfosInBuildOrder()
                 .stream().filter(extensionInfo -> EasyCoreConstants.EXTENSIONNAME.equals(extensionInfo.getName()))
                 .map(ExtensionInfo::getExtensionDirectory).map(File::getAbsolutePath).findFirst();
-        return String.format("%s/%s", extensionPath.get(), "resources/easycore/test/repository/providers/local/localrepository");
+        return extensionPath.map(s -> String.format("%s/%s", s, "resources/easycore/test/repository/providers/local/localrepository")).orElse(null);
     }
 
     @Test
@@ -171,7 +162,7 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
     }
 
     @Test
-    public void parseEasyExtension() {
+    public void parseEasyExtension() throws IOException {
         File extensionDirectory = Path.of(getLocalTestRepoPath(), "demo").toFile();
         EasyExtension extension = easyCoreHelper.parseEasyExtension(extensionDirectory);
         assertNotNull(extension);
@@ -179,8 +170,10 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
     }
 
     @Test
-    public void isExtensionSupportedWithDeployedEasyVersion() {
-        assertTrue(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(Path.of(getLocalTestRepoPath(), "demo").toString()));
+    public void isExtensionSupportedWithDeployedEasyVersion() throws IOException {
+        File extensionDirectory = Path.of(getLocalTestRepoPath(), "demo").toFile();
+        EasyExtension extension = easyCoreHelper.parseEasyExtension(extensionDirectory);
+        assertTrue(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(extension));
     }
 
     @Test
@@ -194,9 +187,9 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
     }
 
     @After
-    public void tearDown(){
+    public void tearDown() {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "local-test-repository"));
-        if(CollectionUtils.isNotEmpty(repositories)){
+        if (CollectionUtils.isNotEmpty(repositories)) {
             modelService.removeAll(repositories);
         }
     }

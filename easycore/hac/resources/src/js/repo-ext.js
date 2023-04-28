@@ -137,16 +137,16 @@ export default class RepoExt extends LitElement {
               ${ext.orphaned ? html`<ui5-badge color-scheme="1">Orphaned</ui5-badge>` : ''}
             </ui5-table-cell>
             <ui5-table-cell>${ext.description}</ui5-table-cell>
-            <ui5-table-cell>${ext.installedVersion}</ui5-table-cell>
+            <ui5-table-cell>${ext.installed ? ext.version.installed + '@' + ext.revision.installed : '-'}</ui5-table-cell>
             <ui5-table-cell>
               <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
                 <ui5-button
                   icon="add"
                   class="easy-buttons-margin"
-                  tooltip="Install version ${ext.availableVersion}"
+                  tooltip="Install version ${ext.version.available}@${ext.revision.available}"
                   @click=${this.buttonClick}
                   accessible-name-ref="lblInstall"
-                  .disabled=${ext.orphaned || ext.installedVersion === ext.availableVersion}
+                  .disabled=${ext.orphaned || ext.version.installed === ext.version.available}
                   design="${ext.installed ? 'Emphasized' : 'Positive'}"
                   data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
                 ></ui5-button>

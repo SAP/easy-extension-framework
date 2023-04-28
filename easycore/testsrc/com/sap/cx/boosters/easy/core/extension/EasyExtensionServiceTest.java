@@ -1,6 +1,7 @@
 package com.sap.cx.boosters.easy.core.extension;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.dao.EasyExtensionDao;
 import com.sap.cx.boosters.easy.core.extension.impl.DefaultEasyExtensionService;
@@ -151,17 +152,17 @@ public class EasyExtensionServiceTest {
 
     private void validateHashSuccessfully() throws IOException, NoSuchAlgorithmException {
         when(easyCoreHelper.getInstallationDirectory(any())).thenReturn(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getAbsolutePath());
-        when(repositoryGenericDao.find(any(Map.class))).thenReturn(List.of(repository));
-        when(easyExtensionGenericDao.find(any(Map.class))).thenReturn(List.of(extensionModel));
-        when(extensionModel.getInstalledVersionHash()).thenReturn("testHash");
+        when(repositoryGenericDao.find(anyMap())).thenReturn(List.of(repository));
+        when(easyExtensionGenericDao.find(anyMap())).thenReturn(List.of(extensionModel));
+        when(extensionModel.getHash()).thenReturn(Map.of(ExtensionVersionType.INSTALLED, "testHash"));
         when(easyCoreHelper.getHashForDirectory(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getAbsolutePath())).thenReturn("testHash");
     }
 
     private void failHashValidation() throws IOException, NoSuchAlgorithmException {
         when(easyCoreHelper.getInstallationDirectory(any())).thenReturn(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getAbsolutePath());
-        when(repositoryGenericDao.find(any(Map.class))).thenReturn(List.of(repository));
-        when(easyExtensionGenericDao.find(any(Map.class))).thenReturn(List.of(extensionModel));
-        when(extensionModel.getInstalledVersionHash()).thenReturn("testHash");
+        when(repositoryGenericDao.find(anyMap())).thenReturn(List.of(repository));
+        when(easyExtensionGenericDao.find(anyMap())).thenReturn(List.of(extensionModel));
+        when(extensionModel.getHash()).thenReturn(Map.of(ExtensionVersionType.INSTALLED, "testHash"));
         when(easyCoreHelper.getHashForDirectory(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getAbsolutePath())).thenReturn("someOtherHash");
     }
 
@@ -564,7 +565,7 @@ public class EasyExtensionServiceTest {
 
     @Test
     public void getInstalledExtensions() {
-        when(easyExtensionGenericDao.find(any(Map.class), any(SortParameters.class))).thenReturn(Collections.singletonList(extensionModel));
+        when(easyExtensionGenericDao.find(anyMap(), any(SortParameters.class))).thenReturn(Collections.singletonList(extensionModel));
         List<EasyExtension> installedExtensions = easyExtensionService.getInstalledExtensions();
         assertNotNull(installedExtensions);
         assertFalse(installedExtensions.isEmpty());

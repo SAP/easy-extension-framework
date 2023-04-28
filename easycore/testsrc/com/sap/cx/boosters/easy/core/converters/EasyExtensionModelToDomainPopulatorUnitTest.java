@@ -4,7 +4,9 @@
 
 package com.sap.cx.boosters.easy.core.converters;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -13,8 +15,9 @@ import de.hybris.platform.converters.Populator;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.util.Map;
+
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -39,8 +42,9 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
         EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn("testExtension").when(model).getId();
         doReturn("Test Extension").when(model).getName();
-        doReturn("4dg89hd@0.0.1").when(model).getAvailableVersion();
-        doReturn("353kj6@0.0.1").when(model).getInstalledVersion();
+        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "4dg89hd", ExtensionVersionType.INSTALLED, "353kj6")).when(model).getRevision();
+        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.1", ExtensionVersionType.INSTALLED, "0.0.1")).when(model).getVersion();
+        doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.1", ExtensionVersionType.AVAILABLE, "0.2")).when(model).getEasyVersion();
         doReturn("Test Extension Description").when(model).getDescription();
         doReturn("Init.groovy").when(model).getInit();
         doReturn("testIconPath").when(model).getIcon();
@@ -60,8 +64,8 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
         assertNotNull(extension);
         assertEquals(model.getId(), extension.getId());
         assertEquals(model.getName(), extension.getName());
-        assertEquals(model.getAvailableVersion(), extension.getAvailableVersion());
-        assertEquals(model.getInstalledVersion(), extension.getInstalledVersion());
+        assertEquals(model.getVersion().get(ExtensionVersionType.AVAILABLE), extension.getVersion().get(EasyCoreConstants.AVAILABLE));
+        assertEquals(model.getVersion().get(ExtensionVersionType.INSTALLED), extension.getVersion().get(EasyCoreConstants.INSTALLED));
         assertEquals(model.getDescription(), extension.getDescription());
         assertEquals(model.getInit(), extension.getInit());
         assertEquals(model.getIcon(), extension.getThumbnail());

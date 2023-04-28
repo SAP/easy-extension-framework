@@ -33,6 +33,13 @@ public interface EasyRepositoryService {
      */
     void updateRepository(String code, boolean updateInDB) throws EasyCoreException;
 
+    /**
+     * wrapping boilerplate check for repo code in method.
+     *
+     * @param code the code
+     * @return the repository by code
+     */
+    EasyRepositoryModel getRepositoryByCode(String code);
 
     /**
      * Gets repository provider.
