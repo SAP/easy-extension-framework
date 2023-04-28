@@ -38,7 +38,7 @@ import org.apache.commons.lang.builder.ToStringStyle;
 */
 #end
 #if ( $hasAnnotations )
-	$annotations.trim()
+$annotations.trim()
 #end
 #if ( $hasDeprecatedSince )
 @Deprecated(since = "$deprecatedSince", forRemoval = true)
@@ -60,7 +60,9 @@ public #if ($isAbstract)abstract #end class $shortClassName #if($superclassName)
 #foreach($v in $memberVariables)
 
 	$v.comment
-	#if ("$!v.memberAnnotations" != "")$v.memberAnnotations.trim() #end
+	#if ("$!v.memberAnnotations" != "")
+	$v.memberAnnotations.trim()
+	#end
 	private $v.type $v.name;
 #end
 
@@ -85,7 +87,9 @@ public #if ($isAbstract)abstract #end class $shortClassName #if($superclassName)
 	@Deprecated(forRemoval = true)
 	#end
 	#if ($v.overridden)@Override #end
-	#if ("$!v.setterAnnotations" != "")$v.setterAnnotations.trim() #end
+	#if ("$!v.setterAnnotations" != "")
+	$v.setterAnnotations.trim()
+	#end
 	public void set${StringUtils.capitalize($v.name)}(final ${v.type} ${v.name})
 	{
 		this.${v.name} = ${v.name};
@@ -108,14 +112,15 @@ public #if ($isAbstract)abstract #end class $shortClassName #if($superclassName)
 	@Deprecated(forRemoval = true)
 	#end
 	#if ($v.overridden)	@Override #end
-	#if ("$!v.getterAnnotations" != "")$v.getterAnnotations.trim() #end
+	#if ("$!v.getterAnnotations" != "")
+	$v.getterAnnotations.trim()
+	#end
 	#if ($v.type == 'boolean')
 	public $v.type is${StringUtils.capitalize($v.name)}()
 	{
 		return $v.name;
 	}
 	#else
-	
 	public $v.type get${StringUtils.capitalize($v.name)}() 
 	{
 		return $v.name;

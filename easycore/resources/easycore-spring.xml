@@ -19,8 +19,23 @@
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
-    <bean name="easyExtensionModelToEntityPopulator"
+    <bean id="easyExtensionModelToEntityPopulator"
           class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator"/>
+
+    <bean id="easyExtensionDomainToModelPopulator" class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionDomainToModelPopulator">
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
+    </bean>
+
+    <alias name="easyExtensionDomainToModelConverter" alias="easyExtensionDomainToModelConverter"/>
+    <bean id="easyExtensionDomainToModelConverter" parent="abstractPopulatingConverter">
+        <property name="targetClass" value="com.sap.cx.boosters.easy.core.model.EasyExtensionModel"/>
+        <property name="populators">
+            <list>
+                <ref bean="easyExtensionDomainToModelPopulator"/>
+            </list>
+        </property>
+    </bean>
 
     <alias name="defaultExtensionModelToEntityConverter" alias="extensionModelToEntityConverter"/>
     <bean id="defaultExtensionModelToEntityConverter" parent="abstractPopulatingConverter">
@@ -109,6 +124,7 @@
         <property name="modelService" ref="modelService"/>
         <property name="repositoryProviders" ref="repositoryProviders"/>
         <property name="repositoryModelToDomainConverter" ref="repositoryModelToDomainConverter"/>
+        <property name="easyExtensionDomainToModelConverter" ref="easyExtensionDomainToModelConverter"/>
     </bean>
 
     <alias name="defaultRepositoryProviders" alias="repositoryProviders"/>

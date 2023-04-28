@@ -4,8 +4,10 @@
 
 package com.sap.cx.boosters.easy.core.repository.service.impl;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -14,6 +16,7 @@ import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.platform.converters.Converters;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
+import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.lang3.BooleanUtils;
@@ -22,8 +25,6 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
-import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -54,6 +55,8 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
      */
     private ModelService modelService;
 
+    private Converter<EasyExtension, EasyExtensionModel> easyExtensionDomainToModelConverter;
+
     /**
      * The converter to convert {@link EasyRepositoryModel} to {@link EasyRepository}
      */
@@ -61,6 +64,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     @Override
     public void updateRepository(String code, boolean updateInDB) throws EasyCoreException {
+        LOG.debug("Updating repository '{}' to the latest...", code);
         this.validateRepositoryHash(code);
         final EasyRepositoryModel repository = getRepositoryByCode(code);
         var provider = getRepositoryProvider(repository.getItemtype());
@@ -69,6 +73,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         if (updateInDB) {
             this.updateRepository(repository, easyExtensions);
         }
+        LOG.debug("Updated repository '{}' to the latest...", code);
     }
 
     /**
@@ -78,6 +83,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
      * @param exList the ex list
      */
     protected void updateRepository(final EasyRepositoryModel repo, final List<EasyExtension> exList) {
+        LOG.debug("Updating extensions details for repository '{}' to the latest...", repo.getCode());
         Set<Pair<EasyExtension, EasyExtensionModel>> extensionDomainToModelPairs = mapExtensionDomain(repo.getExtensions(), exList);
         String repositoryVersion = getRepositoryVersion(repo);
         Set<EasyExtensionModel> mExSet = extensionDomainToModelPairs.stream().map(pair -> {
@@ -86,34 +92,9 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
             if (null == model) {
                 model = modelService.create(EasyExtensionModel.class);
             }
-            model.setId(domain.getId());
-            model.setGroupId(domain.getGroupId());
-            model.setAvailableVersion(easyCoreHelper.formatVersion(repositoryVersion,
-                    domain.getAvailableVersion()));
-            model.setName(domain.getName());
-            model.setDescription(domain.getDescription());
-            model.setPath(domain.getPath());
-            if(null!=domain.getInit()) {
-                model.setInit(domain.getInit());
-            }
-            model.setIcon(domain.getThumbnail());
-            model.setDescription(domain.getDescription());
-            model.setGroovyMainPath(domain.getGroovyMainPath());
-            model.setGroovyTestPath(domain.getGroovyTestPath());
-            model.setOrphaned(false);
-            model.setRequiredCommerceExtensions(Set.copyOf(Objects.requireNonNullElse(domain.getRequiresCommerceExtensions(), Collections.emptyList())));
-            model.setRequiredEasyExtensions(Set.copyOf(Objects.requireNonNullElse(domain.getRequiresEasyExtensions(), Collections.emptyList())));
-            model.setTags(Set.copyOf(Objects.requireNonNullElse(domain.getTags(), Collections.emptyList())));
-            model.setAuthors(Set.copyOf(Objects.requireNonNullElse(domain.getAuthors(), Collections.emptyList())));
-            model.setVendor(domain.getVendor());
-            model.setDocumentation(domain.getDocumentation());
-            model.setRepository(repo);
-            try {
-                domain.setRepoCode(repo.getCode());
-                model.setRepoVersionHash(easyCoreHelper.getHashForDirectory(easyCoreHelper.getRepositoryDirectory(domain)));
-            } catch (IOException | NoSuchAlgorithmException exception) {
-                LOG.error("Couldn't calculate repository version hash for easy extension '{}'", domain.getId(), exception);
-            }
+            domain.setRepoCode(repo.getCode());
+            domain.setRevision(Map.of(EasyCoreConstants.AVAILABLE, repositoryVersion));
+            easyExtensionDomainToModelConverter.convert(domain, model);
             return model;
         }).collect(Collectors.toSet());
 
@@ -132,7 +113,8 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         missingExtensions.forEach(ext -> {
             if (BooleanUtils.isTrue(ext.getInstalled())) {
                 ext.setOrphaned(true);
-                ext.setAvailableVersion(null);
+                ext.getVersion().remove(ExtensionVersionType.AVAILABLE);
+                ext.getRevision().remove(ExtensionVersionType.AVAILABLE);
                 orphanedExtensions.add(ext);
             } else {
                 toDelete.add(ext);
@@ -144,6 +126,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         if (!toDelete.isEmpty()) {
             modelService.removeAll(toDelete);
         }
+        LOG.debug("Updating extensions details for repository '{}' to the latest...", repo.getCode());
     }
 
     /**
@@ -158,34 +141,25 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
                 extensions.stream().filter(model -> StringUtils.equals(model.getId(), domain.getId())).findFirst().orElse(null))).collect(Collectors.toSet());
     }
 
-    /**
-     * wrapping boilerplate check for repo code in method.
-     *
-     * @param code the code
-     * @return the repository by code
-     */
-    protected EasyRepositoryModel getRepositoryByCode(final String code) {
+    @Override
+    public EasyRepositoryModel getRepositoryByCode(final String code) {
+        LOG.debug("Retrieving repository '{}' details..", code);
         final List<EasyRepositoryModel> repoList = repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, code));
         final Optional<EasyRepositoryModel> r = repoList.stream().findFirst();
         if (r.isEmpty()) {
-            throw new NoSuchElementException(String.format("repository with code: %s does not exist", code));
+            throw new UnknownIdentifierException(String.format("repository with code: %s does not exist", code));
         }
+        LOG.debug("Retrieved repository '{}' details..", code);
         return r.get();
-    }
-
-    /**
-     * Sets repository providers.
-     *
-     * @param repositoryProviders the repository providers
-     */
-    public void setRepositoryProviders(Map<String, EasyRepositoryProvider> repositoryProviders) {
-        this.repositoryProviders = repositoryProviders;
     }
 
     @Override
     public EasyRepositoryProvider getRepositoryProvider(String type) {
+        LOG.debug("Retrieving repository provider for repository type '{}' ...", type);
         if (repositoryProviders.containsKey(type)) {
-            return repositoryProviders.get(type);
+            EasyRepositoryProvider provider = repositoryProviders.get(type);
+            LOG.debug("Repository provider for repository type '{}' is ...", provider);
+            return provider;
         } else {
             throw new UnsupportedOperationException(String.format("Repository type '%s' not supported.", type));
         }
@@ -193,14 +167,20 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     @Override
     public String getRepositoryVersion(EasyRepositoryModel repository) {
+        LOG.debug("Retrieving revision for repository '{}' ...", repository.getCode());
         var provider = getRepositoryProvider(repository.getItemtype());
-        return provider.getRepositoryVersion(repository.getLocation());
+        var revision = provider.getRepositoryVersion(repository.getLocation());
+        LOG.debug("Revision for repository '{}' is '{}' ...", repository.getCode(), revision);
+        return revision;
     }
 
     @Override
     public List<EasyRepository> getRepositories() {
+        LOG.debug("Retrieving all valid repositories...");
+
         final List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Map.of(EasyRepositoryModel.VALIDATED,
                 true));
+        LOG.debug("Retrieving '{}' valid repositories...", repositories.size());
         return Converters.convertAll(repositories, repositoryModelToDomainConverter);
     }
 
@@ -211,10 +191,21 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     @Override
     public void validateRepositoryHash(String code) throws EasyCoreException {
+        LOG.debug("Validating hash for repository '{}'", code);
         EasyRepositoryModel repository = getRepositoryByCode(code);
         if (!getRepositoryProvider(repository.getItemtype()).isRepositoryHashValid(repository)) {
             throw new EasyCoreException("Cannot perform the action due to invalid repository state. Please fix the repository security before installation.");
         }
+        LOG.debug("Validated hash for repository '{}' successfully.", code);
+    }
+
+    /**
+     * Sets repository providers.
+     *
+     * @param repositoryProviders the repository providers
+     */
+    public void setRepositoryProviders(Map<String, EasyRepositoryProvider> repositoryProviders) {
+        this.repositoryProviders = repositoryProviders;
     }
 
     /**
@@ -251,5 +242,9 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
      */
     public void setRepositoryModelToDomainConverter(Converter<EasyRepositoryModel, EasyRepository> repositoryModelToDomainConverter) {
         this.repositoryModelToDomainConverter = repositoryModelToDomainConverter;
+    }
+
+    public void setEasyExtensionDomainToModelConverter(Converter<EasyExtension, EasyExtensionModel> easyExtensionDomainToModelConverter) {
+        this.easyExtensionDomainToModelConverter = easyExtensionDomainToModelConverter;
     }
 }

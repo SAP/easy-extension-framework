@@ -89,14 +89,14 @@ public interface EasyCoreHelper {
      *
      * @return the easy extension
      */
-    EasyExtension parseEasyExtension(File easyExtensionDir);
+    EasyExtension parseEasyExtension(File easyExtensionDir) throws IOException;
 
     /**
      * Checks if the easy extension available at a directory is supported on current deployed easy version
-     * @param easyExtensionDir the easy extension directory on the file system
+     * @param extension the easy extension
      * @return true if supported, false otherwise
      */
-    boolean isExtensionSupportedWithDeployedEasyVersion(String easyExtensionDir);
+    boolean isExtensionSupportedWithDeployedEasyVersion(EasyExtension extension);
 
     /**
      * provides the flat to indicate if easy is enabled

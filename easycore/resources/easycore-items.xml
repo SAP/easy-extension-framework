@@ -11,7 +11,20 @@
             <value code="ERROR"/>
             <value code="COMPLETED"/>
         </enumtype>
+        <enumtype code="ExtensionVersionType">
+            <value code="INSTALLED"/>
+            <value code="AVAILABLE"/>
+        </enumtype>
+        <enumtype code="ExtensionDependencyType">
+            <value code="EASY"/>
+            <value code="COMMERCE"/>
+        </enumtype>
     </enumtypes>
+
+    <maptypes>
+        <maptype code="ExtensionVersionTypeKeyStringValuePair" argumenttype="ExtensionVersionType" returntype="java.lang.String"/>
+        <maptype code="ExtensionDependencyTypeKeyStringSetValuePair" argumenttype="ExtensionDependencyType" returntype="StringSet"/>
+    </maptypes>
 
     <relations>
         <relation code="EasyRepository2ExtensionRel" localized="false" autocreate="true">
@@ -116,12 +129,16 @@
                     <modifiers initial="true" unique="true" write="false"/>
                     <persistence type="property"/>
                 </attribute>
-                <attribute type="java.lang.String" qualifier="availableVersion">
-                    <description>extension version</description>
+                <attribute qualifier="version" type="ExtensionVersionTypeKeyStringValuePair">
+                    <description>extension version info</description>
                     <persistence type="property"/>
                 </attribute>
-                <attribute type="java.lang.String" qualifier="installedVersion">
-                    <description>extension version</description>
+                <attribute qualifier="easyVersion" type="ExtensionVersionTypeKeyStringValuePair">
+                    <description>extension version info</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="revision" type="ExtensionVersionTypeKeyStringValuePair">
+                    <description>extension version info</description>
                     <persistence type="property"/>
                 </attribute>
                 <attribute type="java.lang.String" qualifier="name">
@@ -163,15 +180,9 @@
                     <modifiers optional="false"/>
                     <defaultvalue>Boolean.FALSE</defaultvalue>
                 </attribute>
-                <attribute type="java.lang.String" qualifier="repoVersionHash">
-                    <description>Checksum hash of the extension for repository version</description>
+                <attribute qualifier="hash" type="ExtensionVersionTypeKeyStringValuePair">
+                    <description>extension version info</description>
                     <persistence type="property"/>
-                    <modifiers search="false"/>
-                </attribute>
-                <attribute type="java.lang.String" qualifier="installedVersionHash">
-                    <description>Checksum hash of the extension for installed version</description>
-                    <persistence type="property"/>
-                    <modifiers search="false"/>
                 </attribute>
                 <attribute type="java.lang.Boolean" qualifier="orphaned">
                     <description>Has the extension become orphaned (deletion scenario)</description>
@@ -195,12 +206,8 @@
                     <description>Tags for easy extension</description>
                     <persistence type="property"/>
                 </attribute>
-                <attribute qualifier="requiredCommerceExtensions" type="StringSet">
-                    <description>Required commerce extensions to install for an easy extension</description>
-                    <persistence type="property"/>
-                </attribute>
-                <attribute qualifier="requiredEasyExtensions" type="StringSet">
-                    <description>Required easy extensions to install for an easy extension</description>
+                <attribute qualifier="requires" type="ExtensionDependencyTypeKeyStringSetValuePair">
+                    <description>Dependencies to resolve before installation of this easy extension</description>
                     <persistence type="property"/>
                 </attribute>
                 <attribute qualifier="documentation" type="java.lang.String">
@@ -217,6 +224,9 @@
                 <index name="idx_idrepo">
                     <key attribute="id"/>
                     <key attribute="repository"/>
+                </index>
+                <index name="idx_extinstalled">
+                    <key attribute="installed"/>
                 </index>
             </indexes>
         </itemtype>
