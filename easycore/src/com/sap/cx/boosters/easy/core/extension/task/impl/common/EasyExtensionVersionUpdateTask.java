@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.extension.task.impl.common;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -15,12 +16,7 @@ import de.hybris.platform.servicelayer.model.ModelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
-import java.security.NoSuchAlgorithmException;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * The implementation of {@link com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask} to update the
@@ -52,32 +48,33 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
     protected EasyExtensionTaskResult performTask(EasyExtension extension, EasyExtensionActionParameters params) {
         LOG.info("Executing version update task for easy extension '{}' and repository '{}'", extension.getId(),
                 extension.getRepoCode());
-        try {
-            if (params.isUninstall()) {
-                // From Uninstall process
+        if (params.isUninstall()) {
+            // From Uninstall process
+            EasyExtensionModel model = getExtensionModel(extension);
+            model.setInstalled(false);
+            modelService.save(model);
+        } else {
+            // Installation Process
+            if (!params.isStartup() && !params.isReinstall()) {
                 EasyExtensionModel model = getExtensionModel(extension);
-                model.setInstalled(false);
+                // Install/Upgrade extension scenario
+                model.setVersion(new EnumMap<>(model.getVersion()));
+                model.getVersion().put(ExtensionVersionType.INSTALLED, model.getVersion().get(ExtensionVersionType.AVAILABLE));
+                model.setEasyVersion(new EnumMap<>(model.getEasyVersion()));
+                model.getEasyVersion().put(ExtensionVersionType.INSTALLED, model.getEasyVersion().get(ExtensionVersionType.AVAILABLE));
+                model.setRevision(new EnumMap<>(model.getRevision()));
+                model.getRevision().put(ExtensionVersionType.INSTALLED, model.getRevision().get(ExtensionVersionType.AVAILABLE));
+                model.setHash(new EnumMap<>(model.getHash()));
+                model.getHash().put(ExtensionVersionType.INSTALLED, model.getHash().get(ExtensionVersionType.AVAILABLE));
                 modelService.save(model);
             } else {
-                // Installation Process
-                if (!params.isStartup() && !params.isReinstall()) {
-                    EasyExtensionModel model = getExtensionModel(extension);
-                    // Install/Upgrade extension scenario
-                    model.setInstalledVersion(extension.getAvailableVersion());
-                    model.setInstalledVersionHash(easyCoreHelper.getHashForDirectory(easyCoreHelper.getAvailableVersionDirectory(extension)));
-                    modelService.save(model);
-                } else {
-                    // Reload extension scenario
-                    LOG.debug("Version update is not required for extension reloading.");
-                }
+                // Reload extension scenario
+                LOG.debug("Version update is not required for extension reloading.");
             }
-            LOG.info("Executed version update task for easy extension '{}' and repository '{}'", extension.getId(),
-                    extension.getRepoCode());
-            return EasyExtensionTaskResult.SUCCESS;
-        } catch (IOException | NoSuchAlgorithmException exception) {
-            LOG.error("Couldn't update extension version information.", exception);
-            return EasyExtensionTaskResult.ERROR;
         }
+        LOG.info("Executed version update task for easy extension '{}' and repository '{}'", extension.getId(),
+                extension.getRepoCode());
+        return EasyExtensionTaskResult.SUCCESS;
     }
 
     @Override

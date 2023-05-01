@@ -229,18 +229,16 @@
                         <editorArea:attribute qualifier="groovyTestPath" readonly="true"/>
                     </editorArea:section>
                     <editorArea:section name="easy.extension.hash.info">
-                        <editorArea:attribute qualifier="repoVersionHash" readonly="true"/>
-                        <editorArea:attribute qualifier="installedVersionHash" readonly="true"/>
+                        <editorArea:attribute qualifier="hash" readonly="true"/>
                     </editorArea:section>
                     <editorArea:section name="easy.extension.prerequisites">
-                        <editorArea:attribute qualifier="requiredCommerceExtensions" readonly="true"/>
-                        <editorArea:attribute qualifier="requiredEasyExtensions" readonly="true"/>
+                        <editorArea:attribute qualifier="requires" readonly="true"/>
                     </editorArea:section>
                     <editorArea:section name="easy.extension.version.and.installation.info">
                         <editorArea:attribute qualifier="easyVersion" readonly="true"/>
-                        <editorArea:attribute qualifier="availableVersion" readonly="true"/>
+                        <editorArea:attribute qualifier="version" readonly="true"/>
                         <editorArea:attribute qualifier="installed" readonly="true"/>
-                        <editorArea:attribute qualifier="installedVersion" readonly="true"/>
+                        <editorArea:attribute qualifier="revision" readonly="true"/>
                         <editorArea:attribute qualifier="orphaned" readonly="true"/>
                         <editorArea:attribute qualifier="priority"/>
                     </editorArea:section>

@@ -2,8 +2,12 @@
   "groupId": "com.sap.cx.boosters.easy",
   "id": "demo",
   "name": "Demo",
-  "version": "0.0.1",
-  "easyVersion": "0.2",
+  "version": {
+    "available": "0.0.1"
+  },
+  "easyVersion": {
+    "available": "0.1"
+  },
   "description": "The demo easy extension",
   "documentation": "https://github.com/apanwar/easy-extensions/blob/main/README.md",
   "groovy_main_path": "lib/src/main/groovy",

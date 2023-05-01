@@ -14,61 +14,63 @@ const REPOS = [
     extensions: [
       {
         name: 'demo',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+          installed: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini',
+          installed: 'j89hne3h78'
+        },
         repoCode: 'sample',
         installed: true,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/a/demo',
-        init: null,
-        groovyMainPath: 'lib/src/main/groovy',
-        groovyTestPath: 'lib/src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/a/demo/lib/src/main/groovy',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'easyrest',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini'
+        },
         repoCode: 'sample',
         installed: false,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/a/easyrest',
-        init: '',
-        groovyMainPath: null,
-        groovyTestPath: null,
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/a/easyrest',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'flexiblesearch',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+          installed: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini',
+          installed: 'j89hne3h78'
+        },
         repoCode: 'sample',
         installed: true,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/a/flexiblesearch',
-        init: '',
-        groovyMainPath: null,
-        groovyTestPath: null,
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/a/flexiblesearch',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'helloworld',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+          installed: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini',
+          installed: 'j89hne3h78'
+        },
         repoCode: 'sample',
         installed: true,
         orphaned: true,
-        path: '/opt/temp/easy_extensions/a/helloworld',
-        init: 'Init.groovy',
-        groovyMainPath: 'src/main/groovy',
-        groovyTestPath: 'src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/a/helloworld/src/main/groovy',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
@@ -85,46 +87,49 @@ const REPOS = [
     extensions: [
       {
         name: 'demo',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+          installed: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini',
+          installed: 'j89hne3h78'
+        },
         repoCode: 'b',
         installed: true,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/b/demo',
-        init: null,
-        groovyMainPath: 'lib/src/main/groovy',
-        groovyTestPath: 'lib/src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/b/demo/lib/src/main/groovy',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'easyrest',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+          installed: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini',
+          installed: 'j89hne3h78'
+        },
         repoCode: 'b',
         installed: true,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/b/easyrest',
-        init: '',
-        groovyMainPath: null,
-        groovyTestPath: null,
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/b/easyrest',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'flexiblesearch',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+          installed: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini',
+          installed: 'j89hne3h78'
+        },
         repoCode: 'b',
         installed: true,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/b/flexiblesearch',
-        init: '',
-        groovyMainPath: null,
-        groovyTestPath: null,
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/b/flexiblesearch',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
@@ -151,76 +156,76 @@ const REPOS = [
     extensions: [
       {
         name: 'Coin Exchange Rate',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+          installed: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini',
+          installed: 'j89hne3h78'
+        },
         repoCode: 'df',
         installed: true,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/df/coin-exchange-rate',
-        init: 'Init.groovy',
-        groovyMainPath: 'src/main/groovy',
-        groovyTestPath: 'src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/df/coin-exchange-rate/src/main/groovy',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'Demo',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini'
+        },
         repoCode: 'df',
         installed: false,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/df/demo',
-        init: null,
-        groovyMainPath: 'lib/src/main/groovy',
-        groovyTestPath: 'lib/src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/df/demo/lib/src/main/groovy',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'Easy REST',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+          installed: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini',
+          installed: 'j89hne3h78'
+        },
         repoCode: 'df',
         installed: true,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/df/easyrest',
-        init: null,
-        groovyMainPath: 'src/main/groovy',
-        groovyTestPath: 'src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/df/easyrest/src/main/groovy',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'Hello World',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+          installed: '0.0.1'
+        },
+        revision: {
+          available: 'n5jin4nini',
+          installed: 'j89hne3h78'
+        },
         repoCode: 'df',
         installed: true,
-        orphaned: true,
-        path: '/opt/temp/easy_extensions/df/helloworld',
-        init: 'Init.groovy',
-        groovyMainPath: 'src/main/groovy',
-        groovyTestPath: 'src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/df/helloworld/src/main/groovy',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
       {
         name: 'Recently Viewed Products',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+        },
+        revision: {
+          available: 'n5jin4nini',
+        },
         repoCode: 'df',
         installed: false,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/df/recently-viewed-products',
-        init: 'Init.groovy',
-        groovyMainPath: 'src/main/groovy',
-        groovyTestPath: 'src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/df/recently-viewed-products/src/main/groovy',
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
       },
@@ -237,68 +242,63 @@ const REPOS = [
     extensions: [
       {
         name: 'Coin Exchange Rate',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+        },
+        revision: {
+          available: 'n5jin4nini',
+        },
         repoCode: 'ss',
         installed: false,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/ss/coin-exchange-rate',
-        init: 'Init.groovy',
-        groovyMainPath: 'src/main/groovy',
-        groovyTestPath: 'src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/ss/coin-exchange-rate/src/main/groovy',
       },
       {
         name: 'Demo',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+        },
+        revision: {
+          available: 'n5jin4nini',
+        },
         repoCode: 'ss',
         installed: false,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/ss/demo',
-        init: null,
-        groovyMainPath: 'lib/src/main/groovy',
-        groovyTestPath: 'lib/src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/ss/demo/lib/src/main/groovy',
       },
       {
         name: 'Easy REST',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+        },
+        revision: {
+          available: 'n5jin4nini',
+        },
         repoCode: 'ss',
         installed: false,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/ss/easyrest',
-        init: null,
-        groovyMainPath: 'src/main/groovy',
-        groovyTestPath: 'src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/ss/easyrest/src/main/groovy',
       },
       {
         name: 'Hello World',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+        },
+        revision: {
+          available: 'n5jin4nini',
+        },
         repoCode: 'ss',
         installed: false,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/ss/helloworld',
-        init: 'Init.groovy',
-        groovyMainPath: 'src/main/groovy',
-        groovyTestPath: 'src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/ss/helloworld/src/main/groovy',
       },
       {
         name: 'Recently Viewed Products',
-        installedVersion: '0.0.1',
-        availableVersion: '0.0.1',
+        version: {
+          available: '0.0.1',
+        },
+        revision: {
+          available: 'n5jin4nini',
+        },
         repoCode: 'ss',
         installed: false,
         orphaned: false,
-        path: '/opt/temp/easy_extensions/ss/recently-viewed-products',
-        init: 'Init.groovy',
-        groovyMainPath: 'src/main/groovy',
-        groovyTestPath: 'src/test/groovy',
-        groovySrcExtensionPath: '/opt/temp/easy_extensions/ss/recently-viewed-products/src/main/groovy',
       },
     ],
   },

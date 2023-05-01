@@ -141,72 +141,93 @@
 
 	<bean class="com.sap.cx.boosters.easy.core.data.EasyExtension" template="resources/templates/beans/domain-template.vm">
 		<description>The domain definitions of an easy extension.</description>
-		<import type="java.util.List"/>
+		<import type="java.util.Set"/>
+		<import type="java.util.Map"/>
+		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+		<import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties" />
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<annotations>@JsonIgnoreProperties(ignoreUnknown = true)</annotations>
 		<property name="groupId" type="String" equals="true">
 			<description>Group identifier of an easy extension.</description>
+			<annotations>@JsonProperty(value="groupId", index=1)</annotations>
 		</property>
 		<property name="id" type="String" equals="true">
 			<description>Identifier of an easy extension.</description>
+			<annotations>@JsonProperty(value="id", index=2)</annotations>
 		</property>
-		<property name="easyVersion" type="String" equals="true">
-			<description>The easy version for the extension.</description>
+		<property name="version" type="Map&lt;String, String>" equals="true">
+			<description>The version for the extension.</description>
+			<annotations>@JsonProperty(value="version", index=3)</annotations>
 		</property>
-		<property name="availableVersion" type="String" equals="true">
-			<description>The available version for easy extension in the repository.</description>
+		<property name="easyVersion" type="Map&lt;String, String>" equals="true">
+			<description>The easy version the extension built on.</description>
+			<annotations>@JsonProperty(value="easyVersion", index=4)</annotations>
 		</property>
-		<property name="installedVersion" type="String" equals="true">
-			<description>The installed version for easy extension.</description>
-		</property>
-		<property name="installed" type="boolean" equals="true">
-			<description>indicates if the extension is installed.</description>
+		<property name="revision" type="Map&lt;String, String>" equals="true">
+			<description>The easy version the extension built on.</description>
+			<annotations>@JsonProperty(value="revision", index=5)</annotations>
 		</property>
 		<property name="name" type="String" equals="true">
 			<description>Name of the easy extension.</description>
+			<annotations>@JsonProperty(value="name", index=6)</annotations>
 		</property>
-		<property name="icon" type="String" equals="true" deprecated="true" deprecatedSince="0.2">
-			<description>Icon of the easy extension (Deprecated).</description>
-		</property>
+
 		<property name="thumbnail" type="String" equals="true">
 			<description>Thumbnail of the easy extension.</description>
+			<annotations>@JsonProperty(value="thumbnail", index=7)</annotations>
 		</property>
+
+		<property name="installed" type="boolean" equals="true">
+			<description>indicates if the extension is installed.</description>
+			<annotations>@JsonProperty(value="installed", index=8)</annotations>
+		</property>
+
 		<property name="description" type="String" equals="true">
 			<description>Description of the easy extension.</description>
+			<annotations>@JsonProperty(value="description", index=9)</annotations>
 		</property>
 		<property name="path" type="String" equals="true">
 			<description>Relative path of the easy extension at server.</description>
 		</property>
 		<property name="init" type="String" equals="true">
 			<description>Name of init script</description>
+			<annotations>@JsonProperty(value="init")</annotations>
 		</property>
 		<property name="groovyMainPath" type="String" equals="true">
 			<description>Path of groovy main source.</description>
+			<annotations>@JsonProperty(value="groovy_main_path")</annotations>
 		</property>
 		<property name="groovyTestPath" type="String" equals="true">
 			<description>Path of groovy test source.</description>
+			<annotations>@JsonProperty(value="groovy_test_path")</annotations>
 		</property>
 		<property name="repoCode" type="String" equals="true">
 			<description>Code of the repository this extension belongs to.</description>
+			<annotations>@JsonProperty(value="repoCode")</annotations>
 		</property>
 		<property name="orphaned" type="boolean" equals="true">
 			<description>Indicates if the easy extension is orphaned (No more exists in the repository).</description>
+			<annotations>@JsonProperty(value="orphaned")</annotations>
 		</property>
-		<property name="authors" type="List&lt;String>" equals="true">
+		<property name="authors" type="Set&lt;String>" equals="true">
 			<description>Authors of the easy extension.</description>
+			<annotations>@JsonProperty(value="authors", index=10)</annotations>
 		</property>
 		<property name="vendor" type="String" equals="true">
 			<description>Vendor of the easy extension.</description>
+			<annotations>@JsonProperty(value="vendor", index=11)</annotations>
 		</property>
-		<property name="tags" type="List&lt;String>" equals="true">
+		<property name="tags" type="Set&lt;String>" equals="true">
 			<description>Tags for the easy extension.</description>
+			<annotations>@JsonProperty(value="tags", index=12)</annotations>
 		</property>
-		<property name="requiresEasyExtensions" type="List&lt;String>" equals="true">
-			<description>Easy extensions required to be installed before installation of the easy extensions.</description>
-		</property>
-		<property name="requiresCommerceExtensions" type="List&lt;String>" equals="true">
-			<description>Commerce extensions those must be available to install this easy extension.</description>
+		<property name="requires" type="Map&lt;String, Set&lt;String>>" equals="true">
+			<description>Prerequisites for the easy extension installation.</description>
+			<annotations>@JsonProperty(value="requires", index=13)</annotations>
 		</property>
 		<property name="documentation" type="String" equals="true">
-			<description>URL of the documentation for this easy extnesion.</description>
+			<description>URL of the documentation for this easy extension.</description>
+			<annotations>@JsonProperty(value="documentation", index=14)</annotations>
 		</property>
 	</bean>
 
