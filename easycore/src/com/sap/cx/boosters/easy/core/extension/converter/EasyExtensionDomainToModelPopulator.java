@@ -40,10 +40,10 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
     public void populate(final EasyExtension source, final EasyExtensionModel prototype) throws ConversionException {
         ServicesUtil.validateParameterNotNullStandardMessage("source", source);
         ServicesUtil.validateParameterNotNullStandardMessage("source.repoCode", source.getRepoCode());
-        if(null!= prototype.getGroupId()) {
+        if (null == prototype.getGroupId()) {
             prototype.setGroupId(source.getGroupId());
         }
-        if(null!=prototype.getId()) {
+        if (null == prototype.getId()) {
             prototype.setId(source.getId());
         }
         prototype.setName(source.getName());
@@ -61,7 +61,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         prototype.setAuthors(source.getAuthors());
         prototype.setVendor(source.getVendor());
         prototype.setDocumentation(source.getDocumentation());
-        if(null!=prototype.getRepository()) {
+        if (null == prototype.getRepository()) {
             prototype.setRepository(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, source.getRepoCode())).get(0));
         }
         setRequires(source, prototype);
@@ -70,14 +70,14 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
     }
 
     private void setHash(EasyExtension source, EasyExtensionModel prototype) {
-        if(null==prototype.getHash()){
+        if (null == prototype.getHash()) {
             prototype.setHash(new EnumMap<>(ExtensionVersionType.class));
-        }else{
+        } else {
             prototype.setHash(new EnumMap<>(prototype.getHash()));
         }
         try {
             prototype.getHash().put(ExtensionVersionType.AVAILABLE, easyCoreHelper.getHashForDirectory(easyCoreHelper.getRepositoryDirectory(source)));
-        }catch (IOException | NoSuchAlgorithmException exception) {
+        } catch (IOException | NoSuchAlgorithmException exception) {
             LOG.error("Couldn't calculate repository version hash for easy extension '{}'", source.getId(), exception);
         }
     }
@@ -86,7 +86,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         if (null != source.getVersion()) {
             if (null == prototype.getVersion()) {
                 prototype.setVersion(new EnumMap<>(ExtensionVersionType.class));
-            }else{
+            } else {
                 prototype.setVersion(new EnumMap<>(prototype.getVersion()));
             }
             source.getVersion().forEach((key, value) -> prototype.getVersion().put(ExtensionVersionType.valueOf(key.toUpperCase()), value));
@@ -95,7 +95,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         if (null != source.getEasyVersion()) {
             if (null == prototype.getEasyVersion()) {
                 prototype.setEasyVersion(new EnumMap<>(ExtensionVersionType.class));
-            }else{
+            } else {
                 prototype.setEasyVersion(new EnumMap<>(prototype.getEasyVersion()));
             }
             source.getEasyVersion().forEach((key, value) -> prototype.getEasyVersion().put(ExtensionVersionType.valueOf(key.toUpperCase()), value));
@@ -104,7 +104,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         if (null != source.getRevision()) {
             if (null == prototype.getRevision()) {
                 prototype.setRevision(new EnumMap<>(ExtensionVersionType.class));
-            }else{
+            } else {
                 prototype.setRevision(new EnumMap<>(prototype.getRevision()));
             }
             source.getRevision().forEach((key, value) -> prototype.getRevision().put(ExtensionVersionType.valueOf(key.toUpperCase()), value));
@@ -115,7 +115,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         if (null != source.getRequires()) {
             if (null == prototype.getRequires()) {
                 prototype.setRequires(new EnumMap<>(ExtensionDependencyType.class));
-            }else{
+            } else {
                 prototype.setRequires(new EnumMap<>(prototype.getRequires()));
             }
             source.getRequires().forEach((key, value) -> prototype.getRequires().put(ExtensionDependencyType.valueOf(key.toUpperCase()), value));
