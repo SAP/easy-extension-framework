@@ -51,7 +51,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         prototype.setDescription(source.getDescription());
         prototype.setIcon(source.getThumbnail());
         prototype.setPath(source.getPath());
-        if (null != source.getInit() || !StringUtils.equals(prototype.getInit(), source.getInit())) {
+        if (null != source.getInit() && !StringUtils.equals(prototype.getInit(), source.getInit())) {
             prototype.setInit(source.getInit());
         }
         prototype.setIcon(source.getThumbnail());
