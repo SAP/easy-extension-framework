@@ -13,6 +13,7 @@ import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,17 +41,17 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
     public void populate(final EasyExtension source, final EasyExtensionModel prototype) throws ConversionException {
         ServicesUtil.validateParameterNotNullStandardMessage("source", source);
         ServicesUtil.validateParameterNotNullStandardMessage("source.repoCode", source.getRepoCode());
-        if (null == prototype.getGroupId()) {
+        if (null == prototype.getGroupId() || !StringUtils.equals(prototype.getGroupId(), source.getGroupId())) {
             prototype.setGroupId(source.getGroupId());
         }
-        if (null == prototype.getId()) {
+        if (null == prototype.getId() || !StringUtils.equals(prototype.getId(), source.getId())) {
             prototype.setId(source.getId());
         }
         prototype.setName(source.getName());
         prototype.setDescription(source.getDescription());
         prototype.setIcon(source.getThumbnail());
         prototype.setPath(source.getPath());
-        if (null == source.getInit()) {
+        if (null == source.getInit() || !StringUtils.equals(prototype.getInit(), source.getInit())) {
             prototype.setInit(source.getInit());
         }
         prototype.setIcon(source.getThumbnail());
