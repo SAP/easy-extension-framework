@@ -28,6 +28,16 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String BASE_INSTALLATION_DIR = "easy";
 
     /**
+     * The constant AVAILABLE.
+     */
+    public static final String AVAILABLE = "available";
+
+    /**
+     * The constant INSTALLED.
+     */
+    public static final String INSTALLED = "installed";
+
+    /**
      * The constant EASY_EXTENSIONS_DIR.
      */
     public static final String EASY_EXTENSIONS_DIR = "easy_extensions";
@@ -100,6 +110,8 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     /** The VERSION constant */
     public static final String VERSION = "version";
     public static final String EASY_VALIDATE_EASY_VERSION = "easy.validate.easy.version";
+
+    public static final String SUPPORTED_EASY_VERSIONS = "easy.supported.versions";
 
     private EasyCoreConstants() {
         //empty to avoid instantiating this constant class

@@ -1,0 +1,132 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+package com.sap.cx.boosters.easy.core.extension.converter;
+
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionDependencyType;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import de.hybris.platform.converters.Populator;
+import de.hybris.platform.servicelayer.dto.converter.ConversionException;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.util.ServicesUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.security.NoSuchAlgorithmException;
+import java.util.EnumMap;
+import java.util.Map;
+
+
+/**
+ * This implementation class populates the attributed of {@link EasyExtension} domain from {@link EasyExtensionModel}
+ */
+public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtension, EasyExtensionModel> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionDomainToModelPopulator.class);
+
+    /**
+     * The instance of {@link GenericDao} for {@link EasyRepositoryModel}
+     */
+    private GenericDao<EasyRepositoryModel> repositoryGenericDao;
+
+    private EasyCoreHelper easyCoreHelper;
+
+    @Override
+    public void populate(final EasyExtension source, final EasyExtensionModel prototype) throws ConversionException {
+        ServicesUtil.validateParameterNotNullStandardMessage("source", source);
+        ServicesUtil.validateParameterNotNullStandardMessage("source.repoCode", source.getRepoCode());
+        if(null!= prototype.getGroupId()) {
+            prototype.setGroupId(source.getGroupId());
+        }
+        if(null!=prototype.getId()) {
+            prototype.setId(source.getId());
+        }
+        prototype.setName(source.getName());
+        prototype.setDescription(source.getDescription());
+        prototype.setIcon(source.getThumbnail());
+        prototype.setPath(source.getPath());
+        if (null != source.getInit()) {
+            prototype.setInit(source.getInit());
+        }
+        prototype.setIcon(source.getThumbnail());
+        prototype.setGroovyMainPath(source.getGroovyMainPath());
+        prototype.setGroovyTestPath(source.getGroovyTestPath());
+        prototype.setOrphaned(false);
+        prototype.setTags(source.getTags());
+        prototype.setAuthors(source.getAuthors());
+        prototype.setVendor(source.getVendor());
+        prototype.setDocumentation(source.getDocumentation());
+        if(null!=prototype.getRepository()) {
+            prototype.setRepository(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, source.getRepoCode())).get(0));
+        }
+        setRequires(source, prototype);
+        setVersions(source, prototype);
+        setHash(source, prototype);
+    }
+
+    private void setHash(EasyExtension source, EasyExtensionModel prototype) {
+        if(null==prototype.getHash()){
+            prototype.setHash(new EnumMap<>(ExtensionVersionType.class));
+        }else{
+            prototype.setHash(new EnumMap<>(prototype.getHash()));
+        }
+        try {
+            prototype.getHash().put(ExtensionVersionType.AVAILABLE, easyCoreHelper.getHashForDirectory(easyCoreHelper.getRepositoryDirectory(source)));
+        }catch (IOException | NoSuchAlgorithmException exception) {
+            LOG.error("Couldn't calculate repository version hash for easy extension '{}'", source.getId(), exception);
+        }
+    }
+
+    private void setVersions(EasyExtension source, EasyExtensionModel prototype) {
+        if (null != source.getVersion()) {
+            if (null == prototype.getVersion()) {
+                prototype.setVersion(new EnumMap<>(ExtensionVersionType.class));
+            }else{
+                prototype.setVersion(new EnumMap<>(prototype.getVersion()));
+            }
+            source.getVersion().forEach((key, value) -> prototype.getVersion().put(ExtensionVersionType.valueOf(key.toUpperCase()), value));
+        }
+
+        if (null != source.getEasyVersion()) {
+            if (null == prototype.getEasyVersion()) {
+                prototype.setEasyVersion(new EnumMap<>(ExtensionVersionType.class));
+            }else{
+                prototype.setEasyVersion(new EnumMap<>(prototype.getEasyVersion()));
+            }
+            source.getEasyVersion().forEach((key, value) -> prototype.getEasyVersion().put(ExtensionVersionType.valueOf(key.toUpperCase()), value));
+        }
+
+        if (null != source.getRevision()) {
+            if (null == prototype.getRevision()) {
+                prototype.setRevision(new EnumMap<>(ExtensionVersionType.class));
+            }else{
+                prototype.setRevision(new EnumMap<>(prototype.getRevision()));
+            }
+            source.getRevision().forEach((key, value) -> prototype.getRevision().put(ExtensionVersionType.valueOf(key.toUpperCase()), value));
+        }
+    }
+
+    private void setRequires(EasyExtension source, EasyExtensionModel prototype) {
+        if (null != source.getRequires()) {
+            if (null == prototype.getRequires()) {
+                prototype.setRequires(new EnumMap<>(ExtensionDependencyType.class));
+            }else{
+                prototype.setRequires(new EnumMap<>(prototype.getRequires()));
+            }
+            source.getRequires().forEach((key, value) -> prototype.getRequires().put(ExtensionDependencyType.valueOf(key.toUpperCase()), value));
+        }
+    }
+
+    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+        this.easyCoreHelper = easyCoreHelper;
+    }
+
+    public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
+        this.repositoryGenericDao = repositoryGenericDao;
+    }
+}

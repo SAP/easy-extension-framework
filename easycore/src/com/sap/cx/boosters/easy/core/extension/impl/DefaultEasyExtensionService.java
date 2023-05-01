@@ -3,7 +3,9 @@
  */
 package com.sap.cx.boosters.easy.core.extension.impl;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.extension.dao.EasyExtensionDao;
@@ -23,6 +25,7 @@ import de.hybris.platform.servicelayer.internal.dao.SortParameters;
 import de.hybris.platform.servicelayer.user.UserService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.MapUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,7 +34,7 @@ import java.nio.file.Path;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
-import static de.hybris.platform.servicelayer.util.ServicesUtil.*;
+import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNullStandardMessage;
 
 /**
  * The default implementation class for {@link EasyExtensionService} to perform the following operations for an
@@ -134,9 +137,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     private static void validateRequiredCommerceExtensions(EasyExtension extension) throws EasyCoreException {
-        if (CollectionUtils.isNotEmpty(extension.getRequiresCommerceExtensions())) {
+        if (MapUtils.isNotEmpty(extension.getRequires()) && extension.getRequires().containsKey(EasyCoreConstants.COMMERCE)) {
             List<String> deployedCommerceExtensions = Registry.getCurrentTenant().getTenantSpecificExtensionNames();
-            for (String extName : extension.getRequiresCommerceExtensions()) {
+            for (String extName : extension.getRequires().get(EasyCoreConstants.COMMERCE)) {
                 if (!deployedCommerceExtensions.contains(extName)) {
                     throw new EasyCoreException("Required commerce extensions are not deployed. Please deploy required commerce extensions first");
                 }
@@ -145,19 +148,20 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     }
 
     private void validateRequiredEasyExtensions(EasyExtension extension) throws EasyCoreException {
-        if (CollectionUtils.isNotEmpty(extension.getRequiresEasyExtensions())) {
-            for (String requiredExtension : extension.getRequiresEasyExtensions()) {
-                String[] requiredExtensionAttributes=requiredExtension.split(":");
+        if (MapUtils.isNotEmpty(extension.getRequires()) && extension.getRequires().containsKey(EasyCoreConstants.EASY.toLowerCase())) {
+            for (String requiredExtension : extension.getRequires().get(EasyCoreConstants.EASY)) {
                 Map<String, Object> params = new HashMap<>();
-                params.put(EasyExtensionModel.GROUPID, requiredExtensionAttributes[0]);
-                params.put(EasyExtensionModel.ID, requiredExtensionAttributes[1]);
-                params.put(EasyExtensionModel.INSTALLED, true);
+                if (requiredExtension.contains(":")) {
+                    String[] requiredExtensionAttributes = requiredExtension.split(":");
+                    params.put(EasyExtensionModel.GROUPID, requiredExtensionAttributes[0]);
+                    params.put(EasyExtensionModel.ID, requiredExtensionAttributes[1]);
+                    params.put(EasyExtensionModel.INSTALLED, true);
+                } else {
+                    params.put(EasyExtensionModel.ID, requiredExtension);
+                }
                 List<EasyExtensionModel> models = this.easyExtensionGenericDao.find(params);
                 if (CollectionUtils.isEmpty(models)) {
                     throw new EasyCoreException("Required easy extensions is/are not installed. Please install required easy extensions first");
-                }
-                if(null!= models.get(0).getInstalledVersion() && models.get(0).getInstalledVersion().endsWith(String.format("@%s", requiredExtensionAttributes[2]))){
-                    throw new EasyCoreException("Required easy extensions is/are not installed. Please update the easy extensions to required version.");
                 }
             }
         }
@@ -185,7 +189,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         validateParameterNotNullStandardMessage(EXTENSION, extension);
         validateParameterNotNullStandardMessage(PARAMETERS, parameters);
         if (easyCoreHelper.easyEnabled()) {
-            if(!easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(easyCoreHelper.getRepositoryDirectory(extension))){
+            if (!easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(extension)) {
                 throw new EasyCoreException("This extension is not supported on the deployed easy version.");
             }
             LOG.info("Installing Easy Extension '{}' from repository '{}'", extension.getName(),
@@ -194,7 +198,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                 userService.setCurrentUser(userService.getUserForUID(parameters.getUserId()));
             }
             if (parameters.isInitImpexEnabled()) {
-                extension.setInstalledVersion(null);
+                extension.getVersion().remove(EasyCoreConstants.INSTALLED);
             }
             List<EasyExtensionTaskResult> deploymentResults = new ArrayList<>();
             deploymentResults.addAll(beforeInstall(extension, parameters));
@@ -285,7 +289,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                 throw new EasyCoreException("Easy extension '" + extension.getId() + "' is not found. Cannot proceed with action!");
             }
             String calculatedInstalledVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
-            String storedInstalledVersionHash = getExtensionForRepositoryCodeAndExtensionId(extension.getRepoCode(), extension.getId()).getInstalledVersionHash();
+            Map<ExtensionVersionType, String> hash = getExtensionForRepositoryCodeAndExtensionId(extension.getRepoCode(), extension.getId()).getHash();
+            String storedInstalledVersionHash = hash == null ? null : hash.get(ExtensionVersionType.INSTALLED);
             if (!Objects.equals(storedInstalledVersionHash, calculatedInstalledVersionHash)) {
                 throw new EasyCoreException("Invalidate extension state. It seems unauthorised modification has been done to the extension files at file system.");
             }
@@ -299,7 +304,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                 throw new EasyCoreException("Easy extension '" + extension.getId() + "' is not found. Please update repository.");
             }
             String calculatedRepositoryVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
-            String storedRepositoryVersionHash = getExtensionForRepositoryCodeAndExtensionId(extension.getRepoCode(), extension.getId()).getRepoVersionHash();
+            Map<ExtensionVersionType, String> hash = getExtensionForRepositoryCodeAndExtensionId(extension.getRepoCode(), extension.getId()).getHash();
+
+            String storedRepositoryVersionHash = hash == null ? null : hash.get(ExtensionVersionType.AVAILABLE);
             if (!Objects.equals(storedRepositoryVersionHash, calculatedRepositoryVersionHash)) {
                 throw new EasyCoreException("Invalidate extension state. It seems unauthorised modification has been done to the extension files at file system.");
             }
