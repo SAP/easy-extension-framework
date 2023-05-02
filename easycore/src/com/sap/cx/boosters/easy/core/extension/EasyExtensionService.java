@@ -73,9 +73,8 @@ public interface EasyExtensionService {
      * @param repository  the repository code
      * @param extensionId the extension id
      * @return the extension by repository code and extension id
-     * @throws EasyCoreException if an error occurs while retrieving the easy extension
      */
-    EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repository, String extensionId) throws EasyCoreException;
+    EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repository, String extensionId);
 
     /**
      * Retrieves the list of already installed extensions across repositories

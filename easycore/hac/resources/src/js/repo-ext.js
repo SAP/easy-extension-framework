@@ -146,7 +146,7 @@ export default class RepoExt extends LitElement {
                   tooltip="Install version ${ext.version.available}@${ext.revision.available}"
                   @click=${this.buttonClick}
                   accessible-name-ref="lblInstall"
-                  .disabled=${ext.orphaned || ext.version.installed === ext.version.available}
+                  .disabled=${ext.orphaned || ext.revision.installed === ext.revision.available}
                   design="${ext.installed ? 'Emphasized' : 'Positive'}"
                   data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
                 ></ui5-button>
