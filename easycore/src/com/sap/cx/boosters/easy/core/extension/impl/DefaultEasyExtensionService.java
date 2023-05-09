@@ -141,7 +141,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             List<String> deployedCommerceExtensions = Registry.getCurrentTenant().getTenantSpecificExtensionNames();
             for (String extName : extension.getRequires().get(EasyCoreConstants.COMMERCE)) {
                 if (!deployedCommerceExtensions.contains(extName)) {
-                    throw new EasyCoreException("Required commerce extensions are not deployed. Please deploy required commerce extensions first");
+                    throw new EasyCoreException("Require Commerce extension '" + extName + "'. Please deploy first.");
                 }
             }
         }
@@ -161,7 +161,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                 }
                 List<EasyExtensionModel> models = this.easyExtensionGenericDao.find(params);
                 if (CollectionUtils.isEmpty(models)) {
-                    throw new EasyCoreException("Required easy extensions is/are not installed. Please install required easy extensions first");
+                    throw new EasyCoreException("Require Easy extension '" + params.get(EasyExtensionModel.GROUPID) + ":" + params.get(EasyExtensionModel.ID) + "'. Please install first.");
                 }
             }
         }
