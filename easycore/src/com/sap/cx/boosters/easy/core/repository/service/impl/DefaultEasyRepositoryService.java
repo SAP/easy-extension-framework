@@ -89,11 +89,13 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         Set<EasyExtensionModel> mExSet = extensionDomainToModelPairs.stream().map(pair -> {
             EasyExtensionModel model = pair.getRight();
             EasyExtension domain = pair.getLeft();
+
             if (null == model) {
                 model = modelService.create(EasyExtensionModel.class);
             }
             domain.setRepoCode(repo.getCode());
             domain.setRevision(Map.of(EasyCoreConstants.AVAILABLE, repositoryVersion));
+            LOG.info("Convert extension '{}' ...", domain.getId());
             easyExtensionDomainToModelConverter.convert(domain, model);
             return model;
         }).collect(Collectors.toSet());
