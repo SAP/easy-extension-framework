@@ -71,7 +71,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
     }
 
     private void setHash(EasyExtension source, EasyExtensionModel prototype) {
-        if (null == prototype.getHash()) {
+        if (null == prototype.getHash() || prototype.getHash().isEmpty()) {
             prototype.setHash(new EnumMap<>(ExtensionVersionType.class));
         } else {
             prototype.setHash(new EnumMap<>(prototype.getHash()));
@@ -85,7 +85,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     private void setVersions(EasyExtension source, EasyExtensionModel prototype) {
         if (null != source.getVersion()) {
-            if (null == prototype.getVersion()) {
+            if (null == prototype.getVersion() || prototype.getVersion().isEmpty()) {
                 prototype.setVersion(new EnumMap<>(ExtensionVersionType.class));
             } else {
                 prototype.setVersion(new EnumMap<>(prototype.getVersion()));
@@ -94,7 +94,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
 
         if (null != source.getEasyVersion()) {
-            if (null == prototype.getEasyVersion()) {
+            if (null == prototype.getEasyVersion() || prototype.getEasyVersion().isEmpty()) {
                 prototype.setEasyVersion(new EnumMap<>(ExtensionVersionType.class));
             } else {
                 prototype.setEasyVersion(new EnumMap<>(prototype.getEasyVersion()));
@@ -103,7 +103,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
 
         if (null != source.getRevision()) {
-            if (null == prototype.getRevision()) {
+            if (null == prototype.getRevision() || prototype.getRevision().isEmpty()) {
                 prototype.setRevision(new EnumMap<>(ExtensionVersionType.class));
             } else {
                 prototype.setRevision(new EnumMap<>(prototype.getRevision()));
@@ -114,7 +114,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     private void setRequires(EasyExtension source, EasyExtensionModel prototype) {
         if (null != source.getRequires()) {
-            if (null == prototype.getRequires()) {
+            if (null == prototype.getRequires() || prototype.getRequires().isEmpty()) {
                 prototype.setRequires(new EnumMap<>(ExtensionDependencyType.class));
             } else {
                 prototype.setRequires(new EnumMap<>(prototype.getRequires()));
