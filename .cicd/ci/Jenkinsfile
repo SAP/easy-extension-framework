@@ -1,3 +1,3 @@
 @Library("cx-boosters-shared-lib") _
 
-cxBoostersPipelineCI(script: this, customDefaults: ['custom-defaults.yml'], jdkName: 'sapmachine-17', publicationName: 'mavenJava')
+cxBoostersPipelineCI(script: this, customDefaults: ['custom-defaults.yml'], jdkName: 'sapmachine-17', publicationName: 'mavenJava') {}
