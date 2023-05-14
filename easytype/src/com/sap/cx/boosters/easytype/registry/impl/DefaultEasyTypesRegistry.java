@@ -83,12 +83,12 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     @Override
     public void registerClass(String type, String easyClass) {
-        easyClasses.putIfAbsent(type, easyClasses.get(easyClass));
+        easyClasses.put(type, easyClasses.get(easyClass));
     }
 
     @Override
     public void registerClass(Class<?> easyClass) {
-        easyClasses.putIfAbsent(easyClass.getName(), easyClass);
+        easyClasses.put(easyClass.getName(), easyClass);
     }
 
     /**
