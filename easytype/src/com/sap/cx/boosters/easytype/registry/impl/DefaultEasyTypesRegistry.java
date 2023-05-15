@@ -116,9 +116,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
                 modelClassNameString = itemModelConverter.getModelClass().getName();
             }
         } else {
-            if (easyClasses.containsKey(modelClassNameString)) {
-                easyClasses.put(type, easyClasses.get(modelClassNameString));
-            }
+            easyClasses.put(type, easyClasses.get(modelClassNameString));
             Class<?> modelClass;
             if (easyClasses.containsKey(type)) {
                 modelClass = easyClasses.get(type);
