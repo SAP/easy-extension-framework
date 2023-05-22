@@ -5,6 +5,7 @@
 Easy is a cutting-edge, lightweight framework designed specifically for creating runtime extensions for SAP Commerce Cloud.
 
 Frustrated with the delays caused by building and restarting SAP Commerce for every code modification?
+
 Easy comes to the rescue with its primary goal of boosting development productivity and elevating the overall developer experience. With Easy extensions, developers gain the power to deploy extensions dynamically at runtime, eliminating the need for time-consuming build and restart cycles.
 
 The same approach can be applied to deploy changes on SAP Commerce Cloud, enabling the deployment of an Easy extension in a matter of minutes.
