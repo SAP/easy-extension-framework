@@ -35,7 +35,7 @@ By leveraging SAP Commerce Cloud as the central orchestrator, you can effectivel
 Our vision for the future of Easy is to empower developers and partners to build and share innovative add-ons that extend the functionality of SAP Commerce Cloud. By creating a marketplace, we aim to provide a centralized platform where businesses can discover and access a wide range of valuable extensions for their SAP Commerce Cloud implementations.
 
 # License
-Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved. This project is licensed under the Apache Software License, version 2.0 except as noted otherwise in the [LICENSE file](LICENSES/Apache-2.0.txt).
+Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved. This project is licensed under the Apache Software License, version 2.0 except as noted otherwise in the [LICENSE file](LICENSES/Apache-2.0.txt).
 
 
 
