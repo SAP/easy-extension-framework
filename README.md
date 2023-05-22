@@ -2,7 +2,7 @@
 
 ## Overview
 
-Easy is a cutting-edge, lightweight framework designed specifically for creating runtime extensions for SAP Commerce Cloud.
+**Easy Extension Framewok** is a cutting-edge, lightweight framework designed specifically for creating runtime extensions for SAP Commerce Cloud.
 
 Frustrated with the delays caused by building and restarting SAP Commerce for every code modification?
 
