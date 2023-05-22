@@ -166,11 +166,4 @@ You can configure the following properties in your *local.properties* file
 
 ## IDE Setup
 
-Here are the instructions to configure [Eclipse](./ide_eclipse_setup.md) or [IntelliJ](./ide_intellij_setup.md).
-
-## HAC Development
-
-For detailed information about development and extension solution, please read [HAC Developer Guide](./hac_developer_guide.md).
-
-# License
-Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved. This project is licensed under the Apache Software License, version 2.0 except as noted otherwise in the [LICENSE file](LICENSES/Apache-2.0.txt).
+Here are the instructions to configure [IntelliJ](./ide_intellij_setup.md) or [Eclipse](./ide_eclipse_setup.md).
