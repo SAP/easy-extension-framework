@@ -186,9 +186,16 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
                         commonI18NService.getLocaleForIsoCode(nameJSONObject.get(EasytypeConstants.LANG).toString()));
             });
             JSONObject persistenceJSON = (JSONObject) attributeJSON.get("persistence");
-            Object column = persistenceJSON.get("column");
-            if (null != column) {
-                attributeDescriptor.setDatabaseColumn(column.toString());
+            String persistenceType = persistenceJSON.get("type").toString();
+            if("property".equals(persistenceType)) {
+                attributeDescriptor.setProperty(true);
+                Object column = persistenceJSON.get("column");
+                if (null != column) {
+                    attributeDescriptor.setDatabaseColumn(column.toString());
+                }
+            }else if ("dynamic".equals(persistenceType)){
+                attributeDescriptor.setProperty(false);
+                attributeDescriptor.setAttributeHandler(persistenceJSON.get(AttributeDescriptorModel.ATTRIBUTEHANDLER).toString());
             }
 
             JSONObject modifiersJSON = (JSONObject) attributeJSON.get("modifiers");
@@ -202,8 +209,9 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             attributeDescriptor.setGenerate(true);
 
             modelService.save(attributeDescriptor);
-
-            addColumnForAttribute(attributeDescriptor, columns, localizedColumns);
+            if("property".equals(persistenceType)) {
+                addColumnForAttribute(attributeDescriptor, columns, localizedColumns);
+            }
             LOG.info("Attribute with qualifier '{}' created for item type '{}'...", qualifier, itemTypeCode);
         }
 
