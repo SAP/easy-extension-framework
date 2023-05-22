@@ -167,3 +167,4 @@ You can configure the following properties in your *local.properties* file
 ## IDE Setup
 
 Here are the instructions to configure [IntelliJ](./ide_intellij_setup.md) or [Eclipse](./ide_eclipse_setup.md).
+Please note, we recommend using IntelliJ that offers more capabilities.
