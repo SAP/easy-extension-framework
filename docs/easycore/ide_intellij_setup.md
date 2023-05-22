@@ -16,7 +16,7 @@ Please note it also works with the paid forked version [hybris Integration plugi
 ## Import your Easy extension
 
 - Go to `File` > `Project Structure`
-- Click on `Add` > `Import Module` and browse to your Easy extension folder
+- Click on `+ Add` > `Import Module` and browse to your Easy extension folder
 
 <img width="500" alt="intellij_project_structure_import" src="img/intellij_project_structure_import.png">
 
@@ -45,7 +45,7 @@ Please note it also works with the paid forked version [hybris Integration plugi
 
 - Go to `File` > `Project Structure`
 - Select the Easy extension under `Custom`
-- Click on `Add` > `Library...`
+- Click on `+ Add` > `Library...`
 - Select `Platform Bootstrap` and click `Add Selected`
 - Click on `Add` > `Module Dependency...`
 
