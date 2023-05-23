@@ -96,7 +96,7 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
 
     @Test
     public void getInstallationDirectoryExtensionInstalled() {
-        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withRevision(Map.of(EasyCoreConstants.AVAILABLE, "4387hvr834")).withPath("/demo");
+        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withRevision(Map.of(EasyCoreConstants.INSTALLED, "4387hvr834")).withPath("/demo");
         String installationDirectory = easyCoreHelper.getInstallationDirectory(extension);
         assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, extension.getRepoCode(), "4387hvr834", "demo").toString(), installationDirectory);
     }
