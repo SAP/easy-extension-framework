@@ -1,12 +1,12 @@
 # Easy Type
-Easy type is the component of *Easy Extensibility Framework*, that enables creating new types or enhancing existing types in SAP Commerce Cloud.  This document describes the processes for creating or modifying following types at runtime:
+Easy type is the component of *Easy Extension Framework* that enables creating new types or enhancing existing types in SAP Commerce Cloud. This document describes the processes for creating or modifying following types at runtime:
 * Easy Collection
 * Easy Item Type
 * Easy Enumerations
 * Easy Map Types
 
 ## The Easy Type Manifest
-An easy extension contains the easy type in its manifest file named as `easytypes.json`. The structure of `easytypes.json` is inspired from the `items.xml` configuration file i SAP Commerce Cloud extension framework. The structure of `easytypes.json` is as decribed below:
+An Easy extension contains the easy type in its manifest file named as `easytypes.json`. The structure of `easytypes.json` is inspired from the `items.xml` configuration file in SAP Commerce Cloud extension framework. The structure of `easytypes.json` is as decribed below:
 
 ```json
 {
@@ -72,14 +72,14 @@ Following are the steps to create an easy collection:
 ```
 
 ## Easy Item Type
-An easy item type created at run time by defining the easy item type in the easy type manifest (`easytypes.json`).
+An Easy item type created at runtime by defining the Easy item type in the easy type manifest (`easytypes.json`).
 
 > :exclamation: It is not possible to remove an existing SAP Commerce Cloud Item type via *Easy Types*.
 
 ### Creating an Easy Item Type
-Following are the steps to create a new easy item type:
-* Create a new easy extension or use your existing easy extension. For more info on easy extensions, please refer to: [Developer Guide](/docs/developer_guide.md)
-*  Create the easy item type definition in the easy type manifest file `easytypes.json`. An example for the same is given below:
+Following are the steps to create a new Easy item type:
+* Create a new Easy extension or use your existing Easy extension. For more info on Easy extensions, please refer to [Developer Guide](/docs/developer_guide.md)
+*  Create the Easy item type definition in the Easy type manifest file `easytypes.json`. An example for the same is given below:
 ```json
     {
         "itemtypes" : [
@@ -189,7 +189,7 @@ Following are the steps to create a new easy item type:
         ]
     }
 ```
-* Create the `Model` class implementation for your easy item type in your easy extention. An example for the same is given below:
+* Create the `Model` class implementation for your Easy item type in your Easy extention. An example for the same is given below:
 ```groovy
    package com.sap.cx.boosters.easy.extension.easytype.model
 
@@ -306,11 +306,11 @@ Following are the steps to create a new easy item type:
 ```
 
 ### Adding an attribute at run time to an existing item type via Easy Type
-> :exclamation: It is not possible to update the definitions of an existing attribute using easy item types.
+> :exclamation: It is not possible to update the definitions of an existing attribute using Easy item types.
 
 To add an attribute to an existing type:
-* Create a new easy extension or use your existing easy extension. For more info on easy extensions, please refer to: [Developer Guide](/docs/developer_guide.md)
-* Define an Easy type using the same `code` as the original item type and define the new attributes in it's definition in the easy type descriptor `easytypes.json`. An example for the same is provided below:
+* Create a new Easy extension or use your existing Easy extension. For more info on Easy extensions, please refer to [Developer Guide](/docs/developer_guide.md)
+* Define an Easy type using the same `code` as the original item type and define the new attributes in it's definition in the Easy type descriptor `easytypes.json`. An example for the same is provided below:
 ```json
     {
         "itemtypes" : [
@@ -358,7 +358,7 @@ Easy enumerations can be added using easy types. Also it is possible to add enum
 
 ### Creating an Easy Enumerations
 Following are the steps to create a new easy enumeration:
-* Create a new easy extension or use your existing easy extension. For more info on easy extensions, please refer to: [Developer Guide](/docs/developer_guide.md)
+* Create a new Easy Extension or use your existing easy extension. For more info on easy extensions, please refer to: [Developer Guide](/docs/developer_guide.md)
 * Define an Easy enumeration type in the easy type descriptor `easytypes.json`. An example for the same is provided below:
 
 ```json
@@ -492,7 +492,7 @@ class EasyEnum implements HybrisEnumValue
 
 ## Adding an enumeration value to an existing enumerations type
 Easy enumerations values can be added to exisitng enumerations using easy types. Following are the steps to add a new enumeration value to an existing enumeration type:
-* Create a new easy extension or use your existing easy extension. For more info on easy extensions, please refer to: [Developer Guide](/docs/developer_guide.md)
+* Create a new Easy extension or use your existing Easy extension. For more info on Easy extensions, please refer to: [Developer Guide](/docs/developer_guide.md)
 * Define an Easy enumeration type in the easy type descriptor `easytypes.json`. An example for the same is provided below:
 
 ```json
@@ -546,13 +546,12 @@ Following are the steps to create a new easy map type:
 
 
 ## Backoffice Configurations for Easy Types
-The backoffice requires few adjustments to support the easy types. To make sure that you are able to define the backoffice confgurations for your easy types, configure the backoffice configurations for your easy type as explained at [Easy Backoffice Configuration](/docs/easy_backoffice_configuration.md)
+The Backoffice requires few adjustments to support the Easy types. To make sure that you are able to define the Backoffice configurations for your Easy types, configure the backoffice configurations for your Easy type as explained at [Easy Backoffice Configuration](/docs/easy_backoffice_configuration.md)
 
 ## Examples
 Please refer to the [easy extension samples](https://github.tools.sap/cx-boosters/easy-extension-samples/tree/main/easytype)
 
-#
->__Important Notes__
+## Limitations
 
-While the easy types can be defined at run time, following points must be of the consideration while creating the easy types:
+While the easy types can be defined at runtime, following points must be of the consideration while creating the Easy types:
 * Cleanup of the Easy types is not supported as part of uninstall process for an easy extension.

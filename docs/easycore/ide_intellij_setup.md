@@ -7,16 +7,16 @@ This page aims to guide you through the process of configuring the IntelliJ IDE 
 ## Pre-requisites
 Before proceeding, ensure that you have installed SAP Commerce Cloud on your local machine and have cloned the repository containing the Easy extension(s) you wish to develop.
 
-## Install and setup [y] hybris Integration plugin for IntelliJ
+## Install and setup SAP Commerce IntelliJ IDEA plugin
 
-Install the [hybris Integration plugin for IntelliJ](https://plugins.jetbrains.com/plugin/7525-hybris-integration) and import your SAP Commerce project in IntelliJ.
+Install [SAP Commerce Developers Toolset IntelliJ IDEA plugin](https://plugins.jetbrains.com/plugin/12867-sap-commerce-developers-toolset/) and Import your SAP Commerce project in IntelliJ.
 
-Watch the video here: https://www.youtube.com/watch?v=SnwyiUICx8I
+Please note it also works with the paid forked version [hybris Integration plugin for IntelliJ](https://plugins.jetbrains.com/plugin/7525-hybris-integration).
 
 ## Import your Easy extension
 
 - Go to `File` > `Project Structure`
-- Click on `Add` > `Import Module` and browse to your Easy extension folder
+- Click on `+ Add` > `Import Module` and browse to your Easy extension folder
 
 <img width="500" alt="intellij_project_structure_import" src="img/intellij_project_structure_import.png">
 
@@ -45,7 +45,7 @@ Watch the video here: https://www.youtube.com/watch?v=SnwyiUICx8I
 
 - Go to `File` > `Project Structure`
 - Select the Easy extension under `Custom`
-- Click on `Add` > `Library...`
+- Click on `+ Add` > `Library...`
 - Select `Platform Bootstrap` and click `Add Selected`
 - Click on `Add` > `Module Dependency...`
 
