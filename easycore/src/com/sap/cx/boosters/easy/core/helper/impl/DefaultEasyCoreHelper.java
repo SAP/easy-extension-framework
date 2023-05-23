@@ -146,7 +146,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public EasyExtension parseEasyExtension(File easyExtensionDir) throws IOException {
-        EasyExtension extension =  new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
+        EasyExtension extension = new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
         extension.setPath(String.format("/%s", easyExtensionDir.getName()));
         return extension;
     }
@@ -154,8 +154,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public boolean isExtensionSupportedWithDeployedEasyVersion(EasyExtension extension) {
         if (configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
-            String[] supportedEasyVersions =  configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
-                            ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion()).split(",");
+            String[] supportedEasyVersions = configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
+                    ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion()).split(",");
             return List.of(supportedEasyVersions).contains(extension.getEasyVersion().get(AVAILABLE));
         } else {
             return true;
@@ -173,7 +173,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     private String getInstallationRevision(EasyExtension easyExtension) {
-        return easyExtension.getRevision().get(AVAILABLE);
+        String revision = easyExtension.getRevision().get(INSTALLED);
+        return revision == null ? easyExtension.getRevision().get(AVAILABLE) : revision;
     }
 
     private String getExtensionPath(EasyExtension easyExtension, String revision) {

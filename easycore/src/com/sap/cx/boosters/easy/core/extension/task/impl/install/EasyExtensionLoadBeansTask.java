@@ -62,7 +62,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
                 final String applicationName = applicationContext.getApplicationName();
                 if (isApplicationIncluded(applicationName)) {
-                    EasyExtensionTaskResult resultForContext = loadBeans(easyExtension, applicationContext);
+                    EasyExtensionTaskResult resultForContext = loadBeans(easyExtension, applicationContext, parameters.isStartup() || parameters.isReinstall());
                     if (result == EasyExtensionTaskResult.SUCCESS) {
                         result = resultForContext;
                     } else {
@@ -93,16 +93,16 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
      * @return the result of the task
      * @throws EasyCoreException if any error occurs in loading beans
      */
-    private EasyExtensionTaskResult loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
-        if (!Files.exists(Path.of(getGroovySrcExtensionPath(easyExtension), EASY_BEANS_GROOVY))) {
+    private EasyExtensionTaskResult loadBeans(final EasyExtension easyExtension, final ApplicationContext applicationContext, boolean reloadInstalled) throws EasyCoreException {
+        if (!Files.exists(Path.of(getGroovySrcExtensionPath(easyExtension, reloadInstalled), EASY_BEANS_GROOVY))) {
             LOG.debug("Loading beans for Easy Extension '{}' skipped. File '{}' is missing in directory: {}",
-                    easyExtension.getName(), EASY_BEANS_GROOVY, getGroovySrcExtensionPath(easyExtension));
+                    easyExtension.getName(), EASY_BEANS_GROOVY, getGroovySrcExtensionPath(easyExtension, reloadInstalled));
             return EasyExtensionTaskResult.SUCCESS;
         }
 
         LOG.debug("Loading beans for web application {} and Easy Extension {}...", applicationContext.getApplicationName(), easyExtension.getName());
 
-        return loadBeansWithGroovyEngine(easyExtension, applicationContext);
+        return loadBeansWithGroovyEngine(easyExtension, applicationContext, reloadInstalled);
     }
 
     /**
@@ -113,7 +113,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
      * @return the result of the task
      * @throws EasyCoreException if any error occurs in loading beans
      */
-    private EasyExtensionTaskResult loadBeansWithGroovyEngine(final EasyExtension easyExtension, final ApplicationContext applicationContext) throws EasyCoreException {
+    private EasyExtensionTaskResult loadBeansWithGroovyEngine(final EasyExtension easyExtension, final ApplicationContext applicationContext, boolean reloadInstalled) throws EasyCoreException {
         final var start = Instant.now();
         final GroovyScriptEngine engine;
 
@@ -122,7 +122,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
             final var binding = new Binding();
             binding.setVariable("spring", applicationContext);
 
-            engine = new GroovyScriptEngine(getGroovySrcExtensionPath(easyExtension));
+            engine = new GroovyScriptEngine(getGroovySrcExtensionPath(easyExtension, reloadInstalled));
             engine.loadScriptByName(EASY_BEANS_GROOVY);
             engine.run(EASY_BEANS_GROOVY, binding);
 
