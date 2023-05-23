@@ -42,7 +42,7 @@ public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask
         }
 
         final var initFile =
-                Path.of(this.getGroovySrcExtensionPath(easyExtension), initRelativeFilePath).toFile();
+                Path.of(this.getGroovySrcExtensionPath(easyExtension, parameters.isStartup() || parameters.isReinstall()), initRelativeFilePath).toFile();
         if (!initFile.exists()) {
             LOG.info("Init script is not configured for extension '{}'. Skipping...", easyExtension.getName());
         }else {
@@ -50,7 +50,7 @@ public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask
             final var start = Instant.now();
 
             try {
-                var engine = new GroovyScriptEngine(this.getGroovySrcExtensionPath(easyExtension));
+                var engine = new GroovyScriptEngine(this.getGroovySrcExtensionPath(easyExtension, parameters.isStartup() || parameters.isReinstall()));
 
                 final var binding = new Binding();
                 binding.setVariable("spring", Registry.getApplicationContext());
