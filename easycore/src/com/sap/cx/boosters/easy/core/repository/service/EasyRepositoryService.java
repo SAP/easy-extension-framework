@@ -26,12 +26,12 @@ public interface EasyRepositoryService {
     /**
      * Updates the repository with details of extensions and location
      *
-     * @param code the code
+     * @param repository the repository
+     * @param eventId the eventId
      * @param updateInDB the flag to control update in database
-     *
      * @throws EasyCoreException the easy core exception
      */
-    void updateRepository(String code, boolean updateInDB) throws EasyCoreException;
+    void updateRepository(EasyRepositoryModel repository, String eventId, boolean updateInDB) throws EasyCoreException;
 
     /**
      * wrapping boilerplate check for repo code in method.
@@ -45,7 +45,6 @@ public interface EasyRepositoryService {
      * Gets repository provider.
      *
      * @param type the type
-     *
      * @return the repository provider
      */
     EasyRepositoryProvider getRepositoryProvider(String type);
@@ -54,7 +53,6 @@ public interface EasyRepositoryService {
      * Gets repository version.
      *
      * @param repository the repository
-     *
      * @return the repository version
      */
     String getRepositoryVersion(EasyRepositoryModel repository);
@@ -70,7 +68,6 @@ public interface EasyRepositoryService {
      * Gets repository for code.
      *
      * @param code the code
-     *
      * @return the repository for code
      */
     EasyRepository getRepositoryForCode(String code);
@@ -78,9 +75,8 @@ public interface EasyRepositoryService {
     /**
      * Validates the repository Hash.
      *
-     * @param code the code
-     *
+     * @param repository the repository
      * @throws EasyCoreException if the repository hash is not valid
      */
-    void validateRepositoryHash(String code) throws EasyCoreException;
+    void validateRepositoryHash(EasyRepositoryModel repository) throws EasyCoreException;
 }

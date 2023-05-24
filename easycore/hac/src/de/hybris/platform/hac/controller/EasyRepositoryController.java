@@ -127,13 +127,14 @@ public class EasyRepositoryController {
     @PostMapping(value = "repository/{code}/update", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<String> updateRepository(@PathVariable final String code) {
+        String eventId;
         try {
-            easyInstaller.updateRepository(code);
+            eventId = easyInstaller.updateRepository(code);
         } catch (EasyCoreException exception) {
-            LOG.error("Error occurred while updating repository from remote!!", exception);
+            LOG.error("Error occurred while submitting repository update request!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
         }
-        return ResponseEntity.ok("Repository has been updated from remote successfully.");
+        return ResponseEntity.ok("Repository update request submitted with event id: " + eventId);
     }
 
     /**
@@ -147,13 +148,14 @@ public class EasyRepositoryController {
     @PostMapping("repository/{repoCode}/extension/{id}/install")
     @ResponseBody
     public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id) {
+        String eventId;
         try {
-            easyInstaller.install(repoCode, id);
+            eventId = easyInstaller.install(repoCode, id);
         } catch (EasyCoreException exception) {
-            LOG.error("Error occurred while installing extension!!", exception);
+            LOG.error("Error occurred while submitting extension installation request!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
         }
-        return ResponseEntity.ok("Extension installed successfully.");
+        return ResponseEntity.ok("Extension installation request submitted with event id: " + eventId);
     }
 
     /**
@@ -167,13 +169,14 @@ public class EasyRepositoryController {
     @PostMapping("repository/{repoCode}/extension/{id}/reinstall")
     @ResponseBody
     public ResponseEntity<String> reinstallExtension(@PathVariable final String repoCode, @PathVariable final String id) {
+        String eventId;
         try {
-            easyInstaller.reinstall(repoCode, id);
+            eventId = easyInstaller.reinstall(repoCode, id);
         } catch (EasyCoreException exception) {
-            LOG.error("Error occurred while reinstalling extension!!", exception);
+            LOG.error("Error occurred while submitting extension re-installation request!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
         }
-        return ResponseEntity.ok("Extension re-installed successfully.");
+        return ResponseEntity.ok("Extension re-installation request submitted with event id: " + eventId);
     }
 
     /**
@@ -188,12 +191,13 @@ public class EasyRepositoryController {
     @ResponseBody
     public ResponseEntity<String> uninstallExtension(@PathVariable final String repoCode,
                                                      @PathVariable final String id) {
+        String eventId;
         try {
-            easyInstaller.uninstall(repoCode, id);
+            eventId = easyInstaller.uninstall(repoCode, id);
         } catch (EasyCoreException exception) {
-            LOG.error("Error occurred while uninstalling extension!!", exception);
+            LOG.error("Error occurred while submitting extension uninstallation request!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
         }
-        return ResponseEntity.ok("Extension uninstalled successfully.");
+        return ResponseEntity.ok("Extension uninstallation request submitted with event id: " + eventId);
     }
 }

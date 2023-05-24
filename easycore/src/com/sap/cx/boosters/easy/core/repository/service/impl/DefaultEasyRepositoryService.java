@@ -63,17 +63,17 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     private Converter<EasyRepositoryModel, EasyRepository> repositoryModelToDomainConverter;
 
     @Override
-    public void updateRepository(String code, boolean updateInDB) throws EasyCoreException {
-        LOG.debug("Updating repository '{}' to the latest...", code);
-        this.validateRepositoryHash(code);
-        final EasyRepositoryModel repository = getRepositoryByCode(code);
+    public void updateRepository(EasyRepositoryModel repository, String eventId, boolean updateInDB) throws EasyCoreException {
+        LOG.debug("Updating repository '{}' to the latest...", repository.getCode());
+        this.validateRepositoryHash(repository);
+
         var provider = getRepositoryProvider(repository.getItemtype());
         provider.getLatestFromRepository(repository);
         List<EasyExtension> easyExtensions = easyCoreHelper.parseEasyExtensions(repository);
         if (updateInDB) {
             this.updateRepository(repository, easyExtensions);
         }
-        LOG.debug("Updated repository '{}' to the latest...", code);
+        LOG.debug("Updated repository '{}' to the latest...", repository.getCode());
     }
 
     /**
@@ -192,13 +192,12 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     }
 
     @Override
-    public void validateRepositoryHash(String code) throws EasyCoreException {
-        LOG.debug("Validating hash for repository '{}'", code);
-        EasyRepositoryModel repository = getRepositoryByCode(code);
+    public void validateRepositoryHash(EasyRepositoryModel repository) throws EasyCoreException {
+        LOG.debug("Validating hash for repository '{}'", repository.getCode());
         if (!getRepositoryProvider(repository.getItemtype()).isRepositoryHashValid(repository)) {
             throw new EasyCoreException("Cannot perform the action due to invalid repository state. Please fix the repository security before installation.");
         }
-        LOG.debug("Validated hash for repository '{}' successfully.", code);
+        LOG.debug("Validated hash for repository '{}' successfully.", repository.getCode());
     }
 
     /**
