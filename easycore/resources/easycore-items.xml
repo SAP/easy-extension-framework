@@ -5,11 +5,19 @@
 <items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="items.xsd">
 
     <enumtypes>
-        <enumtype code="EasyEventStatus">
-            <value code="UNKNOWN"/>
-            <value code="IN_PROGRESS"/>
-            <value code="ERROR"/>
-            <value code="COMPLETED"/>
+        <enumtype code="EasyEventTypeEnum">
+            <description>Type of an easy event</description>
+            <value code="UPDATE_REPOSITORY"/>
+            <value code="INSTALL_EXTENSION"/>
+            <value code="REINSTALL_EXTENSION"/>
+            <value code="UNINSTALL_EXTENSION"/>
+        </enumtype>
+        <enumtype code="EasyEventStatusType">
+            <value code="CREATED"/>
+            <value code="RUNNING"/>
+            <value code="UNSTABLE"/>
+            <value code="FAILED"/>
+            <value code="SUCCESS"/>
         </enumtype>
         <enumtype code="ExtensionVersionType">
             <value code="INSTALLED"/>
@@ -36,6 +44,24 @@
                            collectiontype="set">
                 <modifiers read="true" write="true" search="true" optional="true" partof="true"/>
             </targetElement>
+        </relation>
+
+        <relation code="EasyEvent2RepositoryRel" localized="false" autocreate="true">
+            <description>many-to-one relation between repository and Easy Event</description>
+            <sourceElement type="EasyEvent" qualifier="events" cardinality="many">
+                <modifiers partof="true"/>
+            </sourceElement>
+            <targetElement type="EasyRepository" qualifier="repository" cardinality="one">
+                <modifiers optional="false" initial="true" write="false"/>
+            </targetElement>
+        </relation>
+
+        <relation code="EasyEvent2ExtensionRel" localized="false" autocreate="true">
+            <description>many-to-one relation between extension and Easy Event</description>
+            <sourceElement type="EasyEvent" qualifier="events" cardinality="many">
+                <modifiers partof="true"/>
+            </sourceElement>
+            <targetElement type="EasyExtension" qualifier="extension" cardinality="one"/>
         </relation>
     </relations>
 
@@ -230,46 +256,81 @@
                 </index>
             </indexes>
         </itemtype>
-
-        <!-- Easy Event Logging -->
-        <itemtype code="EasyEventLog" generate="true" autocreate="true">
-            <deployment table="easyeventlogs" typecode="22202"/>
+        
+        <itemtype code="EasyEvent" generate="true" autocreate="true">
+            <description>Logs the information about various easy events</description>
+            <deployment table="easyevents" typecode="22205"/>
             <attributes>
-                <attribute qualifier="deploymentId" type="java.lang.String">
-                    <modifiers unique="true" optional="false" initial="true" write="false"/>
+                <attribute qualifier="code" type="java.lang.String">
+                    <description>Unique identifier of the easy event</description>
                     <persistence type="property"/>
+                    <modifiers optional="false" unique="true" write="false" initial="true"/>
                 </attribute>
-                <attribute qualifier="globalDeploymentId" type="java.lang.String">
-                    <modifiers optional="false" initial="true" write="false"/>
+                <attribute qualifier="type" type="EasyEventTypeEnum">
+                    <description>Status of easy event</description>
                     <persistence type="property"/>
+                    <modifiers initial="true" optional="false" write="false"/>
                 </attribute>
                 <attribute qualifier="user" type="User">
+                    <description>The user responsible</description>
                     <persistence type="property"/>
-                    <modifiers optional="false" initial="true" write="false"/>
+                    <modifiers initial="true" optional="false" write="false"/>
                 </attribute>
-                <attribute qualifier="date" type="java.util.Date">
+                <attribute qualifier="status" type="EasyEventStatusType">
+                    <description>Status of easy event</description>
+                    <persistence type="dynamic" attributeHandler="easyEventStatusAttributeHandler"/>
+                    <modifiers write="false" search="false" />
+                </attribute>
+                <attribute qualifier="start" type="java.util.Date">
+                    <description>Status of easy event</description>
                     <persistence type="property"/>
-                    <modifiers optional="false" initial="true" write="false"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>new Date()</defaultvalue>
                 </attribute>
-                <attribute qualifier="branch" type="java.lang.String">
+                <attribute qualifier="end" type="java.util.Date">
+                    <description>Status of easy event</description>
+                    <persistence type="dynamic" attributeHandler="easyEventEndTimeAttributeHandler"/>
+                    <modifiers write="false" search="false" />
+                </attribute>
+            </attributes>
+            <indexes>
+                <index name="idx_easyeventcode" unique="true">
+                    <key attribute="code"/>
+                </index>
+            </indexes>
+        </itemtype>
+
+        <itemtype code="EasyLocalEvent" generate="true" autocreate="true">
+            <description>Logs the information about various easy events on a node locally</description>
+            <deployment table="easylocalevents" typecode="22206"/>
+            <attributes>
+                <attribute qualifier="nodegroup" type="java.lang.String">
+                    <description>The node group for cluster node</description>
                     <persistence type="property"/>
+                    <modifiers optional="false" unique="true" write="false" initial="true"/>
                 </attribute>
-                <attribute qualifier="commit" type="java.lang.String">
+                <attribute qualifier="nodeId" type="java.lang.String">
+                    <description>The node id for cluster node</description>
                     <persistence type="property"/>
+                    <modifiers optional="false" unique="true" write="false" initial="true"/>
                 </attribute>
-                <attribute qualifier="clusterId" type="java.lang.Integer">
+                <attribute qualifier="status" type="EasyEventStatusType">
+                    <description>Status of easy event</description>
+                    <persistence type="dynamic" attributeHandler="easyLocalEventStatusAttributeHandler"/>
+                    <modifiers write="false" search="false" />
+                </attribute>
+                <attribute qualifier="start" type="java.util.Date">
+                    <description>Status of easy event</description>
                     <persistence type="property"/>
-                    <modifiers initial="true" write="false"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>new Date()</defaultvalue>
                 </attribute>
-                <attribute qualifier="clusterGroups" type="java.lang.String">
-                    <persistence type="property"/>
-                    <modifiers initial="true" write="false"/>
+                <attribute qualifier="end" type="java.util.Date">
+                    <description>Status of easy event</description>
+                    <persistence type="dynamic" attributeHandler="easyLocalEventEndTimeAttributeHandler"/>
+                    <modifiers write="false" search="false" />
                 </attribute>
-                <attribute qualifier="status" type="EasyEventStatus">
-                    <persistence type="dynamic" attributeHandler="easyEventLogStatusAttributeHandler"/>
-                    <modifiers search="false" write="false" initial="true" optional="false"/>
-                </attribute>
-                <attribute qualifier="eventData" type="java.lang.String">
+                <attribute qualifier="logs" type="java.lang.String">
                     <persistence type="property">
                         <columntype>
                             <value>HYBRIS.LONG_STRING</value>
@@ -277,14 +338,6 @@
                     </persistence>
                 </attribute>
             </attributes>
-            <indexes>
-                <index name="idx_deploymentId" unique="true">
-                    <key attribute="deploymentId"/>
-                </index>
-                <index name="idx_globalDeploymentId">
-                    <key attribute="globalDeploymentId"/>
-                </index>
-            </indexes>
         </itemtype>
 
         <itemtype code="EasyJwtBlackList" generate="true" autocreate="true" >

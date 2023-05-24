@@ -1,0 +1,113 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
+package com.sap.cx.boosters.easy.core.event.listener;
+
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
+import de.hybris.platform.servicelayer.event.EventService;
+import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.util.ServicesUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.lang.invoke.MethodHandles;
+import java.util.List;
+import java.util.Map;
+
+
+/**
+ * The implementation class to listen to the {@link EasyExtensionEvent} and perform the respective task
+ */
+public class EasyExtensionEventListener extends AbstractEventListener<EasyExtensionEvent> {
+
+    /**
+     * The Logger constant for {@link EasyExtensionEventListener}
+     */
+    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
+    private EasyRepositoryService easyRepositoryService;
+
+    private EasyExtensionService easyExtensionService;
+
+    private GenericDao<EasyEventModel> easyEventGenericDao;
+
+    private EventService eventService;
+
+    /**
+     * listens the {@link EasyExtensionEvent} and processes the event to perform one of the following tasks:
+     * <ul>
+     *     <li>update the repository from the remote location</li>
+     *     <li>install/update an extension</li>
+     *     <li>uninstall an extension</li>
+     * </ul>
+     *
+     * @param event the event to be processed
+     */
+    @Override
+    protected void onEvent(final EasyExtensionEvent event) {
+        LOG.debug("Processing the easy extension event '{}' ", event.getEventId());
+
+        EasyEventModel easyEvent = getEvent(event.getEventId());
+
+        try {
+            if (easyEvent.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+                easyRepositoryService.updateRepository(easyEvent.getRepository(), event.getEventId(), event.isLocalNodeOnly());
+            } else if (easyEvent.getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
+                EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
+                        .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withInitImpexEnabled(true)
+                        .withLoadBeansEnabled(true).withGlobalEventId(event.getEventId());
+                easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
+            } else if (easyEvent.getType() == EasyEventTypeEnum.REINSTALL_EXTENSION) {
+                EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
+                        .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withReinstall(true)
+                        .withLoadBeansEnabled(true).withGlobalEventId(event.getEventId());
+                easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
+            }else if (easyEvent.getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
+                EasyExtensionActionParameters parameters =
+                        EasyExtensionActionParameters.instance().withUninstall(true).withGlobalEventId(event.getEventId());
+                easyExtensionService.uninstallExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
+            } else {
+                LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
+                throw new UnsupportedOperationException("Unknown event");
+            }
+            LOG.info("Dispatching update repository request to other cluster nodes...");
+            EasyExtensionEvent localEvent = new EasyExtensionEvent();
+            event.setEventId(event.getEventId());
+            event.setLocalNodeOnly(false);
+            eventService.publishEvent(localEvent);
+            LOG.info("Dispatched update repository event to other cluster nodes.");
+        } catch (final Exception ex) {
+            LOG.error("Error occurred while executing redeploy listener!", ex);
+        }
+        LOG.debug("Processed the easy extension event '{}' ", event.getEventId());
+    }
+
+    private EasyEventModel getEvent(String eventId) {
+        List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, eventId));
+        ServicesUtil.validateIfSingleResult(events, String.format("No easy event found with id '%s'.", eventId), String.format("More than one events found with id '%s'.", eventId));
+        return events.get(0);
+    }
+
+    public void setEventService(EventService eventService) {
+        this.eventService = eventService;
+    }
+
+    public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
+        this.easyRepositoryService = easyRepositoryService;
+    }
+
+    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
+        this.easyExtensionService = easyExtensionService;
+    }
+
+    public void setEasyEventGenericDao(GenericDao<EasyEventModel> easyEventGenericDao) {
+        this.easyEventGenericDao = easyEventGenericDao;
+    }
+}

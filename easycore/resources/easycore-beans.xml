@@ -231,19 +231,4 @@
 		</property>
 	</bean>
 
-	<bean class="com.sap.cx.boosters.easy.core.event.EasyExtensionEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">
-		<description>The cluster aware event to update easy extensions across cluster</description>
-		<property name="clusterId" type="int" equals="true"/>
-		<property name="eventType" type="com.sap.cx.boosters.easy.core.enums.EasyEventType" equals="true"/>
-		<property name="repoCode" type="String" equals="true" />
-		<property name="extensionId" type="String" equals="true"/>
-		<property name="eventOwner" type="String" equals="true"/>
-		<property name="globalDeploymentId" type="String" equals="true"/>
-	</bean>
-
-	<bean class="com.sap.cx.boosters.easy.core.event.EasyStartupEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">
-		<description>The cluster aware event to reinstall easy extensions across cluster on startup.</description>
-		<property name="clusterId" type="int" equals="true"/>
-	</bean>
-
 </beans>
