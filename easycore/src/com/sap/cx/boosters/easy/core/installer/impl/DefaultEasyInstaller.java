@@ -99,7 +99,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         modelService.save(easyEvent);
         EasyExtensionEvent event = new EasyExtensionEvent();
         event.setEventId(easyEvent.getCode());
-        event.setLocalNodeOnly(false);
+        event.setLocalNodeOnly(true);
         eventService.publishEvent(event);
         LOG.info("Submitted update repository request. Please track with event '{}'", event.getEventId());
         return event.getEventId();
@@ -128,7 +128,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         modelService.save(easyEvent);
         EasyExtensionEvent event = new EasyExtensionEvent();
         event.setEventId(easyEvent.getCode());
-        event.setLocalNodeOnly(false);
+        event.setLocalNodeOnly(true);
         eventService.publishEvent(event);
         LOG.info("Submitted install extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, event.getEventId());
         return event.getEventId();
