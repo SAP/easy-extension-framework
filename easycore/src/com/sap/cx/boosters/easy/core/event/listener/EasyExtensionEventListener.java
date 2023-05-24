@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
@@ -40,6 +41,8 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
 
     private EventService eventService;
 
+    private ClusterService clusterService;
+
     /**
      * listens the {@link EasyExtensionEvent} and processes the event to perform one of the following tasks:
      * <ul>
@@ -52,7 +55,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
      */
     @Override
     protected void onEvent(final EasyExtensionEvent event) {
-        LOG.debug("Processing the easy extension event '{}' ", event.getEventId());
+        LOG.info("Processing event '{}' ", event.getEventId());
 
         EasyEventModel easyEvent = getEvent(event.getEventId());
 
@@ -77,16 +80,18 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
                 LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
                 throw new UnsupportedOperationException("Unknown event");
             }
-            LOG.info("Dispatching update repository request to other cluster nodes...");
-            EasyExtensionEvent localEvent = new EasyExtensionEvent();
-            event.setEventId(event.getEventId());
-            event.setLocalNodeOnly(false);
-            eventService.publishEvent(localEvent);
-            LOG.info("Dispatched update repository event to other cluster nodes.");
+            if(clusterService.isClusteringEnabled()) {
+                LOG.info("Dispatching update repository request to other cluster nodes...");
+                EasyExtensionEvent eventForOtherClusterNodes = new EasyExtensionEvent();
+                eventForOtherClusterNodes.setEventId(event.getEventId());
+                eventForOtherClusterNodes.setLocalNodeOnly(false);
+                eventService.publishEvent(eventForOtherClusterNodes);
+                LOG.info("Dispatched update repository event to other cluster nodes.");
+            }
         } catch (final Exception ex) {
             LOG.error("Error occurred while executing redeploy listener!", ex);
         }
-        LOG.debug("Processed the easy extension event '{}' ", event.getEventId());
+        LOG.info("Processed event '{}' ", event.getEventId());
     }
 
     private EasyEventModel getEvent(String eventId) {
@@ -109,5 +114,11 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
 
     public void setEasyEventGenericDao(GenericDao<EasyEventModel> easyEventGenericDao) {
         this.easyEventGenericDao = easyEventGenericDao;
+    }
+
+    @Override
+    public void setClusterService(ClusterService clusterService) {
+        this.clusterService = clusterService;
+        super.setClusterService(clusterService);
     }
 }

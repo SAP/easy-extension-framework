@@ -109,6 +109,7 @@
         <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
         <property name="eventService" ref="eventService"/>
+        <property name="clusterService" ref="clusterService"/>
     </bean>
 
     <bean id="easyStartupEventListener"
