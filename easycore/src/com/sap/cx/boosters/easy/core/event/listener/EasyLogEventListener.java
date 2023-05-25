@@ -9,10 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.event.EasyLogEvent;
 import com.sap.cx.boosters.easy.core.event.EasyStartupEvent;
-import com.sap.cx.boosters.easy.core.event.log.EasyEventTaskLog;
-import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
-import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
@@ -23,7 +20,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.invoke.MethodHandles;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 
@@ -40,6 +39,7 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
     private GenericDao<EasyLocalEventModel> easyLocalEventGenericDao;
 
     private ModelService modelService;
+
 
     /**
      * listens the {@link EasyLogEvent} and processes the event to perform one of the following tasks:

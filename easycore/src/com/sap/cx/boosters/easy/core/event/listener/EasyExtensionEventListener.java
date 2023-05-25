@@ -23,6 +23,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.invoke.MethodHandles;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -75,6 +76,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         }
         easyLocalEvent.setCode(String.format("%s-%s", easyEvent.getCode(), easyLocalEvent.getNodeId()));
         easyLocalEvent.setGlobalEvent(easyEvent);
+        easyLocalEvent.setStart(new Date());
         modelService.save(easyLocalEvent);
         try {
             easyEventLogger.logStart(easyLocalEvent.getCode());
