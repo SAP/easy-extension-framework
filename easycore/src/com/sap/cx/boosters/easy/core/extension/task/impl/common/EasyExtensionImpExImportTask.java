@@ -62,7 +62,11 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONINSTALLATIONIMPEXIMPORTTASK;
+        if (impExDirectory.contains("uninstall")) {
+            return EasyEventTask.EASYEXTENSIONUNINSTALLATIONIMPEXIMPORTTASK;
+        } else {
+            return EasyEventTask.EASYEXTENSIONINSTALLATIONIMPEXIMPORTTASK;
+        }
     }
 
     /**
@@ -82,7 +86,7 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
             LOG.debug("The directory '{}' doesn't exist in easy extension '{}'.", impexDirectory.getName(),
                     easyExtension.getId());
         } else {
-            easyImportService.importImpExScripts(easyExtension, impexDirectory, false);
+            easyImportService.importImpExScripts(easyExtension, impexDirectory, parameters.getLocalEventId(), getTask(), false);
         }
     }
 
@@ -98,7 +102,7 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
             if (!impexFile.exists()) {
                 LOG.debug("Impex file '{}' doesn't exist in easy extension '{}'.", impexFile.getName(), easyExtension.getId());
             } else {
-                easyImportService.importImpexFile(easyExtension, impexFile, false);
+                easyImportService.importImpexFile(easyExtension, impexFile, parameters.getLocalEventId(), getTask(), false);
             }
         }
     }

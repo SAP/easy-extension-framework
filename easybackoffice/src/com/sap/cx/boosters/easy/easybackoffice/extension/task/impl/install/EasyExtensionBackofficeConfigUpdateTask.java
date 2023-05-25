@@ -21,7 +21,7 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension,
                                                final EasyExtensionActionParameters parameters) throws EasyCoreException {
-        return initBackofficeConfigUpdate(easyExtension);
+        return initBackofficeConfigUpdate(easyExtension, parameters.getLocalEventId(), getTask());
     }
 
     @Override

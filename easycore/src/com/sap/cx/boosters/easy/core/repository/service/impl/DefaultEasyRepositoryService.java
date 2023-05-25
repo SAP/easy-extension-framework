@@ -70,6 +70,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     public void updateRepository(EasyRepositoryModel repository, String eventId, boolean updateInDB) throws EasyCoreException {
         LOG.debug("Updating repository '{}' to the latest...", repository.getCode());
         try {
+            easyEventLogger.logStart(eventId, EasyEventTask.UPDATEREPOSITORY);
             easyEventLogger.logMessage(eventId, EasyEventTask.UPDATEREPOSITORY, String.format("Starting to update repository '%s' from remote...", repository.getCode()));
             this.validateRepositoryHash(repository);
             var provider = getRepositoryProvider(repository.getItemtype());
@@ -79,11 +80,12 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
                 this.updateRepository(repository, easyExtensions);
             }
             easyEventLogger.logMessage(eventId, EasyEventTask.UPDATEREPOSITORY, String.format("Update repository '%s' from remote successfully...", repository.getCode()));
+            easyEventLogger.logEnd(eventId, EasyEventTask.UPDATEREPOSITORY);
         } catch (EasyCoreException exception) {
             easyEventLogger.logError(eventId, EasyEventTask.UPDATEREPOSITORY, exception);
             throw exception;
         }
-        LOG.debug("Updated repository '{}' to the latest...", repository.getCode());
+            LOG.debug("Updated repository '{}' to the latest...", repository.getCode());
     }
 
     /**

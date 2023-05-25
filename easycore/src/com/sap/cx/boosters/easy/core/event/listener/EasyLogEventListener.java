@@ -7,20 +7,25 @@ package com.sap.cx.boosters.easy.core.event.listener;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.EasyLogEvent;
 import com.sap.cx.boosters.easy.core.event.EasyStartupEvent;
+import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData;
+import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogDataContainer;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
-import org.apache.commons.lang.time.DateFormatUtils;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -49,32 +54,45 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
     @Override
     protected void onEvent(final EasyLogEvent event) {
         EasyLocalEventModel localEvent = getLocalEvent(event.getEventId());
-        if(localEvent.getStatus()==null){
-            localEvent.setStatus(EasyEventStatusType.RUNNING);
-        }
-        Map<String, List<String>> taskLogs;
+        EasyTaskLogDataContainer logsContainer;
         ObjectMapper mapper = new ObjectMapper();
         try {
             if (null == localEvent.getLogs()) {
-                taskLogs = new ConcurrentHashMap<>();
+                logsContainer = new EasyTaskLogDataContainer();
             } else {
-                taskLogs = mapper.readValue(localEvent.getLogs(), Map.class);
+                logsContainer = mapper.readValue(localEvent.getLogs(), EasyTaskLogDataContainer.class);
             }
 
-            String taskKey = event.getTask().toString();
-            if(!taskLogs.containsKey(taskKey)){
-                taskLogs.put(taskKey, new ArrayList<>());
+            if (MapUtils.isEmpty(logsContainer.getTaskLogs())) {
+                logsContainer.setTaskLogs(new ConcurrentHashMap<>());
+            }
+            Map<EasyEventTask, EasyTaskLogData> taskLogs = logsContainer.getTaskLogs();
+            EasyEventTask taskKey = event.getTask();
+            if (!taskLogs.containsKey(taskKey)) {
+                EasyTaskLogData taskLogData = new EasyTaskLogData();
+                taskLogData.setStatus(EasyEventStatusType.RUNNING.getCode());
+                taskLogData.setLogs(new ArrayList<>());
+                taskLogs.put(taskKey, taskLogData);
             }
 
             if (null != event.getMessage()) {
-                taskLogs.get(taskKey).add(String.format("%s - [INFO] - %s ", DateFormatUtils.format(event.getTimestamp(), "yyyy-MM-DD HH:mm:ss"), event.getMessage()));
-            }
-            if (null != event.getException()) {
-                localEvent.setStatus(EasyEventStatusType.FAILED);
-                taskLogs.get(taskKey).add(String.format("%s - [INFO] - %s ", DateFormatUtils.format(event.getTimestamp(), "yyyy-MM-DD HH:mm:ss"), ExceptionUtils.getStackTrace(event.getException())));
+                taskLogs.get(taskKey).getLogs().add(String.format("%s - [INFO] - %s ", DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(new Date()), event.getMessage()));
             }
 
-            localEvent.setLogs(mapper.writerWithDefaultPrettyPrinter().writeValueAsString(taskLogs));
+            if (null != event.getWarning()) {
+                taskLogs.get(taskKey).getLogs().add(String.format("%s - [WARN] - %s ", DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(new Date()), event.getWarning()));
+            }
+
+            if (null != event.getException()) {
+                taskLogs.get(taskKey).setStatus(EasyEventStatusType.FAILED.getCode());
+                taskLogs.get(taskKey).getLogs().add(String.format("%s - [ERROR] - %s ", DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(new Date()), ExceptionUtils.getStackTrace(event.getException())));
+            }
+
+            if(event.getTaskStatus()==EasyEventStatusType.SUCCESS){
+                taskLogs.get(taskKey).setStatus(event.getTaskStatus().getCode());
+            }
+
+            localEvent.setLogs(mapper.writeValueAsString(logsContainer));
             modelService.save(localEvent);
         } catch (JsonProcessingException e) {
             LOG.error("JSON parsing failed for easy task logs", e);

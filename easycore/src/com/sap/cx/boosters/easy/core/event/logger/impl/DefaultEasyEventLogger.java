@@ -33,14 +33,16 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
     private ModelService modelService;
 
     @Override
-    public void logStart(String eventId) {
+    public void logStart(String eventId, EasyEventTask task) {
+        EasyLocalEventModel localEvent = getLocalEvent(eventId);
+        modelService.save(localEvent);
         EasyLogEvent event = new EasyLogEvent();
         event.setEventId(eventId);
-        event.setTask(EasyEventTask.GENERIC);
-        if(clusterService.isClusteringEnabled()){
-            event.setMessage(String.format("Starting to process event '%s' at cluster node '%s'", eventId, clusterService.getClusterId()));
-        }else{
-            event.setMessage(String.format("Starting to process event '%s'", eventId));
+        event.setTask(task);
+        if (clusterService.isClusteringEnabled()) {
+            event.setMessage(String.format("Starting to process task '%s' for event '%s' at cluster node '%s'", task, eventId, clusterService.getClusterId()));
+        } else {
+            event.setMessage(String.format("Starting to process task '%s' for event '%s'", task, eventId));
         }
         eventService.publishEvent(event);
     }
@@ -55,32 +57,39 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
     }
 
     @Override
+    public void logWarning(String eventId, EasyEventTask task, String message) {
+        EasyLogEvent event = new EasyLogEvent();
+        event.setEventId(eventId);
+        event.setTask(task);
+        event.setWarning(message);
+        eventService.publishEvent(event);
+    }
+
+    @Override
     public void logError(String eventId, EasyEventTask task, Throwable throwable) {
         EasyLogEvent event = new EasyLogEvent();
         event.setEventId(eventId);
         event.setTask(task);
+        event.setTaskStatus(EasyEventStatusType.FAILED);
         event.setException(throwable);
         eventService.publishEvent(event);
     }
 
     @Override
-    public void logEnd(String eventId) {
-        EasyLogEvent event = new EasyLogEvent();
-        event.setEventId(eventId);
-        event.setTask(EasyEventTask.GENERIC);
-        if(clusterService.isClusteringEnabled()){
-            event.setMessage(String.format("Processed event '%s' at cluster node '%s'", eventId, clusterService.getClusterId()));
-        }else{
-            event.setMessage(String.format("Processed event '%s'", eventId));
-        }
-        eventService.publishEvent(event);
-
+    public void logEnd(String eventId, EasyEventTask task) {
         EasyLocalEventModel localEvent = getLocalEvent(eventId);
         localEvent.setEnd(new Date());
-        if(localEvent.getStatus() == EasyEventStatusType.RUNNING){
-            localEvent.setStatus(EasyEventStatusType.SUCCESS);
-        }
         modelService.save(localEvent);
+        EasyLogEvent event = new EasyLogEvent();
+        event.setEventId(eventId);
+        event.setTask(task);
+        event.setTaskStatus(EasyEventStatusType.SUCCESS);
+        if (clusterService.isClusteringEnabled()) {
+            event.setMessage(String.format("Processed task '%s' for event '%s' at cluster node '%s'", task, eventId, clusterService.getClusterId()));
+        } else {
+            event.setMessage(String.format("Processed task '%s' for event '%s'", task, eventId));
+        }
+        eventService.publishEvent(event);
     }
 
     @Override

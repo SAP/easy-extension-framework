@@ -321,7 +321,8 @@
                 </attribute>
                 <attribute qualifier="status" type="EasyEventStatusType">
                     <description>Status of easy event</description>
-                    <persistence type="property"/>
+                    <persistence type="dynamic" attributeHandler="easyLocalEventStatusAttributeHandler"/>
+                    <modifiers write="false" search="false"/>
                 </attribute>
                 <attribute qualifier="start" type="java.util.Date">
                     <description>Start time of easy event</description>
