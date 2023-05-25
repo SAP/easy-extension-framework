@@ -5,6 +5,7 @@ package com.sap.cx.boosters.easy.core.extension;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 
 import java.util.List;
@@ -75,6 +76,8 @@ public interface EasyExtensionService {
      * @return the extension by repository code and extension id
      */
     EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repository, String extensionId);
+
+    EasyExtensionModel getExtensionForRepositoryCodeAndExtensionId(String repoCode, String extensionId);
 
     /**
      * Retrieves the list of already installed extensions across repositories

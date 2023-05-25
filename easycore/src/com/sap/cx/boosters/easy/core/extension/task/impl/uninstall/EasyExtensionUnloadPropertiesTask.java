@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.extension.task.impl.uninstall;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.history.PropertiesHistoryManager;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
@@ -44,6 +45,9 @@ public class EasyExtensionUnloadPropertiesTask extends AbstractEasyExtensionTask
                 easyExtension.getRepoCode());
         final var propertiesFile = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension), EASY_PROPERTIES_FILENAME);
         if (!Files.exists(propertiesFile)) {
+            if (!parameters.isStartup()) {
+                getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("'%s' file doesn't exist for easy extension '%s' of repository '%s'. Skipping ...", EASY_PROPERTIES_FILENAME, easyExtension.getId(), easyExtension.getRepoCode()));
+            }
             LOG.debug("'{}' file doesn't exist for easy extension '{}'. Skipping ...", EASY_PROPERTIES_FILENAME, easyExtension.getId());
         } else {
             for (final Object key : filePropertiesLoader.loadProperties(propertiesFile.toFile()).entrySet()) {
@@ -58,6 +62,11 @@ public class EasyExtensionUnloadPropertiesTask extends AbstractEasyExtensionTask
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return parameters.isUninstall();
+    }
+
+    @Override
+    protected EasyEventTask getTask() {
+        return EasyEventTask.EASYEXTENSIONUNLOADPROPERTIESTASK;
     }
 
     /**

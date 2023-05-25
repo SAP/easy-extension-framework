@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easy.core.installer;
 
-import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 
@@ -20,98 +19,87 @@ public interface EasyInstaller {
 
     /**
      * updates the repository to latest from remote location
+     *
      * @param code the repository code
-     * @throws EasyCoreException if repository update fails
+     * @return the easy event id
      */
-    void updateRepository(String code) throws EasyCoreException;
-
+    String updateRepository(String code) throws EasyCoreException;
 
     /**
-     * updates the repository to latest from remote location on current node
+     * updates the repository to latest from remote location
+     *
      * @param code the repository code
-     * @throws EasyCoreException if repository update fails
+     * @param async execute asynchronously
+     * @return the easy event id
      */
-    void updateRepositoryOnCurrentNode(String code) throws EasyCoreException;
+    String updateRepository(String code, boolean async) throws EasyCoreException;
 
     /**
      * Installs an easy extension.
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
-     *
+     * @return the event id
      * @throws EasyCoreException the easy core exception
      */
-    void install(String repositoryCode, String extensionId) throws EasyCoreException;
+    String install(String repositoryCode, String extensionId) throws EasyCoreException;
 
     /**
      * Installs an easy extension.
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
-     *
+     * @param async execute asynchronously
+     * @return the event id
      * @throws EasyCoreException the easy core exception
      */
-    void reinstall(String repositoryCode, String extensionId) throws EasyCoreException;
+    String install(String repositoryCode, String extensionId, boolean async) throws EasyCoreException;
 
     /**
      * Installs an easy extension.
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
-     * @param parameters     the action parameters
-     *
+     * @return the event id
      * @throws EasyCoreException the easy core exception
      */
-    void install(String repositoryCode, String extensionId,
-                 final EasyExtensionActionParameters parameters) throws EasyCoreException;
+    String reinstall(String repositoryCode, String extensionId) throws EasyCoreException;
 
     /**
      * Installs an easy extension.
      *
-     * @param easyExtension the easy extension
-     * @param parameters    the action parameters
-     *
+     * @param repositoryCode the repository code
+     * @param extensionId    the extension id
+     * @param async execute asynchronously
+     * @return the event id
      * @throws EasyCoreException the easy core exception
      */
-    void install(EasyExtension easyExtension, final EasyExtensionActionParameters parameters) throws EasyCoreException;
+    String reinstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException;
 
     /**
      * Re-installs already installed extensions on server startup
-     *
      */
     void reinstallOnStartup();
-
-
-    void reinstallOnStartup(EasyExtensionActionParameters parameters);
-
-    /**
-     * Uninstall easy extension.
-     *
-     * @param repositoryCode the repository code
-     * @param extensionId    the extension id
-     * @param parameters     the action parameters
-     *
-     * @throws EasyCoreException the easy core exception
-     */
-    void uninstall(String repositoryCode, String extensionId, final EasyExtensionActionParameters parameters) throws EasyCoreException;
-
-    /**
-     * Uninstall easy extension.
-     *
-     * @param easyExtension the easy extension
-     * @param parameters    the action parameters
-     *
-     * @throws EasyCoreException the easy core exception
-     */
-    void uninstall(EasyExtension easyExtension, final EasyExtensionActionParameters parameters) throws EasyCoreException;
 
     /**
      * Uninstall easy extension.
      *
      * @param repositoryCode the easy extension
      * @param extensionId    the action parameters
-     *
+     * @return the event id
      * @throws EasyCoreException the easy core exception
      */
-    void uninstall(String repositoryCode, String extensionId) throws EasyCoreException;
+    String uninstall(String repositoryCode, String extensionId) throws EasyCoreException;
+
+    /**
+     * Uninstall easy extension.
+     *
+     * @param repositoryCode the easy extension
+     * @param extensionId    the action parameters
+     * @param async execute asynchronously
+     * @return the event id
+     * @throws EasyCoreException the easy core exception
+     */
+    String uninstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException;
+
 }

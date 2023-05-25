@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.extension.task.impl.common;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.core.impex.EasyImportService;
@@ -47,8 +48,8 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         LOG.info("Executing impex import task for easy extension '{}' and repository '{}'", easyExtension.getId(),
                 easyExtension.getRepoCode());
-        importDefaultImpExFile(easyExtension);
-        importImpExFolder(easyExtension);
+        importDefaultImpExFile(easyExtension, parameters);
+        importImpExFolder(easyExtension, parameters);
         LOG.info("Executed impex import task for easy extension '{}' and repository '{}'", easyExtension.getId(),
                 easyExtension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
@@ -59,20 +60,33 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
         return !parameters.isStartup() && !parameters.isReinstall() && (parameters.isInitImpexEnabled() || parameters.isUninstall());
     }
 
+    @Override
+    protected EasyEventTask getTask() {
+        if (impExDirectory.contains("uninstall")) {
+            return EasyEventTask.EASYEXTENSIONUNINSTALLATIONIMPEXIMPORTTASK;
+        } else {
+            return EasyEventTask.EASYEXTENSIONINSTALLATIONIMPEXIMPORTTASK;
+        }
+    }
+
     /**
      * imports the impex scripts from the impex folder of easy extension
      *
      * @param easyExtension the easy extension
      */
-    private void importImpExFolder(EasyExtension easyExtension) {
+    private void importImpExFolder(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
         final var impexDirectory =
                 Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension), getImpExDirectory()).toFile();
 
         if (!impexDirectory.exists()) {
+            if (!parameters.isStartup()) {
+                getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("The directory '%s' doesn't exist in easy extension '%s'. Ignoring ...", impexDirectory.getName(),
+                        easyExtension.getId()));
+            }
             LOG.debug("The directory '{}' doesn't exist in easy extension '{}'.", impexDirectory.getName(),
                     easyExtension.getId());
         } else {
-            easyImportService.importImpExScripts(easyExtension, impexDirectory, false);
+            easyImportService.importImpExScripts(easyExtension, impexDirectory, parameters.getLocalEventId(), getTask(), false);
         }
     }
 
@@ -81,14 +95,14 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
      *
      * @param easyExtension the easy extension
      */
-    private void importDefaultImpExFile(EasyExtension easyExtension) {
+    private void importDefaultImpExFile(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
         if (importDefaultImpExFile) {
             final var impexFile = Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension),
                     EASY_IMPEX_FILENAME).toFile();
             if (!impexFile.exists()) {
                 LOG.debug("Impex file '{}' doesn't exist in easy extension '{}'.", impexFile.getName(), easyExtension.getId());
             } else {
-                easyImportService.importImpexFile(easyExtension, impexFile, false);
+                easyImportService.importImpexFile(easyExtension, impexFile, parameters.getLocalEventId(), getTask(), false);
             }
         }
     }

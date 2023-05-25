@@ -95,7 +95,7 @@
         <property name="importService" ref="importService"/>
         <property name="configurationService" ref="configurationService"/>
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
-
+        <property name="easyEventLogger" ref="easyEventLogger"/>
     </bean>
 
     <bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">
@@ -103,17 +103,26 @@
     </bean>
 
     <bean id="easyExtensionInstallerEventListener"
-          class="com.sap.cx.boosters.easy.core.event.listener.EasyExtensionInstallerEventListener"
+          class="com.sap.cx.boosters.easy.core.event.listener.EasyExtensionEventListener"
           parent="abstractEventListener">
+        <property name="easyRepositoryService" ref="easyRepositoryService"/>
+        <property name="easyExtensionService" ref="easyExtensionService"/>
+        <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
+        <property name="eventService" ref="eventService"/>
         <property name="clusterService" ref="clusterService"/>
-        <property name="easyInstaller" ref="easyInstaller"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="easyEventLogger" ref="easyEventLogger"/>
     </bean>
 
     <bean id="easyStartupEventListener"
           class="com.sap.cx.boosters.easy.core.event.listener.EasyStartupEventListener"
           parent="abstractEventListener">
-        <property name="clusterService" ref="clusterService"/>
         <property name="easyInstaller" ref="easyInstaller"/>
+    </bean>
+
+    <bean id="easyLogEventListener" class="com.sap.cx.boosters.easy.core.event.listener.EasyLogEventListener" parent="abstractEventListener">
+        <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
+        <property name="modelService" ref="modelService"/>
     </bean>
 
     <alias name="defaultEasyRepositoryService" alias="easyRepositoryService"/>
@@ -125,6 +134,7 @@
         <property name="repositoryProviders" ref="repositoryProviders"/>
         <property name="repositoryModelToDomainConverter" ref="repositoryModelToDomainConverter"/>
         <property name="easyExtensionDomainToModelConverter" ref="easyExtensionDomainToModelConverter"/>
+        <property name="easyEventLogger" ref="easyEventLogger"/>
     </bean>
 
     <alias name="defaultRepositoryProviders" alias="repositoryProviders"/>
@@ -161,10 +171,6 @@
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyRepositoryModel)._TYPECODE }"/>
     </bean>
 
-    <bean name="easyEventLogGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
-        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyEventLogModel)._TYPECODE }"/>
-    </bean>
-
     <bean name="easyExtensionGenericDao" class="com.sap.cx.boosters.easy.core.extension.dao.impl.DefaultEasyExtensionDao"/>
 
     <bean id="easyRepositoryValidateInterceptor"
@@ -178,19 +184,7 @@
         <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyRepositoryModel)._TYPECODE }"/>
     </bean>
 
-    <alias name="easyEventLoggerImpl" alias="easyEventLogger"/>
-    <bean id="easyEventLoggerImpl"
-          class="com.sap.cx.boosters.easy.core.logging.eventlogs.impl.EasyEventLoggerImpl">
-        <property name="configurationService" ref="configurationService"/>
-        <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
-        <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
-        <property name="modelService" ref="modelService"/>
-        <property name="clusterService" ref="clusterService"/>
-        <property name="easyEventLogGenericDao" ref="easyEventLogGenericDao"/>
-        <property name="userService" ref="userService"/>
-    </bean>
-
-    <bean id="easyExtensionDeploymentIdGenerator"
+    <bean id="easyEventIdGenerator"
           class="de.hybris.platform.servicelayer.keygenerator.impl.PersistentKeyGenerator">
         <property name="key" value="${keygen.easy.extension.deployment.id.name}"/>
         <property name="digits" value="${keygen.easy.extension.deployment.id.digits}"/>
@@ -199,8 +193,22 @@
         <property name="template" value="${keygen.easy.extension.deployment.id.template}"/>
     </bean>
 
-    <bean id="easyEventLogStatusAttributeHandler"
-          class="com.sap.cx.boosters.easy.core.logging.eventlogs.handler.EasyEventLogStatusAttributeHandler"/>
+    <bean id="easyEventStatusAttributeHandler"
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventStatusAttributeHandler"/>
+
+    <bean id="easyEventEndTimeAttributeHandler"
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventEndTimeAttributeHandler"/>
+
+    <bean id="easyLocalEventStatusAttributeHandler"
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventStatusAttributeHandler"/>
+
+    <bean name="easyEventGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyEventModel)._TYPECODE }"/>
+    </bean>
+
+    <bean name="easyLocalEventGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyLocalEventModel)._TYPECODE }"/>
+    </bean>
 
     <alias name="defaultEasyLoginService" alias="easyLoginService"/>
     <bean id="defaultEasyLoginService" class="com.sap.cx.boosters.easy.core.auth.jwt.impl.DefaultEasyLoginService">
@@ -253,12 +261,13 @@
     <bean id="defaultEasyInstaller" class="com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller">
         <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="userService" ref="userService"/>
-        <property name="easyExtensionDeploymentIdGenerator" ref="easyExtensionDeploymentIdGenerator"/>
+        <property name="easyEventIdGenerator" ref="easyEventIdGenerator"/>
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
-        <property name="clusterService" ref="clusterService"/>
         <property name="eventService" ref="eventService"/>
         <property name="configurationService" ref="configurationService"/>
         <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="clusterService" ref="clusterService"/>
     </bean>
 
     <alias name="filePropertiesLoaderImpl" alias="easyFilePropertiesLoader"/>
@@ -274,6 +283,7 @@
     <bean id="abstractEasyExtensionTask"
           class="com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask" abstract="true">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyEventLogger" ref="easyEventLogger"/>
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTask"
@@ -396,4 +406,25 @@
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
     </bean>
 
+    <alias name="defaultEasyEventLogger" alias="easyEventLogger"/>
+    <bean id="defaultEasyEventLogger" class="com.sap.cx.boosters.easy.core.event.logger.impl.DefaultEasyEventLogger">
+        <property name="eventService" ref="eventService"/>
+        <property name="clusterService" ref="clusterService"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
+        <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
+        <property name="eventLogDataConverter" ref="eventLogDataConverter"/>
+    </bean>
+
+    <bean id="eventLogDataPopulator" class="com.sap.cx.boosters.easy.core.event.logger.converter.EventLogDataPopulator"/>
+
+    <alias name="defaultEventLogDataConverter" alias="eventLogDataConverter"/>
+    <bean id="defaultEventLogDataConverter" parent="abstractPopulatingConverter">
+        <property name="targetClass" value="com.sap.cx.boosters.easy.core.event.log.EasyEventLogData"/>
+        <property name="populators">
+            <list>
+                <ref bean="eventLogDataPopulator"/>
+            </list>
+        </property>
+    </bean>
 </beans>
