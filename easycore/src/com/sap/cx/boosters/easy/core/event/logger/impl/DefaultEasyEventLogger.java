@@ -3,9 +3,12 @@ package com.sap.cx.boosters.easy.core.event.logger.impl;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.EasyLogEvent;
+import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
 import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
+import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
@@ -22,6 +25,10 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
     private ClusterService clusterService;
 
     private GenericDao<EasyLocalEventModel> easyLocalEventGenericDao;
+
+    private GenericDao<EasyEventModel> easyEventGenericDao;
+
+    private Converter<EasyEventModel, EasyEventLogData> eventLogDataConverter;
 
     private ModelService modelService;
 
@@ -76,8 +83,19 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
         modelService.save(localEvent);
     }
 
+    @Override
+    public EasyEventLogData getLogsForEvent(String eventId) {
+        return eventLogDataConverter.convert(getEvent(eventId));
+    }
+
     private EasyLocalEventModel getLocalEvent(String eventId) {
         List<EasyLocalEventModel> events = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId));
+        ServicesUtil.validateIfSingleResult(events, String.format("No easy event found with id '%s'.", eventId), String.format("More than one events found with id '%s'.", eventId));
+        return events.get(0);
+    }
+
+    private EasyEventModel getEvent(String eventId) {
+        List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, eventId));
         ServicesUtil.validateIfSingleResult(events, String.format("No easy event found with id '%s'.", eventId), String.format("More than one events found with id '%s'.", eventId));
         return events.get(0);
     }
@@ -96,5 +114,13 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
 
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
+    }
+
+    public void setEasyEventGenericDao(GenericDao<EasyEventModel> easyEventGenericDao) {
+        this.easyEventGenericDao = easyEventGenericDao;
+    }
+
+    public void setEventLogDataConverter(Converter<EasyEventModel, EasyEventLogData> eventLogDataConverter) {
+        this.eventLogDataConverter = eventLogDataConverter;
     }
 }
