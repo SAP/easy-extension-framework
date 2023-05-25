@@ -48,7 +48,6 @@ public class DefaultEasyInstaller implements EasyInstaller {
      * The logger for {@link DefaultEasyInstaller}
      */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyInstaller.class);
-    public static final String LOCAL_EVENT_CODE_FORMAT = "%s-%s";
 
     /**
      * The instance of {@link EasyExtensionService}
@@ -121,12 +120,12 @@ public class DefaultEasyInstaller implements EasyInstaller {
             easyEvent.setType(EasyEventTypeEnum.UPDATE_REPOSITORY);
             modelService.save(easyEvent);
             EasyLocalEventModel localEventModel = modelService.create(EasyLocalEventModel.class);
-            localEventModel.setCode(String.format(LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
             if(clusterService.isClusteringEnabled()){
                 localEventModel.setNodeId(String.valueOf(clusterService.getClusterId()));
             }else{
                 localEventModel.setNodeId(String.valueOf(0));
             }
+            localEventModel.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
             localEventModel.setStart(new Date());
             localEventModel.setGlobalEvent(easyEvent);
             modelService.save(localEventModel);
@@ -172,12 +171,13 @@ public class DefaultEasyInstaller implements EasyInstaller {
             easyEvent.setType(EasyEventTypeEnum.INSTALL_EXTENSION);
             modelService.save(easyEvent);
             EasyLocalEventModel localEventModel = modelService.create(EasyLocalEventModel.class);
-            localEventModel.setCode(String.format(LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
+
             if(clusterService.isClusteringEnabled()){
                 localEventModel.setNodeId(String.valueOf(clusterService.getClusterId()));
             }else{
                 localEventModel.setNodeId(String.valueOf(0));
             }
+            localEventModel.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
             localEventModel.setStart(new Date());
             localEventModel.setGlobalEvent(easyEvent);
             modelService.save(localEventModel);
@@ -214,12 +214,12 @@ public class DefaultEasyInstaller implements EasyInstaller {
             easyEvent.setType(EasyEventTypeEnum.REINSTALL_EXTENSION);
             modelService.save(easyEvent);
             EasyLocalEventModel localEventModel = modelService.create(EasyLocalEventModel.class);
-            localEventModel.setCode(String.format(LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
             if(clusterService.isClusteringEnabled()){
                 localEventModel.setNodeId(String.valueOf(clusterService.getClusterId()));
             }else{
                 localEventModel.setNodeId(String.valueOf(0));
             }
+            localEventModel.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
             localEventModel.setStart(new Date());
             localEventModel.setGlobalEvent(easyEvent);
             modelService.save(localEventModel);
@@ -295,12 +295,12 @@ public class DefaultEasyInstaller implements EasyInstaller {
             easyEvent.setType(EasyEventTypeEnum.UNINSTALL_EXTENSION);
             modelService.save(easyEvent);
             EasyLocalEventModel localEventModel = modelService.create(EasyLocalEventModel.class);
-            localEventModel.setCode(String.format(LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
             if(clusterService.isClusteringEnabled()){
                 localEventModel.setNodeId(String.valueOf(clusterService.getClusterId()));
             }else{
                 localEventModel.setNodeId(String.valueOf(0));
             }
+            localEventModel.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
             localEventModel.setStart(new Date());
             localEventModel.setGlobalEvent(easyEvent);
             modelService.save(localEventModel);
