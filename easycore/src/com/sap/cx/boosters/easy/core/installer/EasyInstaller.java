@@ -26,6 +26,15 @@ public interface EasyInstaller {
     String updateRepository(String code) throws EasyCoreException;
 
     /**
+     * updates the repository to latest from remote location
+     *
+     * @param code the repository code
+     * @param async execute asynchronously
+     * @return the easy event id
+     */
+    String updateRepository(String code, boolean async) throws EasyCoreException;
+
+    /**
      * Installs an easy extension.
      *
      * @param repositoryCode the repository code
@@ -40,10 +49,32 @@ public interface EasyInstaller {
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
+     * @param async execute asynchronously
+     * @return the event id
+     * @throws EasyCoreException the easy core exception
+     */
+    String install(String repositoryCode, String extensionId, boolean async) throws EasyCoreException;
+
+    /**
+     * Installs an easy extension.
+     *
+     * @param repositoryCode the repository code
+     * @param extensionId    the extension id
      * @return the event id
      * @throws EasyCoreException the easy core exception
      */
     String reinstall(String repositoryCode, String extensionId) throws EasyCoreException;
+
+    /**
+     * Installs an easy extension.
+     *
+     * @param repositoryCode the repository code
+     * @param extensionId    the extension id
+     * @param async execute asynchronously
+     * @return the event id
+     * @throws EasyCoreException the easy core exception
+     */
+    String reinstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException;
 
     /**
      * Re-installs already installed extensions on server startup

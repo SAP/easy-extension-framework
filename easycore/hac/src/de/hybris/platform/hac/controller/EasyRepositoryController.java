@@ -129,12 +129,12 @@ public class EasyRepositoryController {
     public ResponseEntity<String> updateRepository(@PathVariable final String code) {
         String eventId;
         try {
-            eventId = easyInstaller.updateRepository(code);
+            eventId = easyInstaller.updateRepository(code, false);
         } catch (EasyCoreException exception) {
-            LOG.error("Error occurred while submitting repository update request!!", exception);
+            LOG.error("Error occurred while updating repository!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
         }
-        return ResponseEntity.ok("Repository update request submitted with event id: " + eventId);
+        return ResponseEntity.ok("Repository updated successfully. Event Id: " + eventId);
     }
 
     /**
