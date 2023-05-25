@@ -555,3 +555,4 @@ Please refer to the [easy extension samples](https://github.tools.sap/cx-booster
 
 While the easy types can be defined at runtime, following points must be of the consideration while creating the Easy types:
 * Cleanup of the Easy types is not supported as part of uninstall process for an easy extension.
+* When customizing an existing type, the model class of the existing itemtype may be replaced by a new one created on the easy extension and including the added attributes using the approach we've showed above for custom easy types. This procedure however will work only if the existing type has not any subtypes otherwise the model classes of the subtypes won't be able to see the added attributes since they'll still extends the old existing model class created through the build process

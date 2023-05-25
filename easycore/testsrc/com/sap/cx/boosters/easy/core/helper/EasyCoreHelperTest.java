@@ -3,6 +3,7 @@ package com.sap.cx.boosters.easy.core.helper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
@@ -153,7 +154,8 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
         EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.get(0);
-        easyRepositoryService.updateRepository("local-test-repository", true);
+        var provider = easyRepositoryService.getRepositoryProvider(localRepository.getItemtype());
+        provider.getLatestFromRepository(localRepository);
         List<EasyExtension> extensions = easyCoreHelper.parseEasyExtensions(localRepository);
         assertNotNull(extensions);
         assertFalse(extensions.isEmpty());
