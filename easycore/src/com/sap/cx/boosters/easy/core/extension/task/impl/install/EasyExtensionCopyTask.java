@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.extension.task.impl.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
@@ -60,5 +61,10 @@ public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return !parameters.isStartup() && !parameters.isReinstall();
+    }
+
+    @Override
+    protected EasyEventTask getTask() {
+        return EasyEventTask.EASYEXTENSIONCOPYTASK;
     }
 }

@@ -4,6 +4,8 @@
 package com.sap.cx.boosters.easy.core.impex.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.impex.EasyImportService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -38,11 +40,14 @@ public class DefaultEasyImportService implements EasyImportService {
     /** The instance of {@link EasyCoreHelper} */
     private EasyCoreHelper easyCoreHelper;
 
+    private EasyEventLogger easyEventLogger;
+
     @Override
-    public void importImpexFile(final EasyExtension easyExtension, final File file, final boolean legacyMode) {
+    public void importImpexFile(final EasyExtension easyExtension, final File file, String eventId, EasyEventTask task, final boolean legacyMode) {
         try (final InputStream stream = new FileInputStream(file)) {
 
             LOG.info("Importing [{}]...", file.getPath());
+            easyEventLogger.logMessage(eventId, task, String.format("Starting impex import for '%s'", file.getName()));
             String extensionHeader = String.format("$extensionPath=file://%s %s",
                     easyCoreHelper.getInstallationDirectory(easyExtension),
                     System.lineSeparator());
@@ -59,21 +64,26 @@ public class DefaultEasyImportService implements EasyImportService {
             final var importResult = getImportService().importData(importConfig);
             if (importResult.isError()) {
                 LOG.error("Import failed for [{}]...", file.getPath());
+                easyEventLogger.logWarning(eventId, task, String.format("Errors in impex import for '%s'.", file.getName()));
+            }else{
+                easyEventLogger.logMessage(eventId, task, String.format("Finished impex import for '%s'.", file.getName()));
             }
         } catch (final Exception e) {
+            easyEventLogger.logError(eventId, task, e);
             LOG.error("Import failed for [{}]...", file.getPath(), e);
         }
     }
 
     @Override
-    public void importImpExScripts(final EasyExtension easyExtension, File impExDirectory, boolean legacyMode) {
+    public void importImpExScripts(final EasyExtension easyExtension, File impExDirectory, String eventId, EasyEventTask task, boolean legacyMode) {
         try (var pathStream = Files.list(impExDirectory.toPath())) {
             List<Path> impexFilesOrSubDirectories =
                     pathStream.sorted().filter(path -> Files.isDirectory(path) || path.toString().endsWith(".impex")).toList();
 
-            impexFilesOrSubDirectories.forEach(path -> processImport(easyExtension, path, legacyMode));
+            impexFilesOrSubDirectories.forEach(path -> processImport(easyExtension, path, eventId, task, legacyMode));
 
         } catch (final Exception e) {
+            easyEventLogger.logError(eventId, task, e);
             LOG.error("Import failed for impEx scripts from directory [{}]...", impExDirectory.getPath(), e);
         }
     }
@@ -82,13 +92,15 @@ public class DefaultEasyImportService implements EasyImportService {
      * Processes the import recursively if the path is a directory otherwise import as a file
      * @param easyExtension the easy extension
      * @param path the path to import the impex from
+     * @param eventId the event id
+     * @param task the task
      * @param legacyMode if the legacy more import to be used for impex import process
      */
-    private void processImport(final EasyExtension easyExtension, final Path path, boolean legacyMode) {
+    private void processImport(final EasyExtension easyExtension, final Path path, String eventId, EasyEventTask task, boolean legacyMode) {
         if (Files.isDirectory(path)) {
-            this.importImpExScripts(easyExtension, path.toFile(), legacyMode);
+            this.importImpExScripts(easyExtension, path.toFile(), eventId, task, legacyMode);
         } else {
-            this.importImpexFile(easyExtension, path.toFile(), legacyMode);
+            this.importImpexFile(easyExtension, path.toFile(), eventId, task , legacyMode);
         }
     }
 
@@ -135,5 +147,9 @@ public class DefaultEasyImportService implements EasyImportService {
      */
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
+    }
+
+    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
+        this.easyEventLogger = easyEventLogger;
     }
 }

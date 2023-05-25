@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easytype.tasks.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
@@ -36,18 +37,33 @@ public class EasyExtensionEasyTypeTask extends AbstractEasyExtensionTask {
         final var easyTypesJSONPath = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension),
                 EASY_TYPE_JSON_FILENAME);
         if (Files.exists(easyTypesJSONPath)) {
-            LOG.info("No easy type configured for easy extension '{}' and repository '{}'. Skipping..",
-                    easyExtension.getId(),
-                    easyExtension.getRepoCode());
             try {
+                LOG.info("Easy type(s) is/are configured for easy extension '{}' and repository '{}'. Processing..", easyExtension.getId(),  easyExtension.getRepoCode());
+                if (!parameters.isStartup()) {
+                    getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Easy type(s) is/are configured for easy extension '%s' of repository '%s'. Skipping ...", easyExtension.getId(), easyExtension.getRepoCode()));
+                }
                 easyTypeSystemService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
+                LOG.info("Processed easy type(s) for easy extension '{}' and repository '{}'. ", easyExtension.getId(), easyExtension.getRepoCode());
+                if (!parameters.isStartup()) {
+                    getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Processed easy type(s) for easy extension '%s' of repository '%s'. Skipping ...", easyExtension.getId(), easyExtension.getRepoCode()));
+                }
             } catch (Exception exception) {
+                if (!parameters.isStartup()) {
+                    getEasyEventLogger().logError(parameters.getLocalEventId(), getTask(), exception);
+                }
                 LOG.error("Error occurred while creating/updating easy types for easy extension {}",
                         easyExtension.getName(), exception);
                 LOG.error("Error occurred while creating/updating easy types for easy extension {}.", easyExtension.getName());
                 return EasyExtensionTaskResult.ERROR;
             }
             typesystemCacheRegion.clearCache();
+        }else{
+            LOG.info("No easy type configured for easy extension '{}' and repository '{}'. Skipping..",
+                    easyExtension.getId(),
+                    easyExtension.getRepoCode());
+            if (!parameters.isStartup()) {
+                getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("No easy type configured for easy extension '%s' of repository '%s'. Skipping ...", easyExtension.getId(), easyExtension.getRepoCode()));
+            }
         }
         LOG.info("Executed easy type update task for easy extension '{}' and repository '{}'", easyExtension.getId(),
                 easyExtension.getRepoCode());
@@ -58,6 +74,11 @@ public class EasyExtensionEasyTypeTask extends AbstractEasyExtensionTask {
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return !parameters.isUninstall();
+    }
+
+    @Override
+    protected EasyEventTask getTask() {
+        return EasyEventTask.EASYEXTENSIONEASYTYPETASK;
     }
 
     /**
