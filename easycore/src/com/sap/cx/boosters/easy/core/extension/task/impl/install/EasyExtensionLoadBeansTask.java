@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easy.core.extension.task.impl.install;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
@@ -62,7 +63,13 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
                 final String applicationName = applicationContext.getApplicationName();
                 if (isApplicationIncluded(applicationName)) {
+                    if (!parameters.isStartup()) {
+                        getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Loading beans for application '%s'", applicationName));
+                    }
                     EasyExtensionTaskResult resultForContext = loadBeans(easyExtension, applicationContext, parameters.isStartup() || parameters.isReinstall());
+                    if (!parameters.isStartup()) {
+                        getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Loaded beans for application '%s'", applicationName));
+                    }
                     if (result == EasyExtensionTaskResult.SUCCESS) {
                         result = resultForContext;
                     } else {
@@ -83,6 +90,11 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return parameters.isLoadBeansEnabled() || parameters.isStartup() || parameters.isReinstall();
+    }
+
+    @Override
+    protected EasyEventTask getTask() {
+        return EasyEventTask.EASYEXTENSIONLOADBEANSTASK;
     }
 
     /**

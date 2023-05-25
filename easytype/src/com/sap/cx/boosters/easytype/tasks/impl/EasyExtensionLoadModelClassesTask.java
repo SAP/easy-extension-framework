@@ -1,6 +1,7 @@
 package com.sap.cx.boosters.easytype.tasks.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
@@ -40,6 +41,9 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
             LOG.info("loading groovy classes from directory '{}' ", baseModelClassesDirectory.getAbsolutePath());
             loadModelsFromDirectory(baseModelClassesDirectory);
         } else {
+            if (!params.isStartup()) {
+                getEasyEventLogger().logMessage(params.getLocalEventId(), getTask(), String.format("No model classes directory found. Ignoring loading of model classes for extension '%s' of repository '%s'. Skipping ...", extension.getId(), extension.getRepoCode()));
+            }
             LOG.info("No model classes directory found. Ignoring loading of model classes for extension {}.", extension.getName());
         }
         LOG.info("Executed load model classes task for easy extension '{}' and repository '{}'", extension.getId(),
@@ -94,6 +98,11 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return !parameters.isUninstall();
+    }
+
+    @Override
+    protected EasyEventTask getTask() {
+        return EasyEventTask.EASYEXTENSIONLOADMODELCLASSESTASK;
     }
 
     public void setConfigurationService(ConfigurationService configurationService) {

@@ -231,19 +231,62 @@
 		</property>
 	</bean>
 
-	<bean class="com.sap.cx.boosters.easy.core.event.EasyExtensionEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">
-		<description>The cluster aware event to update easy extensions across cluster</description>
-		<property name="clusterId" type="int" equals="true"/>
-		<property name="eventType" type="com.sap.cx.boosters.easy.core.enums.EasyEventType" equals="true"/>
-		<property name="repoCode" type="String" equals="true" />
-		<property name="extensionId" type="String" equals="true"/>
-		<property name="eventOwner" type="String" equals="true"/>
-		<property name="globalDeploymentId" type="String" equals="true"/>
+	<enum class="com.sap.cx.boosters.easy.core.enums.EasyEventTask">
+		<value>Preparation</value>
+		<value>Generic</value>
+		<value>UpdateRepository</value>
+		<value>EasyExtensionCopyTask</value>
+		<value>EasyExtensionLoadPropertiesTask</value>
+		<value>EasyExtensionLoadBeansTask</value>
+		<value>EasyExtensionInstallationImpExImportTask</value>
+		<value>EasyExtensionInitScriptTask</value>
+		<value>EasyExtensionVersionUpdateTask</value>
+		<value>EasyExtensionUnloadPropertiesTask</value>
+		<value>EasyExtensionUninstallationImpExImportTask</value>
+		<value>EasyExtensionLoadModelClassesTask</value>
+		<value>EasyExtensionEasyTypeTask</value>
+		<value>EasyExtensionBackofficeConfigUpdateTask</value>
+		<value>EasyExtensionBackofficeConfigUninstallTask</value>
+	</enum>
+
+	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">
+		<description>The definitions of an easy event log.</description>
+		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<property name="localEventId" type="String"/>
+		<property name="nodeId" type="String"/>
+		<property name="status" type="String"/>
+		<property name="startedAt" type="String"/>
+		<property name="finishedAt" type="String"/>
+		<property name="logs" type="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogDataContainer"/>
 	</bean>
 
-	<bean class="com.sap.cx.boosters.easy.core.event.EasyStartupEvent" type="event" template="resources/templates/beans/clusterawareevent-template.vm">
-		<description>The cluster aware event to reinstall easy extensions across cluster on startup.</description>
-		<property name="clusterId" type="int" equals="true"/>
+	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData">
+		<description>The definitions of an easy event log.</description>
+		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<property name="status" type="String"/>
+		<property name="logs" type="java.util.List&lt;String>"/>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogDataContainer">
+		<description>The definitions of an easy event log.</description>
+		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<property name="taskLogs" type="java.util.Map&lt;com.sap.cx.boosters.easy.core.enums.EasyEventTask, com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData>"/>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyEventLogData">
+		<description>The definitions of an easy event log.</description>
+		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<property name="eventId" type="String"/>
+		<property name="type" type="String"/>
+		<property name="userId" type="String"/>
+		<property name="status" type="String"/>
+		<property name="startedAt" type="String"/>
+		<property name="finishedAt" type="String"/>
+		<property name="clusterLogData" type="java.util.List&lt;com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData>"/>
 	</bean>
 
 </beans>

@@ -1,6 +1,6 @@
 # Retention Cleanup Rule for Easy Event Logs (Retain 30 days of logs)
 INSERT_UPDATE AfterRetentionCleanupRule; code[unique = true]                   ; actionReference          ; retirementItemType(code); retirementDateAttribute(qualifier, enclosingType(code)); itemFilterExpression; retentionTimeSeconds
-                                       ; easy-event-log-retention-cleanup-rule ; basicRemoveCleanupAction ; EasyEventLog            ; creationtime:EasyEventLog                              ; 1=1                 ; 2592000
+                                       ; easy-event-log-retention-cleanup-rule ; basicRemoveCleanupAction ; EasyEvent            ; creationtime:EasyEvent                             ; 1=1                 ; 2592000
 # Retention Cleanup Job for Easy Event Logs
 INSERT_UPDATE RetentionJob; code[unique = true]                  ; retentionRule(code)                   ; batchSize
                           ; easy-event-log-retention-cleanup-job ; easy-event-log-retention-cleanup-rule ; 100

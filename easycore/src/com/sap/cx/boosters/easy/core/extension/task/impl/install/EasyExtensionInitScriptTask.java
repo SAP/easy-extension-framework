@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.extension.task.impl.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
@@ -38,6 +39,10 @@ public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask
         final String initRelativeFilePath = easyExtension.getInit();
         if (StringUtils.isEmpty(initRelativeFilePath)) {
             LOG.debug("There is no init script configured to execute for extension '{}'", easyExtension.getId());
+            if (!parameters.isStartup()) {
+                getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Init script is not available in extension '%s' of repository '%s'. Skipping ...", easyExtension.getId(),
+                        easyExtension.getRepoCode()));
+            }
             return EasyExtensionTaskResult.SUCCESS;
         }
 
@@ -45,6 +50,10 @@ public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask
                 Path.of(this.getGroovySrcExtensionPath(easyExtension, parameters.isStartup() || parameters.isReinstall()), initRelativeFilePath).toFile();
         if (!initFile.exists()) {
             LOG.info("Init script is not configured for extension '{}'. Skipping...", easyExtension.getName());
+            if (!parameters.isStartup()) {
+                getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Init script is not available in extension '%s' of repository '%s'. Skipping ...", easyExtension.getId(),
+                        easyExtension.getRepoCode()));
+            }
         }else {
             LOG.info("Initializing Easy Extension {} ...", easyExtension.getName());
             final var start = Instant.now();
@@ -72,5 +81,10 @@ public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return parameters.isInitScriptEnabled() || parameters.isStartup();
+    }
+
+    @Override
+    protected EasyEventTask getTask() {
+        return EasyEventTask.EASYEXTENSIONINITSCRIPTTASK;
     }
 }
