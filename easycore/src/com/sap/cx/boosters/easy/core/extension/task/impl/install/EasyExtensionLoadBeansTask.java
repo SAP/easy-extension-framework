@@ -63,13 +63,10 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
                 final String applicationName = applicationContext.getApplicationName();
                 if (isApplicationIncluded(applicationName)) {
-                    if (!parameters.isStartup()) {
-                        getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Loading beans for application '%s'", applicationName));
-                    }
+                    logMessage(parameters.getLocalEventId(),String.format("Loading beans for application '%s'", applicationName), !parameters.isStartup());
                     EasyExtensionTaskResult resultForContext = loadBeans(easyExtension, applicationContext, parameters.isStartup() || parameters.isReinstall());
-                    if (!parameters.isStartup()) {
-                        getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Loaded beans for application '%s'", applicationName));
-                    }
+                    logMessage(parameters.getLocalEventId(),String.format("Loaded beans for application '%s'", applicationName), !parameters.isStartup());
+
                     if (result == EasyExtensionTaskResult.SUCCESS) {
                         result = resultForContext;
                     } else {
@@ -85,6 +82,12 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
         LOG.info("Executed load beans task for easy extension '{}' and repository '{}'", easyExtension.getId(),
                 easyExtension.getRepoCode());
         return result;
+    }
+
+    private void logMessage(String eventId, String message, boolean shouldLog){
+        if (shouldLog) {
+            getEasyEventLogger().logMessage(eventId, getTask(), message);
+        }
     }
 
     @Override
@@ -151,7 +154,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
     /**
      * Retrieves the list of web application context from the context loader
      *
-     * @return the list of web application contexts
+     * @return the map of web application contexts
      * @throws EasyCoreException if an error occurs while retrieving the web application contexts
      */
     private Map<ClassLoader, WebApplicationContext> getContexts() throws EasyCoreException {
