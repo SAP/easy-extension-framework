@@ -150,12 +150,12 @@ public class EasyRepositoryController {
     public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id) {
         String eventId;
         try {
-            eventId = easyInstaller.install(repoCode, id);
+            eventId = easyInstaller.install(repoCode, id, false);
         } catch (EasyCoreException exception) {
-            LOG.error("Error occurred while submitting extension installation request!!", exception);
+            LOG.error("Error occurred while extension installation!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
         }
-        return ResponseEntity.ok("Extension installation request submitted with event id: " + eventId);
+        return ResponseEntity.ok("Extension installed successfully. Event Id: " + eventId);
     }
 
     /**
@@ -171,12 +171,12 @@ public class EasyRepositoryController {
     public ResponseEntity<String> reinstallExtension(@PathVariable final String repoCode, @PathVariable final String id) {
         String eventId;
         try {
-            eventId = easyInstaller.reinstall(repoCode, id);
+            eventId = easyInstaller.reinstall(repoCode, id, false);
         } catch (EasyCoreException exception) {
-            LOG.error("Error occurred while submitting extension re-installation request!!", exception);
+            LOG.error("Error occurred while extension re-installation!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
         }
-        return ResponseEntity.ok("Extension re-installation request submitted with event id: " + eventId);
+        return ResponseEntity.ok("Extension re-installed successfully. Event Id: " + eventId);
     }
 
     /**
@@ -193,11 +193,11 @@ public class EasyRepositoryController {
                                                      @PathVariable final String id) {
         String eventId;
         try {
-            eventId = easyInstaller.uninstall(repoCode, id);
+            eventId = easyInstaller.uninstall(repoCode, id, false);
         } catch (EasyCoreException exception) {
-            LOG.error("Error occurred while submitting extension uninstallation request!!", exception);
+            LOG.error("Error occurred while extension uninstallation!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
         }
-        return ResponseEntity.ok("Extension uninstallation request submitted with event id: " + eventId);
+        return ResponseEntity.ok("Extension uninstalled successfully. Event Id: " + eventId);
     }
 }

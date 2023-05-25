@@ -91,4 +91,15 @@ public interface EasyInstaller {
      */
     String uninstall(String repositoryCode, String extensionId) throws EasyCoreException;
 
+    /**
+     * Uninstall easy extension.
+     *
+     * @param repositoryCode the easy extension
+     * @param extensionId    the action parameters
+     * @param async execute asynchronously
+     * @return the event id
+     * @throws EasyCoreException the easy core exception
+     */
+    String uninstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException;
+
 }
