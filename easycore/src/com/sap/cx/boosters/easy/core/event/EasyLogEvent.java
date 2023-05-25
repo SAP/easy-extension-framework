@@ -9,8 +9,6 @@
 package com.sap.cx.boosters.easy.core.event;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
-import de.hybris.platform.servicelayer.event.ClusterAwareEvent;
-import de.hybris.platform.servicelayer.event.PublishEventContext;
 import de.hybris.platform.servicelayer.event.events.AbstractEvent;
 
 import java.io.Serializable;
@@ -18,7 +16,7 @@ import java.io.Serializable;
 /**
  * The cluster aware event to update easy extensions across cluster
  */
-public class EasyLogEvent extends AbstractEvent implements ClusterAwareEvent {
+public class EasyLogEvent extends AbstractEvent {
 
     private String eventId;
 
@@ -32,21 +30,12 @@ public class EasyLogEvent extends AbstractEvent implements ClusterAwareEvent {
         super();
     }
 
-    public EasyLogEvent(final Serializable source) {
-        super(source);
-    }
-
     public String getEventId() {
         return eventId;
     }
 
     public void setEventId(String eventId) {
         this.eventId = eventId;
-    }
-
-    @Override
-    public boolean canPublish(final PublishEventContext publishEventContext) {
-        return null == publishEventContext || publishEventContext.getSourceNodeId() == publishEventContext.getTargetNodeId();
     }
 
     @Override
