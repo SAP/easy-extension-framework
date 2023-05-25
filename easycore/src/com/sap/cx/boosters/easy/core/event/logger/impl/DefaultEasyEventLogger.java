@@ -1,0 +1,100 @@
+package com.sap.cx.boosters.easy.core.event.logger.impl;
+
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.event.EasyLogEvent;
+import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
+import de.hybris.platform.servicelayer.event.EventService;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.model.ModelService;
+import de.hybris.platform.servicelayer.util.ServicesUtil;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+public class DefaultEasyEventLogger implements EasyEventLogger {
+
+    private EventService eventService;
+
+    private ClusterService clusterService;
+
+    private GenericDao<EasyLocalEventModel> easyLocalEventGenericDao;
+
+    private ModelService modelService;
+
+    @Override
+    public void logStart(String eventId) {
+        EasyLogEvent event = new EasyLogEvent();
+        event.setEventId(eventId);
+        event.setTask(EasyEventTask.GENERIC);
+        if(clusterService.isClusteringEnabled()){
+            event.setMessage(String.format("Starting to process event '%s' at cluster node '%s'", eventId, clusterService.getClusterId()));
+        }else{
+            event.setMessage(String.format("Starting to process event '%s'", eventId));
+        }
+        eventService.publishEvent(event);
+    }
+
+    @Override
+    public void logMessage(String eventId, EasyEventTask task, String message) {
+        EasyLogEvent event = new EasyLogEvent();
+        event.setEventId(eventId);
+        event.setTask(task);
+        event.setMessage(message);
+        eventService.publishEvent(event);
+    }
+
+    @Override
+    public void logError(String eventId, EasyEventTask task, Throwable throwable) {
+        EasyLogEvent event = new EasyLogEvent();
+        event.setEventId(eventId);
+        event.setTask(task);
+        event.setException(throwable);
+        eventService.publishEvent(event);
+    }
+
+    @Override
+    public void logEnd(String eventId) {
+        EasyLogEvent event = new EasyLogEvent();
+        event.setEventId(eventId);
+        event.setTask(EasyEventTask.GENERIC);
+        if(clusterService.isClusteringEnabled()){
+            event.setMessage(String.format("Processed event '%s' at cluster node '%s'", eventId, clusterService.getClusterId()));
+        }else{
+            event.setMessage(String.format("Processed event '%s'", eventId));
+        }
+        eventService.publishEvent(event);
+
+        EasyLocalEventModel localEvent = getLocalEvent(eventId);
+        localEvent.setEnd(new Date());
+        if(localEvent.getStatus() == EasyEventStatusType.RUNNING){
+            localEvent.setStatus(EasyEventStatusType.SUCCESS);
+        }
+        modelService.save(localEvent);
+    }
+
+    private EasyLocalEventModel getLocalEvent(String eventId) {
+        List<EasyLocalEventModel> events = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId));
+        ServicesUtil.validateIfSingleResult(events, String.format("No easy event found with id '%s'.", eventId), String.format("More than one events found with id '%s'.", eventId));
+        return events.get(0);
+    }
+
+    public void setEventService(EventService eventService) {
+        this.eventService = eventService;
+    }
+
+    public void setClusterService(ClusterService clusterService) {
+        this.clusterService = clusterService;
+    }
+
+    public void setEasyLocalEventGenericDao(GenericDao<EasyLocalEventModel> easyLocalEventGenericDao) {
+        this.easyLocalEventGenericDao = easyLocalEventGenericDao;
+    }
+
+    public void setModelService(ModelService modelService) {
+        this.modelService = modelService;
+    }
+}

@@ -5,6 +5,8 @@
 package com.sap.cx.boosters.easy.core.extension.task.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
@@ -25,6 +27,8 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
      */
     protected EasyCoreHelper easyCoreHelper;
 
+    private EasyEventLogger easyEventLogger;
+
     protected Logger getLogger() {
         return logger;
     }
@@ -32,12 +36,21 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
     @Override
     public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
         if (canHandle(parameters)) {
+            if (!parameters.isStartup()) {
+                getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Starting task for easy extension '%s' of repository '%s'.", easyExtension.getId(), easyExtension.getRepoCode()));
+            }
             EasyExtensionTaskResult result;
             try {
                 result = performTask(easyExtension, parameters);
             } catch (EasyCoreException exception) {
+                if (!parameters.isStartup()) {
+                    getEasyEventLogger().logError(parameters.getLocalEventId(), getTask(), exception);
+                }
                 getLogger().error("Unexpected error!", exception);
                 result = EasyExtensionTaskResult.ERROR;
+            }
+            if (!parameters.isStartup()) {
+                getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Completed task for easy extension '%s' of repository '%s'.", easyExtension.getId(), easyExtension.getRepoCode()));
             }
             return result;
         }
@@ -71,4 +84,14 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
      * @return
      */
     protected abstract boolean canHandle(EasyExtensionActionParameters parameters);
+
+    protected abstract EasyEventTask getTask();
+
+    protected EasyEventLogger getEasyEventLogger() {
+        return easyEventLogger;
+    }
+
+    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
+        this.easyEventLogger = easyEventLogger;
+    }
 }

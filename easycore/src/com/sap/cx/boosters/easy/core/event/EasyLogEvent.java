@@ -8,6 +8,7 @@
  */
 package com.sap.cx.boosters.easy.core.event;
 
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import de.hybris.platform.servicelayer.event.ClusterAwareEvent;
 import de.hybris.platform.servicelayer.event.PublishEventContext;
 import de.hybris.platform.servicelayer.event.events.AbstractEvent;
@@ -21,7 +22,11 @@ public class EasyLogEvent extends AbstractEvent implements ClusterAwareEvent {
 
     private String eventId;
 
+    private EasyEventTask task;
+
     private String message;
+
+    private Throwable exception;
 
     public EasyLogEvent() {
         super();
@@ -55,5 +60,29 @@ public class EasyLogEvent extends AbstractEvent implements ClusterAwareEvent {
     @Override
     public int hashCode() {
         return getEventId().hashCode();
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public Throwable getException() {
+        return exception;
+    }
+
+    public void setException(Throwable exception) {
+        this.exception = exception;
+    }
+
+    public void setTask(EasyEventTask task) {
+        this.task = task;
+    }
+
+    public EasyEventTask getTask() {
+        return task;
     }
 }

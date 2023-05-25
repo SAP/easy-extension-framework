@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.extension.task.impl.common;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -53,6 +54,10 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
             EasyExtensionModel model = getExtensionModel(extension);
             model.setInstalled(false);
             modelService.save(model);
+            if (!params.isStartup()) {
+                getEasyEventLogger().logMessage(params.getLocalEventId(), getTask(), String.format("Version information updated for extension '%s' of repository '%s' after uninstallation.", extension.getId(),
+                        extension.getRepoCode()));
+            }
         } else {
             // Installation Process
             if (!params.isStartup() && !params.isReinstall()) {
@@ -67,9 +72,17 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
                 model.setHash(new EnumMap<>(model.getHash()));
                 model.getHash().put(ExtensionVersionType.INSTALLED, model.getHash().get(ExtensionVersionType.AVAILABLE));
                 modelService.save(model);
+                if (!params.isStartup()) {
+                    getEasyEventLogger().logMessage(params.getLocalEventId(), getTask(), String.format("Version information updated for extension '%s' of repository '%s' after installation.", extension.getId(),
+                            extension.getRepoCode()));
+                }
+
             } else {
                 // Reload extension scenario
                 LOG.debug("Version update is not required for extension reloading.");
+                if (!params.isStartup()) {
+                    getEasyEventLogger().logMessage(params.getLocalEventId(), getTask(), "Version update is not required for extension reloading. Skipping...");
+                }
             }
         }
         LOG.info("Executed version update task for easy extension '{}' and repository '{}'", extension.getId(),
@@ -80,6 +93,11 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return !parameters.isStartup() && !parameters.isReinstall();
+    }
+
+    @Override
+    protected EasyEventTask getTask() {
+        return EasyEventTask.EASYEXTENSIONVERSIONUPDATETASK;
     }
 
     /**

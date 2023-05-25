@@ -120,18 +120,9 @@ public class DefaultEasyInstaller implements EasyInstaller {
     @Override
     public String install(String repositoryCode, String extensionId) throws EasyCoreException {
         LOG.info("Submitting install extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
-        EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(repositoryCode);
-        easyRepositoryService.validateRepositoryHash(repository);
-        easyExtensionService.validateInstallation(repositoryCode, extensionId, true, true, false);
-        EasyEventModel easyEvent = createNewEasyEvent(repository, extensionId);
-        easyEvent.setType(EasyEventTypeEnum.INSTALL_EXTENSION);
-        modelService.save(easyEvent);
-        EasyExtensionEvent event = new EasyExtensionEvent();
-        event.setEventId(easyEvent.getCode());
-        event.setLocalNodeOnly(true);
-        eventService.publishEvent(event);
-        LOG.info("Submitted install extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, event.getEventId());
-        return event.getEventId();
+        String eventId = submitExtensionEvent(repositoryCode, extensionId, EasyEventTypeEnum.INSTALL_EXTENSION);
+        LOG.info("Submitted install extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, eventId);
+        return eventId;
     }
 
     @Override
@@ -155,7 +146,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         modelService.save(easyEvent);
         EasyExtensionEvent event = new EasyExtensionEvent();
         event.setEventId(easyEvent.getCode());
-        event.setLocalNodeOnly(false);
+        event.setLocalNodeOnly(true);
         eventService.publishEvent(event);
         return event.getEventId();
     }
@@ -183,9 +174,9 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String uninstall(final String repositoryCode, final String extensionId) throws EasyCoreException {
-        LOG.info("Submitting reinstall extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
+        LOG.info("Submitting uninstall extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
         String eventId = submitExtensionEvent(repositoryCode, extensionId, EasyEventTypeEnum.UNINSTALL_EXTENSION);
-        LOG.info("Submitted reinstall extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, eventId);
+        LOG.info("Submitted uninstall extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, eventId);
         return eventId;
     }
 

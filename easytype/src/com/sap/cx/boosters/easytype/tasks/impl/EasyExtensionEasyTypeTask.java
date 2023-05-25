@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easytype.tasks.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
@@ -39,9 +40,15 @@ public class EasyExtensionEasyTypeTask extends AbstractEasyExtensionTask {
             LOG.info("No easy type configured for easy extension '{}' and repository '{}'. Skipping..",
                     easyExtension.getId(),
                     easyExtension.getRepoCode());
+            if (!parameters.isStartup()) {
+                getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("No easy type configured for easy extension '%s' of repository '%s'. Skipping ...", easyExtension.getId(), easyExtension.getRepoCode()));
+            }
             try {
                 easyTypeSystemService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
             } catch (Exception exception) {
+                if (!parameters.isStartup()) {
+                    getEasyEventLogger().logError(parameters.getLocalEventId(), getTask(), exception);
+                }
                 LOG.error("Error occurred while creating/updating easy types for easy extension {}",
                         easyExtension.getName(), exception);
                 LOG.error("Error occurred while creating/updating easy types for easy extension {}.", easyExtension.getName());
@@ -58,6 +65,11 @@ public class EasyExtensionEasyTypeTask extends AbstractEasyExtensionTask {
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return !parameters.isUninstall();
+    }
+
+    @Override
+    protected EasyEventTask getTask() {
+        return EasyEventTask.EASYEXTENSIONEASYTYPETASK;
     }
 
     /**

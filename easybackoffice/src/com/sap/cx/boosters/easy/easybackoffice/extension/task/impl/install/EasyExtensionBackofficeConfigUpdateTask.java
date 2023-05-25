@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.install;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.common.AbstractEasyExtensionBackofficeConfigTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
@@ -26,6 +27,11 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return !parameters.isStartup();
+    }
+
+    @Override
+    protected EasyEventTask getTask() {
+        return EasyEventTask.EASYEXTENSIONBACKOFFICECONFIGUPDATETASK;
     }
 
 }

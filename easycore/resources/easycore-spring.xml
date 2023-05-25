@@ -110,12 +110,19 @@
         <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
         <property name="eventService" ref="eventService"/>
         <property name="clusterService" ref="clusterService"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="easyEventLogger" ref="easyEventLogger"/>
     </bean>
 
     <bean id="easyStartupEventListener"
           class="com.sap.cx.boosters.easy.core.event.listener.EasyStartupEventListener"
           parent="abstractEventListener">
         <property name="easyInstaller" ref="easyInstaller"/>
+    </bean>
+
+    <bean id="easyLogEventListener" class="com.sap.cx.boosters.easy.core.event.listener.EasyLogEventListener" parent="abstractEventListener">
+        <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
+        <property name="modelService" ref="modelService"/>
     </bean>
 
     <alias name="defaultEasyRepositoryService" alias="easyRepositoryService"/>
@@ -127,6 +134,7 @@
         <property name="repositoryProviders" ref="repositoryProviders"/>
         <property name="repositoryModelToDomainConverter" ref="repositoryModelToDomainConverter"/>
         <property name="easyExtensionDomainToModelConverter" ref="easyExtensionDomainToModelConverter"/>
+        <property name="easyEventLogger" ref="easyEventLogger"/>
     </bean>
 
     <alias name="defaultRepositoryProviders" alias="repositoryProviders"/>
@@ -190,12 +198,6 @@
 
     <bean id="easyEventEndTimeAttributeHandler"
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventEndTimeAttributeHandler"/>
-
-    <bean id="easyLocalEventStatusAttributeHandler"
-          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventStatusAttributeHandler"/>
-
-    <bean id="easyLocalEventEndTimeAttributeHandler"
-          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventEndTimeAttributeHandler"/>
 
     <bean name="easyEventGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyEventModel)._TYPECODE }"/>
@@ -277,6 +279,7 @@
     <bean id="abstractEasyExtensionTask"
           class="com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask" abstract="true">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyEventLogger" ref="easyEventLogger"/>
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTask"
@@ -397,6 +400,14 @@
 
     <bean id="easyRepositoryChecksumHashAttributeHandler" class="com.sap.cx.boosters.easy.core.repository.handler.EasyRepositoryChecksumHashAttributeHandler">
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
+    </bean>
+
+    <alias name="defaultEasyEventLogger" alias="easyEventLogger"/>
+    <bean id="defaultEasyEventLogger" class="com.sap.cx.boosters.easy.core.event.logger.impl.DefaultEasyEventLogger">
+        <property name="eventService" ref="eventService"/>
+        <property name="clusterService" ref="clusterService"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
     </bean>
 
 </beans>

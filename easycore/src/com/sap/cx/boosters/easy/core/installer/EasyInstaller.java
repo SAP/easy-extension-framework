@@ -59,4 +59,5 @@ public interface EasyInstaller {
      * @throws EasyCoreException the easy core exception
      */
     String uninstall(String repositoryCode, String extensionId) throws EasyCoreException;
+
 }
