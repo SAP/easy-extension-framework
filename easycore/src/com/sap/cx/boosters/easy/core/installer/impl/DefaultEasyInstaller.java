@@ -12,9 +12,11 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
@@ -87,6 +89,8 @@ public class DefaultEasyInstaller implements EasyInstaller {
      */
     private CloudStorageSynchronizer easyCloudStorageSynchronizer;
 
+    private ClusterService clusterService;
+
     private boolean startupReinstallRunning = false;
 
     @Override
@@ -103,6 +107,35 @@ public class DefaultEasyInstaller implements EasyInstaller {
         eventService.publishEvent(event);
         LOG.info("Submitted update repository request. Please track with event '{}'", event.getEventId());
         return event.getEventId();
+    }
+
+    @Override
+    public String updateRepository(String code, boolean async) throws EasyCoreException {
+        if(async){
+            return this.updateRepository(code);
+        }else{
+            EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(code);
+            easyRepositoryService.validateRepositoryHash(repository);
+            EasyEventModel easyEvent = createNewEasyEvent(repository, null);
+            easyEvent.setType(EasyEventTypeEnum.UPDATE_REPOSITORY);
+            modelService.save(easyEvent);
+            EasyLocalEventModel localEventModel = modelService.create(EasyLocalEventModel.class);
+            localEventModel.setCode(String.format("%s-%s", easyEvent.getCode(), localEventModel.getNodeId()));
+            if(clusterService.isClusteringEnabled()){
+                localEventModel.setNodeId(String.valueOf(clusterService.getClusterId()));
+            }else{
+                localEventModel.setNodeId(String.valueOf(0));
+            }
+            localEventModel.setStart(new Date());
+            localEventModel.setGlobalEvent(easyEvent);
+            modelService.save(localEventModel);
+            easyRepositoryService.updateRepository(easyEvent.getRepository(), localEventModel.getCode(), true);
+            EasyExtensionEvent event = new EasyExtensionEvent();
+            event.setLocalNodeOnly(false);
+            event.setEventId(easyEvent.getCode());
+            eventService.publishEvent(event);
+            return event.getEventId();
+        }
     }
 
     private EasyEventModel createNewEasyEvent(EasyRepositoryModel repository, String extensionId) {
@@ -126,11 +159,21 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
+    public String install(String repositoryCode, String extensionId, boolean async) throws EasyCoreException {
+        return null;
+    }
+
+    @Override
     public String reinstall(String repositoryCode, String extensionId) throws EasyCoreException {
         LOG.info("Submitting reinstall extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
         String eventId = submitExtensionEvent(repositoryCode, extensionId, EasyEventTypeEnum.REINSTALL_EXTENSION);
         LOG.info("Submitted reinstall extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, eventId);
         return eventId;
+    }
+
+    @Override
+    public String reinstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException {
+        return null;
     }
 
     private String submitExtensionEvent(String repositoryCode, String extensionId, EasyEventTypeEnum eventType) throws EasyCoreException {
@@ -210,5 +253,9 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
+    }
+
+    public void setClusterService(ClusterService clusterService) {
+        this.clusterService = clusterService;
     }
 }
