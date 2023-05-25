@@ -7,7 +7,9 @@ package com.sap.cx.boosters.easy.core.repository.service.impl;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
+import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -62,16 +64,24 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
      */
     private Converter<EasyRepositoryModel, EasyRepository> repositoryModelToDomainConverter;
 
+    private EasyEventLogger easyEventLogger;
+
     @Override
     public void updateRepository(EasyRepositoryModel repository, String eventId, boolean updateInDB) throws EasyCoreException {
         LOG.debug("Updating repository '{}' to the latest...", repository.getCode());
-        this.validateRepositoryHash(repository);
-
-        var provider = getRepositoryProvider(repository.getItemtype());
-        provider.getLatestFromRepository(repository);
-        List<EasyExtension> easyExtensions = easyCoreHelper.parseEasyExtensions(repository);
-        if (updateInDB) {
-            this.updateRepository(repository, easyExtensions);
+        try {
+            easyEventLogger.logMessage(eventId, EasyEventTask.UPDATEREPOSITORY, String.format("Starting to update repository '%s' from remote...", repository.getCode()));
+            this.validateRepositoryHash(repository);
+            var provider = getRepositoryProvider(repository.getItemtype());
+            provider.getLatestFromRepository(repository);
+            List<EasyExtension> easyExtensions = easyCoreHelper.parseEasyExtensions(repository);
+            if (updateInDB) {
+                this.updateRepository(repository, easyExtensions);
+            }
+            easyEventLogger.logMessage(eventId, EasyEventTask.UPDATEREPOSITORY, String.format("Update repository '%s' from remote successfully...", repository.getCode()));
+        } catch (EasyCoreException exception) {
+            easyEventLogger.logError(eventId, EasyEventTask.UPDATEREPOSITORY, exception);
+            throw exception;
         }
         LOG.debug("Updated repository '{}' to the latest...", repository.getCode());
     }
@@ -247,5 +257,9 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     public void setEasyExtensionDomainToModelConverter(Converter<EasyExtension, EasyExtensionModel> easyExtensionDomainToModelConverter) {
         this.easyExtensionDomainToModelConverter = easyExtensionDomainToModelConverter;
+    }
+
+    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
+        this.easyEventLogger = easyEventLogger;
     }
 }

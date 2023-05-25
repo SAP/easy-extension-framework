@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.uninstall;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
@@ -51,6 +52,11 @@ public class EasyExtensionBackofficeConfigUninstallTask extends AbstractEasyExte
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
         return parameters.isUninstall();
+    }
+
+    @Override
+    protected EasyEventTask getTask() {
+        return EasyEventTask.EASYEXTENSIONBACKOFFICECONFIGUNINSTALLTASK;
     }
 
     public void setEasyExtensionService(EasyExtensionService easyExtensionService) {

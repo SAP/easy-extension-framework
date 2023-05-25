@@ -13,9 +13,7 @@
             <value code="UNINSTALL_EXTENSION"/>
         </enumtype>
         <enumtype code="EasyEventStatusType">
-            <value code="CREATED"/>
             <value code="RUNNING"/>
-            <value code="UNSTABLE"/>
             <value code="FAILED"/>
             <value code="SUCCESS"/>
         </enumtype>
@@ -62,6 +60,14 @@
                 <modifiers partof="true"/>
             </sourceElement>
             <targetElement type="EasyExtension" qualifier="extension" cardinality="one"/>
+        </relation>
+
+        <relation code="EasyLocalEvent2EasyEventRel" localized="false" autocreate="true">
+            <description>many-to-one relation between extension and Easy Event</description>
+            <sourceElement type="EasyLocalEvent" qualifier="localEvents" cardinality="many">
+                <modifiers partof="true"/>
+            </sourceElement>
+            <targetElement type="EasyEvent" qualifier="globalEvent" cardinality="one"/>
         </relation>
     </relations>
 
@@ -282,13 +288,13 @@
                     <modifiers write="false" search="false" />
                 </attribute>
                 <attribute qualifier="start" type="java.util.Date">
-                    <description>Status of easy event</description>
+                    <description>Start time of easy event</description>
                     <persistence type="property"/>
                     <modifiers optional="false"/>
                     <defaultvalue>new Date()</defaultvalue>
                 </attribute>
                 <attribute qualifier="end" type="java.util.Date">
-                    <description>Status of easy event</description>
+                    <description>End time of easy event</description>
                     <persistence type="dynamic" attributeHandler="easyEventEndTimeAttributeHandler"/>
                     <modifiers write="false" search="false" />
                 </attribute>
@@ -304,31 +310,28 @@
             <description>Logs the information about various easy events on a node locally</description>
             <deployment table="easylocalevents" typecode="22206"/>
             <attributes>
-                <attribute qualifier="nodegroup" type="java.lang.String">
-                    <description>The node group for cluster node</description>
+                <attribute qualifier="code" type="java.lang.String">
+                    <description>Unique identifier of the easy event</description>
                     <persistence type="property"/>
                     <modifiers optional="false" unique="true" write="false" initial="true"/>
                 </attribute>
                 <attribute qualifier="nodeId" type="java.lang.String">
                     <description>The node id for cluster node</description>
                     <persistence type="property"/>
-                    <modifiers optional="false" unique="true" write="false" initial="true"/>
                 </attribute>
                 <attribute qualifier="status" type="EasyEventStatusType">
                     <description>Status of easy event</description>
-                    <persistence type="dynamic" attributeHandler="easyLocalEventStatusAttributeHandler"/>
-                    <modifiers write="false" search="false" />
+                    <persistence type="property"/>
                 </attribute>
                 <attribute qualifier="start" type="java.util.Date">
-                    <description>Status of easy event</description>
+                    <description>Start time of easy event</description>
                     <persistence type="property"/>
                     <modifiers optional="false"/>
                     <defaultvalue>new Date()</defaultvalue>
                 </attribute>
                 <attribute qualifier="end" type="java.util.Date">
-                    <description>Status of easy event</description>
-                    <persistence type="dynamic" attributeHandler="easyLocalEventEndTimeAttributeHandler"/>
-                    <modifiers write="false" search="false" />
+                    <description>End time of easy event</description>
+                    <persistence type="property"/>
                 </attribute>
                 <attribute qualifier="logs" type="java.lang.String">
                     <persistence type="property">
@@ -338,6 +341,11 @@
                     </persistence>
                 </attribute>
             </attributes>
+            <indexes>
+                <index name="idx_easylocaleventcode" unique="true">
+                    <key attribute="code"/>
+                </index>
+            </indexes>
         </itemtype>
 
         <itemtype code="EasyJwtBlackList" generate="true" autocreate="true" >
