@@ -5,7 +5,6 @@
 package com.sap.cx.boosters.easy.core.installer;
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 
 /**
  * The installer to provide the following capabilities:
@@ -28,7 +27,7 @@ public interface EasyInstaller {
     /**
      * updates the repository to latest from remote location
      *
-     * @param code the repository code
+     * @param code  the repository code
      * @param async execute asynchronously
      * @return the easy event id
      */
@@ -49,7 +48,7 @@ public interface EasyInstaller {
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
-     * @param async execute asynchronously
+     * @param async          execute asynchronously
      * @return the event id
      * @throws EasyCoreException the easy core exception
      */
@@ -70,7 +69,7 @@ public interface EasyInstaller {
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
-     * @param async execute asynchronously
+     * @param async          execute asynchronously
      * @return the event id
      * @throws EasyCoreException the easy core exception
      */
@@ -96,7 +95,7 @@ public interface EasyInstaller {
      *
      * @param repositoryCode the easy extension
      * @param extensionId    the action parameters
-     * @param async execute asynchronously
+     * @param async          execute asynchronously
      * @return the event id
      * @throws EasyCoreException the easy core exception
      */

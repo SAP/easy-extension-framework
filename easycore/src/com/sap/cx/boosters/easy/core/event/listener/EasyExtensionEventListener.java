@@ -4,10 +4,8 @@
 
 package com.sap.cx.boosters.easy.core.event.listener;
 
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
-import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
@@ -50,8 +48,6 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
 
     private ModelService modelService;
 
-    private EasyEventLogger easyEventLogger;
-
     /**
      * listens the {@link EasyExtensionEvent} and processes the event to perform one of the following tasks:
      * <ul>
@@ -69,9 +65,9 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         EasyEventModel easyEvent = getEvent(event.getEventId());
         EasyLocalEventModel easyLocalEvent = modelService.create(EasyLocalEventModel.class);
 
-        if(clusterService.isClusteringEnabled()){
+        if (clusterService.isClusteringEnabled()) {
             easyLocalEvent.setNodeId(String.valueOf(clusterService.getClusterId()));
-        }else{
+        } else {
             easyLocalEvent.setNodeId(String.valueOf(0));
         }
         easyLocalEvent.setCode(String.format("%s-%s", easyEvent.getCode(), easyLocalEvent.getNodeId()));
@@ -91,7 +87,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
                         .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withReinstall(true)
                         .withLoadBeansEnabled(true).withLocalEventId(easyLocalEvent.getCode());
                 easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
-            }else if (easyEvent.getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
+            } else if (easyEvent.getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters =
                         EasyExtensionActionParameters.instance().withUninstall(true).withLocalEventId(easyLocalEvent.getCode());
                 easyExtensionService.uninstallExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
@@ -99,7 +95,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
                 LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
                 throw new UnsupportedOperationException("Unknown event");
             }
-            if(clusterService.isClusteringEnabled()) {
+            if (clusterService.isClusteringEnabled()) {
                 LOG.info("Dispatching update repository request to other cluster nodes...");
                 EasyExtensionEvent eventForOtherClusterNodes = new EasyExtensionEvent();
                 eventForOtherClusterNodes.setEventId(event.getEventId());
@@ -145,7 +141,4 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         this.modelService = modelService;
     }
 
-    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
-        this.easyEventLogger = easyEventLogger;
-    }
 }
