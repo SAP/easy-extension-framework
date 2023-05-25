@@ -258,7 +258,22 @@
 		<property name="status" type="String"/>
 		<property name="startedAt" type="String"/>
 		<property name="finishedAt" type="String"/>
-		<property name="logs" type="String"/>
+		<property name="logs" type="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogDataContainer"/>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData">
+		<description>The definitions of an easy event log.</description>
+		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<property name="status" type="String"/>
+		<property name="logs" type="java.util.List&lt;String>"/>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogDataContainer">
+		<description>The definitions of an easy event log.</description>
+		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<property name="taskLogs" type="java.util.Map&lt;com.sap.cx.boosters.easy.core.enums.EasyEventTask, com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData>"/>
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyEventLogData">

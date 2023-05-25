@@ -37,11 +37,16 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
     public EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
         if (canHandle(parameters)) {
             if (!parameters.isStartup()) {
+                getEasyEventLogger().logStart(parameters.getLocalEventId(), getTask());
                 getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Starting task for easy extension '%s' of repository '%s'.", easyExtension.getId(), easyExtension.getRepoCode()));
             }
             EasyExtensionTaskResult result;
             try {
                 result = performTask(easyExtension, parameters);
+                if (!parameters.isStartup()) {
+                    getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Completed task for easy extension '%s' of repository '%s'.", easyExtension.getId(), easyExtension.getRepoCode()));
+                    getEasyEventLogger().logEnd(parameters.getLocalEventId(), getTask());
+                }
             } catch (EasyCoreException exception) {
                 if (!parameters.isStartup()) {
                     getEasyEventLogger().logError(parameters.getLocalEventId(), getTask(), exception);
@@ -49,9 +54,7 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
                 getLogger().error("Unexpected error!", exception);
                 result = EasyExtensionTaskResult.ERROR;
             }
-            if (!parameters.isStartup()) {
-                getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("Completed task for easy extension '%s' of repository '%s'.", easyExtension.getId(), easyExtension.getRepoCode()));
-            }
+
             return result;
         }
         return EasyExtensionTaskResult.SUCCESS;

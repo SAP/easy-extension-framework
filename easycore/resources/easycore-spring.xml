@@ -95,7 +95,7 @@
         <property name="importService" ref="importService"/>
         <property name="configurationService" ref="configurationService"/>
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
-
+        <property name="easyEventLogger" ref="easyEventLogger"/>
     </bean>
 
     <bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">
@@ -198,6 +198,9 @@
 
     <bean id="easyEventEndTimeAttributeHandler"
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventEndTimeAttributeHandler"/>
+
+    <bean id="easyLocalEventStatusAttributeHandler"
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventStatusAttributeHandler"/>
 
     <bean name="easyEventGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyEventModel)._TYPECODE }"/>

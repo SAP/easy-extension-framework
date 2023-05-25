@@ -79,7 +79,6 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         easyLocalEvent.setStart(new Date());
         modelService.save(easyLocalEvent);
         try {
-            easyEventLogger.logStart(easyLocalEvent.getCode());
             if (easyEvent.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
                 easyRepositoryService.updateRepository(easyEvent.getRepository(), easyLocalEvent.getCode(), event.isLocalNodeOnly());
             } else if (easyEvent.getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
@@ -110,10 +109,8 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
             }
         } catch (final Exception ex) {
             LOG.error("Error occurred while executing redeploy listener!", ex);
-        }finally {
-            easyEventLogger.logEnd(easyLocalEvent.getCode());
         }
-            LOG.info("Processed event '{}' ", event.getEventId());
+        LOG.info("Processed event '{}' ", event.getEventId());
     }
 
     private EasyEventModel getEvent(String eventId) {

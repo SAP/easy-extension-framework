@@ -8,6 +8,7 @@
  */
 package com.sap.cx.boosters.easy.core.event;
 
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import de.hybris.platform.servicelayer.event.events.AbstractEvent;
 
@@ -22,7 +23,11 @@ public class EasyLogEvent extends AbstractEvent {
 
     private EasyEventTask task;
 
+    private EasyEventStatusType taskStatus;
+
     private String message;
+
+    private String warning;
 
     private Throwable exception;
 
@@ -73,5 +78,21 @@ public class EasyLogEvent extends AbstractEvent {
 
     public EasyEventTask getTask() {
         return task;
+    }
+
+    public EasyEventStatusType getTaskStatus() {
+        return taskStatus;
+    }
+
+    public void setTaskStatus(EasyEventStatusType taskStatus) {
+        this.taskStatus = taskStatus;
+    }
+
+    public String getWarning() {
+        return warning;
+    }
+
+    public void setWarning(String warning) {
+        this.warning = warning;
     }
 }
