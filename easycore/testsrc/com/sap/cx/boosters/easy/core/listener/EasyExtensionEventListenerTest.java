@@ -51,12 +51,13 @@ public class EasyExtensionEventListenerTest {
         EasyEventModel easyEvent = mock(EasyEventModel.class);
         EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn(repository).when(easyEvent).getRepository();
-        doReturn(easyEvent).when(easyEventGenericDao).find(Map.of(EasyEventModel.CODE, event.getEventId()));
+        doReturn(easyEvent).when(easyEventGenericDao).find(Map.of(EasyEventModel.CODE, "000001"));
 
         doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(easyEvent).getType();
         doReturn("test").when(repository).getCode();
+        doNothing().when(easyRepositoryService).updateRepository(any(EasyRepositoryModel.class), anyString(), anyBoolean());
         eventListener.onApplicationEvent(event);
-        verify(easyRepositoryService, atLeastOnce()).updateRepository(repository, event.getEventId(), true);
+        verify(easyRepositoryService, atLeastOnce()).updateRepository(repository, "000001", true);
     }
 
     @Test
