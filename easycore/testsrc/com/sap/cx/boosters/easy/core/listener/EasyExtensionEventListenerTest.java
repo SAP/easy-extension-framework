@@ -9,15 +9,19 @@ import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
 import com.sap.cx.boosters.easy.core.event.listener.EasyExtensionEventListener;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.model.ModelService;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.mockito.Mockito.*;
@@ -35,11 +39,17 @@ public class EasyExtensionEventListenerTest {
     @Mock
     private GenericDao<EasyEventModel> easyEventGenericDao;
 
+    @Mock
+    private ClusterService clusterService;
+
+    @Mock
+    private ModelService modelService;
 
     @Before
     public void setUp() throws Exception {
         eventListener = new EasyExtensionEventListener();
         openMocks(this).close();
+        doReturn(false).when(clusterService).isClusteringEnabled();
     }
 
     @Test
@@ -49,15 +59,19 @@ public class EasyExtensionEventListenerTest {
         doReturn(true).when(event).isLocalNodeOnly();
 
         EasyEventModel easyEvent = mock(EasyEventModel.class);
+        doReturn(easyEvent).when(modelService).create(EasyEventModel.class);
+        EasyLocalEventModel easyLocalEvent = mock(EasyLocalEventModel.class);
+        doReturn("000001-0").when(easyLocalEvent).getCode();
+        doReturn(easyLocalEvent).when(modelService).create(EasyLocalEventModel.class);
         EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn(repository).when(easyEvent).getRepository();
-        doReturn(easyEvent).when(easyEventGenericDao).find(Map.of(EasyEventModel.CODE, "000001"));
+        doReturn(List.of(easyEvent)).when(easyEventGenericDao).find(Map.of(EasyEventModel.CODE, "000001"));
 
         doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(easyEvent).getType();
         doReturn("test").when(repository).getCode();
-        doNothing().when(easyRepositoryService).updateRepository(any(EasyRepositoryModel.class), anyString(), anyBoolean());
+        doNothing().when(easyRepositoryService).updateRepository(repository, "000001-0", true);
         eventListener.onApplicationEvent(event);
-        verify(easyRepositoryService, atLeastOnce()).updateRepository(repository, "000001", true);
+        verify(easyRepositoryService, atLeastOnce()).updateRepository(repository, "000001-0", true);
     }
 
     @Test
@@ -67,14 +81,18 @@ public class EasyExtensionEventListenerTest {
         doReturn(false).when(event).isLocalNodeOnly();
 
         EasyEventModel easyEvent = mock(EasyEventModel.class);
+        doReturn(easyEvent).when(modelService).create(EasyEventModel.class);
+        EasyLocalEventModel easyLocalEvent = mock(EasyLocalEventModel.class);
+        doReturn("000001-0").when(easyLocalEvent).getCode();
+        doReturn(easyLocalEvent).when(modelService).create(EasyLocalEventModel.class);
         EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn(repository).when(easyEvent).getRepository();
-        doReturn(easyEvent).when(easyEventGenericDao).find(Map.of(EasyEventModel.CODE, event.getEventId()));
-
+        doReturn(List.of(easyEvent)).when(easyEventGenericDao).find(Map.of(EasyEventModel.CODE, "000001"));
+        doNothing().when(easyRepositoryService).updateRepository(repository, "000001-0", false);
         doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(easyEvent).getType();
         doReturn("test").when(repository).getCode();
         eventListener.onApplicationEvent(event);
-        verify(easyRepositoryService, atLeastOnce()).updateRepository(repository, event.getEventId(), false);
+        verify(easyRepositoryService, atLeastOnce()).updateRepository(repository, "000001-0", false);
     }
 
     @Test
@@ -83,14 +101,20 @@ public class EasyExtensionEventListenerTest {
         doReturn("000001").when(event).getEventId();
         doReturn(false).when(event).isLocalNodeOnly();
         EasyEventModel easyEvent = mock(EasyEventModel.class);
+        doReturn(easyEvent).when(modelService).create(EasyEventModel.class);
+        EasyLocalEventModel easyLocalEvent = mock(EasyLocalEventModel.class);
+        doReturn("000001-0").when(easyLocalEvent).getCode();
+        doReturn(easyLocalEvent).when(modelService).create(EasyLocalEventModel.class);
+
+        doReturn(easyEvent).when(modelService).create(EasyEventModel.class);
         EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
-        doReturn(easyEvent).when(easyEventGenericDao).find(Map.of(EasyEventModel.CODE, event.getEventId()));
+        doReturn(List.of(easyEvent)).when(easyEventGenericDao).find(Map.of(EasyEventModel.CODE, "000001"));
         doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(easyEvent).getType();
         doReturn(repository).when(easyEvent).getRepository();
         doReturn("test").when(repository).getCode();
-        doThrow(EasyCoreException.class).when(easyRepositoryService).updateRepository(repository, event.getEventId(), true);
+        doThrow(EasyCoreException.class).when(easyRepositoryService).updateRepository(repository, "000001-0", false);
         eventListener.onApplicationEvent(event);
-        verify(easyRepositoryService, atLeastOnce()).updateRepository(repository, event.getEventId(), true);
+        verify(easyRepositoryService, atLeastOnce()).updateRepository(repository, "000001-0", false);
     }
 
 }
