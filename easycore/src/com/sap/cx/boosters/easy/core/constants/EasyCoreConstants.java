@@ -112,6 +112,7 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String EASY_VALIDATE_EASY_VERSION = "easy.validate.easy.version";
 
     public static final String SUPPORTED_EASY_VERSIONS = "easy.supported.versions";
+    public static final String LOCAL_EVENT_CODE_FORMAT = "%s-%s";
 
     private EasyCoreConstants() {
         //empty to avoid instantiating this constant class
