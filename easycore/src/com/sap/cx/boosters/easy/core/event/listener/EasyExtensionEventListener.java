@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.event.listener;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
@@ -70,7 +71,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         } else {
             easyLocalEvent.setNodeId(String.valueOf(0));
         }
-        easyLocalEvent.setCode(String.format("%s-%s", easyEvent.getCode(), easyLocalEvent.getNodeId()));
+        easyLocalEvent.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), easyLocalEvent.getNodeId()));
         easyLocalEvent.setGlobalEvent(easyEvent);
         easyLocalEvent.setStart(new Date());
         modelService.save(easyLocalEvent);
@@ -95,7 +96,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
                 LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
                 throw new UnsupportedOperationException("Unknown event");
             }
-            if (clusterService.isClusteringEnabled()) {
+            if (clusterService.isClusteringEnabled() && event.isLocalNodeOnly()) {
                 LOG.info("Dispatching update repository request to other cluster nodes...");
                 EasyExtensionEvent eventForOtherClusterNodes = new EasyExtensionEvent();
                 eventForOtherClusterNodes.setEventId(event.getEventId());
