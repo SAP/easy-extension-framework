@@ -249,16 +249,29 @@
 		<value>EasyExtensionBackofficeConfigUninstallTask</value>
 	</enum>
 
-	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyEventTaskLog">
+	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">
 		<description>The definitions of an easy event log.</description>
-		<import type="java.util.Set"/>
-		<import type="java.util.Map"/>
-		<import type="java.util.Date"/>
-		<import type="com.sap.cx.boosters.easy.core.enums.EasyEventTask"/>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
-		<import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties" />
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
-		<property name="logs" type="Map&lt;EasyEventTask, Set&lt;String>>"/>
+		<property name="localEventId" type="String"/>
+		<property name="nodeId" type="String"/>
+		<property name="status" type="String"/>
+		<property name="startedAt" type="String"/>
+		<property name="finishedAt" type="String"/>
+		<property name="logs" type="String"/>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyEventLogData">
+		<description>The definitions of an easy event log.</description>
+		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<property name="eventId" type="String"/>
+		<property name="type" type="String"/>
+		<property name="userId" type="String"/>
+		<property name="status" type="String"/>
+		<property name="startedAt" type="String"/>
+		<property name="finishedAt" type="String"/>
+		<property name="clusterLogData" type="java.util.List&lt;com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData>"/>
 	</bean>
 
 </beans>

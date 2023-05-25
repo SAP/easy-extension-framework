@@ -408,6 +408,19 @@
         <property name="clusterService" ref="clusterService"/>
         <property name="modelService" ref="modelService"/>
         <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
+        <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
+        <property name="eventLogDataConverter" ref="eventLogDataConverter"/>
     </bean>
 
+    <bean id="eventLogDataPopulator" class="com.sap.cx.boosters.easy.core.event.logger.converter.EventLogDataPopulator"/>
+
+    <alias name="defaultEventLogDataConverter" alias="eventLogDataConverter"/>
+    <bean id="defaultEventLogDataConverter" parent="abstractPopulatingConverter">
+        <property name="targetClass" value="com.sap.cx.boosters.easy.core.event.log.EasyEventLogData"/>
+        <property name="populators">
+            <list>
+                <ref bean="eventLogDataPopulator"/>
+            </list>
+        </property>
+    </bean>
 </beans>
