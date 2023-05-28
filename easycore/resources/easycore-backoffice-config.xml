@@ -18,6 +18,7 @@
             <n:navigation-node id="hmc_navnode_easy" merge-mode="append">
                 <n:navigation-node id="hmc_navnode_easycore" merge-mode="append">
                     <n:type-node id="hmc_typenode_repository" code="EasyRepository"/>
+                    <n:type-node id="hmc_typenode_events" code="EasyEvent"/>
                 </n:navigation-node>
             </n:navigation-node>
         </n:explorer-tree>
@@ -74,6 +75,11 @@
                     </editorArea:section>
                     <editorArea:section name="easy.backoffice.contents">
                         <editorArea:attribute qualifier="extensions"/>
+                    </editorArea:section>
+                </editorArea:tab>
+                <editorArea:tab name="easy.tab.events">
+                    <editorArea:section name="easy.section.events">
+                        <editorArea:attribute qualifier="events"/>
                     </editorArea:section>
                 </editorArea:tab>
             </editorArea:editorArea>
@@ -250,6 +256,11 @@
                         <editorArea:attribute qualifier="documentation" readonly="true"/>
                     </editorArea:section>
                 </editorArea:tab>
+                <editorArea:tab name="easy.tab.events">
+                    <editorArea:section name="easy.section.events">
+                        <editorArea:attribute qualifier="events"/>
+                    </editorArea:section>
+                </editorArea:tab>
             </editorArea:editorArea>
         </context>
 
@@ -293,6 +304,146 @@
                     <as:field name="installed"/>
                     <as:field name="installedVersion"/>
                     <as:field name="availableVersion"/>
+                </as:field-list>
+            </as:advanced-search>
+        </context>
+    </context>
+    <context type="EasyEvent">
+        <context component="base" merge-by="type" parent="GenericItem">
+            <y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:labels>
+                    <y:label>code + ' - ' + type</y:label>
+                </y:labels>
+            </y:base>
+        </context>
+
+        <context component="editor-area" merge-by="type" parent="GenericItem">
+            <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+                <editorArea:essentials>
+                    <editorArea:essentialSection name="hmc.essential">
+                        <editorArea:attribute qualifier="code" readonly="true"/>
+                        <editorArea:attribute qualifier="type" readonly="true"/>
+                        <editorArea:attribute qualifier="user" readonly="true"/>
+                    </editorArea:essentialSection>
+                </editorArea:essentials>
+                <editorArea:tab name="hmc.properties">
+                    <editorArea:section name="hmc.properties">
+                        <editorArea:attribute qualifier="status" readonly="true"/>
+                        <editorArea:attribute qualifier="masterNodeId" readonly="true"/>
+                        <editorArea:attribute qualifier="masterNodeType" readonly="true"/>
+                        <editorArea:attribute qualifier="start" readonly="true"/>
+                        <editorArea:attribute qualifier="end" readonly="true"/>
+                        <editorArea:attribute qualifier="repository" readonly="true"/>
+                        <editorArea:attribute qualifier="extension" readonly="true"/>
+                        <editorArea:attribute qualifier="localEvents" readonly="true"/>
+                    </editorArea:section>
+                </editorArea:tab>
+            </editorArea:editorArea>
+        </context>
+
+        <context component="listview" parent="GenericItem" merge-by="type">
+            <list-view:list-view>
+                <list-view:column qualifier="code" />
+                <list-view:column qualifier="type" />
+                <list-view:column qualifier="user" />
+                <list-view:column qualifier="creationtime" />
+            </list-view:list-view>
+        </context>
+
+        <context component="tree-view" parent="GenericItem">
+            <tree:tree-collection-nodes>
+                <tree:node attribute="code" position="1"/>
+                <tree:node attribute="type" position="2"/>
+                <tree:node attribute="user" position="3"/>
+                <tree:node attribute="creationtime" position="4"/>
+            </tree:tree-collection-nodes>
+        </context>
+
+        <!-- Simple Search -->
+        <context component="simple-search" merge-by="type" parent="GenericItem">
+            <ss:simple-search>
+                <ss:field name="code"/>
+            </ss:simple-search>
+        </context>
+
+        <!--Advanced Search-->
+        <context component="advanced-search" merge-by="type" parent="GenericItem">
+            <as:advanced-search>
+                <as:field-list>
+                    <as:field name="code" selected="true"/>
+                    <as:field name="type" selected="true"/>
+                    <as:field name="user"  selected="true"/>
+                    <as:field name="masterNodeId" />
+                    <as:field name="masterNodeType"/>
+                    <as:field name="start"/>
+                    <as:field name="end"/>
+                </as:field-list>
+            </as:advanced-search>
+        </context>
+    </context>
+    <context type="EasyLocalEvent">
+        <context component="base" merge-by="type" parent="GenericItem">
+            <y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:labels>
+                    <y:label>code + ' - ' + nodeId + ' - ' + nodeType</y:label>
+                </y:labels>
+            </y:base>
+        </context>
+
+        <context component="editor-area" merge-by="type" parent="GenericItem">
+            <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+                <editorArea:essentials>
+                    <editorArea:essentialSection name="hmc.essential">
+                        <editorArea:attribute qualifier="code" readonly="true"/>
+                        <editorArea:attribute qualifier="nodeId" readonly="true"/>
+                        <editorArea:attribute qualifier="nodeType" readonly="true"/>
+                    </editorArea:essentialSection>
+                </editorArea:essentials>
+                <editorArea:tab name="hmc.properties">
+                    <editorArea:section name="hmc.properties">
+                        <editorArea:attribute qualifier="status" readonly="true"/>
+                        <editorArea:attribute qualifier="start" readonly="true"/>
+                        <editorArea:attribute qualifier="end" readonly="true"/>
+                        <editorArea:attribute qualifier="globalEvent" readonly="true"/>
+                        <editorArea:attribute qualifier="logs" readonly="true"/>
+                    </editorArea:section>
+                </editorArea:tab>
+            </editorArea:editorArea>
+        </context>
+
+        <context component="listview" parent="GenericItem" merge-by="type">
+            <list-view:list-view>
+                <list-view:column qualifier="code" />
+                <list-view:column qualifier="nodeId" />
+                <list-view:column qualifier="nodeType" />
+            </list-view:list-view>
+        </context>
+
+        <context component="tree-view" parent="GenericItem">
+            <tree:tree-collection-nodes>
+                <tree:node attribute="code" position="1"/>
+                <tree:node attribute="nodeId" position="2"/>
+                <tree:node attribute="nodeType" position="3"/>
+            </tree:tree-collection-nodes>
+        </context>
+
+        <!-- Simple Search -->
+        <context component="simple-search" merge-by="type" parent="GenericItem">
+            <ss:simple-search>
+                <ss:field name="code"/>
+            </ss:simple-search>
+        </context>
+
+        <!--Advanced Search-->
+        <context component="advanced-search" merge-by="type" parent="GenericItem">
+            <as:advanced-search>
+                <as:field-list>
+                    <as:field name="code" selected="true"/>
+                    <as:field name="nodeId" selected="true"/>
+                    <as:field name="nodeType"  selected="true"/>
+                    <as:field name="globalEvent" />
+                    <as:field name="start"/>
+                    <as:field name="end"/>
                 </as:field-list>
             </as:advanced-search>
         </context>

@@ -49,6 +49,7 @@ public class EasyRepositoryController {
      * The logger for {@link EasyRepositoryController}
      */
     private static final Logger LOG = LoggerFactory.getLogger(EasyRepositoryController.class);
+    public static final String MESSAGE_FORMAT = "%s. Event Id: %s";
 
     /**
      * The instance of {@link EasyInstaller}
@@ -132,7 +133,13 @@ public class EasyRepositoryController {
             eventId = easyInstaller.updateRepository(code, false);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while updating repository!!", exception);
-            return ResponseEntity.internalServerError().body(exception.getMessage());
+            String message;
+            if(null==exception.getEventId()){
+                message =exception.getMessage();
+            }else{
+                message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
+            }
+            return ResponseEntity.internalServerError().body(message);
         }
         return ResponseEntity.ok("Repository updated successfully. Event Id: " + eventId);
     }
@@ -153,7 +160,13 @@ public class EasyRepositoryController {
             eventId = easyInstaller.install(repoCode, id, false);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension installation!!", exception);
-            return ResponseEntity.internalServerError().body(exception.getMessage());
+            String message;
+            if(null==exception.getEventId()){
+                message =exception.getMessage();
+            }else{
+                message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
+            }
+            return ResponseEntity.internalServerError().body(message);
         }
         return ResponseEntity.ok("Extension installed successfully. Event Id: " + eventId);
     }
@@ -174,7 +187,13 @@ public class EasyRepositoryController {
             eventId = easyInstaller.reinstall(repoCode, id, false);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension re-installation!!", exception);
-            return ResponseEntity.internalServerError().body(exception.getMessage());
+            String message;
+            if(null==exception.getEventId()){
+                message =exception.getMessage();
+            }else{
+                message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
+            }
+            return ResponseEntity.internalServerError().body(message);
         }
         return ResponseEntity.ok("Extension re-installed successfully. Event Id: " + eventId);
     }
@@ -196,7 +215,13 @@ public class EasyRepositoryController {
             eventId = easyInstaller.uninstall(repoCode, id, false);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension uninstallation!!", exception);
-            return ResponseEntity.internalServerError().body(exception.getMessage());
+            String message;
+            if(null==exception.getEventId()){
+                message =exception.getMessage();
+            }else{
+                message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
+            }
+            return ResponseEntity.internalServerError().body(message);
         }
         return ResponseEntity.ok("Extension uninstalled successfully. Event Id: " + eventId);
     }

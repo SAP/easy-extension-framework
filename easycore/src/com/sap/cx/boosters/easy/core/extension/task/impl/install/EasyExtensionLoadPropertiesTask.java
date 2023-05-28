@@ -73,7 +73,7 @@ public class EasyExtensionLoadPropertiesTask extends AbstractEasyExtensionTask {
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONLOADPROPERTIESTASK;
+        return EasyEventTask.LOADPROPERTIES;
     }
 
     /**

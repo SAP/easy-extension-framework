@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.extension.task.impl.install;
 
+import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
@@ -97,7 +98,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONLOADBEANSTASK;
+        return EasyEventTask.LOADBEANS;
     }
 
     /**
@@ -162,7 +163,6 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
             final var field = findField(ContextLoader.class, "currentContextPerThread");
             if (null != field) {
                 makeAccessible(field);
-
                 return (Map<ClassLoader, WebApplicationContext>) field.get(HybrisContextLoaderListener.class);
             }
         } catch (IllegalAccessException exception) {
