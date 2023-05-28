@@ -62,11 +62,7 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
 
     @Override
     protected EasyEventTask getTask() {
-        if (impExDirectory.contains("uninstall")) {
-            return EasyEventTask.EASYEXTENSIONUNINSTALLATIONIMPEXIMPORTTASK;
-        } else {
-            return EasyEventTask.EASYEXTENSIONINSTALLATIONIMPEXIMPORTTASK;
-        }
+        return EasyEventTask.IMPEXIMPORT;
     }
 
     /**

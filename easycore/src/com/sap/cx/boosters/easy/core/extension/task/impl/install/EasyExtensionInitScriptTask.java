@@ -85,6 +85,6 @@ public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONINITSCRIPTTASK;
+        return EasyEventTask.INITSCRIPT;
     }
 }
