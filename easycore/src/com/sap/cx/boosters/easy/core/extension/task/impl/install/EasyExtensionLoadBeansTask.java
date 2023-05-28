@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easy.core.extension.task.impl.install;
 
-import com.fasterxml.jackson.databind.type.TypeFactory;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
@@ -64,9 +63,9 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
                 final String applicationName = applicationContext.getApplicationName();
                 if (isApplicationIncluded(applicationName)) {
-                    logMessage(parameters.getLocalEventId(),String.format("Loading beans for application '%s'", applicationName), !parameters.isStartup());
+                    logMessage(parameters.getLocalEventId(), String.format("Loading beans for application '%s'", applicationName), !parameters.isStartup());
                     EasyExtensionTaskResult resultForContext = loadBeans(easyExtension, applicationContext, parameters.isStartup() || parameters.isReinstall());
-                    logMessage(parameters.getLocalEventId(),String.format("Loaded beans for application '%s'", applicationName), !parameters.isStartup());
+                    logMessage(parameters.getLocalEventId(), String.format("Loaded beans for application '%s'", applicationName), !parameters.isStartup());
 
                     if (result == EasyExtensionTaskResult.SUCCESS) {
                         result = resultForContext;
@@ -85,7 +84,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
         return result;
     }
 
-    private void logMessage(String eventId, String message, boolean shouldLog){
+    private void logMessage(String eventId, String message, boolean shouldLog) {
         if (shouldLog) {
             getEasyEventLogger().logMessage(eventId, getTask(), message);
         }
