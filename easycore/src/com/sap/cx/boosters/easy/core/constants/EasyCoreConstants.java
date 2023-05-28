@@ -58,11 +58,6 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String CONFIG_EASY_BASE_DATA_DIRECTORY = "easy.baseDataDirectory";
 
     /**
-     * The constant EASY_BASE_DATA_DIRECTORY.
-     */
-    public static final String CONFIG_EASY_REINSTALL_ON_STARTUP_ENABLED = "easy.reinstallOnStartup.enabled";
-
-    /**
      * The constant EASY_BEANS_GROOVY.
      */
     public static final String EASY_BEANS_GROOVY = "EasyBeans.groovy";
@@ -98,21 +93,13 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     /** The EASY constant */
     public static final String EASY = "easy";
 
-    /** The REQUIRES constant */
-    public static final String REQUIRES = "requires";
-
-    /** The GROOVY_TEST_PATH constant */
-    public static final String GROOVY_TEST_PATH = "groovy_test_path";
-
-    /** The GROOVY_MAIN_PATH constant */
-    public static final String GROOVY_MAIN_PATH = "groovy_main_path";
-
     /** The VERSION constant */
     public static final String VERSION = "version";
     public static final String EASY_VALIDATE_EASY_VERSION = "easy.validate.easy.version";
 
     public static final String SUPPORTED_EASY_VERSIONS = "easy.supported.versions";
     public static final String LOCAL_EVENT_CODE_FORMAT = "%s-%s";
+    public static final String LOCAL = "local";
 
     private EasyCoreConstants() {
         //empty to avoid instantiating this constant class

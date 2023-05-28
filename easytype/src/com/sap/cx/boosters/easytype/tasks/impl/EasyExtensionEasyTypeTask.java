@@ -78,7 +78,7 @@ public class EasyExtensionEasyTypeTask extends AbstractEasyExtensionTask {
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONEASYTYPETASK;
+        return EasyEventTask.EASYTYPE;
     }
 
     /**

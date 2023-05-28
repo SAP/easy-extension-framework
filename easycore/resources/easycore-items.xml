@@ -287,6 +287,14 @@
                     <persistence type="dynamic" attributeHandler="easyEventStatusAttributeHandler"/>
                     <modifiers write="false" search="false" />
                 </attribute>
+                <attribute qualifier="masterNodeId" type="java.lang.String">
+                    <description>The node id for cluster node where event was triggered.</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="masterNodeType" type="java.lang.String">
+                    <description>The node type for cluster node where event was triggered.</description>
+                    <persistence type="property"/>
+                </attribute>
                 <attribute qualifier="start" type="java.util.Date">
                     <description>Start time of easy event</description>
                     <persistence type="property"/>
@@ -317,6 +325,10 @@
                 </attribute>
                 <attribute qualifier="nodeId" type="java.lang.String">
                     <description>The node id for cluster node</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="nodeType" type="java.lang.String">
+                    <description>The node type for cluster node where event was triggered.</description>
                     <persistence type="property"/>
                 </attribute>
                 <attribute qualifier="status" type="EasyEventStatusType">

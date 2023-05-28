@@ -66,7 +66,7 @@ public class EasyExtensionUnloadPropertiesTask extends AbstractEasyExtensionTask
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONUNLOADPROPERTIESTASK;
+        return EasyEventTask.UNLOADPROPERTIES;
     }
 
     /**
