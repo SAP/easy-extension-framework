@@ -3,11 +3,14 @@ package com.sap.cx.boosters.easy.core.attribute.handler;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
-import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogDataContainer;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.Map;
 
 public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHandler<EasyEventStatusType, EasyLocalEventModel> {
     @Override
@@ -16,12 +19,12 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
         if (StringUtils.isNotEmpty(logs)) {
             ObjectMapper mapper = new ObjectMapper();
             try {
-                EasyTaskLogDataContainer container = mapper.readValue(logs, EasyTaskLogDataContainer.class);
+                Map<EasyEventTask, EasyTaskLogData> taskLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(Map.class, EasyEventTask.class, EasyTaskLogData.class));
                 if (null == model.getEnd()) {
                     return EasyEventStatusType.RUNNING;
                 }
 
-                if (MapUtils.isNotEmpty(container.getTaskLogs()) && container.getTaskLogs().entrySet().stream().anyMatch(taskLog -> EasyEventStatusType.FAILED.getCode().equals(taskLog.getValue().getStatus()))) {
+                if (MapUtils.isNotEmpty(taskLogs) && taskLogs.entrySet().stream().anyMatch(taskLog -> EasyEventStatusType.FAILED.getCode().equals(taskLog.getValue().getStatus()))) {
                     return EasyEventStatusType.FAILED;
                 }
             } catch (JsonProcessingException e) {

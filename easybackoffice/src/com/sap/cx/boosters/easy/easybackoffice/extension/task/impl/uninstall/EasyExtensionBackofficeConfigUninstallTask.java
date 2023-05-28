@@ -56,7 +56,7 @@ public class EasyExtensionBackofficeConfigUninstallTask extends AbstractEasyExte
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONBACKOFFICECONFIGUNINSTALLTASK;
+        return EasyEventTask.BACKOFFICECONFIGUNINSTALL;
     }
 
     public void setEasyExtensionService(EasyExtensionService easyExtensionService) {

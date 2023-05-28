@@ -65,6 +65,6 @@ public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONCOPYTASK;
+        return EasyEventTask.EXTENSIONCOPY;
     }
 }

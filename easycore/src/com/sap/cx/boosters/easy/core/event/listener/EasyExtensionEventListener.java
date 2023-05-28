@@ -26,6 +26,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.LOCAL;
+
 
 /**
  * The implementation class to listen to the {@link EasyExtensionEvent} and perform the respective task
@@ -68,8 +70,10 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
 
         if (clusterService.isClusteringEnabled()) {
             easyLocalEvent.setNodeId(String.valueOf(clusterService.getClusterId()));
+            easyLocalEvent.setNodeType(clusterService.getClusterGroups().iterator().next());
         } else {
             easyLocalEvent.setNodeId(String.valueOf(0));
+            easyLocalEvent.setNodeType(LOCAL);
         }
         easyLocalEvent.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), easyLocalEvent.getNodeId()));
         easyLocalEvent.setGlobalEvent(easyEvent);
@@ -97,12 +101,12 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
                 throw new UnsupportedOperationException("Unknown event");
             }
             if (clusterService.isClusteringEnabled() && event.isLocalNodeOnly()) {
-                LOG.info("Dispatching update repository request to other cluster nodes...");
+                LOG.info("Dispatching event to other cluster nodes...");
                 EasyExtensionEvent eventForOtherClusterNodes = new EasyExtensionEvent();
                 eventForOtherClusterNodes.setEventId(event.getEventId());
                 eventForOtherClusterNodes.setLocalNodeOnly(false);
                 eventService.publishEvent(eventForOtherClusterNodes);
-                LOG.info("Dispatched update repository event to other cluster nodes.");
+                LOG.info("Dispatched event event to other cluster nodes.");
             }
         } catch (final Exception ex) {
             LOG.error("Error occurred while executing redeploy listener!", ex);
