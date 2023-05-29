@@ -16,12 +16,14 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
+import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.user.UserService;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,11 +45,19 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.MEDIA_DE
  */
 public class DefaultEasyInstaller implements EasyInstaller {
 
-
     /**
      * The logger for {@link DefaultEasyInstaller}
      */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyInstaller.class);
+
+    /** The constant PROCESSING_EVENT */
+    private static final String PROCESSING_EVENT = "Processing event '{}' ";
+
+    /** The constant PROCESSED_EVENT */
+    private static final String PROCESSED_EVENT = "Processed event '{}' ";
+
+    /** The constant ERROR_OCCURRED */
+    private static final String ERROR_OCCURRED = "Error occurred";
 
     /**
      * The instance of {@link EasyExtensionService}
@@ -89,8 +99,14 @@ public class DefaultEasyInstaller implements EasyInstaller {
      */
     private CloudStorageSynchronizer easyCloudStorageSynchronizer;
 
+    /**
+     * The instance of {@link ClusterService}
+     */
     private ClusterService clusterService;
 
+    /**
+     * The flag startupReinstallRunning
+     */
     private boolean startupReinstallRunning = false;
 
     @Override
@@ -98,9 +114,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         LOG.info("Submitting update repository request...");
         EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(code);
         easyRepositoryService.validateRepositoryHash(repository);
-        EasyEventModel easyEvent = createNewEasyEvent(repository, null);
-        easyEvent.setType(EasyEventTypeEnum.UPDATE_REPOSITORY);
-        modelService.save(easyEvent);
+        EasyEventModel easyEvent = createNewEasyEvent(repository, null, EasyEventTypeEnum.UPDATE_REPOSITORY);
         EasyExtensionEvent event = new EasyExtensionEvent();
         event.setEventId(easyEvent.getCode());
         event.setLocalNodeOnly(true);
@@ -111,44 +125,81 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String updateRepository(String code, boolean async) throws EasyCoreException {
-        if(async){
-            return this.updateRepository(code);
-        }else{
-            EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(code);
-            easyRepositoryService.validateRepositoryHash(repository);
-            EasyEventModel easyEvent = createNewEasyEvent(repository, null);
-            easyEvent.setType(EasyEventTypeEnum.UPDATE_REPOSITORY);
-            modelService.save(easyEvent);
-            EasyLocalEventModel localEventModel = modelService.create(EasyLocalEventModel.class);
-            if(clusterService.isClusteringEnabled()){
-                localEventModel.setNodeId(String.valueOf(clusterService.getClusterId()));
-            }else{
-                localEventModel.setNodeId(String.valueOf(0));
+        String eventId = null;
+        try {
+            if (async) {
+                eventId = this.updateRepository(code);
+            } else {
+                EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(code);
+                easyRepositoryService.validateRepositoryHash(repository);
+                EasyEventModel easyEvent = createNewEasyEvent(repository, null, EasyEventTypeEnum.UPDATE_REPOSITORY);
+                eventId = easyEvent.getCode();
+                LOG.info(PROCESSING_EVENT, eventId);
+                EasyLocalEventModel localEvent = createLocalEvent(easyEvent);
+                easyRepositoryService.updateRepository(easyEvent.getRepository(), localEvent.getCode(), true);
+                dispatchEventToCluster(eventId);
+                LOG.info(PROCESSED_EVENT, eventId);
             }
-            localEventModel.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
-            localEventModel.setStart(new Date());
-            localEventModel.setGlobalEvent(easyEvent);
-            modelService.save(localEventModel);
-            easyRepositoryService.updateRepository(easyEvent.getRepository(), localEventModel.getCode(), true);
-            if(clusterService.isClusteringEnabled()) {
-                EasyExtensionEvent event = new EasyExtensionEvent();
-                event.setLocalNodeOnly(false);
-                event.setEventId(easyEvent.getCode());
-                eventService.publishEvent(event);
-            }
-            return easyEvent.getCode();
+        } catch (EasyCoreException exception) {
+            exception.setEventId(eventId);
+            throw exception;
+        } catch (RuntimeException exception) {
+            throw new EasyCoreException(ERROR_OCCURRED, eventId, exception);
+        }
+        return eventId;
+    }
+
+    private void dispatchEventToCluster(String eventId) {
+        if (clusterService.isClusteringEnabled()) {
+            LOG.info("Dispatching event to other cluster nodes...");
+            EasyExtensionEvent event = new EasyExtensionEvent();
+            event.setLocalNodeOnly(false);
+            event.setEventId(eventId);
+            eventService.publishEvent(event);
+            LOG.info("Dispatched event to other cluster nodes...");
         }
     }
 
-    private EasyEventModel createNewEasyEvent(EasyRepositoryModel repository, String extensionId) {
+    private <T extends ItemModel> void setNodeInfo(T event) {
+        if (clusterService.isClusteringEnabled()) {
+            setNodeId(event, String.valueOf(clusterService.getClusterId()));
+            if (CollectionUtils.isNotEmpty(clusterService.getClusterGroups())) {
+                setNodeType(event, clusterService.getClusterGroups().iterator().next());
+            }
+        } else {
+            setNodeId(event, String.valueOf(0));
+            setNodeType(event, EasyCoreConstants.LOCAL);
+        }
+    }
+
+    private <T extends ItemModel> void setNodeId(T model, String nodeId) {
+        if (model instanceof EasyEventModel event) {
+            event.setMasterNodeId(nodeId);
+        } else if (model instanceof EasyLocalEventModel event) {
+            event.setNodeId(nodeId);
+        }
+    }
+
+    private <T extends ItemModel> void setNodeType(T model, String type) {
+        if (model instanceof EasyEventModel event) {
+            event.setMasterNodeType(type);
+        } else if (model instanceof EasyLocalEventModel event) {
+            event.setNodeType(type);
+        }
+    }
+
+    private EasyEventModel createNewEasyEvent(EasyRepositoryModel repository, String extensionId, EasyEventTypeEnum type) {
         EasyEventModel easyEvent = modelService.create(EasyEventModel.class);
         easyEvent.setCode(easyEventIdGenerator.generate().toString());
         easyEvent.setRepository(repository);
+        easyEvent.setType(type);
+        setNodeInfo(easyEvent);
         if (null != extensionId) {
             easyEvent.setExtension(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repository.getCode(), extensionId));
         }
         easyEvent.setStart(new Date());
         easyEvent.setUser(userService.getCurrentUser());
+        modelService.save(easyEvent);
         return easyEvent;
     }
 
@@ -162,37 +213,31 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String install(String repositoryCode, String extensionId, boolean async) throws EasyCoreException {
-        if(async){
-            return this.install(repositoryCode, extensionId);
-        }else{
-            EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(repositoryCode);
-            easyRepositoryService.validateRepositoryHash(repository);
-            EasyEventModel easyEvent = createNewEasyEvent(repository, extensionId);
-            easyEvent.setType(EasyEventTypeEnum.INSTALL_EXTENSION);
-            modelService.save(easyEvent);
-            EasyLocalEventModel localEventModel = modelService.create(EasyLocalEventModel.class);
-
-            if(clusterService.isClusteringEnabled()){
-                localEventModel.setNodeId(String.valueOf(clusterService.getClusterId()));
-            }else{
-                localEventModel.setNodeId(String.valueOf(0));
+        String eventId = null;
+        try {
+            if (async) {
+                eventId = this.install(repositoryCode, extensionId);
+            } else {
+                EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(repositoryCode);
+                easyRepositoryService.validateRepositoryHash(repository);
+                EasyEventModel easyEvent = createNewEasyEvent(repository, extensionId, EasyEventTypeEnum.INSTALL_EXTENSION);
+                eventId = easyEvent.getCode();
+                LOG.info(PROCESSING_EVENT, eventId);
+                EasyLocalEventModel localEvent = createLocalEvent(easyEvent);
+                EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
+                        .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withInitImpexEnabled(true)
+                        .withLoadBeansEnabled(true).withLocalEventId(localEvent.getCode());
+                easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
+                dispatchEventToCluster(eventId);
+                LOG.info(PROCESSED_EVENT, eventId);
             }
-            localEventModel.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
-            localEventModel.setStart(new Date());
-            localEventModel.setGlobalEvent(easyEvent);
-            modelService.save(localEventModel);
-            EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
-                    .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withInitImpexEnabled(true)
-                    .withLoadBeansEnabled(true).withLocalEventId(localEventModel.getCode());
-            easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
-            if(clusterService.isClusteringEnabled()) {
-                EasyExtensionEvent event = new EasyExtensionEvent();
-                event.setLocalNodeOnly(false);
-                event.setEventId(easyEvent.getCode());
-                eventService.publishEvent(event);
-            }
-            return easyEvent.getCode();
+        } catch (EasyCoreException exception) {
+            exception.setEventId(eventId);
+            throw exception;
+        } catch (RuntimeException exception) {
+            throw new EasyCoreException(ERROR_OCCURRED, eventId, exception);
         }
+        return eventId;
     }
 
     @Override
@@ -205,36 +250,31 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String reinstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException {
-        if(async){
-            return this.reinstall(repositoryCode, extensionId);
-        }else{
-            EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(repositoryCode);
-            easyRepositoryService.validateRepositoryHash(repository);
-            EasyEventModel easyEvent = createNewEasyEvent(repository, extensionId);
-            easyEvent.setType(EasyEventTypeEnum.REINSTALL_EXTENSION);
-            modelService.save(easyEvent);
-            EasyLocalEventModel localEventModel = modelService.create(EasyLocalEventModel.class);
-            if(clusterService.isClusteringEnabled()){
-                localEventModel.setNodeId(String.valueOf(clusterService.getClusterId()));
-            }else{
-                localEventModel.setNodeId(String.valueOf(0));
+        String eventId = null;
+        try {
+            if (async) {
+                eventId = this.reinstall(repositoryCode, extensionId);
+            } else {
+                EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(repositoryCode);
+                easyRepositoryService.validateRepositoryHash(repository);
+                EasyEventModel easyEvent = createNewEasyEvent(repository, extensionId, EasyEventTypeEnum.REINSTALL_EXTENSION);
+                eventId = easyEvent.getCode();
+                LOG.info(PROCESSING_EVENT, eventId);
+                EasyLocalEventModel localEventModel = createLocalEvent(easyEvent);
+                EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
+                        .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withReinstall(true)
+                        .withLoadBeansEnabled(true).withLocalEventId(localEventModel.getCode());
+                easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
+                dispatchEventToCluster(eventId);
+                LOG.info(PROCESSED_EVENT, eventId);
             }
-            localEventModel.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
-            localEventModel.setStart(new Date());
-            localEventModel.setGlobalEvent(easyEvent);
-            modelService.save(localEventModel);
-            EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
-                    .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withReinstall(true)
-                    .withLoadBeansEnabled(true).withLocalEventId(localEventModel.getCode());
-            easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
-            if(clusterService.isClusteringEnabled()) {
-                EasyExtensionEvent event = new EasyExtensionEvent();
-                event.setLocalNodeOnly(false);
-                event.setEventId(easyEvent.getCode());
-                eventService.publishEvent(event);
-            }
-            return easyEvent.getCode();
+        } catch (EasyCoreException exception) {
+            exception.setEventId(eventId);
+            throw exception;
+        } catch (RuntimeException exception) {
+            throw new EasyCoreException(ERROR_OCCURRED, eventId, exception);
         }
+        return eventId;
     }
 
     private String submitExtensionEvent(String repositoryCode, String extensionId, EasyEventTypeEnum eventType) throws EasyCoreException {
@@ -245,9 +285,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         } else {
             easyExtensionService.validateInstallation(repositoryCode, extensionId, false, false, true);
         }
-        EasyEventModel easyEvent = createNewEasyEvent(repository, extensionId);
-        easyEvent.setType(eventType);
-        modelService.save(easyEvent);
+        EasyEventModel easyEvent = createNewEasyEvent(repository, extensionId, eventType);
         EasyExtensionEvent event = new EasyExtensionEvent();
         event.setEventId(easyEvent.getCode());
         event.setLocalNodeOnly(true);
@@ -286,35 +324,40 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String uninstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException {
-        if(async){
-            return this.uninstall(repositoryCode, extensionId);
-        }else{
-            EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(repositoryCode);
-            easyRepositoryService.validateRepositoryHash(repository);
-            EasyEventModel easyEvent = createNewEasyEvent(repository, extensionId);
-            easyEvent.setType(EasyEventTypeEnum.UNINSTALL_EXTENSION);
-            modelService.save(easyEvent);
-            EasyLocalEventModel localEventModel = modelService.create(EasyLocalEventModel.class);
-            if(clusterService.isClusteringEnabled()){
-                localEventModel.setNodeId(String.valueOf(clusterService.getClusterId()));
-            }else{
-                localEventModel.setNodeId(String.valueOf(0));
+        String eventId = null;
+        try {
+            if (async) {
+                eventId = this.uninstall(repositoryCode, extensionId);
+            } else {
+                EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(repositoryCode);
+                easyRepositoryService.validateRepositoryHash(repository);
+                EasyEventModel easyEvent = createNewEasyEvent(repository, extensionId, EasyEventTypeEnum.UNINSTALL_EXTENSION);
+                eventId = easyEvent.getCode();
+                LOG.info(PROCESSING_EVENT, eventId);
+                EasyLocalEventModel localEventModel = createLocalEvent(easyEvent);
+                EasyExtensionActionParameters parameters =
+                        EasyExtensionActionParameters.instance().withUninstall(true).withLocalEventId(localEventModel.getCode());
+                easyExtensionService.uninstallExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
+                dispatchEventToCluster(eventId);
+                LOG.info(PROCESSED_EVENT, eventId);
             }
-            localEventModel.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
-            localEventModel.setStart(new Date());
-            localEventModel.setGlobalEvent(easyEvent);
-            modelService.save(localEventModel);
-            EasyExtensionActionParameters parameters =
-                    EasyExtensionActionParameters.instance().withUninstall(true).withLocalEventId(localEventModel.getCode());
-            easyExtensionService.uninstallExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
-            if(clusterService.isClusteringEnabled()) {
-                EasyExtensionEvent event = new EasyExtensionEvent();
-                event.setLocalNodeOnly(false);
-                event.setEventId(easyEvent.getCode());
-                eventService.publishEvent(event);
-            }
-            return easyEvent.getCode();
+        } catch (EasyCoreException exception) {
+            exception.setEventId(eventId);
+            throw exception;
+        } catch (RuntimeException exception) {
+            throw new EasyCoreException(ERROR_OCCURRED, eventId, exception);
         }
+        return eventId;
+    }
+
+    private EasyLocalEventModel createLocalEvent(EasyEventModel easyEvent) {
+        EasyLocalEventModel localEventModel = modelService.create(EasyLocalEventModel.class);
+        setNodeInfo(localEventModel);
+        localEventModel.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), localEventModel.getNodeId()));
+        localEventModel.setStart(new Date());
+        localEventModel.setGlobalEvent(easyEvent);
+        modelService.save(localEventModel);
+        return localEventModel;
     }
 
     public void setEasyExtensionService(EasyExtensionService easyExtensionService) {

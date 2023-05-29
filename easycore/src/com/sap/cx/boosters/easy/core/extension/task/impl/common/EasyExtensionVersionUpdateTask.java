@@ -97,7 +97,7 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONVERSIONUPDATETASK;
+        return EasyEventTask.VERSIONUPDATE;
     }
 
     /**

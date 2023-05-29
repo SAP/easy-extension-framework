@@ -63,9 +63,9 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
                 final String applicationName = applicationContext.getApplicationName();
                 if (isApplicationIncluded(applicationName)) {
-                    logMessage(parameters.getLocalEventId(),String.format("Loading beans for application '%s'", applicationName), !parameters.isStartup());
+                    logMessage(parameters.getLocalEventId(), String.format("Loading beans for application '%s'", applicationName), !parameters.isStartup());
                     EasyExtensionTaskResult resultForContext = loadBeans(easyExtension, applicationContext, parameters.isStartup() || parameters.isReinstall());
-                    logMessage(parameters.getLocalEventId(),String.format("Loaded beans for application '%s'", applicationName), !parameters.isStartup());
+                    logMessage(parameters.getLocalEventId(), String.format("Loaded beans for application '%s'", applicationName), !parameters.isStartup());
 
                     if (result == EasyExtensionTaskResult.SUCCESS) {
                         result = resultForContext;
@@ -84,7 +84,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
         return result;
     }
 
-    private void logMessage(String eventId, String message, boolean shouldLog){
+    private void logMessage(String eventId, String message, boolean shouldLog) {
         if (shouldLog) {
             getEasyEventLogger().logMessage(eventId, getTask(), message);
         }
@@ -97,7 +97,7 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONLOADBEANSTASK;
+        return EasyEventTask.LOADBEANS;
     }
 
     /**
@@ -162,7 +162,6 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
             final var field = findField(ContextLoader.class, "currentContextPerThread");
             if (null != field) {
                 makeAccessible(field);
-
                 return (Map<ClassLoader, WebApplicationContext>) field.get(HybrisContextLoaderListener.class);
             }
         } catch (IllegalAccessException exception) {
