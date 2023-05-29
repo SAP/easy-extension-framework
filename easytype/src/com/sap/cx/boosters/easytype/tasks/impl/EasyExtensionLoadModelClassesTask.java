@@ -102,7 +102,7 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONLOADMODELCLASSESTASK;
+        return EasyEventTask.LOADMODELCLASSES;
     }
 
     public void setConfigurationService(ConfigurationService configurationService) {

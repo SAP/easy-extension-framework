@@ -2,9 +2,10 @@ package com.sap.cx.boosters.easy.core.event.logger.converter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
 import com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData;
-import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogDataContainer;
+import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.converters.Populator;
@@ -15,9 +16,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEventLogData> {
 
@@ -27,6 +28,8 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
     public void populate(EasyEventModel source, EasyEventLogData target) throws ConversionException {
         target.setEventId(source.getCode());
         target.setType(source.getType().getCode());
+        target.setMasterNodeId(source.getMasterNodeId());
+        target.setMasterNodeType(source.getMasterNodeType());
         target.setUserId(source.getUser().getUid());
         target.setStatus(source.getStatus().getCode());
         target.setStartedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(source.getStart()));
@@ -39,13 +42,13 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
     private void populateClusterEventLogData(EasyEventModel source, EasyEventLogData target) {
         Collection<EasyLocalEventModel> localEvents = source.getLocalEvents();
         if (!CollectionUtils.isEmpty(localEvents)) {
-            List<EasyLocalEventLogData> localEventLogs = target.getClusterLogData();
+            Map<String, EasyLocalEventLogData> localEventLogs = target.getClusterLogData();
             if (CollectionUtils.isEmpty(localEventLogs)) {
-                localEventLogs = new ArrayList<>();
+                localEventLogs = new ConcurrentHashMap<>();
                 target.setClusterLogData(localEventLogs);
             }
             for (EasyLocalEventModel event : localEvents) {
-                localEventLogs.add(populateLogEvent(event));
+                localEventLogs.put(String.format("%s-%s", event.getNodeType(), event.getNodeId()), populateLogEvent(event));
             }
 
         }
@@ -55,6 +58,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         EasyLocalEventLogData data = new EasyLocalEventLogData();
         data.setLocalEventId(event.getCode());
         data.setNodeId(event.getNodeId());
+        data.setNodeType(event.getNodeType());
         data.setStartedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(event.getStart()));
         if (null != event.getEnd()) {
             data.setFinishedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(event.getEnd()));
@@ -63,7 +67,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         if (StringUtils.isNotEmpty(event.getLogs())) {
             ObjectMapper mapper = new ObjectMapper();
             try {
-                data.setLogs(mapper.readValue(event.getLogs(), EasyTaskLogDataContainer.class));
+                data.setLogs(mapper.readValue(event.getLogs(), mapper.getTypeFactory().constructParametricType(Map.class, EasyEventTask.class, EasyTaskLogData.class)));
             } catch (JsonProcessingException e) {
                 LOG.error("Failed to parse JSON", e);
             }

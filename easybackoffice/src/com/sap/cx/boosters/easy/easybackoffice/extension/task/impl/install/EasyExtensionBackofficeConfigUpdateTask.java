@@ -31,7 +31,7 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
 
     @Override
     protected EasyEventTask getTask() {
-        return EasyEventTask.EASYEXTENSIONBACKOFFICECONFIGUPDATETASK;
+        return EasyEventTask.BACKOFFICECONFIGUPDATE;
     }
 
 }

@@ -232,61 +232,110 @@
 	</bean>
 
 	<enum class="com.sap.cx.boosters.easy.core.enums.EasyEventTask">
-		<value>Preparation</value>
-		<value>Generic</value>
-		<value>UpdateRepository</value>
-		<value>EasyExtensionCopyTask</value>
-		<value>EasyExtensionLoadPropertiesTask</value>
-		<value>EasyExtensionLoadBeansTask</value>
-		<value>EasyExtensionInstallationImpExImportTask</value>
-		<value>EasyExtensionInitScriptTask</value>
-		<value>EasyExtensionVersionUpdateTask</value>
-		<value>EasyExtensionUnloadPropertiesTask</value>
-		<value>EasyExtensionUninstallationImpExImportTask</value>
-		<value>EasyExtensionLoadModelClassesTask</value>
-		<value>EasyExtensionEasyTypeTask</value>
-		<value>EasyExtensionBackofficeConfigUpdateTask</value>
-		<value>EasyExtensionBackofficeConfigUninstallTask</value>
+		<value>generic</value>
+		<value>updateRepository</value>
+		<value>extensionCopy</value>
+		<value>loadProperties</value>
+		<value>loadBeans</value>
+		<value>impExImport</value>
+		<value>initScript</value>
+		<value>versionUpdate</value>
+		<value>unloadProperties</value>
+		<value>impExImport</value>
+		<value>loadModelClasses</value>
+		<value>easyType</value>
+		<value>backofficeConfigUpdate</value>
+		<value>backofficeConfigUninstall</value>
 	</enum>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">
 		<description>The definitions of an easy event log.</description>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
-		<property name="localEventId" type="String"/>
-		<property name="nodeId" type="String"/>
-		<property name="status" type="String"/>
-		<property name="startedAt" type="String"/>
-		<property name="finishedAt" type="String"/>
-		<property name="logs" type="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogDataContainer"/>
+		<property name="localEventId" type="String">
+			<description>Local event identifier at a node.</description>
+			<annotations>@JsonProperty(value="localEventId", index=1)</annotations>
+		</property>
+		<property name="status" type="String">
+			<description>Status of the event.</description>
+			<annotations>@JsonProperty(value="status", index=2)</annotations>
+		</property>
+		<property name="nodeId" type="String">
+			<description>Node id of the node where this event was executed.</description>
+			<annotations>@JsonProperty(value="nodeId", index=3)</annotations>
+		</property>
+		<property name="nodeType" type="String">
+			<description>Type of the node</description>
+			<annotations>@JsonProperty(value="nodeType", index=4)</annotations>
+		</property>
+		<property name="startedAt" type="String">
+			<description>Start time of the event.</description>
+			<annotations>@JsonProperty(value="startedAt", index=5)</annotations>
+		</property>
+		<property name="finishedAt" type="String">
+			<description>End time of the event.</description>
+			<annotations>@JsonProperty(value="finishedAt", index=6)</annotations>
+		</property>
+		<property name="logs" type="java.util.Map&lt;com.sap.cx.boosters.easy.core.enums.EasyEventTask, com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData>">
+			<description>logs of the event.</description>
+			<annotations>@JsonProperty(value="taskLogs", index=7)</annotations>
+		</property>
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData">
 		<description>The definitions of an easy event log.</description>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
-		<property name="status" type="String"/>
-		<property name="logs" type="java.util.List&lt;String>"/>
-	</bean>
-
-	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogDataContainer">
-		<description>The definitions of an easy event log.</description>
-		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
-		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
-		<property name="taskLogs" type="java.util.Map&lt;com.sap.cx.boosters.easy.core.enums.EasyEventTask, com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData>"/>
+		<property name="status" type="String">
+			<description>Status of the task.</description>
+			<annotations>@JsonProperty(value="status", index=1)</annotations>
+		</property>
+		<property name="logs" type="java.util.List&lt;String>">
+			<description>Logs of the task.</description>
+			<annotations>@JsonProperty(value="logs", index=2)</annotations>
+		</property>
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyEventLogData">
 		<description>The definitions of an easy event log.</description>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
-		<property name="eventId" type="String"/>
-		<property name="type" type="String"/>
-		<property name="userId" type="String"/>
-		<property name="status" type="String"/>
-		<property name="startedAt" type="String"/>
-		<property name="finishedAt" type="String"/>
-		<property name="clusterLogData" type="java.util.List&lt;com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData>"/>
+		<property name="eventId" type="String">
+			<description>unique identifier of the event.</description>
+			<annotations>@JsonProperty(value="eventId", index=1)</annotations>
+		</property>
+		<property name="type" type="String">
+			<description>Type of the event.</description>
+			<annotations>@JsonProperty(value="type", index=2)</annotations>
+		</property>
+		<property name="status" type="String">
+			<description>Status of the event.</description>
+			<annotations>@JsonProperty(value="status", index=3)</annotations>
+		</property>
+		<property name="startedAt" type="String">
+			<description>Time when the event processing was started.</description>
+			<annotations>@JsonProperty(value="startedAt", index=4)</annotations>
+		</property>
+		<property name="finishedAt" type="String">
+			<description>Time when the event processing was finished.</description>
+			<annotations>@JsonProperty(value="finishedAt", index=5)</annotations>
+		</property>
+		<property name="userId" type="String">
+			<description>User Id of the user who initiated this event.</description>
+			<annotations>@JsonProperty(value="userId", index=6)</annotations>
+		</property>
+		<property name="masterNodeId" type="String">
+			<description>The node where the event was initiated.</description>
+			<annotations>@JsonProperty(value="masterNodeId", index=7)</annotations>
+		</property>
+		<property name="masterNodeType" type="String">
+			<description>The node where the event was initiated.</description>
+			<annotations>@JsonProperty(value="masterNodeType", index=8)</annotations>
+		</property>
+		<property name="clusterLogData" type="java.util.Map&lt;String, com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData>">
+			<description>unique identifier of the event.</description>
+			<annotations>@JsonProperty(value="clusterLogData", index=9)</annotations>
+		</property>
 	</bean>
 
 </beans>
