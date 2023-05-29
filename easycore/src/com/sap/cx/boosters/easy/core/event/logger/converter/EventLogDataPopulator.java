@@ -16,9 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
 
-import java.util.Collection;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.*;
 
 public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEventLogData> {
 
@@ -44,13 +42,13 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         if (!CollectionUtils.isEmpty(localEvents)) {
             Map<String, EasyLocalEventLogData> localEventLogs = target.getClusterLogData();
             if (CollectionUtils.isEmpty(localEventLogs)) {
-                localEventLogs = new ConcurrentHashMap<>();
+                localEventLogs = new LinkedHashMap<>();
                 target.setClusterLogData(localEventLogs);
             }
-            for (EasyLocalEventModel event : localEvents) {
+
+            for (EasyLocalEventModel event : localEvents.stream().sorted(Comparator.comparing(EasyLocalEventModel::getStart)).toList()) {
                 localEventLogs.put(String.format("%s-%s", event.getNodeType(), event.getNodeId()), populateLogEvent(event));
             }
-
         }
     }
 
@@ -67,7 +65,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         if (StringUtils.isNotEmpty(event.getLogs())) {
             ObjectMapper mapper = new ObjectMapper();
             try {
-                data.setLogs(mapper.readValue(event.getLogs(), mapper.getTypeFactory().constructParametricType(Map.class, EasyEventTask.class, EasyTaskLogData.class)));
+                data.setLogs(mapper.readValue(event.getLogs(), mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyEventTask.class, EasyTaskLogData.class)));
             } catch (JsonProcessingException e) {
                 LOG.error("Failed to parse JSON", e);
             }
