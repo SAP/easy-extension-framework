@@ -6,8 +6,9 @@ Easy type is the component of *Easy Extension Framework* that enables creating n
 * Easy Map Types
 
 ## The Easy Type Manifest
-An Easy extension contains the easy type in its manifest file named as `easytypes.json`. The structure of `easytypes.json` is inspired from the `items.xml` configuration file in SAP Commerce Cloud extension framework. The structure of `easytypes.json` is as decribed below:
+An Easy extension contains the Easy type in its manifest file named as `easytypes.json`. The structure of `easytypes.json` is inspired from the `items.xml` configuration file in SAP Commerce Cloud extension framework.
 
+The structure of `easytypes.json` is as decribed below:
 ```json
 {
     // Array of collection types
@@ -43,15 +44,14 @@ An Easy extension contains the easy type in its manifest file named as `easytype
 }
 ```
 
+Once you have defined or modified `easytypes.json` in your Easy extension, you need to install the extension to deploy your changes.
+
 ## Easy Collection
-An easy collection can be created at run time by defining the easy collection type in the easy type manifest (`easytypes.json`).
+An collection can be created at runtime by defining the collection type in the Easy type manifest file `easytypes.json`.
 
 > :exclamation: It is not possible to modify or remove an existing SAP Commerce Cloud Collection type via *Easy Types*.
 
-### Creating an Easy Collection
-Following are the steps to create an easy collection:
-* Create a new easy extension or use your existing easy extension. For more info on easy extensions, please refer to: [Developer Guide](/docs/developer_guide.md)
-* Create the easy collection definition in the easy type manifest file `easytypes.json`. An example for the same is given below:
+Below is an example:
 
 ```json
         {
@@ -72,14 +72,13 @@ Following are the steps to create an easy collection:
 ```
 
 ## Easy Item Type
-An Easy item type created at runtime by defining the Easy item type in the easy type manifest (`easytypes.json`).
+An item type can be created at runtime by defining the item type in the easy type manifest file `easytypes.json`.
 
 > :exclamation: It is not possible to remove an existing SAP Commerce Cloud Item type via *Easy Types*.
 
-### Creating an Easy Item Type
-Following are the steps to create a new Easy item type:
-* Create a new Easy extension or use your existing Easy extension. For more info on Easy extensions, please refer to [Developer Guide](/docs/developer_guide.md)
-*  Create the Easy item type definition in the Easy type manifest file `easytypes.json`. An example for the same is given below:
+Follow these steps to create a new item type:
+*  Create the item type definition in the Easy type manifest file `easytypes.json`. 
+Below is an example.
 ```json
     {
         "itemtypes" : [
@@ -189,7 +188,8 @@ Following are the steps to create a new Easy item type:
         ]
     }
 ```
-* Create the `Model` class implementation for your Easy item type in your Easy extention. An example for the same is given below:
+* Create the `Model` class implementation for your item type in your Easy extention. 
+Below is an example:
 ```groovy
    package com.sap.cx.boosters.easy.extension.easytype.model
 
@@ -305,12 +305,12 @@ Following are the steps to create a new Easy item type:
 
 ```
 
-### Adding an attribute at run time to an existing item type via Easy Type
+### Adding an attribute at runtime to an existing item type via Easy Type
 > :exclamation: It is not possible to update the definitions of an existing attribute using Easy item types.
 
-To add an attribute to an existing type:
-* Create a new Easy extension or use your existing Easy extension. For more info on Easy extensions, please refer to [Developer Guide](/docs/developer_guide.md)
-* Define an Easy type using the same `code` as the original item type and define the new attributes in it's definition in the Easy type descriptor `easytypes.json`. An example for the same is provided below:
+Follow these steps to add an attribute to an existing type:
+* Define an Easy type using the same `code` as the original item type and define the new attributes in it's definition in the Easy type descriptor `easytypes.json`.
+Below is an example.
 ```json
     {
         "itemtypes" : [
@@ -353,13 +353,13 @@ modelService.setAttributeValue(customerModel, "testAttribute", "Test Attribute V
 ```
 
 ## Easy Enumerations
-Easy enumerations can be added using easy types. Also it is possible to add enumeration values to existing enumeration types.
+Enumerations can be added using Easy types. Also it is possible to add enumeration values to existing enumeration types.
 > :exclamation: It is not possible to remove an existing SAP Commerce Cloud enumeration type or enumeration value via *Easy Types*.
 
-### Creating an Easy Enumerations
-Following are the steps to create a new easy enumeration:
-* Create a new Easy Extension or use your existing easy extension. For more info on easy extensions, please refer to: [Developer Guide](/docs/developer_guide.md)
-* Define an Easy enumeration type in the easy type descriptor `easytypes.json`. An example for the same is provided below:
+Follow these steps to create a enumeration type:
+* Define an enumeration type in the easy type descriptor `easytypes.json`.
+
+Below is an example.
 
 ```json
     {
@@ -491,9 +491,10 @@ class EasyEnum implements HybrisEnumValue
 ```
 
 ## Adding an enumeration value to an existing enumerations type
-Easy enumerations values can be added to exisitng enumerations using easy types. Following are the steps to add a new enumeration value to an existing enumeration type:
-* Create a new Easy extension or use your existing Easy extension. For more info on Easy extensions, please refer to: [Developer Guide](/docs/developer_guide.md)
-* Define an Easy enumeration type in the easy type descriptor `easytypes.json`. An example for the same is provided below:
+Enumerations values can be added to existing enumerations using easy types.
+
+Following these steps to add a new enumeration value to an existing enumeration type:
+* Define an enumeration type in the Easy type descriptor `easytypes.json`. An example for the same is provided below:
 
 ```json
     {
@@ -518,13 +519,12 @@ Easy enumerations values can be added to exisitng enumerations using easy types.
 
 
 ## Easy Map Types
-Easy map types can be added using easy types.
+Map types can be added using easy types.
 > :exclamation: It is not possible to remove an existing SAP Commerce Cloud map type via *Easy Types*.
 
-### Creating an Easy Map Type
-Following are the steps to create a new easy map type:
-* Create a new easy extension or use your existing easy extension. For more info on easy extensions, please refer to: [Developer Guide](/docs/developer_guide.md)
-* Define an Easy map type in the easy type descriptor `easytypes.json`. An example for the same is provided below:
+Follow these steps to create a new map type:
+* Define an Easy map type in the easy type descriptor `easytypes.json`.
+Below is an example:
 
 ```json
     {
@@ -553,6 +553,6 @@ Please refer to the [easy extension samples](https://github.tools.sap/cx-booster
 
 ## Limitations
 
-While the easy types can be defined at runtime, following points must be of the consideration while creating the Easy types:
+While the Easy types can be defined at runtime, following points must be of the consideration while creating the Easy types:
 * Cleanup of the Easy types is not supported as part of uninstall process for an easy extension.
 * When customizing an existing type, the model class of the existing itemtype may be replaced by a new one created on the easy extension and including the added attributes using the approach we've showed above for custom easy types. This procedure however will work only if the existing type has not any subtypes otherwise the model classes of the subtypes won't be able to see the added attributes since they'll still extends the old existing model class created through the build process
