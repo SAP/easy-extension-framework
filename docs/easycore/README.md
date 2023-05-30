@@ -145,7 +145,7 @@ reader.beans {
 ```
 
 ### 5 - Easy ImpEx
-**easy.impex** contains the ImpEx lines that will be imported each time the *Easy extension* is deployed.
+**impex/install/easy.impex** contains the ImpEx lines that will be imported each time the *Easy extension* is deployed.
 
 ### 6 - Easy Init script
 The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **Init.groovy** and it is expected at the root of Groovy main folder. The name can be changed in the *Easy extension definition file*.
