@@ -1,14 +1,14 @@
 # Easy Itemtypes
 This document describe the processes for:
-1. Define the easy item type definition in the manifest `easytypes.json`
-    - (New easy item type)[#new-easyitem-type-definition] 
-    - Extending an exisiting item type in an easy item type
-    - Adding an attribute to an existing item type
-2. Define the model class for the easy item type
-    - New easy item type
-    - Extending an exisiting easy item type or adding an attribute to an existing item type
-3. Define the property telling the model class for easy item type
-4. Creating a new instance of an easy item item type
+1. [Define the easy item type definition in the manifest `easytypes.json`](#defining-an-easy-item-type)
+    - [New easy item type](#example-definition-for-a-new-easy-item-type)  
+    - [Extending an exisiting item type in an easy item type](#example-definition-of-extending-an-existing-item-type-in-eas-item-type)
+    - [Adding an attribute to an existing item type](#example-definition-of-adding-attributes-to-an-existing-item-type-using-easy-item-type)
+2. [Define the model class for the easy item type](#defining-the-model-class-for-an-easy-item-type)
+    - [New easy item type](#example-definition-of-groovy-model-class-of-a-new-easy-item-type)
+    - [Extending an exisiting easy item type or adding an attribute to an existing item type](#example-definition-of-groovy-model-class-extending-model-class-of-an-existing-item-type-in-easy-item-type-or-adding-attributes-to-an-existing-item-type-using-easy-item-type)
+3. [Define the property to map the model class with an easy item type](#define-the-property-to-map-the-model-class-with-an-easy-item-type)
+4. [Using easy item type in groovy classes](#using-easy-item-type-in-groovy-classes)
 
 ## Defining an easy item type
 An easy item type definition can be created in `easytypes.json` manifest file. The manifest allows to define the following for an easy item type:
@@ -32,7 +32,7 @@ An easy item type definition can be created in `easytypes.json` manifest file. T
     - Attribute modifiers
 
 
-### Example definition for a new easy item type {#new-easyitem-type-definition}
+### Example definition for a new easy item type
 ```json
 {
         "itemtypes" : [
@@ -387,7 +387,7 @@ easytype.ExtendedCustomer.modelClass=com.sap.cx.boosters.easy.extension.easytype
 easytype.Customer.modelClass=com.sap.cx.boosters.easy.extension.easytype.model.ExtendedCustomerModel
 ```
 
-## Using model classes of an easy item item type in other `Groovy` classes
+## Using easy item type in `Groovy` classes
 While using the easy item types in the development of an easy extension the indirect referencing must be used to avoid any issues. Following are some of the examples:
 ### Creating a new instance of easy item type model
 ```groovy
