@@ -11,6 +11,7 @@ import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.apache.commons.lang3.BooleanUtils;
 
 import java.util.HashMap;
+import java.util.Map;
 
 
 /**
@@ -22,12 +23,15 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
     public void populate(final EasyExtensionModel source, final EasyExtension prototype) throws ConversionException {
         ServicesUtil.validateParameterNotNullStandardMessage("source", source);
         prototype.withGroupId(source.getGroupId()).withId(source.getId()).withName(source.getName());
-        prototype.withEasyVersion(new HashMap<>());
-        source.getEasyVersion().forEach((k, v) -> prototype.getEasyVersion().put(k.getCode().toLowerCase(), v));
-        prototype.withVersion(new HashMap<>());
-        source.getVersion().forEach((k, v) -> prototype.getVersion().put(k.getCode().toLowerCase(), v));
-        prototype.withRevision(new HashMap<>());
-        source.getRevision().forEach((k, v) -> prototype.getRevision().put(k.getCode().toLowerCase(), v));
+        Map<String, String> easyVersion = new HashMap<>();
+        source.getEasyVersion().forEach((k, v) -> easyVersion.put(k.getCode().toLowerCase(), v));
+        prototype.withEasyVersion(easyVersion);
+        Map<String, String> version = new HashMap<>();
+        source.getVersion().forEach((k, v) -> version.put(k.getCode().toLowerCase(), v));
+        prototype.withVersion(version);
+        Map<String, String> revision = new HashMap<>();
+        source.getRevision().forEach((k, v) -> revision.put(k.getCode().toLowerCase(), v));
+        prototype.withRevision(revision);
         prototype.withThumbnail(source.getIcon()).withDescription(source.getDescription())
                 .withInstalled(BooleanUtils.isTrue(source.getInstalled()))
                 .withGroovyMainPath(source.getGroovyMainPath()).withGroovyTestPath(source.getGroovyTestPath())
