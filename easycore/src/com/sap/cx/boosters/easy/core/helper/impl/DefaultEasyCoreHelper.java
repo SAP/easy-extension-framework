@@ -148,7 +148,10 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             List<File> easyJSONList = paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).toList();
             List<EasyExtension> easyExtensions = new ArrayList<>();
             for (File file : easyJSONList) {
-                easyExtensions.add(this.parseEasyExtension(file));
+                var extension = this.parseEasyExtension(file);
+                if (null != extension) {
+                    easyExtensions.add(extension);
+                }
             }
             return easyExtensions;
         } catch (IOException exception) {
@@ -157,9 +160,14 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public EasyExtension parseEasyExtension(File easyExtensionDir) throws IOException {
-        EasyExtension extension = new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
-        extension.setPath(String.format("/%s", easyExtensionDir.getName()));
+    public EasyExtension parseEasyExtension(File easyExtensionDir) {
+        EasyExtension extension = null;
+        try {
+            extension = new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
+            extension.setPath(String.format("/%s", easyExtensionDir.getName()));
+        } catch (Exception exception) {
+            LOG.error("Could not parse easy extension from directory '{}'. Ignoring it...", easyExtensionDir.getName(), exception);
+        }
         return extension;
     }
 
