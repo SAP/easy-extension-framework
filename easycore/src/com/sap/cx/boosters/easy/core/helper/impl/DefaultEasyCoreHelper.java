@@ -90,7 +90,19 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public String getAvailableVersionDirectory(EasyExtension easyExtension) {
         return Path.of(getBaseDataDirectory(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                sanitize(easyExtension.getRepoCode()), getExtensionPath(easyExtension, easyExtension.getRevision().get(AVAILABLE))).toString();
+                sanitize(easyExtension.getRepoCode()), getExtensionPath(easyExtension, getValue(easyExtension.getRevision(), AVAILABLE))).toString();
+    }
+
+    private String getValue(Object object, String key) {
+        if (object == null) {
+            return null;
+        } else if (object instanceof String value) {
+            return value;
+        } else if (object instanceof Map<?, ?> map && map.containsKey(key)) {
+            return map.get(key).toString();
+        } else {
+            return null;
+        }
     }
 
     @Override
@@ -156,7 +168,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         if (configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
             String[] supportedEasyVersions = configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
                     ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion()).split(",");
-            return List.of(supportedEasyVersions).contains(extension.getEasyVersion().get(AVAILABLE));
+            return List.of(supportedEasyVersions).contains(getValue(extension.getEasyVersion(), AVAILABLE));
         } else {
             return true;
         }
@@ -173,8 +185,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     private String getInstallationRevision(EasyExtension easyExtension) {
-        String revision = easyExtension.getRevision().get(INSTALLED);
-        return revision == null ? easyExtension.getRevision().get(AVAILABLE) : revision;
+        String revision = getValue(easyExtension.getRevision(), INSTALLED);
+        return revision == null ? getValue(easyExtension.getRevision(), AVAILABLE) : revision;
     }
 
     private String getExtensionPath(EasyExtension easyExtension, String revision) {
