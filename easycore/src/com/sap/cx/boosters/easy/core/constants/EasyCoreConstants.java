@@ -63,6 +63,16 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String EASY_BEANS_GROOVY = "EasyBeans.groovy";
 
     /**
+     * The constant DEFAULT_GROOVY_MAIN_SRC.
+     */
+    public static final String DEFAULT_GROOVY_MAIN_SRC = "src/main/groovy";
+
+    /**
+     * The constant DEFAULT_GROOVY_TEST_SRC.
+     */
+    public static final String DEFAULT_GROOVY_TEST_SRC = "src/test/groovy";
+
+    /**
      * The constant EASY_JSON_FILENAME.
      */
     public static final String EASY_JSON_FILENAME = "easy.json";
