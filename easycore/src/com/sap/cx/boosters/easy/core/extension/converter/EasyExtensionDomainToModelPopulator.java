@@ -21,6 +21,10 @@ import java.io.IOException;
 import java.security.NoSuchAlgorithmException;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Objects;
+
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.DEFAULT_GROOVY_MAIN_SRC;
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.DEFAULT_GROOVY_TEST_SRC;
 
 
 /**
@@ -55,8 +59,8 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             prototype.setInit(source.getInit());
         }
         prototype.setIcon(source.getThumbnail());
-        prototype.setGroovyMainPath(source.getGroovyMainPath());
-        prototype.setGroovyTestPath(source.getGroovyTestPath());
+        prototype.setGroovyMainPath(Objects.requireNonNullElse(source.getGroovyMainPath(), DEFAULT_GROOVY_MAIN_SRC));
+        prototype.setGroovyTestPath(Objects.requireNonNullElse(source.getGroovyTestPath(), DEFAULT_GROOVY_TEST_SRC));
         prototype.setOrphaned(false);
         prototype.setTags(source.getTags());
         prototype.setAuthors(source.getAuthors());
