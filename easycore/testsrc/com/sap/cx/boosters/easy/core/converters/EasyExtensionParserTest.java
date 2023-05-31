@@ -1,6 +1,7 @@
 package com.sap.cx.boosters.easy.core.converters;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
@@ -38,10 +39,29 @@ public class EasyExtensionParserTest {
     }
 
     private static EasyExtension getEasyExtension() {
+        Object version = Map.of(EasyCoreConstants.AVAILABLE, "0.0.1");
+        Object easyVersion = Map.of(EasyCoreConstants.AVAILABLE, "0.2");
         return EasyExtension.instance().withGroupId("com.sap.cx.boosters.easy")
                 .withId("easy-extension-demo").withName("Easy Extension Sample")
-                .withVersion(Map.of(EasyCoreConstants.AVAILABLE, "0.0.1"))
-                .withEasyVersion(Map.of(EasyCoreConstants.AVAILABLE, "0.2"))
+                .withVersion(version)
+                .withEasyVersion(easyVersion)
+                .withDescription("The sample easy extension for demo")
+                .withDocumentation("https://www.sap.com/easy/extension/documentation.html")
+                .withRequires(Maps.of(EasyCoreConstants.EASY, Collections.set("demo", "helloworld")
+                        , EasyCoreConstants.COMMERCE, Collections.set("commerceservices", "cms2")))
+                .withAuthors(Collections.set("Amit Panwar", "Yannick Robin"))
+                .withTags(Collections.set("easy", "samples"))
+                .withVendor("SAP")
+                .withThumbnail("https://www.sap.com/easy/extension/documentation.png");
+    }
+
+    private static EasyExtension getEasyExtension2() {
+        Object version = "0.0.1";
+        Object easyVersion = "0.2";
+        return EasyExtension.instance().withGroupId("com.sap.cx.boosters.easy")
+                .withId("easy-extension-demo").withName("Easy Extension Sample")
+                .withVersion(version)
+                .withEasyVersion(easyVersion)
                 .withDescription("The sample easy extension for demo")
                 .withDocumentation("https://www.sap.com/easy/extension/documentation.html")
                 .withRequires(Maps.of(EasyCoreConstants.EASY, Collections.set("demo", "helloworld")
@@ -55,6 +75,7 @@ public class EasyExtensionParserTest {
     @Test
     public void convertFromJSON() throws IOException {
         ObjectMapper mapper = new ObjectMapper();
+        mapper.enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
         EasyExtension easyExtension = mapper.readValue(this.getClass().getResource("/easycore/test/parser/easy-test.json"), EasyExtension.class);
         assertNotNull(easyExtension);
         assertEquals(getEasyExtension(), easyExtension);
@@ -69,6 +90,26 @@ public class EasyExtensionParserTest {
         assertEquals(getEasyExtension().getAuthors(), easyExtension.getAuthors());
         assertEquals(getEasyExtension().getTags(), easyExtension.getTags());
         assertEquals(getEasyExtension().getThumbnail(), easyExtension.getThumbnail());
+    }
+
+    @Test
+    public void convertFromJSON2() throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
+        EasyExtension easyExtension = mapper.readValue(this.getClass().getResource("/easycore/test/parser/easy-test-2.json"), EasyExtension.class);
+        assertNotNull(easyExtension);
+        assertEquals(getEasyExtension2(), easyExtension);
+        assertEquals(getEasyExtension2().getGroupId(), easyExtension.getGroupId());
+        assertEquals(getEasyExtension2().getId(), easyExtension.getId());
+        assertEquals(getEasyExtension2().getName(), easyExtension.getName());
+        assertEquals(getEasyExtension2().getDescription(), easyExtension.getDescription());
+        assertEquals(getEasyExtension2().getVendor(), easyExtension.getVendor());
+        assertEquals(getEasyExtension2().getVersion(), easyExtension.getVersion());
+        assertEquals(getEasyExtension2().getEasyVersion(), easyExtension.getEasyVersion());
+        assertEquals(getEasyExtension2().getRequires(), easyExtension.getRequires());
+        assertEquals(getEasyExtension2().getAuthors(), easyExtension.getAuthors());
+        assertEquals(getEasyExtension2().getTags(), easyExtension.getTags());
+        assertEquals(getEasyExtension2().getThumbnail(), easyExtension.getThumbnail());
     }
 
 }

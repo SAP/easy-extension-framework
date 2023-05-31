@@ -64,12 +64,24 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
         assertNotNull(extension);
         assertEquals(model.getId(), extension.getId());
         assertEquals(model.getName(), extension.getName());
-        assertEquals(model.getVersion().get(ExtensionVersionType.AVAILABLE), extension.getVersion().get(EasyCoreConstants.AVAILABLE));
-        assertEquals(model.getVersion().get(ExtensionVersionType.INSTALLED), extension.getVersion().get(EasyCoreConstants.INSTALLED));
+        assertEquals(model.getVersion().get(ExtensionVersionType.AVAILABLE), getValue(extension.getVersion(), EasyCoreConstants.AVAILABLE));
+        assertEquals(model.getVersion().get(ExtensionVersionType.INSTALLED), getValue(extension.getVersion(), EasyCoreConstants.INSTALLED));
         assertEquals(model.getDescription(), extension.getDescription());
         assertEquals(model.getInit(), extension.getInit());
         assertEquals(model.getIcon(), extension.getThumbnail());
         assertEquals(model.getGroovyMainPath(), extension.getGroovyMainPath());
         assertEquals(model.getGroovyTestPath(), extension.getGroovyTestPath());
+    }
+
+    private String getValue(Object object, String key) {
+        if (object == null) {
+            return null;
+        } else if (object instanceof String value) {
+            return value;
+        } else if (object instanceof Map<?, ?> map && map.containsKey(key)) {
+            return map.get(key).toString();
+        } else {
+            return null;
+        }
     }
 }

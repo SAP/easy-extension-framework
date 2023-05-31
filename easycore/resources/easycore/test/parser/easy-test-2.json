@@ -1,0 +1,19 @@
+{
+  "groupId" : "com.sap.cx.boosters.easy",
+  "id" : "easy-extension-demo",
+  "version" : "0.0.1",
+  "easyVersion" : "0.2",
+  "name" : "Easy Extension Sample",
+  "thumbnail" : "https://www.sap.com/easy/extension/documentation.png",
+  "installed" : false,
+  "description" : "The sample easy extension for demo",
+  "authors" : [ "Amit Panwar", "Yannick Robin" ],
+  "vendor" : "SAP",
+  "tags" : [ "easy", "samples" ],
+  "requires" : {
+    "easy" : [ "demo", "helloworld" ],
+    "commerce" : [ "commerceservices", "cms2" ]
+  },
+  "documentation" : "https://www.sap.com/easy/extension/documentation.html",
+  "orphaned" : false
+}
