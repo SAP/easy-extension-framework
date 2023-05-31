@@ -17,4 +17,6 @@ public interface EasyEventLogger {
 
     EasyEventLogData getLogsForEvent(String eventId);
 
+    EasyEventLogData getLatestLogs(String repositoryCode, String extensionId);
+
 }

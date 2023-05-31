@@ -413,6 +413,7 @@
         <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
         <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
         <property name="eventLogDataConverter" ref="eventLogDataConverter"/>
+        <property name="easyExtensionService" ref="easyExtensionService" />
     </bean>
 
     <bean id="eventLogDataPopulator" class="com.sap.cx.boosters.easy.core.event.logger.converter.EventLogDataPopulator"/>
