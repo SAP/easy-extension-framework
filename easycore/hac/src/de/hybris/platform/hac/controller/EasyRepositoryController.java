@@ -5,6 +5,8 @@ package de.hybris.platform.hac.controller;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
+import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
+import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
@@ -15,11 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import java.util.Collections;
@@ -58,6 +56,12 @@ public class EasyRepositoryController {
     private EasyInstaller easyInstaller;
 
     /**
+     * The instance of {@link EasyEventLogger}
+     */
+    @Resource
+    private EasyEventLogger easyEventLogger;
+
+    /**
      * The instance of {@link EasyRepositoryService}
      */
     @Resource
@@ -86,7 +90,6 @@ public class EasyRepositoryController {
      * retrieves the list of easy extensions for a repository.
      *
      * @param code the code of repository
-     *
      * @return easy extensions in the repository
      */
     @GetMapping(value = "repository/{code}/extensions", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -122,7 +125,6 @@ public class EasyRepositoryController {
      * rest endpoint for SAP Commerce Administration Console (HAC) to update the repository from remote.
      *
      * @param code the code of the repository
-     *
      * @return the status of repository update with message to display
      */
     @PostMapping(value = "repository/{code}/update", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -134,9 +136,9 @@ public class EasyRepositoryController {
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while updating repository!!", exception);
             String message;
-            if(null==exception.getEventId()){
-                message =exception.getMessage();
-            }else{
+            if (null == exception.getEventId()) {
+                message = exception.getMessage();
+            } else {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
@@ -149,7 +151,6 @@ public class EasyRepositoryController {
      *
      * @param repoCode the code of the repository
      * @param id       the id of easy extension
-     *
      * @return the status of extension installation with message to display
      */
     @PostMapping("repository/{repoCode}/extension/{id}/install")
@@ -161,9 +162,9 @@ public class EasyRepositoryController {
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension installation!!", exception);
             String message;
-            if(null==exception.getEventId()){
-                message =exception.getMessage();
-            }else{
+            if (null == exception.getEventId()) {
+                message = exception.getMessage();
+            } else {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
@@ -176,7 +177,6 @@ public class EasyRepositoryController {
      *
      * @param repoCode the code of the repository
      * @param id       the id of easy extension
-     *
      * @return the status of re-installation with message to display
      */
     @PostMapping("repository/{repoCode}/extension/{id}/reinstall")
@@ -188,9 +188,9 @@ public class EasyRepositoryController {
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension re-installation!!", exception);
             String message;
-            if(null==exception.getEventId()){
-                message =exception.getMessage();
-            }else{
+            if (null == exception.getEventId()) {
+                message = exception.getMessage();
+            } else {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
@@ -203,7 +203,6 @@ public class EasyRepositoryController {
      *
      * @param repoCode the code of the repository
      * @param id       the id of easy extension
-     *
      * @return the status of uninstallation with message to display
      */
     @PostMapping("repository/{repoCode}/extension/{id}/uninstall")
@@ -216,13 +215,25 @@ public class EasyRepositoryController {
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension uninstallation!!", exception);
             String message;
-            if(null==exception.getEventId()){
-                message =exception.getMessage();
-            }else{
+            if (null == exception.getEventId()) {
+                message = exception.getMessage();
+            } else {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
         }
         return ResponseEntity.ok("Extension uninstalled successfully. Event Id: " + eventId);
     }
+
+    @GetMapping("repository/{repoCode}/extension/{id}/logs")
+    @ResponseBody
+    public ResponseEntity<EasyEventLogData> getLogs(@PathVariable final String repoCode,
+                                                    @PathVariable final String id) {
+        EasyEventLogData eventData = easyEventLogger.getLatestLogs(repoCode, id);
+        if (null == eventData) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(eventData);
+    }
+
 }

@@ -5,7 +5,9 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.EasyLogEvent;
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
 import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
@@ -13,10 +15,9 @@ import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
+import org.apache.commons.collections4.CollectionUtils;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class DefaultEasyEventLogger implements EasyEventLogger {
 
@@ -29,6 +30,8 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
     private GenericDao<EasyEventModel> easyEventGenericDao;
 
     private Converter<EasyEventModel, EasyEventLogData> eventLogDataConverter;
+
+    private EasyExtensionService easyExtensionService;
 
     private ModelService modelService;
 
@@ -97,6 +100,17 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
         return eventLogDataConverter.convert(getEvent(eventId));
     }
 
+    @Override
+    public EasyEventLogData getLatestLogs(String repositoryCode, String extensionId) {
+        EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        Collection<EasyEventModel> events = extension.getEvents();
+        if(CollectionUtils.isNotEmpty(events)){
+            return null;
+        }else {
+            return events.stream().max(Comparator.comparing(EasyEventModel::getStart)).map(easyEventModel -> eventLogDataConverter.convert(easyEventModel)).orElse(null);
+        }
+    }
+
     private EasyLocalEventModel getLocalEvent(String eventId) {
         List<EasyLocalEventModel> events = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId));
         ServicesUtil.validateIfSingleResult(events, String.format("No easy event found with id '%s'.", eventId), String.format("More than one events found with id '%s'.", eventId));
@@ -131,5 +145,9 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
 
     public void setEventLogDataConverter(Converter<EasyEventModel, EasyEventLogData> eventLogDataConverter) {
         this.eventLogDataConverter = eventLogDataConverter;
+    }
+
+    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
+        this.easyExtensionService = easyExtensionService;
     }
 }

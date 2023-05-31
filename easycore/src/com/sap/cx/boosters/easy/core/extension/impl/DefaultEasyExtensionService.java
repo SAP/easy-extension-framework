@@ -197,9 +197,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             if (null != parameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(parameters.getUserId()))) {
                 userService.setCurrentUser(userService.getUserForUID(parameters.getUserId()));
             }
-            if (parameters.isInitImpexEnabled()) {
-                extension.getVersion().remove(EasyCoreConstants.INSTALLED);
-            }
+
             List<EasyExtensionTaskResult> deploymentResults = new ArrayList<>();
             deploymentResults.addAll(beforeInstall(extension, parameters));
             deploymentResults.addAll(easyExtensionInstallationTasks.stream().map(task -> task.perform(extension, parameters)).toList());

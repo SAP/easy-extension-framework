@@ -66,7 +66,9 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             prototype.setRepository(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, source.getRepoCode())).get(0));
         }
         setRequires(source, prototype);
-        setVersions(source, prototype);
+        setVersion(source, prototype);
+        setEasyVersion(source, prototype);
+        setRevision(source, prototype);
         setHash(source, prototype);
     }
 
@@ -83,15 +85,22 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
     }
 
-    private void setVersions(EasyExtension source, EasyExtensionModel prototype) {
+    private void setVersion(EasyExtension source, EasyExtensionModel prototype) {
         if (null != source.getVersion()) {
             if (null == prototype.getVersion() || prototype.getVersion().isEmpty()) {
                 prototype.setVersion(new EnumMap<>(ExtensionVersionType.class));
             } else {
                 prototype.setVersion(new EnumMap<>(prototype.getVersion()));
             }
-            source.getVersion().forEach((key, value) -> prototype.getVersion().put(ExtensionVersionType.valueOf(key.toUpperCase()), value));
+            if (source.getVersion() instanceof String version) {
+                prototype.getVersion().put(ExtensionVersionType.AVAILABLE, version);
+            } else if (source.getVersion() instanceof Map<?, ?> versionMap) {
+                versionMap.forEach((key, value) -> prototype.getVersion().put(ExtensionVersionType.valueOf(key.toString().toUpperCase()), value.toString()));
+            }
         }
+    }
+
+    private void setEasyVersion(EasyExtension source, EasyExtensionModel prototype) {
 
         if (null != source.getEasyVersion()) {
             if (null == prototype.getEasyVersion() || prototype.getEasyVersion().isEmpty()) {
@@ -99,8 +108,15 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             } else {
                 prototype.setEasyVersion(new EnumMap<>(prototype.getEasyVersion()));
             }
-            source.getEasyVersion().forEach((key, value) -> prototype.getEasyVersion().put(ExtensionVersionType.valueOf(key.toUpperCase()), value));
+            if (source.getEasyVersion() instanceof String version) {
+                prototype.getEasyVersion().put(ExtensionVersionType.AVAILABLE, version);
+            } else if (source.getEasyVersion() instanceof Map<?, ?> versionMap) {
+                versionMap.forEach((key, value) -> prototype.getEasyVersion().put(ExtensionVersionType.valueOf(key.toString().toUpperCase()), value.toString()));
+            }
         }
+    }
+
+    private void setRevision(EasyExtension source, EasyExtensionModel prototype) {
 
         if (null != source.getRevision()) {
             if (null == prototype.getRevision() || prototype.getRevision().isEmpty()) {
@@ -108,7 +124,11 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             } else {
                 prototype.setRevision(new EnumMap<>(prototype.getRevision()));
             }
-            source.getRevision().forEach((key, value) -> prototype.getRevision().put(ExtensionVersionType.valueOf(key.toUpperCase()), value));
+            if (source.getRevision() instanceof String revision) {
+                prototype.getRevision().put(ExtensionVersionType.AVAILABLE, revision);
+            } else if (source.getRevision() instanceof Map<?, ?> revisionMap) {
+                revisionMap.forEach((key, value) -> prototype.getRevision().put(ExtensionVersionType.valueOf(key.toString().toUpperCase()), value.toString()));
+            }
         }
     }
 
