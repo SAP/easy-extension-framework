@@ -89,7 +89,7 @@ public interface EasyCoreHelper {
      *
      * @return the easy extension
      */
-    EasyExtension parseEasyExtension(File easyExtensionDir) throws IOException;
+    EasyExtension parseEasyExtension(File easyExtensionDir);
 
     /**
      * Checks if the easy extension available at a directory is supported on current deployed easy version
