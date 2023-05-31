@@ -18,7 +18,7 @@ public class EasyExtensionCacheHook extends AbstractEasyExtensionTaskHook {
 
     @Override
     protected boolean canHandleAfter(EasyExtension extension, EasyExtensionActionParameters parameters) {
-        return parameters.isInitImpexEnabled();
+        return !(parameters.isReinstall() || parameters.isStartup() || parameters.isUninstall());
     }
 
     @Override
