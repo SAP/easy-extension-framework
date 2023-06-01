@@ -361,6 +361,18 @@
             </indexes>
         </itemtype>
 
+        <itemtype code="EasyEventRetentionRule" extends="AbstractRetentionRule">
+            <description>The retention rule for easy events</description>
+            <attributes>
+                <attribute qualifier="itemsToRetain" type="java.lang.Integer">
+                    <description>The number of latest events to retain</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Integer.valueOf(3)</defaultvalue>
+                </attribute>
+            </attributes>
+        </itemtype>
+
         <itemtype code="EasyJwtBlackList" generate="true" autocreate="true" >
             <description>Blacklist for easy generated JWTs</description>
             <deployment table="easyjwtblacklist" typecode="22203"/>
