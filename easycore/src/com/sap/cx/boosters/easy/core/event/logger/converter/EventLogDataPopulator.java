@@ -28,6 +28,12 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         target.setType(source.getType().getCode());
         target.setMasterNodeId(source.getMasterNodeId());
         target.setMasterNodeType(source.getMasterNodeType());
+        if(null!=source.getExtension()) {
+            target.setExtensionId(source.getExtension().getId());
+        }
+        if(null!=source.getRepository()) {
+            target.setRepository(source.getRepository().getCode());
+        }
         target.setUserId(source.getUser().getUid());
         target.setStatus(source.getStatus().getCode());
         target.setStartedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(source.getStart()));
