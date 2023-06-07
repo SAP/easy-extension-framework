@@ -104,7 +104,7 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
     public EasyEventLogData getLatestLogs(String repositoryCode, String extensionId) {
         EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
         Collection<EasyEventModel> events = extension.getEvents();
-        if(CollectionUtils.isNotEmpty(events)){
+        if(CollectionUtils.isEmpty(events)){
             return null;
         }else {
             return events.stream().max(Comparator.comparing(EasyEventModel::getStart)).map(easyEventModel -> eventLogDataConverter.convert(easyEventModel)).orElse(null);

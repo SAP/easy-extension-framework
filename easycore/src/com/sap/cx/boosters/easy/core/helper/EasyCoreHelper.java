@@ -132,5 +132,11 @@ public interface EasyCoreHelper {
      * Tells if the checkhash is enabled for easy extension framework.
      * @return true of enabled, false otherwise
      */
-    boolean isEasyCheckHashEnabled();
+    boolean isEasyRepositoryCheckHashEnabled();
+
+    /**
+     * Tells if the checkhash is enabled for easy extension framework.
+     * @return true of enabled, false otherwise
+     */
+    boolean isEasyExtensionCheckHashEnabled();
 }

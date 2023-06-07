@@ -116,7 +116,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
 
     private void setCheckHashValidation(boolean flag) {
         DefaultEasyCoreHelper defaultEasyCoreHelper = (DefaultEasyCoreHelper) easyCoreHelper;
-        defaultEasyCoreHelper.setEasyCheckHashEnabled(flag);
+        defaultEasyCoreHelper.setEasyRepositoryCheckHashEnabled(flag);
     }
 
     @Test
