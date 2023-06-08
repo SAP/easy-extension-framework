@@ -133,7 +133,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             validateRequiredEasyExtensions(extension);
             validateRequiredCommerceExtensions(extension);
         }
-        this.validateHash(extension, validateRepoVersion, validateInstalledVersion);
+        this.validateExtensionHash(extension, validateRepoVersion, validateInstalledVersion);
     }
 
     private static void validateRequiredCommerceExtensions(EasyExtension extension) throws EasyCoreException {
@@ -269,9 +269,9 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         return CollectionUtils.isEmpty(extensions) ? Collections.emptyList() : Converters.convertAll(extensions, extensionModelToEntityConverter);
     }
 
-    private void validateHash(EasyExtension extension, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException {
+    private void validateExtensionHash(EasyExtension extension, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException {
         try {
-            if (easyCoreHelper.isEasyCheckHashEnabled()) {
+            if (easyCoreHelper.isEasyExtensionCheckHashEnabled()) {
                 validateHashForRepositoryVersion(extension, validateRepoVersion);
 
                 validateHashForInstalledVersion(extension, validateInstalledVersion);
