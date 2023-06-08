@@ -73,6 +73,7 @@ const REPOS = [
         orphaned: true,
         thumbnail: 'https://picsum.photos/200',
         description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+        lastEventStatus : "SUCCESS"
       },
     ],
   },

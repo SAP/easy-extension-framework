@@ -229,6 +229,10 @@
 			<description>URL of the documentation for this easy extension.</description>
 			<annotations>@JsonProperty(value="documentation", index=14)</annotations>
 		</property>
+		<property name="lastEventStatus" type="String" equals="true">
+			<description>Indicates status of last event.</description>
+			<annotations>@JsonProperty(value="lastEventStatus", index=15)</annotations>
+		</property>
 	</bean>
 
 	<enum class="com.sap.cx.boosters.easy.core.enums.EasyEventTask">
@@ -290,9 +294,21 @@
 			<description>Status of the task.</description>
 			<annotations>@JsonProperty(value="status", index=1)</annotations>
 		</property>
+		<property name="startedAt" type="String">
+			<description>Status of the task.</description>
+			<annotations>@JsonProperty(value="startedAt", index=2)</annotations>
+		</property>
+		<property name="finishedAt" type="String">
+			<description>Status of the task.</description>
+			<annotations>@JsonProperty(value="finishedAt", index=3)</annotations>
+		</property>
+		<property name="duration" type="String">
+			<description>Status of the task.</description>
+			<annotations>@JsonProperty(value="duration", index=4)</annotations>
+		</property>
 		<property name="logs" type="java.util.List&lt;String>">
 			<description>Logs of the task.</description>
-			<annotations>@JsonProperty(value="logs", index=2)</annotations>
+			<annotations>@JsonProperty(value="logs", index=5)</annotations>
 		</property>
 	</bean>
 

@@ -2,6 +2,7 @@ package com.sap.cx.boosters.easy.core.event.logger;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 
 public interface EasyEventLogger {
 
@@ -19,4 +20,5 @@ public interface EasyEventLogger {
 
     EasyEventLogData getLatestLogs(String repositoryCode, String extensionId);
 
+    EasyEventModel getLatestEvent(String repositoryCode, String extensionId);
 }
