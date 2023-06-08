@@ -59,7 +59,9 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     private String ccv2ExtensionIdentifier;
 
-    private boolean easyCheckHashEnabled;
+    private boolean easyRepositoryCheckHashEnabled;
+
+    private boolean easyExtensionCheckHashEnabled;
 
     @Override
     public String formatVersion(String repositoryVersion, String extensionVersion) {
@@ -254,12 +256,21 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         this.ccv2ExtensionIdentifier = ccv2ExtensionIdentifier;
     }
 
-    public void setEasyCheckHashEnabled(boolean easyCheckHashEnabled) {
-        this.easyCheckHashEnabled = easyCheckHashEnabled;
+    public void setEasyRepositoryCheckHashEnabled(boolean easyRepositoryCheckHashEnabled) {
+        this.easyRepositoryCheckHashEnabled = easyRepositoryCheckHashEnabled;
     }
 
     @Override
-    public boolean isEasyCheckHashEnabled() {
-        return easyCheckHashEnabled;
+    public boolean isEasyRepositoryCheckHashEnabled() {
+        return easyRepositoryCheckHashEnabled;
+    }
+
+    @Override
+    public boolean isEasyExtensionCheckHashEnabled() {
+        return easyExtensionCheckHashEnabled;
+    }
+
+    public void setEasyExtensionCheckHashEnabled(boolean easyExtensionCheckHashEnabled) {
+        this.easyExtensionCheckHashEnabled = easyExtensionCheckHashEnabled;
     }
 }

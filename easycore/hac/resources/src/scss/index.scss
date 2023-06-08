@@ -7,3 +7,8 @@
 .easy-buttons-margin {
   margin: 3px;
 }
+
+#with-bar-dialog::part(header),
+#with-bar-dialog::part(footer) {
+  padding-inline: 0;
+}

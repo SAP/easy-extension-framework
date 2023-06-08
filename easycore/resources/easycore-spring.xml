@@ -20,7 +20,9 @@
     </bean>
 
     <bean id="easyExtensionModelToEntityPopulator"
-          class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator"/>
+          class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator">
+        <property name="easyEventLogger" ref="easyEventLogger"/>
+    </bean>
 
     <bean id="easyExtensionDomainToModelPopulator" class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionDomainToModelPopulator">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
@@ -71,7 +73,8 @@
         <property name="configurationService" ref="configurationService"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
         <property name="ccv2ExtensionIdentifier" value="#{configurationService.configuration.getString('ccv2.extension.identifier', 'ccv2internal')}"/>
-        <property name="easyCheckHashEnabled" value="#{configurationService.configuration.getBoolean('easy.checkhash.enabled', true)}"/>
+        <property name="easyRepositoryCheckHashEnabled" value="#{configurationService.configuration.getBoolean('easy.checkhash.repository.enabled', true)}"/>
+        <property name="easyExtensionCheckHashEnabled" value="#{configurationService.configuration.getBoolean('easy.checkhash.extension.enabled', true)}"/>
     </bean>
 
     <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
