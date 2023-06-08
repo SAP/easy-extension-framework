@@ -4,6 +4,8 @@
 package com.sap.cx.boosters.easy.core.extension.converter;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
@@ -18,6 +20,8 @@ import java.util.Map;
  * This implementation class populates the attributed of {@link EasyExtension} domain from {@link EasyExtensionModel}
  */
 public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtensionModel, EasyExtension> {
+
+    private EasyEventLogger easyEventLogger;
 
     @Override
     public void populate(final EasyExtensionModel source, final EasyExtension prototype) throws ConversionException {
@@ -41,6 +45,14 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         populateRequires(source, prototype);
         populateTags(source, prototype);
         populateAuthors(source, prototype);
+        poplateLastEventStatus(source, prototype);
+    }
+
+    private void poplateLastEventStatus(EasyExtensionModel source, EasyExtension prototype) {
+        var event = easyEventLogger.getLatestEvent(source.getRepository().getCode(), source.getId());
+        if (null != event && event.getStatus() != EasyEventStatusType.RUNNING) {
+            prototype.setLastEventStatus(event.getStatus().getCode());
+        }
     }
 
     private void populateAuthors(EasyExtensionModel source, EasyExtension prototype) {
@@ -62,4 +74,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         }
     }
 
+    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
+        this.easyEventLogger = easyEventLogger;
+    }
 }

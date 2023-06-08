@@ -32,7 +32,7 @@ import java.util.*;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
-import static org.mockito.MockitoAnnotations.initMocks;
+import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
 public class EasyExtensionServiceTest {
@@ -77,9 +77,9 @@ public class EasyExtensionServiceTest {
     private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
 
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
         easyExtensionService = new DefaultEasyExtensionService();
-        initMocks(this);
+        openMocks(this).close();
         easyExtensionService.setEasyExtensionInstallationTasks(Collections.singletonList(task));
         easyExtensionService.setEasyExtensionInstallTaskHooks(Collections.emptyList());
         easyExtensionService.setEasyExtensionUninstallTaskHooks(Collections.emptyList());
@@ -106,7 +106,8 @@ public class EasyExtensionServiceTest {
         when(extensionModelToEntityConverter.convert(extensionModel)).thenReturn(extension);
 
         when(easyCoreHelper.isDeployedOnModelT()).thenReturn(false);
-        when(easyCoreHelper.isEasyCheckHashEnabled()).thenReturn(true);
+        when(easyCoreHelper.isEasyRepositoryCheckHashEnabled()).thenReturn(true);
+        when(easyCoreHelper.isEasyExtensionCheckHashEnabled()).thenReturn(true);
     }
 
     @Test(expected = UnsupportedOperationException.class)
