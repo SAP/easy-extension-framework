@@ -20,7 +20,9 @@
     </bean>
 
     <bean id="easyExtensionModelToEntityPopulator"
-          class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator"/>
+          class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator">
+        <property name="easyEventLogger" ref="easyEventLogger"/>
+    </bean>
 
     <bean id="easyExtensionDomainToModelPopulator" class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionDomainToModelPopulator">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
