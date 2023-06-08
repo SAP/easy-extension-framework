@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.converters;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
+import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -14,6 +15,8 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.converters.Populator;
 import org.junit.Before;
 import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 
 import java.util.Map;
 
@@ -21,6 +24,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.MockitoAnnotations.openMocks;
 
 /**
  * The type Easy extension model to entity converter unit test.
@@ -28,16 +32,21 @@ import static org.mockito.Mockito.mock;
 @UnitTest
 public class EasyExtensionModelToDomainPopulatorUnitTest {
 
+    @InjectMocks
     private Populator<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainPopulator;
 
     private EasyExtensionModel model;
+
+    @Mock
+    private EasyEventLogger easyEventLogger;
 
     /**
      * Sets up.
      */
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
         easyExtensionModelToDomainPopulator = new EasyExtensionModelToDomainPopulator();
+        openMocks(this).close();
         model = mock(EasyExtensionModel.class);
         EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn("testExtension").when(model).getId();
@@ -52,6 +61,7 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
         doReturn("src/test/groovy").when(model).getGroovyTestPath();
         doReturn(repository).when(model).getRepository();
         doReturn("test-repository").when(repository).getCode();
+
     }
 
     /**
