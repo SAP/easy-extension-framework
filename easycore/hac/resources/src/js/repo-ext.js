@@ -128,11 +128,11 @@ export default class RepoExt extends LitElement {
     const ctx = document.querySelector('#contextPathHolder')?.getAttribute('data-contextPath');
     const button = event.target;
     const actionUrl = button.getAttribute('data-url');
-    let logsDialog = document.getElementById('event-log-dialog');
+    let logsDialog = document.getElementById('event-log-dialog-' + this.repoCode);
     if (logsDialog.isOpen()) {
       logsDialog.close();
     }
-    let logsSection = document.getElementById('event-log-dialog-logs-section');
+    let logsSection = document.getElementById('event-log-dialog-logs-section-' + this.repoCode);
     while (logsSection.lastElementChild) {
       logsSection.removeChild(logsSection.lastElementChild);
     }
@@ -187,31 +187,45 @@ export default class RepoExt extends LitElement {
           <ui5-table-column slot="columns"></ui5-table-column>
           <ui5-table-row>
             <ui5-table-cell
-              ><span><b>Event Id</b></span></ui5-table-cell
+            ><span><b>Event Id</b></span></ui5-table-cell
             >
             <ui5-table-cell><span>${eventLogJSONData.eventId}</span></ui5-table-cell>
           </ui5-table-row>
           <ui5-table-row>
             <ui5-table-cell
-              ><span><b>Repository</b></span></ui5-table-cell
+            ><span><b>Repository</b></span></ui5-table-cell
             >
             <ui5-table-cell><span>${eventLogJSONData.repository}</span></ui5-table-cell>
           </ui5-table-row>
+          ${null == eventLogJSONData.repositoryRevision ? html`` : html`
+            <ui5-table-row>
+              <ui5-table-cell
+              ><span><b>Repository Revision</b></span></ui5-table-cell
+              >
+              <ui5-table-cell><span>${eventLogJSONData.repositoryRevision}</span></ui5-table-cell>
+            </ui5-table-row>`}
           <ui5-table-row>
             <ui5-table-cell
-              ><span><b>Extension</b></span></ui5-table-cell
+            ><span><b>Extension</b></span></ui5-table-cell
             >
             <ui5-table-cell><span>${eventLogJSONData.extensionId}</span></ui5-table-cell>
           </ui5-table-row>
+          ${null == eventLogJSONData.extensionVersion ? html`` : html`
+            <ui5-table-row>
+              <ui5-table-cell
+              ><span><b>Extension Version</b></span></ui5-table-cell
+              >
+              <ui5-table-cell><span>${eventLogJSONData.extensionVersion}</span></ui5-table-cell>
+            </ui5-table-row>`}
           <ui5-table-row>
             <ui5-table-cell
-              ><span><b>Type of Event</b></span></ui5-table-cell
+            ><span><b>Type of Event</b></span></ui5-table-cell
             >
             <ui5-table-cell><span>${eventLogJSONData.type}</span></ui5-table-cell>
           </ui5-table-row>
           <ui5-table-row>
             <ui5-table-cell
-              ><span><b>Status</b></span></ui5-table-cell
+            ><span><b>Status</b></span></ui5-table-cell
             >
             <ui5-table-cell>
               <ui5-badge color-scheme="${colorSchemeByStatus[eventLogJSONData.status]}">
@@ -222,31 +236,31 @@ export default class RepoExt extends LitElement {
           </ui5-table-row>
           <ui5-table-row>
             <ui5-table-cell
-              ><span><b>Start Time</b></span></ui5-table-cell
+            ><span><b>Start Time</b></span></ui5-table-cell
             >
             <ui5-table-cell><span>${eventLogJSONData.startedAt}</span></ui5-table-cell>
           </ui5-table-row>
           <ui5-table-row>
             <ui5-table-cell
-              ><span><b>End Time</b></span></ui5-table-cell
+            ><span><b>End Time</b></span></ui5-table-cell
             >
             <ui5-table-cell><span>${eventLogJSONData.finishedAt}</span></ui5-table-cell>
           </ui5-table-row>
           <ui5-table-row>
             <ui5-table-cell
-              ><span><b>User Id</b></span></ui5-table-cell
+            ><span><b>User Id</b></span></ui5-table-cell
             >
             <ui5-table-cell><span>${eventLogJSONData.userId}</span></ui5-table-cell>
           </ui5-table-row>
           <ui5-table-row>
             <ui5-table-cell
-              ><span><b>Master Node Id</b></span></ui5-table-cell
+            ><span><b>Master Node Id</b></span></ui5-table-cell
             >
             <ui5-table-cell><span>${eventLogJSONData.masterNodeId}</span></ui5-table-cell>
           </ui5-table-row>
           <ui5-table-row>
             <ui5-table-cell
-              ><span><b>Master Node Type</b></span></ui5-table-cell
+            ><span><b>Master Node Type</b></span></ui5-table-cell
             >
             <ui5-table-cell><span>${eventLogJSONData.masterNodeType}</span></ui5-table-cell>
           </ui5-table-row>
@@ -255,76 +269,77 @@ export default class RepoExt extends LitElement {
       <ui5-panel width="100%" accessible-role="Complementary" header-text="Node-wise Event Details" class="full-width">
         <ui5-tabcontainer tab-layout="Inline" fixed>
           ${Object.keys(clusterLogs).map(
-            (localEvent) =>
-              html`
-                <ui5-tab text="${localEvent}" design="${designByStatus[clusterLogs[localEvent].status]}">
-                  <ui5-table id="easy-local-event-table">
-                    <ui5-table-column slot="columns"></ui5-table-column>
-                    <ui5-table-column slot="columns"></ui5-table-column>
-                    <ui5-table-row>
-                      <ui5-table-cell
-                        ><span><b>Local Event Id</b></span></ui5-table-cell
-                      >
-                      <ui5-table-cell><span>${clusterLogs[localEvent].localEventId}</span> </ui5-table-cell>
-                    </ui5-table-row>
-                    <ui5-table-row>
-                      <ui5-table-cell
-                        ><span><b>Node Id</b></span></ui5-table-cell
-                      >
-                      <ui5-table-cell><span>${clusterLogs[localEvent].nodeId}</span> </ui5-table-cell>
-                    </ui5-table-row>
-                    <ui5-table-row>
-                      <ui5-table-cell
-                        ><span><b>Node Type</b></span></ui5-table-cell
-                      >
-                      <ui5-table-cell><span>${clusterLogs[localEvent].nodeType}</span> </ui5-table-cell>
-                    </ui5-table-row>
-                    <ui5-table-row>
-                      <ui5-table-cell
-                        ><span><b>Status</b></span></ui5-table-cell
-                      >
-                      <ui5-table-cell>
-                        <ui5-badge color-scheme="${colorSchemeByStatus[clusterLogs[localEvent].status]}">
-                          <ui5-icon name="${badgeIconByStatus[clusterLogs[localEvent].status]}" slot="icon"></ui5-icon>
-                          ${clusterLogs[localEvent].status}
-                        </ui5-badge>
-                      </ui5-table-cell>
-                    </ui5-table-row>
-                    <ui5-table-row>
-                      <ui5-table-cell
-                        ><span><b>Start Time</b></span></ui5-table-cell
-                      >
-                      <ui5-table-cell><span>${clusterLogs[localEvent].startedAt}</span> </ui5-table-cell>
-                    </ui5-table-row>
-                    <ui5-table-row>
-                      <ui5-table-cell
-                        ><span><b>End Time</b></span></ui5-table-cell
-                      >
-                      <ui5-table-cell><span>${clusterLogs[localEvent].finishedAt}</span> </ui5-table-cell>
-                    </ui5-table-row>
-                  </ui5-table>
-                  <ui5-tabcontainer tab-layout="Inline" fixed>
-                    ${Object.keys(clusterLogs[localEvent].taskLogs).map(
-                      (task) =>
-                        html`
-                          <ui5-tab
-                            icon="activities"
-                            additional-text="${clusterLogs[localEvent].taskLogs[task].duration}"
-                            text="${TASK_NAME_MAPPING[task]}"
-                            design="${designByStatus[clusterLogs[localEvent].taskLogs[task].status]}"
+              (localEvent) =>
+                  html`
+                    <ui5-tab text="${localEvent}" design="${designByStatus[clusterLogs[localEvent].status]}">
+                      <ui5-table id="easy-local-event-table">
+                        <ui5-table-column slot="columns"></ui5-table-column>
+                        <ui5-table-column slot="columns"></ui5-table-column>
+                        <ui5-table-row>
+                          <ui5-table-cell
+                          ><span><b>Local Event Id</b></span></ui5-table-cell
                           >
-                            <code>
-                              ${clusterLogs[localEvent].taskLogs[task].logs.map(
-                                (statement) => html` ${statement}
-                                  <br />`
-                              )}
-                            </code>
-                          </ui5-tab>
-                        `
-                    )}
-                  </ui5-tabcontainer>
-                </ui5-tab>
-              `
+                          <ui5-table-cell><span>${clusterLogs[localEvent].localEventId}</span></ui5-table-cell>
+                        </ui5-table-row>
+                        <ui5-table-row>
+                          <ui5-table-cell
+                          ><span><b>Node Id</b></span></ui5-table-cell
+                          >
+                          <ui5-table-cell><span>${clusterLogs[localEvent].nodeId}</span></ui5-table-cell>
+                        </ui5-table-row>
+                        <ui5-table-row>
+                          <ui5-table-cell
+                          ><span><b>Node Type</b></span></ui5-table-cell
+                          >
+                          <ui5-table-cell><span>${clusterLogs[localEvent].nodeType}</span></ui5-table-cell>
+                        </ui5-table-row>
+                        <ui5-table-row>
+                          <ui5-table-cell
+                          ><span><b>Status</b></span></ui5-table-cell
+                          >
+                          <ui5-table-cell>
+                            <ui5-badge color-scheme="${colorSchemeByStatus[clusterLogs[localEvent].status]}">
+                              <ui5-icon name="${badgeIconByStatus[clusterLogs[localEvent].status]}"
+                                        slot="icon"></ui5-icon>
+                              ${clusterLogs[localEvent].status}
+                            </ui5-badge>
+                          </ui5-table-cell>
+                        </ui5-table-row>
+                        <ui5-table-row>
+                          <ui5-table-cell
+                          ><span><b>Start Time</b></span></ui5-table-cell
+                          >
+                          <ui5-table-cell><span>${clusterLogs[localEvent].startedAt}</span></ui5-table-cell>
+                        </ui5-table-row>
+                        <ui5-table-row>
+                          <ui5-table-cell
+                          ><span><b>End Time</b></span></ui5-table-cell
+                          >
+                          <ui5-table-cell><span>${clusterLogs[localEvent].finishedAt}</span></ui5-table-cell>
+                        </ui5-table-row>
+                      </ui5-table>
+                      <ui5-tabcontainer tab-layout="Inline" fixed>
+                        ${Object.keys(clusterLogs[localEvent].taskLogs).map(
+                            (task) =>
+                                html`
+                                  <ui5-tab
+                                      icon="activities"
+                                      additional-text="${clusterLogs[localEvent].taskLogs[task].duration}"
+                                      text="${TASK_NAME_MAPPING[task]}"
+                                      design="${designByStatus[clusterLogs[localEvent].taskLogs[task].status]}"
+                                  >
+                                    <code>
+                                      ${clusterLogs[localEvent].taskLogs[task].logs.map(
+                                          (statement) => html` ${statement}
+                                          <br/>`
+                                      )}
+                                    </code>
+                                  </ui5-tab>
+                                `
+                        )}
+                      </ui5-tabcontainer>
+                    </ui5-tab>
+                  `
           )}
         </ui5-tabcontainer>
       </ui5-panel>
@@ -332,7 +347,7 @@ export default class RepoExt extends LitElement {
   }
 
   closeDialog() {
-    let logsDialog = document.getElementById('event-log-dialog');
+    let logsDialog = document.getElementById('event-log-dialog-' + this.repoCode);
     logsDialog.close();
   }
 
@@ -432,8 +447,8 @@ export default class RepoExt extends LitElement {
           </ui5-table-row>`
         )}
       </ui5-table>
-      <ui5-dialog id="event-log-dialog" draggable resizable>
-        <div id="event-log-dialog-logs-section"></div>
+      <ui5-dialog id="event-log-dialog-${this.repoCode}" draggable resizable>
+        <div id="event-log-dialog-logs-section-${this.repoCode}"></div>
         <div slot="footer" class="dialog-footer">
           <div style="flex: 1;"></div>
           <ui5-button design="Transparent" id="with-bar-close" slot="endContent" icon="decline" tooltip="Close" @click=${this.closeDialog}>Close </ui5-button>
