@@ -291,6 +291,14 @@
                     <description>The node id for cluster node where event was triggered.</description>
                     <persistence type="property"/>
                 </attribute>
+                <attribute qualifier="repositoryRevision" type="java.lang.String">
+                    <description>The revision of extension's repository on what this event was triggered.</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="extensionVersion" type="java.lang.String">
+                    <description>The version of extension on what this event was triggered.</description>
+                    <persistence type="property"/>
+                </attribute>
                 <attribute qualifier="masterNodeType" type="java.lang.String">
                     <description>The node type for cluster node where event was triggered.</description>
                     <persistence type="property"/>

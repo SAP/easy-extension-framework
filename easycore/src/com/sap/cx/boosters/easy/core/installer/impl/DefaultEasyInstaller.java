@@ -7,11 +7,13 @@ package com.sap.cx.boosters.easy.core.installer.impl;
 import com.sap.cx.boosters.easy.core.cloudstorage.CloudStorageSynchronizer;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
@@ -195,12 +197,24 @@ public class DefaultEasyInstaller implements EasyInstaller {
         easyEvent.setType(type);
         setNodeInfo(easyEvent);
         if (null != extensionId) {
-            easyEvent.setExtension(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repository.getCode(), extensionId));
+            var extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repository.getCode(), extensionId);
+            easyEvent.setExtension(extension);
+            populateRevisionAndVersionForEvent(type, easyEvent, extension);
         }
         easyEvent.setStart(new Date());
         easyEvent.setUser(userService.getCurrentUser());
         modelService.save(easyEvent);
         return easyEvent;
+    }
+
+    private void populateRevisionAndVersionForEvent(EasyEventTypeEnum type, EasyEventModel easyEvent, EasyExtensionModel extension) {
+        if(type == EasyEventTypeEnum.UNINSTALL_EXTENSION || type == EasyEventTypeEnum.REINSTALL_EXTENSION){
+            easyEvent.setRepositoryRevision(extension.getRevision().get(ExtensionVersionType.INSTALLED));
+            easyEvent.setExtensionVersion(extension.getVersion().get(ExtensionVersionType.INSTALLED));
+        }else {
+            easyEvent.setRepositoryRevision(extension.getRevision().get(ExtensionVersionType.AVAILABLE));
+            easyEvent.setExtensionVersion(extension.getVersion().get(ExtensionVersionType.AVAILABLE));
+        }
     }
 
     @Override
