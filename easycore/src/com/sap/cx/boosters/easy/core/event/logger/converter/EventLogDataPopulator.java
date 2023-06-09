@@ -16,7 +16,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEventLogData> {
 
@@ -28,6 +31,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         target.setType(source.getType().getCode());
         target.setMasterNodeId(source.getMasterNodeId());
         target.setMasterNodeType(source.getMasterNodeType());
+        populateVersionAndRevision(source, target);
         if(null!=source.getExtension()) {
             target.setExtensionId(source.getExtension().getId());
         }
@@ -41,6 +45,11 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
             target.setFinishedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(source.getEnd()));
         }
         populateClusterEventLogData(source, target);
+    }
+
+    private void populateVersionAndRevision(EasyEventModel source, EasyEventLogData target) {
+        target.setRepositoryRevision(source.getRepositoryRevision());
+        target.setExtensionVersion(source.getExtensionVersion());
     }
 
     private void populateClusterEventLogData(EasyEventModel source, EasyEventLogData target) {

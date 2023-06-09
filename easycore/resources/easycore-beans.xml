@@ -330,37 +330,45 @@
 			<description>Extension id for the event.</description>
 			<annotations>@JsonProperty(value="extensionId", index=3)</annotations>
 		</property>
+		<property name="extensionVersion" type="String">
+			<description>Extension version.</description>
+			<annotations>@JsonProperty(value="extensionVersion", index=4)</annotations>
+		</property>
 		<property name="repository" type="String">
 			<description>Repository Code for the event.</description>
-			<annotations>@JsonProperty(value="repository", index=4)</annotations>
+			<annotations>@JsonProperty(value="repository", index=5)</annotations>
+		</property>
+		<property name="repositoryRevision" type="String">
+			<description>Repository revision.</description>
+			<annotations>@JsonProperty(value="repositoryRevision", index=6)</annotations>
 		</property>
 		<property name="status" type="String">
 			<description>Status of the event.</description>
-			<annotations>@JsonProperty(value="status", index=5)</annotations>
+			<annotations>@JsonProperty(value="status", index=7)</annotations>
 		</property>
 		<property name="startedAt" type="String">
 			<description>Time when the event processing was started.</description>
-			<annotations>@JsonProperty(value="startedAt", index=6)</annotations>
+			<annotations>@JsonProperty(value="startedAt", index=8)</annotations>
 		</property>
 		<property name="finishedAt" type="String">
 			<description>Time when the event processing was finished.</description>
-			<annotations>@JsonProperty(value="finishedAt", index=7)</annotations>
+			<annotations>@JsonProperty(value="finishedAt", index=9)</annotations>
 		</property>
 		<property name="userId" type="String">
 			<description>User Id of the user who initiated this event.</description>
-			<annotations>@JsonProperty(value="userId", index=8)</annotations>
+			<annotations>@JsonProperty(value="userId", index=10)</annotations>
 		</property>
 		<property name="masterNodeId" type="String">
 			<description>The node where the event was initiated.</description>
-			<annotations>@JsonProperty(value="masterNodeId", index=9)</annotations>
+			<annotations>@JsonProperty(value="masterNodeId", index=11)</annotations>
 		</property>
 		<property name="masterNodeType" type="String">
 			<description>The node where the event was initiated.</description>
-			<annotations>@JsonProperty(value="masterNodeType", index=10)</annotations>
+			<annotations>@JsonProperty(value="masterNodeType", index=12)</annotations>
 		</property>
 		<property name="clusterLogData" type="java.util.Map&lt;String, com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData>">
 			<description>unique identifier of the event.</description>
-			<annotations>@JsonProperty(value="clusterLogData", index=11)</annotations>
+			<annotations>@JsonProperty(value="clusterLogData", index=13)</annotations>
 		</property>
 	</bean>
 
