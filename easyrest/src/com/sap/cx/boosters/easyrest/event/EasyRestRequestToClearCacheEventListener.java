@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easyrest.cache.EasyRestExecutionCacheManager;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
+import de.hybris.platform.servicelayer.exceptions.ModelLoadingException;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,8 +41,12 @@ public class EasyRestRequestToClearCacheEventListener extends AbstractEventListe
 	
 		final var pk = event.getPk();
 		LOG.debug("Invalidate easyRestCacheRegion for pk {}", pk);
-		EasyRestModel easyRest = modelService.get(pk);
-		easyRestExecutionCacheManager.removeCache(easyRest);
+        try {
+            EasyRestModel easyRest = modelService.get(pk);
+            easyRestExecutionCacheManager.removeCache(easyRest);
+        }catch (ModelLoadingException exception) {
+            LOG.debug("No easy rest model found for the pk '{}'", pk, exception);
+        }
 	}
     
     public void setCacheRegionProvider(final CacheRegionProvider cacheRegionProvider)
