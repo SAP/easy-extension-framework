@@ -31,10 +31,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.StringReader;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.DEPLOYMENT;
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.GENERIC_ITEM;
@@ -82,8 +79,8 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
                         commonI18NService.getLocaleForIsoCode(nameJSONObject.get(EasytypeConstants.LANG).toString()));
             });
 
-            itemType.setAutocreate(Boolean.valueOf(itemTypeJSON.get(TypeManagerManagedModel.AUTOCREATE).toString()));
-            itemType.setGenerate(Boolean.valueOf(itemTypeJSON.get(TypeManagerManagedModel.GENERATE).toString()));
+            itemType.setAutocreate(getModifierValue(itemTypeJSON.get(TypeManagerManagedModel.AUTOCREATE), false));
+            itemType.setGenerate(getModifierValue(itemTypeJSON.get(TypeManagerManagedModel.GENERATE), false));
 
             Object superTypeProperty = itemTypeJSON.get(ComposedTypeModel.SUPERTYPE);
             String superTypeCode = GENERIC_ITEM;
@@ -221,7 +218,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         if (null == object) {
             return defaultValue;
         } else {
-            return Boolean.valueOf(object.toString());
+            return Boolean.parseBoolean(object.toString());
         }
     }
 
@@ -288,7 +285,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         valuesMap.put(EasySQLGeneratorImpl.TYPECODE, deploymentJSON.get(EasytypeConstants.TYPECODE).toString());
         valuesMap.put(EasySQLGeneratorImpl.NAME, String.format("%s_%s", EasytypeConstants.EXTENSIONNAME,
                 itemTypeJSON.get(TypeModel.CODE).toString()));
-        valuesMap.put(EasySQLGeneratorImpl.PROPSTABLENAME, deploymentJSON.get("propstable").toString());
+        valuesMap.put(EasySQLGeneratorImpl.PROPSTABLENAME, Objects.requireNonNullElse(deploymentJSON.get("propstable"), "props").toString());
 
         return easySQLGenerator.generateYDeploymentsInsertSQL(valuesMap);
     }
