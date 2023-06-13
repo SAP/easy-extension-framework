@@ -136,6 +136,20 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         this.validateExtensionHash(extension, validateRepoVersion, validateInstalledVersion);
     }
 
+    @Override
+    public void validateUnInstallation(EasyExtension extension) throws EasyCoreException {
+        validateDependents(extension);
+        this.validateExtensionHash(extension, false, true);
+    }
+
+    private void validateDependents(EasyExtension extension) throws EasyCoreException {
+        if (this.getInstalledExtensions().stream().map(EasyExtension::getRequires).filter(MapUtils::isNotEmpty)
+                .filter(requires -> requires.containsKey("easy")).map(requires -> requires.get("easy"))
+                .anyMatch(dependencies -> dependencies.contains(String.format("%s:%s", extension.getGroupId(), extension.getId())))) {
+            throw new EasyCoreException("This extension has dependent installed extensions, can't uninstall it. Please uninstall dependent extensions before installing it.");
+        }
+    }
+
     private static void validateRequiredCommerceExtensions(EasyExtension extension) throws EasyCoreException {
         if (MapUtils.isNotEmpty(extension.getRequires()) && extension.getRequires().containsKey(EasyCoreConstants.COMMERCE)) {
             List<String> deployedCommerceExtensions = Registry.getCurrentTenant().getTenantSpecificExtensionNames();
@@ -170,6 +184,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     @Override
     public void validateInstallation(String repoCode, String id, boolean validatePrerequisites, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException {
         this.validateInstallation(this.getExtensionByRepositoryCodeAndExtensionId(repoCode, id), validatePrerequisites, validateRepoVersion, validateInstalledVersion);
+    }
+
+    @Override
+    public void validateUnInstallation(String repoCode, String id) throws EasyCoreException {
+        this.validateUnInstallation(this.getExtensionByRepositoryCodeAndExtensionId(repoCode, id));
     }
 
     private static void throwEasyDisabledException() {
@@ -225,6 +244,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             validateParameterNotNullStandardMessage(EXTENSION, extension);
             validateParameterNotNullStandardMessage(PARAMETERS, parameters);
             LOG.info("Uninstalling Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
+            this.validateUnInstallation(extension);
             List<EasyExtensionTaskResult> taskResults = new ArrayList<>();
             taskResults.addAll(beforeUninstall(extension, parameters));
             taskResults.addAll(easyExtensionUninstallationTasks.stream().map(task -> task.perform(extension,
