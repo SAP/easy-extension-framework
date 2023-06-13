@@ -438,6 +438,7 @@ public class EasyExtensionServiceTest {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
         when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
+        when(easyExtensionGenericDao.find(anyMap(), any(SortParameters.class))).thenReturn(Collections.emptyList());
         easyExtensionService.uninstallExtension(extension, parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
     }
@@ -502,6 +503,7 @@ public class EasyExtensionServiceTest {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
         when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
+        when(easyExtensionGenericDao.find(anyMap(), any(SortParameters.class))).thenReturn(Collections.emptyList());
         easyExtensionService.uninstallExtension(extension.getRepoCode(), extension.getId(), parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
     }
