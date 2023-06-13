@@ -434,10 +434,12 @@ public class EasyExtensionServiceTest {
     }
 
     @Test
-    public void uninstallExtension() throws EasyCoreException {
+    public void uninstallExtension() throws EasyCoreException, IOException, NoSuchAlgorithmException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
         when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
+        when(easyExtensionGenericDao.find(anyMap(), any(SortParameters.class))).thenReturn(Collections.emptyList());
+        validateHashSuccessfully();
         easyExtensionService.uninstallExtension(extension, parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
     }
@@ -498,10 +500,12 @@ public class EasyExtensionServiceTest {
     }
 
     @Test
-    public void uninstallExtensionWithRepoCodeExtensionIdAndParametersArguments() throws EasyCoreException {
+    public void uninstallExtensionWithRepoCodeExtensionIdAndParametersArguments() throws EasyCoreException, IOException, NoSuchAlgorithmException {
         when(easyCoreHelper.easyEnabled()).thenReturn(true);
         when(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(any())).thenReturn(true);
         when(task.perform(extension, parameters)).thenReturn(EasyExtensionTaskResult.SUCCESS);
+        when(easyExtensionGenericDao.find(anyMap(), any(SortParameters.class))).thenReturn(Collections.emptyList());
+        validateHashSuccessfully();
         easyExtensionService.uninstallExtension(extension.getRepoCode(), extension.getId(), parameters);
         verify(task, atLeastOnce()).perform(extension, parameters);
     }

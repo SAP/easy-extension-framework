@@ -52,13 +52,19 @@ public class DefaultEasyInstaller implements EasyInstaller {
      */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyInstaller.class);
 
-    /** The constant PROCESSING_EVENT */
+    /**
+     * The constant PROCESSING_EVENT
+     */
     private static final String PROCESSING_EVENT = "Processing event '{}' ";
 
-    /** The constant PROCESSED_EVENT */
+    /**
+     * The constant PROCESSED_EVENT
+     */
     private static final String PROCESSED_EVENT = "Processed event '{}' ";
 
-    /** The constant ERROR_OCCURRED */
+    /**
+     * The constant ERROR_OCCURRED
+     */
     private static final String ERROR_OCCURRED = "Error occurred";
 
     /**
@@ -208,10 +214,10 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     private void populateRevisionAndVersionForEvent(EasyEventTypeEnum type, EasyEventModel easyEvent, EasyExtensionModel extension) {
-        if(type == EasyEventTypeEnum.UNINSTALL_EXTENSION || type == EasyEventTypeEnum.REINSTALL_EXTENSION){
+        if (type == EasyEventTypeEnum.UNINSTALL_EXTENSION || type == EasyEventTypeEnum.REINSTALL_EXTENSION) {
             easyEvent.setRepositoryRevision(extension.getRevision().get(ExtensionVersionType.INSTALLED));
             easyEvent.setExtensionVersion(extension.getVersion().get(ExtensionVersionType.INSTALLED));
-        }else {
+        } else {
             easyEvent.setRepositoryRevision(extension.getRevision().get(ExtensionVersionType.AVAILABLE));
             easyEvent.setExtensionVersion(extension.getVersion().get(ExtensionVersionType.AVAILABLE));
         }
@@ -296,6 +302,9 @@ public class DefaultEasyInstaller implements EasyInstaller {
         if (eventType == EasyEventTypeEnum.INSTALL_EXTENSION) {
             easyRepositoryService.validateRepositoryHash(repository);
             easyExtensionService.validateInstallation(repositoryCode, extensionId, true, true, false);
+        }
+        if (eventType == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
+            easyExtensionService.validateUnInstallation(repositoryCode, extensionId);
         } else {
             easyExtensionService.validateInstallation(repositoryCode, extensionId, false, false, true);
         }

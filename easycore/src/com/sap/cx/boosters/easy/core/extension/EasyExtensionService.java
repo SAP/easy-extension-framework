@@ -30,6 +30,8 @@ public interface EasyExtensionService {
      */
     void installExtensions(List<EasyExtension> extensions, EasyExtensionActionParameters parameters);
 
+    void validateUnInstallation(String repoCode, String id) throws EasyCoreException;
+
     /**
      * Installs an extension.
      *
@@ -95,6 +97,8 @@ public interface EasyExtensionService {
      * @throws EasyCoreException if validation fails
      */
     void validateInstallation(EasyExtension extension, boolean validatePrerequisites, boolean validateRepoVersion, boolean validateInstalledVersion) throws EasyCoreException;
+
+    void validateUnInstallation(EasyExtension extension) throws EasyCoreException;
 
     /**
      * Validates the extension installation
