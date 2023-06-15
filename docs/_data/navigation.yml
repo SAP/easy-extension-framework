@@ -1,0 +1,41 @@
+# main links
+main:
+    - title: Feedback
+      url: /
+    - title: Support
+      url: /#how-to-obtain-support
+    - title: Version 0.2
+      url: /release-information/
+
+# sidebar menu
+docs:
+    - title: Home
+      url: /
+      children:
+          - title: "Release Information ➢"
+            url: /release-information/
+            subchildren:
+                - title: "Pre-Release Information"
+                  url: /pre-release-information/
+                - title: "Feature Compatibility"
+                  url: /feature-release-versions/
+                - title: "Updating to Version 0.2 ➢"
+                  url: /updating-to-version-0.2/
+                  underchildren:
+                      - title: "Technical Changes in Easy 0.2"
+                        url: /changes-version-0.2/
+                - title: "Known Issues"
+                  url: /known-issues/
+          - title: "Easy FAQ"
+            url: /easy-faq/
+
+
+    - title: Easy Core
+      url: /easy-core/
+      children:
+          - title: "Installation"
+            url: /installing-easy-extension-framework/              
+          - title: "Easy Extension"
+            url: /easy-extension/
+          - title: "Advanced Properties"
+            url: /advanced-properties/
