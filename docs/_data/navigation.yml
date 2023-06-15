@@ -28,7 +28,8 @@ docs:
     - title: Getting Started
       url: /getting-started/
       children:
-
+          - title: "Developer Guide ➢"
+            url: /developer-guide/
 
     - title: Easy Core
       url: /easy-core/
