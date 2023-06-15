@@ -13,7 +13,7 @@ Imagine the freedom and agility of being able to swiftly deploy small changes to
 
 ## Private Preview
 
-This project is not released Open Source yet. At this stage, this is in Private Preview for Early Adopters so we can collect internal feedback and mature the solution.
+At this stage, this project is still in Private Preview for Early Adopters so we can collect internal feedback and mature the solution. The project is not released Open Source yet. DO NOT SHARE THIS LINK EXTERNALLY.
 
 This repository is only available to SAP employees who have linked their github.com personal account with their SAP identity and joined the SAP organizations on GitHub.
 
