@@ -27,11 +27,11 @@ This repository is only available to SAP employees who have linked their github.
 
 If you are new to Easy, we highly recommend starting your journey by exploring the comprehensive [Easy Core documentation](/docs/easycore/README.md).
 
-Once you have gained a solid understanding of Easy's concepts and principles, the next step is to install Easy and deploy your first extension, the demo Easy extension from our sample repository located at [[https://github.tools.sap/cx-boosters/easy-extension-samples](https://github.com/SAP-samples/easy-extension-samples)].
+Once you have gained a solid understanding of Easy's concepts and principles, the next step is to install Easy and deploy your first extension, the demo Easy extension from our sample repository located at [https://github.tools.sap/cx-boosters/easy-extension-samples](https://github.com/SAP-samples/easy-extension-samples).
 
 ## Tutorial
 
-In this tutorial, we will guide you through the process of creating an Easy extension: https://github.tools.sap/cx-boosters/easy-extension-samples/tree/main/easy-tutorial-step1.
+In this tutorial, we will guide you through the process of creating and developing a complete Easy extension: https://github.tools.sap/cx-boosters/easy-extension-samples/tree/main/easy-tutorial-step1.
 
 ## Enabler for microservices architecture with SAP BTP, Kyma Runtime
 
