@@ -1,8 +1,6 @@
 # main links
 main:
-    - title: Feedback
-      url: /
-    - title: Support
+    - title: Feedback & Support
       url: /#how-to-obtain-support
     - title: Version 0.2
       url: /release-information/
@@ -32,6 +30,36 @@ docs:
 
     - title: Easy Core
       url: /easy-core/
+      children:
+          - title: "Installation"
+            url: /installing-easy-extension-framework/              
+          - title: "Easy Extension"
+            url: /easy-extension/
+          - title: "Advanced Properties"
+            url: /advanced-properties/
+
+    - title: Easy Rest
+      url: /easy-rest/
+      children:
+          - title: "Installation"
+            url: /installing-easy-extension-framework/              
+          - title: "Easy Extension"
+            url: /easy-extension/
+          - title: "Advanced Properties"
+            url: /advanced-properties/
+
+    - title: Easy Type
+      url: /easy-type/
+      children:
+          - title: "Installation"
+            url: /installing-easy-extension-framework/              
+          - title: "Easy Extension"
+            url: /easy-extension/
+          - title: "Advanced Properties"
+            url: /advanced-properties/
+            
+    - title: Easy Backoffice
+      url: /easy-backoffice/
       children:
           - title: "Installation"
             url: /installing-easy-extension-framework/              
