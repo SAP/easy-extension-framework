@@ -56,5 +56,5 @@ Please refer to the [easy extension samples](https://github.tools.sap/cx-booster
 - [Easy Type issues](https://github.tools.sap/cx-boosters/easy-extensibility-framework/labels/easytype)
 
 ## Raising an issue related to easy type
-1. Create a [new issue in github](https://github.tools.sap/cx-boosters/easy-extensibility-framework/issues/new)
+1. Create a [new issue in github](../../issues/new)
 2. Assign `easytype` label to the issue.
