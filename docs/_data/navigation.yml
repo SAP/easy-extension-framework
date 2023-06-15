@@ -13,10 +13,8 @@ docs:
           - title: "Release Information ➢"
             url: /release-information/
             subchildren:
-                - title: "Pre-Release Information"
-                  url: /pre-release-information/
-                - title: "Feature Compatibility"
-                  url: /feature-release-versions/
+                - title: "Release Compatibility"
+                  url: /release-compatibiltiy/
                 - title: "Updating to Version 0.2 ➢"
                   url: /updating-to-version-0.2/
                   underchildren:
@@ -27,6 +25,10 @@ docs:
           - title: "Easy FAQ"
             url: /easy-faq/
 
+    - title: Getting Started
+      url: /getting-started/
+      children:
+        
 
     - title: Easy Core
       url: /easy-core/
@@ -57,7 +59,7 @@ docs:
             url: /easy-extension/
           - title: "Advanced Properties"
             url: /advanced-properties/
-            
+
     - title: Easy Backoffice
       url: /easy-backoffice/
       children:
