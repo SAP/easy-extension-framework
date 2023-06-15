@@ -11,6 +11,12 @@ Easy comes to the rescue with its primary goal of boosting development productiv
 The same approach can be applied to deploy changes on SAP Commerce Cloud, enabling the deployment of an Easy extension in a matter of minutes.
 Imagine the freedom and agility of being able to swiftly deploy small changes to your production environment on SAP Commerce Cloud.
 
+## Private Preview
+
+This project is not released Open Source yet. At this stage, this is in Private Preview for Early Adopters so we can collect internal feedback and mature the solution.
+
+This repository is only available to SAP employees who have linked their github.com personal account with their SAP identity and joined the SAP organizations on GitHub.
+
 ## Getting started
 
 **Easy** repository contains the following building blocks:
@@ -21,7 +27,7 @@ Imagine the freedom and agility of being able to swiftly deploy small changes to
 
 If you are new to Easy, we highly recommend starting your journey by exploring the comprehensive [Easy Core documentation](/docs/easycore/README.md).
 
-Once you have gained a solid understanding of Easy's concepts and principles, the next step is to install Easy and deploy your first extension, the demo Easy extension from our sample repository located at https://github.tools.sap/cx-boosters/easy-extension-samples.
+Once you have gained a solid understanding of Easy's concepts and principles, the next step is to install Easy and deploy your first extension, the demo Easy extension from our sample repository located at [https://github.tools.sap/cx-boosters/easy-extension-samples](https://github.com/SAP-samples/easy-extension-samples).
 
 ## Enabler for microservices architecture with SAP BTP, Kyma Runtime
 
