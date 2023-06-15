@@ -1,0 +1,51 @@
+# JAVA GENERATED FILES #
+*.class
+*.number
+# IDE FILES #
+*.classpath.bak
+*.springBeans
+*.springBeans.new
+.idea
+hybris4intellij.properties
+eclipsebin*
+
+#Hybris Installer Related
+installer/*
+
+# HYBRIS GENERATED FILES #
+pom.xml
+build.xml
+hmc.xsd
+beans.xsd
+items.xsd
+extensioninfo.xsd
+*platformhome.properties
+*hmc.jar
+*_bof.jar
+*-testclasses.xml
+*-webtestclasses.xml
+*-hmctestclasses.xml
+*-hactestclasses.xml
+**classes/
+**gensrc/
+**eclipsebin/
+**dist/
+lib
+# IDE
+.idea
+.classpath.bak
+.springBeans
+.DS_Store
+# SONAR
+.scannerwork
+# GRADLE BUILD
+.gradle
+build
+# HYBRIS PLATFORM FILES
+hybris/bin/platform
+hybris/bin/modules
+hybris/config/licence/installedSaplicenses.properties
+hybris/data
+hybris/log
+hybris/roles
+hybris/temp

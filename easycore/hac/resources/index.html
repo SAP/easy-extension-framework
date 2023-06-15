@@ -1,0 +1,30 @@
+<!--
+  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+  -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <base href="/">
+    <link href="static/css/bootstrap.min.css" rel="stylesheet" type="text/css" >
+    <link href='static/css/css_variables.css'rel='stylesheet' type="text/css" >
+    <link href='static/css/sap_fiori_3.css' rel='stylesheet' type="text/css" >
+    <link href='static/css/fundamental-styles.css' rel='stylesheet' type="text/css" >
+    <link id="contextPathHolder" data-contextPath="/hac"/>
+    <link rel="stylesheet" type="text/css" href="static/css/index.css">
+
+    <script src="static/bundle.js"></script>
+  </head>
+
+  <body>
+    <div class="prepend-top span-17 colborder" id="content" data-firstFree="2">
+      <button id="toggleSidebarButton">&gt;</button>
+      <div class="marginLeft marginBottom">
+        <h2>Repositories</h2>
+        <repo-tabs repoUrl="/easyhac/repositories/list"></repo-tabs>
+      </div>
+    </div>
+  </body>
+</html>

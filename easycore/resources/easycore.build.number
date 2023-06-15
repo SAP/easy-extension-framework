@@ -1,0 +1,11 @@
+#Ant properties
+#Fri May 24 12:48:50 UTC 2019
+version.api=2211
+vendor=SAP
+group.id=com.sap.cx.boosters.easy
+name=easycore
+description=easycore
+builddate=23040424 1248
+releasedate=23040424 1248
+version=0.2
+module.name=easy-extensibility-framework

@@ -1,0 +1,276 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
+package com.sap.cx.boosters.easy.core.helper.impl;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import de.hybris.bootstrap.config.ConfigUtil;
+import de.hybris.platform.core.Registry;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
+import de.hybris.platform.util.Utilities;
+import org.apache.commons.codec.digest.MessageDigestAlgorithms;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.util.DigestUtils;
+
+import javax.validation.constraints.NotBlank;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.*;
+import java.util.stream.Stream;
+
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.*;
+
+/**
+ * The default implementation of {@link EasyCoreHelper} to support following utilities:
+ * <ul>
+ *     <li>format the version from repository version and extension version</li>
+ *     <li>get the path of installation directory for an easy extension</li>
+ *     <li>get the path of base data directory</li>
+ *     <li>get the path of available version directory for an easy extension</li>
+ *     <li>get the path of repository directory for an easy extension</li>
+ *     <li>identify if a directory is an easy extension</li>
+ *     <li>parse easy extension from a directory</li>
+ *     <li>parse easy extension from a repository</li>
+ *     <li>sanitize a string to make it alphanumeric</li>
+ * </ul>
+ */
+public class DefaultEasyCoreHelper implements EasyCoreHelper {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyCoreHelper.class);
+
+    private ConfigurationService configurationService;
+
+    private DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao;
+
+    private String ccv2ExtensionIdentifier;
+
+    private boolean easyRepositoryCheckHashEnabled;
+
+    private boolean easyExtensionCheckHashEnabled;
+
+    @Override
+    public String formatVersion(String repositoryVersion, String extensionVersion) {
+        String formattedVersion;
+        if (StringUtils.contains(extensionVersion, "@")) {
+            formattedVersion = extensionVersion;
+        } else {
+            if (StringUtils.isEmpty(repositoryVersion)) {
+                formattedVersion = extensionVersion;
+            } else {
+                formattedVersion = String.format("%s@%s", extensionVersion, repositoryVersion);
+            }
+        }
+        return formattedVersion;
+    }
+
+    @Override
+    public String getInstallationDirectory(EasyExtension easyExtension) {
+        return Path.of(getBaseDataDirectory(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
+                sanitize(easyExtension.getRepoCode()),
+                getExtensionPath(easyExtension, getInstallationRevision(easyExtension))).toString();
+    }
+
+    private String getBaseDataDirectory() {
+        return Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath();
+    }
+
+    @Override
+    public String getAvailableVersionDirectory(EasyExtension easyExtension) {
+        return Path.of(getBaseDataDirectory(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
+                sanitize(easyExtension.getRepoCode()), getExtensionPath(easyExtension, getValue(easyExtension.getRevision(), AVAILABLE))).toString();
+    }
+
+    private String getValue(Object object, String key) {
+        if (object == null) {
+            return null;
+        } else if (object instanceof String value) {
+            return value;
+        } else if (object instanceof Map<?, ?> map && map.containsKey(key)) {
+            return map.get(key).toString();
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public String getRepositoryDirectory(EasyExtension easyExtension) {
+        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE,
+                easyExtension.getRepoCode()));
+        return Path.of(getRepositoryBaseDirectory(), repositories.get(0).getLocation(), easyExtension.getPath()).toString();
+    }
+
+    /**
+     * Returns root easy-extensions absolute path.
+     *
+     * @return Returns root easy-extensions absolute path.
+     */
+    @Override
+    public String getRepositoryBaseDirectory() {
+        final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
+        final File tmpDir = new File(platformTempDir, EasyCoreConstants.EASY_EXTENSIONS_DIR);
+        if (!tmpDir.isDirectory() && !tmpDir.mkdirs() && LOG.isWarnEnabled()) {
+            LOG.warn(String.format("Failed to create base directory '%s'.", tmpDir.getAbsolutePath()));
+        }
+
+        return tmpDir.getAbsolutePath();
+    }
+
+    @Override
+    public boolean isEasyExtension(File easyExtensionDir) {
+        if (easyExtensionDir.isHidden() || OBJECTS.equals(easyExtensionDir.getName())) {
+            return false;
+        }
+
+        final var easyExtensionJsonFile = new File(easyExtensionDir, EASY_JSON_FILENAME);
+        if (easyExtensionJsonFile.exists() && easyExtensionJsonFile.isFile()) {
+            return true;
+        }
+        LOG.info("File 'easy.json' is missing in directory '{}'. Ignoring it.", easyExtensionDir.getName());
+        return false;
+    }
+
+    @Override
+    public List<EasyExtension> parseEasyExtensions(final EasyRepositoryModel repository) throws EasyCoreException {
+        try (Stream<Path> paths = Files.list(Path.of(getRepositoryBaseDirectory(), repository.getLocation()))) {
+            List<File> easyJSONList = paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).toList();
+            List<EasyExtension> easyExtensions = new ArrayList<>();
+            for (File file : easyJSONList) {
+                var extension = this.parseEasyExtension(file);
+                if (null != extension) {
+                    easyExtensions.add(extension);
+                }
+            }
+            return easyExtensions;
+        } catch (IOException exception) {
+            throw new EasyCoreException("Unable to list easy extensions...", exception);
+        }
+    }
+
+    @Override
+    public EasyExtension parseEasyExtension(File easyExtensionDir) {
+        EasyExtension extension = null;
+        try {
+            extension = new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
+            extension.setPath(String.format("/%s", easyExtensionDir.getName()));
+        } catch (Exception exception) {
+            LOG.error("Could not parse easy extension from directory '{}'. Ignoring it...", easyExtensionDir.getName(), exception);
+        }
+        return extension;
+    }
+
+    @Override
+    public boolean isExtensionSupportedWithDeployedEasyVersion(EasyExtension extension) {
+        if (configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
+            String[] supportedEasyVersions = configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
+                    ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion()).split(",");
+            return List.of(supportedEasyVersions).contains(getValue(extension.getEasyVersion(), AVAILABLE));
+        } else {
+            return true;
+        }
+    }
+
+    /**
+     * Easy enabled boolean.
+     *
+     * @return the boolean
+     */
+    @Override
+    public boolean easyEnabled() {
+        return configurationService.getConfiguration().getBoolean(EASY_ENABLED, true);
+    }
+
+    private String getInstallationRevision(EasyExtension easyExtension) {
+        String revision = getValue(easyExtension.getRevision(), INSTALLED);
+        return revision == null ? getValue(easyExtension.getRevision(), AVAILABLE) : revision;
+    }
+
+    private String getExtensionPath(EasyExtension easyExtension, String revision) {
+        return Path.of(revision, easyExtension.getPath()).toString();
+    }
+
+    @Override
+    public String sanitize(@NotBlank final String input) {
+        return Optional.ofNullable(input).map(i -> i.replaceAll("[^A-Za-z0-9]", StringUtils.EMPTY)).orElse(UUID.randomUUID().toString());
+    }
+
+    @Override
+    public String getHashForDirectory(String path) throws IOException, NoSuchAlgorithmException {
+        MessageDigest md = MessageDigest.getInstance(MessageDigestAlgorithms.SHA_256);
+        traverseDirectory(path, md);
+        byte[] hashBytes = md.digest();
+        return DigestUtils.md5DigestAsHex(hashBytes);
+    }
+
+    private void traverseDirectory(String path, MessageDigest md) throws IOException {
+        File file = new File(path);
+        if (file.isDirectory()) {
+            for (File subFile : Objects.requireNonNull(file.listFiles())) {
+                traverseDirectory(subFile.getAbsolutePath(), md);
+            }
+        } else {
+            try (InputStream is = new FileInputStream(file)) {
+                md.update(is.readAllBytes());
+            }
+        }
+    }
+
+    @Override
+    public boolean isDeployedOnModelT() {
+        return Registry.getCurrentTenant().getTenantSpecificExtensionNames().contains(ccv2ExtensionIdentifier);
+    }
+
+    /**
+     * Sets configuration service.
+     *
+     * @param configurationService the configuration service
+     */
+    public void setConfigurationService(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
+    }
+
+    /**
+     * Sets repository generic dao.
+     *
+     * @param repositoryGenericDao the repository generic dao
+     */
+    public void setRepositoryGenericDao(DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao) {
+        this.repositoryGenericDao = repositoryGenericDao;
+    }
+
+    public void setCcv2ExtensionIdentifier(String ccv2ExtensionIdentifier) {
+        this.ccv2ExtensionIdentifier = ccv2ExtensionIdentifier;
+    }
+
+    public void setEasyRepositoryCheckHashEnabled(boolean easyRepositoryCheckHashEnabled) {
+        this.easyRepositoryCheckHashEnabled = easyRepositoryCheckHashEnabled;
+    }
+
+    @Override
+    public boolean isEasyRepositoryCheckHashEnabled() {
+        return easyRepositoryCheckHashEnabled;
+    }
+
+    @Override
+    public boolean isEasyExtensionCheckHashEnabled() {
+        return easyExtensionCheckHashEnabled;
+    }
+
+    public void setEasyExtensionCheckHashEnabled(boolean easyExtensionCheckHashEnabled) {
+        this.easyExtensionCheckHashEnabled = easyExtensionCheckHashEnabled;
+    }
+}
