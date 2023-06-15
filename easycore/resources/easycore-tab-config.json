@@ -1,0 +1,13 @@
+[
+  {
+    "basePath": "/easyhac",
+    "mainTabLabel": "Easy",
+    "subTabs": [
+      {
+        "path": "/repositories/",
+        "label": "Repositories",
+        "skipPrefix": false
+      }
+    ]
+  }
+]

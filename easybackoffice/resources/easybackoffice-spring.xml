@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <alias name="defaultBackofficeConfigurationUpdateEventListener" alias="backofficeConfigurationUpdateEventListener"/>
+    <bean id="defaultBackofficeConfigurationUpdateEventListener"
+          class="com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEventListener"
+          lazy-init="false"
+          parent="abstractEventListener"/>
+
+    <bean id="abstractEasyExtensionBackofficeConfigTask" class="com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.common.AbstractEasyExtensionBackofficeConfigTask" abstract="true" parent="abstractEasyExtensionTask">
+        <property name="eventService" ref="eventService"/>
+    </bean>
+
+    <bean id="easyExtensionBackofficeConfigUpdateTask"
+          class="com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.install.EasyExtensionBackofficeConfigUpdateTask" parent="abstractEasyExtensionBackofficeConfigTask"/>
+
+    <bean id="easyExtensionBackofficeConfigUninstallTask"
+          class="com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.uninstall.EasyExtensionBackofficeConfigUninstallTask" parent="abstractEasyExtensionBackofficeConfigTask">
+        <property name="easyExtensionService" ref="easyExtensionService"/>
+    </bean>
+
+    <bean depends-on="easyExtensionInstallationTasks" parent="listMergeDirective">
+        <property name="add" ref="easyExtensionBackofficeConfigUpdateTask"/>
+    </bean>
+
+    <bean depends-on="easyExtensionUninstallationTasks" parent="listMergeDirective">
+        <property name="add" ref="easyExtensionBackofficeConfigUninstallTask"/>
+    </bean>
+
+    <alias name="defaultEasyBackofficeService" alias="easyBackofficeService"/>
+    <bean id="defaultEasyBackofficeService"
+          class="com.sap.cx.boosters.easy.easybackoffice.service.impl.DefaultEasyBackofficeService">
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+        <property name="userService" ref="userService"/>
+    </bean>
+
+</beans>

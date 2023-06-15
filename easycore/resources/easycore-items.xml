@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+  ~ Copyright (c) 2023. SAP SE or an SAP affiliate company. All rights reserved.
+  -->
+<items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="items.xsd">
+
+    <enumtypes>
+        <enumtype code="EasyEventTypeEnum">
+            <description>Type of an easy event</description>
+            <value code="UPDATE_REPOSITORY"/>
+            <value code="INSTALL_EXTENSION"/>
+            <value code="REINSTALL_EXTENSION"/>
+            <value code="UNINSTALL_EXTENSION"/>
+        </enumtype>
+        <enumtype code="EasyEventStatusType">
+            <value code="RUNNING"/>
+            <value code="FAILED"/>
+            <value code="SUCCESS"/>
+        </enumtype>
+        <enumtype code="ExtensionVersionType">
+            <value code="INSTALLED"/>
+            <value code="AVAILABLE"/>
+        </enumtype>
+        <enumtype code="ExtensionDependencyType">
+            <value code="EASY"/>
+            <value code="COMMERCE"/>
+        </enumtype>
+    </enumtypes>
+
+    <maptypes>
+        <maptype code="ExtensionVersionTypeKeyStringValuePair" argumenttype="ExtensionVersionType" returntype="java.lang.String"/>
+        <maptype code="ExtensionDependencyTypeKeyStringSetValuePair" argumenttype="ExtensionDependencyType" returntype="StringSet"/>
+    </maptypes>
+
+    <relations>
+        <relation code="EasyRepository2ExtensionRel" localized="false" autocreate="true">
+            <description>one-to-many relation between repository and extension.</description>
+            <sourceElement qualifier="repository" type="EasyRepository" cardinality="one">
+                <modifiers read="true" write="true" unique="true"/>
+            </sourceElement>
+            <targetElement qualifier="extensions" type="EasyExtension" cardinality="many"
+                           collectiontype="set">
+                <modifiers read="true" write="true" search="true" optional="true" partof="true"/>
+            </targetElement>
+        </relation>
+
+        <relation code="EasyEvent2RepositoryRel" localized="false" autocreate="true">
+            <description>many-to-one relation between repository and Easy Event</description>
+            <sourceElement type="EasyEvent" qualifier="events" cardinality="many">
+                <modifiers partof="true"/>
+            </sourceElement>
+            <targetElement type="EasyRepository" qualifier="repository" cardinality="one">
+                <modifiers optional="false" initial="true" write="false"/>
+            </targetElement>
+        </relation>
+
+        <relation code="EasyEvent2ExtensionRel" localized="false" autocreate="true">
+            <description>many-to-one relation between extension and Easy Event</description>
+            <sourceElement type="EasyEvent" qualifier="events" cardinality="many">
+                <modifiers partof="true"/>
+            </sourceElement>
+            <targetElement type="EasyExtension" qualifier="extension" cardinality="one"/>
+        </relation>
+
+        <relation code="EasyLocalEvent2EasyEventRel" localized="false" autocreate="true">
+            <description>many-to-one relation between extension and Easy Event</description>
+            <sourceElement type="EasyLocalEvent" qualifier="localEvents" cardinality="many">
+                <modifiers partof="true"/>
+            </sourceElement>
+            <targetElement type="EasyEvent" qualifier="globalEvent" cardinality="one"/>
+        </relation>
+    </relations>
+
+    <itemtypes>
+        <itemtype code="EasyRepository" abstract="true" generate="true" autocreate="true">
+            <description>Repository for easy extension holder</description>
+            <deployment table="easyrepos" typecode="22201"/>
+            <attributes>
+                <attribute type="java.lang.String" qualifier="code">
+                    <description>repository code</description>
+                    <modifiers initial="true" write="false" optional="false"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="name">
+                    <description>repository name</description>
+                    <modifiers initial="true" write="false" optional="false"/>
+                    <persistence type="property"/>
+                </attribute>
+                <!-- state -->
+                <attribute type="java.lang.Boolean" qualifier="validated">
+                    <description>validation flag for configuration</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
+                <!-- repository location -->
+                <attribute type="java.lang.String" qualifier="location">
+                    <description>location of the pulled repository</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="checksumHash">
+                    <description>Checksum hash of the pulled repository</description>
+                    <persistence type="dynamic" attributeHandler="easyRepositoryChecksumHashAttributeHandler"/>
+                    <modifiers search="false" write="false"/>
+                </attribute>
+            </attributes>
+            <indexes>
+                <index name="easyrepository_code_uk" unique="true">
+                    <key attribute="code"/>
+                </index>
+            </indexes>
+        </itemtype>
+        <itemtype code="EasyGitRepository" extends="EasyRepository" generate="true" autocreate="true">
+            <description>Git Repository as easy extension holder</description>
+            <attributes>
+                <attribute type="java.lang.String" qualifier="url">
+                    <description>URL for extension repository</description>
+                    <modifiers optional="false"/>
+                    <persistence type="property"/>
+                    <defaultvalue>""</defaultvalue>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="branch">
+                    <description>Repository branch</description>
+                    <persistence type="property"/>
+                </attribute>
+                <!-- authentication -->
+                <attribute type="java.lang.String" qualifier="login">
+                    <description>username used for git authentication</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="secret">
+                    <description>secret/password used for git authentication</description>
+                    <modifiers encrypted="true"/>
+                    <persistence type="property"/>
+                </attribute>
+            </attributes>
+        </itemtype>
+
+        <itemtype code="EasyLocalRepository" extends="EasyRepository">
+            <description>Local Repository as easy extension holder</description>
+            <attributes>
+                <attribute type="java.lang.String" qualifier="sourceLocation">
+                    <description>source location of the repository</description>
+                    <persistence type="property"/>
+                </attribute>
+            </attributes>
+        </itemtype>
+
+        <itemtype code="EasyExtension" generate="true" autocreate="true">
+            <description>Runtime extension holder</description>
+            <deployment table="easyextensions" typecode="22204"/>
+            <attributes>
+                <attribute type="java.lang.String" qualifier="groupId">
+                    <description>Group id for extension</description>
+                    <modifiers initial="true" unique="true" write="false"/>
+                    <persistence type="property"/>
+                    <defaultvalue>"com.sap.cx.boosters.easy"</defaultvalue>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="id">
+                    <description>extension id</description>
+                    <modifiers initial="true" unique="true" write="false"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="version" type="ExtensionVersionTypeKeyStringValuePair">
+                    <description>extension version info</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="easyVersion" type="ExtensionVersionTypeKeyStringValuePair">
+                    <description>extension version info</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="revision" type="ExtensionVersionTypeKeyStringValuePair">
+                    <description>extension version info</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="name">
+                    <description>extension name</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="icon">
+                    <description>location of extensions icon</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="description">
+                    <description>description of extension</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="path">
+                    <description>extension location on disk</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="init">
+                    <description>Extension init script name</description>
+                    <modifiers optional="false"/>
+                    <persistence type="property"/>
+                    <defaultvalue>"Init.groovy"</defaultvalue>
+                </attribute>
+                <!-- authentication -->
+                <attribute type="java.lang.String"
+                           qualifier="groovyMainPath">
+                    <description>location of extensions groovy runtime script</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String"
+                           qualifier="groovyTestPath">
+                    <description>location of extensions groovy test script</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.Boolean" qualifier="installed">
+                    <description>Indicates if the easy extension is installed</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
+                <attribute qualifier="hash" type="ExtensionVersionTypeKeyStringValuePair">
+                    <description>extension version info</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.Boolean" qualifier="orphaned">
+                    <description>Has the extension become orphaned (deletion scenario)</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
+                <attribute qualifier="priority" type="java.lang.Integer">
+                    <description>Installation priority to control order of loading on startup</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="authors" type="StringSet">
+                    <description>Authors of easy extension</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="vendor" type="java.lang.String">
+                    <description>Vendor of easy extension</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="tags" type="StringSet">
+                    <description>Tags for easy extension</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="requires" type="ExtensionDependencyTypeKeyStringSetValuePair">
+                    <description>Dependencies to resolve before installation of this easy extension</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="documentation" type="java.lang.String">
+                    <description>Documentation URL for this easy extension</description>
+                    <persistence type="property"/>
+                </attribute>
+            </attributes>
+            <indexes>
+                <index name="idx_extofrepo" unique="true">
+                    <key attribute="groupId"/>
+                    <key attribute="id"/>
+                    <key attribute="repository"/>
+                </index>
+                <index name="idx_idrepo">
+                    <key attribute="id"/>
+                    <key attribute="repository"/>
+                </index>
+                <index name="idx_extinstalled">
+                    <key attribute="installed"/>
+                </index>
+            </indexes>
+        </itemtype>
+        
+        <itemtype code="EasyEvent" generate="true" autocreate="true">
+            <description>Logs the information about various easy events</description>
+            <deployment table="easyevents" typecode="22205"/>
+            <attributes>
+                <attribute qualifier="code" type="java.lang.String">
+                    <description>Unique identifier of the easy event</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false" unique="true" write="false" initial="true"/>
+                </attribute>
+                <attribute qualifier="type" type="EasyEventTypeEnum">
+                    <description>Status of easy event</description>
+                    <persistence type="property"/>
+                    <modifiers initial="true" optional="false" write="false"/>
+                </attribute>
+                <attribute qualifier="user" type="User">
+                    <description>The user responsible</description>
+                    <persistence type="property"/>
+                    <modifiers initial="true" optional="false" write="false"/>
+                </attribute>
+                <attribute qualifier="status" type="EasyEventStatusType">
+                    <description>Status of easy event</description>
+                    <persistence type="dynamic" attributeHandler="easyEventStatusAttributeHandler"/>
+                    <modifiers write="false" search="false" />
+                </attribute>
+                <attribute qualifier="masterNodeId" type="java.lang.String">
+                    <description>The node id for cluster node where event was triggered.</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="repositoryRevision" type="java.lang.String">
+                    <description>The revision of extension's repository on what this event was triggered.</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="extensionVersion" type="java.lang.String">
+                    <description>The version of extension on what this event was triggered.</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="masterNodeType" type="java.lang.String">
+                    <description>The node type for cluster node where event was triggered.</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="start" type="java.util.Date">
+                    <description>Start time of easy event</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>new Date()</defaultvalue>
+                </attribute>
+                <attribute qualifier="end" type="java.util.Date">
+                    <description>End time of easy event</description>
+                    <persistence type="dynamic" attributeHandler="easyEventEndTimeAttributeHandler"/>
+                    <modifiers write="false" search="false" />
+                </attribute>
+            </attributes>
+            <indexes>
+                <index name="idx_easyeventcode" unique="true">
+                    <key attribute="code"/>
+                </index>
+            </indexes>
+        </itemtype>
+
+        <itemtype code="EasyLocalEvent" generate="true" autocreate="true">
+            <description>Logs the information about various easy events on a node locally</description>
+            <deployment table="easylocalevents" typecode="22206"/>
+            <attributes>
+                <attribute qualifier="code" type="java.lang.String">
+                    <description>Unique identifier of the easy event</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false" unique="true" write="false" initial="true"/>
+                </attribute>
+                <attribute qualifier="nodeId" type="java.lang.String">
+                    <description>The node id for cluster node</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="nodeType" type="java.lang.String">
+                    <description>The node type for cluster node where event was triggered.</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="status" type="EasyEventStatusType">
+                    <description>Status of easy event</description>
+                    <persistence type="dynamic" attributeHandler="easyLocalEventStatusAttributeHandler"/>
+                    <modifiers write="false" search="false"/>
+                </attribute>
+                <attribute qualifier="start" type="java.util.Date">
+                    <description>Start time of easy event</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>new Date()</defaultvalue>
+                </attribute>
+                <attribute qualifier="end" type="java.util.Date">
+                    <description>End time of easy event</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="logs" type="java.lang.String">
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>
+            </attributes>
+            <indexes>
+                <index name="idx_easylocaleventcode" unique="true">
+                    <key attribute="code"/>
+                </index>
+            </indexes>
+        </itemtype>
+
+        <itemtype code="EasyEventRetentionRule" extends="AbstractRetentionRule">
+            <description>The retention rule for easy events</description>
+            <attributes>
+                <attribute qualifier="itemsToRetain" type="java.lang.Integer">
+                    <description>The number of latest events to retain</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Integer.valueOf(3)</defaultvalue>
+                </attribute>
+            </attributes>
+        </itemtype>
+
+        <itemtype code="EasyJwtBlackList" generate="true" autocreate="true" >
+            <description>Blacklist for easy generated JWTs</description>
+            <deployment table="easyjwtblacklist" typecode="22203"/>
+            <attributes>
+                <attribute type="java.lang.String" qualifier="token">
+                    <description>token</description>
+                    <modifiers unique="true" initial="true" write="false"/>
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>
+                <attribute type="java.util.Date" qualifier="expiryDate">
+                    <description>expiry date</description>
+                    <modifiers initial="true" write="false"/>
+                    <persistence type="property"/>
+                </attribute>
+            </attributes>
+        </itemtype>
+    </itemtypes>
+</items>

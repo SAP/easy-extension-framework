@@ -1,0 +1,24 @@
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<action-definition id="com.sap.cx.boosters.easyrest.actions.export"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
+
+    <name>Export</name>
+    <description>Action to open a window displaying the Impex of selected EasyRest service</description>
+    <version>1.0</version>
+
+    <actionClassName>com.sap.cx.boosters.easyrest.widgets.actions.EasyRestExporterAction</actionClassName>
+
+    <inputType>java.lang.Object</inputType>
+
+    <iconUri>/icons/easyrest_export_default.png</iconUri>
+    <iconHoverUri>/icons/easyrest_export_disabled.png</iconHoverUri>
+    <iconDisabledUri>/icons/easyrest_export_hover.png</iconDisabledUri>
+
+    <sockets>
+        <output id="data" type="java.util.Collection" />
+    </sockets>
+
+</action-definition>
