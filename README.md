@@ -2,7 +2,7 @@
 
 ## About this project
 
-**Easy Extension Framewok** is a cutting-edge, lightweight framework designed specifically for creating runtime extensions for SAP Commerce Cloud.
+**Easy Extension Framework** is a cutting-edge, lightweight framework designed specifically for creating runtime extensions for SAP Commerce Cloud.
 
 Frustrated with the delays caused by building and restarting SAP Commerce for every code modification?
 
@@ -13,7 +13,7 @@ Imagine the freedom and agility of being able to swiftly deploy small changes to
 
 ## Getting started
 
-Easy Extension Framework repository contains the following building blocks:
+**Easy** repository contains the following building blocks:
 * [Easy Core](/docs/easycore/README.md) - Develop *Easy Extension* and deploy with “One-Click” installation button on SAP Commerce Cloud
 * [Easy REST](/docs/easyrest/README.md) - Expose Commerce API at runtime
 * [Easy Type](/docs/easytype/README.md) - Extend Type System at runtime
