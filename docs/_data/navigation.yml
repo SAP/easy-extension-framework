@@ -28,44 +28,16 @@ docs:
     - title: Getting Started
       url: /getting-started/
       children:
-        
+
 
     - title: Easy Core
       url: /easy-core/
-      children:
-          - title: "Installation"
-            url: /installing-easy-extension-framework/              
-          - title: "Easy Extension"
-            url: /easy-extension/
-          - title: "Advanced Properties"
-            url: /advanced-properties/
 
     - title: Easy Rest
       url: /easy-rest/
-      children:
-          - title: "Installation"
-            url: /installing-easy-extension-framework/              
-          - title: "Easy Extension"
-            url: /easy-extension/
-          - title: "Advanced Properties"
-            url: /advanced-properties/
 
     - title: Easy Type
       url: /easy-type/
-      children:
-          - title: "Installation"
-            url: /installing-easy-extension-framework/              
-          - title: "Easy Extension"
-            url: /easy-extension/
-          - title: "Advanced Properties"
-            url: /advanced-properties/
 
     - title: Easy Backoffice
       url: /easy-backoffice/
-      children:
-          - title: "Installation"
-            url: /installing-easy-extension-framework/              
-          - title: "Easy Extension"
-            url: /easy-extension/
-          - title: "Advanced Properties"
-            url: /advanced-properties/
