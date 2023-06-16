@@ -1,4 +1,3 @@
-# Easy Type
 Easy type is the component of *Easy Extension Framework* that enables creating new types or enhancing existing types in SAP Commerce Cloud. This document describes the processes for creating or modifying following types at runtime:
 * [Easy Collection](./easy-collection-types.md)
 * [Easy Item Type](./easy-item-types.md)
