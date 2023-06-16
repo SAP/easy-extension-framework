@@ -23,10 +23,11 @@ Currently, following type of repositories are supported in Easy Extension Framew
 
 ## Structure of the Easy Repository
 The Easy Repository is the container directory at a location that has one or more easy extensions. Below are the examples of local and git easy repositories:
-
+### Local Repository
 <center><img src="{{ site.baseurl }}/assets/images/easy-repository/easy-local-repository.png" alt="Easy Local Repository"></center>
 <center><u>Figure | Easy Local Repository</u></center>
 
+### Git Repository
 <center><img src="{{ site.baseurl }}/assets/images/easy-repository/easy-git-repository.png" alt="Easy Git Repository"></center>
 <center><u>Figure | Easy Git Repository</u></center>
 
