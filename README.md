@@ -17,6 +17,10 @@ At this stage, this project is still in Private Preview for Early Adopters so we
 
 This repository is only available to SAP employees who have linked their github.com personal account with their SAP identity and joined the SAP organizations on GitHub. See https://wiki.one.int.sap/wiki/display/ospodocs/Self-Service+for+Joining+an+SAP+GitHub+Organization.
 
+## Documentation
+
+The official public documentation of Easy can be found here: https://sap.github.io/easy-extension-framework/.
+
 ## Getting started
 
 **Easy** repository contains the following building blocks:
