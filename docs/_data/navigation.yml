@@ -33,6 +33,9 @@ docs:
           - title: "Developer Guide ➢"
             url: /developer-guide/
 
+    - title: Easy Extension
+      url: /easy-extension/
+
     - title: Easy Core
       url: /easy-core/
 
