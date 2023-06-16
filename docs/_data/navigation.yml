@@ -40,7 +40,7 @@ docs:
       url: /easy-core/
       children:
           - title: Easy Repository
-            url: /easy-extension/
+            url: /easy-Repository/
           - title: Easy Extension
             url: /easy-extension/
 
