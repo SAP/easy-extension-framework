@@ -46,6 +46,8 @@ docs:
                   url: /configuring-an-easy-repository-in-backoffice/
                 - title: "Configure an Easy Repository using ImpEx Import"
                   url: /configuring-an-easy-repository-using-impex-import/
+                - title: "Updating an Easy Repository from Administration Console"
+                  url: /configuring-an-easy-repository-using-impex-import/
           - title: "Easy Extension"
             url: /easy-extension/
 
