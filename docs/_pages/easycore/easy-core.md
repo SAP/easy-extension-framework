@@ -1,5 +1,5 @@
 ---
- title: Easy Core
+ title: Core Features
 ---
 
 Easy Core exposes the core features of *Easy Extension Framework* for SAP Commerce Cloud.
