@@ -2,35 +2,14 @@
  title: Core Features
 ---
 
-Easy Core exposes the core features of *Easy Extension Framework* for SAP Commerce Cloud.
-The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud project by improving development productivity and developer experience.
+Please refer to the core features of *Easy Extension Framework* described in the respective section linked below.
 
-With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your a source code repository (e.g. Git Repository).
+- [{% assign linkedpage = site.pages | where: "name", "easy-repository.md" %}{{linkedpage[0].title }}]({{site.baseurl}}{% link _pages/easy-core/easyrepository/easy-repository.md %})
+    - [{% assign linkedpage = site.pages | where: "name", "configuring-an-easy-repository.md" %}{{linkedpage[0].title }}]({{site.baseurl}}{% link _pages/easy-core/easyrepository/configuring-an-easy-repository.md %})
+- [{% assign linkedpage = site.pages | where: "name", "easy-extension.md" %}{{linkedpage[0].title }}]({{site.baseurl}}{% link _pages/easy-core/easyextension/easy-extension.md %})
+    - [{% assign linkedpage = site.pages | where: "name", "installing-easy-extension-from-hac.md" %}{{linkedpage[0].title }}]({{site.baseurl}}{% link _pages/easy-core/easyextension/installing-easy-extension-from-hac.md %})
 
-### Setup your Easy Repository with Backoffice
 
-Easy Repositories can be configured from `SAP Commerce Backoffice` application or by ImpEx. You can find dedicated section in Navigation Pane: `Easy > Easy Core > Repositories`
-
-<img src="./bo_nav.png"  width="600">
-
-Here you can find list of all configured repositories. To add new one, use standard Backoffice approach, by clicking `+` icon, which opens wizard for Repository creation.
-
-<img src="./bo_repo_wizard.png"  width="600">
-
-There is button `Finish`, which will check if GIT configuration is valid. After confirmation it will save data, otherwise shows error.
-
-| Property      | Info       | Comments      |
-| ------------- | ------------- | ------------- |
-| **Code**| (Required) | Git repository code - user friendly|
-| **Name**| (Required) | Git repository name - user friendly|
-| **Git URL**| (Required) | Git repository URL starting from `https`|
-| **Git Branch** | default=main | Git repository branch, which will be cloned |
-| **Login** | (empty) | Git repository credential, login field |
-| **Secret** | (empty) | Git repository credential, secret field |
-
-There is publicly available sample repository that contains sample *Easy extensions* for testing purpose here: https://github.tools.sap/cx-boosters/easy-extension-samples
-
-> GitHub allows to generate **Personal Access Token** to access repositories. That should be used in a way that `username` is empty and token is inserted to `secret` field.
 
 ### Deploy your Easy Extensions from HAC
 
@@ -128,46 +107,7 @@ Below is an example:
 }
 ```
 
-### 2 - Easy property file
-In **easy.properties**, you indicate the SAP Commerce Cloud properties you want to configure. Once these properties are defined, they are available in the platform as any other properties called by **ConfigurationService**.
 
-### 3 - Groovy folders
-The Groovy folders (`src/main/groovy` and `src/test/groovy`) are where the Groovy code of the extension is localted. By default, the Groovy code is expected at the root of the extension. This path can be changed in the *Easy extension definition file* by adding `groovy_main_path` and `groovy_test_path` properties.
-
-### 4 - Easy beans
-In **EasyBeans.groovy**, you indicate the *Easy beans* you want to configure. Once these Easy beans are defined, they are available in SAP Commerce Cloud platform as  any other Spring beans.  
-
-In the example below, we create **greeterService** and override **priceService**.
-
-```groovy
-import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader
-
-LOG = LoggerFactory.getLogger("helloworld");
-LOG.debug('Register Spring beans');
-
-def reader = new GroovyBeanDefinitionReader(spring.getBeanFactory())
-
-reader.beans {
-    greeterService(service.GreeterService) {
-        configurationService = spring.getBean("configurationService")
-    }
-    priceService(service.EasyPriceService) {
-    }
-}
-```
-
-### 5 - Easy ImpEx
-**impex/install/easy.impex** contains the ImpEx lines that will be imported each time the *Easy extension* is deployed.
-
-### 6 - Easy Init script
-The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **Init.groovy** and it is expected at the root of Groovy main folder. The name can be changed in the *Easy extension definition file*.
-
-### 7 - Easy Type System
-See [Easy Type](/docs/easytype/README.md)
-
-### 8 - Easy Backoffice
-See [Easy Backoffice](/docs/easybackoffice/README.md)
 
 ## Advanced properties
 
