@@ -23,7 +23,7 @@ The following instructions describe how to install and configure SAP Commerce Cl
 
 - The sample custom properties file supplied here is for evaluation purposes only. We strongly recommend that a professional SAP Commerce Cloud administrator review these settings to suit your requirements, as they should not be used for production servers.
   
-## Installation and Configuration Instructions
+## Installation Instructions
 
 Summary:
 
@@ -86,4 +86,5 @@ Summary:
    - Validate if there exists a tab with name `Easy`
    - On Click on `Easy` tab, you should see the following screen:
 
-  ![Validate Easy Installation]({{ site.baseurl }}/assets/images/installation/validate-easy-installation.png)
+        ![Validate Easy Installation]({{ site.baseurl }}/assets/images/installation/validate-easy-installation.png)
+   - This confirms successfull installation of SAP Commerce Cloud with Easy Extension Framework.
