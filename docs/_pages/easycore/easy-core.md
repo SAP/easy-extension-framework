@@ -5,26 +5,7 @@
 Easy Core exposes the core features of *Easy Extension Framework* for SAP Commerce Cloud.
 The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud project by improving development productivity and developer experience.
 
-With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your Git repository.
-
-## Installation
-
-### Prerequisites
-- SAP Commerce 22.11
-
-### Install Easy Extension Framework extensions
-
-1. Download [Easy Extensibility Framework extensions](https://github.tools.sap/cx-boosters/easy-extensibility-framework)
-2. Add Easy core extensions to your `localextensions.xml` file:
-```localextensions.xml
-    <extension dir="easycore" />
-    <extension dir="easytype" />    
-    <extension dir="easybackoffice" />    
-    <extension dir="easyrest" /> 
-```
-3. Run `ant clean all`
-4. `ant initialize -Dtenant=master`
-5. Start SAP Commerce Cloud server `<HYBRIS_HOME>/bin/platform/hybrisserver.sh`
+With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your a source code repository (e.g. Git Repository).
 
 ### Setup your Easy Repository with Backoffice
 
