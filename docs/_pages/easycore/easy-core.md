@@ -1,3 +1,7 @@
+---
+ title: Easy Core
+---
+
 Easy Core exposes the core features of *Easy Extension Framework* for SAP Commerce Cloud.
 The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud project by improving development productivity and developer experience.
 
