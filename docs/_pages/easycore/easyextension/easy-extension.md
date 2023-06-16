@@ -43,3 +43,86 @@ An Easy Extension is a folder/directory structure (similar to an eclipse project
 The structure of an Easy Extension looks as:
 
 ![Easy Extension Structure]({{ site.baseurl }}/assets/images/easy-extension/easy-extension-structure.png)
+
+### Easy Extension Manifest
+
+**easy.json** is the manifest file for an *Easy extension*, it contains the information below.
+
+| Property      | Mandatory       | Default       | Comments      |
+| ------------- | ------------- | ------------- | ------------- |
+| **groupId**| Yes | com.sap.cx.boosters.easy | The group id for the *Easy extension*. It should have the naming simmilar to a java package.
+| **id** | Yes | No value | The id of the *Easy extension*. It should not contain any special character |
+| **name** | Yes | No value | The name of the *Easy extension* |
+| **version** | Yes | No value | The version of the *Easy extension* |
+| **easyVersion** | Yes | No value | The easy version the *Easy extension* built on |
+| **thumbnail** | Yes | No value | The url of the thumbnail of the *Easy extension* |
+| **description** | No | No value | The description of the *Easy extension* |
+| **authors** | No | No value | List of *Easy extension* authors |
+| **vendor** | No | No value | Vendor of *Easy extension* |
+| **requires** | No | No value | Dependencies (easy extensions, commerce extensions) of *Easy extension* |
+| **groovy_main_path** | No | No value | Path of Groovy main source code in *Easy extension* |
+| **groovy_test_path** | No | No value | DPath of Groovy test source code in *Easy extension* |
+
+
+Below is an example of an Easy Extension Manifest (`easy.json`):
+```json
+{
+    "groupId": "com.sap.cx.boosters.easy",
+    "id": "demo",
+    "name": "Demo",
+    "version": "0.0.2",
+    "easyVersion": "0.2",
+    "description": "The demo easy extension",
+    "documentation": "https://github.com/apanwar/easy-extensions/blob/main/README.md",
+    "authors": [
+        "Amit Panwar",
+        "Yannick Robin"
+    ],
+    "vendor": "SAP",
+    "tags": [
+        "easy",
+        "demo"
+    ]
+}
+```
+
+### Easy properties
+In `easy.properties`, you indicate the SAP Commerce Cloud properties you want to configure. Once these properties are defined, they are available in the platform as any other properties called by **ConfigurationService**.
+
+### Groovy folders
+The Groovy folders (`src/main/groovy` and `src/test/groovy`) are where the Groovy code of the extension is localted. By default, the Groovy code is expected at the root of the extension. This path can be changed in the *Easy extension definition file* by adding `groovy_main_path` and `groovy_test_path` properties.
+
+### Easy beans
+In `EasyBeans.groovy`, you indicate the ***Easy beans*** you want to configure. Once these Easy beans are defined, they are available in SAP Commerce Cloud platform as  any other Spring beans.  
+
+In the example below, we create `greeterService` and override `priceService`.
+
+```groovy
+import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader
+
+LOG = LoggerFactory.getLogger("helloworld");
+LOG.debug('Register Spring beans');
+
+def reader = new GroovyBeanDefinitionReader(spring.getBeanFactory())
+
+reader.beans {
+    greeterService(service.GreeterService) {
+        configurationService = spring.getBean("configurationService")
+    }
+    priceService(service.EasyPriceService) {
+    }
+}
+```
+
+### Easy ImpEx
+`impex/install` directory contains the ImpEx files those are imported with installation of an *Easy extension*. 
+
+### Easy Init script
+The *Easy Init script* is executed at the deploymement of the extension. By default, the name of the script is **Init.groovy** and it is expected at the root of Groovy main folder. The name can be changed in the *Easy extension definition file*. This file is optional and not mandory to include in an easy extension.
+
+### Easy Type Definitions
+Please refer to [Easy Type]({{site.baseurl}}/easy-type) documentation.
+
+### Easy Backoffice Configurations
+Please refer to [Easy Backoffice]({{site.baseurl}}/easy-type) documentation.
