@@ -13,14 +13,14 @@ An Easy Extension is an encapsulated piece of software code that extends SAP Com
 
 ***
 
-## How is an Easy Extension different from the Regular SAP Commerce Cloud Extensions
+## How is an Easy Extension different from the Regular SAP Commerce Cloud Extensions?
 The difference between the SAP Commerce Cloud Extension and an Easy Extension can be understood from the following table:
 
 | Characteristics        |SAP Commerce Cloud Extension | Easy Extension        |
 |------------------------|-----------------------------|-----------------------|
 | Development Frameworks | Java, Spring, Ant           | Groovy, Gradle        |
 | Extensibility Type     | In-App (Compile Time)       | In-App (Runtime)      |
-| Configuration          | Inside `localextensions.xml`| In an [Easy Repository]({{site.baseurl}}/easy-core#easy-repository)|
+| Configuration          | Inside `localextensions.xml`| In an [Easy Repository]({{site.baseurl}}/easy-repository)|
 | Installation           | Traditional Build>Package>Deploy | At Runtime|
 | Uninstallation         | Traditional Build>Package>Deploy | At Runtime|
 | Recommended for        | Complex large developments  | Simple Pluggable features, Integrations, Connectors, etc. |
