@@ -47,65 +47,6 @@ The SAP Commerce Cloud Portal properties can be defined in `hac_common` service 
 
 Please note SAP Commerce Cloud Portal properties prevails over all other properties and SAP Commerce Cloud Portal access is considered as highly secured. This is why this is important to set the propery with this approach so the property cannot be injected with a different way.  
 
-## Easy extension
-
-Below is the structure expected for an *Easy extension*:
-
-<img src="./easy_extension_structure.png"  width="600">
-
-### 1 - Easy extension definition file
-
-**easy.json** is the definiton file of the *Easy extension*, it contains the information below.
-
-| Property      | Mandatory       | Default       | Comments      |
-| ------------- | ------------- | ------------- | ------------- |
-| **groupId**| Yes | com.sap.cx.boosters.easy | The group id for the *Easy extension*. It should have the naming simmilar to a java package.
-| **id** | Yes | No value | The id of the *Easy extension*. It should not contain any special character |
-| **name** | Yes | No value | The name of the *Easy extension* |
-| **version** | Yes | No value | The version of the *Easy extension* |
-| **easyVersion** | Yes | No value | The easy version the *Easy extension* built on |
-| **thumbnail** | Yes | No value | The url of the thumbnail of the *Easy extension* |
-| **description** | No | No value | The description of the *Easy extension* |
-| **authors** | No | No value | List of *Easy extension* authors |
-| **vendor** | No | No value | Vendor of *Easy extension* |
-| **requires** | No | No value | Dependencies (easy extensions, commerce extensions) of *Easy extension* |
-| **groovy_main_path** | No | No value | Path of Groovy main source code in *Easy extension* |
-| **groovy_test_path** | No | No value | DPath of Groovy test source code in *Easy extension* |
-
-
-Below is an example:
-```json
-{
-    "id" : "helloworld",
-    "name" : "Hello World",
-    "version" :  {
-        "available" : "0.0.1"
-    },
-    "easyVersion" :  {
-        "available" : "0.2"
-    },
-    "thumbnail" : "https://cdn.iconscout.com/icon/premium/png-512-thumb/hello-world-3885454-3226925.png",    
-    "description" : "Hello world",
-    "authors" : [
-        "Author"
-    ],
-    "vendor" : "SAP",
-    "tags" : [
-        "tag",
-        "extension"
-    ],
-    "requires" : {
-        "easy" : [
-            "com.sap.cx.boosters.easy:demo"
-        ],
-        "commerce" : [
-            "commerceservices"
-        ]
-    }
-}
-```
-
-
 
 ## Advanced properties
 
