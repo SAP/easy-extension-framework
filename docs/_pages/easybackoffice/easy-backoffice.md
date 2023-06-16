@@ -1,6 +1,3 @@
-# Easy Backoffice Configuration
-
-## Description
 This document describes the process of configuring the backoffice using an Easy extension
 
 ## Adding Backoffice Confgurations in an Easy Extension
