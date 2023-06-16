@@ -4,10 +4,8 @@
 
 Please refer to the core features of *Easy Extension Framework* described in the respective section linked below.
 
-- [{% assign linkedpage = site.pages | where: "name", "easy-repository.md" %}{{linkedpage[0].title }}]({{site.baseurl}}{% link _pages/easy-core/easyrepository/easy-repository.md %})
-    - [{% assign linkedpage = site.pages | where: "name", "configuring-an-easy-repository.md" %}{{linkedpage[0].title }}]({{site.baseurl}}{% link _pages/easy-core/easyrepository/configuring-an-easy-repository.md %})
-- [{% assign linkedpage = site.pages | where: "name", "easy-extension.md" %}{{linkedpage[0].title }}]({{site.baseurl}}{% link _pages/easy-core/easyextension/easy-extension.md %})
-    - [{% assign linkedpage = site.pages | where: "name", "installing-easy-extension-from-hac.md" %}{{linkedpage[0].title }}]({{site.baseurl}}{% link _pages/easy-core/easyextension/installing-easy-extension-from-hac.md %})
+- [{% assign linkedpage = site.pages | where: "name", "easy-repository.md" %}{{linkedpage[0].title }}]({{site.baseurl}}{% link _pages/easycore/easyrepository/easy-repository.md %})
+- [{% assign linkedpage = site.pages | where: "name", "easy-extension.md" %}{{linkedpage[0].title }}]({{site.baseurl}}{% link _pages/easycore/easyextension/easy-extension.md %})
 
 
 
