@@ -12,8 +12,10 @@ The Easy Extension Framework comprises of the following building blocks to accel
 {:toc}
 
 ***
-
+<center>
 ![Building Blocks of Easy Extension Framework]({{site.baseurl}}/assets/images/building-blocks/easy-building-blocks.png)
+<p>***Figure |*** Building Blocks of Easy Extension Framework</p>
+</center>
 
 ## Easy Extensions
 The Easy Extension building block enables to create the lightweight addon packages to extend and deploy customizations at runtime. The features enabled by Easy Extension building block are:
