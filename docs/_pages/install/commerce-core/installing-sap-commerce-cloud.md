@@ -78,11 +78,11 @@ Summary:
    (Startup may take approximately 30 minutes, depending on your system.)
 
 1. Verify that SAP Commerce Cloud is working. To do this, you can:
-   - Display the Admin Console: https://localhost:9002
-   - Display Backoffice: https://localhost:9002/backoffice (can take 15-20 seconds to start the first time)
+   - Display the Admin Console: [https://localhost:9002](https://localhost:9002)
+   - Display Backoffice: [https://localhost:9002/backoffice](https://localhost:9002/backoffice) (can take 15-20 seconds to start the first time)
 
 1. Verify that the Easy Extension Framework Installation.
-   - Display the Admin Console: https://localhost:9002 and login using your `admin` user credentials
+   - Display the Admin Console: [https://localhost:9002](https://localhost:9002) and login using your `admin` user credentials
    - Validate if there exists a tab with name `Easy`
    - On Click on `Easy` tab, you should see the following screen:
 
