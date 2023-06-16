@@ -86,5 +86,4 @@ Summary:
    - Validate if there exists a tab with name `Easy`
    - On Click on `Easy` tab, you should see the following screen:
 
-   <img src="/assets/images/installation/validate-easy-installation.png"  width="600"/>
-  
+  ![Validate Easy Installation]({{ site.baseurl }}/assets/images/installation/validate-easy-installation.png)
