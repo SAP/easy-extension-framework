@@ -41,4 +41,5 @@ An Easy Extension is a folder/directory structure (similar to an eclipse project
 
 ## Structure of an Easy Extension
 The structure of an Easy Extension looks as:
+
     ![Easy Extension Structure]({{ site.baseurl }}/assets/images/easy-extension/easy-extension-structure.png)
