@@ -15,7 +15,7 @@ Imagine the freedom and agility of being able to swiftly deploy small changes to
 
 At this stage, this project is still in Private Preview for Early Adopters so we can collect internal feedback and mature the solution. The project is not released Open Source yet. DO NOT SHARE THIS LINK EXTERNALLY.
 
-This repository is only available to SAP employees who have linked their github.com personal account with their SAP identity and joined the SAP organizations on GitHub.
+This repository is only available to SAP employees who have linked their github.com personal account with their SAP identity and joined the SAP organizations on GitHub. See https://wiki.one.int.sap/wiki/display/ospodocs/Self-Service+for+Joining+an+SAP+GitHub+Organization.
 
 ## Getting started
 
