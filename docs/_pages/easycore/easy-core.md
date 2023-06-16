@@ -1,7 +1,4 @@
-# Easy Core
-
-## Overview
-This repo contains the core features of *Easy Extension Framework*, the new extensibility suite for SAP Commerce Cloud.
+Easy Core exposes the core features of *Easy Extension Framework* for SAP Commerce Cloud.
 The objective of *Easy* is to reduce the time to value of SAP Commerce Cloud project by improving development productivity and developer experience.
 
 With *Easy*, you can implement your customizations as *Easy Extensions* and deploy them at runtime on SAP Commerce Cloud from your Git repository.
