@@ -33,11 +33,16 @@ docs:
           - title: "Developer Guide ➢"
             url: /developer-guide/
 
-    - title: Easy Extension
-      url: /easy-extension/
+    - title: Building Blocks
+      url: /easy-building-blocks/
 
-    - title: Easy Core
+    - title: Core Features
       url: /easy-core/
+      children:
+          - title: Easy Repository
+            url: /easy-extension/
+          - title: Easy Extension
+            url: /easy-extension/
 
     - title: Easy Rest
       url: /easy-rest/
