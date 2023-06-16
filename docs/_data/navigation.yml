@@ -28,6 +28,8 @@ docs:
     - title: Getting Started
       url: /getting-started/
       children:
+          - title: "Installing SAP Commerce Cloud v2211 with Easy Extension Framework"
+            url: /installing-sap-commerce-cloud/
           - title: "Developer Guide ➢"
             url: /developer-guide/
 
