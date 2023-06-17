@@ -48,6 +48,8 @@ docs:
                   url: /configuring-an-easy-repository-using-impex-import/
                 - title: "Updating an Easy Repository from Administration Console"
                   url: /updating-an-easy-repository-from-hac/
+                - title: "Securing the repository configurations"
+                  url: /securing-the-repository-configurations/
           - title: "Easy Extension"
             url: /easy-extension/
 
