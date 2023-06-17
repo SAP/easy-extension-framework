@@ -1,5 +1,5 @@
 ---
- title: Re-install an Easy Extension From Administration Console
+ title: Re-install from Administration Console
 ---
 
 >Note: Documentation In Progress

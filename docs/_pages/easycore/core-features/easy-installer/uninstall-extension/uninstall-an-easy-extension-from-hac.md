@@ -1,3 +1,3 @@
 ---
- title: Uninstall an Easy Extension From Administration Console
+ title: Uninstall from Administration Console
 ---

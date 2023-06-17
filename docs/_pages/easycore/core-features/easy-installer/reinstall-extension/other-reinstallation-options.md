@@ -1,5 +1,5 @@
 ---
-title: Other Options
+title: Other Re-installation Options
 ---
 
 >Note: Documentation In Progress

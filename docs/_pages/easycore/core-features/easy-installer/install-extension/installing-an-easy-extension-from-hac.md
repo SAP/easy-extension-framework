@@ -1,5 +1,5 @@
 ---
- title: Installing an Easy Extension From Administration Console
+ title: Install from Administration Console
 ---
 
 
