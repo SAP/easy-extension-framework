@@ -52,6 +52,10 @@ docs:
                   url: /securing-the-repository-configurations/
           - title: "Easy Extension"
             url: /easy-extension/
+          - title: "Easy Installer"
+            url: /easy-installer/
+                                       
+
 
     - title: Easy Rest
       url: /easy-rest/
