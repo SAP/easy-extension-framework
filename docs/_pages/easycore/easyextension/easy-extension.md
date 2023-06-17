@@ -60,8 +60,8 @@ The structure of an Easy Extension looks as:
 | **authors** | No | No value | List of *Easy extension* authors |
 | **vendor** | No | No value | Vendor of *Easy extension* |
 | **requires** | No | No value | Dependencies (easy extensions, commerce extensions) of *Easy extension* |
-| **groovy_main_path** | No | No value | Path of Groovy main source code in *Easy extension* |
-| **groovy_test_path** | No | No value | DPath of Groovy test source code in *Easy extension* |
+| **groovy_main_path** | No | `src/main/groovy` | Path of Groovy main source code in *Easy extension* |
+| **groovy_test_path** | No | `src/test/groovy` | Path of Groovy test source code in *Easy extension* |
 
 
 Below is an example of an Easy Extension Manifest (`easy.json`):
