@@ -50,6 +50,8 @@ docs:
                   url: /updating-an-easy-repository-from-hac/
                 - title: "Securing the repository configurations"
                   url: /securing-the-repository-configurations/
+                - title: "Adding support for additional repository types"
+                  url: /adding-support-for-additional-repository-types/
           - title: "Easy Extension"
             url: /easy-extension/
 

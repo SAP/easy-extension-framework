@@ -21,6 +21,13 @@ Currently, following type of repositories are supported in Easy Extension Framew
 
 ***
 
+## Supported Repository Types
+Currently, there are following types of Easy Repositories supported in Easy Extension Framework:
+- **Local Repository** (for development purpose only at developer's computer and not supported on SAP Commerce Cloud)
+- **Git Repository**
+
+On need, you can implement any other type of repsitory support. To add a new type of repository, please refer to [Adding support for additional Easy Repositoy types]({{site.baseurl}}/adding-support-for-additional-repository-types) documentation.
+
 ## Structure of the Easy Repository
 The Easy Repository is the container directory at a location that has one or more easy extensions. Below are the examples of local and git easy repositories:
 ### Local Repository
