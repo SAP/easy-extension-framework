@@ -2,7 +2,17 @@
 title: Securing the repository configurations
 ---
 
-As deploying code in production could be dangerous if executed by an unauthorised person, there is an extra check in SAP Commerce Cloud Portal to validate the GIT repository configuration. 
+As deploying code in production could be dangerous if executed by an unauthorised person, there is an extra check in SAP Commerce Cloud Portal to validate the GIT repository configuration.
+
+***
+
+**Table of Contents**
+
+- This will become a table of contents (this text will be scrapped).
+{:toc}
+
+***
+
 
 ## Enabling checksum validation for repository
 You need to add the repository checksum hash as a SAP Commerce Cloud Portal property. The checksum validation can be enabled by adding the following cloud portal property in `hac_common` service of your environment:
