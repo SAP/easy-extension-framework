@@ -52,19 +52,6 @@ docs:
                   url: /securing-the-repository-configurations/
           - title: "Easy Extension"
             url: /easy-extension/
-          - title: "Easy Installer"
-            url: /easy-installer/
-            subchildren: 
-                - title: "Installing an Easy Extension ➢"
-                  url: /install-extension/
-            - title: "Easy Events"
-              url: /easy-events/ 
-            - title: "Easy Logger"
-              url: /easy-logger/ 
-            - title: "Easy Repository Provider"
-              url: /repository-provider/       
-              - title: "Adding support for additional repository types"
-                  url: /adding-support-for-additional-repository-types/                                        
 
     - title: Easy Rest
       url: /easy-rest/
