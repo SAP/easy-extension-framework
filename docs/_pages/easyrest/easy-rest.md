@@ -231,4 +231,9 @@ On the server caching, you can set a time to live (TTL) in seconds. When TTL is 
 
 ## Export to ImpEx
 
-With a simple click from the Backoffice, you can export the Easy REST services definition.
+With a simple click from the Backoffice, you can export the Easy REST services definition:
+  - From your Easy REST service editor, you click on `Export` button
+![Swagger configuration]({{site.baseurl}}/assets/images/easy-rest/easy-rest-export1.png)
+
+  - From the export window, you can copy the generated ImpEx content into a file 
+![Swagger configuration]({{site.baseurl}}/assets/images/easy-rest/easy-rest-export2.png)
