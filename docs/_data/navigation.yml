@@ -22,17 +22,70 @@ docs:
                         url: /changes-version-0.2/
                 - title: "Known Issues"
                   url: /known-issues/
-          - title: "Easy FAQ"
+          - title: "Frequently Asked Questions"
             url: /easy-faq/
 
-    - title: Getting Started
+    - title: "Getting Started"
       url: /getting-started/
       children:
-          - title: "Developer Guide ➢"
+          - title: "Installing SAP Commerce Cloud v2211 with Easy Extension Framework"
+            url: /installing-sap-commerce-cloud/
+          - title: "Developer Guide"
             url: /developer-guide/
 
-    - title: Easy Core
+    - title: "Building Blocks"
+      url: /building-blocks/
+
+    - title: "Core Features"
       url: /easy-core/
+      children:
+          - title: "Easy Repository"
+            url: /easy-repository/
+            subchildren:
+                - title: "Configure an Easy Repository in Backoffice"
+                  url: /configuring-an-easy-repository-in-backoffice/
+                - title: "Configure an Easy Repository using ImpEx Import"
+                  url: /configuring-an-easy-repository-using-impex-import/
+                - title: "Updating an Easy Repository from Administration Console"
+                  url: /updating-an-easy-repository-from-hac/
+                - title: "Securing the repository configurations"
+                  url: /securing-the-repository-configurations/
+          - title: "Easy Extension"
+            url: /easy-extension/
+          - title: "Easy Installer"
+            url: /easy-installer/
+            subchildren: 
+                - title: "Installing an Easy Extension ➢"
+                  url: /install-extension/
+                  underchildren:
+                      - title: "Install from Administration Console"
+                        url: /installing-an-easy-extension-from-hac/
+                      - title: "Other Installation Options"
+                        url: /other-installation-options/
+                - title: "Re-installing an Easy Extension ➢"
+                  url: /reinstall-extension/
+                  underchildren:
+                      - title: "Re-install from Administration Console"
+                        url: /reinstall-an-easy-extension-from-hac/
+                      - title: "Other Re-instalaltion Options"
+                        url: /other-reinstallation-options/
+                - title: "Uninstall an Easy Extension ➢"
+                  url: /uninstall-extension/
+                  underchildren:
+                      - title: "Uninstall from Administration Console"
+                        url: /uninstall-an-easy-extension-from-hac/
+                      - title: "Other Uninstallation Options"
+                        url: /other-uninstallation-options/ 
+          - title: "Easy Events"
+            url: /easy-events/ 
+          - title: "Easy Logger"
+            url: /easy-logger/ 
+          - title: "Easy Repository Provider"
+            url: /repository-provider/
+            subchildren:       
+                - title: "Adding support for additional repository types"
+                  url: /adding-support-for-additional-repository-types/                                        
+
 
     - title: Easy Rest
       url: /easy-rest/
