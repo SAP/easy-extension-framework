@@ -1,3 +1,6 @@
+---
+title: Easy Rest
+---
 Easy REST extension enables developers to create REST API endpoints or incoming webhooks at runtime from the back-office without build and deployment.
 
 ## Benefits
@@ -29,9 +32,9 @@ Easy REST extension provides the following features:
 ### Easy REST Service definition
 Easy REST services can be configured from the backoffice or by ImpEx file.
 
-<img width="600" alt="Easy REST general configuration" src="img/easyrest-general-configuration.png">
+![Easy REST general configuration]({{site.baseurl}}/assets/images/easy-rest/easyrest-general-configuration.png)
 
-<img width="600" alt="Easy REST script configuration" src="img/easyrest-script-configuration.png">
+![Easy REST script configuration]({{site.baseurl}}/assets/images/easy-rest/easyrest-script-configuration.png)
 
 ```
 INSERT_UPDATE EasyRest  ;Name[unique=true]  ;Path[unique=true]  ;SSL    ;Method(code)   ;Scope(code)    ;Format(code)   ;Script
@@ -158,7 +161,7 @@ log.info('body :' + body);
 ## Swagger
 Swagger is an Interface Description Language build around OpenAPI 3.0 for describing RESTful APIs expressed using JSON.
   
-<img width="600" alt="Swagger configuration" src="img/swagger-configuration.png">
+![Swagger configuration]({{site.baseurl}}/assets/images/easy-rest/swagger-configuration.png)
   
 Swagger is used by Easy REST to generate automated documentation. Swagger UI can be used to explore the generated documentation and test services. By default, Swagger UI is available directly in the browser here: https://localhost:9002/easyrest/swagger-ui/.
 On SAP Commerce Cloud (CCv2), we use Backoffice property ``ccv2.services.backoffice.url.0`` to build Swagger base URL.
@@ -169,7 +172,7 @@ Here is an example:
 easyrest.swagger.baseUrl=https://api.c65i60w-esapjnew1-d7-public.model-t.cc.commerce.ondemand.com
 ```
 
-<img width="600" alt="Swagger-ui" src="img/swagger-ui.png">
+![Swagger-ui]({{site.baseurl}}/assets/images/easy-rest/swagger-ui.png)
 
 By default, each Easy REST service is documented with basic information. Below are the attributes to enrich swagger documentation.
 
@@ -214,7 +217,7 @@ You can activate Cross-Site Request Forgery protection from Easy REST service co
 
 On the client send, you can configure the **HTTP Cache-Control** and **Max-Age** header directives.
 
-<img width="600" alt="Easy REST cache configuration" src="img/easyrest-cache-configuration.png">
+![Easy REST cache configuration]({{site.baseurl}}/assets/images/easy-rest/easyrest-cache-configuration.png)
   
 **HTTP Cache-Control** accepts the following values:
 - **NO_CACHE**
@@ -228,4 +231,9 @@ On the server caching, you can set a time to live (TTL) in seconds. When TTL is 
 
 ## Export to ImpEx
 
-With a simple click from the Backoffice, you can export the Easy REST services definition.
+With a simple click from the Backoffice, you can export the Easy REST services definition:
+  - From your Easy REST service editor, you click on `Export` button
+![Swagger configuration]({{site.baseurl}}/assets/images/easy-rest/easy-rest-export1.png)
+
+  - From the export window, you can copy the generated ImpEx content into a file 
+![Swagger configuration]({{site.baseurl}}/assets/images/easy-rest/easy-rest-export2.png)
