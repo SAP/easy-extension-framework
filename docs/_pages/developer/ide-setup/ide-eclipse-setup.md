@@ -1,8 +1,17 @@
-# Eclipse Setup for Easy extension development
-
-## Overview
+---
+title: Eclipse Setup for Easy extension development
+---
 
 This page aims to guide you through the process of configuring the Eclipse IDE for developing an Easy extension. By using Eclipse, you will have access to Groovy code checks and autocompletion, including SAP Commmerce API.
+
+***
+
+**Table of Contents**
+
+- This will become a table of contents (this text will be scrapped).
+{:toc}
+
+***
 
 ## Pre-requisites
 Before proceeding, ensure that you have installed SAP Commerce Cloud on your local machine and have cloned the repository containing the Easy extension(s) you wish to develop.
@@ -17,44 +26,64 @@ See the documentation here: https://github.com/SAP/hybris-commerce-eclipse-plugi
 - Go to `Help` > `Eclipse Marketplace...`
 - Search for Groovy and install `Groovy Development Tools`
 
-<img width="586" alt="Eclipse Marketplace" src="img/eclipse_marketplace.png">
+  <center><img style="border:1px solid black;" alt="Eclipse Marketplace" src="{{site.baseurl}}/assets/images/developer/ide-setup/eclipse-marketplace.png"/>
+
+  <center><u><strong>Figure</strong> | Eclipse Marketplace</u></center>
 
 - Add `Groovy Compiler 3.0` only and confirm Selected Features
 
-<img width="590" alt="Groovy Compiler 3.0" src="img/confirm_selected_features.png">
+  <center><img style="border:1px solid black;" alt="Groovy Compiler 3.0" src="{{site.baseurl}}/assets/images/developer/ide-setup/confirm-selected-features.png"/>
+
+  <center><u><strong>Figure</strong> | Select Groovy Compiler 3.0</u></center>
 
 - Review Licenses
 
-<img width="778" alt="Review Licenses" src="img/review_licenses.png">
+  <center><img style="border:1px solid black;" alt="Review Licenses" src="{{site.baseurl}}/assets/images/developer/ide-setup/review-licenses.png"/>
+
+  <center><u><strong>Figure</strong> | Review Licenses</u></center>
 
 - Click on `Install Anyway`
 
-<img width="599" alt="Install Anyway" src="img/security_warning.png">
+  <center><img style="border:1px solid black;" alt="Install Anyway" src="{{site.baseurl}}/assets/images/developer/ide-setup/security-warning.png"/>
+
+  <center><u><strong>Figure</strong> | Install Anyway</u></center>
 
 - Click on `Restart Now`
 
-<img width="584" alt="Restart Now" src="img/eclipse_restart.png">
+  <center><img style="border:1px solid black;" alt="Restart Now" src="{{site.baseurl}}/assets/images/developer/ide-setup/eclipse-restart.png"/>
+
+  <center><u><strong>Figure</strong> | Restart Now</u></center>
 
 
 ## Import your Easy extension
 
 - Go to `File` > `New` > `Groovy Project`
-<img width="545" alt="Groovy Project" src="img/groovy_project_menu.png">
+  <center><img style="border:1px solid black;" alt="Groovy Project" src="{{site.baseurl}}/assets/images/developer/ide-setup/groovy-project-menu.png"/>
+
+  <center><u><strong>Figure</strong> | Groovy Project Menu</u></center>
 
 - Uncheck `use default location` and browse to your Easy extension folder
-<img width="810" alt="Use default location" src="img/groovy_project_wizard_1.png">
+  <center><img style="border:1px solid black;" alt="Use default location" src="{{site.baseurl}}/assets/images/developer/ide-setup/groovy-project-wizard_1.png"/>
+
+  <center><u><strong>Figure</strong> | Uncheck `Use default location`</u></center>
 
 - Click `Next`
 
-<img width="810" alt="Next" src="img/groovy_project_wizard_2.png">
+  <center><img style="border:1px solid black;" alt="Next" src="{{site.baseurl}}/assets/images/developer/ide-setup/groovy-project-wizard-2.png"/>
+
+  <center><u><strong>Figure</strong> | Click on Next</u></center>
 
 - Click `Projects` tab
 - Select `Classpath`
 - Click `Add` > `Select All` and `Ok`
-<img width="819" alt="Select All" src="img/groovy_project_wizard_3.png">
+  <center><img style="border:1px solid black;" alt="Select All" src="{{site.baseurl}}/assets/images/developer/ide-setup/groovy-project-wizard-3.png"/>
 
-- Click `Finish` and voilà! Your extension is ready for development.
+  <center><u><strong>Figure</strong> | Select All</u></center>
 
-<img width="276" alt="Extension is ready" src="img/groovy_project_wizard_4.png">
+- Click `Finish` and voila! Your extension is ready for development.
+
+  <center><img style="border:1px solid black;" alt="Extension is ready" src="{{site.baseurl}}/assets/images/developer/ide-setup/groovy-project-wizard-4.png"/>
+
+  <center><u><strong>Figure</strong> | Extension is ready</u></center>
 
 
