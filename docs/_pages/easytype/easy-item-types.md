@@ -1,18 +1,19 @@
-# Easy Itemtypes
+---
+title: Easy Itemtypes
+---
 An easy item type is a runtime item type that is defined and configured using easy extension framework. This is configured in easy types manifest.
 
-This document describes:
-1. [Process to Define the easy item type definition in the manifest `easytypes.json`](#defining-an-easy-item-type)
-    - [New easy item type](#example-definition-for-a-new-easy-item-type)  
-    - [Extending an exisiting item type in an easy item type](#example-definition-of-extending-an-existing-item-type-in-eas-item-type)
-    - [Adding an attribute to an existing item type](#example-definition-of-adding-attributes-to-an-existing-item-type-using-easy-item-type)
-2. [Process to Define the model class for the easy item type](#defining-the-model-class-for-an-easy-item-type)
-    - [New easy item type](#example-definition-of-groovy-model-class-of-a-new-easy-item-type)
-    - [Extending an exisiting easy item type or adding an attribute to an existing item type](#example-definition-of-groovy-model-class-extending-model-class-of-an-existing-item-type-in-easy-item-type-or-adding-attributes-to-an-existing-item-type-using-easy-item-type)
-3. [Implementing the Attribute Handler for a dynamic attribute defined in easy item](#implementing-the-attribute-handler-for-a-dynamic-attribute-defined-in-easy-item)
-4. [Process to Define the property to map the model class with an easy item type](#define-the-property-to-map-the-model-class-with-an-easy-item-type)
-5. [Using easy item types in groovy classes](#using-easy-item-type-in-groovy-classes)
-6. [Limitations with Easy Item types](#limitations-with-easy-item-types)
+This document describes, how Easy Item types can be configured in your Easy Extension.
+
+
+***
+
+**Table of Contents**
+
+- This will become a table of contents (this text will be scrapped).
+{:toc}
+
+***
 
 ## Defining an easy item type
 An easy item type definition can be created in `easytypes.json` manifest file. The manifest allows to define the following for an easy item type:
