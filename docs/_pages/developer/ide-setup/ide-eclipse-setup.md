@@ -63,7 +63,7 @@ See the documentation here: https://github.com/SAP/hybris-commerce-eclipse-plugi
   <center><u><strong>Figure</strong> | Groovy Project Menu</u></center>
 
 - Uncheck `use default location` and browse to your Easy extension folder
-  <center><img style="border:1px solid black;" alt="Use default location" src="{{site.baseurl}}/assets/images/developer/ide-setup/groovy-project-wizard_1.png"/>
+  <center><img style="border:1px solid black;" alt="Use default location" src="{{site.baseurl}}/assets/images/developer/ide-setup/groovy-project-wizard-1.png"/>
 
   <center><u><strong>Figure</strong> | Uncheck `Use default location`</u></center>
 
