@@ -1,11 +1,17 @@
 ---
-title: Developer Guide for Easy Tab for SAP Administration Console
+title: Developer Guide for Easy Tab in SAP Administration Console
 ---
 
-## Introduction
+Solution is based on [yhac @SAP Help][2] extension template, that extends HAC cockpit (more details you can find: [Adding Functionality to Administration Console][3])
 
-Solution is based on [yhac @SAP Help][2] extension template, which extends HAC cockpit (more details you can find: [Adding Functionality to Administration Console][3])
+***
 
+**Table of Contents**
+
+- This will become a table of contents (this text will be scrapped).
+{:toc}
+
+***
 
 ## HTML Web Components Design Guidelines
 
@@ -30,9 +36,7 @@ npm i
 
 That will install all required extensions and you are free to go with development.
 
-> **NOTE**
-> 
-> Your `easycore/hac/resources` folder is your base folder for front-end project. All `npm` scripts you should run from that location.
+> **NOTE** - Your `easycore/hac/resources` folder is your base folder for front-end project. All `npm` scripts you should run from that location.
 
 ### Web components
 
