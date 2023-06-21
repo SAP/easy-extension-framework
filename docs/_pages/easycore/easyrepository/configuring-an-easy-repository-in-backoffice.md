@@ -30,6 +30,7 @@ Here you can find list of all configured repositories. To add new one, use stand
 - The Wizard displays a form with following form fields:
   
   <u><strong>Table</strong> | Form fields for a **Local** Repository </u>
+
     | Property      | Required       | Comments      |
     | ------------- | ------------- | ------------- |
     | **Code**| Yes | Local repository code - user friendly - alphanumeric|
@@ -56,6 +57,7 @@ Here you can find list of all configured repositories. To add new one, use stand
 - The wizard displays a form with following fields:
 
   <u><strong>Table</strong> | Form fields for a **Git** Repository </u>
+  
     | Property      | Required       | Comments      |
     | ------------- | ------------- | ------------- |
     | **Code**| Yes | Git repository code - user friendly - alphanumeric|

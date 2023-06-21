@@ -16,6 +16,8 @@ An Easy Extension is an encapsulated piece of software code that extends SAP Com
 ## How is an Easy Extension different from the Regular SAP Commerce Cloud Extensions?
 The difference between the SAP Commerce Cloud Extension and an Easy Extension can be understood from the following table:
 
+<u><strong>Table</strong> | Difference between SAP Commerce Cloud Extension and an *Easy Extension*</u>
+
 | Characteristics        |SAP Commerce Cloud Extension | Easy Extension        |
 |------------------------|-----------------------------|-----------------------|
 | Development Frameworks | Java, Spring, Ant           | Groovy, Gradle        |
@@ -47,6 +49,8 @@ The structure of an Easy Extension looks as:
 ### Easy Extension Manifest
 
 **easy.json** is the manifest file for an *Easy extension*, it contains the information below.
+
+<u><strong>Table</strong> | Easy Extension manifest fields</u>
 
 | Property      | Mandatory       | Default       | Comments      |
 | ------------- | ------------- | ------------- | ------------- |
