@@ -1,15 +1,18 @@
-# Easy Enumerations Types
+---
+title: Easy Enumerations Types
+---
 An enumeration can be created at runtime by defining the enumeration type in the Easy type manifest file `easytypes.json`.
 
-This document describes:
-1. [Process to Define the easy enumeration type definition in the manifest `easytypes.json`](#defining-an-easy-enumeration-type)
-2. [Using an easy enumeration type in an easy item type](#using-an-easy-enumeration-type-in-an-easy-item-type)
-3. [Adding an enumeration value to an existing enumeration type using easy enumeration type](#adding-an-enumeration-value-to-an-existing-enumeration-type)
-4. [Defining the model class for an item having an attribute of easy enumeration type](#defining-the-enum-class-for-an-easy-enumeration-type)
-5. [Defining the model class for an easy item type having an easy enumeration typed attribute](#defining-the-model-class-for-an-item-having-an-attribute-of-easy-enumeration-type)
-6. [Define the property to map the enum class with an easy enumeration type](#define-the-property-to-map-the-enum-class-with-an-easy-enumeration-type)
-7. [Using easy enumerations in `Groovy` classes](#using-easy-enumerations-in-groovy-classes)
-8. [Limitations with Easy Enumeration types](#limitations-with-easy-enumeration-types)
+This document describes, how the Easy Enumeration Types can be configured in your Easy Extension.
+
+***
+
+**Table of Contents**
+
+- This will become a table of contents (this text will be scrapped).
+{:toc}
+
+***
 
 
 ## Defining an easy enumeration type
