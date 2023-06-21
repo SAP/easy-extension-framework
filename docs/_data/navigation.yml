@@ -46,8 +46,6 @@ docs:
                   url: /configuring-an-easy-repository-in-backoffice/
                 - title: "Configure an Easy Repository using ImpEx Import"
                   url: /configuring-an-easy-repository-using-impex-import/
-                - title: "Updating an Easy Repository from Administration Console"
-                  url: /updating-an-easy-repository-from-hac/
                 - title: "Securing the repository configurations"
                   url: /securing-the-repository-configurations/
           - title: "Easy Extension"
@@ -55,27 +53,37 @@ docs:
           - title: "Easy Installer"
             url: /easy-installer/
             subchildren: 
-                - title: "Installing an Easy Extension ➢"
-                  url: /install-extension/
+                - title: "Easy Installer Events ➢"
+                  url: /easy-installer-events/
                   underchildren:
-                      - title: "Install from Administration Console"
-                        url: /installing-an-easy-extension-from-hac/
-                      - title: "Other Installation Options"
-                        url: /other-installation-options/
-                - title: "Re-installing an Easy Extension ➢"
-                  url: /reinstall-extension/
-                  underchildren:
-                      - title: "Re-install from Administration Console"
-                        url: /reinstall-an-easy-extension-from-hac/
-                      - title: "Other Re-instalaltion Options"
-                        url: /other-reinstallation-options/
-                - title: "Uninstall an Easy Extension ➢"
-                  url: /uninstall-extension/
-                  underchildren:
-                      - title: "Uninstall from Administration Console"
-                        url: /uninstall-an-easy-extension-from-hac/
-                      - title: "Other Uninstallation Options"
-                        url: /other-uninstallation-options/ 
+                      - title: "Update Repository ➢"
+                        url: /update-repository/
+                        underchildren:
+                            - title: "Updating from Administration Console"
+                              url: /updating-an-easy-repository-from-hac/
+                            - title: "Other Options"
+                              url: /other-repository-update-options/                  
+                      - title: "Install Extension ➢"
+                        url: /install-extension/
+                        underchildren:
+                            - title: "Install from Administration Console"
+                              url: /installing-an-easy-extension-from-hac/
+                            - title: "Other Options"
+                              url: /other-installation-options/
+                      - title: "Reinstall Extension ➢"
+                        url: /reinstall-extension/
+                        underchildren:
+                            - title: "Re-install from Administration Console"
+                              url: /reinstall-an-easy-extension-from-hac/
+                            - title: "Other Options"
+                              url: /other-reinstallation-options/
+                      - title: "Uninstall an Easy Extension ➢"
+                        url: /uninstall-extension/
+                        underchildren:
+                            - title: "Uninstall from Administration Console"
+                              url: /uninstall-an-easy-extension-from-hac/
+                            - title: "Other Options"
+                              url: /other-uninstallation-options/ 
           - title: "Easy Events"
             url: /easy-events/ 
           - title: "Easy Logger"
