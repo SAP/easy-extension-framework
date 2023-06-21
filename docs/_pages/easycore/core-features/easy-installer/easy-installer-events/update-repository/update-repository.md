@@ -1,6 +1,14 @@
 ---
- title: Updating an Easy Repository From Administration Console
+title: Update Repository
 ---
+
+The term ***Update of an Easy Repository*** in Easy Extension Framework refers to checkout of the latest contents from the Easy Repository to the `temp` directory of your SAP Commerce Cloud installation.
+
+Update repository does the following internally:
+1. Validate the Repository Configurations
+2. Updates the latest code from the Easy Repository to SAP Commerce Cloud `Temp` directory
+3. Parse Easy Extensions from Repository and Configure Easy Extension items
+
 ***
 
 **Table of Contents**
@@ -10,9 +18,7 @@
 
 ***
 
-## Update Repository
-The term ***Update of an Easy Repository*** in Easy Extension Framework refers to checkout of the latest contents from the Easy Repository to the `temp` directory of your SAP Commerce Cloud installation.  Update repository does the following internally:
-### Updates the latest code from the Easy Repository to SAP Commerce Cloud `Temp` directory
+## Updating the Latest code from the Repository to SAP Commerce Cloud `Temp` directory
 - ***Local Repository*** - Updating a Easy Local Repository refers to copying the latest files from the configured repository `source location` to the `temp` directory of your SAP Commerce Cloud installation.
 
 - ***Git Repository*** - Updating a Easy Git Repository refers to executing:
@@ -22,7 +28,7 @@ The term ***Update of an Easy Repository*** in Easy Extension Framework refers t
 
 > Note: The repository Checkout happens at the `HYBRIS_TEMP_DIR/hybris/easy-extensions/<CODE of YOUR Easy Repository>`
 
-### Parse Easy Extensions from Repository and Configures Easy Extension items
+## Parsing of Easy Extensions from Repository and Configuration of Easy Extension items
 After updating the latest contents of the repository to temp directory, the update process parse the ***Easy Extensions*** based on the Easy Extension Manifest file i.e. `easy.json`. With the information available in the manifest, the process creates/updates easy extension item into your SAP Commerce Cloud instance.
 
 ## Updating From Administration Console
@@ -47,3 +53,5 @@ An Easy Repository is updated in the following steps from Administration console
       <center><img style="border:1px solid black;" src="{{site.baseurl}}/assets/images/easy-repository/configured-repositories-hac-updated-with-message.png" alt="Configured Repositories with Extensions and Message"/></center>
       <center><u><strong>Figure</strong> | Configured Repositories with Extensions and Message</u></center>
 4. The screen shows the easy extensions updated.
+
+## Other Options

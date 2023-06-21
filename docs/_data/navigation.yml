@@ -57,12 +57,7 @@ docs:
                   url: /easy-installer-events/
                   underchildren:
                       - title: "Update Repository ➢"
-                        url: /update-repository/
-                        underchildren:
-                            - title: "Updating from Administration Console"
-                              url: /updating-an-easy-repository-from-hac/
-                            - title: "Other Options"
-                              url: /other-repository-update-options/                  
+                        url: /update-repository/             
                       - title: "Install Extension ➢"
                         url: /install-extension/
                         underchildren:
