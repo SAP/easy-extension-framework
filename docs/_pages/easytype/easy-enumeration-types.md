@@ -465,8 +465,3 @@ def findItemByCode(String usageCode){
 ## Limitations with Easy Enumeration Types
 While the Easy enumerations can be defined at runtime, following points must be of the consideration while creating the Easy enumerations types:
 - Modification or Removal a enumerations type is not supported in *Easy Extension Framework*
-
-## References
-- [Easy Extension Framework](../../README.md)
-- [Easy Types](./README.md)
-- [Easy Types Manifest](./README.md#the-easy-type-manifest)
