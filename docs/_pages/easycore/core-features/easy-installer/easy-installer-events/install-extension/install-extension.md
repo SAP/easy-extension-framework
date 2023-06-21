@@ -1,6 +1,10 @@
 ---
 title: Installing an Easy Extension
 ---
+The term ***Install*** refers to the onboarding of the code and configurations from the easy extension to your SAP Commerce Cloud runtime.
+
+The installation of an easy extension executes the following chain of tasks:
+
 
 ### Deploy your Easy Extensions from HAC
 
