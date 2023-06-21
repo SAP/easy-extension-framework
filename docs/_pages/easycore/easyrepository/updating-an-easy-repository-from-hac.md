@@ -10,7 +10,7 @@
 
 ***
 
-## ***`Update`*** Repository
+## Update Repository
 The term ***Update of an Easy Repository*** in Easy Extension Framework refers to checkout of the latest contents from the Easy Repository to the `temp` directory of your SAP Commerce Cloud installation.  Update repository does the following internally:
 ### Updates the latest code from the Easy Repository to SAP Commerce Cloud `Temp` directory
 - ***Local Repository*** - Updating a Easy Local Repository refers to copying the latest files from the configured repository `source location` to the `temp` directory of your SAP Commerce Cloud installation.
