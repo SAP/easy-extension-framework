@@ -30,8 +30,24 @@ docs:
       children:
           - title: "Installing SAP Commerce Cloud v2211 with Easy Extension Framework"
             url: /installing-sap-commerce-cloud/
-          - title: "Developer Guide"
-            url: /developer-guide/
+
+    - title: "Developer Guide"
+      url: /developer-guide/
+      children:
+          - title: "IDE Setup ➢"
+            url: /ide-setup/
+            subchildren:
+                - title: "Eclipse"
+                  url: /ide-eclipse-setup/
+                - title: "IntelliJ IDEA"
+                  url: /ide-intellij-setup/
+          - title: "Remote Debugging ➢"
+            url: /remote-debug/
+            subchildren:
+                - title: "Eclipse"
+                  url: /remote-debug-eclipse/
+                - title: "IntelliJ"
+                  url: /remote-debug-intellij/
 
     - title: "Building Blocks"
       url: /building-blocks/
