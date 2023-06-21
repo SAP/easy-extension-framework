@@ -21,11 +21,11 @@ Here you can find list of all configured repositories. To add new one, use stand
 - Clicking `v` icon adjacent to `+`, this list type of repositories to create. 
 - Select `Local Repository`.
   <center><img style="border:1px solid black;" src="{{ site.baseurl }}/assets/images/easy-repository/backoffice-local-repository-navigation.png" alt="Easy Repository Navigation in Backoffice"/></center>
-  <center><strong>Figure </strong> | Easy Repository Navigation in Backoffice </center>
+  <center><u><strong>Figure </strong> | Easy Repository Navigation in Backoffice</u></center>
 
 - Selecting the Git Repository Opens the Wizard 
   <center><img style="border:1px solid black;" src="{{ site.baseurl }}/assets/images/easy-repository/backoffice-local-repository-wizard.png" alt="Backoffice CReate Git Repository Wizard"/></center>
-  <center><strong>Figure</strong> | Backoffice Create Git Repository Wizard</center>
+  <center><u><strong>Figure</strong> | Backoffice Create Git Repository Wizard</u></center>
 
 - The Wizard displays a form with following form fields:
   
@@ -48,11 +48,11 @@ Here you can find list of all configured repositories. To add new one, use stand
 - Clicking `v` icon adjacent to `+`, this list type of repositories to create. 
 - Select `Git Repository`.
   <center><img style="border:1px solid black;" src="{{ site.baseurl }}/assets/images/easy-repository/backoffice-repository-navigation.png" alt="Easy Repository Navigation in Backoffice"/></center>
-  <center><strong>Figure</strong> | Easy Repository Navigation in Backoffice</center>
+  <center><u><strong>Figure</strong> | Easy Repository Navigation in Backoffice</u></center>
 
 - Selecting the Git Repository Opens the Wizard 
   <center><img style="border:1px solid black;" src="{{ site.baseurl }}/assets/images/easy-repository/backoffice-git-repository-wizard.png" alt="Backoffice CReate Git Repository Wizard"/></center>
-  <center><strong>Figure </strong> | Backoffice CReate Git Repository Wizard </center>
+  <center><u><strong>Figure </strong> | Backoffice CReate Git Repository Wizard</u></center>
 
 - The wizard displays a form with following fields:
 

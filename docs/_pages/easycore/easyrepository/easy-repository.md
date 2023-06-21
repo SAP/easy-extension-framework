@@ -33,7 +33,7 @@ The Easy Repository is the container directory at a location that has one or mor
 ### Local Repository
 The Easy Local repository is an directory on file system that contains multiple subdirectories inside. Each of the subdirectory represents an Easy Extension. Following figure demonstrates the structure of an Easy Local Repository at file system.
 <center><img style="border:1px solid black;" src="{{ site.baseurl }}/assets/images/easy-repository/easy-local-repository.png" alt="Easy Local Repository"></center>
-<center><u>Figure | Easy Local Repository</u></center>
+<center><u><strong>Figure</strong> | Easy Local Repository</u></center>
 
 In the picture above, the directory `my-local-repository` refers to an Easy local repository. This directory contains the following subdirectorries:
 - demo
@@ -48,7 +48,7 @@ Each of these directory represents an easy extension.
 ### Git Repository
 The Easy Git Repository is a git repository location that can be accessed remotely. A cloned version of an Easy Git Repository represents the same structure as of an Easy Local Repository. Each of the subpaths in the git repository represents an Easy Extension. Following figure demonstrates the structure of a Easy Git repository at GitHub.
 <center><img style="border:1px solid black;" src="{{ site.baseurl }}/assets/images/easy-repository/easy-git-repository.png" alt="Easy Git Repository"></center>
-<center><u>Figure | Easy Git Repository</u></center>
+<center><u><strong>Figure</strong> | Easy Git Repository</u></center>
 
 In the snapshot above, a remote git repository is shown at GitHub and refers to an Easy Git repository. This contains the following subpaths:
 - demo
