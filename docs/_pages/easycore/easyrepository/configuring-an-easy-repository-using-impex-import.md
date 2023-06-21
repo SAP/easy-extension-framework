@@ -17,7 +17,7 @@ title: Configure an Easy Repository using ImpEx Import
 
 Easy Repositories can be configured by importing an ImpEx script having the required import statements. To create an Easy Local Repository using ImpEx, you should have the ImpEx header with the following fields:
 
-<u><strong>Table</strong> | ImpEx header fields for a **Local** Repository </u>
+<u><strong>Table</strong> | ImpEx header fields for a <strong>Local</strong> Repository </u>
 
 | Property      | Required       | Comments      |
 | ------------- | ------------- | ------------- |
@@ -42,7 +42,7 @@ This ImpEx script can be imported to SAP Commerce Cloud either via Administratio
 
 Easy Repositories can be configured by importing an ImpEx script having the required import statements. To create an Easy Git Repository using ImpEx, you should have the ImpEx header with the following fields:
 
-<u><strong>Table</strong> | Form fields for a **Git** Repository </u>
+<u><strong>Table</strong> | Form fields for a <strong>Git</strong> Repository </u>
 
 | Property      | Required       | Comments      |
 | ------------- | ------------- | ------------- |
