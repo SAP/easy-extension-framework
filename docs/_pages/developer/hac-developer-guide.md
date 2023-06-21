@@ -17,7 +17,7 @@ Solution is based on [yhac @SAP Help][2] extension template, that extends HAC co
 
 Solution has been built based on open-source [SAP UI5 Web Components][1]. To get more details how to start with them, please review [Getting Started][8] page.
 
-## How To Start
+## How To Start?
 
 Front-end has been build in Javascript and NPM packages as there is plethora of solutions out there which speeds up front-end development. With [web components][9] functionality and styling are encapsulated and doesn't interfere with other components. Web components are possible to use with other JS frameworks e.g. Vue, Angular, React and vanilla HTML, which makes them future-proof for possible changes in HAC design.
 
@@ -48,12 +48,13 @@ There are other [Design Systems available][4] and [component libraries][5] which
 
 ### IDE configuration
 
-To start development it is required to have IDE which supports HTML and Javascript development. [Visual Studio Code][11] is preffered.
-There are additional extensions available, which helps with development:
+To start development it is required to have IDE which supports HTML and Javascript development. You can install Relevant plugins/extensions to simplify your development.
+
+If you are using [Visual Studio Code][11] there are additional extensions available, which helps with development:
 
  - [lit-plugin][12] - to support lit-element for easy web-components development
 
-### Local development
+## Local development
 
 To work with components locally environment already has prepared dummy page where you can test them.
 It should represent same html structure which is in your jsp file. So file `easycore/hac/resources/index.html` which is that dummy html page is very similar to `easycore/hac/resources/jsp/easyextensions.jsp` which is configured and used in **hac** cockpit.
@@ -66,7 +67,7 @@ npm run watch
 
 That builds, watches JS/CSS files and starts development server. New browser window is opened. It is also possible to open it manually by opening address `http://localhost:3000`. When file is changed page will be automatically reloaded.
 
-### Mocking server requests
+## Mocking server requests
 
 If there is a need to mimick server response for front-end, it is possible to add URL mapping and assign response to that. You can add mock middleware mapping to file `easycore/hac/resources/bs.config.js`. Where is section `middleware` with list of configurations:
 
@@ -87,7 +88,7 @@ Route is responsible for exact URL mapping and example of handling response for 
 
 For more information how to handle middleware options, review browsersync documentation for [**Browser**sync middleware][15].
 
-### Building HTML stable version for HAC
+## Building HTML stable version for HAC
 
 When UI is ready it is required to build sources, add them to repository and run `ant all` in Commerce Cloud.
 
@@ -101,7 +102,7 @@ All generated JS and CSS files from Webpack bundler are saved in `easycore/hac/r
 
 Keep in mind to copy all html changes from dummy `index.html` to your HAC `*.jsp` file.
 
-### Pre-requisites
+## Auto reload changes during development
 
 If you use tanuki-wrapper in project, system should automatically reload tomcat after build, so no need to do any changes.
 If you use external Apache Tomcat it is required to allow context reloading. which can be done by `ant` build process. 
