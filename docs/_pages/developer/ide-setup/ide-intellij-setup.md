@@ -27,33 +27,33 @@ Please note it also works with the paid forked version [hybris Integration plugi
 - Go to `File` > `Project Structure`
 - Click on `+ Add` > `Import Module` and browse to your Easy extension folder
 
-    <center><img style="border:1px solid black;" width="500" alt="Import Module in IntelliJ IDEA Project Structure" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import.png"/>
-    <center><u<strong>Figure</strong> | Import Module in IntelliJ IDEA Project Structure</u></center>
+    <center><img style="border:1px solid black;" alt="Import Module in IntelliJ IDEA Project Structure" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import.png"/>
+    <center><u><strong>Figure</strong> | Import Module in IntelliJ IDEA Project Structure</u></center>
 
 - Select `Create module from existing source` and click `Next`
 
-    <center><img style="border:1px solid black;" width="500" alt="Create Module from Existing Source" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-1.png"/></center>
-    <center><u<strong>Figure</strong> | Create Module from Existing Source</u></center>
+    <center><img style="border:1px solid black;" alt="Create Module from Existing Source" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-1.png"/></center>
+    <center><u><strong>Figure</strong> | Create Module from Existing Source</u></center>
 
 - Groovy source directory should be automatically detected, click `Next`
 
-    <center><img style="border:1px solid black;" width="500" alt="Imported Module from Existing Source" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-2.png"/></center>
-    <center><u<strong>Figure</strong> | Imported Module from Existing Source</u></center>
+    <center><img style="border:1px solid black;" alt="Imported Module from Existing Source" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-2.png"/></center>
+    <center><u><strong>Figure</strong> | Imported Module from Existing Source</u></center>
 
 - Click `Next`
 
-    <center><img style="border:1px solid black;" width="500" alt="Review Detected Libraries" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-3.png"/></center>
-    <center><u<strong>Figure</strong> | Review Detected Libraries</u></center>
+    <center><img style="border:1px solid black;" alt="Review Detected Libraries" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-3.png"/></center>
+    <center><u><strong>Figure</strong> | Review Detected Libraries</u></center>
 
 - Click `Next`
 
-    <center><img style="border:1px solid black;" width="500" alt="Review Suggested Module Structure" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-4.png"/></center>
-    <center><u<strong>Figure</strong> | Review Suggested Module Structure</u></center>
+    <center><img style="border:1px solid black;" alt="Review Suggested Module Structure" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-4.png"/></center>
+    <center><u><strong>Figure</strong> | Review Suggested Module Structure</u></center>
 
 - Click `Create`
 
-    <center><img style="border:1px solid black;" width="500" alt="Detected Frameworks" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-5.png"/></center>
-    <center><u<strong>Figure</strong> | Detected Frameworks</u></center>
+    <center><img style="border:1px solid black;" alt="Detected Frameworks" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-5.png"/></center>
+    <center><u><strong>Figure</strong> | Detected Frameworks</u></center>
 
 
 ## Configure Dependencies for Easy extension
@@ -64,15 +64,15 @@ Please note it also works with the paid forked version [hybris Integration plugi
 - Select `Platform Bootstrap` and click `Add Selected`
 - Click on `Add` > `Module Dependency...`
 
-   <center><img style="border:1px solid black;" width="500" alt="Module dependencies" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-modules-1.png"/></center>
-    <center><u<strong>Figure</strong> | Module dependencies</u></center>
+   <center><img style="border:1px solid black;" alt="Module dependencies" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-modules-1.png"/></center>
+    <center><u><strong>Figure</strong> | Module dependencies</u></center>
 
 - Select all modules and click `OK`
 
-   <center><img style="border:1px solid black;" width="500" alt="Choose Modules" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-modules-2.png"/></center>
-    <center><u<strong>Figure</strong> | Choose Modules</u></center>
+   <center><img style="border:1px solid black;" alt="Choose Modules" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-modules-2.png"/></center>
+    <center><u><strong>Figure</strong> | Choose Modules</u></center>
 
 - Click `OK` and voila! Your extension is ready for development.
 
-   <center><img style="border:1px solid black;" width="500" alt="Update Module Dependencies" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-modules.png"/></center>
-    <center><u<strong>Figure</strong> | Update Module Dependencies</u></center>
+   <center><img style="border:1px solid black;" alt="Update Module Dependencies" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-modules.png"/></center>
+    <center><u><strong>Figure</strong> | Update Module Dependencies</u></center>
