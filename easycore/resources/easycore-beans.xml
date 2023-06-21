@@ -272,17 +272,21 @@
 			<description>Type of the node</description>
 			<annotations>@JsonProperty(value="nodeType", index=4)</annotations>
 		</property>
+		<property name="nodeName" type="String">
+			<description>Name of the node</description>
+			<annotations>@JsonProperty(value="nodeName", index=5)</annotations>
+		</property>
 		<property name="startedAt" type="String">
 			<description>Start time of the event.</description>
-			<annotations>@JsonProperty(value="startedAt", index=5)</annotations>
+			<annotations>@JsonProperty(value="startedAt", index=6)</annotations>
 		</property>
 		<property name="finishedAt" type="String">
 			<description>End time of the event.</description>
-			<annotations>@JsonProperty(value="finishedAt", index=6)</annotations>
+			<annotations>@JsonProperty(value="finishedAt", index=7)</annotations>
 		</property>
 		<property name="logs" type="java.util.Map&lt;com.sap.cx.boosters.easy.core.enums.EasyEventTask, com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData>">
 			<description>logs of the event.</description>
-			<annotations>@JsonProperty(value="taskLogs", index=7)</annotations>
+			<annotations>@JsonProperty(value="taskLogs", index=8)</annotations>
 		</property>
 	</bean>
 
@@ -366,8 +370,8 @@
 			<description>The node where the event was initiated.</description>
 			<annotations>@JsonProperty(value="masterNodeType", index=12)</annotations>
 		</property>
-		<property name="clusterLogData" type="java.util.Map&lt;String, com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData>">
-			<description>unique identifier of the event.</description>
+		<property name="clusterLogData" type="java.util.Map&lt;String, java.util.List&lt;com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData>>">
+			<description>Cluster Log data.</description>
 			<annotations>@JsonProperty(value="clusterLogData", index=13)</annotations>
 		</property>
 	</bean>
