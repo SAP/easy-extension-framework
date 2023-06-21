@@ -1,0 +1,3 @@
+---
+title: Easy Extension Tasks
+---
