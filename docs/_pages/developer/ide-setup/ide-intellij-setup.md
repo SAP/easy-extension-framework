@@ -1,8 +1,17 @@
-# IntelliJ Setup for Easy extension development
-
-## Overview
+---
+title: IntelliJ Setup for Easy extension development
+---
 
 This page aims to guide you through the process of configuring the IntelliJ IDE for developing an Easy extension. By using IntelliJ, you will have access to Groovy code checks, autocompletion, including SAP Commmerce API, and debugging capabilities.
+
+***
+
+**Table of Contents**
+
+- This will become a table of contents (this text will be scrapped).
+{:toc}
+
+***
 
 ## Pre-requisites
 Before proceeding, ensure that you have installed SAP Commerce Cloud on your local machine and have cloned the repository containing the Easy extension(s) you wish to develop.
@@ -18,30 +27,36 @@ Please note it also works with the paid forked version [hybris Integration plugi
 - Go to `File` > `Project Structure`
 - Click on `+ Add` > `Import Module` and browse to your Easy extension folder
 
-<img width="500" alt="intellij_project_structure_import" src="img/intellij_project_structure_import.png">
+    <center><img style="border:1px solid black;" width="500" alt="Import Module in IntelliJ IDEA Project Structure" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import.png"/>
+    <center><u<strong>Figure</strong> | Import Module in IntelliJ IDEA Project Structure</u></center>
 
 - Select `Create module from existing source` and click `Next`
 
-<img width="500" alt="intellij_project_structure_import_wizard_1" src="img/intellij_project_structure_import_wizard_1.png">
+    <center><img style="border:1px solid black;" width="500" alt="Create Module from Existing Source" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-1.png"/></center>
+    <center><u<strong>Figure</strong> | Create Module from Existing Source</u></center>
 
 - Groovy source directory should be automatically detected, click `Next`
 
-<img width="500" alt="intellij_project_structure_import_wizard_2" src="img/intellij_project_structure_import_wizard_2.png">
+    <center><img style="border:1px solid black;" width="500" alt="Imported Module from Existing Source" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-2.png"/></center>
+    <center><u<strong>Figure</strong> | Imported Module from Existing Source</u></center>
 
 - Click `Next`
 
-<img width="500" alt="intellij_project_structure_import_wizard_3" src="img/intellij_project_structure_import_wizard_3.png">
+    <center><img style="border:1px solid black;" width="500" alt="Review Detected Libraries" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-3.png"/></center>
+    <center><u<strong>Figure</strong> | Review Detected Libraries</u></center>
 
 - Click `Next`
 
-<img width="500" alt="intellij_project_structure_import_wizard_4" src="img/intellij_project_structure_import_wizard_4.png">
+    <center><img style="border:1px solid black;" width="500" alt="Review Suggested Module Structure" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-4.png"/></center>
+    <center><u<strong>Figure</strong> | Review Suggested Module Structure</u></center>
 
 - Click `Create`
 
-<img width="500" alt="intellij_project_structure_import_wizard_5" src="img/intellij_project_structure_import_wizard_5.png">
+    <center><img style="border:1px solid black;" width="500" alt="Detected Frameworks" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-import-wizard-5.png"/></center>
+    <center><u<strong>Figure</strong> | Detected Frameworks</u></center>
 
 
-## Configure Easy extension
+## Configure Dependencies for Easy extension
 
 - Go to `File` > `Project Structure`
 - Select the Easy extension under `Custom`
@@ -49,12 +64,15 @@ Please note it also works with the paid forked version [hybris Integration plugi
 - Select `Platform Bootstrap` and click `Add Selected`
 - Click on `Add` > `Module Dependency...`
 
-<img width="500" alt="intellij_project_structure_modules_1" src="img/intellij_project_structure_modules_1.png">
+   <center><img style="border:1px solid black;" width="500" alt="Module dependencies" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-modules-1.png"/></center>
+    <center><u<strong>Figure</strong> | Module dependencies</u></center>
 
 - Select all modules and click `OK`
 
-<img width="500" alt="intellij_project_structure_modules_2" src="img/intellij_project_structure_modules_2.png">
+   <center><img style="border:1px solid black;" width="500" alt="Choose Modules" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-modules-2.png"/></center>
+    <center><u<strong>Figure</strong> | Choose Modules</u></center>
 
-- Click `OK` and voilà! Your extension is ready for development.
+- Click `OK` and voila! Your extension is ready for development.
 
-<img width="500" alt="intellij_project_structure_modules" src="img/intellij_project_structure_modules.png">
+   <center><img style="border:1px solid black;" width="500" alt="Update Module Dependencies" src="{{site.baseurl}}/assets/images/developer/ide-setup/intellij-project-structure-modules.png"/></center>
+    <center><u<strong>Figure</strong> | Update Module Dependencies</u></center>
