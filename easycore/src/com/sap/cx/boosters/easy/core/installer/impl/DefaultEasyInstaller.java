@@ -32,6 +32,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.Date;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.CLOUD_AZURE_BLOB_STORAGE_STRATEGY;
@@ -66,6 +67,8 @@ public class DefaultEasyInstaller implements EasyInstaller {
      * The constant ERROR_OCCURRED
      */
     private static final String ERROR_OCCURRED = "Error occurred";
+
+    private static final String[] CLOUD_PORTAL_ASPECTS = {"backoffice", "backgroundProcessing", "api", "accstorefront"};
 
     /**
      * The instance of {@link EasyExtensionService}
@@ -172,12 +175,26 @@ public class DefaultEasyInstaller implements EasyInstaller {
         if (clusterService.isClusteringEnabled()) {
             setNodeId(event, String.valueOf(clusterService.getClusterId()));
             if (CollectionUtils.isNotEmpty(clusterService.getClusterGroups())) {
-                setNodeType(event, clusterService.getClusterGroups().iterator().next());
+                setNodeType(event, getNodeTypeForClusterGroups(clusterService.getClusterGroups()));
             }
         } else {
             setNodeId(event, String.valueOf(0));
             setNodeType(event, EasyCoreConstants.LOCAL);
         }
+    }
+
+    private String getNodeTypeForClusterGroups(Collection<String> nodeGroups) {
+        String nodeType = null;
+        for (String aspect : CLOUD_PORTAL_ASPECTS) {
+            if (nodeGroups.contains(aspect)) {
+                nodeType = aspect;
+                break;
+            }
+        }
+        if (null == nodeType) {
+            nodeType = nodeGroups.iterator().next();
+        }
+        return nodeType;
     }
 
     private <T extends ItemModel> void setNodeId(T model, String nodeId) {
