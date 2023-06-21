@@ -1,4 +1,6 @@
-# HAC Developer Guide
+---
+title: Developer Guide for Easy Tab for SAP Administration Console
+---
 
 ## Introduction
 

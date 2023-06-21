@@ -48,7 +48,8 @@ docs:
                   url: /remote-debug-eclipse/
                 - title: "IntelliJ"
                   url: /remote-debug-intellij/
-
+          - title: "Administration Console Development"
+            url: /hac-developer-guide/
     - title: "Building Blocks"
       url: /building-blocks/
 
