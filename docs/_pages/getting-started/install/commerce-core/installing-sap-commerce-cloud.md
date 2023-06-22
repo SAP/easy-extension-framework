@@ -27,7 +27,7 @@ The following instructions describe how to install and configure SAP Commerce Cl
 
 Summary:
 
-- Step 1: Download, unzip, and create the new recipe
+- Step 1: Download and Extract SAP Commerce Cloud artifact
 - Step 2: Build and initialize the recipe
   
 ### Step 1: Download & Extract
