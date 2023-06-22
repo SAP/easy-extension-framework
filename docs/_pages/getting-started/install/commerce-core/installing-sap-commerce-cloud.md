@@ -29,7 +29,6 @@ Summary:
 
 - Step 1: Download, unzip, and create the new recipe
 - Step 2: Build and initialize the recipe
-- Step 4: Update system and user credentials (optional)
   
 ### Step 1: Download & Extract
 

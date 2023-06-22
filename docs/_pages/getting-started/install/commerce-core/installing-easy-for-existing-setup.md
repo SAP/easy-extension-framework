@@ -12,12 +12,20 @@ The steps to install Easy Extension Framework on top of an existing SAP COmmerce
         - `easytype`
         - `easyrest`
         - `easybackoffice`
-2. In `HYBRIS_BIN_DIR/platform`
+2. In `HYBRIS_CONFIG_DIR`
+   - add the following extensions to `localextensions.xml`
+    ```xml
+      <extension name='easycore'/>
+      <extension name='easytype'/>
+      <extension name='easyrest'/>
+      <extension name='easybackoffice'/>
+    ```
+3. In `HYBRIS_BIN_DIR/platform`
     - Set `ant` environment (if not alreayd done) by executing (`. ./setantenv.sh` or `setantenv.bat` whatever is applicable)
     - Execute build in `HYBRIS_BIN_DIR/platform` (execute `ant all`)
     - Execute System Update by executing `ant updatesystem`
-3. Start the SAP Commerce Cloud Server
-4. Verify that SAP Commerce Cloud is working. To do this, you can:
+4. Start the SAP Commerce Cloud Server
+5. Verify that SAP Commerce Cloud is working. To do this, you can:
    - Display the Admin Console: [https://localhost:9002](https://localhost:9002)
    - Display Backoffice: [https://localhost:9002/backoffice](https://localhost:9002/backoffice) (can take 15-20 seconds to start the first time)
 
