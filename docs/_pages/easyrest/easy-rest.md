@@ -3,6 +3,13 @@ title: Easy Rest
 ---
 Easy REST extension enables developers to create REST API endpoints or incoming webhooks at runtime from the back-office without build and deployment.
 
+***
+**Table of Contents**
+
+- This will become Table of Contents (this text will be scrapped)
+{:toc}
+***
+
 ## Benefits
 
 Easy REST extension provides the following benefits:
