@@ -10,6 +10,6 @@ You can set the initial administrator password on the command line during build 
     -A local_property:initialpassword.admin=property_value
 ```
 
-You will see this in the procedure that follows in [Using the Easy Installer Recipes](./using-easy-installer-recipe)
+You will see this in the procedure that follows in [Using the Easy Installer Recipes]({{site.baseurl}}/using-easy-installer-recipe)
 
 Be sure to change the password to something more secure in Backoffice after the system initializes to protect it against access by unauthorized users.
