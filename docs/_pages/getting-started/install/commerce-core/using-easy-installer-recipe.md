@@ -13,6 +13,7 @@ Summary:
 - Step 3: Add Easy Extension Framework extensions to your installation
 - Step 4: Build & Initialize the Recipe
 - Step 5: Verify Easy Extension Framework Installation
+
 ### Step 1: Download & Extract
 
 Download and unzip SAP Commerce Cloud V2 2211 (Latest available Patch Level) from the [SAP Software Downloads web site](https://launchpad.support.sap.com/#/softwarecenter/template/products/%20_APP=00200682500000001943&_EVENT=DISPHIER&HEADER=Y&FUNCTIONBAR=N&EVENT=TREE&NE=NAVIGATE&ENR=73554900100900007112&V=INST&TA=ACTUAL&PAGE=SEARCH/SAP%20COMMERCE%20CLOUD%20V2%202211).
