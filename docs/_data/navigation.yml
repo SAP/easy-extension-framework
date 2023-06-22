@@ -14,7 +14,7 @@ docs:
             url: /release-information/
             subchildren:
                 - title: "Release Compatibility"
-                  url: /release-compatibiltiy/
+                  url: /release-compatibilty/
                 - title: "Updating to Version 0.2 ➢"
                   url: /updating-to-version-0.2/
                   underchildren:
@@ -124,3 +124,17 @@ docs:
 
     - title: Easy Backoffice
       url: /easy-backoffice/
+    
+    - title: Contributor's Guide
+      url: /contributors-guide/
+      children:
+          - title: "Contributing"
+            url: /contributing-to-easy/
+          - title: "Setup Guide"
+            url: /contributor-setup/
+          - title: "Coding Guidelines"
+            url: /coding-guidelines/
+          - title: "Definition of Done"
+            url: /definition-of-done/
+          - title: "Continuous Integration"
+            url: /continuous-integration/
