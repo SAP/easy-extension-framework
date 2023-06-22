@@ -14,7 +14,7 @@ docs:
             url: /release-information/
             subchildren:
                 - title: "Release Compatibility"
-                  url: /release-compatibilty/
+                  url: /release-compatibility/
                 - title: "Updating to Version 0.2 ➢"
                   url: /updating-to-version-0.2/
                   underchildren:
