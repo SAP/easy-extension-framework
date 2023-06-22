@@ -14,7 +14,7 @@ docs:
             url: /release-information/
             subchildren:
                 - title: "Release Compatibility"
-                  url: /release-compatibiltiy/
+                  url: /release-compatibility/
                 - title: "Updating to Version 0.2 ➢"
                   url: /updating-to-version-0.2/
                   underchildren:
@@ -30,9 +30,26 @@ docs:
       children:
           - title: "Installing SAP Commerce Cloud v2211 with Easy Extension Framework"
             url: /installing-sap-commerce-cloud/
-          - title: "Developer Guide"
-            url: /developer-guide/
 
+    - title: "Developer Guide"
+      url: /developer-guide/
+      children:
+          - title: "IDE Setup ➢"
+            url: /ide-setup/
+            subchildren:
+                - title: "Eclipse"
+                  url: /ide-eclipse-setup/
+                - title: "IntelliJ IDEA"
+                  url: /ide-intellij-setup/
+          - title: "Remote Debugging ➢"
+            url: /remote-debug/
+            subchildren:
+                - title: "Eclipse"
+                  url: /remote-debug-eclipse/
+                - title: "IntelliJ"
+                  url: /remote-debug-intellij/
+          - title: "Administration Console Development"
+            url: /hac-developer-guide/
     - title: "Building Blocks"
       url: /building-blocks/
 
@@ -46,8 +63,6 @@ docs:
                   url: /configuring-an-easy-repository-in-backoffice/
                 - title: "Configure an Easy Repository using ImpEx Import"
                   url: /configuring-an-easy-repository-using-impex-import/
-                - title: "Updating an Easy Repository from Administration Console"
-                  url: /updating-an-easy-repository-from-hac/
                 - title: "Securing the repository configurations"
                   url: /securing-the-repository-configurations/
           - title: "Easy Extension"
@@ -55,27 +70,32 @@ docs:
           - title: "Easy Installer"
             url: /easy-installer/
             subchildren: 
-                - title: "Installing an Easy Extension ➢"
-                  url: /install-extension/
+                - title: "Easy Installer Events ➢"
+                  url: /easy-installer-events/
                   underchildren:
-                      - title: "Install from Administration Console"
-                        url: /installing-an-easy-extension-from-hac/
-                      - title: "Other Installation Options"
-                        url: /other-installation-options/
-                - title: "Re-installing an Easy Extension ➢"
-                  url: /reinstall-extension/
-                  underchildren:
-                      - title: "Re-install from Administration Console"
-                        url: /reinstall-an-easy-extension-from-hac/
-                      - title: "Other Re-instalaltion Options"
-                        url: /other-reinstallation-options/
-                - title: "Uninstall an Easy Extension ➢"
-                  url: /uninstall-extension/
-                  underchildren:
-                      - title: "Uninstall from Administration Console"
-                        url: /uninstall-an-easy-extension-from-hac/
-                      - title: "Other Uninstallation Options"
-                        url: /other-uninstallation-options/ 
+                      - title: "Update Repository ➢"
+                        url: /update-repository/             
+                      - title: "Install Extension ➢"
+                        url: /install-extension/
+                        underchildren:
+                            - title: "Install from Administration Console"
+                              url: /installing-an-easy-extension-from-hac/
+                            - title: "Other Options"
+                              url: /other-installation-options/
+                      - title: "Reinstall Extension ➢"
+                        url: /reinstall-extension/
+                        underchildren:
+                            - title: "Re-install from Administration Console"
+                              url: /reinstall-an-easy-extension-from-hac/
+                            - title: "Other Options"
+                              url: /other-reinstallation-options/
+                      - title: "Uninstall an Easy Extension ➢"
+                        url: /uninstall-extension/
+                        underchildren:
+                            - title: "Uninstall from Administration Console"
+                              url: /uninstall-an-easy-extension-from-hac/
+                            - title: "Other Options"
+                              url: /other-uninstallation-options/ 
           - title: "Easy Events"
             url: /easy-events/ 
           - title: "Easy Logger"
@@ -92,6 +112,29 @@ docs:
 
     - title: Easy Type
       url: /easy-type/
+      children:
+          - title: "Easy Collection Types"
+            url: /easy-collection-types/
+          - title: "Easy Enumeration Types"
+            url: /easy-enumeration-types/
+          - title: "Easy Item Types"
+            url: /easy-item-types/
+          - title: "Easy Map Types"
+            url: /easy-map-types/
 
     - title: Easy Backoffice
       url: /easy-backoffice/
+    
+    - title: Contributor's Guide
+      url: /contributors-guide/
+      children:
+          - title: "Contributing"
+            url: /contributing-to-easy/
+          - title: "Setup Guide"
+            url: /contributor-setup/
+          - title: "Coding Guidelines"
+            url: /coding-guidelines/
+          - title: "Definition of Done"
+            url: /definition-of-done/
+          - title: "Continuous Integration"
+            url: /continuous-integration/

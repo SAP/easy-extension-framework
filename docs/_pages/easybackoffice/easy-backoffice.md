@@ -2,7 +2,16 @@
 title: Easy Backoffice
 ---
 
-This document describes the process of configuring the backoffice using an Easy extension
+This document describes the process of configuring the backoffice using an Easy extension.
+
+***
+
+**Table of Contents**
+
+- This will become a table of contents (this text will be scrapped).
+{:toc}
+
+***
 
 ## Adding Backoffice Confgurations in an Easy Extension
 Add the backoffice configurations in the Easy extension using the following steps:
@@ -18,10 +27,6 @@ There are need to configure some backoffice labels for the backoffice configurat
 * Create the files `labels.properties` and `labels_<LANGUAGE_ISO_CODE>.properties`
 * Add the backoffice labels in the property files for the languages of your needs.
 
-# Examples
-Please refer to the [Easy Extension Samples](https://github.tools.sap/cx-boosters/easy-extension-samples/tree/main/easybackofficedemo)
-
-#
 >__Important Notes__
 * Only backoffice cockpit configurations and labels are supported currently via Easy extensions.
 * The widgets configurations are not yet supported via Easy extensions.

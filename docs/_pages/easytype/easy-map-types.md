@@ -1,12 +1,19 @@
-# Easy Map Types
+---
+title: Easy Map Types
+---
+
 A map can be created at runtime by defining the map type in the Easy type manifest file `easytypes.json`.
 
-This document describes:
-1. [Process to Define the easy map type definition in the manifest `easytypes.json`](#defining-an-easy-map-type)
-2. [Using an easy map type in an easy item type](#using-an-easy-map-type-in-an-easy-item-type)
-4. [Defining the model class for an item having an attribute of easy map type](#defining-the-model-class-for-an-item-having-an-attribute-of-easy-map-type)
-5. [Limitations with Easy Map types](#limitations-with-easy-map-types)
+This document describes, how Easy Map types can be configured in your Easy Extension.
 
+***
+
+**Table of Contents**
+
+- This will become a table of contents (this text will be scrapped).
+{:toc}
+
+***
 
 ## Defining an easy map type
 An easy map type definition can be created in `easytypes.json` manifest file. The manifest allows to define the following for an easy enumeration type:
@@ -278,8 +285,3 @@ _For example:_ The model class definition below defined the getter and setter fo
 ## Limitations with Easy Map Types
 While the easy map types can be defined at runtime, following points must be of the consideration while creating the Easy map types:
 - Modification or Removal a map type is not supported in *Easy Extension Framework*
-
-## References
-- [Easy Extension Framework](../../README.md)
-- [Easy Types](./README.md)
-- [Easy Types Manifest](./README.md#the-easy-type-manifest)
