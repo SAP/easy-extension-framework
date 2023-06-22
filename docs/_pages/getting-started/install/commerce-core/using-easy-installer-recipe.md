@@ -35,13 +35,13 @@ In `HYBRIS_BIN_DIR` directory:
 
 2. Set up the recipe using the following command:
 
-   `./install.sh -r cx-easy`
+   `./install.sh -r cx-easy -A initAdminPassword=[password]`
   
    If you are using Windows, change `./install.sh` to `install.bat`.
 
 3. Initialize the system using the following command:
   
-   `./install.sh -r cx-easy initialize`
+   `./install.sh -r cx-easy initialize -A initAdminPassword=[password]`
 
 4. Start SAP Commerce Cloud using the following command:
 
