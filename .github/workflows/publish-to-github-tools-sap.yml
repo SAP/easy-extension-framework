@@ -32,8 +32,6 @@ jobs:
           cd easy-extension-framework
           git config --global user.name 'GitHub Actions'
           git config --global user.email '<>'
-          git add .
-          git commit -m "Published changes from GitHub Public"
-          git push origin $GITHUB_REF_NAME
+          echo `git add . && git commit -m "Published changes from GitHub Public" && git push origin $GITHUB_REF_NAME`
           
       
