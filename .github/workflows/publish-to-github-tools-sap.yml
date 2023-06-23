@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v2
       
       - name: Clone Target Repository
-        run: git clone https://{{secrets.SAP_GITHUB_TOOLS_ACCESS_TOKEN}}@github.tools.sap/cx-boosters/easy-extension-framework.git
+        run: git clone https://cx-beyond-cicd-serviceuser:{{secrets.SAP_GITHUB_TOOLS_ACCESS_TOKEN}}@github.tools.sap/cx-boosters/easy-extension-framework.git
       
       - name: Commmit and Push Changes
         run: |
