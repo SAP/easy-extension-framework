@@ -16,10 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
 
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.*;
 
 public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEventLogData> {
 
@@ -55,23 +52,31 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
     private void populateClusterEventLogData(EasyEventModel source, EasyEventLogData target) {
         Collection<EasyLocalEventModel> localEvents = source.getLocalEvents();
         if (!CollectionUtils.isEmpty(localEvents)) {
-            Map<String, EasyLocalEventLogData> localEventLogs = target.getClusterLogData();
+            Map<String, List<EasyLocalEventLogData>> localEventLogs = target.getClusterLogData();
             if (CollectionUtils.isEmpty(localEventLogs)) {
                 localEventLogs = new LinkedHashMap<>();
                 target.setClusterLogData(localEventLogs);
             }
 
             for (EasyLocalEventModel event : localEvents.stream().sorted(Comparator.comparing(EasyLocalEventModel::getStart)).toList()) {
-                localEventLogs.put(String.format("%s-%s", event.getNodeType(), event.getNodeId()), populateLogEvent(event));
+                List<EasyLocalEventLogData> logs;
+                if(localEventLogs.containsKey(event.getNodeType())){
+                    logs = localEventLogs.get(event.getNodeType());
+                }else{
+                    logs = new ArrayList<>();
+                }
+                populateLogEvent(event, logs);
+                localEventLogs.put(event.getNodeType(), logs);
             }
         }
     }
 
-    private EasyLocalEventLogData populateLogEvent(EasyLocalEventModel event) {
+    private void populateLogEvent(EasyLocalEventModel event, List<EasyLocalEventLogData> logs) {
         EasyLocalEventLogData data = new EasyLocalEventLogData();
         data.setLocalEventId(event.getCode());
         data.setNodeId(event.getNodeId());
         data.setNodeType(event.getNodeType());
+        data.setNodeName(String.format("%s-%s",event.getNodeType(), event.getNodeId()));
         data.setStartedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(event.getStart()));
         if (null != event.getEnd()) {
             data.setFinishedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(event.getEnd()));
@@ -85,7 +90,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
                 LOG.error("Failed to parse JSON", e);
             }
         }
-        return data;
+        logs.add(data);
     }
 
 }

@@ -2,7 +2,7 @@
 
 ## About this project
 
-**Easy Extension Framewok** is a cutting-edge, lightweight framework designed specifically for creating runtime extensions for SAP Commerce Cloud.
+**Easy Extension Framework** is a cutting-edge, lightweight framework designed specifically for creating runtime extensions for SAP Commerce Cloud.
 
 Frustrated with the delays caused by building and restarting SAP Commerce for every code modification?
 
@@ -11,9 +11,19 @@ Easy comes to the rescue with its primary goal of boosting development productiv
 The same approach can be applied to deploy changes on SAP Commerce Cloud, enabling the deployment of an Easy extension in a matter of minutes.
 Imagine the freedom and agility of being able to swiftly deploy small changes to your production environment on SAP Commerce Cloud.
 
+## Private Preview
+
+At this stage, this project is still in Private Preview for Early Adopters so we can collect internal feedback and mature the solution. The project is not released Open Source yet. DO NOT SHARE THIS LINK EXTERNALLY.
+
+This repository is only available to SAP employees who have linked their github.com personal account with their SAP identity and joined the SAP organizations on GitHub. See https://wiki.one.int.sap/wiki/display/ospodocs/Self-Service+for+Joining+an+SAP+GitHub+Organization.
+
+## Documentation
+
+The official public documentation of Easy can be found here: https://sap.github.io/easy-extension-framework/.
+
 ## Getting started
 
-Easy Extension Framework repository contains the following building blocks:
+**Easy** repository contains the following building blocks:
 * [Easy Core](/docs/easycore/README.md) - Develop *Easy Extension* and deploy with “One-Click” installation button on SAP Commerce Cloud
 * [Easy REST](/docs/easyrest/README.md) - Expose Commerce API at runtime
 * [Easy Type](/docs/easytype/README.md) - Extend Type System at runtime
@@ -21,7 +31,11 @@ Easy Extension Framework repository contains the following building blocks:
 
 If you are new to Easy, we highly recommend starting your journey by exploring the comprehensive [Easy Core documentation](/docs/easycore/README.md).
 
-Once you have gained a solid understanding of Easy's concepts and principles, the next step is to install Easy and deploy your first extension, the demo Easy extension from our sample repository located at https://github.tools.sap/cx-boosters/easy-extension-samples.
+Once you have gained a solid understanding of Easy's concepts and principles, the next step is to install Easy and deploy your first extension, the demo Easy extension from our sample repository located at [https://github.tools.sap/cx-boosters/easy-extension-samples](https://github.com/SAP-samples/easy-extension-samples).
+
+## Tutorial
+
+In this tutorial, we will guide you through the process of creating and developing a complete Easy extension: https://github.tools.sap/cx-boosters/easy-extension-samples/tree/main/easy-tutorial-step1.
 
 ## Enabler for microservices architecture with SAP BTP, Kyma Runtime
 
