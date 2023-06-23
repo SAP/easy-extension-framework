@@ -1,3 +1,0 @@
-@Library('cx-boosters-shared-lib') _
-
-cxBoostersPipelineSecurity(script: this, customDefaults: ['custom-defaults.yml'], publicationName: 'mavenJava')
