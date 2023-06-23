@@ -1,0 +1,29 @@
+name: Publish Changes to Github Tools SAP Repo
+
+on: 
+  push:
+    branches:
+      - main
+      - v0.1
+      - v0.2
+jobs:
+  publish:
+    runs-on:  ubuntu-latest
+    
+    steps:
+      - name: Checkout Source Repository
+        uses: actions/checkout@v2
+      
+      - name: Clone Target Repository
+        run: git clone https://{{secrets.SAP_GITHUB_TOOLS_ACCESS_TOKEN}}@${{SAP_GITHUB_TOOLS_REPO_URL}}
+      
+      - name: Commmit and Push Changes
+        run: |
+          cd easy-extension-framework
+          git config --global user.name 'GitHub Actions'
+          git config --global user.email '<>'
+          git add .
+          git commit -m "Published changes from GitHub Public"
+          git push origin main
+          
+      
