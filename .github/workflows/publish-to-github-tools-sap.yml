@@ -1,0 +1,37 @@
+name: Publish Changes to Github Tools SAP Repo
+
+on: 
+  push:
+    branches:
+      - main
+      - v0.1
+      - v0.2
+jobs:
+  publish:
+    runs-on:  ubuntu-latest
+    
+    steps:
+      - name: Checkout Source Repository
+        uses: actions/checkout@v2
+      
+      - name: Clone Target Repository
+        run: git clone https://oauth2:${{ secrets.PERSONAL_ACCESS_TOKEN_GITHUB_TOOLS }}@github.tools.sap/cx-boosters/easy-extension-framework.git
+      
+      - name: Copy Files
+        run: |
+          cp -r easycore easycore easy-extension-framework/
+          cp -r easytype easy-extension-framework/
+          cp -r easyrest easy-extension-framework/
+          cp -r easybackoffice easy-extension-framework/
+          cp -r docs easy-extension-framework/
+      
+      - name: Commmit and Push Changes
+        run: |
+          cd easy-extension-framework
+          git config --global user.name 'GitHub Actions'
+          git config --global user.email '<>'
+          git add .
+          git commit -m "Published changes from GitHub Public"
+          git push origin main
+          
+      
