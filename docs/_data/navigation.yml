@@ -1,0 +1,140 @@
+# main links
+main:
+    - title: Feedback & Support
+      url: /#how-to-obtain-support
+    - title: Version 0.2
+      url: /release-information/
+
+# sidebar menu
+docs:
+    - title: Home
+      url: /
+      children:
+          - title: "Release Information ➢"
+            url: /release-information/
+            subchildren:
+                - title: "Release Compatibility"
+                  url: /release-compatibility/
+                - title: "Updating to Version 0.2 ➢"
+                  url: /updating-to-version-0.2/
+                  underchildren:
+                      - title: "Technical Changes in Easy 0.2"
+                        url: /changes-version-0.2/
+                - title: "Known Issues"
+                  url: /known-issues/
+          - title: "Frequently Asked Questions"
+            url: /easy-faq/
+
+    - title: "Getting Started"
+      url: /getting-started/
+      children:
+          - title: "Installing SAP Commerce Cloud v2211 with Easy Extension Framework"
+            url: /installing-sap-commerce-cloud/
+
+    - title: "Developer Guide"
+      url: /developer-guide/
+      children:
+          - title: "IDE Setup ➢"
+            url: /ide-setup/
+            subchildren:
+                - title: "Eclipse"
+                  url: /ide-eclipse-setup/
+                - title: "IntelliJ IDEA"
+                  url: /ide-intellij-setup/
+          - title: "Remote Debugging ➢"
+            url: /remote-debug/
+            subchildren:
+                - title: "Eclipse"
+                  url: /remote-debug-eclipse/
+                - title: "IntelliJ"
+                  url: /remote-debug-intellij/
+          - title: "Administration Console Development"
+            url: /hac-developer-guide/
+    - title: "Building Blocks"
+      url: /building-blocks/
+
+    - title: "Easy Core"
+      url: /easy-core/
+      children:
+          - title: "Easy Repository"
+            url: /easy-repository/
+            subchildren:
+                - title: "Configure an Easy Repository in Backoffice"
+                  url: /configuring-an-easy-repository-in-backoffice/
+                - title: "Configure an Easy Repository using ImpEx Import"
+                  url: /configuring-an-easy-repository-using-impex-import/
+                - title: "Securing the repository configurations"
+                  url: /securing-the-repository-configurations/
+          - title: "Easy Extension"
+            url: /easy-extension/
+          - title: "Easy Installer"
+            url: /easy-installer/
+            subchildren: 
+                - title: "Easy Installer Events ➢"
+                  url: /easy-installer-events/
+                  underchildren:
+                      - title: "Update Repository ➢"
+                        url: /update-repository/             
+                      - title: "Install Extension ➢"
+                        url: /install-extension/
+                        underchildren:
+                            - title: "Install from Administration Console"
+                              url: /installing-an-easy-extension-from-hac/
+                            - title: "Other Options"
+                              url: /other-installation-options/
+                      - title: "Reinstall Extension ➢"
+                        url: /reinstall-extension/
+                        underchildren:
+                            - title: "Re-install from Administration Console"
+                              url: /reinstall-an-easy-extension-from-hac/
+                            - title: "Other Options"
+                              url: /other-reinstallation-options/
+                      - title: "Uninstall an Easy Extension ➢"
+                        url: /uninstall-extension/
+                        underchildren:
+                            - title: "Uninstall from Administration Console"
+                              url: /uninstall-an-easy-extension-from-hac/
+                            - title: "Other Options"
+                              url: /other-uninstallation-options/ 
+          - title: "Easy Events"
+            url: /easy-events/ 
+          - title: "Easy Logger"
+            url: /easy-logger/ 
+          - title: "Easy Repository Provider"
+            url: /repository-provider/
+            subchildren:       
+                - title: "Adding support for additional repository types"
+                  url: /adding-support-for-additional-repository-types/                                        
+
+
+    - title: Easy Rest
+      url: /easy-rest/
+
+    - title: Easy Type
+      url: /easy-type/
+      children:
+          - title: "Easy Collection Types"
+            url: /easy-collection-types/
+          - title: "Easy Enumeration Types"
+            url: /easy-enumeration-types/
+          - title: "Easy Item Types"
+            url: /easy-item-types/
+          - title: "Easy Map Types"
+            url: /easy-map-types/
+
+    - title: Easy Backoffice
+      url: /easy-backoffice/
+    
+    - title: Contributor's Guide
+      url: /contributors-guide/
+      children:
+          - title: "Contributing"
+            url: /contributing-to-easy/
+          - title: "Setup Guide"
+            url: /contributor-setup/
+          - title: "Coding Guidelines"
+            url: /coding-guidelines/
+          - title: "Definition of Done"
+            url: /definition-of-done/
+          - title: "Continuous Integration"
+            url: /continuous-integration/
