@@ -15,7 +15,11 @@ jobs:
         uses: actions/checkout@v2
       
       - name: Clone Target Repository
-        run: git clone GIT_URL
+        run: git clone https://oauth2:${{ secrets.PERSONAL_ACCESS_TOKEN_GITHUB_TOOLS }}@github.tools.sap/cx-boosters/easy-extension-framework.git
+      
+      - name: Make Changes
+        run: |
+          cd easy-extension-framework
       
       - name: Commmit and Push Changes
         run: |
