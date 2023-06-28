@@ -4,7 +4,6 @@
 package com.sap.cx.boosters.easy.core.extension.converter;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.platform.converters.Populator;
@@ -50,7 +49,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
 
     private void poplateLastEventStatus(EasyExtensionModel source, EasyExtension prototype) {
         var event = easyEventLogger.getLatestEvent(source.getRepository().getCode(), source.getId());
-        if (null != event && event.getStatus() != EasyEventStatusType.RUNNING) {
+        if (null != event) {
             prototype.setLastEventStatus(event.getStatus().getCode());
         }
     }

@@ -81,18 +81,18 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
     @Override
     public void logEnd(String eventId, EasyEventTask task) {
         EasyLocalEventModel localEvent = getLocalEvent(eventId);
-        localEvent.setEnd(new Date());
         modelService.save(localEvent);
         EasyLogEvent event = new EasyLogEvent();
         event.setEventId(eventId);
         event.setTask(task);
-        event.setTaskStatus(EasyEventStatusType.SUCCESS);
-        if (clusterService.isClusteringEnabled()) {
-            event.setMessage(String.format("Processed task '%s' for event '%s' at cluster node '%s'", task, eventId, clusterService.getClusterId()));
-        } else {
-            event.setMessage(String.format("Processed task '%s' for event '%s'", task, eventId));
-        }
-        eventService.publishEvent(event);
+        if(event.getTaskStatus() != EasyEventStatusType.FAILED) {
+            event.setTaskStatus(EasyEventStatusType.SUCCESS);
+            if (clusterService.isClusteringEnabled()) {
+                event.setMessage(String.format("Processed task '%s' for event '%s' at cluster node '%s'", task, eventId, clusterService.getClusterId()));
+            } else {
+                event.setMessage(String.format("Processed task '%s' for event '%s'", task, eventId));
+            }
+        }        eventService.publishEvent(event);
     }
 
     @Override

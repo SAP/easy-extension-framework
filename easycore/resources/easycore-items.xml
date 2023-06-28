@@ -352,7 +352,8 @@
                 </attribute>
                 <attribute qualifier="end" type="java.util.Date">
                     <description>End time of easy event</description>
-                    <persistence type="property"/>
+                    <persistence type="dynamic" attributeHandler="easyLocalEventEndTimeAttributeHandler"/>
+                    <modifiers write="false" search="false"/>
                 </attribute>
                 <attribute qualifier="logs" type="java.lang.String">
                     <persistence type="property">
