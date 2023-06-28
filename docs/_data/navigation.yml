@@ -28,8 +28,14 @@ docs:
     - title: "Getting Started"
       url: /getting-started/
       children:
-          - title: "Installing SAP Commerce Cloud v2211 with Easy Extension Framework"
+          - title: "Installing SAP Commerce Cloud v2211"
             url: /installing-sap-commerce-cloud/
+          - title: "Setting the Administrator Password with a Recipe"
+            url: /setting-admin-password-with-a-recipe/
+          - title: "Installing Easy Extension Framework for Existing Setup"
+            url: /installing-easy-for-existing-setup/
+          - title: "Using Easy Installer Recipe"
+            url: /using-easy-installer-recipe/
 
     - title: "Developer Guide"
       url: /developer-guide/
@@ -37,17 +43,19 @@ docs:
           - title: "IDE Setup ➢"
             url: /ide-setup/
             subchildren:
-                - title: "Eclipse"
-                  url: /ide-eclipse-setup/
                 - title: "IntelliJ IDEA"
                   url: /ide-intellij-setup/
+                - title: "Eclipse"
+                  url: /ide-eclipse-setup/
+                
           - title: "Remote Debugging ➢"
             url: /remote-debug/
             subchildren:
+                - title: "IntelliJ IDEA"
+                  url: /remote-debug-intellij/
                 - title: "Eclipse"
                   url: /remote-debug-eclipse/
-                - title: "IntelliJ"
-                  url: /remote-debug-intellij/
+        
           - title: "Administration Console Development"
             url: /hac-developer-guide/
     - title: "Building Blocks"
@@ -56,7 +64,7 @@ docs:
     - title: "Easy Core"
       url: /easy-core/
       children:
-          - title: "Easy Repository"
+          - title: "Easy Repository ➢"
             url: /easy-repository/
             subchildren:
                 - title: "Configure an Easy Repository in Backoffice"
@@ -65,9 +73,9 @@ docs:
                   url: /configuring-an-easy-repository-using-impex-import/
                 - title: "Securing the repository configurations"
                   url: /securing-the-repository-configurations/
-          - title: "Easy Extension"
+          - title: "Easy Extension ➢"
             url: /easy-extension/
-          - title: "Easy Installer"
+          - title: "Easy Installer ➢"
             url: /easy-installer/
             subchildren: 
                 - title: "Easy Installer Events ➢"
@@ -100,7 +108,7 @@ docs:
             url: /easy-events/ 
           - title: "Easy Logger"
             url: /easy-logger/ 
-          - title: "Easy Repository Provider"
+          - title: "Easy Repository Provider ➢"
             url: /repository-provider/
             subchildren:       
                 - title: "Adding support for additional repository types"

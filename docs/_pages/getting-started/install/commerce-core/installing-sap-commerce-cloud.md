@@ -27,64 +27,34 @@ The following instructions describe how to install and configure SAP Commerce Cl
 
 Summary:
 
-- Step 1: Download, unzip, and create the new recipe
+- Step 1: Download and Extract SAP Commerce Cloud artifact
 - Step 2: Build and initialize the recipe
-- Step 4: Update system and user credentials (optional)
   
-### Step 1: Downloading, Unzipping, and Creating the New Recipe
+### Step 1: Download & Extract
 
-1. Download and unzip the following files:
+1. Download and unzip SAP Commerce Cloud V2 2211 (Latest available Patch Level) from the [SAP Software Downloads web site](https://launchpad.support.sap.com/#/softwarecenter/template/products/%20_APP=00200682500000001943&_EVENT=DISPHIER&HEADER=Y&FUNCTIONBAR=N&EVENT=TREE&NE=NAVIGATE&ENR=73554900100900007112&V=INST&TA=ACTUAL&PAGE=SEARCH/SAP%20COMMERCE%20CLOUD%20V2%202211).
 
-   - SAP Commerce Cloud V2 2211 (Latest available Patch Level) from the [SAP Software Downloads web site](https://launchpad.support.sap.com/#/softwarecenter/template/products/%20_APP=00200682500000001943&_EVENT=DISPHIER&HEADER=Y&FUNCTIONBAR=N&EVENT=TREE&NE=NAVIGATE&ENR=73554900100900007112&V=INST&TA=ACTUAL&PAGE=SEARCH/SAP%20COMMERCE%20CLOUD%20V2%202211).
-   - Easy Extension Framework extensions from the [Easy Extension Framework GitHub Release page](https://github.com/SAP/easy-extension-framework/releases).
 
-2. In `hybris/bin`:
-   - Create the folder `custom`.
-   - Move the Easy Extension Framework extensions to `hybris/bin/custom`.
-
-3. In the `installer/recipes` folder:
-   - Duplicate the `cx` folder.
-   - Change the name of the duplicate folder to `cx-easy`.
-
-4. In the new `cx-easy` folder:
-   - Open `build.gradle` with a text editor.
-   - Add the following code in the list of extensions.
-        ```gradle
-            extName 'easycore',
-            extName 'easyrest',
-            extName 'easytype',
-            extName 'easybackoffice',
-        ```
-   - Save and close the file.   
-
-### Step 2: Building and Initialize the New Recipe
+### Step 2: Building and Initialize the Recipe
 
 1. Open a terminal or command prompt window inside the `installer` folder.
 
-1. Set up the recipe using the following command:
+2. Set up the recipe using the following command:
 
-   `./install.sh -r cx-easy`
+   `./install.sh -r cx`
   
    If you are using Windows, change `./install.sh` to `install.bat`.
 
-1. Initialize the system using the following command:
+3. Initialize the system using the following command:
   
-   `./install.sh -r cx-easy initialize`
+   `./install.sh -r cx initialize`
 
-1. Start SAP Commerce Cloud using the following command:
+4. Start SAP Commerce Cloud using the following command:
 
-   `./install.sh -r easy start`
+   `./install.sh -r cx start`
 
    (Startup may take approximately 30 minutes, depending on your system.)
 
-1. Verify that SAP Commerce Cloud is working. To do this, you can:
+5. Verify that SAP Commerce Cloud is working. To do this, you can:
    - Display the Admin Console: [https://localhost:9002](https://localhost:9002)
    - Display Backoffice: [https://localhost:9002/backoffice](https://localhost:9002/backoffice) (can take 15-20 seconds to start the first time)
-
-1. Verify that the Easy Extension Framework Installation.
-   - Display the Admin Console: [https://localhost:9002](https://localhost:9002) and login using your `admin` user credentials
-   - Validate if there exists a tab with name `Easy`
-   - On Click on `Easy` tab, you should see the following screen:
-
-        ![Validate Easy Installation]({{ site.baseurl }}/assets/images/installation/validate-easy-installation.png)
-   - This confirms successfull installation of SAP Commerce Cloud with Easy Extension Framework.
