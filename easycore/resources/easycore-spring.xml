@@ -204,6 +204,8 @@
     <bean id="easyLocalEventStatusAttributeHandler"
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventStatusAttributeHandler"/>
 
+    <bean id="easyLocalEventEndTimeAttributeHandler" class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventEndTimeAttributeHandler"/>
+
     <bean name="easyEventGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyEventModel)._TYPECODE }"/>
     </bean>
