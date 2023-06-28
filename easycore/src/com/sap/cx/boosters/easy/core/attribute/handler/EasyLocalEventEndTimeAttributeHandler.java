@@ -31,7 +31,7 @@ public class EasyLocalEventEndTimeAttributeHandler implements DynamicAttributeHa
                 List<Date> taskFinishDates = new ArrayList<>();
                 if (MapUtils.isNotEmpty(taskLogs)) {
                     for (Map.Entry<EasyEventTask, EasyTaskLogData> entry : taskLogs.entrySet()) {
-                        Date taskFinishDate = DATE_FORMAT.parse(entry.getValue().getFinishedAt());
+                        Date taskFinishDate = getEndDateFromTaskLogData(entry.getValue());
                         if (taskFinishDate == null) {
                             return null;
                         } else {
@@ -48,6 +48,13 @@ public class EasyLocalEventEndTimeAttributeHandler implements DynamicAttributeHa
             }
         }
         return null;
+    }
+
+    private Date getEndDateFromTaskLogData(EasyTaskLogData taskLogData) throws ParseException{
+        if(taskLogData == null || taskLogData.getFinishedAt() == null){
+            return null;
+        }
+        return DATE_FORMAT.parse(taskLogData.getFinishedAt());
     }
 
     @Override
