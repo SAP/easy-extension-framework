@@ -19,7 +19,7 @@ Summary:
 Download and unzip SAP Commerce Cloud V2 2211 (Latest available Patch Level) from the [SAP Software Downloads web site](https://launchpad.support.sap.com/#/softwarecenter/template/products/%20_APP=00200682500000001943&_EVENT=DISPHIER&HEADER=Y&FUNCTIONBAR=N&EVENT=TREE&NE=NAVIGATE&ENR=73554900100900007112&V=INST&TA=ACTUAL&PAGE=SEARCH/SAP%20COMMERCE%20CLOUD%20V2%202211).
 
 ### Step 2: Add `cx-easy` recipe to the installer
-Copy the [installer recipe](https://github.com/SAP/easy-extension-framework/tree/main/installer/recipes/cx-easy) contents to `HYBRIS_HOME/installer/recipe/`
+Copy the [installer recipe](https://github.com/SAP/easy-extension-framework/tree/main/installer/recipes/cx-easy) contents to `HYBRIS_HOME/installer/recipes/`
 
 ### Step 3: Add Easy Extension Framework extensions to your installation
 In `HYBRIS_BIN_DIR` directory:
