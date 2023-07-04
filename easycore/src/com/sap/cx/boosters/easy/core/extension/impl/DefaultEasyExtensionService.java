@@ -217,9 +217,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                 userService.setCurrentUser(userService.getUserForUID(parameters.getUserId()));
             }
 
-            List<EasyExtensionTaskResult> deploymentResults = new ArrayList<>();
-            deploymentResults.addAll(beforeInstall(extension, parameters));
-            deploymentResults.addAll(easyExtensionInstallationTasks.stream().map(task -> task.perform(extension, parameters)).toList());
+            List<EasyExtensionTaskResult> deploymentResults = new ArrayList<>(beforeInstall(extension, parameters));
+            for(EasyExtensionTask task : easyExtensionInstallationTasks){
+                deploymentResults.add(task.perform(extension, parameters));
+            }
             deploymentResults.addAll(afterInstall(extension, parameters));
             if (deploymentResults.contains(EasyExtensionTaskResult.ERROR)) {
                 throw new EasyCoreException("Extension could not be installed successfully. Refer to debug logs for errors");
@@ -245,10 +246,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             validateParameterNotNullStandardMessage(PARAMETERS, parameters);
             LOG.info("Uninstalling Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
             this.validateUnInstallation(extension);
-            List<EasyExtensionTaskResult> taskResults = new ArrayList<>();
-            taskResults.addAll(beforeUninstall(extension, parameters));
-            taskResults.addAll(easyExtensionUninstallationTasks.stream().map(task -> task.perform(extension,
-                    parameters)).toList());
+            List<EasyExtensionTaskResult> taskResults = new ArrayList<>(beforeUninstall(extension, parameters));
+
+            for(EasyExtensionTask task : easyExtensionUninstallationTasks){
+                taskResults.add(task.perform(extension, parameters));
+            }
             taskResults.addAll(afterUninstall(extension, parameters));
             if (taskResults.contains(EasyExtensionTaskResult.ERROR)) {
                 throw new EasyCoreException("Extension could not be uninstalled successfully. Refer to debug logs for errors");

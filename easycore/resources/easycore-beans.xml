@@ -233,6 +233,10 @@
 			<description>Indicates status of last event.</description>
 			<annotations>@JsonProperty(value="lastEventStatus", index=15)</annotations>
 		</property>
+		<property name="progressPercentage" type="int" equals="true">
+			<description>Indicates the progress of last event.</description>
+			<annotations>@JsonProperty(value="progressPercentage", index=16)</annotations>
+		</property>
 	</bean>
 
 	<enum class="com.sap.cx.boosters.easy.core.enums.EasyEventTask">
