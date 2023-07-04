@@ -31,6 +31,8 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
             } catch (JsonProcessingException e) {
                 return EasyEventStatusType.FAILED;
             }
+        }else{
+            return EasyEventStatusType.RUNNING;
         }
         return EasyEventStatusType.SUCCESS;
     }

@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.extension.task.impl.install;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
@@ -36,7 +37,7 @@ public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
         try {
             File sourceDirectory = Path.of(easyCoreHelper.getRepositoryDirectory(extension)).toFile();
             if(!sourceDirectory.exists()){
-                throw new EasyCoreException("easy extension is not available in repository directory.");
+                throw new EasySystemException("easy extension is not available in repository directory.");
             }
             File targetDirectory;
             if (extension.isInstalled()) {
@@ -51,7 +52,7 @@ public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
             }
             FileUtils.copyDirectory(sourceDirectory, targetDirectory, true);
         } catch (IOException exception) {
-            throw new EasyCoreException("Could not copy extension for installation.", exception);
+            throw new EasySystemException("Could not copy extension for installation.", exception);
         }
         LOG.info("Executed extension copy task for easy extension '{}' and repository '{}'", extension.getId(),
                 extension.getRepoCode());
