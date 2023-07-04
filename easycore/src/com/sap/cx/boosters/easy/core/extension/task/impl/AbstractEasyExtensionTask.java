@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
@@ -53,6 +54,11 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
                 }
                 getLogger().error("Unexpected error!", exception);
                 result = EasyExtensionTaskResult.ERROR;
+            } catch (EasySystemException exception){
+                if (!parameters.isStartup()) {
+                    getEasyEventLogger().logError(parameters.getLocalEventId(), getTask(), exception);
+                }
+                throw exception;
             }
 
             return result;
@@ -83,8 +89,8 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
     /**
      * controls if the task should execute
      *
-     * @param parameters
-     * @return
+     * @param parameters the parameters to identify the configuration of action
+     * @return if the task can handle the action
      */
     protected abstract boolean canHandle(EasyExtensionActionParameters parameters);
 

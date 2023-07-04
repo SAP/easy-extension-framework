@@ -15,6 +15,7 @@ public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<
         if (CollectionUtils.isEmpty(localEvents)) {
             return EasyEventStatusType.RUNNING;
         }
+
         if (localEvents.stream().anyMatch(localEvent -> localEvent.getStatus() == EasyEventStatusType.RUNNING)) {
             return EasyEventStatusType.RUNNING;
         }
