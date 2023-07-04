@@ -3,6 +3,7 @@ package com.sap.cx.boosters.easytype.tasks.impl;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
@@ -90,7 +91,7 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
             if (retry) {
                 toRetry.add(file);
             } else {
-                throw gce;
+                throw new EasySystemException("Failed to compile Groovy class(es).", gce);
             }
         }
     }

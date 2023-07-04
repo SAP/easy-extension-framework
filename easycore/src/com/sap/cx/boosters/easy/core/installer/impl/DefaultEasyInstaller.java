@@ -271,7 +271,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         } catch (EasyCoreException exception) {
             exception.setEventId(eventId);
             throw exception;
-        } catch (RuntimeException exception) {
+        } catch (Exception exception) {
             throw new EasyCoreException(ERROR_OCCURRED, eventId, exception);
         }
         return eventId;
@@ -308,7 +308,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         } catch (EasyCoreException exception) {
             exception.setEventId(eventId);
             throw exception;
-        } catch (RuntimeException exception) {
+        } catch (Exception exception) {
             throw new EasyCoreException(ERROR_OCCURRED, eventId, exception);
         }
         return eventId;
@@ -319,8 +319,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         if (eventType == EasyEventTypeEnum.INSTALL_EXTENSION) {
             easyRepositoryService.validateRepositoryHash(repository);
             easyExtensionService.validateInstallation(repositoryCode, extensionId, true, true, false);
-        }
-        if (eventType == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
+        }else if (eventType == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
             easyExtensionService.validateUnInstallation(repositoryCode, extensionId);
         } else {
             easyExtensionService.validateInstallation(repositoryCode, extensionId, false, false, true);
@@ -384,7 +383,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         } catch (EasyCoreException exception) {
             exception.setEventId(eventId);
             throw exception;
-        } catch (RuntimeException exception) {
+        } catch (Exception exception) {
             throw new EasyCoreException(ERROR_OCCURRED, eventId, exception);
         }
         return eventId;
