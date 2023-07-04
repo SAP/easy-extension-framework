@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
 import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
@@ -66,6 +67,9 @@ public class EasyRepositoryController {
      */
     @Resource
     private EasyRepositoryService easyRepositoryService;
+
+    @Resource
+    private EasyExtensionService easyExtensionService;
 
     /**
      * Gets repositories.
@@ -147,6 +151,24 @@ public class EasyRepositoryController {
     }
 
     /**
+     * retrieves the easy extensions details.
+     *
+     * @param code the code of repository
+     * @param id   the id of easy extension
+     * @return easy extension
+     */
+    @GetMapping(value = "repository/{code}/extension/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<EasyExtension> getExtensions(@PathVariable final String code, @PathVariable final String id) {
+        LOG.info("Retrieving details for extension [{}:{}]...", code, id);
+        EasyExtension extension = easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(code, id);
+        if (null == extension) {
+            ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(extension);
+    }
+
+    /**
      * installs/updates an easy extension
      *
      * @param repoCode the code of the repository
@@ -158,7 +180,7 @@ public class EasyRepositoryController {
     public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id) {
         String eventId;
         try {
-            eventId = easyInstaller.install(repoCode, id, false);
+            eventId = easyInstaller.install(repoCode, id, true);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension installation!!", exception);
             String message;
@@ -169,7 +191,7 @@ public class EasyRepositoryController {
             }
             return ResponseEntity.internalServerError().body(message);
         }
-        return ResponseEntity.ok("Extension installed successfully. Event Id: " + eventId);
+        return ResponseEntity.ok("Extension installation request submitted. Event Id: " + eventId);
     }
 
     /**
@@ -184,7 +206,7 @@ public class EasyRepositoryController {
     public ResponseEntity<String> reinstallExtension(@PathVariable final String repoCode, @PathVariable final String id) {
         String eventId;
         try {
-            eventId = easyInstaller.reinstall(repoCode, id, false);
+            eventId = easyInstaller.reinstall(repoCode, id, true);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension re-installation!!", exception);
             String message;
@@ -195,7 +217,7 @@ public class EasyRepositoryController {
             }
             return ResponseEntity.internalServerError().body(message);
         }
-        return ResponseEntity.ok("Extension re-installed successfully. Event Id: " + eventId);
+        return ResponseEntity.ok("Extension re-installation request submitted. Event Id: " + eventId);
     }
 
     /**
@@ -211,7 +233,7 @@ public class EasyRepositoryController {
                                                      @PathVariable final String id) {
         String eventId;
         try {
-            eventId = easyInstaller.uninstall(repoCode, id, false);
+            eventId = easyInstaller.uninstall(repoCode, id, true);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension uninstallation!!", exception);
             String message;
@@ -222,7 +244,7 @@ public class EasyRepositoryController {
             }
             return ResponseEntity.internalServerError().body(message);
         }
-        return ResponseEntity.ok("Extension uninstalled successfully. Event Id: " + eventId);
+        return ResponseEntity.ok("Extension uninstallation request submitted. Event Id: " + eventId);
     }
 
     @GetMapping("repository/{repoCode}/extension/{id}/logs")

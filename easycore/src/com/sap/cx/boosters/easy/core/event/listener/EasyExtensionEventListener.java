@@ -109,7 +109,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
                 LOG.info("Dispatched event event to other cluster nodes.");
             }
         } catch (final Exception ex) {
-            LOG.error("Error occurred while executing redeploy listener!", ex);
+            LOG.error("Error occurred while executing easy extension event listener!", ex);
         }
         LOG.info("Processed event '{}' ", event.getEventId());
     }

@@ -29,5 +29,31 @@
         <repo-tabs repoUrl="/easyhac/repositories/list"></repo-tabs>
     </div>
 </div>
+<div class="span-6 last" id="sidebar">
+    <div class="prepend-top" id="recent-reviews">
+        <h3 class="caps">
+            Page description
+        </h3>
+        <div class="box">
+            <div class="quiet">
+                This page provides the list of all Easy Repositories configured. Each repository lists all the easy extensions belonging to the repository with the following information.
+                <br />
+                <br />
+                <ul>
+                    <li><b>Thumbnail:</b> To identify the extension by its thumbnail.</li>
+                    <li><b>Name:</b> Name of the Easy Extension.</li>
+                    <li><b>Description:</b> Description of the Easy Extension.</li>
+                    <li><b>Version:</b> Version of the installed Easy Extension.</li>
+                    <li><b>Actions:</b> Actions to install, reinstall or uninstall the Easy Extension.</li>
+                    <li><b>Status:</b> Status to display the status of the recent action performed on Easy Extension with option to see the logs.</li>
+                </ul>
+                <hr />
+                <hac:note>
+                    For more information please refer to the <a href="https://sap.github.io/easy-extension-framework/" target="_blank">Easy Extension Framework</a> documentation.
+                </hac:note>
+            </div>
+        </div>
+    </div>
+</div>
 </body>
 </html>
