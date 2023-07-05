@@ -14,6 +14,7 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
+import org.apache.commons.collections4.MapUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -69,6 +70,7 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
                 model.getEasyVersion().put(ExtensionVersionType.INSTALLED, model.getEasyVersion().get(ExtensionVersionType.AVAILABLE));
                 model.setRevision(new EnumMap<>(model.getRevision()));
                 model.getRevision().put(ExtensionVersionType.INSTALLED, model.getRevision().get(ExtensionVersionType.AVAILABLE));
+                updateLastInstalledRevision(model);
                 model.setHash(new EnumMap<>(model.getHash()));
                 model.getHash().put(ExtensionVersionType.INSTALLED, model.getHash().get(ExtensionVersionType.AVAILABLE));
                 modelService.save(model);
@@ -90,9 +92,15 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
         return EasyExtensionTaskResult.SUCCESS;
     }
 
+    private void updateLastInstalledRevision(EasyExtensionModel extension) {
+        if(MapUtils.isNotEmpty(extension.getRevision()) && extension.getRevision().containsKey(ExtensionVersionType.INSTALLED)){
+            extension.setLastInstalledRevision(extension.getRevision().get(ExtensionVersionType.INSTALLED));
+        }
+    }
+
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
-        return !parameters.isStartup() && !parameters.isReinstall();
+        return !parameters.isStartup() && !parameters.isReinstall() && !parameters.isDisableVersionUpdate();
     }
 
     @Override

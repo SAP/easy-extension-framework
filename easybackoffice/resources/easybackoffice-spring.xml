@@ -15,6 +15,7 @@
 
     <bean id="abstractEasyExtensionBackofficeConfigTask" class="com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.common.AbstractEasyExtensionBackofficeConfigTask" abstract="true" parent="abstractEasyExtensionTask">
         <property name="eventService" ref="eventService"/>
+        <property name="configurationService" ref="configurationService"/>
     </bean>
 
     <bean id="easyExtensionBackofficeConfigUpdateTask"

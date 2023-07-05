@@ -84,8 +84,9 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
                 easyRepositoryService.updateRepository(easyEvent.getRepository(), easyLocalEvent.getCode(), event.isLocalNodeOnly());
             } else if (easyEvent.getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
-                        .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withInitImpexEnabled(true)
+                        .withInitScriptEnabled(true).withInitPropertiesEnabled(true)
                         .withLoadBeansEnabled(true).withLocalEventId(easyLocalEvent.getCode());
+                updateParametersForImpExAndVersionUpdate(event, parameters);
                 easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
             } else if (easyEvent.getType() == EasyEventTypeEnum.REINSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
@@ -95,6 +96,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
             } else if (easyEvent.getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters =
                         EasyExtensionActionParameters.instance().withUninstall(true).withLocalEventId(easyLocalEvent.getCode());
+                updateParametersForImpExAndVersionUpdate(event, parameters);
                 easyExtensionService.uninstallExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
             } else {
                 LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
@@ -112,6 +114,14 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
             LOG.error("Error occurred while executing easy extension event listener!", ex);
         }
         LOG.info("Processed event '{}' ", event.getEventId());
+    }
+
+    private void updateParametersForImpExAndVersionUpdate(EasyExtensionEvent event, EasyExtensionActionParameters parameters) {
+        if (!event.isLocalNodeOnly()) {
+            parameters.withInitImpexEnabled(false).withDisableVersionUpdate(true);
+        } else {
+            parameters.withInitImpexEnabled(true);
+        }
     }
 
     private EasyEventModel getEvent(String eventId) {
