@@ -127,8 +127,12 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         missingExtensions.forEach(ext -> {
             if (BooleanUtils.isTrue(ext.getInstalled())) {
                 ext.setOrphaned(true);
-                ext.getVersion().remove(ExtensionVersionType.AVAILABLE);
-                ext.getRevision().remove(ExtensionVersionType.AVAILABLE);
+                if(ext.getVersion().containsKey(ExtensionVersionType.INSTALLED)){
+                    ext.setVersion(Map.of(ExtensionVersionType.INSTALLED, ext.getVersion().get(ExtensionVersionType.INSTALLED)));
+                }
+                if(ext.getRevision().containsKey(ExtensionVersionType.INSTALLED)){
+                    ext.setRevision(Map.of(ExtensionVersionType.INSTALLED, ext.getRevision().get(ExtensionVersionType.INSTALLED)));
+                }
                 orphanedExtensions.add(ext);
             } else {
                 toDelete.add(ext);
