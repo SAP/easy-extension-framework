@@ -23,8 +23,6 @@ public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyE
         if (ctx.isModified(extension, EasyExtensionModel.INSTALLED) && BooleanUtils.isFalse(extension.getInstalled())) {
             extension.setVersion(new EnumMap<>(extension.getVersion()));
             extension.getVersion().remove(ExtensionVersionType.INSTALLED);
-            extension.setHash(new EnumMap<>(extension.getHash()));
-            extension.getHash().remove(ExtensionVersionType.INSTALLED);
             updateLastInstalledRevision(extension);
             extension.setRevision(new EnumMap<>(extension.getRevision()));
             extension.getRevision().remove(ExtensionVersionType.INSTALLED);
