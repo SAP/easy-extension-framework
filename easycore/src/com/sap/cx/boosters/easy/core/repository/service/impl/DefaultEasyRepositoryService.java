@@ -122,29 +122,26 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         modelService.refresh(repo);
         List<String> updatedEasyExtensionIds = exList.stream().map(EasyExtension::getId).toList();
         List<EasyExtensionModel> missingExtensions = repo.getExtensions().stream().filter(ext -> !updatedEasyExtensionIds.contains(ext.getId())).toList();
-        List<EasyExtensionModel> orphanedExtensions = new ArrayList<>();
-        List<EasyExtensionModel> toDelete = new ArrayList<>();
-        missingExtensions.forEach(ext -> {
-            if (BooleanUtils.isTrue(ext.getInstalled())) {
-                ext.setOrphaned(true);
-                if(ext.getVersion().containsKey(ExtensionVersionType.INSTALLED)){
-                    ext.setVersion(Map.of(ExtensionVersionType.INSTALLED, ext.getVersion().get(ExtensionVersionType.INSTALLED)));
-                }
-                if(ext.getRevision().containsKey(ExtensionVersionType.INSTALLED)){
-                    ext.setRevision(Map.of(ExtensionVersionType.INSTALLED, ext.getRevision().get(ExtensionVersionType.INSTALLED)));
-                }
-                orphanedExtensions.add(ext);
-            } else {
-                toDelete.add(ext);
-            }
-        });
-        if (!orphanedExtensions.isEmpty()) {
-            modelService.saveAll(orphanedExtensions);
-        }
-        if (!toDelete.isEmpty()) {
-            modelService.removeAll(toDelete);
-        }
+        missingExtensions.stream().filter(ext -> BooleanUtils.isTrue(ext.getInstalled())).map(this::markOrphaned).forEach(modelService::save);
+        missingExtensions.stream().filter(ext -> BooleanUtils.isNotTrue(ext.getInstalled())).forEach(modelService::remove);
         LOG.debug("Updating extensions details for repository '{}' to the latest...", repo.getCode());
+    }
+
+    private EasyExtensionModel markOrphaned(EasyExtensionModel ext) {
+        ext.setOrphaned(true);
+        if(ext.getVersion().containsKey(ExtensionVersionType.INSTALLED)){
+            ext.setVersion(Map.of(ExtensionVersionType.INSTALLED, ext.getVersion().get(ExtensionVersionType.INSTALLED)));
+        }
+        if(ext.getRevision().containsKey(ExtensionVersionType.INSTALLED)){
+            ext.setRevision(Map.of(ExtensionVersionType.INSTALLED, ext.getRevision().get(ExtensionVersionType.INSTALLED)));
+        }
+        if(ext.getEasyVersion().containsKey(ExtensionVersionType.INSTALLED)){
+            ext.setEasyVersion(Map.of(ExtensionVersionType.INSTALLED, ext.getEasyVersion().get(ExtensionVersionType.INSTALLED)));
+        }
+        if(ext.getHash().containsKey(ExtensionVersionType.INSTALLED)){
+            ext.setHash(Map.of(ExtensionVersionType.INSTALLED, ext.getHash().get(ExtensionVersionType.INSTALLED)));
+        }
+        return ext;
     }
 
     /**
