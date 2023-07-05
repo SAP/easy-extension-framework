@@ -196,7 +196,9 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     private String getInstallationRevision(EasyExtension easyExtension) {
         String revision = getValue(easyExtension.getRevision(), INSTALLED);
-        return revision == null ? getValue(easyExtension.getRevision(), AVAILABLE) : revision;
+        String lastInstalledRevision = easyExtension.getLastInstalledRevision();
+        String alternativeRevision = lastInstalledRevision == null ? getValue(easyExtension.getRevision(), AVAILABLE) : lastInstalledRevision;
+        return revision == null ? alternativeRevision : revision;
     }
 
     private String getExtensionPath(EasyExtension easyExtension, String revision) {

@@ -37,6 +37,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         Map<String, String> revision = new HashMap<>();
         source.getRevision().forEach((k, v) -> revision.put(k.getCode().toLowerCase(), v));
         prototype.withRevision(revision);
+        prototype.withLastInstalledRevision(source.getLastInstalledRevision());
         prototype.withThumbnail(source.getIcon()).withDescription(source.getDescription())
                 .withInstalled(BooleanUtils.isTrue(source.getInstalled()))
                 .withGroovyMainPath(source.getGroovyMainPath()).withGroovyTestPath(source.getGroovyTestPath())
