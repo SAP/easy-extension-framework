@@ -17,7 +17,6 @@ import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensionBackofficeConfigTask {
 
 
-
     @Override
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension,
                                                final EasyExtensionActionParameters parameters) throws EasyCoreException {
@@ -26,7 +25,7 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
 
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
-        return !parameters.isStartup();
+        return !parameters.isStartup() && super.canHandle(parameters);
     }
 
     @Override

@@ -4,11 +4,13 @@
 
 package com.sap.cx.boosters.easy.core.extension.interceptor;
 
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.InterceptorException;
 import de.hybris.platform.servicelayer.interceptor.LoadInterceptor;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 
 /**
@@ -26,6 +28,9 @@ public class EasyExtensionLoadInterceptor implements LoadInterceptor<EasyExtensi
     public void onLoad(EasyExtensionModel extension, InterceptorContext ctx) throws InterceptorException {
         if (StringUtils.isBlank(extension.getIcon())) {
             extension.setIcon(String.format("%s%s", configurationService.getConfiguration().getString(HAC_WEBROOT, StringUtils.EMPTY), STATIC_IMG_EASY_PNG));
+        }
+        if(null==extension.getLastInstalledRevision() && MapUtils.isNotEmpty(extension.getRevision()) && extension.getRevision().containsKey(ExtensionVersionType.INSTALLED)){
+            extension.setLastInstalledRevision(extension.getRevision().get(ExtensionVersionType.INSTALLED));
         }
     }
 

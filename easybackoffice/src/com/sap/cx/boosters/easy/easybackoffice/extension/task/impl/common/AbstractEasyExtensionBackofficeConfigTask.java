@@ -6,8 +6,11 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
+import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.EventService;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,6 +26,8 @@ public abstract class AbstractEasyExtensionBackofficeConfigTask extends Abstract
     private static final String EASY_BACKOFFICE_CONFIG_DIR = "backoffice";
 
     protected EventService eventService;
+
+    protected ConfigurationService configurationService;
 
     protected EasyExtensionTaskResult initBackofficeConfigUpdate(EasyExtension easyExtension, String eventId, EasyEventTask task) throws EasyCoreException {
         LOG.info("Executing backoffice configuration update task for extension '{}' and repository '{}'",
@@ -61,6 +66,10 @@ public abstract class AbstractEasyExtensionBackofficeConfigTask extends Abstract
         return EasyExtensionTaskResult.SUCCESS;
     }
 
+    @Override
+    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+        return !StringUtils.equals("<backoffice>", configurationService.getConfiguration().getString("backoffice.webroot"));
+    }
 
     /**
      * Sets event service.
@@ -69,5 +78,9 @@ public abstract class AbstractEasyExtensionBackofficeConfigTask extends Abstract
      */
     public void setEventService(EventService eventService) {
         this.eventService = eventService;
+    }
+
+    public void setConfigurationService(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
     }
 }
