@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.PrepareInterceptor;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.BooleanUtils;
 
 import java.util.EnumMap;
@@ -24,6 +25,7 @@ public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyE
             extension.getVersion().remove(ExtensionVersionType.INSTALLED);
             extension.setHash(new EnumMap<>(extension.getHash()));
             extension.getHash().remove(ExtensionVersionType.INSTALLED);
+            updateLastInstalledRevision(extension);
             extension.setRevision(new EnumMap<>(extension.getRevision()));
             extension.getRevision().remove(ExtensionVersionType.INSTALLED);
             extension.setEasyVersion(new EnumMap<>(extension.getEasyVersion()));
@@ -33,6 +35,13 @@ public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyE
 
         if (ctx.isModified(extension, EasyExtensionModel.VERSION) && (null != extension.getVersion() && extension.getVersion().containsKey(ExtensionVersionType.INSTALLED))) {
             extension.setInstalled(Boolean.TRUE);
+        }
+
+    }
+
+    private void updateLastInstalledRevision(EasyExtensionModel extension) {
+        if(MapUtils.isNotEmpty(extension.getRevision()) && extension.getRevision().containsKey(ExtensionVersionType.INSTALLED)){
+            extension.setLastInstalledRevision(extension.getRevision().get(ExtensionVersionType.INSTALLED));
         }
     }
 }

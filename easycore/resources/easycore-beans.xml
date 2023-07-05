@@ -70,6 +70,9 @@
 		<property name="reinstall" type="boolean" equals="true">
 			<description>Identifies if the easy extension is to be re-installed.</description>
 		</property>
+		<property name="disableVersionUpdate" type="boolean" equals="true">
+			<description>Identifies if the easy extension version update task should execute.</description>
+		</property>
 	</bean>
 
 	<enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType">
@@ -236,6 +239,10 @@
 		<property name="progressPercentage" type="int" equals="true">
 			<description>Indicates the progress of last event.</description>
 			<annotations>@JsonProperty(value="progressPercentage", index=16)</annotations>
+		</property>
+		<property name="lastInstalledRevision" type="String" equals="true">
+			<description>Indicates the last installed revision of the extension.</description>
+			<annotations>@JsonProperty(value="lastInstalledRevision", index=17)</annotations>
 		</property>
 	</bean>
 
