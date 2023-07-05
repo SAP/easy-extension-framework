@@ -36,16 +36,10 @@ public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
                 extension.getRepoCode());
         try {
             File sourceDirectory = Path.of(easyCoreHelper.getRepositoryDirectory(extension)).toFile();
-            if(!sourceDirectory.exists()){
+            if (!sourceDirectory.exists()) {
                 throw new EasySystemException("easy extension is not available in repository directory.");
             }
-            File targetDirectory;
-            if (extension.isInstalled()) {
-                targetDirectory =
-                        Path.of(easyCoreHelper.getAvailableVersionDirectory(extension)).toFile();
-            } else {
-                targetDirectory = Path.of(easyCoreHelper.getInstallationDirectory(extension)).toFile();
-            }
+            File targetDirectory = Path.of(easyCoreHelper.getAvailableVersionDirectory(extension)).toFile();
             if (!targetDirectory.exists()) {
                 boolean directoriesCreated = targetDirectory.mkdirs();
                 LOG.debug("Extension directory {} created.", directoriesCreated ? "is" : "is not");
@@ -61,7 +55,7 @@ public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
 
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
-        return !parameters.isStartup() && !parameters.isReinstall();
+        return !parameters.isStartup() && !parameters.isReinstall() && !parameters.isUninstall();
     }
 
     @Override
