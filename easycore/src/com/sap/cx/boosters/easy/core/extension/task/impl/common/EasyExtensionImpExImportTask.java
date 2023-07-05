@@ -14,6 +14,7 @@ import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.nio.file.Path;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_IMPEX_FILENAME;
@@ -57,11 +58,11 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
 
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
-        if(parameters.isUninstall()){
+        if (parameters.isUninstall()) {
             return true;
-        }else if(parameters.isInitImpexEnabled()){
+        } else if (parameters.isInitImpexEnabled()) {
             return !(parameters.isStartup() || parameters.isReinstall());
-        }else{
+        } else {
             return false;
         }
     }
@@ -77,9 +78,13 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
      * @param easyExtension the easy extension
      */
     private void importImpExFolder(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
-        final var impexDirectory =
-                Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension), getImpExDirectory()).toFile();
 
+        final File impexDirectory;
+        if (parameters.isUninstall() || parameters.isReinstall()) {
+            impexDirectory = Path.of(easyCoreHelper.getInstallationDirectory(easyExtension), getImpExDirectory()).toFile();
+        } else {
+            impexDirectory = Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension), getImpExDirectory()).toFile();
+        }
         if (!impexDirectory.exists()) {
             if (!parameters.isStartup()) {
                 getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("The directory '%s' doesn't exist in easy extension '%s'. Ignoring ...", impexDirectory.getName(),
@@ -99,8 +104,13 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
      */
     private void importDefaultImpExFile(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
         if (importDefaultImpExFile) {
-            final var impexFile = Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension),
-                    EASY_IMPEX_FILENAME).toFile();
+            final File impexFile;
+            if (parameters.isUninstall() || parameters.isReinstall()) {
+                impexFile = Path.of(easyCoreHelper.getInstallationDirectory(easyExtension),
+                        EASY_IMPEX_FILENAME).toFile();
+            } else {
+                impexFile = Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension), getImpExDirectory()).toFile();
+            }
             if (!impexFile.exists()) {
                 LOG.debug("Impex file '{}' doesn't exist in easy extension '{}'.", impexFile.getName(), easyExtension.getId());
             } else {
