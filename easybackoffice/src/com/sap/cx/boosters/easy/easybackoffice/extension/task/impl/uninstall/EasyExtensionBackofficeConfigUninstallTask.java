@@ -51,7 +51,7 @@ public class EasyExtensionBackofficeConfigUninstallTask extends AbstractEasyExte
 
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
-        return parameters.isUninstall();
+        return parameters.isUninstall() && super.canHandle(parameters);
     }
 
     @Override

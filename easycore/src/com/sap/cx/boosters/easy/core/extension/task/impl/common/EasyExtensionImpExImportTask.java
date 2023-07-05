@@ -58,9 +58,7 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
 
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
-        if (parameters.isUninstall()) {
-            return true;
-        } else if (parameters.isInitImpexEnabled()) {
+        if (parameters.isInitImpexEnabled()) {
             return !(parameters.isStartup() || parameters.isReinstall());
         } else {
             return false;
