@@ -246,6 +246,10 @@
                     <description>Documentation URL for this easy extension</description>
                     <persistence type="property"/>
                 </attribute>
+                <attribute qualifier="lastInstalledRevision" type="java.lang.String">
+                    <description>Last installed revision for this easy extension (if any)</description>
+                    <persistence type="property"/>
+                </attribute>
             </attributes>
             <indexes>
                 <index name="idx_extofrepo" unique="true">
