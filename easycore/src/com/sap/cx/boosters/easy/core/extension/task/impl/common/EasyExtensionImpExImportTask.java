@@ -107,7 +107,8 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
                 impexFile = Path.of(easyCoreHelper.getInstallationDirectory(easyExtension),
                         EASY_IMPEX_FILENAME).toFile();
             } else {
-                impexFile = Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension), getImpExDirectory()).toFile();
+                impexFile = Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension),
+                        EASY_IMPEX_FILENAME).toFile();
             }
             if (!impexFile.exists()) {
                 LOG.debug("Impex file '{}' doesn't exist in easy extension '{}'.", impexFile.getName(), easyExtension.getId());
