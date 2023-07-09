@@ -114,6 +114,7 @@
         <property name="eventService" ref="eventService"/>
         <property name="clusterService" ref="clusterService"/>
         <property name="modelService" ref="modelService"/>
+        <property name="easyEventLogger" ref="easyEventLogger"/>
     </bean>
 
     <bean id="easyStartupEventListener"
