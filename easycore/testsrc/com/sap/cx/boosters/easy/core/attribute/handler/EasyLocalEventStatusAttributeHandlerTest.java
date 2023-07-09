@@ -105,4 +105,20 @@ public class EasyLocalEventStatusAttributeHandlerTest {
 
         assertEquals(EasyEventStatusType.FAILED, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
     }
+
+    @Test
+    public void get_Generic_Failed() throws Exception {
+        EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
+        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
+        given(apiLocalEvent.getNodeId()).willReturn("1");
+        given(apiLocalEvent.getNodeType()).willReturn("api");
+        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
+
+        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs-generic-failed.json");
+
+        assertNotNull(apiLogsStream);
+        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
+
+        assertEquals(EasyEventStatusType.FAILED, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
+    }
 }
