@@ -8,8 +8,10 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.text.ParseException;
 import java.util.Date;
 
 import static org.junit.Assert.*;
@@ -32,18 +34,23 @@ public class EasyLocalEventEndTimeAttributeHandlerTest {
 
     @Test
     public void get() throws Exception {
+        EasyLocalEventModel apiLocalEvent = getEvent("/easycore/test/eventhandler/eventstatus/api-logs.json");
+
+        assertEquals(DATE_FORMAT.parse("2023-07-04T09:00:51.934+00:00"), easyLocalEventEndTimeAttributeHandler.get(apiLocalEvent));
+    }
+
+    private EasyLocalEventModel getEvent(String name) throws ParseException, IOException {
         EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
         given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
         given(apiLocalEvent.getNodeId()).willReturn("1");
         given(apiLocalEvent.getNodeType()).willReturn("api");
         given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
 
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs.json");
+        InputStream apiLogsStream = this.getClass().getResourceAsStream(name);
 
         assertNotNull(apiLogsStream);
         given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
-
-        assertEquals(DATE_FORMAT.parse("2023-07-04T09:00:51.934+00:00"), easyLocalEventEndTimeAttributeHandler.get(apiLocalEvent));
+        return apiLocalEvent;
     }
 
     @Test
@@ -59,49 +66,29 @@ public class EasyLocalEventEndTimeAttributeHandlerTest {
 
     @Test
     public void get_NoLogsWithRunningTasks() throws Exception {
-        EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs-running.json");
-
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
+        EasyLocalEventModel apiLocalEvent = getEvent("/easycore/test/eventhandler/eventstatus/api-logs-running.json");
 
         assertNull(easyLocalEventEndTimeAttributeHandler.get(apiLocalEvent));
     }
 
     @Test
     public void get_NoLogsWithMixedTasksStatuses() throws Exception {
-        EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs-mixed.json");
-
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
+        EasyLocalEventModel apiLocalEvent = getEvent("/easycore/test/eventhandler/eventstatus/api-logs-mixed.json");
 
         assertNull(easyLocalEventEndTimeAttributeHandler.get(apiLocalEvent));
     }
 
     @Test
     public void get_NoLogsWithSuccessAndFailedTasksStatuses() throws Exception {
-        EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs-with-failed.json");
-
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
+        EasyLocalEventModel apiLocalEvent = getEvent("/easycore/test/eventhandler/eventstatus/api-logs-with-failed.json");
 
         assertEquals(DATE_FORMAT.parse("2023-07-04T09:00:51.934+00:00"), easyLocalEventEndTimeAttributeHandler.get(apiLocalEvent));
+    }
+
+    @Test
+    public void get_Generic_Failed() throws Exception {
+        EasyLocalEventModel apiLocalEvent = getEvent("/easycore/test/eventhandler/eventstatus/api-logs-generic-failed.json");
+
+        assertEquals(DATE_FORMAT.parse("2023-07-04T09:00:51.724+00:00"), easyLocalEventEndTimeAttributeHandler.get(apiLocalEvent));
     }
 }
