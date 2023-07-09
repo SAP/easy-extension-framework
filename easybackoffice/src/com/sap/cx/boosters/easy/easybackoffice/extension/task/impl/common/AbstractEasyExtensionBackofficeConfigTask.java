@@ -68,7 +68,7 @@ public abstract class AbstractEasyExtensionBackofficeConfigTask extends Abstract
 
     @Override
     protected boolean canHandle(EasyExtensionActionParameters parameters) {
-        return !StringUtils.equals("<backoffice>", configurationService.getConfiguration().getString("backoffice.webroot"));
+        return !StringUtils.equals("<disabled>", configurationService.getConfiguration().getString("backoffice.webroot"));
     }
 
     /**
