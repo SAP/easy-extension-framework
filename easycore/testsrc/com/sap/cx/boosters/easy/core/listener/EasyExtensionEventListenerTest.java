@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.listener;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
 import com.sap.cx.boosters.easy.core.event.listener.EasyExtensionEventListener;
+import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
@@ -45,11 +46,17 @@ public class EasyExtensionEventListenerTest {
     @Mock
     private ModelService modelService;
 
+    @Mock
+    private EasyEventLogger easyEventLogger;
+
     @Before
     public void setUp() throws Exception {
         eventListener = new EasyExtensionEventListener();
         openMocks(this).close();
         doReturn(false).when(clusterService).isClusteringEnabled();
+        doNothing().when(easyEventLogger).logStart(anyString(), any());
+        doNothing().when(easyEventLogger).logError(anyString(), any(), any());
+
     }
 
     @Test
