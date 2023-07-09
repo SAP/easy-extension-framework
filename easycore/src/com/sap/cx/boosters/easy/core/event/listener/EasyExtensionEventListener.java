@@ -5,8 +5,10 @@
 package com.sap.cx.boosters.easy.core.event.listener;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
+import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
@@ -50,6 +52,8 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
     private ClusterService clusterService;
 
     private ModelService modelService;
+
+    private EasyEventLogger easyEventLogger;
 
     /**
      * listens the {@link EasyExtensionEvent} and processes the event to perform one of the following tasks:
@@ -111,7 +115,9 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
                 LOG.info("Dispatched event event to other cluster nodes.");
             }
         } catch (final Exception ex) {
+            easyEventLogger.logStart(easyLocalEvent.getNodeId(), EasyEventTask.GENERIC);
             LOG.error("Error occurred while executing easy extension event listener!", ex);
+            easyEventLogger.logError(easyLocalEvent.getNodeId(), EasyEventTask.GENERIC, ex);
         }
         LOG.info("Processed event '{}' ", event.getEventId());
     }
@@ -156,4 +162,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         this.modelService = modelService;
     }
 
+    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
+        this.easyEventLogger = easyEventLogger;
+    }
 }
