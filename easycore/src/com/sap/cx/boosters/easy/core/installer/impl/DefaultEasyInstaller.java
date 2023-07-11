@@ -6,9 +6,11 @@ package com.sap.cx.boosters.easy.core.installer.impl;
 
 import com.sap.cx.boosters.easy.core.cloudstorage.CloudStorageSynchronizer;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
+import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
@@ -120,6 +122,8 @@ public class DefaultEasyInstaller implements EasyInstaller {
      */
     private boolean startupReinstallRunning = false;
 
+    private EasyEventLogger easyEventLogger;
+
     @Override
     public String updateRepository(String code) throws EasyCoreException {
         LOG.info("Submitting update repository request...");
@@ -213,7 +217,10 @@ public class DefaultEasyInstaller implements EasyInstaller {
         }
     }
 
-    private EasyEventModel createNewEasyEvent(EasyRepositoryModel repository, String extensionId, EasyEventTypeEnum type) {
+    private EasyEventModel createNewEasyEvent(EasyRepositoryModel repository, String extensionId, EasyEventTypeEnum type) throws EasyCoreException {
+        if(easyEventLogger.getLatestEvent(repository.getCode(), extensionId).getStatus() == EasyEventStatusType.RUNNING){
+            throw new EasyCoreException("An existing event is already running. Please wait till the existing event finishes.");
+        }
         EasyEventModel easyEvent = modelService.create(EasyEventModel.class);
         easyEvent.setCode(easyEventIdGenerator.generate().toString());
         easyEvent.setRepository(repository);
@@ -433,5 +440,9 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     public void setClusterService(ClusterService clusterService) {
         this.clusterService = clusterService;
+    }
+
+    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
+        this.easyEventLogger = easyEventLogger;
     }
 }
