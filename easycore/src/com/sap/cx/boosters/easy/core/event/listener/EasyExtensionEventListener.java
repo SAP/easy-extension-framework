@@ -115,9 +115,9 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
                 LOG.info("Dispatched event event to other cluster nodes.");
             }
         } catch (final Exception ex) {
-            easyEventLogger.logStart(easyLocalEvent.getNodeId(), EasyEventTask.GENERIC);
             LOG.error("Error occurred while executing easy extension event listener!", ex);
-            easyEventLogger.logError(easyLocalEvent.getNodeId(), EasyEventTask.GENERIC, ex);
+            easyEventLogger.logStart(easyLocalEvent.getCode(), EasyEventTask.GENERIC);
+            easyEventLogger.logError(easyLocalEvent.getCode(), EasyEventTask.GENERIC, ex);
         }
         LOG.info("Processed event '{}' ", event.getEventId());
     }
