@@ -218,7 +218,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     private EasyEventModel createNewEasyEvent(EasyRepositoryModel repository, String extensionId, EasyEventTypeEnum type) throws EasyCoreException {
-        if(easyEventLogger.getLatestEvent(repository.getCode(), extensionId).getStatus() == EasyEventStatusType.RUNNING){
+        if(null!= extensionId && easyEventLogger.getLatestEvent(repository.getCode(), extensionId).getStatus() == EasyEventStatusType.RUNNING){
             throw new EasyCoreException("An existing event is already running. Please wait till the existing event finishes.");
         }
         EasyEventModel easyEvent = modelService.create(EasyEventModel.class);
