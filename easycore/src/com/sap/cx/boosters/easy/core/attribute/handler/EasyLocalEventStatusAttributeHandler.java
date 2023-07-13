@@ -20,7 +20,7 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
             ObjectMapper mapper = new ObjectMapper();
             try {
                 Map<EasyEventTask, EasyTaskLogData> taskLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(Map.class, EasyEventTask.class, EasyTaskLogData.class));
-                if (MapUtils.isNotEmpty(taskLogs) && taskLogs.entrySet().stream().anyMatch(taskLog -> EasyEventStatusType.RUNNING.getCode().equals(taskLog.getValue().getStatus()))) {
+                if (MapUtils.isNotEmpty(taskLogs) && taskLogs.entrySet().stream().anyMatch(taskLog -> null == taskLog.getValue() || EasyEventStatusType.RUNNING.getCode().equals(taskLog.getValue().getStatus()))) {
                     return EasyEventStatusType.RUNNING;
                 }
 
@@ -31,7 +31,7 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
             } catch (JsonProcessingException e) {
                 return EasyEventStatusType.FAILED;
             }
-        }else{
+        } else {
             return EasyEventStatusType.RUNNING;
         }
         return EasyEventStatusType.SUCCESS;

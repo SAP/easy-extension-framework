@@ -218,8 +218,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     private EasyEventModel createNewEasyEvent(EasyRepositoryModel repository, String extensionId, EasyEventTypeEnum type) throws EasyCoreException {
-        if(null!= extensionId && easyEventLogger.getLatestEvent(repository.getCode(), extensionId).getStatus() == EasyEventStatusType.RUNNING){
-            throw new EasyCoreException("An existing event is already running. Please wait till the existing event finishes.");
+        if (null != extensionId) {
+            var latestEvent = easyEventLogger.getLatestEvent(repository.getCode(), extensionId);
+            if (null != latestEvent && latestEvent.getStatus() == EasyEventStatusType.RUNNING) {
+                throw new EasyCoreException("An existing event is already running. Please wait till the existing event finishes.");
+            }
         }
         EasyEventModel easyEvent = modelService.create(EasyEventModel.class);
         easyEvent.setCode(easyEventIdGenerator.generate().toString());
@@ -326,7 +329,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         if (eventType == EasyEventTypeEnum.INSTALL_EXTENSION) {
             easyRepositoryService.validateRepositoryHash(repository);
             easyExtensionService.validateInstallation(repositoryCode, extensionId, true, true, false);
-        }else if (eventType == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
+        } else if (eventType == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
             easyExtensionService.validateUnInstallation(repositoryCode, extensionId);
         } else {
             easyExtensionService.validateInstallation(repositoryCode, extensionId, false, false, true);

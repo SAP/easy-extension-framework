@@ -7,12 +7,14 @@ import com.sap.cx.boosters.easy.core.model.*;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.core.model.user.UserModel;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.time.FastDateFormat;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -33,10 +35,14 @@ public class EasyEventStatusAttributeHandlerTest {
     @InjectMocks
     private DynamicAttributeHandler<EasyEventStatusType, EasyEventModel> easyEventStatusAttributeHandler;
 
+    @Mock
+    private ClusterService clusterService;
+
     @Before
     public void setUp() throws Exception {
         easyEventStatusAttributeHandler = new EasyEventStatusAttributeHandler();
         openMocks(this).close();
+        given(clusterService.isClusteringEnabled()).willReturn(false);
     }
 
     @Test
