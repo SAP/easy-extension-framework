@@ -197,7 +197,9 @@
     </bean>
 
     <bean id="easyEventStatusAttributeHandler"
-          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventStatusAttributeHandler"/>
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventStatusAttributeHandler">
+        <property name="clusterService" ref="clusterService"/>
+    </bean>
 
     <bean id="easyEventEndTimeAttributeHandler"
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventEndTimeAttributeHandler"/>
