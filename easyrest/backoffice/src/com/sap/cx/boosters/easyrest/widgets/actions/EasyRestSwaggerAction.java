@@ -17,31 +17,37 @@ import org.zkoss.zk.ui.Executions;
 import javax.annotation.Resource;
 
 
-public class EasyRestSwaggerAction implements CockpitAction<EasyRestModel, Object>
-{
-	private static final String PROPERTY_SWAGGER_BASE_URL = "easyrest.swagger.baseUrl";
-	private static final String PROPERTY_CCV2_BASE_URL = "ccv2.services.api.url.0";
+public class EasyRestSwaggerAction implements CockpitAction<EasyRestModel, Object> {
+    private static final String PROPERTY_SWAGGER_BASE_URL = "easyrest.swagger.baseUrl";
 
-	@Resource
-	private ConfigurationService configurationService;
+    private static final String PROPERTY_CCV2_BASE_URL = "ccv2.services.api.url.0";
 
-	@Override
-	public ActionResult<Object> perform(ActionContext<EasyRestModel> actionContext)
-	{
-		final Configuration configuration = configurationService.getConfiguration();
-		String baseUrl = configuration.getString(PROPERTY_SWAGGER_BASE_URL);
+    private static final String DEFAULT_GROUP = "Default";
 
-		final Execution currentExecution = Executions.getCurrent();
-		if(StringUtils.isBlank(baseUrl)) {
-			baseUrl = configuration.getString(PROPERTY_CCV2_BASE_URL);
-			if(StringUtils.isBlank(baseUrl)) {
-				baseUrl = "https://" + currentExecution.getLocalName() + ":" + currentExecution.getLocalPort();
-			}
-			baseUrl = baseUrl + "/easyrest/swagger-ui";
-		}
+    @Resource
+    private ConfigurationService configurationService;
 
-		currentExecution.sendRedirect(baseUrl + "/#/" + actionContext.getData().getEasyRestGroup().getName() + "/" + actionContext.getData().getPath(),"_blank");
-		return new ActionResult<>(ActionResult.SUCCESS);
-	}
+    @Override
+    public ActionResult<Object> perform(ActionContext<EasyRestModel> actionContext) {
+        final Configuration configuration = configurationService.getConfiguration();
+        String baseUrl = configuration.getString(PROPERTY_SWAGGER_BASE_URL);
+
+        final Execution currentExecution = Executions.getCurrent();
+        if (StringUtils.isBlank(baseUrl)) {
+            baseUrl = configuration.getString(PROPERTY_CCV2_BASE_URL);
+            if (StringUtils.isBlank(baseUrl)) {
+                baseUrl = "https://" + currentExecution.getLocalName() + ":" + currentExecution.getLocalPort();
+            }
+            baseUrl = baseUrl + "/easyrest/swagger-ui";
+        }
+        String groupName;
+        if (null != actionContext.getData().getEasyRestGroup()) {
+            groupName = actionContext.getData().getEasyRestGroup().getName();
+        }else{
+            groupName = DEFAULT_GROUP;
+        }
+        currentExecution.sendRedirect(baseUrl + "/#/" + groupName + "/" + actionContext.getData().getPath(), "_blank");
+        return new ActionResult<>(ActionResult.SUCCESS);
+    }
 
 }
