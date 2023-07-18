@@ -21,19 +21,19 @@ public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<
             return EasyEventStatusType.RUNNING;
         }
 
+        if (localEvents.stream().anyMatch(localEvent -> localEvent.getStatus() == EasyEventStatusType.RUNNING)) {
+            return EasyEventStatusType.RUNNING;
+        }
+        if (localEvents.stream().anyMatch(localEvent -> localEvent.getStatus() == EasyEventStatusType.FAILED)) {
+            return EasyEventStatusType.FAILED;
+        }
+
         if (clusterService.isClusteringEnabled()) {
             var pingHandler = PingBroadcastHandler.getInstance();
             var nodes = pingHandler.getNodes();
             if (CollectionUtils.size(nodes) != localEvents.size()) {
                 return EasyEventStatusType.RUNNING;
             }
-        }
-
-        if (localEvents.stream().anyMatch(localEvent -> localEvent.getStatus() == EasyEventStatusType.RUNNING)) {
-            return EasyEventStatusType.RUNNING;
-        }
-        if (localEvents.stream().anyMatch(localEvent -> localEvent.getStatus() == EasyEventStatusType.FAILED)) {
-            return EasyEventStatusType.FAILED;
         }
         return EasyEventStatusType.SUCCESS;
     }

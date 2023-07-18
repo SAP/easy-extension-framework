@@ -223,7 +223,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             }
             deploymentResults.addAll(afterInstall(extension, parameters));
             if (deploymentResults.contains(EasyExtensionTaskResult.ERROR)) {
-                throw new EasyCoreException("Extension could not be installed successfully. Refer to debug logs for errors");
+                throw new EasyCoreException("Extension installation could not perform all tasks successfully. Refer to the task specific logs for errors.");
             }
             LOG.info("Installed Easy Extension '{}' from repository '{}' ...", extension.getName(), extension.getRepoCode());
         } else {
@@ -253,7 +253,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             }
             taskResults.addAll(afterUninstall(extension, parameters));
             if (taskResults.contains(EasyExtensionTaskResult.ERROR)) {
-                throw new EasyCoreException("Extension could not be uninstalled successfully. Refer to debug logs for errors");
+                throw new EasyCoreException("Extension uninstallation could not perform all tasks successfully. Refer to the task specific logs for errors.");
             }
             LOG.info("Uninstalled Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
         } else {
