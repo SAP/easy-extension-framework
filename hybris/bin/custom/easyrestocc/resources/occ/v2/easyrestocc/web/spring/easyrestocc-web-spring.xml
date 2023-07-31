@@ -12,4 +12,25 @@
 
     <context:component-scan base-package="com.sap.cx.boosters.easyrest.occ.controllers"/>
 
+    <alias alias="baseSiteMatchingFilter" name="defaultEasyRestBaseSiteMatchingFilter" />
+    <bean id="defaultEasyRestBaseSiteMatchingFilter" parent="defaultBaseSiteMatchingFilter">
+        <property name="regexp" value="^/(?!(swagger)|(.*api-docs)|(csrf)|(webjars)|(easy))([^/]+)" />
+    </bean>
+
+    <bean id="easyRestTokenRepository" class="org.springframework.security.web.csrf.CookieCsrfTokenRepository"/>
+
+    <bean id="easyRestCSRFTokenValidator" class="com.sap.cx.boosters.easyrest.security.EasyRestCSRFTokenValidator">
+        <property name="tokenRepository" ref="easyRestTokenRepository"/>
+    </bean>
+
+    <bean id="easyRestOccRequestValidatorFilter" class="com.sap.cx.boosters.easyrest.occ.filter.EasyRestOccRequestValidatorFilter">
+        <property name="easyRestService" ref="easyRestService"/>
+        <property name="csrfTokenValidator" ref="easyRestCSRFTokenValidator"/>
+        <property name="requestHandler" ref="easyRestRequestHandler"/>
+    </bean>
+
+    <bean id="easyRestOccRequestValidatorFilterMergeDirective" depends-on="commerceWebServicesFilterChainListV2" parent="listMergeDirective">
+        <property name="add" ref="easyRestOccRequestValidatorFilter"/>
+    </bean>
+
 </beans>

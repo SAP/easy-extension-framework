@@ -43,8 +43,9 @@
 		<property name="cacheRegionProvider" ref="cacheRegionProvider" />
 	</bean>
 
-	<bean id="easyRestRequestHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler"/>
-	<bean id="easyRestResponseHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler"/>
+	<alias name="defaultEasyRestRequestHandler" alias="easyRestRequestHandler"/>
+	<bean id="defaultEasyRestRequestHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler"/>
 
+	<bean id="easyRestResponseHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler"/>
 	
 </beans>
