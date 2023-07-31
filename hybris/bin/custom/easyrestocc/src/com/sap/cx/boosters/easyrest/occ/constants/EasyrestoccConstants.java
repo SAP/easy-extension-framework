@@ -7,6 +7,8 @@ public class EasyrestoccConstants extends GeneratedEasyrestoccConstants
 {
 	public static final String EXTENSIONNAME = "easyrestocc";
 
+	public static final String EASY_REST_OCC_REQUEST_MAPPING = "**/easy/**";
+
 	private EasyrestoccConstants()
 	{
 		//empty

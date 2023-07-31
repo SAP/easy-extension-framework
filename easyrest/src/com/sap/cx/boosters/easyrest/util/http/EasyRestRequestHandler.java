@@ -137,7 +137,7 @@ public class EasyRestRequestHandler {
         return easyRest;
     }
 
-    private HttpServletRequest getRequest() {
+    protected HttpServletRequest getRequest() {
         return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
     }
 }

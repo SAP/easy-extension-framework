@@ -17,8 +17,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.security.MessageDigest;
 
-@Component
-@RequestScope
 public class EasyRestCSRFTokenValidator {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestCSRFTokenValidator.class);
