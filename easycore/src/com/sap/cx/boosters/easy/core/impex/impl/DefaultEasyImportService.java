@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.impex.EasyImportService;
+import de.hybris.platform.impex.jalo.ImpExException;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.impex.ImportConfig;
 import de.hybris.platform.servicelayer.impex.ImportService;
@@ -64,7 +65,7 @@ public class DefaultEasyImportService implements EasyImportService {
             final var importResult = getImportService().importData(importConfig);
             if (importResult.isError()) {
                 LOG.error("Import failed for [{}]...", file.getPath());
-                easyEventLogger.logWarning(eventId, task, String.format("Errors in impex import for '%s'.", file.getName()));
+                easyEventLogger.logError(eventId, task, new ImpExException(importResult.getUnresolvedLines().getPreview()));
             }else{
                 easyEventLogger.logMessage(eventId, task, String.format("Finished impex import for '%s'.", file.getName()));
             }

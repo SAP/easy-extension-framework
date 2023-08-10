@@ -88,7 +88,9 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
             }
 
             if (event.getTaskStatus() == EasyEventStatusType.SUCCESS) {
-                taskLogs.get(taskKey).setStatus(event.getTaskStatus().getCode());
+                if(!EasyEventStatusType.FAILED.getCode().equals(taskLogs.get(taskKey).getStatus())) {
+                    taskLogs.get(taskKey).setStatus(event.getTaskStatus().getCode());
+                }
                 taskLogs.get(taskKey).setFinishedAt(DATE_FORMAT.format(new Date()));
             }
 
