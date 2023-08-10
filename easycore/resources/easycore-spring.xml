@@ -440,4 +440,7 @@
     <bean id="retentionItemsProviderFactory" class="com.sap.cx.boosters.easy.core.event.logger.maintenance.provider.EasyRetentionItemsProviderFactory">
         <property name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
+
+    <alias name="defaultLoadBeansService" alias="loadBeansService" />
+    <bean id="defaultLoadBeansService" class="com.sap.cx.boosters.easy.core.spring.beans.impl.DefaultLoadBeansService"/>
 </beans>
