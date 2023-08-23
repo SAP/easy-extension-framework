@@ -20,6 +20,7 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
+import de.hybris.platform.cluster.PingBroadcastHandler;
 import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -229,6 +230,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
         easyEvent.setRepository(repository);
         easyEvent.setType(type);
         setNodeInfo(easyEvent);
+        if (clusterService.isClusteringEnabled()) {
+            var pingHandler = PingBroadcastHandler.getInstance();
+            var nodes = pingHandler.getNodes();
+            easyEvent.setClusterSizeOnEventCreation(CollectionUtils.size(nodes));
+        }
         if (null != extensionId) {
             var extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repository.getCode(), extensionId);
             easyEvent.setExtension(extension);

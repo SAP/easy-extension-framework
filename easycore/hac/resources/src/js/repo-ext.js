@@ -83,7 +83,7 @@ export default class RepoExt extends LitElement {
       if (new Date() - startTime > 600000) {
         clearInterval(interval);
       }
-    }, 10000);
+    }, 5000);
   }
 
   hasExtensionsWithRunningEvents() {

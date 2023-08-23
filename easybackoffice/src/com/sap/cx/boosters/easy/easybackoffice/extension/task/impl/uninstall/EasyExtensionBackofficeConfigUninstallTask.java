@@ -50,12 +50,12 @@ public class EasyExtensionBackofficeConfigUninstallTask extends AbstractEasyExte
     }
 
     @Override
-    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+    public boolean canHandle(EasyExtensionActionParameters parameters) {
         return parameters.isUninstall() && super.canHandle(parameters);
     }
 
     @Override
-    protected EasyEventTask getTask() {
+    public EasyEventTask getTask() {
         return EasyEventTask.BACKOFFICECONFIGUNINSTALL;
     }
 

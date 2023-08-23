@@ -54,12 +54,12 @@ public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
     }
 
     @Override
-    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+    public boolean canHandle(EasyExtensionActionParameters parameters) {
         return !parameters.isStartup() && !parameters.isReinstall() && !parameters.isUninstall();
     }
 
     @Override
-    protected EasyEventTask getTask() {
+    public EasyEventTask getTask() {
         return EasyEventTask.EXTENSIONCOPY;
     }
 }
