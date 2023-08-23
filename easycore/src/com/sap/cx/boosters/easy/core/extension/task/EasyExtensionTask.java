@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.extension.task;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 
@@ -23,4 +24,13 @@ public interface EasyExtensionTask {
      */
     EasyExtensionTaskResult perform(EasyExtension easyExtension, EasyExtensionActionParameters parameters);
 
+    /**
+     * controls if the task should execute
+     *
+     * @param parameters the parameters to identify the configuration of action
+     * @return if the task can handle the action
+     */
+    boolean canHandle(EasyExtensionActionParameters parameters);
+
+    EasyEventTask getTask();
 }

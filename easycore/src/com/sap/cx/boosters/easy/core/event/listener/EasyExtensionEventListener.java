@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.event.listener;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
@@ -82,25 +83,32 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         easyLocalEvent.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), easyLocalEvent.getNodeId()));
         easyLocalEvent.setGlobalEvent(easyEvent);
         easyLocalEvent.setStart(new Date());
-        modelService.save(easyLocalEvent);
+
         try {
             if (easyEvent.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+                modelService.save(easyLocalEvent);
                 easyRepositoryService.updateRepository(easyEvent.getRepository(), easyLocalEvent.getCode(), event.isLocalNodeOnly());
             } else if (easyEvent.getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
                         .withInitScriptEnabled(true).withInitPropertiesEnabled(true)
                         .withLoadBeansEnabled(true).withLocalEventId(easyLocalEvent.getCode());
                 updateParametersForImpExAndVersionUpdate(event, parameters);
+                easyLocalEvent.setParameters(new ObjectMapper().writeValueAsString(parameters));
+                modelService.save(easyLocalEvent);
                 easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
             } else if (easyEvent.getType() == EasyEventTypeEnum.REINSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
                         .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withReinstall(true)
                         .withLoadBeansEnabled(true).withLocalEventId(easyLocalEvent.getCode());
+                easyLocalEvent.setParameters(new ObjectMapper().writeValueAsString(parameters));
+                modelService.save(easyLocalEvent);
                 easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
             } else if (easyEvent.getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
                 EasyExtensionActionParameters parameters =
                         EasyExtensionActionParameters.instance().withUninstall(true).withLocalEventId(easyLocalEvent.getCode());
                 updateParametersForImpExAndVersionUpdate(event, parameters);
+                easyLocalEvent.setParameters(new ObjectMapper().writeValueAsString(parameters));
+                modelService.save(easyLocalEvent);
                 easyExtensionService.uninstallExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
             } else {
                 LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
