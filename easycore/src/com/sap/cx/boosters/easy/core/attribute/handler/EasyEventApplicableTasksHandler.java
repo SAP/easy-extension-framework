@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 public class EasyEventApplicableTasksHandler implements DynamicAttributeHandler<Collection<String>, EasyLocalEventModel> {
@@ -20,25 +21,25 @@ public class EasyEventApplicableTasksHandler implements DynamicAttributeHandler<
 
     @Override
     public Collection<String> get(EasyLocalEventModel model) {
-        if(null != model) {
+        if (null != model) {
             try {
                 EasyExtensionActionParameters parameters = new ObjectMapper().readValue(model.getParameters(), EasyExtensionActionParameters.class);
                 List<EasyExtensionTask> tasks;
-                if(model.getGlobalEvent().getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION){
+                if (model.getGlobalEvent().getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
                     tasks = easyExtensionUninstallationTasks;
-                }else{
+                } else {
                     tasks = easyExtensionInstallationTasks;
                 }
-                return tasks.stream().filter(task-> task.canHandle(parameters)).map(EasyExtensionTask::getTask).map(EasyEventTask::name).toList();
+                return tasks.stream().filter(task -> task.canHandle(parameters)).map(EasyExtensionTask::getTask).map(EasyEventTask::name).toList();
             } catch (JsonProcessingException e) {
-                return null;
+                return Collections.emptyList();
             }
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
-    public void set(EasyLocalEventModel model,  Collection<String> tasks) {
+    public void set(EasyLocalEventModel model, Collection<String> tasks) {
         throw new UnsupportedOperationException("Read only attribute is not allowed to edit.");
     }
 
