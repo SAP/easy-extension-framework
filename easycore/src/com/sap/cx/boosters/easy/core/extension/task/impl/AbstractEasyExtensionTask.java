@@ -5,7 +5,6 @@
 package com.sap.cx.boosters.easy.core.extension.task.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
@@ -56,7 +55,7 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
                 }
                 getLogger().error("Unexpected error!", exception);
                 result = EasyExtensionTaskResult.ERROR;
-            } catch (EasySystemException exception){
+            } catch (EasySystemException exception) {
                 if (!parameters.isStartup()) {
                     getEasyEventLogger().logError(parameters.getLocalEventId(), getTask(), exception);
                 }
