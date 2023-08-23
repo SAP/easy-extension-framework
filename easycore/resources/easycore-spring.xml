@@ -5,10 +5,13 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:util="http://www.springframework.org/schema/util"
+       xmlns:task="http://www.springframework.org/schema/task"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
            http://www.springframework.org/schema/beans/spring-beans.xsd
 		   http://www.springframework.org/schema/util
-           http://www.springframework.org/schema/util/spring-util.xsd">
+           http://www.springframework.org/schema/util/spring-util.xsd
+           http://www.springframework.org/schema/task
+           http://www.springframework.org/schema/task/spring-task.xsd">
 
     <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup"/>
 
@@ -461,4 +464,14 @@
         <property name="easyExtensionInstallationTasks" ref="easyExtensionInstallationTasks"/>
         <property name="easyExtensionUninstallationTasks" ref="easyExtensionUninstallationTasks"/>
     </bean>
+
+    <bean id="easyStartupLoader" class="com.sap.cx.boosters.easy.core.startup.EasyStartupLoader">
+        <property name="installer" ref="easyInstaller"/>
+        <property name="easyStartupLoadingStatusHolder" ref="easyStartupLoadingStatusHolder" />
+    </bean>
+
+    <task:scheduled-tasks>
+        <task:scheduled ref="easyStartupLoader" method="loadInstalledEasyExtensions" fixed-rate="30000" />
+    </task:scheduled-tasks>
+
 </beans>
