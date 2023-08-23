@@ -10,6 +10,8 @@ import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Collections;
 import java.util.List;
 
 public class EasyEventApplicableTasksHandler implements DynamicAttributeHandler<Collection<String>, EasyLocalEventModel> {
@@ -31,10 +33,10 @@ public class EasyEventApplicableTasksHandler implements DynamicAttributeHandler<
                 }
                 return tasks.stream().filter(task-> task.canHandle(parameters)).map(EasyExtensionTask::getTask).map(EasyEventTask::name).toList();
             } catch (JsonProcessingException e) {
-                return null;
+                return Collections.emptyList();
             }
         }
-        return null;
+        return Collections.emptyList();
     }
 
     @Override
