@@ -331,6 +331,7 @@
                         <editorArea:attribute qualifier="status" readonly="true"/>
                         <editorArea:attribute qualifier="masterNodeId" readonly="true"/>
                         <editorArea:attribute qualifier="masterNodeType" readonly="true"/>
+                        <editorArea:attribute qualifier="clusterSizeOnEventCreation" readonly="true"/>
                         <editorArea:attribute qualifier="start" readonly="true"/>
                         <editorArea:attribute qualifier="end" readonly="true"/>
                         <editorArea:attribute qualifier="repository" readonly="true"/>

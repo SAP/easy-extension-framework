@@ -79,12 +79,12 @@ public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask
     }
 
     @Override
-    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+    public boolean canHandle(EasyExtensionActionParameters parameters) {
         return parameters.isInitScriptEnabled() || parameters.isStartup();
     }
 
     @Override
-    protected EasyEventTask getTask() {
+    public EasyEventTask getTask() {
         return EasyEventTask.INITSCRIPT;
     }
 }
