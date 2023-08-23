@@ -67,6 +67,7 @@ public class EasyEventStatusAttributeHandlerTest {
         EasyLocalEventModel storefrontLocalEvent = mock(EasyLocalEventModel.class);
         EasyLocalEventModel backgroundProcessingLocalEvent = mock(EasyLocalEventModel.class);
         given(event.getCode()).willReturn("00000RSE");
+
         given(event.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
         EasyExtensionModel extension = mock(EasyExtensionModel.class);
         given(extension.getId()).willReturn("helloworld");
@@ -81,6 +82,7 @@ public class EasyEventStatusAttributeHandlerTest {
         given(user.getUid()).willReturn("anonymous");
         given(event.getUser()).willReturn(user);
         given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent, backofficeLocalEvent, storefrontLocalEvent, backgroundProcessingLocalEvent));
+        given(event.getClusterSizeOnEventCreation()).willReturn(4);
         given(event.getMasterNodeId()).willReturn("1");
         given(event.getMasterNodeType()).willReturn("api");
 
@@ -137,6 +139,7 @@ public class EasyEventStatusAttributeHandlerTest {
         given(user.getUid()).willReturn("anonymous");
         given(event.getUser()).willReturn(user);
         given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent, backofficeLocalEvent, storefrontLocalEvent, backgroundProcessingLocalEvent));
+        given(event.getClusterSizeOnEventCreation()).willReturn(4);
         given(event.getMasterNodeId()).willReturn("1");
         given(event.getMasterNodeType()).willReturn("api");
 
@@ -181,6 +184,7 @@ public class EasyEventStatusAttributeHandlerTest {
         given(user.getUid()).willReturn("anonymous");
         given(event.getUser()).willReturn(user);
         given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent, backofficeLocalEvent, storefrontLocalEvent, backgroundProcessingLocalEvent));
+        given(event.getClusterSizeOnEventCreation()).willReturn(4);
         given(event.getMasterNodeId()).willReturn("1");
         given(event.getMasterNodeType()).willReturn("api");
 
@@ -225,6 +229,7 @@ public class EasyEventStatusAttributeHandlerTest {
         given(user.getUid()).willReturn("anonymous");
         given(event.getUser()).willReturn(user);
         given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent, backofficeLocalEvent, storefrontLocalEvent, backgroundProcessingLocalEvent));
+        given(event.getClusterSizeOnEventCreation()).willReturn(4);
         given(event.getMasterNodeId()).willReturn("1");
         given(event.getMasterNodeType()).willReturn("api");
 
@@ -266,6 +271,7 @@ public class EasyEventStatusAttributeHandlerTest {
         given(user.getUid()).willReturn("anonymous");
         given(event.getUser()).willReturn(user);
         given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent));
+        given(event.getClusterSizeOnEventCreation()).willReturn(1);
         given(event.getMasterNodeId()).willReturn("1");
         given(event.getMasterNodeType()).willReturn("api");
 
@@ -304,6 +310,7 @@ public class EasyEventStatusAttributeHandlerTest {
         given(user.getUid()).willReturn("anonymous");
         given(event.getUser()).willReturn(user);
         given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent));
+        given(event.getClusterSizeOnEventCreation()).willReturn(4);
         given(event.getMasterNodeId()).willReturn("1");
         given(event.getMasterNodeType()).willReturn("api");
 
@@ -342,6 +349,7 @@ public class EasyEventStatusAttributeHandlerTest {
         given(user.getUid()).willReturn("anonymous");
         given(event.getUser()).willReturn(user);
         given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent));
+        given(event.getClusterSizeOnEventCreation()).willReturn(1);
         given(event.getMasterNodeId()).willReturn("1");
         given(event.getMasterNodeType()).willReturn("api");
 
