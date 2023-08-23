@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Paths;
 import java.security.InvalidKeyException;
+import java.util.Objects;
 
 public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronizer {
 
@@ -39,7 +40,7 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
 
     private static void uploadDirectory(CloudBlobContainer container, String directory, String baseDirectory) throws IOException, StorageException, URISyntaxException {
         File dir = new File(directory);
-        for (File file : dir.listFiles()) {
+        for (File file : Objects.requireNonNull(dir.listFiles())) {
             if (file.isDirectory()) {
                 uploadDirectory(container, file.getAbsolutePath(), baseDirectory);
             } else {
