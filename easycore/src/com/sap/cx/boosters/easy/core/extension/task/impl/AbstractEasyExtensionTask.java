@@ -30,6 +30,8 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
 
     private EasyEventLogger easyEventLogger;
 
+    private int progressWeightage = 1;
+
     protected Logger getLogger() {
         return logger;
     }
@@ -86,21 +88,19 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
         this.easyCoreHelper = easyCoreHelper;
     }
 
-    /**
-     * controls if the task should execute
-     *
-     * @param parameters the parameters to identify the configuration of action
-     * @return if the task can handle the action
-     */
-    protected abstract boolean canHandle(EasyExtensionActionParameters parameters);
-
-    protected abstract EasyEventTask getTask();
-
     protected EasyEventLogger getEasyEventLogger() {
         return easyEventLogger;
     }
 
     public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
         this.easyEventLogger = easyEventLogger;
+    }
+
+    public int getProgressWeightage() {
+        return progressWeightage;
+    }
+
+    public void setProgressWeightage(int progressWeightage) {
+        this.progressWeightage = progressWeightage;
     }
 }
