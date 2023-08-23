@@ -118,11 +118,6 @@ public class DefaultEasyInstaller implements EasyInstaller {
      */
     private ClusterService clusterService;
 
-    /**
-     * The flag startupReinstallRunning
-     */
-    private boolean startupReinstallRunning = false;
-
     private EasyEventLogger easyEventLogger;
 
     @Override
@@ -350,19 +345,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public void reinstallOnStartup() {
-        if (!startupReinstallRunning) {
-            try {
-                String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
-                if (StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY)) {
-                    easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
-                }
-                startupReinstallRunning = true;
-                easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), EasyExtensionActionParameters.instance().withStartup(true));
-            } finally {
-                startupReinstallRunning = false;
-            }
+        String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
+        if (StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY)) {
+            easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
         }
-
+        easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), EasyExtensionActionParameters.instance().withStartup(true));
     }
 
     private File getInstalledBaseEasyDirectory() {
