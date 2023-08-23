@@ -17,7 +17,10 @@ import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.apache.commons.collections4.CollectionUtils;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 
 public class DefaultEasyEventLogger implements EasyEventLogger {
 
@@ -85,14 +88,15 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
         EasyLogEvent event = new EasyLogEvent();
         event.setEventId(eventId);
         event.setTask(task);
-        if(event.getTaskStatus() != EasyEventStatusType.FAILED) {
+        if (event.getTaskStatus() != EasyEventStatusType.FAILED) {
             event.setTaskStatus(EasyEventStatusType.SUCCESS);
             if (clusterService.isClusteringEnabled()) {
                 event.setMessage(String.format("Processed task '%s' for event '%s' at cluster node '%s'", task, eventId, clusterService.getClusterId()));
             } else {
                 event.setMessage(String.format("Processed task '%s' for event '%s'", task, eventId));
             }
-        }        eventService.publishEvent(event);
+        }
+        eventService.publishEvent(event);
     }
 
     @Override
@@ -119,6 +123,14 @@ public class DefaultEasyEventLogger implements EasyEventLogger {
         } else {
             return events.stream().max(Comparator.comparing(EasyEventModel::getStart)).orElse(null);
         }
+    }
+
+    @Override
+    public int getEventCompletionProgress(EasyEventModel event) {
+        if (null != event && CollectionUtils.isNotEmpty(event.getLocalEvents())) {
+            return this.getLogsForEvent(event.getCode()).getProgressPercentage();
+        }
+        return 0;
     }
 
     private EasyLocalEventModel getLocalEvent(String eventId) {

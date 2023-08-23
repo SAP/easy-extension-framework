@@ -318,6 +318,12 @@
                     <persistence type="dynamic" attributeHandler="easyEventEndTimeAttributeHandler"/>
                     <modifiers write="false" search="false" />
                 </attribute>
+                <attribute qualifier="clusterSizeOnEventCreation" type="java.lang.Integer">
+                    <description>Indicates the size of the cluster at the time when the event was created.</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false" initial="true" write="false"/>
+                    <defaultvalue>1</defaultvalue>
+                </attribute>
             </attributes>
             <indexes>
                 <index name="idx_easyeventcode" unique="true">
@@ -365,6 +371,19 @@
                             <value>HYBRIS.LONG_STRING</value>
                         </columntype>
                     </persistence>
+                </attribute>
+                <attribute qualifier="parameters" type="java.lang.String">
+                    <description>Action parameters</description>
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>
+                <attribute qualifier="applicableTasks" type="StringCollection">
+                    <description>Applicable tasks for the event</description>
+                    <persistence type="dynamic" attributeHandler="easyEventApplicableTasksHandler"/>
+                    <modifiers write="false"/>
                 </attribute>
             </attributes>
             <indexes>
