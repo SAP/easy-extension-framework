@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.management.*;
+import java.util.Set;
 
 public class EasyStartupLoader {
 
@@ -21,16 +22,22 @@ public class EasyStartupLoader {
     public void loadInstalledEasyExtensions() throws MalformedObjectNameException, ReflectionException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
         if (!this.easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()) {
             MBeanServer mBeanServer = MBeanServerFactory.findMBeanServer(null).get(0);
+
             ObjectName name = new ObjectName("Catalina", "type", "Server");
-            Server server = (Server) mBeanServer.getAttribute(name, "managedResource");
-            if (server.getState() == LifecycleState.STARTED) {
-                LOG.info("SAP Commerce Cloud Server is started. Reloading easy extensions...");
-                this.easyStartupLoadingStatusHolder.setEasyStartupLoadExecuted(true);
-                Registry.activateMasterTenant();
-                JaloSession.getCurrentSession().activate();
-                installer.reinstallOnStartup();
+            Set<ObjectName> foundObjectNames = mBeanServer.queryNames(name, null);
+            if (foundObjectNames.isEmpty()) {
+                LOG.warn("Catelina Server mbean is not found from MBean Server. Skipping easy extensions reload..");
             } else {
-                LOG.warn("Waiting for SAP Commerce Cloud Server startup before reloading easy extensions...");
+                Server server = (Server) mBeanServer.getAttribute(name, "managedResource");
+                if (server.getState() == LifecycleState.STARTED) {
+                    LOG.info("SAP Commerce Cloud Server is started. Reloading easy extensions...");
+                    this.easyStartupLoadingStatusHolder.setEasyStartupLoadExecuted(true);
+                    Registry.activateMasterTenant();
+                    JaloSession.getCurrentSession().activate();
+                    installer.reinstallOnStartup();
+                } else {
+                    LOG.warn("Waiting for SAP Commerce Cloud Server startup before reloading easy extensions...");
+                }
             }
         }
     }
