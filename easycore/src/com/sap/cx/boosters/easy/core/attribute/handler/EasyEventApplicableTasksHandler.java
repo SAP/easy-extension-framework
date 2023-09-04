@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -30,7 +31,13 @@ public class EasyEventApplicableTasksHandler implements DynamicAttributeHandler<
                 } else {
                     tasks = easyExtensionInstallationTasks;
                 }
-                return tasks.stream().filter(task -> task.canHandle(parameters)).map(EasyExtensionTask::getTask).map(EasyEventTask::name).toList();
+                List<String> filteredTaskNames = tasks.stream().filter(task -> task.canHandle(parameters)).map(EasyExtensionTask::getTask)
+                        .map(EasyEventTask::name).filter(taskName ->
+                                !StringUtils.equalsAny(taskName, EasyEventTask.GENERIC.name(),
+                                        EasyEventTask.UPDATEREPOSITORY.name())).toList();
+                if (!StringUtils.contains(model.getNodeType(), "backoffice")) {
+                    return filteredTaskNames.stream().filter(taskName -> StringUtils.equalsAny(taskName, EasyEventTask.BACKOFFICECONFIGUPDATE.name(), EasyEventTask.BACKOFFICECONFIGUNINSTALL.name())).toList();
+                }
             } catch (JsonProcessingException e) {
                 return Collections.emptyList();
             }
