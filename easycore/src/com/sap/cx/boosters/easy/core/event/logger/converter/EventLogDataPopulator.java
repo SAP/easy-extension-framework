@@ -52,17 +52,22 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
     }
 
     private void populateCompletionProgress(EasyEventModel event, EasyEventLogData target) {
-        Map<String, List<EasyLocalEventLogData>> clusterLogData = target.getClusterLogData();
-        if (!MapUtils.isEmpty(clusterLogData)) {
-            int completionValuePerLocalEvent = 100;
-            int clusterSize = event.getClusterSizeOnEventCreation();
-            int totalPossibleCompletionValue = completionValuePerLocalEvent * clusterSize;
-
-            List<EasyLocalEventLogData> localEventLogs = new ArrayList<>();
-            clusterLogData.forEach((key, value) -> localEventLogs.addAll(value));
-            AtomicInteger completionValueForLocalEvents = new AtomicInteger(0);
-            localEventLogs.forEach(localEventLog -> completionValueForLocalEvents.getAndAdd(getProgressForLocalEvent(localEventLog)));
-            target.setProgressPercentage(100 * completionValueForLocalEvents.get() / totalPossibleCompletionValue);
+        if (event.getStatus() == EasyEventStatusType.SUCCESS) {
+            target.setProgressPercentage(100);
+        } else {
+            Map<String, List<EasyLocalEventLogData>> clusterLogData = target.getClusterLogData();
+            if (MapUtils.isEmpty(clusterLogData)) {
+                target.setProgressPercentage(0);
+            } else {
+                int completionValuePerLocalEvent = 100;
+                int clusterSize = event.getClusterSizeOnEventCreation();
+                int totalPossibleCompletionValue = completionValuePerLocalEvent * clusterSize;
+                List<EasyLocalEventLogData> localEventLogs = new ArrayList<>();
+                clusterLogData.forEach((key, value) -> localEventLogs.addAll(value));
+                AtomicInteger completionValueForLocalEvents = new AtomicInteger(0);
+                localEventLogs.forEach(localEventLog -> completionValueForLocalEvents.getAndAdd(getProgressForLocalEvent(localEventLog)));
+                target.setProgressPercentage(100 * completionValueForLocalEvents.get() / totalPossibleCompletionValue);
+            }
         }
     }
 
