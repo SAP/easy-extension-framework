@@ -77,6 +77,9 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
             return 0;
         }
         int completedTasksCount = localEventLog.getLogs().entrySet().stream().filter(entry -> !StringUtils.equalsIgnoreCase(entry.getValue().getStatus(), EasyEventStatusType.RUNNING.getCode())).toList().size();
+        if(CollectionUtils.isEmpty(localEvent.getApplicableTasks())){
+            return 0;
+        }
         return completedTasksCount * 100 / localEvent.getApplicableTasks().size();
     }
 
