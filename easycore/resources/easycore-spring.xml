@@ -371,8 +371,8 @@
 
     <util:list id="easyExtensionUninstallationTasks" list-class="java.util.LinkedList"
                value-type="com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask">
-        <ref bean="easyExtensionUnloadPropertiesTask"/>
         <ref bean="easyExtensionUninstallationImpExImportTask"/>
+        <ref bean="easyExtensionUnloadPropertiesTask"/>
         <ref bean="easyExtensionVersionUpdateTask"/>
     </util:list>
 
