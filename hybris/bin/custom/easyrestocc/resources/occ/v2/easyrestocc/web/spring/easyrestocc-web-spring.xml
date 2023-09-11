@@ -26,7 +26,7 @@
     <bean id="easyRestOccRequestValidatorFilter" class="com.sap.cx.boosters.easyrest.occ.filter.EasyRestOccRequestValidatorFilter">
         <property name="easyRestService" ref="easyRestService"/>
         <property name="csrfTokenValidator" ref="easyRestCSRFTokenValidator"/>
-        <property name="requestHandler" ref="easyRestRequestHandler"/>
+        <property name="requestHandler" ref="easyRestOccRequestHandler"/>
     </bean>
 
     <bean id="easyRestOccRequestValidatorFilterMergeDirective" depends-on="commerceWebServicesFilterChainListV2" parent="listMergeDirective">

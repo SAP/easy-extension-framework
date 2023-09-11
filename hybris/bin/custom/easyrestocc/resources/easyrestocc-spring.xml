@@ -16,11 +16,18 @@
     <context:annotation-config/>
     <context:component-scan base-package="com.sap.cx.boosters.easyrest.occ"/>
 
-    <alias name="defaultEasyRestOccRequestHandler" alias="easyRestRequestHandler"/>
+    <alias name="defaultEasyRestOccRequestHandler" alias="easyRestOccRequestHandler"/>
     <bean id="defaultEasyRestOccRequestHandler"
           class="com.sap.cx.boosters.easyrest.occ.util.http.EasyRestOccRequestHandler"
           parent="defaultEasyRestRequestHandler">
+        <property name="easyRestServiceFilter" ref="easyRestOccServiceFilter"/>
         <property name="configurationService" ref="configurationService"/>
+    </bean>
+
+    <alias name="defaultEasyRestOccServiceFilter" alias="easyRestOccServiceFilter"/>
+    <bean id="defaultEasyRestOccServiceFilter" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestServiceContextPathFilter">
+        <constructor-arg value="${commercewebservices.webroot}"/>
+        <constructor-arg value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST_OCC}"/>
     </bean>
 
 </beans>
