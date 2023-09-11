@@ -50,6 +50,10 @@
 			<value code="NO_STORE" />
 			<value code="NO_CACHE" />
 		</enumtype>
+		<enumtype code="EndpointType" autocreate="true" generate="true" dynamic="false" >
+			<description>Easy Rest endpoint type used to filter endpoint per web app</description>
+			<value code="EASY_REST" />
+		</enumtype>
 	</enumtypes>
 
 	<relations>
@@ -211,6 +215,12 @@
 								<value>HYBRIS.LONG_STRING</value>
 							</columntype>
 						</persistence>
+					</attribute>
+					<attribute type="EndpointType" qualifier="Type">
+						<description>Endpoint type for this EasyRest service</description>
+						<modifiers read="true" write="true" search="true" optional="true" />
+						<defaultvalue>em().getEnumerationValue("EndpointType", "EASY_REST")</defaultvalue>
+						<persistence type="property"/>
 					</attribute>
 				</attributes>
 				<indexes>

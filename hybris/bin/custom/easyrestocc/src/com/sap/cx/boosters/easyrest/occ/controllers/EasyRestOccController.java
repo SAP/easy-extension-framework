@@ -34,7 +34,7 @@ public class EasyRestOccController {
     @Resource
     private EasyRestService easyRestService;
 
-    @Resource
+    @Resource(name = "easyRestOccRequestHandler")
     private EasyRestRequestHandler easyRestRequestHandler;
 
     @Resource
