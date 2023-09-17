@@ -2,12 +2,15 @@ package com.sap.cx.boosters.easy.core.attribute.handler;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
+import org.apache.commons.configuration.Configuration;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.time.FastDateFormat;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -25,10 +28,16 @@ public class EasyLocalEventStatusAttributeHandlerTest {
     @InjectMocks
     private DynamicAttributeHandler<EasyEventStatusType, EasyLocalEventModel> easyLocalEventStatusAttributeHandler;
 
+    @Mock
+    private ConfigurationService configurationService;
+
     @Before
     public void setUp() throws Exception {
         easyLocalEventStatusAttributeHandler = new EasyLocalEventStatusAttributeHandler();
         openMocks(this).close();
+        Configuration configuration = mock(Configuration.class);
+        given(configurationService.getConfiguration()).willReturn(configuration);
+        given(configuration.getLong("easy.extension.task.timeout", 900)).willReturn(900L);
     }
 
     @Test
@@ -71,7 +80,7 @@ public class EasyLocalEventStatusAttributeHandlerTest {
         assertNotNull(apiLogsStream);
         given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
 
-        assertEquals(EasyEventStatusType.RUNNING, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
+        assertEquals(EasyEventStatusType.FAILED, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
     }
 
     @Test
@@ -87,7 +96,7 @@ public class EasyLocalEventStatusAttributeHandlerTest {
         assertNotNull(apiLogsStream);
         given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
 
-        assertEquals(EasyEventStatusType.RUNNING, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
+        assertEquals(EasyEventStatusType.FAILED, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
     }
 
     @Test

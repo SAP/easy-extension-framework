@@ -212,7 +212,9 @@
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventEndTimeAttributeHandler"/>
 
     <bean id="easyLocalEventStatusAttributeHandler"
-          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventStatusAttributeHandler"/>
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventStatusAttributeHandler">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
 
     <bean id="easyLocalEventEndTimeAttributeHandler"
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventEndTimeAttributeHandler"/>
