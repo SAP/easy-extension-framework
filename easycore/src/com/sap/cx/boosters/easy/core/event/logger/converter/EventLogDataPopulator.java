@@ -14,7 +14,7 @@ import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.time.DateFormatUtils;
+import org.apache.commons.lang3.time.FastDateFormat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
@@ -25,6 +25,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEventLogData> {
 
     private static final Logger LOG = LoggerFactory.getLogger(EventLogDataPopulator.class);
+
+    private static final FastDateFormat DATE_FORMAT = FastDateFormat.getInstance("yyyy-MM-dd'T'HH:mm:ss.SSSZZ");
 
     private GenericDao<EasyLocalEventModel> easyLocalEventGenericDao;
 
@@ -43,9 +45,9 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         }
         target.setUserId(source.getUser().getUid());
         target.setStatus(source.getStatus().getCode());
-        target.setStartedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(source.getStart()));
+        target.setStartedAt(DATE_FORMAT.format(source.getStart()));
         if (null != source.getEnd()) {
-            target.setFinishedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(source.getEnd()));
+            target.setFinishedAt(DATE_FORMAT.format(source.getEnd()));
         }
         populateClusterEventLogData(source, target);
         populateCompletionProgress(source, target);
@@ -77,7 +79,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
             return 0;
         }
         int completedTasksCount = localEventLog.getLogs().entrySet().stream().filter(entry -> !StringUtils.equalsIgnoreCase(entry.getValue().getStatus(), EasyEventStatusType.RUNNING.getCode())).toList().size();
-        if(CollectionUtils.isEmpty(localEvent.getApplicableTasks())){
+        if (CollectionUtils.isEmpty(localEvent.getApplicableTasks())) {
             return 0;
         }
         return completedTasksCount * 100 / localEvent.getApplicableTasks().size();
@@ -116,9 +118,9 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         data.setNodeId(event.getNodeId());
         data.setNodeType(event.getNodeType());
         data.setNodeName(String.format("%s-%s", event.getNodeType(), event.getNodeId()));
-        data.setStartedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(event.getStart()));
+        data.setStartedAt(DATE_FORMAT.format(event.getStart()));
         if (null != event.getEnd()) {
-            data.setFinishedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(event.getEnd()));
+            data.setFinishedAt(DATE_FORMAT.format(event.getEnd()));
         }
         data.setStatus(event.getStatus().getCode());
         if (StringUtils.isNotEmpty(event.getLogs())) {
