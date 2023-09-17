@@ -10,7 +10,6 @@ import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.time.DateFormatUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.lang3.time.FastDateFormat;
 
@@ -55,8 +54,7 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
     private boolean isTimedOut(EasyTaskLogData taskLogData) {
         try {
             long duration = new Date().getTime()
-                    - DateUtils.parseDate(taskLogData.getStartedAt(), DATE_FORMAT.getPattern(),
-                    DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.getPattern()).getTime();
+                    - DateUtils.parseDate(taskLogData.getStartedAt(), DATE_FORMAT.getPattern()).getTime();
             return duration > configurationService.getConfiguration().getLong("easy.extension.task.timeout", 900) * 1000;
         } catch (ParseException e) {
             return true;
