@@ -110,7 +110,7 @@ public class EventLogDataPopulatorTest {
         verifyBaseEvent(eventLogData);
 
         assertEquals(EasyEventStatusType.SUCCESS.getCode(), eventLogData.getStatus());
-        assertEquals("2023-09-12T12:00:46+01:00", eventLogData.getFinishedAt());
+        assertEquals(DATE_FORMAT.parse("2023-09-12T12:00:46.000+01:00"), DATE_FORMAT.parse(eventLogData.getFinishedAt()));
         assertEquals(100, eventLogData.getProgressPercentage());
 
     }
@@ -437,7 +437,7 @@ public class EventLogDataPopulatorTest {
         return eventLogData;
     }
 
-    private void verifyBaseEvent(EasyEventLogData eventLogData) {
+    private void verifyBaseEvent(EasyEventLogData eventLogData) throws ParseException {
         assertEquals("00000RSE", eventLogData.getEventId());
         assertEquals(EasyEventTypeEnum.INSTALL_EXTENSION.getCode(), eventLogData.getType());
         assertEquals("1", eventLogData.getMasterNodeId());
@@ -445,7 +445,7 @@ public class EventLogDataPopulatorTest {
         assertEquals("test", eventLogData.getExtensionId());
         assertEquals("sample", eventLogData.getRepository());
         assertEquals("admin", eventLogData.getUserId());
-        assertEquals("2023-09-12T12:00:00.000+01:00", eventLogData.getStartedAt());
+        assertEquals(DATE_FORMAT.parse("2023-09-12T12:00:00.000+01:00"), DATE_FORMAT.parse(eventLogData.getStartedAt()));
         assertEquals("h87bu8", eventLogData.getRepositoryRevision());
         assertEquals("0.0.1", eventLogData.getExtensionVersion());
 
