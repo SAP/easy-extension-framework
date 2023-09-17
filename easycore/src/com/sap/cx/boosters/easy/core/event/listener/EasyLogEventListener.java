@@ -67,7 +67,7 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
             if (!taskLogs.containsKey(taskKey)) {
                 EasyTaskLogData taskLogData = new EasyTaskLogData();
                 taskLogData.setStatus(EasyEventStatusType.RUNNING.getCode());
-                taskLogData.setStartedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(new Date()));
+                taskLogData.setStartedAt(DATE_FORMAT.format(new Date()));
                 taskLogData.setDuration(StringUtils.EMPTY);
                 taskLogData.setLogs(new ArrayList<>());
                 taskLogs.put(taskKey, taskLogData);
