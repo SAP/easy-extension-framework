@@ -445,7 +445,7 @@ public class EventLogDataPopulatorTest {
         assertEquals("test", eventLogData.getExtensionId());
         assertEquals("sample", eventLogData.getRepository());
         assertEquals("admin", eventLogData.getUserId());
-        assertEquals("2023-09-12T12:00:00+01:00", eventLogData.getStartedAt());
+        assertEquals("2023-09-12T12:00:00.000+01:00", eventLogData.getStartedAt());
         assertEquals("h87bu8", eventLogData.getRepositoryRevision());
         assertEquals("0.0.1", eventLogData.getExtensionVersion());
 
