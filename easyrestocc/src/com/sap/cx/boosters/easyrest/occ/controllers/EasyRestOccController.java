@@ -13,7 +13,7 @@ import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler;
 import groovy.json.JsonSlurper;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,7 +28,6 @@ import java.util.Map.Entry;
 
 
 @Controller
-@Tag(name = "Easy REST OCC")
 public class EasyRestOccController {
 
     @Resource
@@ -42,6 +41,7 @@ public class EasyRestOccController {
 
     @RequestMapping(value = EasyrestoccConstants.EASY_REST_OCC_REQUEST_MAPPING)
     @ResponseBody
+    @Operation(hidden = true)
     public Object process() {
 
         final EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
