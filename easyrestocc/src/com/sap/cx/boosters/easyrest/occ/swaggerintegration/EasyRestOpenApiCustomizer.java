@@ -33,6 +33,8 @@ public class EasyRestOpenApiCustomizer implements OpenApiCustomiser {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EasyRestOpenApiCustomizer.class);
 
+    public static final String PATH_PREFIX = "/";
+
     private final EasyRestService easyRestService;
 
     private final EasyRestServiceFilter easyRestServiceFilter;
@@ -58,9 +60,10 @@ public class EasyRestOpenApiCustomizer implements OpenApiCustomiser {
                 .filter(easyRest -> easyRestServiceFilter.test(easyRest.getType())) //
                 .collect(Collectors.toList());
         Paths paths = openApi.getPaths();
+        //Add EasyRest paths
         for (EasyRestModel easyRest : easyRests) {
             final PathItem pathItem = new PathItem();
-            paths.addPathItem("/" + easyRest.getPath(), pathItem);
+            paths.addPathItem(PATH_PREFIX + easyRest.getPath(), pathItem);
             final Operation operation = new Operation() //
                     .operationId(easyRest.getPath()) //
                     .summary(easyRest.getSwaggerSummary()) //
