@@ -1,0 +1,14 @@
+{
+  "pullRepositoryEnabled": false,
+  "initPropertiesEnabled": true,
+  "loadBeansEnabled": true,
+  "initScriptEnabled": true,
+  "initImpexEnabled": false,
+  "globalEventId": null,
+  "localEventId": "000020JD-0",
+  "userId": "admin",
+  "uninstall": false,
+  "startup": false,
+  "reinstall": false,
+  "disableVersionUpdate": true
+}
