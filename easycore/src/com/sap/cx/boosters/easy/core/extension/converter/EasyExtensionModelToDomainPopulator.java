@@ -4,13 +4,11 @@
 package com.sap.cx.boosters.easy.core.extension.converter;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 
 import java.util.HashMap;
@@ -54,20 +52,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         var event = easyEventLogger.getLatestEvent(source.getRepository().getCode(), source.getId());
         if (null != event) {
             prototype.setLastEventStatus(event.getStatus().getCode());
-
-            if (null != event.getEnd()) {
-                prototype.setProgressPercentage(100);
-            } else {
-                if (CollectionUtils.isNotEmpty(event.getLocalEvents())) {
-                    int totalEvents = event.getLocalEvents().size();
-                    long runningEvents = event.getLocalEvents().stream().filter(localEvent -> event.getStatus() != EasyEventStatusType.RUNNING).count();
-                    int progressPercentage = (int) (10 + 90 * runningEvents / totalEvents);
-                    prototype.setProgressPercentage(progressPercentage);
-                } else {
-                    prototype.setProgressPercentage(0);
-                }
-            }
-
+            prototype.setProgressPercentage(easyEventLogger.getEventCompletionProgress(event));
         }
     }
 

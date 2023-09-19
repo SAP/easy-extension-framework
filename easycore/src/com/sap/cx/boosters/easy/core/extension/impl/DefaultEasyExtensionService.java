@@ -164,21 +164,26 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     private void validateRequiredEasyExtensions(EasyExtension extension) throws EasyCoreException {
         if (MapUtils.isNotEmpty(extension.getRequires()) && extension.getRequires().containsKey(EasyCoreConstants.EASY.toLowerCase())) {
             for (String requiredExtension : extension.getRequires().get(EasyCoreConstants.EASY)) {
-                Map<String, Object> params = new HashMap<>();
-                if (requiredExtension.contains(":")) {
-                    String[] requiredExtensionAttributes = requiredExtension.split(":");
-                    params.put(EasyExtensionModel.GROUPID, requiredExtensionAttributes[0]);
-                    params.put(EasyExtensionModel.ID, requiredExtensionAttributes[1]);
-                    params.put(EasyExtensionModel.INSTALLED, true);
-                } else {
-                    params.put(EasyExtensionModel.ID, requiredExtension);
-                }
+                Map<String, Object> params = getParameters(requiredExtension);
                 List<EasyExtensionModel> models = this.easyExtensionGenericDao.find(params);
                 if (CollectionUtils.isEmpty(models)) {
                     throw new EasyCoreException("Require Easy extension '" + params.get(EasyExtensionModel.GROUPID) + ":" + params.get(EasyExtensionModel.ID) + "'. Please install first.");
                 }
             }
         }
+    }
+
+    private Map<String, Object> getParameters(String requiredExtension) {
+        Map<String, Object> params = new HashMap<>();
+        if (requiredExtension.contains(":")) {
+            String[] requiredExtensionAttributes = requiredExtension.split(":");
+            params.put(EasyExtensionModel.GROUPID, requiredExtensionAttributes[0]);
+            params.put(EasyExtensionModel.ID, requiredExtensionAttributes[1]);
+            params.put(EasyExtensionModel.INSTALLED, true);
+        } else {
+            params.put(EasyExtensionModel.ID, requiredExtension);
+        }
+        return params;
     }
 
     @Override
@@ -218,7 +223,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             }
 
             List<EasyExtensionTaskResult> deploymentResults = new ArrayList<>(beforeInstall(extension, parameters));
-            for(EasyExtensionTask task : easyExtensionInstallationTasks){
+
+            for (EasyExtensionTask task : easyExtensionInstallationTasks) {
                 deploymentResults.add(task.perform(extension, parameters));
             }
             deploymentResults.addAll(afterInstall(extension, parameters));
@@ -248,7 +254,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             this.validateUnInstallation(extension);
             List<EasyExtensionTaskResult> taskResults = new ArrayList<>(beforeUninstall(extension, parameters));
 
-            for(EasyExtensionTask task : easyExtensionUninstallationTasks){
+            for (EasyExtensionTask task : easyExtensionUninstallationTasks) {
                 taskResults.add(task.perform(extension, parameters));
             }
             taskResults.addAll(afterUninstall(extension, parameters));

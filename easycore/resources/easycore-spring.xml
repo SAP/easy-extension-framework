@@ -5,10 +5,13 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:util="http://www.springframework.org/schema/util"
+       xmlns:task="http://www.springframework.org/schema/task"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
            http://www.springframework.org/schema/beans/spring-beans.xsd
 		   http://www.springframework.org/schema/util
-           http://www.springframework.org/schema/util/spring-util.xsd">
+           http://www.springframework.org/schema/util/spring-util.xsd
+           http://www.springframework.org/schema/task
+           http://www.springframework.org/schema/task/spring-task.xsd">
 
     <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup"/>
 
@@ -24,7 +27,8 @@
         <property name="easyEventLogger" ref="easyEventLogger"/>
     </bean>
 
-    <bean id="easyExtensionDomainToModelPopulator" class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionDomainToModelPopulator">
+    <bean id="easyExtensionDomainToModelPopulator"
+          class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionDomainToModelPopulator">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
     </bean>
@@ -72,9 +76,12 @@
     <bean id="defaultEasyCoreHelper" class="com.sap.cx.boosters.easy.core.helper.impl.DefaultEasyCoreHelper">
         <property name="configurationService" ref="configurationService"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
-        <property name="ccv2ExtensionIdentifier" value="#{configurationService.configuration.getString('ccv2.extension.identifier', 'ccv2internal')}"/>
-        <property name="easyRepositoryCheckHashEnabled" value="#{configurationService.configuration.getBoolean('easy.checkhash.repository.enabled', true)}"/>
-        <property name="easyExtensionCheckHashEnabled" value="#{configurationService.configuration.getBoolean('easy.checkhash.extension.enabled', true)}"/>
+        <property name="ccv2ExtensionIdentifier"
+                  value="#{configurationService.configuration.getString('ccv2.extension.identifier', 'ccv2internal')}"/>
+        <property name="easyRepositoryCheckHashEnabled"
+                  value="#{configurationService.configuration.getBoolean('easy.checkhash.repository.enabled', true)}"/>
+        <property name="easyExtensionCheckHashEnabled"
+                  value="#{configurationService.configuration.getBoolean('easy.checkhash.extension.enabled', true)}"/>
     </bean>
 
     <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
@@ -123,7 +130,8 @@
         <property name="easyInstaller" ref="easyInstaller"/>
     </bean>
 
-    <bean id="easyLogEventListener" class="com.sap.cx.boosters.easy.core.event.listener.EasyLogEventListener" parent="abstractEventListener">
+    <bean id="easyLogEventListener" class="com.sap.cx.boosters.easy.core.event.listener.EasyLogEventListener"
+          parent="abstractEventListener">
         <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
         <property name="modelService" ref="modelService"/>
     </bean>
@@ -174,7 +182,8 @@
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyRepositoryModel)._TYPECODE }"/>
     </bean>
 
-    <bean name="easyExtensionGenericDao" class="com.sap.cx.boosters.easy.core.extension.dao.impl.DefaultEasyExtensionDao"/>
+    <bean name="easyExtensionGenericDao"
+          class="com.sap.cx.boosters.easy.core.extension.dao.impl.DefaultEasyExtensionDao"/>
 
     <bean id="easyRepositoryValidateInterceptor"
           class="com.sap.cx.boosters.easy.core.repository.interceptor.EasyRepositoryValidateInterceptor">
@@ -197,17 +206,18 @@
     </bean>
 
     <bean id="easyEventStatusAttributeHandler"
-          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventStatusAttributeHandler">
-        <property name="clusterService" ref="clusterService"/>
-    </bean>
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventStatusAttributeHandler"/>
 
     <bean id="easyEventEndTimeAttributeHandler"
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventEndTimeAttributeHandler"/>
 
     <bean id="easyLocalEventStatusAttributeHandler"
-          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventStatusAttributeHandler"/>
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventStatusAttributeHandler">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
 
-    <bean id="easyLocalEventEndTimeAttributeHandler" class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventEndTimeAttributeHandler"/>
+    <bean id="easyLocalEventEndTimeAttributeHandler"
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventEndTimeAttributeHandler"/>
 
     <bean name="easyEventGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyEventModel)._TYPECODE }"/>
@@ -292,6 +302,7 @@
           class="com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask" abstract="true">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
         <property name="easyEventLogger" ref="easyEventLogger"/>
+        <property name="progressWeightage" value="1" />
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTask"
@@ -362,8 +373,8 @@
 
     <util:list id="easyExtensionUninstallationTasks" list-class="java.util.LinkedList"
                value-type="com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask">
-        <ref bean="easyExtensionUnloadPropertiesTask"/>
         <ref bean="easyExtensionUninstallationImpExImportTask"/>
+        <ref bean="easyExtensionUnloadPropertiesTask"/>
         <ref bean="easyExtensionVersionUpdateTask"/>
     </util:list>
 
@@ -383,18 +394,22 @@
         <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
     </bean>
 
-    <bean id="easyExtensionPriorityUpdateHook" class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.EasyExtensionPriorityUpdateHook" parent="abstractEasyExtensionTaskHook">
+    <bean id="easyExtensionPriorityUpdateHook"
+          class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.EasyExtensionPriorityUpdateHook"
+          parent="abstractEasyExtensionTaskHook">
         <property name="modelService" ref="modelService"/>
         <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
     </bean>
 
-    <util:list id="easyExtensionCacheHookRegions"  value-type="de.hybris.platform.regioncache.region.CacheRegion">
-            <ref bean="entityCacheRegion"/>
-            <ref bean="queryCacheRegion"/>
+    <util:list id="easyExtensionCacheHookRegions" value-type="de.hybris.platform.regioncache.region.CacheRegion">
+        <ref bean="entityCacheRegion"/>
+        <ref bean="queryCacheRegion"/>
     </util:list>
 
-    <bean id="easyExtensionCacheHook" class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.EasyExtensionCacheHook" parent="abstractEasyExtensionTaskHook">
+    <bean id="easyExtensionCacheHook"
+          class="com.sap.cx.boosters.easy.core.extension.task.hook.impl.EasyExtensionCacheHook"
+          parent="abstractEasyExtensionTaskHook">
         <property name="cacheRegions" ref="easyExtensionCacheHookRegions"/>
     </bean>
 
@@ -402,15 +417,16 @@
                value-type="com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook">
         <ref bean="easyExtensionCloudStorageSynchronizationHook"/>
         <ref bean="easyExtensionPriorityUpdateHook"/>
-        <ref bean="easyExtensionCacheHook" />
+        <ref bean="easyExtensionCacheHook"/>
     </util:list>
 
     <util:list id="easyExtensionUninstallTaskHooks"
                value-type="com.sap.cx.boosters.easy.core.extension.task.hook.EasyExtensionTaskHook">
-        <ref bean="easyExtensionCacheHook" />
+        <ref bean="easyExtensionCacheHook"/>
     </util:list>
 
-    <bean id="easyRepositoryChecksumHashAttributeHandler" class="com.sap.cx.boosters.easy.core.repository.handler.EasyRepositoryChecksumHashAttributeHandler">
+    <bean id="easyRepositoryChecksumHashAttributeHandler"
+          class="com.sap.cx.boosters.easy.core.repository.handler.EasyRepositoryChecksumHashAttributeHandler">
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
     </bean>
 
@@ -422,10 +438,13 @@
         <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
         <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
         <property name="eventLogDataConverter" ref="eventLogDataConverter"/>
-        <property name="easyExtensionService" ref="easyExtensionService" />
+        <property name="easyExtensionService" ref="easyExtensionService"/>
     </bean>
 
-    <bean id="eventLogDataPopulator" class="com.sap.cx.boosters.easy.core.event.logger.converter.EventLogDataPopulator"/>
+    <bean id="eventLogDataPopulator"
+          class="com.sap.cx.boosters.easy.core.event.logger.converter.EventLogDataPopulator">
+        <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
+    </bean>
 
     <alias name="defaultEventLogDataConverter" alias="eventLogDataConverter"/>
     <bean id="defaultEventLogDataConverter" parent="abstractPopulatingConverter">
@@ -437,7 +456,8 @@
         </property>
     </bean>
 
-    <bean id="retentionItemsProviderFactory" class="com.sap.cx.boosters.easy.core.event.logger.maintenance.provider.EasyRetentionItemsProviderFactory">
+    <bean id="retentionItemsProviderFactory"
+          class="com.sap.cx.boosters.easy.core.event.logger.maintenance.provider.EasyRetentionItemsProviderFactory">
         <property name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
 
@@ -448,4 +468,20 @@
     <bean id="defaultEasyBeanDefinitionReaderFactory" class="com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DefaultEasyBeanDefinitionReaderFactory">
         <property name="loadBeansService" ref="loadBeansService"/>
     </bean>
+
+    <bean id="easyEventApplicableTasksHandler"
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventApplicableTasksHandler">
+        <property name="easyExtensionInstallationTasks" ref="easyExtensionInstallationTasks"/>
+        <property name="easyExtensionUninstallationTasks" ref="easyExtensionUninstallationTasks"/>
+    </bean>
+
+    <bean id="easyStartupLoader" class="com.sap.cx.boosters.easy.core.startup.EasyStartupLoader">
+        <property name="installer" ref="easyInstaller"/>
+        <property name="easyStartupLoadingStatusHolder" ref="easyStartupLoadingStatusHolder" />
+    </bean>
+
+    <task:scheduled-tasks>
+        <task:scheduled ref="easyStartupLoader" method="loadInstalledEasyExtensions" fixed-rate="30000" />
+    </task:scheduled-tasks>
+
 </beans>

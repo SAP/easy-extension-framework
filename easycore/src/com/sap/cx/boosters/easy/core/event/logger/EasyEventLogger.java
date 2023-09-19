@@ -21,4 +21,6 @@ public interface EasyEventLogger {
     EasyEventLogData getLatestLogs(String repositoryCode, String extensionId);
 
     EasyEventModel getLatestEvent(String repositoryCode, String extensionId);
+
+    int getEventCompletionProgress(EasyEventModel event);
 }

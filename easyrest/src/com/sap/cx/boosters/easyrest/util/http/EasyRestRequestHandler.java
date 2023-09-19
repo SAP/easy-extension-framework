@@ -4,12 +4,16 @@
 
 package com.sap.cx.boosters.easyrest.util.http;
 
+import com.sap.cx.boosters.easyrest.enums.EndpointType;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+import com.sap.cx.boosters.easyrest.service.EasyRestPathMethod;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
-import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService;
+import com.sap.cx.boosters.easyrest.service.EasyRestServiceFilter;
+import de.hybris.platform.servicelayer.model.ModelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Required;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -22,12 +26,27 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class EasyRestRequestHandler {
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestRequestHandler.class);
 
     @Autowired
     private EasyRestService easyRestService;
+
+    @Autowired
+    private ModelService modelService;
+
+    private EasyRestServiceFilter easyRestServiceFilter;
+
+    protected EasyRestServiceFilter getEasyRestServiceFilter() {
+        return easyRestServiceFilter;
+    }
+
+    @Required
+    public void setEasyRestServiceFilter(EasyRestServiceFilter easyRestServiceFilter) {
+        this.easyRestServiceFilter = easyRestServiceFilter;
+    }
 
     public String getMethod() {
         return getRequest().getMethod().toUpperCase(Locale.ENGLISH).trim();
@@ -104,23 +123,33 @@ public class EasyRestRequestHandler {
         return parts;
     }
 
-    public Map<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> findEasyRestByPath() {
-        return easyRestService.getEasyRestsByPath(getPath());
+    public Map<EasyRestPathMethod, Map<String, String>> findEasyRestByPath() {
+        final Map<EasyRestPathMethod, Map<String, String>> easyRestsByPath = easyRestService.getEasyRestsByPath(getPath());
+        final Map<EasyRestPathMethod, Map<String, String>> filteredEasyRestsByPath = easyRestsByPath.entrySet() //
+                .stream() //
+                .filter(entry -> filterEasyRestPathMethod(entry.getKey())) //
+                .collect(Collectors.toMap(e -> e.getKey(), e -> e.getValue()));
+        return filteredEasyRestsByPath;
+    }
+
+    private boolean filterEasyRestPathMethod(EasyRestPathMethod easyRestPathMethod) {
+        final EndpointType endpointType = easyRestPathMethod.getEndpointType();
+        return endpointType == null || getEasyRestServiceFilter().test(endpointType);
     }
 
     public EasyRestModel getEasyRest() {
         //We cache the value into the request for better for performance
         EasyRestModel easyRest = (EasyRestModel) getRequest().getAttribute("EasyRestRequestHandlerEasyRest");
         if (easyRest == null) {
-            Map<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRests = findEasyRestByPath();
+            Map<EasyRestPathMethod, Map<String, String>> easyRests = findEasyRestByPath();
 
             //Check Easy REST method
-            for (Map.Entry<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRestMatchingMethod : easyRests.entrySet()) {
+            for (Map.Entry<EasyRestPathMethod, Map<String, String>> easyRestMatchingMethod : easyRests.entrySet()) {
                 var localMethod = easyRestMatchingMethod.getKey().getMethod().toString();
                 LOG.debug("Easyrest method:{}", localMethod);
 
                 if (localMethod.equals(getMethod())) {
-                    easyRest = easyRestMatchingMethod.getKey().getEasyRestModel();
+                    easyRest = modelService.get(easyRestMatchingMethod.getKey().getPk());
 
                     //Add Path Parameters
                     LOG.debug("Add parameters: {}", easyRestMatchingMethod.getValue());
@@ -137,7 +166,7 @@ public class EasyRestRequestHandler {
         return easyRest;
     }
 
-    private HttpServletRequest getRequest() {
+    protected HttpServletRequest getRequest() {
         return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
     }
 }

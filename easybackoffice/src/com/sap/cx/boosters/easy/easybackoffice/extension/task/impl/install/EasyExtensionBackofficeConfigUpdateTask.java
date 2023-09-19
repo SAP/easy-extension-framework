@@ -24,12 +24,12 @@ public class EasyExtensionBackofficeConfigUpdateTask extends AbstractEasyExtensi
     }
 
     @Override
-    protected boolean canHandle(EasyExtensionActionParameters parameters) {
-        return !parameters.isStartup() && super.canHandle(parameters);
+    public boolean canHandle(EasyExtensionActionParameters parameters) {
+        return !parameters.isStartup() && !parameters.isReinstall() && super.canHandle(parameters);
     }
 
     @Override
-    protected EasyEventTask getTask() {
+    public EasyEventTask getTask() {
         return EasyEventTask.BACKOFFICECONFIGUPDATE;
     }
 

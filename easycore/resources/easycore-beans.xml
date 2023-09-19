@@ -37,41 +37,59 @@
 
 	<bean class="com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters" template="resources/templates/beans/domain-template.vm">
 		<description>Simplifies easy extension action flags as parameters</description>
+		<import type="java.util.Set"/>
+		<import type="java.util.Map"/>
+		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+		<import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties" />
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<annotations>@JsonIgnoreProperties(ignoreUnknown = true)</annotations>
 		<property name="pullRepositoryEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should pull the latest code from git repository.</description>
+			<annotations>@JsonProperty(value="pullRepositoryEnabled", index=1)</annotations>
 		</property>
 		<property name="initPropertiesEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should initialize the properties defined in easy extension.</description>
+			<annotations>@JsonProperty(value="initPropertiesEnabled", index=2)</annotations>
 		</property>
 		<property name="loadBeansEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should load the spring beans defined in easy extension.</description>
+			<annotations>@JsonProperty(value="loadBeansEnabled", index=3)</annotations>
 		</property>
 		<property name="initScriptEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should initialize the scripts defined in easy extension.</description>
+			<annotations>@JsonProperty(value="initScriptEnabled", index=4)</annotations>
 		</property>
 		<property name="initImpexEnabled" type="boolean" equals="true">
 			<description>Indicates if the easy extension process should import the impEx scripts defined in easy extension.</description>
+			<annotations>@JsonProperty(value="initImpexEnabled", index=5)</annotations>
 		</property>
 		<property name="globalEventId" type="String" equals="true">
 			<description>Identifies the global deployment across cluster.</description>
+			<annotations>@JsonProperty(value="globalEventId", index=6)</annotations>
 		</property>
 		<property name="localEventId" type="String" equals="true">
 			<description>Identifies the local deployment on a cluster node.</description>
+			<annotations>@JsonProperty(value="localEventId", index=7)</annotations>
 		</property>
 		<property name="userId" type="String" equals="true">
 			<description>Identifies the user who triggered the deployment.</description>
+			<annotations>@JsonProperty(value="userId", index=8)</annotations>
 		</property>
 		<property name="uninstall" type="boolean" equals="true">
 			<description>Identifies if the easy extension should be uninstalled.</description>
+			<annotations>@JsonProperty(value="uninstall", index=9)</annotations>
 		</property>
 		<property name="startup" type="boolean" equals="true">
 			<description>Identifies if the easy extension re-installation is triggered from server startup.</description>
+			<annotations>@JsonProperty(value="startup", index=10)</annotations>
 		</property>
 		<property name="reinstall" type="boolean" equals="true">
 			<description>Identifies if the easy extension is to be re-installed.</description>
+			<annotations>@JsonProperty(value="reinstall", index=11)</annotations>
 		</property>
 		<property name="disableVersionUpdate" type="boolean" equals="true">
 			<description>Identifies if the easy extension version update task should execute.</description>
+			<annotations>@JsonProperty(value="disableVersionUpdate", index=12)</annotations>
 		</property>
 	</bean>
 
@@ -384,6 +402,10 @@
 		<property name="clusterLogData" type="java.util.Map&lt;String, java.util.List&lt;com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData>>">
 			<description>Cluster Log data.</description>
 			<annotations>@JsonProperty(value="clusterLogData", index=13)</annotations>
+		</property>
+		<property name="progressPercentage" type="int">
+			<description>Progress Percentage.</description>
+			<annotations>@JsonProperty(value="progressPercentage", index=14)</annotations>
 		</property>
 	</bean>
 

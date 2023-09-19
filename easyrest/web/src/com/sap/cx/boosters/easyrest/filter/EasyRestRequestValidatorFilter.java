@@ -7,8 +7,8 @@ package com.sap.cx.boosters.easyrest.filter;
 import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.security.EasyRestCSRFTokenValidator;
+import com.sap.cx.boosters.easyrest.service.EasyRestPathMethod;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
-import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import org.apache.commons.lang.BooleanUtils;
 import org.slf4j.Logger;
@@ -33,7 +33,6 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
     public static final String INVALID_CONTENT_TYPE = "Invalid content type";
     private EasyRestService easyRestService;
     private EasyRestCSRFTokenValidator csrfTokenValidator;
-
     private EasyRestRequestHandler requestHandler;
 
     @Override
@@ -86,7 +85,7 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
 
     private boolean checkServiceFound(HttpServletResponse httpServletResponse) throws IOException {
         // Check if service exists
-        final Map<DefaultEasyRestService.EasyRestPathMethod, Map<String, String>> easyRestByPath = requestHandler.findEasyRestByPath();
+        final Map<EasyRestPathMethod, Map<String, String>> easyRestByPath = requestHandler.findEasyRestByPath();
 
         if (easyRestByPath.size() == 0) {
             LOG.debug("Service not found {}", requestHandler.getPath());

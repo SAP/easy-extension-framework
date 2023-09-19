@@ -91,12 +91,12 @@ public class EasyExtensionLoadBeansTask extends AbstractEasyExtensionGroovyTask 
     }
 
     @Override
-    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+    public boolean canHandle(EasyExtensionActionParameters parameters) {
         return parameters.isLoadBeansEnabled() || parameters.isStartup() || parameters.isReinstall();
     }
 
     @Override
-    protected EasyEventTask getTask() {
+    public EasyEventTask getTask() {
         return EasyEventTask.LOADBEANS;
     }
 

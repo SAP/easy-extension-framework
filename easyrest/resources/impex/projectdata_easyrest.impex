@@ -1,4 +1,7 @@
 $jarResource=jar:com.sap.cx.boosters.easyrest.constants.EasyRestConstants&/easyrest
+INSERT_UPDATE BaseSite;uid[unique=true];
+;test-site
+
 INSERT_UPDATE EasyRestGroup;Name[unique=true]
                            ;Test
                            
