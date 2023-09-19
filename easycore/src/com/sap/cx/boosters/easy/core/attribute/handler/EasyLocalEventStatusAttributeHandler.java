@@ -38,7 +38,7 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
                     return EasyEventStatusType.RUNNING;
                 }
 
-                if (MapUtils.isNotEmpty(taskLogs) && taskLogs.entrySet().stream().anyMatch(taskLog -> EasyEventStatusType.FAILED.getCode().equals(taskLog.getValue().getStatus()))) {
+                if (MapUtils.isNotEmpty(taskLogs) && taskLogs.entrySet().stream().anyMatch(taskLog -> null != taskLog.getValue().getFinishedAt() && EasyEventStatusType.FAILED.getCode().equals(taskLog.getValue().getStatus()))) {
                     return EasyEventStatusType.FAILED;
                 }
 
