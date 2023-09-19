@@ -66,10 +66,10 @@ public class DefaultEasyImportService implements EasyImportService {
             final var importConfig = new ImportConfig();
             importConfig.setScript(new StreamBasedImpExResource(sequenceInputStream, getFileEncoding()));
             importConfig.setLegacyMode(legacyMode);
+            importConfig.setRemoveOnSuccess(false);
 
             var numberExpression = configurationService.getConfiguration().getString("easy.impex.max-threads", "4");
             importConfig.setMaxThreads(ThreadUtilities.getNumberOfThreadsFromExpression(numberExpression, 4));
-
             final var importResult = getImportService().importData(importConfig);
             if (importResult.isError()) {
                 LOG.error("Import failed for [{}]...", file.getPath());
