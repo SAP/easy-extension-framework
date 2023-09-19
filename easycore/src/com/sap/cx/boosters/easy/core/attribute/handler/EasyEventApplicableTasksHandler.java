@@ -43,7 +43,7 @@ public class EasyEventApplicableTasksHandler implements DynamicAttributeHandler<
     }
 
     private boolean shouldIncludeTask(EasyExtensionTask task, EasyExtensionActionParameters parameters, EasyLocalEventModel event) {
-        if (task.getTask() == EasyEventTask.BACKOFFICECONFIGUPDATE || task.getTask() == EasyEventTask.BACKOFFICECONFIGUPDATE) {
+        if (task.getTask() == EasyEventTask.BACKOFFICECONFIGUPDATE || task.getTask() == EasyEventTask.BACKOFFICECONFIGUNINSTALL) {
             return StringUtils.contains(event.getNodeType(), "backoffice");
         } else {
             return task.canHandle(parameters);
