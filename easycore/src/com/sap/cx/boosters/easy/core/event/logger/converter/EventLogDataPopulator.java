@@ -68,7 +68,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
                 clusterLogData.forEach((key, value) -> localEventLogs.addAll(value));
                 AtomicInteger completionValueForLocalEvents = new AtomicInteger(0);
                 localEventLogs.forEach(localEventLog -> completionValueForLocalEvents.getAndAdd(getProgressForLocalEvent(localEventLog)));
-                target.setProgressPercentage(100 * completionValueForLocalEvents.get() / totalPossibleCompletionValue);
+                target.setProgressPercentage(Math.min(100 * completionValueForLocalEvents.get() / totalPossibleCompletionValue, 100));
             }
         }
     }
