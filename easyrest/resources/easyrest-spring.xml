@@ -43,8 +43,17 @@
 		<property name="cacheRegionProvider" ref="cacheRegionProvider" />
 	</bean>
 
-	<bean id="easyRestRequestHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler"/>
+	<alias name="defaultEasyRestRequestHandler" alias="easyRestRequestHandler"/>
+	<bean id="defaultEasyRestRequestHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler">
+		<property name="easyRestServiceFilter" ref="easyRestServiceFilter"/>
+	</bean>
+
 	<bean id="easyRestResponseHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler"/>
 
-	
+	<alias name="defaultEasyRestServiceFilter" alias="easyRestServiceFilter"/>
+	<bean id="defaultEasyRestServiceFilter" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestServiceContextPathFilter">
+		<constructor-arg value="${easyrest.webroot}"/>
+		<constructor-arg value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST}"/>
+	</bean>
+
 </beans>

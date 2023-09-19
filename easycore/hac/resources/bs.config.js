@@ -77,6 +77,226 @@ const A_HELLOWORLD_EXTENSION = {
     progressPercentage: "100"
 };
 
+const A_Test1_EXTENSION = {
+    id: 'test1',
+    name: 'Test 1',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
+const A_Test2_EXTENSION = {
+    id: 'test2',
+    name: 'Test 2',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
+const A_Test3_EXTENSION = {
+    id: 'test3',
+    name: 'Test 3',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
+const A_Test4_EXTENSION = {
+    id: 'test4',
+    name: 'Test 4',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
+const A_Test5_EXTENSION = {
+    id: 'test5',
+    name: 'Test 5',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
+const A_Test6_EXTENSION = {
+    id: 'test6',
+    name: 'Test 6',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
+const A_Test7_EXTENSION = {
+    id: 'test7',
+    name: 'Test 7',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
+const A_Test8_EXTENSION = {
+    id: 'test8',
+    name: 'Test 8',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
+const A_Test9_EXTENSION = {
+    id: 'test9',
+    name: 'Test 9',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
+const A_Test10_EXTENSION = {
+    id: 'test10',
+    name: 'Test 10',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
+const A_Test11_EXTENSION = {
+    id: 'test11',
+    name: 'Test 11',
+    version: {
+        available: '0.0.1',
+        installed: '0.0.1'
+    },
+    revision: {
+        available: 'n5jin4nini',
+        installed: 'j89hne3h78'
+    },
+    repoCode: 'a',
+    installed: true,
+    orphaned: true,
+    thumbnail: 'https://picsum.photos/200',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    lastEventStatus: "SUCCESS",
+    progressPercentage: "100"
+};
+
 const A_HELLOWORLD_EXTENSION_RUNNING = {
     id: 'helloworld',
     name: 'Hello World',
@@ -101,7 +321,18 @@ const REPO_A_EXTENSIONS = [
     A_DEMO_EXTENSION,
     A_EASY_REST_EXTENSION,
     A_FLEXIBLE_SEARCH_EXTENSION,
-    A_HELLOWORLD_EXTENSION
+    A_HELLOWORLD_EXTENSION,
+    A_Test1_EXTENSION,
+    A_Test2_EXTENSION,
+    A_Test3_EXTENSION,
+    A_Test4_EXTENSION,
+    A_Test5_EXTENSION,
+    A_Test6_EXTENSION,
+    A_Test7_EXTENSION,
+    A_Test8_EXTENSION,
+    A_Test9_EXTENSION,
+    A_Test10_EXTENSION,
+    A_Test11_EXTENSION
 ];
 
 const REPO_A_EXTENSIONS_RUNNING = [

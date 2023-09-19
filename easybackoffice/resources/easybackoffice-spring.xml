@@ -4,8 +4,11 @@
 -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:util="http://www.springframework.org/schema/util"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-           http://www.springframework.org/schema/beans/spring-beans.xsd">
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/util
+           http://www.springframework.org/schema/util/spring-util.xsd">
 
     <alias name="defaultBackofficeConfigurationUpdateEventListener" alias="backofficeConfigurationUpdateEventListener"/>
     <bean id="defaultBackofficeConfigurationUpdateEventListener"
@@ -30,8 +33,13 @@
         <property name="add" ref="easyExtensionBackofficeConfigUpdateTask"/>
     </bean>
 
+    <util:list id="beforeBeansForBackofficeTask" value-type="java.lang.String">
+        <value>easyExtensionUninstallationImpExImportTask</value>
+    </util:list>
+
     <bean depends-on="easyExtensionUninstallationTasks" parent="listMergeDirective">
         <property name="add" ref="easyExtensionBackofficeConfigUninstallTask"/>
+        <property name="beforeBeanNames" ref="beforeBeansForBackofficeTask"/>
     </bean>
 
     <alias name="defaultEasyBackofficeService" alias="easyBackofficeService"/>

@@ -1,0 +1,116 @@
+{
+  "EXTENSIONCOPY": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:07.630Z",
+    "finishedAt": "2023-09-18T08:23:07.725Z",
+    "duration": "95 ms",
+    "logs": [
+      "2023-09-18T08:23:07.630Z - [INFO] - Starting to process task 'EXTENSIONCOPY' for event '000020JD-3' at cluster node '3' ",
+      "2023-09-18T08:23:07.654Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:07.698Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:07.725Z - [INFO] - Processed task 'EXTENSIONCOPY' for event '000020JD-3' at cluster node '3' "
+    ]
+  },
+  "LOADPROPERTIES": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:07.750Z",
+    "finishedAt": "2023-09-18T08:23:07.843Z",
+    "duration": "93 ms",
+    "logs": [
+      "2023-09-18T08:23:07.750Z - [INFO] - Starting to process task 'LOADPROPERTIES' for event '000020JD-3' at cluster node '3' ",
+      "2023-09-18T08:23:07.774Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:07.816Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:07.843Z - [INFO] - Processed task 'LOADPROPERTIES' for event '000020JD-3' at cluster node '3' "
+    ]
+  },
+  "LOADMODELCLASSES": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:07.870Z",
+    "finishedAt": "2023-09-18T08:23:08.040Z",
+    "duration": "170 ms",
+    "logs": [
+      "2023-09-18T08:23:07.870Z - [INFO] - Starting to process task 'LOADMODELCLASSES' for event '000020JD-3' at cluster node '3' ",
+      "2023-09-18T08:23:07.893Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:07.930Z - [INFO] - No model classes directory found. Ignoring loading of model classes for extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. Skipping ... ",
+      "2023-09-18T08:23:08.010Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.039Z - [INFO] - Processed task 'LOADMODELCLASSES' for event '000020JD-3' at cluster node '3' "
+    ]
+  },
+  "EASYTYPE": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:08.067Z",
+    "finishedAt": "2023-09-18T08:23:08.192Z",
+    "duration": "125 ms",
+    "logs": [
+      "2023-09-18T08:23:08.067Z - [INFO] - Starting to process task 'EASYTYPE' for event '000020JD-3' at cluster node '3' ",
+      "2023-09-18T08:23:08.091Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.133Z - [INFO] - No easy type configured for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. Skipping ... ",
+      "2023-09-18T08:23:08.166Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.192Z - [INFO] - Processed task 'EASYTYPE' for event '000020JD-3' at cluster node '3' "
+    ]
+  },
+  "LOADBEANS": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:08.220Z",
+    "finishedAt": "2023-09-18T08:23:08.311Z",
+    "duration": "91 ms",
+    "logs": [
+      "2023-09-18T08:23:08.220Z - [INFO] - Starting to process task 'LOADBEANS' for event '000020JD-3' at cluster node '3' ",
+      "2023-09-18T08:23:08.243Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.284Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.311Z - [INFO] - Processed task 'LOADBEANS' for event '000020JD-3' at cluster node '3' "
+    ]
+  },
+  "IMPEXIMPORT": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:08.337Z",
+    "finishedAt": "2023-09-18T08:23:08.457Z",
+    "duration": "120 ms",
+    "logs": [
+      "2023-09-18T08:23:08.337Z - [INFO] - Starting to process task 'IMPEXIMPORT' for event '000020JD-3' at cluster node '3' ",
+      "2023-09-18T08:23:08.362Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.395Z - [INFO] - The directory 'install' doesn't exist in easy extension 'easyhotfix'. Ignoring ... ",
+      "2023-09-18T08:23:08.429Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.457Z - [INFO] - Processed task 'IMPEXIMPORT' for event '000020JD-3' at cluster node '3' "
+    ]
+  },
+  "INITSCRIPT": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:08.486Z",
+    "finishedAt": "2023-09-18T08:23:08.643Z",
+    "duration": "157 ms",
+    "logs": [
+      "2023-09-18T08:23:08.486Z - [INFO] - Starting to process task 'INITSCRIPT' for event '000020JD-3' at cluster node '3' ",
+      "2023-09-18T08:23:08.511Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.615Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.643Z - [INFO] - Processed task 'INITSCRIPT' for event '000020JD-3' at cluster node '3' "
+    ]
+  },
+  "VERSIONUPDATE": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:08.670Z",
+    "finishedAt": "2023-09-18T08:23:08.844Z",
+    "duration": "174 ms",
+    "logs": [
+      "2023-09-18T08:23:08.670Z - [INFO] - Starting to process task 'VERSIONUPDATE' for event '000020JD-3' at cluster node '3' ",
+      "2023-09-18T08:23:08.721Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.783Z - [INFO] - Version information updated for extension 'easyhotfix' of repository 'cx-boosters-easy-extensions' after installation. ",
+      "2023-09-18T08:23:08.818Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.844Z - [INFO] - Processed task 'VERSIONUPDATE' for event '000020JD-3' at cluster node '3' "
+    ]
+  },
+  "BACKOFFICECONFIGUPDATE": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:08.870Z",
+    "finishedAt": "2023-09-18T08:23:09.019Z",
+    "duration": "149 ms",
+    "logs": [
+      "2023-09-18T08:23:08.870Z - [INFO] - Starting to process task 'BACKOFFICECONFIGUPDATE' for event '000020JD-3' at cluster node '3' ",
+      "2023-09-18T08:23:08.894Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:08.928Z - [INFO] - Initializing backoffice configuration update for extension 'Easy Hotfix' ",
+      "2023-09-18T08:23:08.952Z - [INFO] - No backoffice directory exists in the easy extension to update backoffice configuration. Skipping... ",
+      "2023-09-18T08:23:08.990Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:09.019Z - [INFO] - Processed task 'BACKOFFICECONFIGUPDATE' for event '000020JD-3' at cluster node '3' "
+    ]
+  }
+}
