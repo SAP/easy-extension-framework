@@ -31,18 +31,23 @@ public class EasyEventApplicableTasksHandler implements DynamicAttributeHandler<
                 } else {
                     tasks = easyExtensionInstallationTasks;
                 }
-                List<String> filteredTaskNames = tasks.stream().filter(task -> task.canHandle(parameters)).map(EasyExtensionTask::getTask)
+                return tasks.stream().filter(task -> shouldIncludeTask(task, parameters, model)).map(EasyExtensionTask::getTask)
                         .map(EasyEventTask::name).filter(taskName ->
                                 !StringUtils.equalsAny(taskName, EasyEventTask.GENERIC.name(),
                                         EasyEventTask.UPDATEREPOSITORY.name())).toList();
-                if (!StringUtils.contains(model.getNodeType(), "backoffice")) {
-                    return filteredTaskNames.stream().filter(taskName -> StringUtils.equalsAny(taskName, EasyEventTask.BACKOFFICECONFIGUPDATE.name(), EasyEventTask.BACKOFFICECONFIGUNINSTALL.name())).toList();
-                }
             } catch (JsonProcessingException e) {
                 return Collections.emptyList();
             }
         }
         return Collections.emptyList();
+    }
+
+    private boolean shouldIncludeTask(EasyExtensionTask task, EasyExtensionActionParameters parameters, EasyLocalEventModel event) {
+        if (task.getTask() == EasyEventTask.BACKOFFICECONFIGUPDATE || task.getTask() == EasyEventTask.BACKOFFICECONFIGUPDATE) {
+            return StringUtils.contains(event.getNodeType(), "backoffice");
+        } else {
+            return task.canHandle(parameters);
+        }
     }
 
     @Override

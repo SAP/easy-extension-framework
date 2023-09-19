@@ -1,0 +1,87 @@
+{
+  "EXTENSIONCOPY": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:29.099Z",
+    "finishedAt": "2023-09-18T08:23:29.213Z",
+    "duration": "114 ms",
+    "logs": [
+      "2023-09-18T08:23:29.099Z - [INFO] - Starting to process task 'EXTENSIONCOPY' for event '000020JD-0' at cluster node '0' ",
+      "2023-09-18T08:23:29.130Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:29.186Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:29.213Z - [INFO] - Processed task 'EXTENSIONCOPY' for event '000020JD-0' at cluster node '0' "
+    ]
+  },
+  "LOADPROPERTIES": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:29.254Z",
+    "finishedAt": "2023-09-18T08:23:29.364Z",
+    "duration": "110 ms",
+    "logs": [
+      "2023-09-18T08:23:29.254Z - [INFO] - Starting to process task 'LOADPROPERTIES' for event '000020JD-0' at cluster node '0' ",
+      "2023-09-18T08:23:29.289Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:29.338Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:29.364Z - [INFO] - Processed task 'LOADPROPERTIES' for event '000020JD-0' at cluster node '0' "
+    ]
+  },
+  "LOADMODELCLASSES": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:29.397Z",
+    "finishedAt": "2023-09-18T08:23:29.573Z",
+    "duration": "176 ms",
+    "logs": [
+      "2023-09-18T08:23:29.397Z - [INFO] - Starting to process task 'LOADMODELCLASSES' for event '000020JD-0' at cluster node '0' ",
+      "2023-09-18T08:23:29.429Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:29.480Z - [INFO] - No model classes directory found. Ignoring loading of model classes for extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. Skipping ... ",
+      "2023-09-18T08:23:29.532Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:29.573Z - [INFO] - Processed task 'LOADMODELCLASSES' for event '000020JD-0' at cluster node '0' "
+    ]
+  },
+  "EASYTYPE": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:29.601Z",
+    "finishedAt": "2023-09-18T08:23:29.747Z",
+    "duration": "146 ms",
+    "logs": [
+      "2023-09-18T08:23:29.601Z - [INFO] - Starting to process task 'EASYTYPE' for event '000020JD-0' at cluster node '0' ",
+      "2023-09-18T08:23:29.634Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:29.684Z - [INFO] - No easy type configured for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. Skipping ... ",
+      "2023-09-18T08:23:29.719Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:29.747Z - [INFO] - Processed task 'EASYTYPE' for event '000020JD-0' at cluster node '0' "
+    ]
+  },
+  "LOADBEANS": {
+    "status": "FAILED",
+    "startedAt": "2023-09-18T08:23:29.775Z",
+    "finishedAt": "2023-09-18T08:23:30.471Z",
+    "duration": "696 ms",
+    "logs": [
+      "2023-09-18T08:23:29.775Z - [INFO] - Starting to process task 'LOADBEANS' for event '000020JD-0' at cluster node '0' ",
+      "2023-09-18T08:23:29.799Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:29.833Z - [INFO] - Loading beans for application '/occ' ",
+      "2023-09-18T08:23:30.032Z - [INFO] - Loaded beans for application '/occ' ",
+      "2023-09-18T08:23:30.057Z - [INFO] - Loading beans for application '/easyrest' ",
+      "2023-09-18T08:23:30.470Z - [ERROR] - com.sap.cx.boosters.easy.core.exception.EasyCoreException: No signature of method: com.sap.cx.boosters.easy.core.loadbeans.impl.DefaultLoadBeansService.registerDependentBeansProperties() is applicable for argument types: (String, String) values: [cxCmsComponentContainerStrategy, de.hybris.platform.personalizationcms.strategy.DefaultCxCmsContainerStrategy]\nPossible solutions: registerDependentBeansProperties(org.springframework.beans.factory.support.DefaultListableBeanFactory, java.lang.String)\n\tat com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionLoadBeansTask.loadBeansWithGroovyEngine(EasyExtensionLoadBeansTask.java:149)\n\tat com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionLoadBeansTask.loadBeans(EasyExtensionLoadBeansTask.java:120)\n\tat com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionLoadBeansTask.performTask(EasyExtensionLoadBeansTask.java:67)\n\tat com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask.perform(AbstractEasyExtensionTask.java:47)\n\tat com.sap.cx.boosters.easy.core.extension.impl.DefaultEasyExtensionService.installExtension(DefaultEasyExtensionService.java:228)\n\tat com.sap.cx.boosters.easy.core.extension.impl.DefaultEasyExtensionService.installExtension(DefaultEasyExtensionService.java:208)\n\tat com.sap.cx.boosters.easy.core.event.listener.EasyExtensionEventListener.onEvent(EasyExtensionEventListener.java:98)\n\tat com.sap.cx.boosters.easy.core.event.listener.EasyExtensionEventListener.onEvent(EasyExtensionEventListener.java:38)\n\tat de.hybris.platform.servicelayer.event.impl.AbstractEventListener.onApplicationEvent(AbstractEventListener.java:58)\n\tat de.hybris.platform.servicelayer.event.impl.AbstractEventListener.onApplicationEvent(AbstractEventListener.java:27)\n\tat de.hybris.platform.servicelayer.event.impl.HybrisApplicationEventMulticaster.notifyListeners(HybrisApplicationEventMulticaster.java:84)\n\tat de.hybris.platform.servicelayer.event.impl.HybrisApplicationEventMulticaster.multicastEvent(HybrisApplicationEventMulticaster.java:54)\n\tat org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:421)\n\tat org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:378)\n\tat de.hybris.platform.spring.ctx.CloseAwareApplicationContext.publishEvent(CloseAwareApplicationContext.java:101)\n\tat de.hybris.platform.servicelayer.event.impl.SpringEventSender.sendEvent(SpringEventSender.java:26)\n\tat de.hybris.platform.servicelayer.event.impl.PlatformClusterEventSender.processPacket(PlatformClusterEventSender.java:263)\n\tat de.hybris.platform.cluster.legacy.LegacyBroadcastHandler$NotifyMessageReceivedRunnable.run(LegacyBroadcastHandler.java:195)\n\tat de.hybris.platform.util.threadpool.PoolableThread.internalRun(PoolableThread.java:204)\n\tat de.hybris.platform.core.threadregistry.RegistrableThread.run(RegistrableThread.java:124)\nCaused by: groovy.lang.MissingMethodException: No signature of method: com.sap.cx.boosters.easy.core.loadbeans.impl.DefaultLoadBeansService.registerDependentBeansProperties() is applicable for argument types: (String, String) values: [cxCmsComponentContainerStrategy, de.hybris.platform.personalizationcms.strategy.DefaultCxCmsContainerStrategy]\nPossible solutions: registerDependentBeansProperties(org.springframework.beans.factory.support.DefaultListableBeanFactory, java.lang.String)\n\tat org.codehaus.groovy.runtime.ScriptBytecodeAdapter.unwrap(ScriptBytecodeAdapter.java:70)\n\tat org.codehaus.groovy.runtime.callsite.PogoMetaClassSite.call(PogoMetaClassSite.java:50)\n\tat org.codehaus.groovy.runtime.callsite.CallSiteArray.defaultCall(CallSiteArray.java:47)\n\tat org.codehaus.groovy.runtime.callsite.AbstractCallSite.call(AbstractCallSite.java:125)\n\tat org.codehaus.groovy.runtime.callsite.AbstractCallSite.call(AbstractCallSite.java:148)\n\tat EasyBeans.run(EasyBeans.groovy:16)\n\tat groovy.util.GroovyScriptEngine.run(GroovyScriptEngine.java:566)\n\tat com.sap.cx.boosters.easy.core.extension.task.impl.install.EasyExtensionLoadBeansTask.loadBeansWithGroovyEngine(EasyExtensionLoadBeansTask.java:142)\n\t... 19 more\n "
+    ]
+  },
+  "INITSCRIPT": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-18T08:23:31.315Z",
+    "finishedAt": "2023-09-18T08:23:31.626Z",
+    "duration": "311 ms",
+    "logs": [
+      "2023-09-18T08:23:31.315Z - [INFO] - Starting to process task 'INITSCRIPT' for event '000020JD-0' at cluster node '0' ",
+      "2023-09-18T08:23:31.483Z - [INFO] - Starting task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:31.597Z - [INFO] - Completed task for easy extension 'easyhotfix' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-18T08:23:31.626Z - [INFO] - Processed task 'INITSCRIPT' for event '000020JD-0' at cluster node '0' "
+    ]
+  },
+  "GENERIC": {
+    "status": "FAILED",
+    "startedAt": "2023-09-18T08:23:50.523Z",
+    "finishedAt": "2023-09-18T08:23:50.523Z",
+    "duration": "0 ms",
+    "logs": [
+      "2023-09-18T08:23:50.523Z - [ERROR] - com.sap.cx.boosters.easy.core.exception.EasyCoreException: Extension installation could not perform all tasks successfully. Refer to the task specific logs for errors.\n\tat com.sap.cx.boosters.easy.core.extension.impl.DefaultEasyExtensionService.installExtension(DefaultEasyExtensionService.java:232)\n\tat com.sap.cx.boosters.easy.core.extension.impl.DefaultEasyExtensionService.installExtension(DefaultEasyExtensionService.java:208)\n\tat com.sap.cx.boosters.easy.core.event.listener.EasyExtensionEventListener.onEvent(EasyExtensionEventListener.java:98)\n\tat com.sap.cx.boosters.easy.core.event.listener.EasyExtensionEventListener.onEvent(EasyExtensionEventListener.java:38)\n\tat de.hybris.platform.servicelayer.event.impl.AbstractEventListener.onApplicationEvent(AbstractEventListener.java:58)\n\tat de.hybris.platform.servicelayer.event.impl.AbstractEventListener.onApplicationEvent(AbstractEventListener.java:27)\n\tat de.hybris.platform.servicelayer.event.impl.HybrisApplicationEventMulticaster.notifyListeners(HybrisApplicationEventMulticaster.java:84)\n\tat de.hybris.platform.servicelayer.event.impl.HybrisApplicationEventMulticaster.multicastEvent(HybrisApplicationEventMulticaster.java:54)\n\tat org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:421)\n\tat org.springframework.context.support.AbstractApplicationContext.publishEvent(AbstractApplicationContext.java:378)\n\tat de.hybris.platform.spring.ctx.CloseAwareApplicationContext.publishEvent(CloseAwareApplicationContext.java:101)\n\tat de.hybris.platform.servicelayer.event.impl.SpringEventSender.sendEvent(SpringEventSender.java:26)\n\tat de.hybris.platform.servicelayer.event.impl.PlatformClusterEventSender.processPacket(PlatformClusterEventSender.java:263)\n\tat de.hybris.platform.cluster.legacy.LegacyBroadcastHandler$NotifyMessageReceivedRunnable.run(LegacyBroadcastHandler.java:195)\n\tat de.hybris.platform.util.threadpool.PoolableThread.internalRun(PoolableThread.java:204)\n\tat de.hybris.platform.core.threadregistry.RegistrableThread.run(RegistrableThread.java:124)\n "
+    ]
+  }
+}
