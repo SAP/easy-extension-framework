@@ -29,7 +29,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
-public class EventLogDataPopulatorTest {
+public class EventLogDataPopulatorUnitTest {
     private static final FastDateFormat DATE_FORMAT = FastDateFormat.getInstance("yyyy-MM-dd'T'HH:mm:ss.SSSZZ");
 
     @InjectMocks
