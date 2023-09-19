@@ -1,6 +1,6 @@
 package com.sap.cx.boosters.easy.core.spring.beans
 
-import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader
+
 import org.springframework.beans.factory.support.DefaultListableBeanFactory
 
 interface LoadBeansService {
@@ -14,6 +14,4 @@ interface LoadBeansService {
     void restoreBeanValue(DefaultListableBeanFactory beanFactory, String alias)
 
     void injectBeanToDependentBeansProperty(DefaultListableBeanFactory beanFactory, String alias)
-
-    GroovyBeanDefinitionReader createReader(DefaultListableBeanFactory beanFactory)
 }

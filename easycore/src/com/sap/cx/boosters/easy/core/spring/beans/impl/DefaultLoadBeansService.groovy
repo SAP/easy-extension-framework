@@ -1,12 +1,13 @@
 package com.sap.cx.boosters.easy.core.spring.beans.impl
 
 import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
-import com.sap.cx.boosters.easy.core.spring.beans.reader.impl.EasyBeanDefinitionReader
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.NoSuchBeanDefinitionException
+import org.springframework.beans.factory.config.BeanDefinitionHolder
 import org.springframework.beans.factory.config.RuntimeBeanReference
-import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader
+import org.springframework.beans.factory.config.TypedStringValue
 import org.springframework.beans.factory.support.DefaultListableBeanFactory
+import org.springframework.beans.factory.support.ManagedList
 import org.springframework.beans.factory.support.ManagedMap
 import org.springframework.util.ReflectionUtils
 
@@ -35,19 +36,19 @@ class DefaultLoadBeansService implements LoadBeansService {
         beanNames.add(beanName)
 
         for (dependentBean in dependentBeans) {
-            LOG.debug("***" + dependentBean + "***")
+            LOG.debug("***{}***", dependentBean)
             try {
                 def definition = beanFactory.getBeanDefinition(dependentBean)
                 for (propertyValue in definition.getPropertyValues()) {
                     def propertyName = propertyValue.name
 
-                    LOG.debug(dependentBean + " - Property: " + propertyName + " - Reference: " + propertyValue.value)
+                    LOG.debug("{} - Property: {} - Reference: {}", dependentBean, propertyName, propertyValue.value)
 
                     //Bean property is a bean reference
                     if (propertyValue.value instanceof RuntimeBeanReference) {
                         def refBean = propertyValue.value as RuntimeBeanReference
                         if (beanNames.contains(refBean.beanName)) {
-                            LOG.debug("dependentBean property: " + dependentBean + ":" + propertyName)
+                            LOG.debug("dependentBean property: {}: {}", dependentBean, propertyName)
                             dependentBeansProperties.add(new Tuple(dependentBean, "ref", propertyName))
                         }
                     }
@@ -55,45 +56,69 @@ class DefaultLoadBeansService implements LoadBeansService {
                     else if (propertyValue.value instanceof ManagedMap) {
                         def managedMap = propertyValue.value as ManagedMap
 
-                        int i = 0
                         for (propertyValueEntry in managedMap) {
-                            def refBean = propertyValueEntry.value as RuntimeBeanReference
+                            def targetBeanName = getTargetBeanName(propertyValueEntry.value, beanName, propertyName)
 
-                            if (beanNames.contains(refBean.beanName)) {
-                                LOG.debug("ManagedMap entry key: " + propertyValueEntry.key + " - value: " + propertyValueEntry.value + "- i: " + i)
-                                dependentBeansProperties.add(new Tuple(dependentBean, "map", propertyName, i))
+                            if (beanNames.contains(targetBeanName)) {
+                                LOG.debug("ManagedMap entry key: {} - value: {}", propertyValueEntry.key, propertyValueEntry.value)
+                                dependentBeansProperties.add(new Tuple(dependentBean, "map", propertyName, propertyValueEntry.key))
                             }
-                            i++
                         }
+                    }
+                    //Bean property is a list
+                    else if (propertyValue.value instanceof ManagedList) {
+                        def managedList = propertyValue.value as ManagedList
+
+                        int index = 0
+                        for (propertyValueValue in managedList) {
+                            def targetBeanName = getTargetBeanName(propertyValueValue, beanName, propertyName)
+
+                            if (beanNames.contains(targetBeanName)) {
+                                LOG.debug("ManagedList value: {} - i: {}", propertyValueValue, index)
+                                dependentBeansProperties.add(new Tuple(dependentBean, "list", propertyName, index++))
+                            }
+                        }
+                    } else if (propertyValue.value instanceof TypedStringValue) {
+                        def stringValue = propertyValue.value as TypedStringValue
+                        LOG.debug("TypedStringValue : {}, property: {}, reference: {}", dependentBean, propertyValue.name, stringValue.value)
                     } else {
-                        LOG.debug(dependentBean + " - Property: " + propertyValue.name + " - Reference: " + propertyValue.value)
-                        LOG.debug("**** Unknown bean property type ****")
+                        LOG.warn("**** Unknown bean property type : {}, property: {}, reference: {}", dependentBean, propertyValue.name, propertyValue.value)
                     }
                 }
                 for (constructorArgumentValue in definition.getConstructorArgumentValues().getIndexedArgumentValues().values()) {
                     //Bean constructor is a bean reference
-                    if (constructorArgumentValue.value instanceof RuntimeBeanReference) {
-                        def refBean = constructorArgumentValue.value as RuntimeBeanReference
-                        if (beanNames.contains(refBean.beanName)) {
-                            LOG.warn("Constructor argument not supported for bean {} and constructor argument {}", dependentBean, refBean.beanName)
-                        }
+                    def targetBeanName = getTargetBeanName(constructorArgumentValue.value, beanName, constructorArgumentValue.name)
+                    if (beanNames.contains(targetBeanName)) {
+                        LOG.warn("Constructor argument not supported for bean {}", dependentBean)
                     }
                 }
                 for (constructorArgumentValue in definition.getConstructorArgumentValues().getGenericArgumentValues()) {
                     //Bean constructor is a bean reference
-                    if (constructorArgumentValue.value instanceof RuntimeBeanReference) {
-                        def refBean = constructorArgumentValue.value as RuntimeBeanReference
-                        if (beanNames.contains(refBean.beanName)) {
-                            LOG.warn("Constructor argument not supported for bean {} and constructor argument {}", dependentBean, refBean.beanName)
-                        }
+                    def targetBeanName = getTargetBeanName(constructorArgumentValue.value, beanName, constructorArgumentValue.name)
+                    if (beanNames.contains(targetBeanName)) {
+                        LOG.warn("Constructor argument not supported for bean {}", dependentBean)
                     }
                 }
-            } catch (NoSuchBeanDefinitionException ignored) {
-                LOG.warn("No bean definition found for bean {}", dependentBean)
+            } catch (NoSuchBeanDefinitionException e) {
+                LOG.warn("No bean definition found for bean '{}:{}'", beanName, dependentBean)
             }
         }
 
         return dependentBeansProperties
+    }
+
+    protected String getTargetBeanName(dependentBean, String beanName, String propertyName) {
+        def targetBeanName = ""
+        if (dependentBean instanceof RuntimeBeanReference) {
+            def refBean = dependentBean as RuntimeBeanReference
+            targetBeanName = refBean.beanName
+        } else if (dependentBean instanceof BeanDefinitionHolder) {
+            def refBean = dependentBean as BeanDefinitionHolder
+            targetBeanName = refBean.beanName
+        } else {
+            LOG.warn("Unknown property value type '{}' for bean property '{}:{}'", dependentBean.class, beanName, propertyName)
+        }
+        return targetBeanName
     }
 
     protected String getBeanName(DefaultListableBeanFactory beanFactory, String alias) {
@@ -128,7 +153,7 @@ class DefaultLoadBeansService implements LoadBeansService {
     }
 
     void backupBeanValue(DefaultListableBeanFactory beanFactory, String beanName) {
-        //TODO We should have a tree to manage versioning and rollback to previous version
+        //TODO We should have a tree to manage versionning and rollback to previous version
         if (!backupBeans.containsKey(beanName)) {
             def bean = beanFactory.getBean(beanName)
             backupBeans.put(beanName, bean)
@@ -138,7 +163,7 @@ class DefaultLoadBeansService implements LoadBeansService {
     void restoreBeanValue(DefaultListableBeanFactory beanFactory, String alias) {
         def bean = backupBeans.get(alias)
         if (bean == null) {
-            LOG.debug("bean " + alias + "not found. Cannot be restored")
+            LOG.debug("bean {} not found. Cannot be restored", alias)
             return
         }
         //Propagate to dependent beans
@@ -159,7 +184,7 @@ class DefaultLoadBeansService implements LoadBeansService {
             String dependentBean = dependentBeanProperty[0]
             String propertyType = dependentBeanProperty[1]
             String propertyName = dependentBeanProperty[2]
-            String propertyMapIndex = dependentBeanProperty[3]
+            Object propertyIndex = dependentBeanProperty[3]
 
             def dependentBeanInstance = beanFactory.getBean(dependentBean)
             def beanClass = dependentBeanInstance.class
@@ -169,13 +194,12 @@ class DefaultLoadBeansService implements LoadBeansService {
             //TODO Check if there is no setter but only the field
             //TODO Check if the bean is injected by annotation
 
-
             def setterMethodName = "set" + propertyName.capitalize()
             if (propertyType == "ref") {
                 ReflectionUtils.doWithMethods(beanClass, new ReflectionUtils.MethodCallback() {
                     @Override
                     void doWith(Method method) throws IllegalArgumentException, IllegalAccessException {
-                        LOG.debug(alias + " - Set bean " + method.toString())
+                        LOG.debug("{} - Set bean {}", alias, method)
                         method.invoke(dependentBeanInstance, bean)
                     }
                 }, new ReflectionUtils.MethodFilter() {
@@ -184,31 +208,29 @@ class DefaultLoadBeansService implements LoadBeansService {
                         return method.name == setterMethodName && method.parameters[0].type.isAssignableFrom(bean.class)
                     }
                 })
-            }
-            if (propertyType == "map") {
+            } else if (propertyType == "map") {
                 def field = dependentBeanInstance.class.getDeclaredField(propertyName)
                 field.accessible = true
                 def map = field.get(dependentBeanInstance) as Map
-                LOG.debug(alias + " - map: " + map + " - class: " + map.class)
-
-                int i = 0
-                for (entry in map) {
-                    if (i == Integer.parseInt(propertyMapIndex)) {
-                        LOG.debug(alias + " - For key: " + entry.key + " - Set value: " + bean)
-                        map.put(entry.key, bean)
-                    }
-                    i++
-                }
+                LOG.debug("{} - map: {} - class: {}", alias, map, map.class)
+                map.put(propertyIndex, bean)
 
                 Method method = dependentBeanInstance.class.getMethod(setterMethodName, Map)
-                LOG.debug(alias + " - Set map " + method.toString())
+                LOG.debug("{} - Set map {}", alias, method)
                 method.invoke(dependentBeanInstance, map)
+            } else if (propertyType == "list") {
+                def field = dependentBeanInstance.class.getDeclaredField(propertyName)
+                field.accessible = true
+                def list = field.get(dependentBeanInstance) as List
+                LOG.debug("{} - list: {} - class: {}", alias, list, list.class)
+                list.set(propertyIndex as int, bean)
+
+                Method method = dependentBeanInstance.class.getMethod(setterMethodName, List)
+                LOG.debug("{} - Set list {}", alias, method)
+                method.invoke(dependentBeanInstance, list)
+            } else {
+                LOG.warn("Unknown propertyType '{}'", propertyType)
             }
         }
-    }
-
-    @Override
-    GroovyBeanDefinitionReader createReader(DefaultListableBeanFactory beanFactory) {
-        return new EasyBeanDefinitionReader(beanFactory, this)
     }
 }
