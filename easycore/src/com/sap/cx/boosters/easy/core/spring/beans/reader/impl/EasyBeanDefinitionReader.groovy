@@ -19,7 +19,9 @@ class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
         def args = (Object[]) ((Object[]) arg)
         if ("registerAlias" == name) {
             MetaClass mc = DefaultGroovyMethods.getMetaClass(this.getRegistry())
-            if (!mc.respondsTo(this.registry, name, args).isEmpty()) {
+            if (mc.respondsTo(this.registry, name, args).isEmpty()) {
+                return this
+            }else{
                 def alias = args[1] as String
                 def beanFactory = this.registry as DefaultListableBeanFactory
                 loadBeansService.registerDependentBeansProperties(beanFactory, alias)
@@ -30,8 +32,6 @@ class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
                 loadBeansService.injectBeanToDependentBeansProperty(beanFactory, alias)
 
                 return result
-            } else {
-                return this
             }
         } else {
             return super.invokeMethod(name, arg)
