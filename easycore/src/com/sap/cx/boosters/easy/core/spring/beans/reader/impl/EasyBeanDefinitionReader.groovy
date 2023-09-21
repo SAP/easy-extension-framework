@@ -17,24 +17,23 @@ class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
     @Override
     Object invokeMethod(String name, Object arg) {
         def args = (Object[]) ((Object[]) arg)
-        if ("registerAlias" == name) {
+        if ('registerAlias' == name) {
             MetaClass mc = DefaultGroovyMethods.getMetaClass(this.getRegistry())
             if (mc.respondsTo(this.registry, name, args).isEmpty()) {
                 return this
-            }else{
-                def alias = args[1] as String
-                def beanFactory = this.registry as DefaultListableBeanFactory
-                loadBeansService.registerDependentBeansProperties(beanFactory, alias)
-                loadBeansService.backupBeanValue(beanFactory, alias)
-
-                def result = mc.invokeMethod(this.registry, name, args)
-
-                loadBeansService.injectBeanToDependentBeansProperty(beanFactory, alias)
-
-                return result
             }
-        } else {
-            return super.invokeMethod(name, arg)
+            def alias = args[1] as String
+            def beanFactory = this.registry as DefaultListableBeanFactory
+            loadBeansService.registerDependentBeansProperties(beanFactory, alias)
+            loadBeansService.backupBeanValue(beanFactory, alias)
+
+            def result = mc.invokeMethod(this.registry, name, args)
+
+            loadBeansService.injectBeanToDependentBeansProperty(beanFactory, alias)
+
+            return result
+
         }
+        return super.invokeMethod(name, arg)
     }
 }

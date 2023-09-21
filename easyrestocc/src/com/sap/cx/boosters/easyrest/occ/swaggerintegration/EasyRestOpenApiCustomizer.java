@@ -24,7 +24,6 @@ import org.springdoc.core.customizers.OpenApiCustomiser;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * {@link OpenApiCustomiser} implementation that generates EasyRest operations.
@@ -58,7 +57,7 @@ public class EasyRestOpenApiCustomizer implements OpenApiCustomiser {
     public void customise(final OpenAPI openApi) {
         final List<EasyRestModel> easyRests = getEasyRestService().getAllEasyRests().stream() //
                 .filter(easyRest -> easyRestServiceFilter.test(easyRest.getType())) //
-                .collect(Collectors.toList());
+                .toList();
         Paths paths = openApi.getPaths();
         //Add EasyRest paths
         for (EasyRestModel easyRest : easyRests) {
@@ -74,7 +73,7 @@ public class EasyRestOpenApiCustomizer implements OpenApiCustomiser {
             if (StringUtils.isNotEmpty((easyRest.getSwaggerParameters()))) {
                 try {
                     final List<Parameter> parameters = objectMapper.readValue(easyRest.getSwaggerParameters(), objectMapper.getTypeFactory().constructCollectionType(List.class, Parameter.class));
-                    parameters.forEach(parameter -> operation.addParametersItem(parameter));
+                    parameters.forEach(operation::addParametersItem);
                 } catch (JsonProcessingException e) {
                     LOGGER.warn("Could not read parameters", e);
                 }
