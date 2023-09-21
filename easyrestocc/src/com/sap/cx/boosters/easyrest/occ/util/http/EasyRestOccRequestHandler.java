@@ -4,10 +4,8 @@
 
 package com.sap.cx.boosters.easyrest.occ.util.http;
 
-import com.sap.cx.boosters.easyrest.service.EasyRestServiceFilter;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import org.springframework.beans.factory.annotation.Required;
 
 public class EasyRestOccRequestHandler extends EasyRestRequestHandler {
     private ConfigurationService configurationService;
@@ -30,7 +28,6 @@ public class EasyRestOccRequestHandler extends EasyRestRequestHandler {
         return configurationService;
     }
 
-    @Required
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }

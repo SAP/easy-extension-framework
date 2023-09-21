@@ -13,7 +13,6 @@ import de.hybris.platform.servicelayer.model.ModelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Required;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -21,11 +20,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.Part;
 import java.io.IOException;
-import java.util.Collection;
-import java.util.Enumeration;
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class EasyRestRequestHandler {
@@ -43,7 +38,6 @@ public class EasyRestRequestHandler {
         return easyRestServiceFilter;
     }
 
-    @Required
     public void setEasyRestServiceFilter(EasyRestServiceFilter easyRestServiceFilter) {
         this.easyRestServiceFilter = easyRestServiceFilter;
     }
@@ -125,11 +119,10 @@ public class EasyRestRequestHandler {
 
     public Map<EasyRestPathMethod, Map<String, String>> findEasyRestByPath() {
         final Map<EasyRestPathMethod, Map<String, String>> easyRestsByPath = easyRestService.getEasyRestsByPath(getPath());
-        final Map<EasyRestPathMethod, Map<String, String>> filteredEasyRestsByPath = easyRestsByPath.entrySet() //
+        return easyRestsByPath.entrySet() //
                 .stream() //
                 .filter(entry -> filterEasyRestPathMethod(entry.getKey())) //
-                .collect(Collectors.toMap(e -> e.getKey(), e -> e.getValue()));
-        return filteredEasyRestsByPath;
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
     private boolean filterEasyRestPathMethod(EasyRestPathMethod easyRestPathMethod) {
