@@ -10,15 +10,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.codec.Utf8;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
-import org.springframework.stereotype.Component;
-import org.springframework.web.context.annotation.RequestScope;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.security.MessageDigest;
 
-@Component
-@RequestScope
 public class EasyRestCSRFTokenValidator {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestCSRFTokenValidator.class);
@@ -28,8 +24,7 @@ public class EasyRestCSRFTokenValidator {
     public Boolean validate(final HttpServletRequest request, final HttpServletResponse response) {
         boolean valid;
         var csrfToken = this.tokenRepository.loadToken(request);
-        boolean missingToken = csrfToken == null;
-        if (missingToken) {
+        if (null == csrfToken) {
             csrfToken = this.tokenRepository.generateToken(request);
             LOG.debug("CSRF token not found! Creating a new token: {}", csrfToken.getToken());
             this.tokenRepository.saveToken(csrfToken, request, response);
@@ -55,9 +50,7 @@ public class EasyRestCSRFTokenValidator {
         if (StringUtils.equals(token, actual)) {
             return true;
         } else if (token != null && actual != null) {
-            byte[] expectedBytes = Utf8.encode(token);
-            byte[] actualBytes = Utf8.encode(actual);
-            return MessageDigest.isEqual(expectedBytes, actualBytes);
+            return MessageDigest.isEqual(Utf8.encode(token), Utf8.encode(actual));
         } else {
             return false;
         }
