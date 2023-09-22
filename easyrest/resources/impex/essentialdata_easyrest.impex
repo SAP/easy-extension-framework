@@ -38,7 +38,9 @@ def openAPI = [
    ]
 ]
 
-easyRests = easyRestService.getAllEasyRests();
+easyRests = easyRestService.getAllEasyRests().findAll {
+    easyRestServiceFilter.test(it.type)
+};
 
 easyRests.each {
 
