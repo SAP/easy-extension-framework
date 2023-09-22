@@ -461,6 +461,14 @@
         <property name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
 
+    <alias name="defaultLoadBeansService" alias="loadBeansService" />
+    <bean id="defaultLoadBeansService" class="com.sap.cx.boosters.easy.core.spring.beans.impl.DefaultLoadBeansService"/>
+
+    <alias name="defaultEasyBeanDefinitionReaderFactory" alias="easyBeanDefinitionReaderFactory"/>
+    <bean id="defaultEasyBeanDefinitionReaderFactory" class="com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DefaultEasyBeanDefinitionReaderFactory">
+        <property name="loadBeansService" ref="loadBeansService"/>
+    </bean>
+
     <bean id="easyEventApplicableTasksHandler"
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventApplicableTasksHandler">
         <property name="easyExtensionInstallationTasks" ref="easyExtensionInstallationTasks"/>
