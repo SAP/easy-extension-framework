@@ -3,7 +3,6 @@ package com.sap.cx.boosters.easy.core.helper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
@@ -24,7 +23,6 @@ import org.junit.Test;
 
 import javax.annotation.Resource;
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
@@ -164,7 +162,7 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
     }
 
     @Test
-    public void parseEasyExtension() throws IOException {
+    public void parseEasyExtension() {
         File extensionDirectory = Path.of(getLocalTestRepoPath(), "demo").toFile();
         EasyExtension extension = easyCoreHelper.parseEasyExtension(extensionDirectory);
         assertNotNull(extension);
@@ -172,7 +170,7 @@ public class EasyCoreHelperTest extends ServicelayerBaseTest {
     }
 
     @Test
-    public void isExtensionSupportedWithDeployedEasyVersion() throws IOException {
+    public void isExtensionSupportedWithDeployedEasyVersion() {
         File extensionDirectory = Path.of(getLocalTestRepoPath(), "demo").toFile();
         EasyExtension extension = easyCoreHelper.parseEasyExtension(extensionDirectory);
         assertTrue(easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(extension));

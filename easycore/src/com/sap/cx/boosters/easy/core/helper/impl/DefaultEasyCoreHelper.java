@@ -11,12 +11,14 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.config.ConfigUtil;
+import de.hybris.platform.core.MasterTenant;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.util.Utilities;
 import org.apache.commons.codec.digest.MessageDigestAlgorithms;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.DigestUtils;
@@ -270,6 +272,21 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public boolean isEasyExtensionCheckHashEnabled() {
         return easyExtensionCheckHashEnabled;
+    }
+
+    @Override
+    public String getDeployedEasyVersion() {
+        try {
+            Properties props = new Properties();
+            InputStream input = this.getClass().getResourceAsStream(String.format("/%s.build.number", EXTENSIONNAME));
+            if (input != null) {
+                props.load(input);
+            }
+            IOUtils.closeQuietly(input);
+            return props.getProperty("version");
+        }catch (IOException exception){
+            return null;
+        }
     }
 
     public void setEasyExtensionCheckHashEnabled(boolean easyExtensionCheckHashEnabled) {
