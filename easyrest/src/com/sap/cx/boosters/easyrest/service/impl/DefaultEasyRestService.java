@@ -12,17 +12,17 @@ import com.sap.cx.boosters.easyrest.cache.EastRestResponseCacheKey;
 import com.sap.cx.boosters.easyrest.cache.EasyRestExecutionCacheManager;
 import com.sap.cx.boosters.easyrest.controller.EasyRestServiceController;
 import com.sap.cx.boosters.easyrest.dao.EasyRestDao;
+import com.sap.cx.boosters.easyrest.enums.EndpointType;
 import com.sap.cx.boosters.easyrest.enums.HTTPMethods;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+import com.sap.cx.boosters.easyrest.service.EasyRestPathMethod;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
-import de.hybris.platform.core.PK;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.regioncache.CacheValueLoader;
 import de.hybris.platform.regioncache.key.CacheKey;
 import de.hybris.platform.regioncache.key.CacheUnitValueType;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
 import de.hybris.platform.regioncache.region.impl.EHCacheRegion;
-import de.hybris.platform.servicelayer.model.ModelService;
 import net.sf.ehcache.Element;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -56,9 +56,6 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Autowired
     private EasyRestDao easyrestDaoImpl;
-
-    @Autowired
-    private ModelService modelService;
 
     @Autowired
     private CacheRegionProvider cacheRegionProvider;
@@ -122,8 +119,8 @@ public class DefaultEasyRestService implements EasyRestService {
         for (EasyRestModel easyRest : easyRests) {
             var uriTemplate = new UriTemplate(easyRest.getPath());
             cacheRegion.getWithLoader(new EasyRestPathCacheKey(Registry.getCurrentTenantNoFallback().getTenantID(),
-                    uriTemplate, easyRest.getMethod()), (CacheValueLoader<EasyRestPathMethod>) key ->
-                    new EasyRestPathMethod(easyRest.getMethod(), easyRest.getPk()));
+                    uriTemplate, easyRest.getMethod(), easyRest.getType()), (CacheValueLoader<EasyRestPathMethod>) key ->
+                    new EasyRestPathMethod(easyRest.getMethod(), easyRest.getType(), easyRest.getPk()));
         }
     }
 
@@ -245,42 +242,6 @@ public class DefaultEasyRestService implements EasyRestService {
         return true;
     }
 
-    public class EasyRestPathMethod {
-        private final HTTPMethods method;
-        private final PK pk;
-
-        public EasyRestPathMethod(HTTPMethods method, PK pk) {
-            this.method = method;
-            this.pk = pk;
-        }
-
-        /**
-         * @return the methods
-         */
-        public HTTPMethods getMethod() {
-            return method;
-        }
-
-        /**
-         * @return the pk
-         */
-        public PK getPk() {
-            return pk;
-        }
-
-        public EasyRestModel getEasyRestModel() {
-            return modelService.get(pk);
-        }
-
-        public String toString() {
-            return MoreObjects.toStringHelper(this)
-                    .add("method", method)
-                    .add("pk", pk)
-                    .toString();
-        }
-
-    }
-
     public static class EasyRestPathCacheKey implements CacheKey {
         private static final String EASYREST_CACHE_TYPE_CODE = "__EASYREST__";
 
@@ -288,10 +249,13 @@ public class DefaultEasyRestService implements EasyRestService {
         private final UriTemplate path;
         private final HTTPMethods method;
 
-        public EasyRestPathCacheKey(String tenantId, UriTemplate path, HTTPMethods method) {
+        private final EndpointType endpointType;
+
+        public EasyRestPathCacheKey(String tenantId, UriTemplate path, HTTPMethods method, EndpointType endpointType) {
             this.tenantId = tenantId;
             this.path = path;
             this.method = method;
+            this.endpointType = endpointType;
         }
 
         @Override
@@ -313,13 +277,16 @@ public class DefaultEasyRestService implements EasyRestService {
             return this.path;
         }
 
-
         public HTTPMethods getMethod() {
             return method;
         }
 
+        public EndpointType getEndpointType() {
+            return endpointType;
+        }
+
         public int hashCode() {
-            return Objects.hash(tenantId, path, method);
+            return Objects.hash(tenantId, path, method, endpointType);
         }
 
         public boolean equals(final Object that) {
@@ -330,7 +297,8 @@ public class DefaultEasyRestService implements EasyRestService {
             return
                     Objects.equals(this.tenantId, other.tenantId) &&
                             Objects.equals(this.path, other.path) &&
-                            Objects.equals(this.method, other.method);
+                            Objects.equals(this.method, other.method) &&
+                            Objects.equals(this.endpointType, other.endpointType);
         }
 
         public String toString() {
@@ -338,6 +306,7 @@ public class DefaultEasyRestService implements EasyRestService {
                     .add("tenantId", tenantId)
                     .add("path", path)
                     .add("method", method)
+                    .add("endpointType", endpointType)
                     .toString();
         }
 
