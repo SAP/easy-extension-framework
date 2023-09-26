@@ -139,6 +139,8 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider, Initia
                     LOG.error("Failed to calculate repository hash.", exception);
                     return false;
                 }
+            } else {
+                return false;
             }
         }
         return true;
