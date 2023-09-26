@@ -3,9 +3,9 @@
 version.api=2211
 vendor=SAP
 group.id=com.sap.cx.boosters.easy
-name=easycore
+name=easybackoffice
 description=easybackoffice
-builddate=20230921 2000
-releasedate=20230921 2000
-version=0.3.0.SNAPSHOT
-module.name=easy-extensibility-framework
+builddate=20230925 2000
+releasedate=20230925 2000
+version=0.2.4
+module.name=easy-extension-framework
