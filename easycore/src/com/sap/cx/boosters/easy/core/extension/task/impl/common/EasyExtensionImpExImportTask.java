@@ -51,13 +51,14 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
                 easyExtension.getRepoCode());
         importDefaultImpExFile(easyExtension, parameters);
         importImpExFolder(easyExtension, parameters);
+
         LOG.info("Executed impex import task for easy extension '{}' and repository '{}'", easyExtension.getId(),
                 easyExtension.getRepoCode());
         return EasyExtensionTaskResult.SUCCESS;
     }
 
     @Override
-    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+    public boolean canHandle(EasyExtensionActionParameters parameters) {
         if (parameters.isInitImpexEnabled()) {
             return !(parameters.isStartup() || parameters.isReinstall());
         } else {
@@ -66,7 +67,7 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
     }
 
     @Override
-    protected EasyEventTask getTask() {
+    public EasyEventTask getTask() {
         return EasyEventTask.IMPEXIMPORT;
     }
 

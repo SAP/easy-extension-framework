@@ -1,0 +1,18 @@
+$testResources = jar:com.sap.cx.boosters.easy.core.constants.EasyCoreConstants&/easycore/test/eventlogdatapopulator/populate/integrationtest
+
+INSERT_UPDATE EasyLocalRepository; code[unique = true]  ; name                 ; sourceLocation        ; location
+#% beforeEach: line.put(3, de.hybris.platform.util.Utilities.getPlatformConfig().getSystemConfig().getTempDir().getAbsolutePath() + line.get(3))
+                                 ; easy-test-repository ; Easy Test Repository ; /easy-test-repository ; /easytestrepositoty
+
+INSERT_UPDATE EasyExtension; groupId[unique = true]; id[unique = true] ; repository(code)[unique = true]; name                ; version(key(code), value)[map-delimiter = ->]; easyVersion(key(code), value)[map-delimiter = ->]; revision(key(code), value)[map-delimiter = ->]; icon; description                                     ; path               ; init        ; groovyMainPath  ; groovyTestPath  ; installed; hash(key(code), value)[map-delimiter = ->]                                                ; orphaned; priority; authors     ; vendor; tags                ; documentation; lastInstalledRevision
+                           ; com.sap.cx.boosters   ; easypopulatortest ; easy-test-repository           ; Easy Populator Test ; AVAILABLE\->0.1.0-INSTALLED\->0.1.0          ; AVAILABLE\->0.2-INSTALLED\->0.2                  ; AVAILABLE\->91225b7-INSTALLED\->91225b7       ;     ; Easy Exstension to test easy log data populator ; /easypopulatortest ; Init.groovy ; src/main/groovy ; src/test/groovy ; true     ; AVAILABLE\->d612193eafe215fe7f50e9aa81576e6f-INSTALLED\->d612193eafe215fe7f50e9aa81576e6f ; false   ; 100     ; Amit Panwar ; SAP   ; test,easy,populator ;              ; 91225b7
+
+INSERT_UPDATE EasyEvent; code[unique = true]; repository(code)     ; extension(repository(code), groupId, id)                   ; user(uid); type(code)        ; start[dateformat = 'yyyy-MM-dd HH:mm:ss.SSS']; extensionVersion; repositoryRevision; clusterSizeOnEventCreation; masterNodeId; masterNodeType
+                       ; 000020JD           ; easy-test-repository ; easy-test-repository:com.sap.cx.boosters:easypopulatortest ; admin    ; INSTALL_EXTENSION ; 2023-09-18 08:23:07.539                      ; 0.1.0           ; 91225b7           ; 4                         ; 3           ; backoffice
+
+INSERT_UPDATE EasyLocalEvent; code[unique = true]; globalEvent(code); nodeId; nodeType      ; start[dateformat = 'yyyy-MM-dd HH:mm:ss.SSS']; logs[translator = de.hybris.platform.commerceservices.impex.impl.FileLoaderValueTranslator]; parameters[translator = de.hybris.platform.commerceservices.impex.impl.FileLoaderValueTranslator]
+                            ; 000020JD-3         ; 000020JD         ; 3     ; backoffice    ; 2023-09-18 08:23:07.591                      ; $testResources/loadbean-failed-backoffice.json                                             ; $testResources/backoffice-parameters.json
+                            ; 000020JD-1         ; 000020JD         ; 1     ; integration   ; 2023-09-18 08:23:29.048                      ; $testResources/loadbean-failed-integration.json                                            ; $testResources/integration-parameters.json
+                            ; 000020JD-0         ; 000020JD         ; 0     ; api           ; 2023-09-18 08:23:29.044                      ; $testResources/loadbean-failed-api.json                                                    ; $testResources/api-parameters.json
+                            ; 000020JD-5         ; 000020JD         ; 5     ; accstorefront ; 2023-09-18 08:23:29.049                      ; $testResources/loadbean-failed-accstorefront.json                                          ; $testResources/accstorefront-parameters.json
+

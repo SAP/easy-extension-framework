@@ -92,9 +92,10 @@
 	        <list-view:list-view>
 	            <list-view:column qualifier="Name" position="1" />
 	            <list-view:column qualifier="Path" position="2"/>
-	            <list-view:column qualifier="SSL" position="3"/>
-	            <list-view:column qualifier="Method" position="4"/>
-	            <list-view:column qualifier="AuthenticationMethod" position="5"/>
+				<list-view:column qualifier="Type" position="3"/>
+	            <list-view:column qualifier="SSL" position="4"/>
+	            <list-view:column qualifier="Method" position="5"/>
+	            <list-view:column qualifier="AuthenticationMethod" position="6"/>
 	        </list-view:list-view>
 	     </context>
 
@@ -102,26 +103,28 @@
 			<tree:tree-collection-nodes>
 				<tree:node attribute="Name" position="1"/>
 				<tree:node attribute="Path" position="2"/>
-				<tree:node attribute="SSL" position="3"/>
-				<tree:node attribute="Method" position="4"/>
-				<tree:node attribute="AuthenticationMethod" position="5"/>
+				<tree:node attribute="Type" position="3"/>
+				<tree:node attribute="SSL" position="4"/>
+				<tree:node attribute="Method" position="5"/>
+				<tree:node attribute="AuthenticationMethod" position="6"/>
 			</tree:tree-collection-nodes>
 		</context>
-				
+
 	    <context component="editor-area" merge-by="type" parent="GenericItem">
 	    	<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
 	    		<editorArea:tab name="hmc.tab.easyrest.general">
 	    			<editorArea:section name="hmc.section.easyrest">
 	    				<editorArea:attribute qualifier="Name"/>
-	    				<editorArea:attribute qualifier="easyRestGroup"/>	    				
-	    				<editorArea:attribute qualifier="Path"/>	    				
+	    				<editorArea:attribute qualifier="easyRestGroup"/>
+	    				<editorArea:attribute qualifier="Path"/>
 	    				<editorArea:attribute qualifier="SSL"/>
 	    				<editorArea:attribute qualifier="Method"/>
 	    				<editorArea:attribute qualifier="AuthenticationMethod"/>
 	    				<editorArea:attribute qualifier="Format"/>
-	    				<editorArea:attribute qualifier="ContentType"/>	    				
+	    				<editorArea:attribute qualifier="ContentType"/>
 	    				<editorArea:attribute qualifier="Secret"/>
 						<editorArea:attribute qualifier="CSRF" label="type.EasyRest.CSRF.name"/>
+						<editorArea:attribute qualifier="Type"/>
 	    			</editorArea:section>
 	    		</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.script">

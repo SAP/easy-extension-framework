@@ -18,7 +18,6 @@ import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.apache.commons.lang3.time.DateFormatUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.lang3.time.FastDateFormat;
 import org.slf4j.Logger;
@@ -67,7 +66,7 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
             if (!taskLogs.containsKey(taskKey)) {
                 EasyTaskLogData taskLogData = new EasyTaskLogData();
                 taskLogData.setStatus(EasyEventStatusType.RUNNING.getCode());
-                taskLogData.setStartedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(new Date()));
+                taskLogData.setStartedAt(DATE_FORMAT.format(new Date()));
                 taskLogData.setDuration(StringUtils.EMPTY);
                 taskLogData.setLogs(new ArrayList<>());
                 taskLogs.put(taskKey, taskLogData);
@@ -88,7 +87,9 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
             }
 
             if (event.getTaskStatus() == EasyEventStatusType.SUCCESS) {
-                taskLogs.get(taskKey).setStatus(event.getTaskStatus().getCode());
+                if (!EasyEventStatusType.FAILED.getCode().equals(taskLogs.get(taskKey).getStatus())) {
+                    taskLogs.get(taskKey).setStatus(event.getTaskStatus().getCode());
+                }
                 taskLogs.get(taskKey).setFinishedAt(DATE_FORMAT.format(new Date()));
             }
 
@@ -105,10 +106,8 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
 
     private void updateDuration(Map<EasyEventTask, EasyTaskLogData> taskLogs, EasyEventTask taskKey) {
         try {
-            long duration = DateUtils.parseDate(taskLogs.get(taskKey).getFinishedAt(), DATE_FORMAT.getPattern(),
-                    DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.getPattern()).getTime()
-                    - DateUtils.parseDate(taskLogs.get(taskKey).getStartedAt(), DATE_FORMAT.getPattern(),
-                    DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.getPattern()).getTime();
+            long duration = DateUtils.parseDate(taskLogs.get(taskKey).getFinishedAt(), DATE_FORMAT.getPattern()).getTime()
+                    - DateUtils.parseDate(taskLogs.get(taskKey).getStartedAt(), DATE_FORMAT.getPattern()).getTime();
             taskLogs.get(taskKey).setDuration(String.format("%s ms", duration));
         } catch (ParseException parseException) {
             LOG.error("Unable to parse date format", parseException);

@@ -99,12 +99,12 @@ public class EasyExtensionVersionUpdateTask extends AbstractEasyExtensionTask {
     }
 
     @Override
-    protected boolean canHandle(EasyExtensionActionParameters parameters) {
+    public boolean canHandle(EasyExtensionActionParameters parameters) {
         return !parameters.isStartup() && !parameters.isReinstall() && !parameters.isDisableVersionUpdate();
     }
 
     @Override
-    protected EasyEventTask getTask() {
+    public EasyEventTask getTask() {
         return EasyEventTask.VERSIONUPDATE;
     }
 
