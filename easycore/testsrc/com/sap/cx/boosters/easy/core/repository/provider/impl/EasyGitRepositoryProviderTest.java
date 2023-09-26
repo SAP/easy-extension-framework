@@ -60,6 +60,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
             EasyGitRepositoryModel gitRepository = modelService.create(EasyGitRepositoryModel.class);
             gitRepository.setCode("git-test-repository2");
             gitRepository.setName("Git Test Repository2");
+
             gitRepository.setUrl(REPO_URL);
             gitRepository.setBranch(REPO_BRANCH);
 
