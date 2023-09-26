@@ -38,7 +38,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider, Initia
     /**
      * The constant REPOSITORY_HASH_PROPERTY_KEY_PREFIX
      */
-    public static final String REPOSITORY_HASH_PROPERTY_KEY_PREFIX = "easy.repository.checkhash.repo.";
+    public static final String REPOSITORY_HASH_PROPERTY_KEY_PREFIX = "easy.repository.checkhash.repo";
 
     /**
      * The constant REPOSITORY_HASH_PROPERTY_KEY_PATTERN
