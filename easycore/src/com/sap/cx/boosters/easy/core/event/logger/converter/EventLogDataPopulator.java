@@ -2,6 +2,7 @@ package com.sap.cx.boosters.easy.core.event.logger.converter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
 import com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData;
@@ -10,17 +11,24 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.time.DateFormatUtils;
+import org.apache.commons.lang3.time.FastDateFormat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEventLogData> {
 
     private static final Logger LOG = LoggerFactory.getLogger(EventLogDataPopulator.class);
+
+    private static final FastDateFormat DATE_FORMAT = FastDateFormat.getInstance("yyyy-MM-dd'T'HH:mm:ss.SSSZZ");
+
+    private GenericDao<EasyLocalEventModel> easyLocalEventGenericDao;
 
     @Override
     public void populate(EasyEventModel source, EasyEventLogData target) throws ConversionException {
@@ -29,19 +37,52 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         target.setMasterNodeId(source.getMasterNodeId());
         target.setMasterNodeType(source.getMasterNodeType());
         populateVersionAndRevision(source, target);
-        if(null!=source.getExtension()) {
+        if (null != source.getExtension()) {
             target.setExtensionId(source.getExtension().getId());
         }
-        if(null!=source.getRepository()) {
+        if (null != source.getRepository()) {
             target.setRepository(source.getRepository().getCode());
         }
         target.setUserId(source.getUser().getUid());
         target.setStatus(source.getStatus().getCode());
-        target.setStartedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(source.getStart()));
+        target.setStartedAt(DATE_FORMAT.format(source.getStart()));
         if (null != source.getEnd()) {
-            target.setFinishedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(source.getEnd()));
+            target.setFinishedAt(DATE_FORMAT.format(source.getEnd()));
         }
         populateClusterEventLogData(source, target);
+        populateCompletionProgress(source, target);
+    }
+
+    private void populateCompletionProgress(EasyEventModel event, EasyEventLogData target) {
+        if (event.getStatus() == EasyEventStatusType.SUCCESS) {
+            target.setProgressPercentage(100);
+        } else {
+            Map<String, List<EasyLocalEventLogData>> clusterLogData = target.getClusterLogData();
+            if (MapUtils.isEmpty(clusterLogData)) {
+                target.setProgressPercentage(0);
+            } else {
+                int completionValuePerLocalEvent = 100;
+                int clusterSize = event.getClusterSizeOnEventCreation();
+                int totalPossibleCompletionValue = completionValuePerLocalEvent * clusterSize;
+                List<EasyLocalEventLogData> localEventLogs = new ArrayList<>();
+                clusterLogData.forEach((key, value) -> localEventLogs.addAll(value));
+                AtomicInteger completionValueForLocalEvents = new AtomicInteger(0);
+                localEventLogs.forEach(localEventLog -> completionValueForLocalEvents.getAndAdd(getProgressForLocalEvent(localEventLog)));
+                target.setProgressPercentage(Math.min(100 * completionValueForLocalEvents.get() / totalPossibleCompletionValue, 100));
+            }
+        }
+    }
+
+    private int getProgressForLocalEvent(EasyLocalEventLogData localEventLog) {
+        EasyLocalEventModel localEvent = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, localEventLog.getLocalEventId())).get(0);
+        if (MapUtils.isEmpty(localEventLog.getLogs())) {
+            return 0;
+        }
+        int completedTasksCount = localEventLog.getLogs().entrySet().stream().filter(entry -> !StringUtils.equalsIgnoreCase(entry.getValue().getStatus(), EasyEventStatusType.RUNNING.getCode())).toList().size();
+        if (CollectionUtils.isEmpty(localEvent.getApplicableTasks())) {
+            return 0;
+        }
+        return completedTasksCount * 100 / localEvent.getApplicableTasks().size();
     }
 
     private void populateVersionAndRevision(EasyEventModel source, EasyEventLogData target) {
@@ -60,9 +101,9 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
 
             for (EasyLocalEventModel event : localEvents.stream().sorted(Comparator.comparing(EasyLocalEventModel::getStart)).toList()) {
                 List<EasyLocalEventLogData> logs;
-                if(localEventLogs.containsKey(event.getNodeType())){
+                if (localEventLogs.containsKey(event.getNodeType())) {
                     logs = localEventLogs.get(event.getNodeType());
-                }else{
+                } else {
                     logs = new ArrayList<>();
                 }
                 populateLogEvent(event, logs);
@@ -76,10 +117,10 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         data.setLocalEventId(event.getCode());
         data.setNodeId(event.getNodeId());
         data.setNodeType(event.getNodeType());
-        data.setNodeName(String.format("%s-%s",event.getNodeType(), event.getNodeId()));
-        data.setStartedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(event.getStart()));
+        data.setNodeName(String.format("%s-%s", event.getNodeType(), event.getNodeId()));
+        data.setStartedAt(DATE_FORMAT.format(event.getStart()));
         if (null != event.getEnd()) {
-            data.setFinishedAt(DateFormatUtils.ISO_8601_EXTENDED_DATETIME_TIME_ZONE_FORMAT.format(event.getEnd()));
+            data.setFinishedAt(DATE_FORMAT.format(event.getEnd()));
         }
         data.setStatus(event.getStatus().getCode());
         if (StringUtils.isNotEmpty(event.getLogs())) {
@@ -93,4 +134,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         logs.add(data);
     }
 
+    public void setEasyLocalEventGenericDao(GenericDao<EasyLocalEventModel> easyLocalEventGenericDao) {
+        this.easyLocalEventGenericDao = easyLocalEventGenericDao;
+    }
 }

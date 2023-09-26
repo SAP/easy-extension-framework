@@ -20,6 +20,7 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
+import de.hybris.platform.cluster.PingBroadcastHandler;
 import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -116,11 +117,6 @@ public class DefaultEasyInstaller implements EasyInstaller {
      * The instance of {@link ClusterService}
      */
     private ClusterService clusterService;
-
-    /**
-     * The flag startupReinstallRunning
-     */
-    private boolean startupReinstallRunning = false;
 
     private EasyEventLogger easyEventLogger;
 
@@ -229,6 +225,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
         easyEvent.setRepository(repository);
         easyEvent.setType(type);
         setNodeInfo(easyEvent);
+        if (clusterService.isClusteringEnabled()) {
+            var pingHandler = PingBroadcastHandler.getInstance();
+            var nodes = pingHandler.getNodes();
+            easyEvent.setClusterSizeOnEventCreation(CollectionUtils.size(nodes));
+        }
         if (null != extensionId) {
             var extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repository.getCode(), extensionId);
             easyEvent.setExtension(extension);
@@ -344,19 +345,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public void reinstallOnStartup() {
-        if (!startupReinstallRunning) {
-            try {
-                String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
-                if (StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY)) {
-                    easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
-                }
-                startupReinstallRunning = true;
-                easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), EasyExtensionActionParameters.instance().withStartup(true));
-            } finally {
-                startupReinstallRunning = false;
-            }
+        String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
+        if (StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY)) {
+            easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
         }
-
+        easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), EasyExtensionActionParameters.instance().withStartup(true));
     }
 
     private File getInstalledBaseEasyDirectory() {

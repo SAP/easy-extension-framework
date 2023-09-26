@@ -5,7 +5,6 @@
 package com.sap.cx.boosters.easy.core.extension.task.impl;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
@@ -29,6 +28,8 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
     protected EasyCoreHelper easyCoreHelper;
 
     private EasyEventLogger easyEventLogger;
+
+    private int progressWeightage = 1;
 
     protected Logger getLogger() {
         return logger;
@@ -54,7 +55,7 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
                 }
                 getLogger().error("Unexpected error!", exception);
                 result = EasyExtensionTaskResult.ERROR;
-            } catch (EasySystemException exception){
+            } catch (EasySystemException exception) {
                 if (!parameters.isStartup()) {
                     getEasyEventLogger().logError(parameters.getLocalEventId(), getTask(), exception);
                 }
@@ -86,21 +87,19 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
         this.easyCoreHelper = easyCoreHelper;
     }
 
-    /**
-     * controls if the task should execute
-     *
-     * @param parameters the parameters to identify the configuration of action
-     * @return if the task can handle the action
-     */
-    protected abstract boolean canHandle(EasyExtensionActionParameters parameters);
-
-    protected abstract EasyEventTask getTask();
-
     protected EasyEventLogger getEasyEventLogger() {
         return easyEventLogger;
     }
 
     public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
         this.easyEventLogger = easyEventLogger;
+    }
+
+    public int getProgressWeightage() {
+        return progressWeightage;
+    }
+
+    public void setProgressWeightage(int progressWeightage) {
+        this.progressWeightage = progressWeightage;
     }
 }

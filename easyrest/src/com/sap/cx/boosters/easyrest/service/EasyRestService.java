@@ -9,7 +9,6 @@ import java.util.Map;
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-import com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService.EasyRestPathMethod;
 
 /**
  * Provides the service methods to retrieve the Easy Rest configurations from database, validating the body
