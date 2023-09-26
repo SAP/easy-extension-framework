@@ -59,7 +59,8 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         if (CollectionUtils.isEmpty(repositories2)) {
             EasyGitRepositoryModel gitRepository = modelService.create(EasyGitRepositoryModel.class);
             gitRepository.setCode("git-test-repository2");
-            gitRepository.setName("Git Test Repository");
+            gitRepository.setName("Git Test Repository2");
+
             gitRepository.setUrl(REPO_URL);
             gitRepository.setBranch(REPO_BRANCH);
 
@@ -72,6 +73,11 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository"));
         if (CollectionUtils.isNotEmpty(repositories)) {
             modelService.removeAll(repositories);
+        }
+
+        List<EasyRepositoryModel> repositories2 = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository2"));
+        if (CollectionUtils.isNotEmpty(repositories2)) {
+            modelService.removeAll(repositories2);
         }
     }
 
