@@ -25,9 +25,9 @@ public abstract class AbstractEasyExtensionGroovyTask extends AbstractEasyExtens
     protected String getGroovySrcExtensionPath(EasyExtension easyExtension, boolean installed) {
         String groovySrcExtensionPath;
         if(installed) {
-            groovySrcExtensionPath = easyCoreHelper.getInstallationDirectory(easyExtension);
+            groovySrcExtensionPath = easyHelper.getInstallationDirectory(easyExtension);
         }else {
-            groovySrcExtensionPath = easyCoreHelper.getAvailableVersionDirectory(easyExtension);
+            groovySrcExtensionPath = easyHelper.getAvailableVersionDirectory(easyExtension);
         }
         final String gMainPath = easyExtension.getGroovyMainPath();
 

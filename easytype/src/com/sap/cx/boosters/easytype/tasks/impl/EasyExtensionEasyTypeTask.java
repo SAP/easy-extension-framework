@@ -34,7 +34,7 @@ public class EasyExtensionEasyTypeTask extends AbstractEasyExtensionTask {
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) {
         LOG.info("Executing easy type update task for easy extension '{}' and repository '{}'", easyExtension.getId(),
                 easyExtension.getRepoCode());
-        final var easyTypesJSONPath = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension),
+        final var easyTypesJSONPath = Paths.get(easyHelper.getInstallationDirectory(easyExtension),
                 EASY_TYPE_JSON_FILENAME);
         if (Files.exists(easyTypesJSONPath)) {
             try {

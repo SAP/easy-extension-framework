@@ -80,9 +80,9 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
 
         final File impexDirectory;
         if (parameters.isUninstall() || parameters.isReinstall()) {
-            impexDirectory = Path.of(easyCoreHelper.getInstallationDirectory(easyExtension), getImpExDirectory()).toFile();
+            impexDirectory = Path.of(easyHelper.getInstallationDirectory(easyExtension), getImpExDirectory()).toFile();
         } else {
-            impexDirectory = Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension), getImpExDirectory()).toFile();
+            impexDirectory = Path.of(easyHelper.getAvailableVersionDirectory(easyExtension), getImpExDirectory()).toFile();
         }
         if (!impexDirectory.exists()) {
             if (!parameters.isStartup()) {
@@ -105,10 +105,10 @@ public class EasyExtensionImpExImportTask extends AbstractEasyExtensionTask {
         if (importDefaultImpExFile) {
             final File impexFile;
             if (parameters.isUninstall() || parameters.isReinstall()) {
-                impexFile = Path.of(easyCoreHelper.getInstallationDirectory(easyExtension),
+                impexFile = Path.of(easyHelper.getInstallationDirectory(easyExtension),
                         EASY_IMPEX_FILENAME).toFile();
             } else {
-                impexFile = Path.of(easyCoreHelper.getAvailableVersionDirectory(easyExtension),
+                impexFile = Path.of(easyHelper.getAvailableVersionDirectory(easyExtension),
                         EASY_IMPEX_FILENAME).toFile();
             }
             if (!impexFile.exists()) {

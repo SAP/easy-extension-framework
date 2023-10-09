@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.event.EasyLogEvent;
-import com.sap.cx.boosters.easy.core.event.EasyStartupEvent;
 import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
@@ -29,7 +28,7 @@ import java.util.*;
 
 
 /**
- * The implementation class to listen to the {@link EasyStartupEvent} to reinstall all installed extensions on startup
+ * The implementation class to listen to the {@link EasyLogEvent} to reinstall all installed extensions on startup
  */
 public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
 

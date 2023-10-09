@@ -1,0 +1,71 @@
+package com.sap.cx.boosters.easy.core.event.task.runner;
+
+import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
+import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
+import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import de.hybris.platform.task.RetryLaterException;
+import de.hybris.platform.task.TaskModel;
+import de.hybris.platform.task.TaskRunner;
+import de.hybris.platform.task.TaskService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyEventTaskRunner.class);
+
+    private EasyEventProcessor easyExtensionEventProcessor;
+
+    private EasyLocalEventService easyLocalEventService;
+
+    private EasyLocalEventProcessor easyLocalEventProcessor;
+
+    /**
+     * @param taskService the task Service
+     * @param task        the task to perform
+     * @throws RetryLaterException if execution fails
+     */
+    @Override
+    public void run(TaskService taskService, TaskModel task) throws RetryLaterException {
+        LOG.info("Running Event Task executed for easy event.");
+        EasyEventModel event = (EasyEventModel) task.getContextItem();
+        try {
+            EasyLocalEventModel localEvent = easyLocalEventService.createEvent(event);
+            LOG.info("Processing local event '{}' on current node.", localEvent.getCode());
+            easyLocalEventProcessor.process(localEvent);
+            LOG.info("Processed local event '{}' on current node.", localEvent.getCode());
+            LOG.info("Notifying remaining cluster nodes to process the easy event '{}'.", event.getCode());
+            easyExtensionEventProcessor.publishOnRemainingNodes(event);
+        } catch (EasyCoreException e) {
+            LOG.error("Error while processing the easy event '{}'", event.getCode());
+        }
+
+        LOG.info("Finished running Event Task executed for easy event.");
+    }
+
+    /**
+     * @param taskService the task Service
+     * @param task        the task to perform
+     * @param throwable   error to handle
+     */
+    @Override
+    public void handleError(TaskService taskService, TaskModel task, Throwable throwable) {
+        EasyEventModel event = (EasyEventModel) task.getContextItem();
+        LOG.error("Easy Event Task failed to execute for event: {}.", event.getCode(), throwable);
+    }
+
+    public void setEasyExtensionEventProcessor(EasyEventProcessor easyExtensionEventProcessor) {
+        this.easyExtensionEventProcessor = easyExtensionEventProcessor;
+    }
+
+    public void setEasyLocalEventService(EasyLocalEventService easyLocalEventService) {
+        this.easyLocalEventService = easyLocalEventService;
+    }
+
+    public void setEasyLocalEventProcessor(EasyLocalEventProcessor easyLocalEventProcessor) {
+        this.easyLocalEventProcessor = easyLocalEventProcessor;
+    }
+}

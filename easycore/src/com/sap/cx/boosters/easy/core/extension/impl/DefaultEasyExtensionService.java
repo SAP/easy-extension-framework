@@ -212,29 +212,22 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     public void installExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         validateParameterNotNullStandardMessage(EXTENSION, extension);
         validateParameterNotNullStandardMessage(PARAMETERS, parameters);
-        if (easyCoreHelper.easyEnabled()) {
-            if (!easyCoreHelper.isExtensionSupportedWithDeployedEasyVersion(extension)) {
-                throw new EasyCoreException("This extension is not supported on the deployed easy version.");
-            }
-            LOG.info("Installing Easy Extension '{}' from repository '{}'", extension.getName(),
-                    extension.getRepoCode());
-            if (null != parameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(parameters.getUserId()))) {
-                userService.setCurrentUser(userService.getUserForUID(parameters.getUserId()));
-            }
-
-            List<EasyExtensionTaskResult> deploymentResults = new ArrayList<>(beforeInstall(extension, parameters));
-
-            for (EasyExtensionTask task : easyExtensionInstallationTasks) {
-                deploymentResults.add(task.perform(extension, parameters));
-            }
-            deploymentResults.addAll(afterInstall(extension, parameters));
-            if (deploymentResults.contains(EasyExtensionTaskResult.ERROR)) {
-                throw new EasyCoreException("Extension installation could not perform all tasks successfully. Refer to the task specific logs for errors.");
-            }
-            LOG.info("Installed Easy Extension '{}' from repository '{}' ...", extension.getName(), extension.getRepoCode());
-        } else {
-            throwEasyDisabledException();
+        LOG.info("Installing Easy Extension '{}' from repository '{}'", extension.getName(),
+                extension.getRepoCode());
+        if (null != parameters.getUserId() && !userService.isAnonymousUser(userService.getUserForUID(parameters.getUserId()))) {
+            userService.setCurrentUser(userService.getUserForUID(parameters.getUserId()));
         }
+
+        List<EasyExtensionTaskResult> deploymentResults = new ArrayList<>(beforeInstall(extension, parameters));
+
+        for (EasyExtensionTask task : easyExtensionInstallationTasks) {
+            deploymentResults.add(task.perform(extension, parameters));
+        }
+        deploymentResults.addAll(afterInstall(extension, parameters));
+        if (deploymentResults.contains(EasyExtensionTaskResult.ERROR)) {
+            throw new EasyCoreException("Extension installation could not perform all tasks successfully. Refer to the task specific logs for errors.");
+        }
+        LOG.info("Installed Easy Extension '{}' from repository '{}' ...", extension.getName(), extension.getRepoCode());
     }
 
     @Override
@@ -247,24 +240,20 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
     @Override
     public void uninstallExtension(EasyExtension extension, EasyExtensionActionParameters parameters) throws EasyCoreException {
-        if (easyCoreHelper.easyEnabled()) {
-            validateParameterNotNullStandardMessage(EXTENSION, extension);
-            validateParameterNotNullStandardMessage(PARAMETERS, parameters);
-            LOG.info("Uninstalling Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
-            this.validateUnInstallation(extension);
-            List<EasyExtensionTaskResult> taskResults = new ArrayList<>(beforeUninstall(extension, parameters));
+        validateParameterNotNullStandardMessage(EXTENSION, extension);
+        validateParameterNotNullStandardMessage(PARAMETERS, parameters);
+        LOG.info("Uninstalling Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
+        this.validateUnInstallation(extension);
+        List<EasyExtensionTaskResult> taskResults = new ArrayList<>(beforeUninstall(extension, parameters));
 
-            for (EasyExtensionTask task : easyExtensionUninstallationTasks) {
-                taskResults.add(task.perform(extension, parameters));
-            }
-            taskResults.addAll(afterUninstall(extension, parameters));
-            if (taskResults.contains(EasyExtensionTaskResult.ERROR)) {
-                throw new EasyCoreException("Extension uninstallation could not perform all tasks successfully. Refer to the task specific logs for errors.");
-            }
-            LOG.info("Uninstalled Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
-        } else {
-            throwEasyDisabledException();
+        for (EasyExtensionTask task : easyExtensionUninstallationTasks) {
+            taskResults.add(task.perform(extension, parameters));
         }
+        taskResults.addAll(afterUninstall(extension, parameters));
+        if (taskResults.contains(EasyExtensionTaskResult.ERROR)) {
+            throw new EasyCoreException("Extension uninstallation could not perform all tasks successfully. Refer to the task specific logs for errors.");
+        }
+        LOG.info("Uninstalled Easy Extension '{}' from repository '{}'", extension.getName(), extension.getRepoCode());
     }
 
     @Override

@@ -69,8 +69,9 @@ public class EasyExtensionInitScriptTask extends AbstractEasyExtensionGroovyTask
                 final var end = Instant.now();
                 final var timeElapsed = Duration.between(start, end);
                 LOG.debug("Easy Extension {} initialized in {} ms", easyExtension.getName(), timeElapsed.toMillis());
-            } catch (final Exception e) {
-                LOG.error("Failed to execute Init script for Easy Extension {}", easyExtension.getName(), e);
+            } catch (final Exception exception) {
+                LOG.error("Failed to execute Init script for Easy Extension {}", easyExtension.getName(), exception);
+                throw new EasyCoreException(exception.getMessage(), exception);
             }
         }
         LOG.info("Executed init script task for easy extension '{}' and repository '{}'", easyExtension.getId(),

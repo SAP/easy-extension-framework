@@ -167,6 +167,7 @@
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
 		<import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties" />
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<import type="com.fasterxml.jackson.annotation.JsonCreator"/>
 		<annotations>@JsonIgnoreProperties(ignoreUnknown = true)</annotations>
 		<property name="groupId" type="String" equals="true">
 			<description>Group identifier of an easy extension.</description>
@@ -174,11 +175,11 @@
 		</property>
 		<property name="id" type="String" equals="true">
 			<description>Identifier of an easy extension.</description>
-			<annotations>@JsonProperty(value="id", index=2)</annotations>
+			<annotations>@JsonProperty(value="id", index=2, required = true)</annotations>
 		</property>
 		<property name="version" type="Object" equals="true">
 			<description>The version for the extension.</description>
-			<annotations>@JsonProperty(value="version", index=3)</annotations>
+			<annotations>@JsonProperty(value="version", index=3, required = true)</annotations>
 		</property>
 		<property name="easyVersion" type="Object" equals="true">
 			<description>The easy version the extension built on.</description>
