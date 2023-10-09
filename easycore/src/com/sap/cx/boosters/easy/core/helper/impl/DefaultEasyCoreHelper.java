@@ -11,7 +11,6 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.config.ConfigUtil;
-import de.hybris.platform.core.MasterTenant;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
@@ -164,26 +163,41 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public EasyExtension parseEasyExtension(File easyExtensionDir) {
-        EasyExtension extension = null;
-        try {
-            extension = new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
-            extension.setPath(String.format("/%s", easyExtensionDir.getName()));
-        } catch (Exception exception) {
-            LOG.error("Could not parse easy extension from directory '{}'. Ignoring it...", easyExtensionDir.getName(), exception);
+    public EasyExtension parseEasyExtension(File easyExtensionDir) throws IOException {
+        EasyExtension extension = new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
+        //TODO- Replace with JSON schema validation
+        if (StringUtils.isEmpty(extension.getId())) {
+            throw new IOException("Easy extension is missing the identifier ('id')");
         }
+        extension.setPath(String.format("/%s", easyExtensionDir.getName()));
         return extension;
     }
 
     @Override
     public boolean isExtensionSupportedWithDeployedEasyVersion(EasyExtension extension) {
+        return this.isSupportedEasyVersion(this.getValue(extension.getEasyVersion(), AVAILABLE));
+    }
+
+    @Override
+    public boolean isSupportedEasyVersion(Object easyVersion) {
         if (configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
             String[] supportedEasyVersions = configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
                     ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion()).split(",");
-            return List.of(supportedEasyVersions).contains(getValue(extension.getEasyVersion(), AVAILABLE));
+            return List.of(supportedEasyVersions).contains(this.getValue(easyVersion, AVAILABLE));
         } else {
             return true;
         }
+    }
+
+    @Override
+    public File getInstalledBaseEasyDirectory() {
+        return Path.of(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY), EasyCoreConstants.BASE_INSTALLATION_DIR).toFile();
+    }
+
+    @Override
+    public boolean isAzureBlobMediaStorageStrategyUsed() {
+        String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
+        return StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY);
     }
 
     /**
@@ -284,7 +298,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             }
             IOUtils.closeQuietly(input);
             return props.getProperty("version");
-        }catch (IOException exception){
+        } catch (IOException exception) {
             return null;
         }
     }

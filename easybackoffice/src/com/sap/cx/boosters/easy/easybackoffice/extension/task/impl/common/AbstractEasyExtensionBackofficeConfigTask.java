@@ -34,7 +34,7 @@ public abstract class AbstractEasyExtensionBackofficeConfigTask extends Abstract
                 easyExtension.getId(), easyExtension.getRepoCode());
         LOG.debug("Initializing backoffice configuration update for extension '{}'", easyExtension.getName());
         getEasyEventLogger().logMessage(eventId, task, String.format("Initializing backoffice configuration update for extension '%s'", easyExtension.getName()));
-        var backofficeDirectory = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension),
+        var backofficeDirectory = Paths.get(easyHelper.getInstallationDirectory(easyExtension),
                 EASY_BACKOFFICE_CONFIG_DIR);
 
         if (!Files.exists(backofficeDirectory)) {

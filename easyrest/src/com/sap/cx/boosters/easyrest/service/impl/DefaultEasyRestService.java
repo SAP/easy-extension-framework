@@ -5,7 +5,7 @@ package com.sap.cx.boosters.easyrest.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.MoreObjects;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.cache.EastRestResponseCacheKey;
@@ -61,7 +61,7 @@ public class DefaultEasyRestService implements EasyRestService {
     private CacheRegionProvider cacheRegionProvider;
 
     @Autowired
-    private EasyCoreHelper easyCoreHelper;
+    private EasyConfigurationHelper easyConfigurationHelper;
 
     @Autowired
     private EasyRestExecutionCacheManager cacheManager;
@@ -126,7 +126,7 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Override
     public EasyRestResponse executeByScript(final String script, final EasyRestContext ctx) {
-        if (easyCoreHelper.isDeployedOnModelT()) {
+        if (easyConfigurationHelper.isDeployedOnModelT()) {
             throw new UnsupportedOperationException("Execute by script is supported only in developer environment.");
         }
         ctx.setScript(script);

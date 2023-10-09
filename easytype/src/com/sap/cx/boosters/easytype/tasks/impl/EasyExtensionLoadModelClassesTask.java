@@ -37,7 +37,7 @@ public class EasyExtensionLoadModelClassesTask extends AbstractEasyExtensionTask
         LOG.info("Executing load model classes task for easy extension '{}' and repository '{}'", extension.getId(),
                 extension.getRepoCode());
         String packageName = configurationService.getConfiguration().getString(String.format(BASE_MODELS_PACKAGE_PROPERTY, extension.getId()), DEFAULT_BASE_MODELS_PACKAGE);
-        File baseModelClassesDirectory = Path.of(easyCoreHelper.getInstallationDirectory(extension), extension.getGroovyMainPath(), packageName.replaceAll("[.]", "/")).toFile();
+        File baseModelClassesDirectory = Path.of(easyHelper.getInstallationDirectory(extension), extension.getGroovyMainPath(), packageName.replaceAll("[.]", "/")).toFile();
         if (baseModelClassesDirectory.exists()) {
             LOG.info("loading groovy classes from directory '{}' ", baseModelClassesDirectory.getAbsolutePath());
             loadModelsFromDirectory(baseModelClassesDirectory);

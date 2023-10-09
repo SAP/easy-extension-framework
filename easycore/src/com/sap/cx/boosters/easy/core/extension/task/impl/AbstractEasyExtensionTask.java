@@ -9,7 +9,7 @@ import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.task.EasyExtensionTask;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyHelper;
 import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult;
 import org.slf4j.Logger;
@@ -23,9 +23,9 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     /**
-     * The instance of {@link EasyCoreHelper}.
+     * The instance of {@link EasyHelper}.
      */
-    protected EasyCoreHelper easyCoreHelper;
+    protected EasyHelper easyHelper;
 
     private EasyEventLogger easyEventLogger;
 
@@ -81,10 +81,10 @@ public abstract class AbstractEasyExtensionTask implements EasyExtensionTask {
     /**
      * Sets easy core helper.
      *
-     * @param easyCoreHelper the easy core helper
+     * @param easyHelper the easy core helper
      */
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
+    public void setEasyHelper(EasyHelper easyHelper) {
+        this.easyHelper = easyHelper;
     }
 
     protected EasyEventLogger getEasyEventLogger() {

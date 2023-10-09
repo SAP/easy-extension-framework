@@ -35,11 +35,11 @@ public class EasyExtensionCopyTask extends AbstractEasyExtensionTask {
         LOG.info("Executing extension copy task for easy extension '{}' and repository '{}'", extension.getId(),
                 extension.getRepoCode());
         try {
-            File sourceDirectory = Path.of(easyCoreHelper.getRepositoryDirectory(extension)).toFile();
+            File sourceDirectory = Path.of(easyHelper.getRepositoryDirectory(extension)).toFile();
             if (!sourceDirectory.exists()) {
                 throw new EasySystemException("easy extension is not available in repository directory.");
             }
-            File targetDirectory = Path.of(easyCoreHelper.getAvailableVersionDirectory(extension)).toFile();
+            File targetDirectory = Path.of(easyHelper.getAvailableVersionDirectory(extension)).toFile();
             if (!targetDirectory.exists()) {
                 boolean directoriesCreated = targetDirectory.mkdirs();
                 LOG.debug("Extension directory {} created.", directoriesCreated ? "is" : "is not");

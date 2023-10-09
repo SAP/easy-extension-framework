@@ -5,7 +5,7 @@ package com.sap.cx.boosters.easy.core.auth.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.git.impl.DefaultEasyGitService;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -16,7 +16,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
@@ -27,6 +28,7 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.MockitoAnnotations.openMocks;
 
 
 /**
@@ -34,6 +36,9 @@ import static org.mockito.Mockito.when;
  */
 @UnitTest
 public class DefaultEasyGitServiceTest {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyGitServiceTest.class);
+
     private static final String GIT_TEMP_DIR = "git_service_test";
 
     @InjectMocks
@@ -45,12 +50,12 @@ public class DefaultEasyGitServiceTest {
     private Configuration configuration;
 
     @Mock
-    private EasyCoreHelper easyCoreHelper;
+    private EasyConfigurationHelper easyConfigurationHelper;
 
     @Before
     public void setUp() throws Exception {
         easyGitService = new DefaultEasyGitService();
-        MockitoAnnotations.initMocks(this);
+        openMocks(this).close();
         when(configurationService.getConfiguration()).thenReturn(configuration);
         when(configuration.getString("easy.extensions_repo.url"))
                 .thenReturn("https://github.com/YannickRobin/easy_extensions_demo.git");
@@ -64,14 +69,14 @@ public class DefaultEasyGitServiceTest {
         // given
         given(repository.getUrl()).willReturn("https://github.com/YannickRobin/easy_extensions_demo.git");
         given(repository.getLocation()).willReturn("/easyextensiondemo");
-        given(easyCoreHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
+        given(easyConfigurationHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
 
         // when
         final GIT_STATUS status = easyGitService.pullRepo(repository);
 
         // then
         assertEquals(GIT_STATUS.DONE, status);
-        assertTrue(Path.of(easyCoreHelper.getRepositoryBaseDirectory(), repository.getLocation(), "README.md").toFile().exists());
+        assertTrue(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), repository.getLocation(), "README.md").toFile().exists());
     }
 
     @Test
@@ -80,7 +85,7 @@ public class DefaultEasyGitServiceTest {
         EasyGitRepositoryModel repository = mock(EasyGitRepositoryModel.class);
         given(repository.getUrl()).willReturn("https://github.com/YannickRobin/easy_extensions_demo.git");
         given(repository.getLocation()).willReturn("/easyextensiondemo");
-        given(easyCoreHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
+        given(easyConfigurationHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
         // when
         // First time
         easyGitService.pullRepo(repository);
@@ -90,7 +95,7 @@ public class DefaultEasyGitServiceTest {
 
         // then
         assertEquals(GIT_STATUS.DONE, status);
-        assertTrue(Path.of(easyCoreHelper.getRepositoryBaseDirectory(), repository.getLocation(), "README.md").toFile().exists());
+        assertTrue(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), repository.getLocation(), "README.md").toFile().exists());
     }
 
     @Test
@@ -100,7 +105,7 @@ public class DefaultEasyGitServiceTest {
         given(repository.getUrl()).willReturn("https://github.com/YannickRobin/easy_extensions_demo.git");
         given(repository.getBranch()).willReturn("test");
         given(repository.getLocation()).willReturn("/easyextensiondemo");
-        given(easyCoreHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
+        given(easyConfigurationHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
         // when
 
         // when
@@ -108,7 +113,7 @@ public class DefaultEasyGitServiceTest {
 
         // then
         assertEquals(GIT_STATUS.DONE, status);
-        assertTrue(Path.of(easyCoreHelper.getRepositoryBaseDirectory(), repository.getLocation(), "README.md").toFile().exists());
+        assertTrue(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), repository.getLocation(), "README.md").toFile().exists());
     }
 
     @Test
@@ -118,7 +123,7 @@ public class DefaultEasyGitServiceTest {
         given(repository.getUrl()).willReturn("InvalidUrl");
         given(repository.getBranch()).willReturn("test");
         given(repository.getLocation()).willReturn("/easyextensiondemo");
-        given(easyCoreHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
+        given(easyConfigurationHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
 
         // when
         final GIT_STATUS status = easyGitService.pullRepo(repository);
@@ -133,7 +138,7 @@ public class DefaultEasyGitServiceTest {
         EasyGitRepositoryModel repository = mock(EasyGitRepositoryModel.class);
         given(repository.getUrl()).willReturn("https://github.com/eclipse/jgit_auth_required.git");
         given(repository.getLocation()).willReturn("/easyextensiondemo");
-        given(easyCoreHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
+        given(easyConfigurationHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
 
         // when
         final GIT_STATUS status = easyGitService.pullRepo(repository);
@@ -149,7 +154,7 @@ public class DefaultEasyGitServiceTest {
         given(repository.getUrl()).willReturn("https://github.com/YannickRobin/easy_extensions_demo.git");
         given(repository.getBranch()).willReturn("notfound");
         given(repository.getLocation()).willReturn("/easyextensiondemo");
-        given(easyCoreHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
+        given(easyConfigurationHelper.getRepositoryBaseDirectory()).willReturn(getEmptyTempDir());
 
         // when
         final GIT_STATUS status = easyGitService.pullRepo(repository);
@@ -164,7 +169,7 @@ public class DefaultEasyGitServiceTest {
         try {
             FileUtils.deleteDirectory(tmpDir);
         } catch (final IOException e) {
-            e.printStackTrace();
+            LOG.error("Exception occurred while retrieving the empty temp directory", e);
         }
 
         return tmpDir.getAbsolutePath();

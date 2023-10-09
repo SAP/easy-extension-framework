@@ -18,8 +18,7 @@
     <alias name="defaultEasyGitService" alias="easyGitService"/>
     <bean id="defaultEasyGitService"
           class="com.sap.cx.boosters.easy.core.git.impl.DefaultEasyGitService">
-        <property name="configurationService" ref="configurationService"/>
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
     </bean>
 
     <bean id="easyExtensionModelToEntityPopulator"
@@ -73,6 +72,8 @@
     </bean>
 
     <alias name="defaultEasyCoreHelper" alias="easyCoreHelper"/>
+    <alias name="defaultEasyCoreHelper" alias="easyHelper"/>
+    <alias name="defaultEasyCoreHelper" alias="easyConfigurationHelper"/>
     <bean id="defaultEasyCoreHelper" class="com.sap.cx.boosters.easy.core.helper.impl.DefaultEasyCoreHelper">
         <property name="configurationService" ref="configurationService"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
@@ -112,22 +113,13 @@
         <property name="resource" value="classpath:easycore-tab-config.json"/>
     </bean>
 
-    <bean id="easyExtensionInstallerEventListener"
+    <bean id="easyExtensionEventListener"
           class="com.sap.cx.boosters.easy.core.event.listener.EasyExtensionEventListener"
           parent="abstractEventListener">
-        <property name="easyRepositoryService" ref="easyRepositoryService"/>
-        <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
-        <property name="eventService" ref="eventService"/>
-        <property name="clusterService" ref="clusterService"/>
-        <property name="modelService" ref="modelService"/>
         <property name="easyEventLogger" ref="easyEventLogger"/>
-    </bean>
-
-    <bean id="easyStartupEventListener"
-          class="com.sap.cx.boosters.easy.core.event.listener.EasyStartupEventListener"
-          parent="abstractEventListener">
-        <property name="easyInstaller" ref="easyInstaller"/>
+        <property name="easyLocalEventService" ref="easyLocalEventService"/>
+        <property name="easyLocalEventProcessor" ref="easyLocalEventProcessor"/>
     </bean>
 
     <bean id="easyLogEventListener" class="com.sap.cx.boosters.easy.core.event.listener.EasyLogEventListener"
@@ -139,7 +131,7 @@
     <alias name="defaultEasyRepositoryService" alias="easyRepositoryService"/>
     <bean id="defaultEasyRepositoryService"
           class="com.sap.cx.boosters.easy.core.repository.service.impl.DefaultEasyRepositoryService">
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyHelper" ref="easyHelper"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
         <property name="modelService" ref="modelService"/>
         <property name="repositoryProviders" ref="repositoryProviders"/>
@@ -156,12 +148,12 @@
           class="com.sap.cx.boosters.easy.core.repository.provider.impl.EasyGitRepositoryProvider">
         <property name="easyGitService" ref="easyGitService"/>
         <property name="configurationService" ref="configurationService"/>
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
     </bean>
 
     <bean id="easyLocalRepositoryProvider"
           class="com.sap.cx.boosters.easy.core.repository.provider.impl.LocalRepositoryProvider">
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
     </bean>
 
     <bean depends-on="repositoryProviders" parent="mapMergeDirective">
@@ -188,7 +180,7 @@
     <bean id="easyRepositoryValidateInterceptor"
           class="com.sap.cx.boosters.easy.core.repository.interceptor.EasyRepositoryValidateInterceptor">
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
     </bean>
 
     <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
@@ -238,12 +230,12 @@
 
     <bean id="easyRepositoryPrepareInterceptor"
           class="com.sap.cx.boosters.easy.core.repository.interceptor.EasyRepositoryPrepareInterceptor">
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyHelper" ref="easyHelper"/>
     </bean>
 
     <bean id="easyRepositoryRemoveInterceptor"
           class="com.sap.cx.boosters.easy.core.repository.interceptor.EasyRepositoryRemoveInterceptor">
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
     </bean>
 
     <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
@@ -277,15 +269,11 @@
     <alias name="defaultEasyInstaller" alias="easyInstaller"/>
     <bean id="defaultEasyInstaller" class="com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller">
         <property name="easyExtensionService" ref="easyExtensionService"/>
-        <property name="userService" ref="userService"/>
-        <property name="easyEventIdGenerator" ref="easyEventIdGenerator"/>
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
-        <property name="eventService" ref="eventService"/>
-        <property name="configurationService" ref="configurationService"/>
         <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
-        <property name="modelService" ref="modelService"/>
-        <property name="clusterService" ref="clusterService"/>
-        <property name="easyEventLogger" ref="easyEventLogger"/>
+        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
+        <property name="easyEventService" ref="easyEventService"/>
+        <property name="easyEventProcessor" ref="easyEventProcessor"/>
     </bean>
 
     <alias name="filePropertiesLoaderImpl" alias="easyFilePropertiesLoader"/>
@@ -300,9 +288,9 @@
 
     <bean id="abstractEasyExtensionTask"
           class="com.sap.cx.boosters.easy.core.extension.task.impl.AbstractEasyExtensionTask" abstract="true">
-        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyHelper" ref="easyHelper"/>
         <property name="easyEventLogger" ref="easyEventLogger"/>
-        <property name="progressWeightage" value="1" />
+        <property name="progressWeightage" value="1"/>
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTask"
@@ -461,11 +449,12 @@
         <property name="flexibleSearchService" ref="flexibleSearchService"/>
     </bean>
 
-    <alias name="defaultLoadBeansService" alias="loadBeansService" />
+    <alias name="defaultLoadBeansService" alias="loadBeansService"/>
     <bean id="defaultLoadBeansService" class="com.sap.cx.boosters.easy.core.spring.beans.impl.DefaultLoadBeansService"/>
 
     <alias name="defaultEasyBeanDefinitionReaderFactory" alias="easyBeanDefinitionReaderFactory"/>
-    <bean id="defaultEasyBeanDefinitionReaderFactory" class="com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DefaultEasyBeanDefinitionReaderFactory">
+    <bean id="defaultEasyBeanDefinitionReaderFactory"
+          class="com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DefaultEasyBeanDefinitionReaderFactory">
         <property name="loadBeansService" ref="loadBeansService"/>
     </bean>
 
@@ -477,11 +466,98 @@
 
     <bean id="easyStartupLoader" class="com.sap.cx.boosters.easy.core.startup.EasyStartupLoader">
         <property name="installer" ref="easyInstaller"/>
-        <property name="easyStartupLoadingStatusHolder" ref="easyStartupLoadingStatusHolder" />
+        <property name="easyStartupLoadingStatusHolder" ref="easyStartupLoadingStatusHolder"/>
     </bean>
 
     <task:scheduled-tasks>
-        <task:scheduled ref="easyStartupLoader" method="loadInstalledEasyExtensions" fixed-rate="30000" />
+        <task:scheduled ref="easyStartupLoader" method="loadInstalledEasyExtensions" fixed-rate="30000"/>
     </task:scheduled-tasks>
+
+    <alias name="defaultEasyEventTaskScheduler" alias="easyEventTaskScheduler"/>
+    <bean id="defaultEasyEventTaskScheduler"
+          class="com.sap.cx.boosters.easy.core.event.task.scheduler.impl.DefaultEasyEventTaskScheduler">
+        <property name="modelService" ref="modelService"/>
+        <property name="taskService" ref="taskService"/>
+    </bean>
+
+    <alias name="defaultEasyEventTaskRunner" alias="easyEventTaskRunner"/>
+    <bean id="defaultEasyEventTaskRunner"
+          class="com.sap.cx.boosters.easy.core.event.task.runner.DefaultEasyEventTaskRunner">
+        <property name="easyExtensionEventProcessor" ref="easyEventProcessor"/>
+        <property name="easyLocalEventProcessor" ref="easyLocalEventProcessor"/>
+        <property name="easyLocalEventService" ref="easyLocalEventService"/>
+    </bean>
+
+    <alias name="defaultEasyEventService" alias="easyEventService"/>
+    <bean id="defaultEasyEventService" class="com.sap.cx.boosters.easy.core.event.service.impl.DefaultEasyEventService">
+        <property name="modelService" ref="modelService"/>
+        <property name="easyEventConfigurer" ref="easyEventConfigurer"/>
+    </bean>
+
+    <alias name="defaultEasyEventConfigurer" alias="easyEventConfigurer"/>
+    <bean id="defaultEasyEventConfigurer"
+          class="com.sap.cx.boosters.easy.core.event.configurer.impl.DefaultEasyEventConfigurer">
+        <property name="clusterService" ref="clusterService"/>
+        <property name="easyEventIdGenerator" ref="easyEventIdGenerator"/>
+        <property name="masterNodeGroup"
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'backgroundProcessing')}"/>
+        <property name="userService" ref="userService"/>
+    </bean>
+
+    <alias name="defaultEasyLocalEventService" alias="easyLocalEventService"/>
+    <bean id="defaultEasyLocalEventService"
+          class="com.sap.cx.boosters.easy.core.event.service.impl.DefaultEasyLocalEventService">
+        <property name="modelService" ref="modelService"/>
+        <property name="easyLocalEventConfigurer" ref="easyLocalEventConfigurer"/>
+    </bean>
+
+    <alias name="defaultEasyLocalEventConfigurer" alias="easyLocalEventConfigurer"/>
+    <bean id="defaultEasyLocalEventConfigurer"
+          class="com.sap.cx.boosters.easy.core.event.configurer.impl.DefaultEasyLocalEventConfigurer">
+        <property name="clusterService" ref="clusterService"/>
+        <property name="masterNodeGroup"
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'backgroundProcessing')}"/>
+    </bean>
+
+    <bean id="abstractEasyEventValidator"
+          class="com.sap.cx.boosters.easy.core.event.validation.impl.AbstractEasyEventValidator" abstract="true">
+        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
+    </bean>
+
+    <alias name="defaultEasyRepositoryHashValidator" alias="easyRepositoryHashValidator"/>
+    <bean id="defaultEasyRepositoryHashValidator"
+          class="com.sap.cx.boosters.easy.core.event.validation.impl.EasyRepositoryHashValidator"
+          parent="abstractEasyEventValidator">
+        <property name="easyRepositoryService" ref="easyRepositoryService"/>
+    </bean>
+
+    <alias name="defaultEasyRepositoryCheckoutStatusValidator" alias="easyRepositoryCheckoutStatusValidator"/>
+    <bean id="defaultEasyRepositoryCheckoutStatusValidator"
+          class="com.sap.cx.boosters.easy.core.event.validation.impl.EasyRepositoryCheckoutStatusValidator"
+          parent="easyRepositoryHashValidator"/>
+
+    <alias name="defaultEasyExtensionCompatibilityValidator" alias="easyEventValidator"/>
+    <alias name="defaultEasyExtensionCompatibilityValidator" alias="easyExtensionCompatibilityValidator"/>
+    <bean id="defaultEasyExtensionCompatibilityValidator"
+          class="com.sap.cx.boosters.easy.core.event.validation.impl.EasyExtensionCompatibilityValidator"
+          parent="easyRepositoryCheckoutStatusValidator"/>
+
+    <alias name="defaultEasyEventProcessor" alias="easyEventProcessor"/>
+    <bean id="defaultEasyEventProcessor"
+          class="com.sap.cx.boosters.easy.core.event.processor.impl.DefaultEasyEventProcessor">
+        <property name="clusterService" ref="clusterService"/>
+        <property name="easyEventTaskScheduler" ref="easyEventTaskScheduler"/>
+        <property name="eventService" ref="eventService"/>
+        <property name="easyLocalEventProcessor" ref="easyLocalEventProcessor"/>
+        <property name="easyLocalEventService" ref="easyLocalEventService"/>
+        <property name="easyEventLogger" ref="easyEventLogger"/>
+    </bean>
+
+    <alias name="defaultEasyLocalEventProcessor" alias="easyLocalEventProcessor"/>
+    <bean id="defaultEasyLocalEventProcessor"
+          class="com.sap.cx.boosters.easy.core.event.processor.impl.DefaultEasyLocalEventProcessor">
+        <property name="easyRepositoryService" ref="easyRepositoryService"/>
+        <property name="easyExtensionService" ref="easyExtensionService"/>
+    </bean>
 
 </beans>

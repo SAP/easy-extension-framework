@@ -7,7 +7,7 @@ package com.sap.cx.boosters.easy.core.repository.provider.impl;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.git.EasyGitService;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -60,7 +60,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider, Initia
      */
     private ConfigurationService configurationService;
 
-    private EasyCoreHelper easyCoreHelper;
+    private EasyConfigurationHelper easyConfigurationHelper;
 
     @Override
     public <T> void getLatestFromRepository(T repository) throws EasyCoreException {
@@ -75,7 +75,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider, Initia
     }
 
     @Override
-    public <T> void validateRepository(T repository) throws EasyCoreException {
+    public <T> void repositoryExists(T repository) throws EasyCoreException {
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
         LOG.debug("Validating git repository '{}'", gitRepository.getCode());
         final EasyCoreConstants.GIT_STATUS result = easyGitService.validate(gitRepository.getUrl(), gitRepository.getBranch(), gitRepository.getLogin(),
@@ -93,7 +93,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider, Initia
 
     @Override
     public <T> String calculateRepositoryHash(T repository) throws EasyCoreException {
-        if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
+        if (easyConfigurationHelper.isEasyRepositoryCheckHashEnabled()) {
             EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
             try {
                 return getHashForGitRepositoryModel(gitRepository);
@@ -127,7 +127,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider, Initia
 
     @Override
     public <T> boolean isRepositoryHashValid(T repository) {
-        if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
+        if (easyConfigurationHelper.isEasyRepositoryCheckHashEnabled()) {
             EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
             String key = String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode());
             if (CONFIGURED_REPOSITORY_HASHES.containsKey(key)) {
@@ -159,8 +159,8 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider, Initia
         this.configurationService = configurationService;
     }
 
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
+    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
+        this.easyConfigurationHelper = easyConfigurationHelper;
     }
 
     @Override

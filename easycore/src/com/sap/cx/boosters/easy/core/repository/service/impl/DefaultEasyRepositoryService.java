@@ -11,7 +11,7 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
@@ -48,9 +48,9 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     private Map<String, EasyRepositoryProvider> repositoryProviders;
 
     /**
-     * The instance of {@link EasyCoreHelper}
+     * The instance of {@link EasyHelper}
      */
-    private EasyCoreHelper easyCoreHelper;
+    private EasyHelper easyHelper;
 
     /**
      * The instance of {@link ModelService}
@@ -75,7 +75,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
             this.validateRepositoryHash(repository);
             var provider = getRepositoryProvider(repository.getItemtype());
             provider.getLatestFromRepository(repository);
-            List<EasyExtension> easyExtensions = easyCoreHelper.parseEasyExtensions(repository);
+            List<EasyExtension> easyExtensions = easyHelper.parseEasyExtensions(repository);
             if (updateInDB) {
                 this.updateRepository(repository, easyExtensions);
             }
@@ -225,10 +225,10 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     /**
      * Sets easy core helper.
      *
-     * @param easyCoreHelper the easy core helper
+     * @param easyHelper the easy core helper
      */
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
+    public void setEasyHelper(EasyHelper easyHelper) {
+        this.easyHelper = easyHelper;
     }
 
     /**

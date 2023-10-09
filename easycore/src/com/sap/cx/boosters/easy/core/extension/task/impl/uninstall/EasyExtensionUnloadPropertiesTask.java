@@ -43,7 +43,7 @@ public class EasyExtensionUnloadPropertiesTask extends AbstractEasyExtensionTask
     public EasyExtensionTaskResult performTask(EasyExtension easyExtension, EasyExtensionActionParameters parameters) throws EasyCoreException {
         LOG.info("Executing unload properties task for easy extension '{}' and repository '{}'", easyExtension.getId(),
                 easyExtension.getRepoCode());
-        final var propertiesFile = Paths.get(easyCoreHelper.getInstallationDirectory(easyExtension), EASY_PROPERTIES_FILENAME);
+        final var propertiesFile = Paths.get(easyHelper.getInstallationDirectory(easyExtension), EASY_PROPERTIES_FILENAME);
         if (!Files.exists(propertiesFile)) {
             if (!parameters.isStartup()) {
                 getEasyEventLogger().logMessage(parameters.getLocalEventId(), getTask(), String.format("'%s' file doesn't exist for easy extension '%s' of repository '%s'. Skipping ...", EASY_PROPERTIES_FILENAME, easyExtension.getId(), easyExtension.getRepoCode()));

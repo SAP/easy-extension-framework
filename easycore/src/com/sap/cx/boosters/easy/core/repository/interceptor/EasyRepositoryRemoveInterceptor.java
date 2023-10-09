@@ -6,7 +6,7 @@ package com.sap.cx.boosters.easy.core.repository.interceptor;
 
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryCannotRemoveDirectoryInterceptorException;
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryWhenInstalledExtensionsInterceptorException;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
@@ -28,7 +28,7 @@ import java.util.Set;
  */
 public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRepositoryModel> {
 
-    private EasyCoreHelper easyCoreHelper;
+    private EasyConfigurationHelper easyConfigurationHelper;
 
     @Override
     public void onRemove(EasyRepositoryModel repository, InterceptorContext interceptorContext) throws InterceptorException {
@@ -47,7 +47,7 @@ public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRe
      */
     private void processPreRemoveTasks(EasyRepositoryModel repository) throws InterceptorException {
         try {
-            FileSystemUtils.deleteRecursively(Path.of(easyCoreHelper.getRepositoryBaseDirectory(),
+            FileSystemUtils.deleteRecursively(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(),
                     repository.getLocation()));
         } catch (IOException e) {
             throw new EasyRepositoryCannotRemoveDirectoryInterceptorException("Unable to delete from file system");
@@ -57,9 +57,9 @@ public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRe
     /**
      * Sets easy core helper.
      *
-     * @param easyCoreHelper the easy core helper
+     * @param easyConfigurationHelper the easy core helper
      */
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
+    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
+        this.easyConfigurationHelper = easyConfigurationHelper;
     }
 }
