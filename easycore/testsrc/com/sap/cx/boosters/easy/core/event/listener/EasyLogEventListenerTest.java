@@ -1,9 +1,11 @@
 package com.sap.cx.boosters.easy.core.event.listener;
 
+import de.hybris.bootstrap.annotations.UnitTest;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+@UnitTest
 public class EasyLogEventListenerTest {
 
     @Before

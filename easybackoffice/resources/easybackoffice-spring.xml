@@ -16,30 +16,68 @@
           lazy-init="false"
           parent="abstractEventListener"/>
 
-    <bean id="abstractEasyExtensionBackofficeConfigTask" class="com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.common.AbstractEasyExtensionBackofficeConfigTask" abstract="true" parent="abstractEasyExtensionTask">
+    <bean id="abstractEasyExtensionBackofficeConfigTaskProcessor" class="com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.common.AbstractEasyExtensionBackofficeConfigTaskProcessor" abstract="true" parent="abstractEasyExtensionTaskProcessor">
         <property name="eventService" ref="eventService"/>
         <property name="configurationService" ref="configurationService"/>
     </bean>
 
-    <bean id="easyExtensionBackofficeConfigUpdateTask"
-          class="com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.install.EasyExtensionBackofficeConfigUpdateTask" parent="abstractEasyExtensionBackofficeConfigTask"/>
+    <bean id="easyExtensionBackofficeConfigUpdateTaskProcessor"
+          class="com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.install.EasyExtensionBackofficeConfigUpdateTaskProcessor" parent="abstractEasyExtensionBackofficeConfigTaskProcessor"/>
 
-    <bean id="easyExtensionBackofficeConfigUninstallTask"
-          class="com.sap.cx.boosters.easy.easybackoffice.extension.task.impl.uninstall.EasyExtensionBackofficeConfigUninstallTask" parent="abstractEasyExtensionBackofficeConfigTask">
+    <bean id="easyExtensionBackofficeConfigUninstallTaskProcessor"
+          class="com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.uninstall.EasyExtensionBackofficeConfigUninstallTaskProcessor" parent="abstractEasyExtensionBackofficeConfigTaskProcessor">
         <property name="easyExtensionService" ref="easyExtensionService"/>
     </bean>
 
-    <bean depends-on="easyExtensionInstallationTasks" parent="listMergeDirective">
-        <property name="add" ref="easyExtensionBackofficeConfigUpdateTask"/>
-    </bean>
-
-    <util:list id="beforeBeansForBackofficeTask" value-type="java.lang.String">
-        <value>easyExtensionUninstallationImpExImportTask</value>
+    <util:list id="easyExtensionBackofficeConfigUpdateTaskProcessors">
+        <ref bean="easyExtensionBackofficeConfigUpdateTaskProcessor"/>
     </util:list>
 
-    <bean depends-on="easyExtensionUninstallationTasks" parent="listMergeDirective">
-        <property name="add" ref="easyExtensionBackofficeConfigUninstallTask"/>
-        <property name="beforeBeanNames" ref="beforeBeansForBackofficeTask"/>
+    <util:constant id="easyBackofficeConfigUpdateTask"
+                   static-field="com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType.BACKOFFICECONFIGUPDATE"/>
+    <bean depends-on="easyExtensionTaskProcessors" parent="mapMergeDirective">
+        <property name="key" ref="easyBackofficeConfigUpdateTask"/>
+        <property name="value" ref="easyExtensionBackofficeConfigUpdateTaskProcessors" />
+    </bean>
+
+    <util:list id="easyExtensionBackofficeConfigUninstallTaskProcessors">
+        <ref bean="easyExtensionBackofficeConfigUpdateTaskProcessor"/>
+    </util:list>
+    <util:constant id="easyBackofficeConfigUninstallTask"
+                   static-field="com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType.BACKOFFICECONFIGUNINSTALL"/>
+    <bean depends-on="easyExtensionTaskProcessors" parent="mapMergeDirective">
+        <property name="key" ref="easyBackofficeConfigUninstallTask"/>
+        <property name="value" ref="easyExtensionBackofficeConfigUninstallTaskProcessors" />
+    </bean>
+
+    <bean id="easyBackofficeConfigUpdateExtensionTaskConfigurer"
+          class="com.sap.cx.boosters.easy.easybackoffice.extension.task.configurer.impl.BackofficeEasyExtensionTaskConfigurer"
+          parent="abstractEasyExtensionTaskConfigurer">
+        <property name="taskType"
+                  value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).BACKOFFICECONFIGUPDATE }"/>
+        <property name="applicableForStartup" value="false"/>
+        <property name="applicableForReInstallation" value="false"/>
+        <property name="applicableForUnInstallation" value="false"/>
+        <property name="configurationService" ref="configurationService" />
+    </bean>
+
+    <bean id="easyBackofficeConfigUninstallExtensionTaskConfigurer"
+          parent="easyBackofficeConfigUpdateExtensionTaskConfigurer">
+        <property name="taskType"
+                  value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).BACKOFFICECONFIGUNINSTALL }"/>
+    </bean>
+
+    <bean depends-on="easyExtensionInstallationTaskConfigurers" parent="listMergeDirective">
+        <property name="add" ref="easyBackofficeConfigUpdateExtensionTaskConfigurer"/>
+    </bean>
+
+    <util:list id="beforeBeansForBackofficeUninstallTask" value-type="java.lang.String">
+        <value>easyImpExImportExtensionTaskConfigurer</value>
+    </util:list>
+
+    <bean depends-on="easyExtensionUnInstallationTaskConfigurers" parent="listMergeDirective">
+        <property name="add" ref="easyBackofficeConfigUninstallExtensionTaskConfigurer"/>
+        <property name="beforeBeanNames" ref="beforeBeansForBackofficeUninstallTask"/>
     </bean>
 
     <alias name="defaultEasyBackofficeService" alias="easyBackofficeService"/>

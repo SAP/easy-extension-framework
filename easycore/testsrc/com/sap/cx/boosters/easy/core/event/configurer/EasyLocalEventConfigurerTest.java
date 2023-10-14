@@ -122,21 +122,6 @@ public class EasyLocalEventConfigurerTest {
         assertEquals("000001-0", localEvent.getCode());
         assertEquals("0", localEvent.getNodeId());
         assertEquals("local", localEvent.getNodeType());
-        String parametersJSON = "{" +
-                "\"pullRepositoryEnabled\":false," +
-                "\"initPropertiesEnabled\":true," +
-                "\"loadBeansEnabled\":true," +
-                "\"initScriptEnabled\":true," +
-                "\"initImpexEnabled\":true," +
-                "\"globalEventId\":\"000001\"," +
-                "\"localEventId\":\"000001-0\"," +
-                "\"userId\":\"testUser\"," +
-                "\"uninstall\":false," +
-                "\"startup\":false," +
-                "\"reinstall\":false," +
-                "\"disableVersionUpdate\":false" +
-                "}";
-        assertEquals(parametersJSON, localEvent.getParameters());
 
     }
 
@@ -161,21 +146,6 @@ public class EasyLocalEventConfigurerTest {
         assertEquals("000001-3", localEvent.getCode());
         assertEquals("3", localEvent.getNodeId());
         assertEquals("backgroundProcessing", localEvent.getNodeType());
-        String parametersJSON = "{" +
-                "\"pullRepositoryEnabled\":false," +
-                "\"initPropertiesEnabled\":true," +
-                "\"loadBeansEnabled\":true," +
-                "\"initScriptEnabled\":true," +
-                "\"initImpexEnabled\":true," +
-                "\"globalEventId\":\"000001\"," +
-                "\"localEventId\":\"000001-3\"," +
-                "\"userId\":\"testUser\"," +
-                "\"uninstall\":false," +
-                "\"startup\":false," +
-                "\"reinstall\":false," +
-                "\"disableVersionUpdate\":false" +
-                "}";
-        assertEquals(parametersJSON, localEvent.getParameters());
 
     }
 
@@ -200,21 +170,6 @@ public class EasyLocalEventConfigurerTest {
         assertEquals("000001-1", localEvent.getCode());
         assertEquals("1", localEvent.getNodeId());
         assertEquals("api", localEvent.getNodeType());
-        String parametersJSON = "{" +
-                "\"pullRepositoryEnabled\":false," +
-                "\"initPropertiesEnabled\":true," +
-                "\"loadBeansEnabled\":true," +
-                "\"initScriptEnabled\":true," +
-                "\"initImpexEnabled\":false," +
-                "\"globalEventId\":\"000001\"," +
-                "\"localEventId\":\"000001-1\"," +
-                "\"userId\":\"testUser\"," +
-                "\"uninstall\":false," +
-                "\"startup\":false," +
-                "\"reinstall\":false," +
-                "\"disableVersionUpdate\":false" +
-                "}";
-        assertEquals(parametersJSON, localEvent.getParameters());
     }
 
     @Test
@@ -236,21 +191,7 @@ public class EasyLocalEventConfigurerTest {
         assertEquals("000001-0", localEvent.getCode());
         assertEquals("0", localEvent.getNodeId());
         assertEquals("local", localEvent.getNodeType());
-        String parametersJSON = "{" +
-                "\"pullRepositoryEnabled\":false," +
-                "\"initPropertiesEnabled\":true," +
-                "\"loadBeansEnabled\":true," +
-                "\"initScriptEnabled\":true," +
-                "\"initImpexEnabled\":false," +
-                "\"globalEventId\":\"000001\"," +
-                "\"localEventId\":\"000001-0\"," +
-                "\"userId\":\"testUser\"," +
-                "\"uninstall\":false," +
-                "\"startup\":false," +
-                "\"reinstall\":true," +
-                "\"disableVersionUpdate\":false" +
-                "}";
-        assertEquals(parametersJSON, localEvent.getParameters());
+
     }
 
     @Test
@@ -274,21 +215,7 @@ public class EasyLocalEventConfigurerTest {
         assertEquals("000001-3", localEvent.getCode());
         assertEquals("3", localEvent.getNodeId());
         assertEquals("backgroundProcessing", localEvent.getNodeType());
-        String parametersJSON = "{" +
-                "\"pullRepositoryEnabled\":false," +
-                "\"initPropertiesEnabled\":true," +
-                "\"loadBeansEnabled\":true," +
-                "\"initScriptEnabled\":true," +
-                "\"initImpexEnabled\":false," +
-                "\"globalEventId\":\"000001\"," +
-                "\"localEventId\":\"000001-3\"," +
-                "\"userId\":\"testUser\"," +
-                "\"uninstall\":false," +
-                "\"startup\":false," +
-                "\"reinstall\":true," +
-                "\"disableVersionUpdate\":false" +
-                "}";
-        assertEquals(parametersJSON, localEvent.getParameters());
+
     }
 
     @Test
@@ -312,21 +239,7 @@ public class EasyLocalEventConfigurerTest {
         assertEquals("000001-1", localEvent.getCode());
         assertEquals("1", localEvent.getNodeId());
         assertEquals("api", localEvent.getNodeType());
-        String parametersJSON = "{" +
-                "\"pullRepositoryEnabled\":false," +
-                "\"initPropertiesEnabled\":true," +
-                "\"loadBeansEnabled\":true," +
-                "\"initScriptEnabled\":true," +
-                "\"initImpexEnabled\":false," +
-                "\"globalEventId\":\"000001\"," +
-                "\"localEventId\":\"000001-1\"," +
-                "\"userId\":\"testUser\"," +
-                "\"uninstall\":false," +
-                "\"startup\":false," +
-                "\"reinstall\":true," +
-                "\"disableVersionUpdate\":false" +
-                "}";
-        assertEquals(parametersJSON, localEvent.getParameters());
+
     }
 
     @Test
@@ -348,21 +261,7 @@ public class EasyLocalEventConfigurerTest {
         assertEquals("000001-0", localEvent.getCode());
         assertEquals("0", localEvent.getNodeId());
         assertEquals("local", localEvent.getNodeType());
-        String parametersJSON = "{" +
-                "\"pullRepositoryEnabled\":false," +
-                "\"initPropertiesEnabled\":false," +
-                "\"loadBeansEnabled\":false," +
-                "\"initScriptEnabled\":false," +
-                "\"initImpexEnabled\":true," +
-                "\"globalEventId\":\"000001\"," +
-                "\"localEventId\":\"000001-0\"," +
-                "\"userId\":\"testUser\"," +
-                "\"uninstall\":true," +
-                "\"startup\":false," +
-                "\"reinstall\":false," +
-                "\"disableVersionUpdate\":false" +
-                "}";
-        assertEquals(parametersJSON, localEvent.getParameters());
+
     }
 
     @Test
@@ -386,21 +285,7 @@ public class EasyLocalEventConfigurerTest {
         assertEquals("000001-3", localEvent.getCode());
         assertEquals("3", localEvent.getNodeId());
         assertEquals("backgroundProcessing", localEvent.getNodeType());
-        String parametersJSON = "{" +
-                "\"pullRepositoryEnabled\":false," +
-                "\"initPropertiesEnabled\":false," +
-                "\"loadBeansEnabled\":false," +
-                "\"initScriptEnabled\":false," +
-                "\"initImpexEnabled\":true," +
-                "\"globalEventId\":\"000001\"," +
-                "\"localEventId\":\"000001-3\"," +
-                "\"userId\":\"testUser\"," +
-                "\"uninstall\":true," +
-                "\"startup\":false," +
-                "\"reinstall\":false," +
-                "\"disableVersionUpdate\":false" +
-                "}";
-        assertEquals(parametersJSON, localEvent.getParameters());
+
     }
 
     @Test
@@ -424,20 +309,6 @@ public class EasyLocalEventConfigurerTest {
         assertEquals("000001-1", localEvent.getCode());
         assertEquals("1", localEvent.getNodeId());
         assertEquals("api", localEvent.getNodeType());
-        String parametersJSON = "{" +
-                "\"pullRepositoryEnabled\":false," +
-                "\"initPropertiesEnabled\":false," +
-                "\"loadBeansEnabled\":false," +
-                "\"initScriptEnabled\":false," +
-                "\"initImpexEnabled\":false," +
-                "\"globalEventId\":\"000001\"," +
-                "\"localEventId\":\"000001-1\"," +
-                "\"userId\":\"testUser\"," +
-                "\"uninstall\":true," +
-                "\"startup\":false," +
-                "\"reinstall\":false," +
-                "\"disableVersionUpdate\":false" +
-                "}";
-        assertEquals(parametersJSON, localEvent.getParameters());
+
     }
 }

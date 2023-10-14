@@ -1,15 +1,10 @@
 package com.sap.cx.boosters.easy.core.event.configurer.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.configurer.EasyLocalEventConfigurer;
-import com.sap.cx.boosters.easy.core.exception.EasyEventConfigurationException;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
-import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -68,56 +63,21 @@ public class DefaultEasyLocalEventConfigurer implements EasyLocalEventConfigurer
         LOG.debug("Configured local event '{}' for update repository event.", localEvent.getCode());
     }
 
-    private void configureForInstallation(EasyLocalEventModel localEvent) {
+    protected void configureForInstallation(EasyLocalEventModel localEvent) {
         LOG.debug("Configuring local event '{}' for install extension...", localEvent.getCode());
-        try {
-            EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
-                    .withInitScriptEnabled(true).withInitPropertiesEnabled(true)
-                    .withLoadBeansEnabled(true).withLocalEventId(localEvent.getCode())
-                    .withGlobalEventId(localEvent.getGlobalEvent().getCode())
-                    .withUserId(localEvent.getGlobalEvent().getUser().getUid());
-            if (StringUtils.equals(localEvent.getNodeId(), localEvent.getGlobalEvent().getMasterNodeId())) {
-                parameters.setInitImpexEnabled(true);
-            }
-
-            localEvent.setParameters(new ObjectMapper().writeValueAsString(parameters));
-
-        } catch (JsonProcessingException exception) {
-            throw new EasyEventConfigurationException("Failed to process json for the Easy Extension Action Parameters...", exception);
-        }
+        // Add any configurations for install event
         LOG.debug("Configured local event '{}' for install extension.", localEvent.getCode());
     }
 
-    private void configureForReInstallation(EasyLocalEventModel localEvent) {
+    protected void configureForReInstallation(EasyLocalEventModel localEvent) {
         LOG.debug("Configuring local event '{}' for reinstall extension...", localEvent.getCode());
-        try {
-            EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
-                    .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withReinstall(true)
-                    .withLoadBeansEnabled(true).withLocalEventId(localEvent.getCode())
-                    .withGlobalEventId(localEvent.getGlobalEvent().getCode())
-                    .withUserId(localEvent.getGlobalEvent().getUser().getUid());
-            localEvent.setParameters(new ObjectMapper().writeValueAsString(parameters));
-        } catch (JsonProcessingException exception) {
-            throw new EasyEventConfigurationException("Failed to process json for the Easy Extension Action Parameters...", exception);
-        }
+        // Add any configurations for update event
         LOG.debug("Configured local event '{}' for reinstall extension.", localEvent.getCode());
     }
 
-    private void configureForUnInstallation(EasyLocalEventModel localEvent) {
+    protected void configureForUnInstallation(EasyLocalEventModel localEvent) {
         LOG.debug("Configuring local event '{}' for uninstall extension...", localEvent.getCode());
-
-        try {
-            EasyExtensionActionParameters parameters =
-                    EasyExtensionActionParameters.instance().withUninstall(true).withLocalEventId(localEvent.getCode())
-                            .withGlobalEventId(localEvent.getGlobalEvent().getCode())
-                            .withUserId(localEvent.getGlobalEvent().getUser().getUid());
-            if (StringUtils.equals(localEvent.getNodeId(), localEvent.getGlobalEvent().getMasterNodeId())) {
-                parameters.setInitImpexEnabled(true);
-            }
-            localEvent.setParameters(new ObjectMapper().writeValueAsString(parameters));
-        } catch (JsonProcessingException exception) {
-            throw new EasyEventConfigurationException("Failed to process json for the Easy Extension Action Parameters...", exception);
-        }
+        // Add any configurations for uninstall event
         LOG.debug("Configured local event '{}' for uninstall extension.", localEvent.getCode());
     }
 

@@ -14,9 +14,10 @@ import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
-import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 /**
  * The default implementation class for {@link EasyInstaller} to perform the following operations:
@@ -126,10 +127,13 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public void reinstallOnStartup() {
+        LOG.info("Submitting re-installation for startup.");
         if (easyConfigurationHelper.isAzureBlobMediaStorageStrategyUsed()) {
             easyCloudStorageSynchronizer.synchronizeFromBlobStorage(easyConfigurationHelper.getInstalledBaseEasyDirectory());
         }
-        easyExtensionService.installExtensions(easyExtensionService.getInstalledExtensions(), EasyExtensionActionParameters.instance().withStartup(true));
+        List<EasyEventModel> events = easyEventService.createStartupEvents(easyExtensionService.getInstalledExtensions());
+        events.forEach(easyEventProcessor::processSynchronously);
+        LOG.info("Submitted re-installation for startup.");
     }
 
     @Override
@@ -148,9 +152,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
         if (async) {
             eventId = this.uninstall(repositoryCode, extensionId);
         } else {
+            LOG.info("Processing uninstall extension request for repository '{}' and extension '{}' synchronously...", repositoryCode, extensionId);
             EasyEventModel easyEvent = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.UNINSTALL_EXTENSION);
             easyEventProcessor.processSynchronously(easyEvent);
             eventId = easyEvent.getCode();
+            LOG.info("Processed uninstall extension request for repository '{}' and extension '{}'.", repositoryCode, extensionId);
         }
         return eventId;
     }

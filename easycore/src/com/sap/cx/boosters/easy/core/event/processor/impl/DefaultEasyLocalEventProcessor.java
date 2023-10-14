@@ -1,16 +1,22 @@
 package com.sap.cx.boosters.easy.core.event.processor.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
+import com.sap.cx.boosters.easy.core.extension.task.scheduler.EasyExtensionTaskScheduler;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
-import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
+import de.hybris.platform.servicelayer.model.ModelService;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 
 public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
@@ -18,34 +24,50 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
     private EasyRepositoryService easyRepositoryService;
 
-    private EasyExtensionService easyExtensionService;
+    private EasyExtensionTaskScheduler easyExtensionTaskScheduler;
+
+    private ModelService modelService;
+
+    private Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors;
 
     /**
      * @param event the local event
      */
     @Override
     public void process(EasyLocalEventModel event) throws EasyCoreException {
-        try {
-            if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
-                easyRepositoryService.updateRepository(event.getGlobalEvent().getRepository(), event.getCode(), true);
-            } else if (event.getGlobalEvent().getType() == EasyEventTypeEnum.INSTALL_EXTENSION || event.getGlobalEvent().getType() == EasyEventTypeEnum.REINSTALL_EXTENSION) {
-                easyExtensionService.installExtension(event.getGlobalEvent().getRepository().getCode(), event.getGlobalEvent().getExtension().getId(), new ObjectMapper().readValue(event.getParameters(), EasyExtensionActionParameters.class));
-            } else if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
-                easyExtensionService.uninstallExtension(event.getGlobalEvent().getRepository().getCode(), event.getGlobalEvent().getExtension().getId(), new ObjectMapper().readValue(event.getParameters(), EasyExtensionActionParameters.class));
-            } else {
-                LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
-                throw new UnsupportedOperationException("Unknown event");
+        if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+            easyRepositoryService.updateRepository(event.getGlobalEvent().getRepository(), event, true);
+        } else if (List.of(EasyEventTypeEnum.INSTALL_EXTENSION, EasyEventTypeEnum.REINSTALL_EXTENSION,
+                EasyEventTypeEnum.UNINSTALL_EXTENSION).contains(event.getGlobalEvent().getType())) {
+            try {
+                easyExtensionTaskScheduler.schedule(event);
+                modelService.refresh(event);
+                Collection<EasyExtensionTaskModel> tasks = event.getTasks();
+                if (CollectionUtils.isNotEmpty(tasks)) {
+                    tasks.forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
+                }
+            } catch (Exception exception) {
+                throw new EasyCoreException("Failed to process local event.", exception);
             }
-        } catch (JsonProcessingException exception) {
-            throw new EasyCoreException("Unable to process parameters!", exception);
+        } else {
+            LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
+            throw new UnsupportedOperationException("Unknown event");
         }
     }
 
-    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
-        this.easyExtensionService = easyExtensionService;
+    public void setEasyExtensionTaskScheduler(EasyExtensionTaskScheduler easyExtensionTaskScheduler) {
+        this.easyExtensionTaskScheduler = easyExtensionTaskScheduler;
     }
 
     public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
         this.easyRepositoryService = easyRepositoryService;
+    }
+
+    public void setEasyExtensionTaskProcessors(Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors) {
+        this.easyExtensionTaskProcessors = easyExtensionTaskProcessors;
+    }
+
+    public void setModelService(ModelService modelService) {
+        this.modelService = modelService;
     }
 }

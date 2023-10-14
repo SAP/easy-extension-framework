@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.repository.interceptor;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryCannotRemoveDirectoryInterceptorException;
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryWhenInstalledExtensionsInterceptorException;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
@@ -49,6 +50,8 @@ public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRe
         try {
             FileSystemUtils.deleteRecursively(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(),
                     repository.getLocation()));
+            FileSystemUtils.deleteRecursively(Path.of(easyConfigurationHelper.getInstalledBaseEasyDirectory().getAbsolutePath(),
+                    EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getLocation()));
         } catch (IOException e) {
             throw new EasyRepositoryCannotRemoveDirectoryInterceptorException("Unable to delete from file system");
         }

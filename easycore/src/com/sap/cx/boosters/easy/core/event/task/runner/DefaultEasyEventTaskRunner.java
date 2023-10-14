@@ -6,6 +6,8 @@ import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
+import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.task.RetryLaterException;
 import de.hybris.platform.task.TaskModel;
 import de.hybris.platform.task.TaskRunner;
@@ -23,6 +25,10 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
 
     private EasyLocalEventProcessor easyLocalEventProcessor;
 
+    private ModelService modelService;
+
+    private ClusterService clusterService;
+
     /**
      * @param taskService the task Service
      * @param task        the task to perform
@@ -32,6 +38,7 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
     public void run(TaskService taskService, TaskModel task) throws RetryLaterException {
         LOG.info("Running Event Task executed for easy event.");
         EasyEventModel event = (EasyEventModel) task.getContextItem();
+        this.setNodeInfo(event);
         try {
             EasyLocalEventModel localEvent = easyLocalEventService.createEvent(event);
             LOG.info("Processing local event '{}' on current node.", localEvent.getCode());
@@ -44,6 +51,13 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
         }
 
         LOG.info("Finished running Event Task executed for easy event.");
+    }
+
+    private void setNodeInfo(EasyEventModel event) {
+        if (clusterService.isClusteringEnabled()) {
+            event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
+        }
+        modelService.save(event);
     }
 
     /**
@@ -67,5 +81,13 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
 
     public void setEasyLocalEventProcessor(EasyLocalEventProcessor easyLocalEventProcessor) {
         this.easyLocalEventProcessor = easyLocalEventProcessor;
+    }
+
+    public void setModelService(ModelService modelService) {
+        this.modelService = modelService;
+    }
+
+    public void setClusterService(ClusterService clusterService) {
+        this.clusterService = clusterService;
     }
 }

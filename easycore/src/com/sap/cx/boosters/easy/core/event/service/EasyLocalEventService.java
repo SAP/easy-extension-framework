@@ -5,6 +5,8 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 
 public interface EasyLocalEventService {
 
+    EasyLocalEventModel getEventForCode(String code);
+
     EasyLocalEventModel createEvent(EasyEventModel globalEvent);
 
 }

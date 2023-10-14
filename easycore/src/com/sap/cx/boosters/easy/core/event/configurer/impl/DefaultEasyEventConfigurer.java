@@ -10,7 +10,9 @@ import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang.BooleanUtils;
 
+import java.util.Collection;
 import java.util.Date;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
@@ -36,11 +38,13 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
 
         event.setCode(easyEventIdGenerator.generate().toString());
         setNodeInfo(event);
+
         if (clusterService.isClusteringEnabled()) {
             var pingHandler = PingBroadcastHandler.getInstance();
             var nodes = pingHandler.getNodes();
             event.setClusterSizeOnEventCreation(CollectionUtils.size(nodes));
         }
+
         if (null != event.getExtension()) {
             populateRevisionAndVersionForEvent(event);
         }
@@ -60,8 +64,12 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
 
     private void setNodeInfo(EasyEventModel event) {
         if (clusterService.isClusteringEnabled()) {
-            event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
-            event.setMasterNodeType(masterNodeGroup);
+            // No need to set node info for event in cluster for startup as it will be set on master node by task engine
+            if (BooleanUtils.isTrue(event.getStartup())) {
+                event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
+                Collection<String> clusterGroups = clusterService.getClusterGroups();
+                event.setMasterNodeType(clusterGroups.stream().filter(masterNodeGroup::equals).findFirst().orElse(clusterGroups.stream().findFirst().orElse("unknown")));
+            }
         } else {
             event.setMasterNodeId(String.valueOf(0));
             event.setMasterNodeType(EasyCoreConstants.LOCAL);

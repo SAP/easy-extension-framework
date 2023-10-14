@@ -2,7 +2,9 @@ package com.sap.cx.boosters.easy.core.helper;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
@@ -33,6 +35,9 @@ import static org.junit.Assert.*;
 
 @IntegrationTest
 public class EasyHelperTest extends ServicelayerBaseTest {
+
+    public static final String JUNIT_BASE_INSTALLATION_DIR = String.format("%s_%s", EasyCoreConstants.BASE_INSTALLATION_DIR, "junit");
+
     @Resource
     private EasyHelper easyHelper;
 
@@ -92,28 +97,52 @@ public class EasyHelperTest extends ServicelayerBaseTest {
 
     @Test
     public void getInstallationDirectoryExtensionInstalled() {
-        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withRevision(Map.of(EasyCoreConstants.INSTALLED, "4387hvr834")).withPath("/demo");
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("test");
+        repository.setLocation("/test");
+        extension.setRepository(repository);
+        extension.setInstalled(true);
+        extension.setRevision(Map.of(ExtensionVersionType.INSTALLED, "4387hvr834"));
+        extension.setPath("/demo");
         String installationDirectory = easyHelper.getInstallationDirectory(extension);
-        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, extension.getRepoCode(), "4387hvr834", "demo").toString(), installationDirectory);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "4387hvr834", "demo").toString(), installationDirectory);
     }
 
     @Test
     public void getInstallationDirectoryExtensionNotInstalled() {
-        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withRevision(Map.of(EasyCoreConstants.AVAILABLE, "4387hvr834")).withPath("/demo");
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("test");
+        repository.setLocation("/test");
+        extension.setRepository(repository);
+        extension.setRevision(Map.of(ExtensionVersionType.AVAILABLE, "4387hvr834"));
+        extension.setPath("/demo");
         String installationDirectory = easyHelper.getInstallationDirectory(extension);
-        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, extension.getRepoCode(), "4387hvr834", "demo").toString(), installationDirectory);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "4387hvr834", "demo").toString(), installationDirectory);
     }
 
     @Test
     public void getAvailableVersionDirectory() {
-        EasyExtension extension = EasyExtension.instance().withRepoCode("test").withRevision(Map.of(EasyCoreConstants.AVAILABLE, "4387hvr834")).withPath("/demo");
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("test");
+        extension.setRepository(repository);
+        extension.setRevision(Map.of(ExtensionVersionType.AVAILABLE, "4387hvr834"));
+        extension.setPath("/demo");
         String installationDirectory = easyHelper.getAvailableVersionDirectory(extension);
-        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, extension.getRepoCode(), "4387hvr834", "demo").toString(), installationDirectory);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "4387hvr834", "demo").toString(), installationDirectory);
     }
 
     @Test
     public void getRepositoryDirectory() {
-        EasyExtension extension = EasyExtension.instance().withRepoCode("local-test-repository").withRevision(Map.of(EasyCoreConstants.AVAILABLE, "4387hvr834")).withPath("/demo");
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("local-test-repository");
+        repository.setLocation("/localtestrepository");
+        extension.setRepository(repository);
+        extension.setRevision(Map.of(ExtensionVersionType.AVAILABLE, "4387hvr834"));
+        extension.setPath("/demo");
         assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath(), EasyCoreConstants.EASY_EXTENSIONS_DIR, "localtestrepository", "demo").toString(), easyHelper.getRepositoryDirectory(extension));
 
     }

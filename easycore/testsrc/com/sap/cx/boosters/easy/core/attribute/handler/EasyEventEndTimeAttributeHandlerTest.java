@@ -1,26 +1,20 @@
 package com.sap.cx.boosters.easy.core.attribute.handler;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
-import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
-import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
-import com.sap.cx.boosters.easy.core.model.*;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.UnitTest;
-import de.hybris.platform.core.model.user.EmployeeModel;
-import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.time.FastDateFormat;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.MockitoAnnotations.openMocks;
@@ -40,201 +34,58 @@ public class EasyEventEndTimeAttributeHandlerTest {
     }
 
     @Test
-    public void getAllSuccess() throws Exception {
+    public void get() throws Exception {
         EasyEventModel event = mock(EasyEventModel.class);
-        EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel backofficeLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel storefrontLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel backgroundProcessingLocalEvent = mock(EasyLocalEventModel.class);
-        given(event.getCode()).willReturn("00000RSE");
-        given(event.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-        given(extension.getId()).willReturn("helloworld");
-        given(extension.getRevision()).willReturn(Map.of(ExtensionVersionType.AVAILABLE, "cb4f045"));
-        given(extension.getVersion()).willReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2"));
-        given(event.getExtension()).willReturn(extension);
-        EasyRepositoryModel repository = mock(EasyLocalRepositoryModel.class);
-        given(repository.getCode()).willReturn("local-repository");
-        given(event.getRepository()).willReturn(repository);
-        given(event.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-        UserModel user = mock(EmployeeModel.class);
-        given(user.getUid()).willReturn("anonymous");
-        given(event.getUser()).willReturn(user);
-        given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent, backofficeLocalEvent, storefrontLocalEvent, backgroundProcessingLocalEvent));
-        given(event.getMasterNodeId()).willReturn("1");
-        given(event.getMasterNodeType()).willReturn("api");
-
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs.json");
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
-
-        InputStream backofficeLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/backoffice-logs.json");
-        assertNotNull(backofficeLogsStream);
-        given(backofficeLocalEvent.getLogs()).willReturn(IOUtils.toString(backofficeLogsStream, StandardCharsets.UTF_8));
-
-        InputStream accstorefrontLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/accstorefront-logs.json");
-        assertNotNull(accstorefrontLogsStream);
-        given(storefrontLocalEvent.getLogs()).willReturn(IOUtils.toString(accstorefrontLogsStream, StandardCharsets.UTF_8));
-
-        InputStream backgroundProcessingLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/backgroundProcessing-logs.json");
-        assertNotNull(backgroundProcessingLogsStream);
-        given(backgroundProcessingLocalEvent.getLogs()).willReturn(IOUtils.toString(backgroundProcessingLogsStream, StandardCharsets.UTF_8));
-
         given(event.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-
-        given(apiLocalEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(backofficeLocalEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(storefrontLocalEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(backgroundProcessingLocalEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-
-        given(apiLocalEvent.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-        given(backofficeLocalEvent.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:01:47.000+00:00"));
-        given(storefrontLocalEvent.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:02:47.000+00:00"));
-        given(backgroundProcessingLocalEvent.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:03:47.000+00:00"));
-
-        assertEquals(DATE_FORMAT.parse("2023-07-04T09:03:47.000+00:00"), easyEventEndTimeAttributeHandler.get(event));
+        EasyLocalEventModel event1 = mock(EasyLocalEventModel.class);
+        EasyLocalEventModel event2 = mock(EasyLocalEventModel.class);
+        given(event.getLocalEvents()).willReturn(List.of(event1, event2));
+        given(event1.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:51.934+00:00"));
+        given(event1.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        given(event2.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:50.934+00:00"));
+        given(event2.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        assertEquals(DATE_FORMAT.parse("2023-07-04T09:00:51.934+00:00"), easyEventEndTimeAttributeHandler.get(event));
     }
 
     @Test
-    public void getSomeRunning() throws Exception {
+    public void getEventStatusRunning() throws Exception {
         EasyEventModel event = mock(EasyEventModel.class);
-        EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel backofficeLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel storefrontLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel backgroundProcessingLocalEvent = mock(EasyLocalEventModel.class);
-        given(event.getCode()).willReturn("00000RSE");
-        given(event.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-        given(extension.getId()).willReturn("helloworld");
-        given(extension.getRevision()).willReturn(Map.of(ExtensionVersionType.AVAILABLE, "cb4f045"));
-        given(extension.getVersion()).willReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2"));
-        given(event.getExtension()).willReturn(extension);
-        EasyRepositoryModel repository = mock(EasyLocalRepositoryModel.class);
-        given(repository.getCode()).willReturn("local-repository");
-        given(event.getRepository()).willReturn(repository);
-        given(event.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-        UserModel user = mock(EmployeeModel.class);
-        given(user.getUid()).willReturn("anonymous");
-        given(event.getUser()).willReturn(user);
-        given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent, backofficeLocalEvent, storefrontLocalEvent, backgroundProcessingLocalEvent));
-        given(event.getMasterNodeId()).willReturn("1");
-        given(event.getMasterNodeType()).willReturn("api");
-
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs.json");
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
         given(event.getStatus()).willReturn(EasyEventStatusType.RUNNING);
-
-        given(apiLocalEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(backofficeLocalEvent.getStatus()).willReturn(EasyEventStatusType.RUNNING);
-        given(storefrontLocalEvent.getStatus()).willReturn(EasyEventStatusType.RUNNING);
-        given(backgroundProcessingLocalEvent.getStatus()).willReturn(EasyEventStatusType.RUNNING);
-
-        given(apiLocalEvent.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
+        EasyLocalEventModel event1 = mock(EasyLocalEventModel.class);
+        EasyLocalEventModel event2 = mock(EasyLocalEventModel.class);
+        given(event.getLocalEvents()).willReturn(List.of(event1, event2));
+        given(event1.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:51.934+00:00"));
+        given(event1.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        given(event2.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:50.934+00:00"));
+        given(event2.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
         assertNull(easyEventEndTimeAttributeHandler.get(event));
     }
 
     @Test
-    public void getMixed() throws Exception {
+    public void getEventStatusWarning() throws Exception {
         EasyEventModel event = mock(EasyEventModel.class);
-        EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel backofficeLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel storefrontLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel backgroundProcessingLocalEvent = mock(EasyLocalEventModel.class);
-        given(event.getCode()).willReturn("00000RSE");
-        given(event.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-        given(extension.getId()).willReturn("helloworld");
-        given(extension.getRevision()).willReturn(Map.of(ExtensionVersionType.AVAILABLE, "cb4f045"));
-        given(extension.getVersion()).willReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2"));
-        given(event.getExtension()).willReturn(extension);
-        EasyRepositoryModel repository = mock(EasyLocalRepositoryModel.class);
-        given(repository.getCode()).willReturn("local-repository");
-        given(event.getRepository()).willReturn(repository);
-        given(event.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-        UserModel user = mock(EmployeeModel.class);
-        given(user.getUid()).willReturn("anonymous");
-        given(event.getUser()).willReturn(user);
-        given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent, backofficeLocalEvent, storefrontLocalEvent, backgroundProcessingLocalEvent));
-        given(event.getMasterNodeId()).willReturn("1");
-        given(event.getMasterNodeType()).willReturn("api");
-
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs.json");
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
-
-        given(event.getStatus()).willReturn(EasyEventStatusType.RUNNING);
-        given(apiLocalEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(backofficeLocalEvent.getStatus()).willReturn(EasyEventStatusType.FAILED);
-        given(storefrontLocalEvent.getStatus()).willReturn(EasyEventStatusType.RUNNING);
-        given(backgroundProcessingLocalEvent.getStatus()).willReturn(EasyEventStatusType.RUNNING);
-
-        assertNull(easyEventEndTimeAttributeHandler.get(event));
-
+        given(event.getStatus()).willReturn(EasyEventStatusType.WARNING);
+        EasyLocalEventModel event1 = mock(EasyLocalEventModel.class);
+        EasyLocalEventModel event2 = mock(EasyLocalEventModel.class);
+        given(event.getLocalEvents()).willReturn(List.of(event1, event2));
+        given(event1.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:51.934+00:00"));
+        given(event1.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        given(event2.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:50.934+00:00"));
+        given(event2.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        assertEquals(DATE_FORMAT.parse("2023-07-04T09:00:51.934+00:00"), easyEventEndTimeAttributeHandler.get(event));
     }
 
     @Test
-    public void getSuccessAndFailed() throws Exception {
+    public void getEventStatusFailed() throws Exception {
         EasyEventModel event = mock(EasyEventModel.class);
-        EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel backofficeLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel storefrontLocalEvent = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel backgroundProcessingLocalEvent = mock(EasyLocalEventModel.class);
-        given(event.getCode()).willReturn("00000RSE");
-        given(event.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-        given(extension.getId()).willReturn("helloworld");
-        given(extension.getRevision()).willReturn(Map.of(ExtensionVersionType.AVAILABLE, "cb4f045"));
-        given(extension.getVersion()).willReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2"));
-        given(event.getExtension()).willReturn(extension);
-        EasyRepositoryModel repository = mock(EasyLocalRepositoryModel.class);
-        given(repository.getCode()).willReturn("local-repository");
-        given(event.getRepository()).willReturn(repository);
-        given(event.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-        UserModel user = mock(EmployeeModel.class);
-        given(user.getUid()).willReturn("anonymous");
-        given(event.getUser()).willReturn(user);
-        given(event.getLocalEvents()).willReturn(List.of(apiLocalEvent, backofficeLocalEvent, storefrontLocalEvent, backgroundProcessingLocalEvent));
-        given(event.getMasterNodeId()).willReturn("1");
-        given(event.getMasterNodeType()).willReturn("api");
-
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs.json");
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
-
         given(event.getStatus()).willReturn(EasyEventStatusType.FAILED);
-        given(apiLocalEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(backofficeLocalEvent.getStatus()).willReturn(EasyEventStatusType.FAILED);
-        given(storefrontLocalEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(backgroundProcessingLocalEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-
-        given(apiLocalEvent.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-        given(backofficeLocalEvent.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:01:47.000+00:00"));
-        given(storefrontLocalEvent.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:02:47.000+00:00"));
-        given(backgroundProcessingLocalEvent.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:03:47.000+00:00"));
-
-        assertEquals(DATE_FORMAT.parse("2023-07-04T09:03:47.000+00:00"), easyEventEndTimeAttributeHandler.get(event));
-
+        EasyLocalEventModel event1 = mock(EasyLocalEventModel.class);
+        EasyLocalEventModel event2 = mock(EasyLocalEventModel.class);
+        given(event.getLocalEvents()).willReturn(List.of(event1, event2));
+        given(event1.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:51.934+00:00"));
+        given(event1.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        given(event2.getEnd()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:50.934+00:00"));
+        given(event2.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        assertEquals(DATE_FORMAT.parse("2023-07-04T09:00:51.934+00:00"), easyEventEndTimeAttributeHandler.get(event));
     }
 }

@@ -20,7 +20,7 @@ public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyE
 
     @Override
     public void onPrepare(EasyExtensionModel extension, InterceptorContext ctx) {
-        if (ctx.isModified(extension, EasyExtensionModel.INSTALLED) && BooleanUtils.isFalse(extension.getInstalled())) {
+        if (!ctx.isNew(extension) && ctx.isModified(extension, EasyExtensionModel.INSTALLED) && BooleanUtils.isFalse(extension.getInstalled())) {
             extension.setVersion(new EnumMap<>(extension.getVersion()));
             extension.getVersion().remove(ExtensionVersionType.INSTALLED);
             updateLastInstalledRevision(extension);
