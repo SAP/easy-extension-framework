@@ -6,7 +6,7 @@ package de.hybris.platform.hac.controller;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
-import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
+import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
@@ -57,10 +57,10 @@ public class EasyRepositoryController {
     private EasyInstaller easyInstaller;
 
     /**
-     * The instance of {@link EasyEventLogger}
+     * The instance of {@link EasyLogger}
      */
     @Resource
-    private EasyEventLogger easyEventLogger;
+    private EasyLogger easyLogger;
 
     /**
      * The instance of {@link EasyRepositoryService}
@@ -251,7 +251,7 @@ public class EasyRepositoryController {
     @ResponseBody
     public ResponseEntity<EasyEventLogData> getLogs(@PathVariable final String repoCode,
                                                     @PathVariable final String id) {
-        EasyEventLogData eventData = easyEventLogger.getLatestLogs(repoCode, id);
+        EasyEventLogData eventData = easyLogger.getLatestLogs(repoCode, id);
         if (null == eventData) {
             return ResponseEntity.notFound().build();
         }

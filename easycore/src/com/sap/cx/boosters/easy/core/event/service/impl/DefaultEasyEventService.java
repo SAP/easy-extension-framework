@@ -8,19 +8,24 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.core.locking.ItemLockedForProcessingException;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 
-import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
+import static de.hybris.platform.servicelayer.util.ServicesUtil.*;
 
 public class DefaultEasyEventService implements EasyEventService {
 
     private ModelService modelService;
 
     private EasyEventConfigurer easyEventConfigurer;
+
+    private GenericDao<EasyEventModel> easyEventGenericDao;
 
     /**
      * finds the latest easy event for the extension
@@ -57,6 +62,20 @@ public class DefaultEasyEventService implements EasyEventService {
     }
 
     /**
+     * Gets the easy event for event code
+     *
+     * @param code the event code
+     * @return the event
+     */
+    @Override
+    public EasyEventModel getEventForCode(String code) {
+        validateParameterNotNullStandardMessage(EasyEventModel.CODE, code);
+        List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, code));
+        validateIfSingleResult(events, EasyEventModel.class, EasyEventModel.CODE, code);
+        return events.get(0);
+    }
+
+    /**
      * creates a new easy event instance
      *
      * @param repository the easy repository instance
@@ -68,7 +87,7 @@ public class DefaultEasyEventService implements EasyEventService {
         validateParameterNotNull(repository, "repository can not be null");
         validateParameterNotNull(type, "event type can not be null");
 
-        return this.createEvent(repository, null, type);
+        return this.createEvent(repository, null, type, false);
     }
 
     /**
@@ -82,7 +101,23 @@ public class DefaultEasyEventService implements EasyEventService {
     public EasyEventModel createEvent(EasyExtensionModel extension, EasyEventTypeEnum type) {
         validateParameterNotNull(extension, "extension can not be null");
         validateParameterNotNull(type, "event type can not be null");
-        return this.createEvent(extension.getRepository(), extension, type);
+        return this.createEvent(extension.getRepository(), extension, type, false);
+    }
+
+    private EasyEventModel createStartupEvent(EasyExtensionModel extension) {
+        validateParameterNotNull(extension, "extension can not be null");
+        return this.createEvent(extension.getRepository(), extension, EasyEventTypeEnum.REINSTALL_EXTENSION, true);
+    }
+
+    /**
+     * creates new easy events for startup
+     *
+     * @param extensions the easy extensions
+     * @return the list of events for startup
+     */
+    @Override
+    public List<EasyEventModel> createStartupEvents(List<EasyExtensionModel> extensions) {
+        return extensions.stream().map(this::createStartupEvent).toList();
     }
 
     /**
@@ -93,12 +128,13 @@ public class DefaultEasyEventService implements EasyEventService {
      * @param type       type of the easy event
      * @return the new easy event created based in the parameters
      */
-    private EasyEventModel createEvent(EasyRepositoryModel repository, EasyExtensionModel extension, EasyEventTypeEnum type) {
+    private EasyEventModel createEvent(EasyRepositoryModel repository, EasyExtensionModel extension, EasyEventTypeEnum type, boolean startup) {
         this.checkForExistingRunningEvents(repository, extension);
 
         EasyEventModel easyEvent = modelService.create(EasyEventModel.class);
         easyEvent.setRepository(repository);
         easyEvent.setType(type);
+        easyEvent.setStartup(startup);
         if (null != extension) {
             easyEvent.setExtension(extension);
         }
@@ -110,12 +146,12 @@ public class DefaultEasyEventService implements EasyEventService {
 
     private void checkForExistingRunningEvents(EasyRepositoryModel repository, EasyExtensionModel extension) {
         EasyEventModel latestEventForRepository = this.getLatestEventForRepository(repository);
-        if (latestEventForRepository.getStatus() == EasyEventStatusType.RUNNING) {
+        if (null != latestEventForRepository && latestEventForRepository.getStatus() == EasyEventStatusType.RUNNING) {
             throw new ItemLockedForProcessingException("An existing repository event is already running. Please try after some time.");
         }
         if (null != extension) {
             EasyEventModel latestEventForExtension = this.getLatestEventForExtension(extension);
-            if (latestEventForExtension.getStatus() == EasyEventStatusType.RUNNING) {
+            if (null != latestEventForRepository && latestEventForExtension.getStatus() == EasyEventStatusType.RUNNING) {
                 throw new ItemLockedForProcessingException("An existing extension event is already running. Please try after some time.");
             }
         }
@@ -127,5 +163,9 @@ public class DefaultEasyEventService implements EasyEventService {
 
     public void setEasyEventConfigurer(EasyEventConfigurer easyEventConfigurer) {
         this.easyEventConfigurer = easyEventConfigurer;
+    }
+
+    public void setEasyEventGenericDao(GenericDao<EasyEventModel> easyEventGenericDao) {
+        this.easyEventGenericDao = easyEventGenericDao;
     }
 }

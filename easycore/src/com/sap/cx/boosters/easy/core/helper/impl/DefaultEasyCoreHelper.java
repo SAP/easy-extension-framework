@@ -7,15 +7,17 @@ package com.sap.cx.boosters.easy.core.helper.impl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.config.ConfigUtil;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.util.Utilities;
 import org.apache.commons.codec.digest.MessageDigestAlgorithms;
+import org.apache.commons.lang.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
@@ -53,10 +55,9 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.*;
 public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyCoreHelper.class);
+    public static final String MASTER = "master";
 
     private ConfigurationService configurationService;
-
-    private DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao;
 
     private String ccv2ExtensionIdentifier;
 
@@ -80,10 +81,19 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getInstallationDirectory(EasyExtension easyExtension) {
-        return Path.of(getBaseDataDirectory(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                sanitize(easyExtension.getRepoCode()),
-                getExtensionPath(easyExtension, getInstallationRevision(easyExtension))).toString();
+    public String getInstallationDirectory(EasyExtensionModel extension) {
+        return Path.of(getBaseDataDirectory(), getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
+                sanitize(extension.getRepository().getCode()),
+                getExtensionPath(extension, getInstallationRevision(extension))).toString();
+    }
+
+    private static String getBaseInstallationDir() {
+        String tenantId = Registry.getCurrentTenant().getTenantID();
+        if (tenantId.equals(MASTER)) {
+            return EasyCoreConstants.BASE_INSTALLATION_DIR;
+        } else {
+            return String.format("%s_%s", EasyCoreConstants.BASE_INSTALLATION_DIR, tenantId);
+        }
     }
 
     private String getBaseDataDirectory() {
@@ -91,28 +101,27 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getAvailableVersionDirectory(EasyExtension easyExtension) {
-        return Path.of(getBaseDataDirectory(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                sanitize(easyExtension.getRepoCode()), getExtensionPath(easyExtension, getValue(easyExtension.getRevision(), AVAILABLE))).toString();
+    public String getAvailableVersionDirectory(EasyExtensionModel extension) {
+        return Path.of(getBaseDataDirectory(), getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
+                sanitize(extension.getRepository().getCode()), getExtensionPath(extension, extension.getRevision().get(ExtensionVersionType.AVAILABLE))).toString();
     }
 
-    private String getValue(Object object, String key) {
+    private String getAvailableRevision(Object object) {
         if (object == null) {
             return null;
         } else if (object instanceof String value) {
             return value;
-        } else if (object instanceof Map<?, ?> map && map.containsKey(key)) {
-            return map.get(key).toString();
+        } else if (object instanceof Map<?, ?> map && map.containsKey(AVAILABLE)) {
+            return map.get(AVAILABLE).toString();
         } else {
             return null;
         }
     }
 
     @Override
-    public String getRepositoryDirectory(EasyExtension easyExtension) {
-        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE,
-                easyExtension.getRepoCode()));
-        return Path.of(getRepositoryBaseDirectory(), repositories.get(0).getLocation(), easyExtension.getPath()).toString();
+    public String getRepositoryDirectory(EasyExtensionModel extension) {
+        EasyRepositoryModel repository = extension.getRepository();
+        return Path.of(getRepositoryBaseDirectory(), repository.getLocation(), extension.getPath()).toString();
     }
 
     /**
@@ -175,7 +184,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public boolean isExtensionSupportedWithDeployedEasyVersion(EasyExtension extension) {
-        return this.isSupportedEasyVersion(this.getValue(extension.getEasyVersion(), AVAILABLE));
+        return this.isSupportedEasyVersion(this.getAvailableRevision(extension.getEasyVersion()));
     }
 
     @Override
@@ -183,7 +192,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         if (configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
             String[] supportedEasyVersions = configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
                     ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion()).split(",");
-            return List.of(supportedEasyVersions).contains(this.getValue(easyVersion, AVAILABLE));
+            return List.of(supportedEasyVersions).contains(this.getAvailableRevision(easyVersion));
         } else {
             return true;
         }
@@ -191,7 +200,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public File getInstalledBaseEasyDirectory() {
-        return Path.of(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY), EasyCoreConstants.BASE_INSTALLATION_DIR).toFile();
+        return Path.of(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY), getBaseInstallationDir()).toFile();
     }
 
     @Override
@@ -210,14 +219,15 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         return configurationService.getConfiguration().getBoolean(EASY_ENABLED, true);
     }
 
-    private String getInstallationRevision(EasyExtension easyExtension) {
-        String revision = getValue(easyExtension.getRevision(), INSTALLED);
-        String lastInstalledRevision = easyExtension.getLastInstalledRevision();
-        String alternativeRevision = lastInstalledRevision == null ? getValue(easyExtension.getRevision(), AVAILABLE) : lastInstalledRevision;
-        return revision == null ? alternativeRevision : revision;
+    private String getInstallationRevision(EasyExtensionModel extension) {
+        if (BooleanUtils.isTrue(extension.getInstalled())) {
+            return extension.getRevision().get(ExtensionVersionType.INSTALLED);
+        } else {
+            return extension.getRevision().get(ExtensionVersionType.AVAILABLE);
+        }
     }
 
-    private String getExtensionPath(EasyExtension easyExtension, String revision) {
+    private String getExtensionPath(EasyExtensionModel easyExtension, String revision) {
         return Path.of(revision, easyExtension.getPath()).toString();
     }
 
@@ -259,15 +269,6 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
      */
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
-    }
-
-    /**
-     * Sets repository generic dao.
-     *
-     * @param repositoryGenericDao the repository generic dao
-     */
-    public void setRepositoryGenericDao(DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao) {
-        this.repositoryGenericDao = repositoryGenericDao;
     }
 
     public void setCcv2ExtensionIdentifier(String ccv2ExtensionIdentifier) {

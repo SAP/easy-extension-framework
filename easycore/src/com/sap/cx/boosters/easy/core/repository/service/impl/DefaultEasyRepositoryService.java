@@ -7,12 +7,13 @@ package com.sap.cx.boosters.easy.core.repository.service.impl;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
-import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
+import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
@@ -27,7 +28,10 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -64,28 +68,27 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
      */
     private Converter<EasyRepositoryModel, EasyRepository> repositoryModelToDomainConverter;
 
-    private EasyEventLogger easyEventLogger;
+    private EasyLogger easyLogger;
 
     @Override
-    public void updateRepository(EasyRepositoryModel repository, String eventId, boolean updateInDB) throws EasyCoreException {
+    public void updateRepository(EasyRepositoryModel repository, EasyLocalEventModel event, boolean updateInDB) throws EasyCoreException {
         LOG.debug("Updating repository '{}' to the latest...", repository.getCode());
         try {
-            easyEventLogger.logStart(eventId, EasyEventTask.UPDATEREPOSITORY);
-            easyEventLogger.logMessage(eventId, EasyEventTask.UPDATEREPOSITORY, String.format("Starting to update repository '%s' from remote...", repository.getCode()));
-            this.validateRepositoryHash(repository);
+            easyLogger.logStart(event, EasyExtensionTaskType.UPDATEREPOSITORY);
+            easyLogger.logMessage(event, EasyExtensionTaskType.UPDATEREPOSITORY, String.format("Starting to update repository '%s' from remote...", repository.getCode()));
             var provider = getRepositoryProvider(repository.getItemtype());
             provider.getLatestFromRepository(repository);
             List<EasyExtension> easyExtensions = easyHelper.parseEasyExtensions(repository);
             if (updateInDB) {
                 this.updateRepository(repository, easyExtensions);
             }
-            easyEventLogger.logMessage(eventId, EasyEventTask.UPDATEREPOSITORY, String.format("Update repository '%s' from remote successfully...", repository.getCode()));
-            easyEventLogger.logEnd(eventId, EasyEventTask.UPDATEREPOSITORY);
+            easyLogger.logMessage(event, EasyExtensionTaskType.UPDATEREPOSITORY, String.format("Update repository '%s' from remote successfully...", repository.getCode()));
+            easyLogger.logEnd(event, EasyExtensionTaskType.UPDATEREPOSITORY);
         } catch (EasyCoreException exception) {
-            easyEventLogger.logError(eventId, EasyEventTask.UPDATEREPOSITORY, exception);
+            easyLogger.logError(event, EasyExtensionTaskType.UPDATEREPOSITORY, exception);
             throw exception;
         }
-            LOG.debug("Updated repository '{}' to the latest...", repository.getCode());
+        LOG.debug("Updated repository '{}' to the latest...", repository.getCode());
     }
 
     /**
@@ -129,16 +132,16 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     private EasyExtensionModel markOrphaned(EasyExtensionModel ext) {
         ext.setOrphaned(true);
-        if(ext.getVersion().containsKey(ExtensionVersionType.INSTALLED)){
+        if (ext.getVersion().containsKey(ExtensionVersionType.INSTALLED)) {
             ext.setVersion(Map.of(ExtensionVersionType.INSTALLED, ext.getVersion().get(ExtensionVersionType.INSTALLED)));
         }
-        if(ext.getRevision().containsKey(ExtensionVersionType.INSTALLED)){
+        if (ext.getRevision().containsKey(ExtensionVersionType.INSTALLED)) {
             ext.setRevision(Map.of(ExtensionVersionType.INSTALLED, ext.getRevision().get(ExtensionVersionType.INSTALLED)));
         }
-        if(ext.getEasyVersion().containsKey(ExtensionVersionType.INSTALLED)){
+        if (ext.getEasyVersion().containsKey(ExtensionVersionType.INSTALLED)) {
             ext.setEasyVersion(Map.of(ExtensionVersionType.INSTALLED, ext.getEasyVersion().get(ExtensionVersionType.INSTALLED)));
         }
-        if(ext.getHash().containsKey(ExtensionVersionType.INSTALLED)){
+        if (ext.getHash().containsKey(ExtensionVersionType.INSTALLED)) {
             ext.setHash(Map.of(ExtensionVersionType.INSTALLED, ext.getHash().get(ExtensionVersionType.INSTALLED)));
         }
         return ext;
@@ -204,15 +207,6 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         return repositoryModelToDomainConverter.convert(getRepositoryByCode(code));
     }
 
-    @Override
-    public void validateRepositoryHash(EasyRepositoryModel repository) throws EasyCoreException {
-        LOG.debug("Validating hash for repository '{}'", repository.getCode());
-        if (!getRepositoryProvider(repository.getItemtype()).isRepositoryHashValid(repository)) {
-            throw new EasyCoreException("Cannot perform the action due to invalid repository state. Please fix the repository security before installation.");
-        }
-        LOG.debug("Validated hash for repository '{}' successfully.", repository.getCode());
-    }
-
     /**
      * Sets repository providers.
      *
@@ -262,7 +256,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         this.easyExtensionDomainToModelConverter = easyExtensionDomainToModelConverter;
     }
 
-    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
-        this.easyEventLogger = easyEventLogger;
+    public void setEasyLogger(EasyLogger easyLogger) {
+        this.easyLogger = easyLogger;
     }
 }

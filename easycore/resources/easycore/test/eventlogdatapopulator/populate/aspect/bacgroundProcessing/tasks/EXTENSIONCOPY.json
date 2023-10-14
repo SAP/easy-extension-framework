@@ -1,0 +1,6 @@
+[
+  "2023-10-12T18:42:11.921+01:00 - [INFO] - Starting to process task 'EXTENSIONCOPY' for event 'T00001-0' ",
+  "2023-10-12T18:42:11.925+01:00 - [INFO] - Executing extension copy task for easy extension 'demo' and repository 'easy-test-repository' ",
+  "2023-10-12T18:42:11.951+01:00 - [INFO] - Executed extension copy task for easy extension 'demo' and repository 'easy-test-repository' ",
+  "2023-10-12T18:42:11.959+01:00 - [INFO] - Processed task 'EXTENSIONCOPY' for event 'T00001-0' "
+]

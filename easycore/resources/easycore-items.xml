@@ -14,6 +14,7 @@
         </enumtype>
         <enumtype code="EasyEventStatusType">
             <value code="RUNNING"/>
+            <value code="WARNING"/>
             <value code="FAILED"/>
             <value code="SUCCESS"/>
         </enumtype>
@@ -25,11 +26,26 @@
             <value code="EASY"/>
             <value code="COMMERCE"/>
         </enumtype>
+        <enumtype code="EasyExtensionTaskType">
+            <value code="GENERIC"/>
+            <value code="UPDATEREPOSITORY"/>
+            <value code="VALIDATION"/>
+            <value code="EXTENSIONCOPY"/>
+            <value code="LOADPROPERTIES"/>
+            <value code="LOADBEANS"/>
+            <value code="IMPEXIMPORT"/>
+            <value code="INITSCRIPT"/>
+            <value code="SYNCHRONIZEWITHBLOBSTORAGE"/>
+            <value code="VERSIONUPDATE"/>
+            <value code="UNLOADPROPERTIES"/>
+        </enumtype>
     </enumtypes>
 
     <maptypes>
-        <maptype code="ExtensionVersionTypeKeyStringValuePair" argumenttype="ExtensionVersionType" returntype="java.lang.String"/>
-        <maptype code="ExtensionDependencyTypeKeyStringSetValuePair" argumenttype="ExtensionDependencyType" returntype="StringSet"/>
+        <maptype code="ExtensionVersionTypeKeyStringValuePair" argumenttype="ExtensionVersionType"
+                 returntype="java.lang.String"/>
+        <maptype code="ExtensionDependencyTypeKeyStringSetValuePair" argumenttype="ExtensionDependencyType"
+                 returntype="StringSet"/>
     </maptypes>
 
     <relations>
@@ -63,11 +79,19 @@
         </relation>
 
         <relation code="EasyLocalEvent2EasyEventRel" localized="false" autocreate="true">
-            <description>many-to-one relation between extension and Easy Event</description>
+            <description>many-to-one relation between Local Event and Easy Event</description>
             <sourceElement type="EasyLocalEvent" qualifier="localEvents" cardinality="many">
                 <modifiers partof="true"/>
             </sourceElement>
             <targetElement type="EasyEvent" qualifier="globalEvent" cardinality="one"/>
+        </relation>
+
+        <relation code="EasyExtensionTask2EasyLocalEventRel" localized="false" autocreate="true">
+            <description>many-to-one relation between Easy Local Event and extension task</description>
+            <sourceElement type="EasyExtensionTask" qualifier="tasks" cardinality="many">
+                <modifiers partof="true"/>
+            </sourceElement>
+            <targetElement type="EasyLocalEvent" qualifier="localEvent" cardinality="one"/>
         </relation>
     </relations>
 
@@ -152,13 +176,13 @@
             <attributes>
                 <attribute type="java.lang.String" qualifier="groupId">
                     <description>Group id for extension</description>
-                    <modifiers initial="true" unique="true" write="false"/>
+                    <modifiers initial="true" unique="true" write="false" optional="false"/>
                     <persistence type="property"/>
                     <defaultvalue>"com.sap.cx.boosters.easy"</defaultvalue>
                 </attribute>
                 <attribute type="java.lang.String" qualifier="id">
                     <description>extension id</description>
-                    <modifiers initial="true" unique="true" write="false"/>
+                    <modifiers initial="true" unique="true" write="false" optional="false"/>
                     <persistence type="property"/>
                 </attribute>
                 <attribute qualifier="version" type="ExtensionVersionTypeKeyStringValuePair">
@@ -225,6 +249,7 @@
                 <attribute qualifier="priority" type="java.lang.Integer">
                     <description>Installation priority to control order of loading on startup</description>
                     <persistence type="property"/>
+                    <defaultvalue>-1</defaultvalue>
                 </attribute>
                 <attribute qualifier="authors" type="StringSet">
                     <description>Authors of easy extension</description>
@@ -266,7 +291,7 @@
                 </index>
             </indexes>
         </itemtype>
-        
+
         <itemtype code="EasyEvent" generate="true" autocreate="true">
             <description>Logs the information about various easy events</description>
             <deployment table="easyevents" typecode="22205"/>
@@ -281,6 +306,12 @@
                     <persistence type="property"/>
                     <modifiers initial="true" optional="false" write="false"/>
                 </attribute>
+                <attribute qualifier="startup" type="java.lang.Boolean">
+                    <description>Status of easy event</description>
+                    <persistence type="property"/>
+                    <modifiers initial="true" optional="false" write="false"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
                 <attribute qualifier="user" type="User">
                     <description>The user responsible</description>
                     <persistence type="property"/>
@@ -289,7 +320,7 @@
                 <attribute qualifier="status" type="EasyEventStatusType">
                     <description>Status of easy event</description>
                     <persistence type="dynamic" attributeHandler="easyEventStatusAttributeHandler"/>
-                    <modifiers write="false" search="false" />
+                    <modifiers write="false" search="false"/>
                 </attribute>
                 <attribute qualifier="masterNodeId" type="java.lang.String">
                     <description>The node id for cluster node where event was triggered.</description>
@@ -316,7 +347,7 @@
                 <attribute qualifier="end" type="java.util.Date">
                     <description>End time of easy event</description>
                     <persistence type="dynamic" attributeHandler="easyEventEndTimeAttributeHandler"/>
-                    <modifiers write="false" search="false" />
+                    <modifiers write="false" search="false"/>
                 </attribute>
                 <attribute qualifier="clusterSizeOnEventCreation" type="java.lang.Integer">
                     <description>Indicates the size of the cluster at the time when the event was created.</description>
@@ -393,6 +424,36 @@
             </indexes>
         </itemtype>
 
+        <itemtype code="EasyExtensionTask" generate="true" autocreate="true">
+            <deployment table="easyextensiontasks" typecode="22207"/>
+            <attributes>
+                <attribute qualifier="type" type="EasyExtensionTaskType">
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="startTime" type="java.util.Date">
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="endTime" type="java.util.Date">
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="status" type="EasyEventStatusType">
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="logs" type="java.lang.String">
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>
+            </attributes>
+            <indexes>
+                <index name="idx_type">
+                    <key attribute="type"/>
+                </index>
+            </indexes>
+        </itemtype>
+
         <itemtype code="EasyEventRetentionRule" extends="AbstractRetentionRule">
             <description>The retention rule for easy events</description>
             <attributes>
@@ -405,7 +466,7 @@
             </attributes>
         </itemtype>
 
-        <itemtype code="EasyJwtBlackList" generate="true" autocreate="true" >
+        <itemtype code="EasyJwtBlackList" generate="true" autocreate="true">
             <description>Blacklist for easy generated JWTs</description>
             <deployment table="easyjwtblacklist" typecode="22203"/>
             <attributes>

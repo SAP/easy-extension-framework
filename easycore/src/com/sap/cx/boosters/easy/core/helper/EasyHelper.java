@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easy.core.helper;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 
 import javax.validation.constraints.NotBlank;
@@ -30,26 +31,26 @@ public interface EasyHelper {
     /**
      * Gets installation directory.
      *
-     * @param easyExtension the easy extension
+     * @param extension the easy extension
      * @return the installation directory
      */
-    String getInstallationDirectory(EasyExtension easyExtension);
+    String getInstallationDirectory(EasyExtensionModel extension);
 
     /**
      * Gets available version directory.
      *
-     * @param easyExtension the easy extension
+     * @param extension the easy extension
      * @return the available version directory
      */
-    String getAvailableVersionDirectory(EasyExtension easyExtension);
+    String getAvailableVersionDirectory(EasyExtensionModel extension);
 
     /**
      * Gets repository directory.
      *
-     * @param easyExtension the easy extension
+     * @param extension the easy extension
      * @return the repository directory
      */
-    String getRepositoryDirectory(EasyExtension easyExtension);
+    String getRepositoryDirectory(EasyExtensionModel extension);
 
     /**
      * indicates if a file system directory is an easy extension

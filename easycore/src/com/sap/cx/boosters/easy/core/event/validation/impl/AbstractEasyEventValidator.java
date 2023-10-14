@@ -1,7 +1,7 @@
 package com.sap.cx.boosters.easy.core.event.validation.impl;
 
 import com.sap.cx.boosters.easy.core.event.validation.EasyEventValidator;
-import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 
 import javax.validation.ValidationException;
@@ -10,21 +10,21 @@ import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParamete
 
 public abstract class AbstractEasyEventValidator implements EasyEventValidator {
 
-    protected EasyConfigurationHelper easyConfigurationHelper;
+    protected EasyCoreHelper easyCoreHelper;
 
     @Override
     public void validate(EasyEventModel easyEvent) {
         validateParameterNotNull(easyEvent, "easy event can not be null");
-        if(easyConfigurationHelper.easyEnabled()){
+        if (easyCoreHelper.easyEnabled()) {
             this.validateEvent(easyEvent);
-        }else {
+        } else {
             throw new ValidationException("Easy is not enabled.");
         }
     }
 
     protected abstract void validateEvent(EasyEventModel easyEvent);
 
-    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
-        this.easyConfigurationHelper = easyConfigurationHelper;
+    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+        this.easyCoreHelper = easyCoreHelper;
     }
 }

@@ -24,6 +24,10 @@ public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<
             return EasyEventStatusType.FAILED;
         }
 
+        if (localEvents.stream().anyMatch(localEvent -> localEvent.getStatus() == EasyEventStatusType.WARNING)) {
+            return EasyEventStatusType.WARNING;
+        }
+
         if (null!= model.getClusterSizeOnEventCreation() && model.getClusterSizeOnEventCreation() != localEvents.size()) {
             return EasyEventStatusType.RUNNING;
         }

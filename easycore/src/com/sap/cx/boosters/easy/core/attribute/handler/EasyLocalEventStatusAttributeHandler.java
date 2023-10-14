@@ -3,62 +3,78 @@ package com.sap.cx.boosters.easy.core.attribute.handler;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.time.DateUtils;
-import org.apache.commons.lang3.time.FastDateFormat;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.text.ParseException;
-import java.util.Date;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHandler<EasyEventStatusType, EasyLocalEventModel> {
 
-    private static final FastDateFormat DATE_FORMAT = FastDateFormat.getInstance("yyyy-MM-dd'T'HH:mm:ss.SSSZZ");
-
-    private ConfigurationService configurationService;
+    private static final Logger LOG = LoggerFactory.getLogger(EasyLocalEventStatusAttributeHandler.class);
 
     @Override
-    public EasyEventStatusType get(EasyLocalEventModel model) {
-        String logs = model.getLogs();
-        if (StringUtils.isNotEmpty(logs)) {
-            ObjectMapper mapper = new ObjectMapper();
+    public EasyEventStatusType get(EasyLocalEventModel event) {
+        if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+            return this.getEventStatusForRepositoryEvent(event);
+        } else {
+            return this.getEventStatusForExtensionEvent(event);
+        }
+    }
+
+    private EasyEventStatusType getEventStatusForRepositoryEvent(EasyLocalEventModel event) {
+        String logs = event.getLogs();
+        if (null != logs) {
             try {
-                Map<EasyEventTask, EasyTaskLogData> taskLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(Map.class, EasyEventTask.class, EasyTaskLogData.class));
-
-                if (MapUtils.isNotEmpty(taskLogs) && taskLogs.entrySet().stream().anyMatch(taskLog -> null == taskLog.getValue() || EasyEventStatusType.RUNNING.getCode().equals(taskLog.getValue().getStatus()))) {
-                    if (taskLogs.entrySet().stream().anyMatch(taskLog -> this.isTimedOut(taskLog.getValue()))) {
-                        return EasyEventStatusType.FAILED;
-                    }
-                    return EasyEventStatusType.RUNNING;
+                ObjectMapper mapper = new ObjectMapper();
+                Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
+                if (MapUtils.isNotEmpty(eventLogs)) {
+                    List<EasyEventStatusType> statuses = eventLogs.values().stream().map(EasyTaskLogData::getStatus).map(EasyEventStatusType::valueOf).toList();
+                    return getConsolidatedStatus(statuses);
                 }
-
-                if (MapUtils.isNotEmpty(taskLogs) && taskLogs.entrySet().stream().anyMatch(taskLog -> null != taskLog.getValue().getFinishedAt() && EasyEventStatusType.FAILED.getCode().equals(taskLog.getValue().getStatus()))) {
-                    return EasyEventStatusType.FAILED;
-                }
-
-            } catch (JsonProcessingException e) {
-                return EasyEventStatusType.FAILED;
+            } catch (JsonProcessingException exception) {
+                LOG.error("Failed to process logs.", exception);
             }
+        }
+        return EasyEventStatusType.RUNNING;
+    }
+
+    private EasyEventStatusType getConsolidatedStatus(List<EasyEventStatusType> statuses) {
+        if (statuses.stream().anyMatch(status -> status == EasyEventStatusType.RUNNING)) {
+            return EasyEventStatusType.RUNNING;
+        }
+        if (statuses.stream().anyMatch(status -> status == EasyEventStatusType.FAILED)) {
+            return EasyEventStatusType.FAILED;
+        }
+        if (statuses.stream().anyMatch(status -> status == EasyEventStatusType.WARNING)) {
+            return EasyEventStatusType.WARNING;
+        }
+
+        if (statuses.stream().allMatch(status -> status == EasyEventStatusType.SUCCESS)) {
+            return EasyEventStatusType.SUCCESS;
+        }
+        return EasyEventStatusType.RUNNING;
+    }
+
+    private EasyEventStatusType getEventStatusForExtensionEvent(EasyLocalEventModel event) {
+
+        Collection<EasyExtensionTaskModel> tasks = event.getTasks();
+        if (CollectionUtils.isNotEmpty(tasks)) {
+            return getConsolidatedStatus(tasks.stream().map(EasyExtensionTaskModel::getStatus).toList());
         } else {
             return EasyEventStatusType.RUNNING;
         }
-        return EasyEventStatusType.SUCCESS;
-    }
 
-    private boolean isTimedOut(EasyTaskLogData taskLogData) {
-        try {
-            long duration = new Date().getTime()
-                    - DateUtils.parseDate(taskLogData.getStartedAt(), DATE_FORMAT.getPattern()).getTime();
-            return duration > configurationService.getConfiguration().getLong("easy.extension.task.timeout", 900) * 1000;
-        } catch (ParseException e) {
-            return true;
-        }
     }
 
     @Override
@@ -66,7 +82,4 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
         throw new UnsupportedOperationException("Status is a read only attribute");
     }
 
-    public void setConfigurationService(ConfigurationService configurationService) {
-        this.configurationService = configurationService;
-    }
 }

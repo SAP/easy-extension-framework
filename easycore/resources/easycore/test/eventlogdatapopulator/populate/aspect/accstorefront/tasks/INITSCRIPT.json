@@ -1,0 +1,6 @@
+[
+  "2023-09-12T12:00:44.000+01:00 - [INFO] - Starting to process task 'INITSCRIPT' for event '00000RSE-3' at cluster node '1' ",
+  "2023-09-12T12:00:44.000+01:00 - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+  "2023-09-12T12:00:45.000+01:00 - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+  "2023-09-12T12:00:45.000+01:00 - [INFO] - Processed task 'INITSCRIPT' for event '00000RSE-3' at cluster node '1' "
+]

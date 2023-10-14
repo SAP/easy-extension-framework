@@ -1,8 +1,8 @@
 package com.sap.cx.boosters.easy.core.event.processor.impl;
 
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
-import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
+import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventService;
+import org.apache.commons.lang.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,7 +32,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
 
     private EasyLocalEventProcessor easyLocalEventProcessor;
 
-    private EasyEventLogger easyEventLogger;
+    private EasyLogger easyLogger;
 
     /**
      * processes an easy event locally or in a cluster (if cluster is enabled)
@@ -62,11 +63,11 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while processing event!", exception);
             if (null != localEvent.getCode()) {
-                easyEventLogger.logStart(localEvent.getCode(), EasyEventTask.GENERIC);
-                easyEventLogger.logError(localEvent.getCode(), EasyEventTask.GENERIC, exception);
+                easyLogger.logStart(localEvent, EasyExtensionTaskType.GENERIC);
+                easyLogger.logError(localEvent, EasyExtensionTaskType.GENERIC, exception);
             }
         }
-        if (clusterService.isClusteringEnabled()) {
+        if (!BooleanUtils.isTrue(event.getStartup()) && clusterService.isClusteringEnabled()) {
             this.publishOnRemainingNodes(event);
         }
     }
@@ -138,7 +139,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
         this.easyLocalEventService = easyLocalEventService;
     }
 
-    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
-        this.easyEventLogger = easyEventLogger;
+    public void setEasyLogger(EasyLogger easyLogger) {
+        this.easyLogger = easyLogger;
     }
 }

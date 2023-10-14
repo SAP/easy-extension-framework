@@ -1,6 +1,0 @@
-$catalogId = electronicsProductCatalog
-$catalogVersion = catalogVersion(catalog(id[default=$catalogId]),version[default=Staged])[default=$catalogId:Staged]
-$thumbnail = thumbnail(code, $catalogVersion)
-
-REMOVE Media;code[unique=true];$catalogVersion[unique=true]
-;testProduct.jpg;

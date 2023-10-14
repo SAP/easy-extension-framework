@@ -1,9 +1,0 @@
-$catalogId = electronicsProductCatalog
-$catalogVersion = catalogVersion(catalog(id[default=$catalogId]),version[default=Staged])[default=$catalogId:Staged]
-$thumbnail = thumbnail(code, $catalogVersion)
-
-INSERT_UPDATE Media;mediaFormat(qualifier);code[unique=true];@media[translator=de.hybris.platform.impex.jalo.media.MediaDataTranslator];mime[default='image/jpeg'];$catalogVersion[unique=true];folder(qualifier)
-;30Wx30H;testProduct.jpg;$extensionPath/install/impex/images/testProduct.jpg;;;images
-
-UPDATE Product;code[unique=true];$catalogVersion[unique=true];$thumbnail
-;testProduct;;testProduct.jpg

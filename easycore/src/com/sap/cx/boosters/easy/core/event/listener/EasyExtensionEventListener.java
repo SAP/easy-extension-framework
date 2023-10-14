@@ -4,9 +4,9 @@
 
 package com.sap.cx.boosters.easy.core.event.listener;
 
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
-import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
+import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
@@ -34,7 +34,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
 
     private GenericDao<EasyEventModel> easyEventGenericDao;
 
-    private EasyEventLogger easyEventLogger;
+    private EasyLogger easyLogger;
 
     private EasyLocalEventProcessor easyLocalEventProcessor;
 
@@ -55,18 +55,17 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         LOG.info("Processing event '{}' ", event.getEventId());
 
         EasyEventModel easyEvent = getEvent(event.getEventId());
-        String localEventCode = null;
+        EasyLocalEventModel localEvent = null;
         try {
-            EasyLocalEventModel localEvent = easyLocalEventService.createEvent(easyEvent);
-            localEventCode = localEvent.getCode();
-            LOG.info("Processing local event '{}' ", localEventCode);
+            localEvent = easyLocalEventService.createEvent(easyEvent);
+            LOG.info("Processing local event '{}' ", localEvent.getCode());
             easyLocalEventProcessor.process(localEvent);
-            LOG.info("Processed local event '{}' ", localEventCode);
+            LOG.info("Processed local event '{}' ", localEvent.getCode());
         } catch (final Exception ex) {
             LOG.error("Error occurred while executing easy extension event listener!", ex);
-            if (null != localEventCode) {
-                easyEventLogger.logStart(localEventCode, EasyEventTask.GENERIC);
-                easyEventLogger.logError(localEventCode, EasyEventTask.GENERIC, ex);
+            if (null != localEvent) {
+                easyLogger.logStart(localEvent, EasyExtensionTaskType.GENERIC);
+                easyLogger.logError(localEvent, EasyExtensionTaskType.GENERIC, ex);
             }
         }
         LOG.info("Processed event '{}' ", event.getEventId());
@@ -84,8 +83,8 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
     }
 
 
-    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
-        this.easyEventLogger = easyEventLogger;
+    public void setEasyLogger(EasyLogger easyLogger) {
+        this.easyLogger = easyLogger;
     }
 
     public void setEasyLocalEventService(EasyLocalEventService easyLocalEventService) {

@@ -1,17 +1,17 @@
+REMOVE EasyExtensionTask[batchmode = true]; itemtype(code)[unique = true]
+; EasyExtensionTask
 
-REMOVE EasyLocalEvent; code[unique = true]
-; 000020JD-3
-; 000020JD-1
-; 000020JD-0
-; 000020JD-5
+REMOVE EasyLocalEvent[batchmode = true]; itemtype(code)[unique = true]
+; EasyLocalEvent
 
+REMOVE EasyEvent[batchmode = true]; itemtype(code)[unique = true]
+; EasyEvent
 
-REMOVE EasyEvent; code[unique = true]
-; 000020JD
+UPDATE EasyExtension[batchmode = true]; itemtype(code)[unique = true]; installed
+; EasyExtension                ; false
 
-REMOVE EasyExtension; groupId[unique = true]; id[unique = true] ; repository(code)[unique = true]
-; com.sap.cx.boosters   ; easypopulatortest ; easy-test-repository
+REMOVE EasyExtension[batchmode = true]; itemtype(code)[unique = true]
+; EasyExtension
 
-REMOVE EasyLocalRepository; code[unique = true]
-; easy-test-repository
-
+REMOVE EasyLocalRepository[batchmode = true]; itemtype(code)[unique = true]
+; EasyLocalRepository

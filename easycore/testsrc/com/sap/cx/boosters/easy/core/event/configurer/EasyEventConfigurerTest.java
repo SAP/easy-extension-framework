@@ -14,6 +14,7 @@ import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -49,6 +50,16 @@ public class EasyEventConfigurerTest {
 
     @Mock
     private EmployeeModel user;
+
+    @Mock
+    private static PingBroadcastHandler handler;
+
+    @BeforeClass
+    public static void setupBeforeClass(){
+        try (MockedStatic<PingBroadcastHandler> broadcastHandlerStaticMock = mockStatic(PingBroadcastHandler.class)) {
+            broadcastHandlerStaticMock.when(PingBroadcastHandler::getInstance).thenReturn(handler);
+        }
+    }
 
     @Before
     public void setUp() throws Exception {
@@ -110,10 +121,6 @@ public class EasyEventConfigurerTest {
 
         doReturn("0000001").when(easyEventIdGenerator).generate();
 
-        PingBroadcastHandler handler = mock(PingBroadcastHandler.class);
-        try (MockedStatic<PingBroadcastHandler> broadcastHandlerStaticMock = mockStatic(PingBroadcastHandler.class)) {
-            broadcastHandlerStaticMock.when(PingBroadcastHandler::getInstance).thenReturn(handler);
-        }
         PingBroadcastHandler.NodeInfo nodeInfo1 = mock(PingBroadcastHandler.NodeInfo.class);
         PingBroadcastHandler.NodeInfo nodeInfo2 = mock(PingBroadcastHandler.NodeInfo.class);
         PingBroadcastHandler.NodeInfo nodeInfo3 = mock(PingBroadcastHandler.NodeInfo.class);
@@ -175,10 +182,7 @@ public class EasyEventConfigurerTest {
 
         doReturn("0000001").when(easyEventIdGenerator).generate();
 
-        PingBroadcastHandler handler = mock(PingBroadcastHandler.class);
-        try (MockedStatic<PingBroadcastHandler> broadcastHandlerStaticMock = mockStatic(PingBroadcastHandler.class)) {
-            broadcastHandlerStaticMock.when(PingBroadcastHandler::getInstance).thenReturn(handler);
-        }
+
         PingBroadcastHandler.NodeInfo nodeInfo1 = mock(PingBroadcastHandler.NodeInfo.class);
         PingBroadcastHandler.NodeInfo nodeInfo2 = mock(PingBroadcastHandler.NodeInfo.class);
         PingBroadcastHandler.NodeInfo nodeInfo3 = mock(PingBroadcastHandler.NodeInfo.class);
@@ -245,10 +249,6 @@ public class EasyEventConfigurerTest {
 
         doReturn("0000001").when(easyEventIdGenerator).generate();
 
-        PingBroadcastHandler handler = mock(PingBroadcastHandler.class);
-        try (MockedStatic<PingBroadcastHandler> broadcastHandlerStaticMock = mockStatic(PingBroadcastHandler.class)) {
-            broadcastHandlerStaticMock.when(PingBroadcastHandler::getInstance).thenReturn(handler);
-        }
         PingBroadcastHandler.NodeInfo nodeInfo1 = mock(PingBroadcastHandler.NodeInfo.class);
         PingBroadcastHandler.NodeInfo nodeInfo2 = mock(PingBroadcastHandler.NodeInfo.class);
         PingBroadcastHandler.NodeInfo nodeInfo3 = mock(PingBroadcastHandler.NodeInfo.class);
@@ -315,10 +315,6 @@ public class EasyEventConfigurerTest {
 
         doReturn("0000001").when(easyEventIdGenerator).generate();
 
-        PingBroadcastHandler handler = mock(PingBroadcastHandler.class);
-        try (MockedStatic<PingBroadcastHandler> broadcastHandlerStaticMock = mockStatic(PingBroadcastHandler.class)) {
-            broadcastHandlerStaticMock.when(PingBroadcastHandler::getInstance).thenReturn(handler);
-        }
         PingBroadcastHandler.NodeInfo nodeInfo1 = mock(PingBroadcastHandler.NodeInfo.class);
         PingBroadcastHandler.NodeInfo nodeInfo2 = mock(PingBroadcastHandler.NodeInfo.class);
         PingBroadcastHandler.NodeInfo nodeInfo3 = mock(PingBroadcastHandler.NodeInfo.class);

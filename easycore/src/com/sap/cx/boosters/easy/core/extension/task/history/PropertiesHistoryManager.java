@@ -4,7 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.extension.task.history;
 
-import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 
 /**
  * The Properties history manager maintains
@@ -18,18 +18,18 @@ public interface PropertiesHistoryManager {
     /**
      * Logs the properties changes to history.
      *
-     * @param easyExtension the easy extension
-     * @param key           the key of the property
-     * @param value         the value of the property
+     * @param extension the easy extension
+     * @param key       the key of the property
+     * @param value     the value of the property
      */
-    void logToHistory(EasyExtension easyExtension, String key, Object value);
+    void logToHistory(EasyExtensionModel extension, String key, Object value);
 
     /**
      * Restores the properties values from history.
      *
-     * @param easyExtension the easy extension
-     * @param key           the key of the property
+     * @param extension the easy extension
+     * @param key       the key of the property
      */
-    void restoreFromHistory(EasyExtension easyExtension, String key);
+    void restoreFromHistory(EasyExtensionModel extension, String key);
 
 }
