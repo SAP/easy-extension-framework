@@ -9,10 +9,8 @@
 package com.sap.cx.boosters.easy.core.event;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import de.hybris.platform.servicelayer.event.events.AbstractEvent;
-
-import java.io.Serializable;
 
 /**
  * The cluster aware event to update easy extensions across cluster
@@ -21,7 +19,7 @@ public class EasyLogEvent extends AbstractEvent {
 
     private String eventId;
 
-    private EasyEventTask task;
+    private EasyExtensionTaskType task;
 
     private EasyEventStatusType taskStatus;
 
@@ -43,19 +41,6 @@ public class EasyLogEvent extends AbstractEvent {
         this.eventId = eventId;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof EasyLogEvent that)) return false;
-
-        return getEventId().equals(that.getEventId());
-    }
-
-    @Override
-    public int hashCode() {
-        return getEventId().hashCode();
-    }
-
     public String getMessage() {
         return message;
     }
@@ -72,11 +57,11 @@ public class EasyLogEvent extends AbstractEvent {
         this.exception = exception;
     }
 
-    public void setTask(EasyEventTask task) {
+    public void setTask(EasyExtensionTaskType task) {
         this.task = task;
     }
 
-    public EasyEventTask getTask() {
+    public EasyExtensionTaskType getTask() {
         return task;
     }
 

@@ -1,133 +1,105 @@
 package com.sap.cx.boosters.easy.core.attribute.handler;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
-import org.apache.commons.configuration.Configuration;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.time.FastDateFormat;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
-import org.mockito.Mock;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.MockitoAnnotations.openMocks;
 
+@UnitTest
 public class EasyLocalEventStatusAttributeHandlerTest {
-
-    private static final FastDateFormat DATE_FORMAT = FastDateFormat.getInstance("yyyy-MM-dd'T'HH:mm:ss.SSSZZ");
 
     @InjectMocks
     private DynamicAttributeHandler<EasyEventStatusType, EasyLocalEventModel> easyLocalEventStatusAttributeHandler;
-
-    @Mock
-    private ConfigurationService configurationService;
 
     @Before
     public void setUp() throws Exception {
         easyLocalEventStatusAttributeHandler = new EasyLocalEventStatusAttributeHandler();
         openMocks(this).close();
-        Configuration configuration = mock(Configuration.class);
-        given(configurationService.getConfiguration()).willReturn(configuration);
-        given(configuration.getLong("easy.extension.task.timeout", 900)).willReturn(900L);
     }
 
     @Test
     public void get() throws Exception {
+        EasyEventModel globalEvent = mock(EasyEventModel.class);
+        given(globalEvent.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
         EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs.json");
-
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
+        given(apiLocalEvent.getGlobalEvent()).willReturn(globalEvent);
+        EasyExtensionTaskModel task1 = mock(EasyExtensionTaskModel.class);
+        EasyExtensionTaskModel task2 = mock(EasyExtensionTaskModel.class);
+        given(apiLocalEvent.getTasks()).willReturn(List.of(task1, task2));
+        given(task1.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        given(task2.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
 
         assertEquals(EasyEventStatusType.SUCCESS, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
     }
 
     @Test
-    public void get_NoLogs() throws Exception {
+    public void getHasRunningTasks() {
+        EasyEventModel globalEvent = mock(EasyEventModel.class);
+        given(globalEvent.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
         EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
+        given(apiLocalEvent.getGlobalEvent()).willReturn(globalEvent);
+        EasyExtensionTaskModel task1 = mock(EasyExtensionTaskModel.class);
+        EasyExtensionTaskModel task2 = mock(EasyExtensionTaskModel.class);
+        EasyExtensionTaskModel task3 = mock(EasyExtensionTaskModel.class);
+        EasyExtensionTaskModel task4 = mock(EasyExtensionTaskModel.class);
+        given(apiLocalEvent.getTasks()).willReturn(List.of(task1, task2, task3, task4));
+        given(task1.getStatus()).willReturn(EasyEventStatusType.RUNNING);
+        given(task2.getStatus()).willReturn(EasyEventStatusType.WARNING);
+        given(task3.getStatus()).willReturn(EasyEventStatusType.FAILED);
+        given(task4.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
 
         assertEquals(EasyEventStatusType.RUNNING, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
     }
 
     @Test
-    public void get_NoLogsWithRunningTasks() throws Exception {
+    public void getHasWarningTasks() {
+        EasyEventModel globalEvent = mock(EasyEventModel.class);
+        given(globalEvent.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
         EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
+        given(apiLocalEvent.getGlobalEvent()).willReturn(globalEvent);
+        EasyExtensionTaskModel task1 = mock(EasyExtensionTaskModel.class);
+        EasyExtensionTaskModel task2 = mock(EasyExtensionTaskModel.class);
+        EasyExtensionTaskModel task3 = mock(EasyExtensionTaskModel.class);
+        EasyExtensionTaskModel task4 = mock(EasyExtensionTaskModel.class);
+        given(apiLocalEvent.getTasks()).willReturn(List.of(task1, task2, task3, task4));
+        given(task1.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        given(task2.getStatus()).willReturn(EasyEventStatusType.WARNING);
+        given(task3.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        given(task4.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
 
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs-running.json");
-
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
-
-        assertEquals(EasyEventStatusType.FAILED, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
+        assertEquals(EasyEventStatusType.WARNING, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
     }
 
     @Test
-    public void get_NoLogsWithMixedTasksStatuses() throws Exception {
+    public void getHasFailedTasks() {
+        EasyEventModel globalEvent = mock(EasyEventModel.class);
+        given(globalEvent.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
         EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs-mixed.json");
-
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
+        given(apiLocalEvent.getGlobalEvent()).willReturn(globalEvent);
+        EasyExtensionTaskModel task1 = mock(EasyExtensionTaskModel.class);
+        EasyExtensionTaskModel task2 = mock(EasyExtensionTaskModel.class);
+        EasyExtensionTaskModel task3 = mock(EasyExtensionTaskModel.class);
+        EasyExtensionTaskModel task4 = mock(EasyExtensionTaskModel.class);
+        given(apiLocalEvent.getTasks()).willReturn(List.of(task1, task2, task3, task4));
+        given(task1.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        given(task2.getStatus()).willReturn(EasyEventStatusType.WARNING);
+        given(task3.getStatus()).willReturn(EasyEventStatusType.FAILED);
+        given(task4.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
 
         assertEquals(EasyEventStatusType.FAILED, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
     }
 
-    @Test
-    public void get_NoLogsWithSuccessAndFailedTasksStatuses() throws Exception {
-        EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs-with-failed.json");
-
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
-
-        assertEquals(EasyEventStatusType.FAILED, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
-    }
-
-    @Test
-    public void get_Generic_Failed() throws Exception {
-        EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);
-        given(apiLocalEvent.getCode()).willReturn("00000RSE-1");
-        given(apiLocalEvent.getNodeId()).willReturn("1");
-        given(apiLocalEvent.getNodeType()).willReturn("api");
-        given(apiLocalEvent.getStart()).willReturn(DATE_FORMAT.parse("2023-07-04T09:00:47.000+00:00"));
-
-        InputStream apiLogsStream = this.getClass().getResourceAsStream("/easycore/test/eventhandler/eventstatus/api-logs-generic-failed.json");
-
-        assertNotNull(apiLogsStream);
-        given(apiLocalEvent.getLogs()).willReturn(IOUtils.toString(apiLogsStream, StandardCharsets.UTF_8));
-
-        assertEquals(EasyEventStatusType.FAILED, easyLocalEventStatusAttributeHandler.get(apiLocalEvent));
-    }
 }

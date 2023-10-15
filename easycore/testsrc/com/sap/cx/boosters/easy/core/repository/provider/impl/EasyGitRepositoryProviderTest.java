@@ -101,7 +101,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        easyGitRepositoryProvider.validateRepository(repositories.get(0));
+        easyGitRepositoryProvider.repositoryExists(repositories.get(0));
     }
 
     @Test

@@ -4,7 +4,7 @@
 package com.sap.cx.boosters.easy.core.extension.converter;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
+import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
@@ -20,7 +20,7 @@ import java.util.Map;
  */
 public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtensionModel, EasyExtension> {
 
-    private EasyEventLogger easyEventLogger;
+    private EasyLogger easyLogger;
 
     @Override
     public void populate(final EasyExtensionModel source, final EasyExtension prototype) throws ConversionException {
@@ -49,10 +49,10 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
     }
 
     private void poplateLastEventStatus(EasyExtensionModel source, EasyExtension prototype) {
-        var event = easyEventLogger.getLatestEvent(source.getRepository().getCode(), source.getId());
+        var event = easyLogger.getLatestEvent(source.getRepository().getCode(), source.getId());
         if (null != event) {
             prototype.setLastEventStatus(event.getStatus().getCode());
-            prototype.setProgressPercentage(easyEventLogger.getEventCompletionProgress(event));
+            prototype.setProgressPercentage(easyLogger.getEventCompletionProgress(event));
         }
     }
 
@@ -75,7 +75,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         }
     }
 
-    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
-        this.easyEventLogger = easyEventLogger;
+    public void setEasyLogger(EasyLogger easyLogger) {
+        this.easyLogger = easyLogger;
     }
 }

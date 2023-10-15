@@ -5,7 +5,7 @@
 package com.sap.cx.boosters.easy.core.repository.provider.impl;
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import org.apache.commons.io.FileUtils;
@@ -28,9 +28,9 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider {
     private static final Logger LOG = LoggerFactory.getLogger(LocalRepositoryProvider.class);
 
     /**
-     * The instance of {@link EasyCoreHelper}
+     * The instance of {@link EasyConfigurationHelper}
      */
-    private EasyCoreHelper easyCoreHelper;
+    private EasyConfigurationHelper easyConfigurationHelper;
 
     @Override
     public <T> void getLatestFromRepository(T repository) throws EasyCoreException {
@@ -39,7 +39,7 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider {
         var sourceDirectory = Path.of(localRepository.getSourceLocation());
         try {
             FileFilter fileFilter = file -> !file.isHidden();
-            File targetDirectory = Path.of(easyCoreHelper.getRepositoryBaseDirectory(), localRepository.getLocation()).toFile();
+            File targetDirectory = Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), localRepository.getLocation()).toFile();
             FileUtils.deleteQuietly(targetDirectory);
             LOG.info("Copying repository from source location...");
             FileUtils.copyDirectory(sourceDirectory.toFile(), targetDirectory, fileFilter, false);
@@ -52,7 +52,7 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider {
     }
 
     @Override
-    public <T> void validateRepository(T repository) throws EasyCoreException {
+    public <T> void repositoryExists(T repository) throws EasyCoreException {
         EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repository;
         LOG.debug("Validating local repository '{}'", localRepository.getCode());
         var sourceDirectory = Path.of(localRepository.getSourceLocation());
@@ -64,7 +64,7 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider {
 
     @Override
     public String getRepositoryVersion(String location) {
-        return String.valueOf(Path.of(easyCoreHelper.getRepositoryBaseDirectory(), location).toFile().lastModified());
+        return String.valueOf(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), location).toFile().lastModified());
     }
 
     @Override
@@ -80,9 +80,9 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider {
     /**
      * Sets easy core helper.
      *
-     * @param easyCoreHelper the easy core helper
+     * @param easyConfigurationHelper the easy core helper
      */
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
+    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
+        this.easyConfigurationHelper = easyConfigurationHelper;
     }
 }

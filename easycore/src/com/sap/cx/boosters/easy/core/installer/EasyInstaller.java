@@ -76,11 +76,6 @@ public interface EasyInstaller {
     String reinstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException;
 
     /**
-     * Re-installs already installed extensions on server startup
-     */
-    void reinstallOnStartup();
-
-    /**
      * Uninstall easy extension.
      *
      * @param repositoryCode the easy extension

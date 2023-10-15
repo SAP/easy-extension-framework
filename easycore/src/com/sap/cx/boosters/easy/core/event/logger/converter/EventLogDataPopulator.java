@@ -3,32 +3,32 @@ package com.sap.cx.boosters.easy.core.event.logger.converter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
 import com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData;
 import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
+import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.FastDateFormat;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.util.CollectionUtils;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEventLogData> {
 
-    private static final Logger LOG = LoggerFactory.getLogger(EventLogDataPopulator.class);
-
     private static final FastDateFormat DATE_FORMAT = FastDateFormat.getInstance("yyyy-MM-dd'T'HH:mm:ss.SSSZZ");
 
     private GenericDao<EasyLocalEventModel> easyLocalEventGenericDao;
+
+    private Converter<EasyExtensionTaskModel, EasyTaskLogData> easyExtensionTaskLogDataConverter;
 
     @Override
     public void populate(EasyEventModel source, EasyEventLogData target) throws ConversionException {
@@ -94,7 +94,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         Collection<EasyLocalEventModel> localEvents = source.getLocalEvents();
         if (!CollectionUtils.isEmpty(localEvents)) {
             Map<String, List<EasyLocalEventLogData>> localEventLogs = target.getClusterLogData();
-            if (CollectionUtils.isEmpty(localEventLogs)) {
+            if (MapUtils.isEmpty(localEventLogs)) {
                 localEventLogs = new LinkedHashMap<>();
                 target.setClusterLogData(localEventLogs);
             }
@@ -123,18 +123,32 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
             data.setFinishedAt(DATE_FORMAT.format(event.getEnd()));
         }
         data.setStatus(event.getStatus().getCode());
+        if (MapUtils.isEmpty(data.getLogs())) {
+            data.setLogs(new LinkedHashMap<>());
+        }
         if (StringUtils.isNotEmpty(event.getLogs())) {
             ObjectMapper mapper = new ObjectMapper();
             try {
-                data.setLogs(mapper.readValue(event.getLogs(), mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyEventTask.class, EasyTaskLogData.class)));
-            } catch (JsonProcessingException e) {
-                LOG.error("Failed to parse JSON", e);
+                data.setLogs(mapper.readValue(event.getLogs(), mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class)));
+            } catch (JsonProcessingException exception) {
+                throw new ConversionException("Failed to process logs json.", exception);
             }
+        }
+        if (CollectionUtils.isNotEmpty(event.getTasks())) {
+            event.getTasks().forEach(task -> populateTaskLogs(task, data.getLogs()));
         }
         logs.add(data);
     }
 
+    private void populateTaskLogs(EasyExtensionTaskModel task, Map<EasyExtensionTaskType, EasyTaskLogData> logs) {
+        logs.put(task.getType(), easyExtensionTaskLogDataConverter.convert(task));
+    }
+
     public void setEasyLocalEventGenericDao(GenericDao<EasyLocalEventModel> easyLocalEventGenericDao) {
         this.easyLocalEventGenericDao = easyLocalEventGenericDao;
+    }
+
+    public void setEasyExtensionTaskLogDataConverter(Converter<EasyExtensionTaskModel, EasyTaskLogData> easyExtensionTaskLogDataConverter) {
+        this.easyExtensionTaskLogDataConverter = easyExtensionTaskLogDataConverter;
     }
 }

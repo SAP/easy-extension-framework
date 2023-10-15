@@ -83,7 +83,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             prototype.setHash(new EnumMap<>(prototype.getHash()));
         }
         try {
-            prototype.getHash().put(ExtensionVersionType.AVAILABLE, easyCoreHelper.getHashForDirectory(easyCoreHelper.getRepositoryDirectory(source)));
+            prototype.getHash().put(ExtensionVersionType.AVAILABLE, easyCoreHelper.getHashForDirectory(easyCoreHelper.getRepositoryDirectory(prototype)));
         } catch (IOException | NoSuchAlgorithmException exception) {
             LOG.error("Couldn't calculate repository version hash for easy extension '{}'", source.getId(), exception);
         }

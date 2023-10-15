@@ -1,8 +1,12 @@
 package com.sap.cx.boosters.easy.core.startup;
 
-import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
+import com.sap.cx.boosters.easy.core.event.EasyStartupEvent;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.jalo.JaloSession;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
+import de.hybris.platform.servicelayer.event.EventSender;
+import de.hybris.platform.servicelayer.event.impl.EventScope;
+import de.hybris.platform.servicelayer.tenant.TenantService;
 import org.apache.catalina.LifecycleState;
 import org.apache.catalina.Server;
 import org.slf4j.Logger;
@@ -17,7 +21,12 @@ public class EasyStartupLoader {
 
     private EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder;
 
-    private EasyInstaller installer;
+    private EventSender eventSender;
+
+    private TenantService tenantService;
+
+    private ClusterService clusterService;
+
 
     public void loadInstalledEasyExtensions() throws MalformedObjectNameException, ReflectionException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
         if (!this.easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()) {
@@ -34,7 +43,16 @@ public class EasyStartupLoader {
                     this.easyStartupLoadingStatusHolder.setEasyStartupLoadExecuted(true);
                     Registry.activateMasterTenant();
                     JaloSession.getCurrentSession().activate();
-                    installer.reinstallOnStartup();
+                    EasyStartupEvent event = new EasyStartupEvent();
+                    EventScope scope = event.getScope();
+                    if (scope == null) {
+                        scope = new EventScope();
+                        event.setScope(scope);
+                    }
+                    scope.setTenantId(this.tenantService.getCurrentTenantId());
+                    scope.setClusterId(this.clusterService.getClusterId());
+                    scope.setClusterIslandId(this.clusterService.getClusterIslandId());
+                    eventSender.sendEvent(event);
                 } else {
                     LOG.warn("Waiting for SAP Commerce Cloud Server startup before reloading easy extensions...");
                 }
@@ -42,11 +60,19 @@ public class EasyStartupLoader {
         }
     }
 
-    public void setInstaller(EasyInstaller installer) {
-        this.installer = installer;
-    }
-
     public void setEasyStartupLoadingStatusHolder(EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder) {
         this.easyStartupLoadingStatusHolder = easyStartupLoadingStatusHolder;
+    }
+
+    public void setEventSender(EventSender eventSender) {
+        this.eventSender = eventSender;
+    }
+
+    public void setTenantService(TenantService tenantService) {
+        this.tenantService = tenantService;
+    }
+
+    public void setClusterService(ClusterService clusterService) {
+        this.clusterService = clusterService;
     }
 }
