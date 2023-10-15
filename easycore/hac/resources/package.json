@@ -58,7 +58,7 @@
     "onchange": "^7.1.0",
     "open": "^8.4.0",
     "ora": "^6.1.2",
-    "postcss": "^8.4.19",
+    "postcss": "^8.4.31",
     "postcss-cli": "^10.0.0",
     "postcss-scss": "^4.0.5",
     "posthtml": "^0.16.6",
