@@ -1,9 +1,10 @@
 package com.sap.cx.boosters.easy.core.event.task.runner;
 
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
+import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
@@ -14,6 +15,8 @@ import de.hybris.platform.task.TaskRunner;
 import de.hybris.platform.task.TaskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import javax.validation.ValidationException;
 
 public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
 
@@ -29,6 +32,8 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
 
     private ClusterService clusterService;
 
+    private EasyLogger easyLogger;
+
     /**
      * @param taskService the task Service
      * @param task        the task to perform
@@ -39,18 +44,30 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
         LOG.info("Running Event Task executed for easy event.");
         EasyEventModel event = (EasyEventModel) task.getContextItem();
         this.setNodeInfo(event);
+        EasyLocalEventModel localEvent = easyLocalEventService.createEvent(event);
         try {
-            EasyLocalEventModel localEvent = easyLocalEventService.createEvent(event);
             LOG.info("Processing local event '{}' on current node.", localEvent.getCode());
             easyLocalEventProcessor.process(localEvent);
             LOG.info("Processed local event '{}' on current node.", localEvent.getCode());
             LOG.info("Notifying remaining cluster nodes to process the easy event '{}'.", event.getCode());
             easyExtensionEventProcessor.publishOnRemainingNodes(event);
-        } catch (EasyCoreException e) {
-            LOG.error("Error while processing the easy event '{}'", event.getCode());
+        } catch (ValidationException exception) {
+            LOG.error("Error occurred while processing event!", exception);
+            this.logError(localEvent, EasyExtensionTaskType.VALIDATION, exception);
+        } catch (Exception exception) {
+            LOG.error("Error occurred while processing event!", exception);
+            this.logError(localEvent, EasyExtensionTaskType.GENERIC, exception);
         }
 
         LOG.info("Finished running Event Task executed for easy event.");
+    }
+
+    private void logError(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, Throwable exception) {
+        if (null != localEvent.getCode()) {
+            easyLogger.logStart(localEvent, taskType);
+            easyLogger.logError(localEvent, taskType, exception);
+            easyLogger.logEnd(localEvent, taskType);
+        }
     }
 
     private void setNodeInfo(EasyEventModel event) {
@@ -89,5 +106,9 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
 
     public void setClusterService(ClusterService clusterService) {
         this.clusterService = clusterService;
+    }
+
+    public void setEasyLogger(EasyLogger easyLogger) {
+        this.easyLogger = easyLogger;
     }
 }

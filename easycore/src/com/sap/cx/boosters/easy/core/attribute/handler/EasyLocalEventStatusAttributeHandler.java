@@ -14,10 +14,7 @@ import org.apache.commons.collections4.MapUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHandler<EasyEventStatusType, EasyLocalEventModel> {
 
@@ -28,22 +25,30 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
         if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
             return this.getEventStatusForRepositoryEvent(event);
         } else {
-            return this.getEventStatusForExtensionEvent(event);
+            EasyEventStatusType status = this.getEventStatusForExtensionEvent(event);
+            if (status == EasyEventStatusType.RUNNING && null != event.getLogs()) {
+                return this.getEventStatusForRepositoryEvent(event);
+            }
+            return status;
         }
     }
+
 
     private EasyEventStatusType getEventStatusForRepositoryEvent(EasyLocalEventModel event) {
         String logs = event.getLogs();
         if (null != logs) {
             try {
                 ObjectMapper mapper = new ObjectMapper();
-                Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
+                Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs = mapper.readValue(logs, mapper.getTypeFactory()
+                        .constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
                 if (MapUtils.isNotEmpty(eventLogs)) {
-                    List<EasyEventStatusType> statuses = eventLogs.values().stream().map(EasyTaskLogData::getStatus).map(EasyEventStatusType::valueOf).toList();
+                    List<EasyEventStatusType> statuses = eventLogs.values().stream().filter(Objects::nonNull)
+                            .map(EasyTaskLogData::getStatus).map(EasyEventStatusType::valueOf).toList();
                     return getConsolidatedStatus(statuses);
                 }
             } catch (JsonProcessingException exception) {
                 LOG.error("Failed to process logs.", exception);
+                return EasyEventStatusType.FAILED;
             }
         }
         return EasyEventStatusType.RUNNING;
@@ -67,14 +72,12 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
     }
 
     private EasyEventStatusType getEventStatusForExtensionEvent(EasyLocalEventModel event) {
-
         Collection<EasyExtensionTaskModel> tasks = event.getTasks();
         if (CollectionUtils.isNotEmpty(tasks)) {
             return getConsolidatedStatus(tasks.stream().map(EasyExtensionTaskModel::getStatus).toList());
         } else {
             return EasyEventStatusType.RUNNING;
         }
-
     }
 
     @Override

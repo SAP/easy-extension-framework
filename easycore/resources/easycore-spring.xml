@@ -260,8 +260,6 @@
     <bean id="defaultEasyInstaller" class="com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller">
         <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
-        <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
-        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
         <property name="easyEventService" ref="easyEventService"/>
         <property name="easyEventProcessor" ref="easyEventProcessor"/>
     </bean>
@@ -373,14 +371,18 @@
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
     </bean>
 
-    <alias name="defaultEasyEventLogger" alias="easyLogger"/>
-    <bean id="defaultEasyEventLogger" class="com.sap.cx.boosters.easy.core.event.logger.impl.DefaultEasyEventLogger">
+
+    <alias name="defaultEasyLogger" alias="easyLogger"/>
+    <bean id="defaultEasyLogger" class="com.sap.cx.boosters.easy.core.event.logger.impl.DefaultEasyLogger">
         <property name="eventService" ref="eventService"/>
         <property name="clusterService" ref="clusterService"/>
         <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
         <property name="eventLogDataConverter" ref="eventLogDataConverter"/>
         <property name="easyExtensionService" ref="easyExtensionService"/>
     </bean>
+
+    <alias name="defaultEasyEventLogger" alias="easyEventLogger"/>
+    <bean id="defaultEasyEventLogger" class="com.sap.cx.boosters.easy.core.event.logger.impl.DefaultEasyEventLogger" parent="defaultEasyLogger"/>
 
     <bean id="easyExtensionTaskLogDataPopulator"
           class="com.sap.cx.boosters.easy.core.extension.task.converter.EasyExtensionTaskLogDataPopulator"/>
@@ -429,8 +431,19 @@
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventApplicableTasksHandler"/>
 
     <bean id="easyStartupLoader" class="com.sap.cx.boosters.easy.core.startup.EasyStartupLoader">
-        <property name="installer" ref="easyInstaller"/>
         <property name="easyStartupLoadingStatusHolder" ref="easyStartupLoadingStatusHolder"/>
+        <property name="eventSender" ref="platformClusterEventSender"/>
+        <property name="tenantService" ref="tenantService"/>
+        <property name="clusterService" ref="clusterService"/>
+    </bean>
+
+    <bean class="com.sap.cx.boosters.easy.core.event.listener.EasyStartupListener" parent="abstractEventListener">
+        <property name="userService" ref="userService"/>
+        <property name="easyEventProcessor" ref="easyEventProcessor"/>
+        <property name="easyExtensionService" ref="easyExtensionService"/>
+        <property name="easyEventService" ref="easyEventService"/>
+        <property name="easyCloudStorageSynchronizer" ref="easyAzureBlobStorageSynchronizer"/>
+        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
     </bean>
 
     <task:scheduled-tasks>
@@ -452,6 +465,7 @@
         <property name="easyLocalEventService" ref="easyLocalEventService"/>
         <property name="modelService" ref="modelService"/>
         <property name="clusterService" ref="clusterService"/>
+        <property name="easyLogger" ref="easyLogger"/>
     </bean>
 
     <alias name="defaultEasyEventService" alias="easyEventService"/>
@@ -532,8 +546,6 @@
         <property name="easyLocalEventProcessor" ref="easyLocalEventProcessor"/>
         <property name="easyLocalEventService" ref="easyLocalEventService"/>
         <property name="easyLogger" ref="easyLogger"/>
-        <property name="easyExtensionEventValidator" ref="easyExtensionEventValidator"/>
-        <property name="easyRepositoryEventValidator" ref="easyRepositoryEventValidator" />
     </bean>
 
     <alias name="defaultEasyLocalEventProcessor" alias="easyLocalEventProcessor"/>
@@ -543,6 +555,8 @@
         <property name="modelService" ref="modelService"/>
         <property name="easyExtensionTaskScheduler" ref="easyExtensionTaskScheduler"/>
         <property name="easyExtensionTaskProcessors" ref="easyExtensionTaskProcessors"/>
+        <property name="easyExtensionEventValidator" ref="easyExtensionEventValidator"/>
+        <property name="easyRepositoryEventValidator" ref="easyRepositoryEventValidator"/>
     </bean>
 
     <bean id="abstractEasyExtensionTaskConfigurer"

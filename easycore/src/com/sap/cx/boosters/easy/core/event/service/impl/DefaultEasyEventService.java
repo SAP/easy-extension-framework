@@ -129,7 +129,9 @@ public class DefaultEasyEventService implements EasyEventService {
      * @return the new easy event created based in the parameters
      */
     private EasyEventModel createEvent(EasyRepositoryModel repository, EasyExtensionModel extension, EasyEventTypeEnum type, boolean startup) {
-        this.checkForExistingRunningEvents(repository, extension);
+        if (!startup) {
+            this.checkForExistingRunningEvents(repository, extension);
+        }
 
         EasyEventModel easyEvent = modelService.create(EasyEventModel.class);
         easyEvent.setRepository(repository);
@@ -151,7 +153,7 @@ public class DefaultEasyEventService implements EasyEventService {
         }
         if (null != extension) {
             EasyEventModel latestEventForExtension = this.getLatestEventForExtension(extension);
-            if (null != latestEventForRepository && latestEventForExtension.getStatus() == EasyEventStatusType.RUNNING) {
+            if (null != latestEventForExtension && latestEventForExtension.getStatus() == EasyEventStatusType.RUNNING) {
                 throw new ItemLockedForProcessingException("An existing extension event is already running. Please try after some time.");
             }
         }

@@ -3,9 +3,11 @@ package com.sap.cx.boosters.easy.core.event.processor.impl;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
+import com.sap.cx.boosters.easy.core.event.validation.EasyEventValidator;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.extension.task.scheduler.EasyExtensionTaskScheduler;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
@@ -30,11 +32,16 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
     private Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors;
 
+    private EasyEventValidator easyExtensionEventValidator;
+
+    private EasyEventValidator easyRepositoryEventValidator;
+
     /**
      * @param event the local event
      */
     @Override
     public void process(EasyLocalEventModel event) throws EasyCoreException {
+        this.validateEvent(event);
         if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
             easyRepositoryService.updateRepository(event.getGlobalEvent().getRepository(), event, true);
         } else if (List.of(EasyEventTypeEnum.INSTALL_EXTENSION, EasyEventTypeEnum.REINSTALL_EXTENSION,
@@ -55,6 +62,15 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
         }
     }
 
+    private void validateEvent(EasyLocalEventModel localEvent) {
+        EasyEventModel event = localEvent.getGlobalEvent();
+        if (event.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+            easyRepositoryEventValidator.validate(event);
+        } else {
+            easyExtensionEventValidator.validate(event);
+        }
+    }
+
     public void setEasyExtensionTaskScheduler(EasyExtensionTaskScheduler easyExtensionTaskScheduler) {
         this.easyExtensionTaskScheduler = easyExtensionTaskScheduler;
     }
@@ -69,5 +85,13 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
+    }
+
+    public void setEasyExtensionEventValidator(EasyEventValidator easyExtensionEventValidator) {
+        this.easyExtensionEventValidator = easyExtensionEventValidator;
+    }
+
+    public void setEasyRepositoryEventValidator(EasyEventValidator easyRepositoryEventValidator) {
+        this.easyRepositoryEventValidator = easyRepositoryEventValidator;
     }
 }
