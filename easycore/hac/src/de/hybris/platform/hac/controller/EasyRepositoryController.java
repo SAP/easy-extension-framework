@@ -146,6 +146,9 @@ public class EasyRepositoryController {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
+        } catch (Exception exception) {
+            LOG.error("Error occurred while updating repository!!", exception);
+            return ResponseEntity.internalServerError().body(exception.getMessage());
         }
         return ResponseEntity.ok("Repository updated successfully. Event Id: " + eventId);
     }
@@ -190,6 +193,9 @@ public class EasyRepositoryController {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
+        } catch (Exception exception) {
+            LOG.error("Error occurred while extension installation!!", exception);
+            return ResponseEntity.internalServerError().body(exception.getMessage());
         }
         return ResponseEntity.ok("Extension installation request submitted. Event Id: " + eventId);
     }
@@ -216,6 +222,9 @@ public class EasyRepositoryController {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
+        } catch (Exception exception) {
+            LOG.error("Error occurred while extension re-installation!!", exception);
+            return ResponseEntity.internalServerError().body(exception.getMessage());
         }
         return ResponseEntity.ok("Extension re-installation request submitted. Event Id: " + eventId);
     }
@@ -243,6 +252,9 @@ public class EasyRepositoryController {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
+        } catch (Exception exception) {
+            LOG.error("Error occurred while extension uninstallation!!", exception);
+            return ResponseEntity.internalServerError().body(exception.getMessage());
         }
         return ResponseEntity.ok("Extension uninstallation request submitted. Event Id: " + eventId);
     }

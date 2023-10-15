@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easy.core.event.processor.impl;
 
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
@@ -7,6 +8,7 @@ import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.event.task.scheduler.EasyEventTaskScheduler;
+import com.sap.cx.boosters.easy.core.event.validation.EasyEventValidator;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
@@ -31,6 +33,10 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
     private EasyLocalEventService easyLocalEventService;
 
     private EasyLocalEventProcessor easyLocalEventProcessor;
+
+    private EasyEventValidator easyExtensionEventValidator;
+
+    private EasyEventValidator easyRepositoryEventValidator;
 
     private EasyLogger easyLogger;
 
@@ -57,6 +63,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
     @Override
     public void processSynchronously(EasyEventModel event) {
         validateParameterNotNull(event, "event can not be null");
+        this.validateEvent(event);
         EasyLocalEventModel localEvent = easyLocalEventService.createEvent(event);
         try {
             easyLocalEventProcessor.process(localEvent);
@@ -80,6 +87,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
      */
     @Override
     public void scheduleForClusterProcessing(EasyEventModel event) {
+        this.validateEvent(event);
         LOG.debug("Scheduling event '{}' to process in cluster.", event.getCode());
         easyEventTaskScheduler.schedule(event);
         LOG.debug("Scheduled event '{}' to process in cluster.", event.getCode());
@@ -93,6 +101,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
      */
     @Override
     public void publishLocally(EasyEventModel easyEvent) {
+        this.validateEvent(easyEvent);
         LOG.debug("Processing event '{}' to process locally in asynchronous mode.", easyEvent.getCode());
         EasyExtensionEvent easyExtensionEvent = this.createEasyExtensionEvent(easyEvent.getCode(), true);
         eventService.publishEvent(easyExtensionEvent);
@@ -119,6 +128,14 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
         return easyExtensionEvent;
     }
 
+    private void validateEvent(EasyEventModel event){
+        if(event.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY){
+            easyRepositoryEventValidator.validate(event);
+        }else {
+            easyExtensionEventValidator.validate(event);
+        }
+    }
+
     public void setClusterService(ClusterService clusterService) {
         this.clusterService = clusterService;
     }
@@ -141,5 +158,13 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
 
     public void setEasyLogger(EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
+    }
+
+    public void setEasyExtensionEventValidator(EasyEventValidator easyExtensionEventValidator) {
+        this.easyExtensionEventValidator = easyExtensionEventValidator;
+    }
+
+    public void setEasyRepositoryEventValidator(EasyEventValidator easyRepositoryEventValidator) {
+        this.easyRepositoryEventValidator = easyRepositoryEventValidator;
     }
 }

@@ -68,13 +68,13 @@ public class DefaultEasyInstaller implements EasyInstaller {
     @Override
     public String updateRepository(String code, boolean async) {
         String eventId;
-        if (async) {
-            eventId = this.updateRepository(code);
-        } else {
-            EasyEventModel event = easyEventService.createEvent(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.UPDATE_REPOSITORY);
-            eventId = event.getCode();
-            easyEventProcessor.processSynchronously(event);
-        }
+            if (async) {
+                eventId = this.updateRepository(code);
+            } else {
+                EasyEventModel event = easyEventService.createEvent(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.UPDATE_REPOSITORY);
+                eventId = event.getCode();
+                easyEventProcessor.processSynchronously(event);
+            }
         return eventId;
     }
 
