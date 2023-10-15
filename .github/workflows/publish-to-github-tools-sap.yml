@@ -22,10 +22,10 @@ jobs:
       
       - name: Copy Files
         run: |
-          rm -rf easycore
-          rm -rf easyrest* 
-          rm -rf easytype 
-          rm -rf easybackoffice
+          rm -rf easy-extension-framework/easycore
+          rm -rf easy-extension-framework/easyrest* 
+          rm -rf easy-extension-framework/easytype 
+          rm -rf easy-extension-framework/easybackoffice
           cp -r easycore easy-extension-framework/
           cp -r easyrest* easy-extension-framework/
           cp -r easytype easy-extension-framework/
