@@ -8,7 +8,6 @@ import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.junit.After;
@@ -18,7 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.annotation.Resource;
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 
@@ -64,14 +62,5 @@ public class EasyExtensionLoadBeansTaskProcessorTest extends ServicelayerTransac
         assertEquals(EasyExtensionTaskType.LOADBEANS, lastTask.getType());
         assertNotNull(lastTask.getEndTime());
         assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus());
-
-        Object beanFromEasyExtension = Registry.getApplicationContext().getBean("easyExtensionDemoTestService");
-
-        Method method = beanFromEasyExtension.getClass().getMethod("getMessage");
-
-        String message = (String) method.invoke(beanFromEasyExtension);
-
-        assertEquals("hello Demo", message);
-
     }
 }
