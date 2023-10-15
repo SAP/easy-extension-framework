@@ -19,7 +19,7 @@ public class EasyExtensionCompatibilityValidator extends EasyRepositoryCheckoutS
         super.validateEvent(easyEvent);
         if (easyEvent.getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
             LOG.debug("Validating easy extension compatibility for event '{}'", easyEvent.getCode());
-            if (!easyCoreHelper.isSupportedEasyVersion(easyEvent.getExtension())) {
+            if (!easyCoreHelper.isSupportedEasyVersion(easyEvent.getExtension().getEasyVersion())) {
                 throw new ValidationException("Easy extension is not compatible with installed easy version.");
             }
             LOG.debug("Validated easy extension compatibility for event '{}'", easyEvent.getCode());

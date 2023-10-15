@@ -111,11 +111,15 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             return null;
         } else if (object instanceof String value) {
             return value;
-        } else if (object instanceof Map<?, ?> map && map.containsKey(AVAILABLE)) {
-            return map.get(AVAILABLE).toString();
-        } else {
-            return null;
+        } else if (object instanceof Map<?, ?> map) {
+            if (map.containsKey(ExtensionVersionType.AVAILABLE)) {
+                return map.get(ExtensionVersionType.AVAILABLE).toString();
+            }
+            if (map.containsKey(AVAILABLE)) {
+                return map.get(AVAILABLE).toString();
+            }
         }
+        return null;
     }
 
     @Override

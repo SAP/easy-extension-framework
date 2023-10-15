@@ -17,6 +17,7 @@ import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.validation.ValidationException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Map;
@@ -55,22 +56,28 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         LOG.info("Processing event '{}' ", event.getEventId());
 
         EasyEventModel easyEvent = getEvent(event.getEventId());
-        EasyLocalEventModel localEvent = null;
+        EasyLocalEventModel localEvent = easyLocalEventService.createEvent(easyEvent);
         try {
-            localEvent = easyLocalEventService.createEvent(easyEvent);
             LOG.info("Processing local event '{}' ", localEvent.getCode());
             easyLocalEventProcessor.process(localEvent);
             LOG.info("Processed local event '{}' ", localEvent.getCode());
-        } catch (final Exception ex) {
-            LOG.error("Error occurred while executing easy extension event listener!", ex);
-            if (null != localEvent) {
-                easyLogger.logStart(localEvent, EasyExtensionTaskType.GENERIC);
-                easyLogger.logError(localEvent, EasyExtensionTaskType.GENERIC, ex);
-            }
+        } catch (ValidationException exception) {
+            LOG.error("Error occurred while processing event!", exception);
+            this.logError(localEvent, EasyExtensionTaskType.VALIDATION, exception);
+        } catch (Exception exception) {
+            LOG.error("Error occurred while processing event!", exception);
+            this.logError(localEvent, EasyExtensionTaskType.GENERIC, exception);
         }
         LOG.info("Processed event '{}' ", event.getEventId());
     }
 
+    private void logError(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, Throwable exception) {
+        if (null != localEvent.getCode()) {
+            easyLogger.logStart(localEvent, taskType);
+            easyLogger.logError(localEvent, taskType, exception);
+            easyLogger.logEnd(localEvent, taskType);
+        }
+    }
 
     private EasyEventModel getEvent(String eventId) {
         List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, eventId));

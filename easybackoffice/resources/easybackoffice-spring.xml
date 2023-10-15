@@ -56,6 +56,7 @@
         <property name="taskType"
                   value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).BACKOFFICECONFIGUPDATE }"/>
         <property name="applicableForStartup" value="false"/>
+        <property name="applicableForInstallation" value="true"/>
         <property name="applicableForReInstallation" value="false"/>
         <property name="applicableForUnInstallation" value="false"/>
         <property name="configurationService" ref="configurationService" />
@@ -65,6 +66,8 @@
           parent="easyBackofficeConfigUpdateExtensionTaskConfigurer">
         <property name="taskType"
                   value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).BACKOFFICECONFIGUNINSTALL }"/>
+        <property name="applicableForInstallation" value="false"/>
+        <property name="applicableForUnInstallation" value="true"/>
     </bean>
 
     <bean depends-on="easyExtensionInstallationTaskConfigurers" parent="listMergeDirective">

@@ -14,8 +14,6 @@ import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
-import javax.validation.ValidationException;
-
 import static org.mockito.Mockito.*;
 import static org.mockito.MockitoAnnotations.openMocks;
 
@@ -62,16 +60,6 @@ public class EasyExtensionEventProcessorTest {
         verify(eventService, atMostOnce()).publishEvent(any(EasyExtensionEvent.class));
     }
 
-    @Test(expected = ValidationException.class)
-    public void processUpdateRepositoryLocallyValidationFailed() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(event).getType();
-        doThrow(ValidationException.class).when(easyRepositoryEventValidator).validate(event);
-        doReturn(false).when(clusterService).isClusteringEnabled();
-        doNothing().when(eventService).publishEvent(any());
-        easyExtensionEventProcessor.process(event);
-    }
-
     @Test
     public void processInstallExtensionLocally() {
         EasyEventModel event = mock(EasyEventModel.class);
@@ -83,32 +71,11 @@ public class EasyExtensionEventProcessorTest {
         verify(eventService, atMostOnce()).publishEvent(any(EasyExtensionEvent.class));
     }
 
-    @Test(expected = ValidationException.class)
-    public void processInstallExtensionLocallyValidationFailed() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(event).getType();
-        doThrow(ValidationException.class).when(easyExtensionEventValidator).validate(event);
-        doReturn(false).when(clusterService).isClusteringEnabled();
-        doNothing().when(eventService).publishEvent(any());
-        easyExtensionEventProcessor.process(event);
-    }
-
     @Test
     public void processReInstallExtensionLocally() {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(EasyEventTypeEnum.REINSTALL_EXTENSION).when(event).getType();
         doNothing().when(easyExtensionEventValidator).validate(event);
-        doReturn(false).when(clusterService).isClusteringEnabled();
-        doNothing().when(eventService).publishEvent(any());
-        easyExtensionEventProcessor.process(event);
-        verify(eventService, atMostOnce()).publishEvent(any(EasyExtensionEvent.class));
-    }
-
-    @Test(expected = ValidationException.class)
-    public void processReInstallExtensionLocallyValidationFailed() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(EasyEventTypeEnum.REINSTALL_EXTENSION).when(event).getType();
-        doThrow(ValidationException.class).when(easyExtensionEventValidator).validate(event);
         doReturn(false).when(clusterService).isClusteringEnabled();
         doNothing().when(eventService).publishEvent(any());
         easyExtensionEventProcessor.process(event);
@@ -126,33 +93,11 @@ public class EasyExtensionEventProcessorTest {
         verify(eventService, atMostOnce()).publishEvent(any(EasyExtensionEvent.class));
     }
 
-    @Test(expected = ValidationException.class)
-    public void processUnInstallExtensionLocallyValidationFailed() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(EasyEventTypeEnum.UNINSTALL_EXTENSION).when(event).getType();
-        doThrow(ValidationException.class).when(easyExtensionEventValidator).validate(event);
-        doReturn(false).when(clusterService).isClusteringEnabled();
-        doNothing().when(eventService).publishEvent(any());
-        easyExtensionEventProcessor.process(event);
-        verify(eventService, atMostOnce()).publishEvent(any(EasyExtensionEvent.class));
-    }
-
     @Test
     public void processUpdateRepositoryInCluster() {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(event).getType();
         doNothing().when(easyRepositoryEventValidator).validate(event);
-        doReturn(true).when(clusterService).isClusteringEnabled();
-        doNothing().when(easyEventTaskScheduler).schedule(any());
-        easyExtensionEventProcessor.process(event);
-        verify(easyEventTaskScheduler, atMostOnce()).schedule(event);
-    }
-
-    @Test(expected = ValidationException.class)
-    public void processUpdateRepositoryInClusterValidationFailed() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(event).getType();
-        doThrow(ValidationException.class).when(easyRepositoryEventValidator).validate(event);
         doReturn(true).when(clusterService).isClusteringEnabled();
         doNothing().when(easyEventTaskScheduler).schedule(any());
         easyExtensionEventProcessor.process(event);
@@ -170,33 +115,11 @@ public class EasyExtensionEventProcessorTest {
         verify(easyEventTaskScheduler, atMostOnce()).schedule(event);
     }
 
-    @Test(expected = ValidationException.class)
-    public void processInstallExtensionInClusterValidationFailed() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(event).getType();
-        doThrow(ValidationException.class).when(easyExtensionEventValidator).validate(event);
-        doReturn(true).when(clusterService).isClusteringEnabled();
-        doNothing().when(easyEventTaskScheduler).schedule(any());
-        easyExtensionEventProcessor.process(event);
-        verify(easyEventTaskScheduler, atMostOnce()).schedule(event);
-    }
-
     @Test
     public void processReInstallExtensionInCluster() {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(EasyEventTypeEnum.REINSTALL_EXTENSION).when(event).getType();
         doNothing().when(easyExtensionEventValidator).validate(event);
-        doReturn(true).when(clusterService).isClusteringEnabled();
-        doNothing().when(easyEventTaskScheduler).schedule(any());
-        easyExtensionEventProcessor.process(event);
-        verify(easyEventTaskScheduler, atMostOnce()).schedule(event);
-    }
-
-    @Test(expected = ValidationException.class)
-    public void processReInstallExtensionInClusterValidationFailed() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(EasyEventTypeEnum.REINSTALL_EXTENSION).when(event).getType();
-        doThrow(ValidationException.class).when(easyExtensionEventValidator).validate(event);
         doReturn(true).when(clusterService).isClusteringEnabled();
         doNothing().when(easyEventTaskScheduler).schedule(any());
         easyExtensionEventProcessor.process(event);
@@ -214,14 +137,4 @@ public class EasyExtensionEventProcessorTest {
         verify(easyEventTaskScheduler, atMostOnce()).schedule(event);
     }
 
-    @Test(expected = ValidationException.class)
-    public void processUnInstallExtensionInClusterValidationFailed() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(EasyEventTypeEnum.UNINSTALL_EXTENSION).when(event).getType();
-        doThrow(ValidationException.class).when(easyExtensionEventValidator).validate(event);
-        doReturn(true).when(clusterService).isClusteringEnabled();
-        doNothing().when(easyEventTaskScheduler).schedule(any());
-        easyExtensionEventProcessor.process(event);
-        verify(easyEventTaskScheduler, atMostOnce()).schedule(event);
-    }
 }

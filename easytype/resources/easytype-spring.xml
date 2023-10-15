@@ -75,14 +75,19 @@
     <bean id="easyTypeExtensionTaskConfigurer" parent="abstractEasyExtensionTaskConfigurer">
         <property name="taskType"
                   value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).EASYTYPE }"/>
-        <property name="applicableForStartup" value="false"/>
-        <property name="applicableForReInstallation" value="false"/>
+        <property name="applicableForStartup" value="true"/>
+        <property name="applicableForInstallation" value="true"/>
+        <property name="applicableForReInstallation" value="true"/>
         <property name="applicableForUnInstallation" value="false"/>
     </bean>
 
     <bean id="easyLoadModelClassesExtensionTaskConfigurer" parent="abstractEasyExtensionTaskConfigurer">
         <property name="taskType"
                   value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).LOADMODELCLASSES }"/>
+        <property name="applicableForStartup" value="true"/>
+        <property name="applicableForInstallation" value="true"/>
+        <property name="applicableForReInstallation" value="true"/>
+        <property name="applicableForUnInstallation" value="false"/>
     </bean>
 
     <bean id="easyExtensionEasyTypeTaskProcessor"

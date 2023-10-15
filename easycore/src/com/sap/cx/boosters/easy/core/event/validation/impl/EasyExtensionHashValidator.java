@@ -35,7 +35,7 @@ public class EasyExtensionHashValidator extends EasyExtensionPrerequisitesValida
                 Map<ExtensionVersionType, String> hash = extension.getHash();
                 String storedInstalledVersionHash = (hash == null) ? null : hash.get(ExtensionVersionType.INSTALLED);
                 if (!Objects.equals(storedInstalledVersionHash, calculatedInstalledVersionHash)) {
-                    throw new ValidationException("Invalidate extension state. It seems unauthorised modification has been done to the extension files at file system.");
+                    throw new ValidationException("Invalid extension state. It seems unauthorised modification has been done to the extension files at file system.");
                 }
             } catch (IOException | NoSuchAlgorithmException exception) {
                 throw new ValidationException("Unable to calculate hash for extension directory.");
