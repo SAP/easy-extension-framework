@@ -11,6 +11,7 @@ import de.hybris.bootstrap.config.ConfigUtil;
 import de.hybris.bootstrap.config.ExtensionInfo;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
+import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.collections.CollectionUtils;
@@ -43,9 +44,9 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
     private EasyCoreHelper easyCoreHelper;
 
     @Before
-    public void setup(){
+    public void setup() {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "local-test-repository"));
-        if(CollectionUtils.isEmpty(repositories)) {
+        if (CollectionUtils.isEmpty(repositories)) {
             EasyLocalRepositoryModel localRepository = modelService.create(EasyLocalRepositoryModel.class);
             localRepository.setCode("local-test-repository");
             localRepository.setName("Local Test Repository");
@@ -74,7 +75,11 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
         Optional<String> extensionPath = ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfosInBuildOrder()
                 .stream().filter(extensionInfo -> EasyCoreConstants.EXTENSIONNAME.equals(extensionInfo.getName()))
                 .map(ExtensionInfo::getExtensionDirectory).map(File::getAbsolutePath).findFirst();
-        return String.format("%s/%s", extensionPath.get(), "resources/easycore/test/repository/providers/local/localrepository");
+        if (extensionPath.isPresent()) {
+            return String.format("%s/%s", extensionPath.get(), "resources/easycore/test/repository/providers/local/localrepository");
+        } else {
+            throw new UnknownIdentifierException("Extension path doesn't exist.");
+        }
     }
 
     @Test
@@ -83,7 +88,7 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        easyLocalRepositoryProvider.validateRepository(repositories.get(0));
+        easyLocalRepositoryProvider.repositoryExists(repositories.get(0));
     }
 
     @Test
@@ -110,9 +115,9 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
     }
 
     @After
-    public void tearDown(){
+    public void tearDown() {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "local-test-repository"));
-        if(CollectionUtils.isNotEmpty(repositories)){
+        if (CollectionUtils.isNotEmpty(repositories)) {
             modelService.removeAll(repositories);
         }
     }

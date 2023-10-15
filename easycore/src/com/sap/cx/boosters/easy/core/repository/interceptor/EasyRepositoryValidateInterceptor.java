@@ -6,7 +6,7 @@ package com.sap.cx.boosters.easy.core.repository.interceptor;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryUnableToConnectInterceptorException;
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryValidationFailedInterceptorException;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
@@ -22,23 +22,23 @@ public class EasyRepositoryValidateInterceptor implements ValidateInterceptor<Ea
     /**
      * The message constant for repository validation failure
      */
-    private static final String GIT_REPOSITORY_VALIDATION_FAILED = "GIT repository (code: %s). validation failed with error [%s]";
+    private static final String GIT_REPOSITORY_VALIDATION_FAILED = "Repository (code: %s). validation failed with error [%s]";
 
     /**
      * The instance of {@link EasyRepositoryService}
      */
     private EasyRepositoryService easyRepositoryService;
 
-    private EasyCoreHelper easyCoreHelper;
+    private EasyConfigurationHelper easyConfigurationHelper;
 
     @Override
     public void onValidate(final EasyRepositoryModel model, final InterceptorContext ctx) throws InterceptorException {
-        if(model instanceof EasyLocalRepositoryModel && easyCoreHelper.isDeployedOnModelT()){
+        if (model instanceof EasyLocalRepositoryModel && easyConfigurationHelper.isDeployedOnModelT()) {
             throw new EasyRepositoryValidationFailedInterceptorException("Local repositories are not supported on SAP Commerce Cloud.");
         }
         try {
             var provider = easyRepositoryService.getRepositoryProvider(model.getItemtype());
-            provider.validateRepository(model);
+            provider.repositoryExists(model);
             model.setValidated(true);
         } catch (EasyCoreException e) {
             throw new EasyRepositoryUnableToConnectInterceptorException(String.format(GIT_REPOSITORY_VALIDATION_FAILED, model.getCode(), e.getMessage()));
@@ -54,7 +54,7 @@ public class EasyRepositoryValidateInterceptor implements ValidateInterceptor<Ea
         this.easyRepositoryService = easyRepositoryService;
     }
 
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
+    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
+        this.easyConfigurationHelper = easyConfigurationHelper;
     }
 }

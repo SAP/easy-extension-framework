@@ -6,9 +6,8 @@ package com.sap.cx.boosters.easy.core.git.impl;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.git.EasyGitService;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jgit.api.*;
@@ -48,9 +47,7 @@ public class DefaultEasyGitService implements EasyGitService {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyGitService.class);
     private static final String REMOTE = "origin";
 
-    private ConfigurationService configurationService;
-
-    private EasyCoreHelper easyCoreHelper;
+    private EasyConfigurationHelper easyConfigurationHelper;
 
     @Override
     public GIT_STATUS pullRepo(@Nonnull final EasyGitRepositoryModel repo) throws EasyCoreException {
@@ -104,7 +101,7 @@ public class DefaultEasyGitService implements EasyGitService {
     }
 
     private String getDestFolder(String repoLocation) {
-        return Path.of(easyCoreHelper.getRepositoryBaseDirectory(), repoLocation).toString();
+        return Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), repoLocation).toString();
     }
 
     /**
@@ -130,11 +127,10 @@ public class DefaultEasyGitService implements EasyGitService {
     /**
      * Returns {@link Git} instance only when contains repository URL is in remote list.
      *
-     * @param repoURL    searched URL in remote urls
-     * @param branch     the branch in the repository
-     * @param destFolder directory where Git repository is looked for
+     * @param repoURL        searched URL in remote urls
+     * @param branch         the branch in the repository
+     * @param destFolder     directory where Git repository is looked for
      * @param authentication the credentials provider
-     *
      * @return returns {@link Git} instance if exists and matches URL from repository URL.
      */
     @Override
@@ -210,8 +206,7 @@ public class DefaultEasyGitService implements EasyGitService {
     }
 
     @Override
-    public GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret)
-            throws EasyCoreException {
+    public GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret) {
         LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
         GIT_STATUS status;
         try {
@@ -248,29 +243,11 @@ public class DefaultEasyGitService implements EasyGitService {
     }
 
     /**
-     * Gets configuration service.
-     *
-     * @return the configuration service
-     */
-    public ConfigurationService getConfigurationService() {
-        return configurationService;
-    }
-
-    /**
-     * Sets configuration service.
-     *
-     * @param configurationService the configuration service
-     */
-    public void setConfigurationService(final ConfigurationService configurationService) {
-        this.configurationService = configurationService;
-    }
-
-    /**
      * Sets easy core helper.
      *
-     * @param easyCoreHelper the easy core helper
+     * @param easyConfigurationHelper the easy core helper
      */
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
+    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
+        this.easyConfigurationHelper = easyConfigurationHelper;
     }
 }
