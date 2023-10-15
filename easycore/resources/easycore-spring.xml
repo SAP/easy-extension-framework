@@ -532,6 +532,8 @@
         <property name="easyLocalEventProcessor" ref="easyLocalEventProcessor"/>
         <property name="easyLocalEventService" ref="easyLocalEventService"/>
         <property name="easyLogger" ref="easyLogger"/>
+        <property name="easyExtensionEventValidator" ref="easyExtensionEventValidator"/>
+        <property name="easyRepositoryEventValidator" ref="easyRepositoryEventValidator" />
     </bean>
 
     <alias name="defaultEasyLocalEventProcessor" alias="easyLocalEventProcessor"/>

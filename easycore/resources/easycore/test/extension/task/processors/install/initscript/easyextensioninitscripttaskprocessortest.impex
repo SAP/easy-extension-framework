@@ -2,11 +2,12 @@ INSERT_UPDATE EasyLocalRepository; code[unique = true]  ; name                 ;
 #% beforeEach: line.put(3, de.hybris.platform.util.Utilities.getPlatformConfig().getExtensionInfo("easycore").getExtensionDirectory().getAbsolutePath() + "/resources/easycore/test/repository/providers/local" + line.get(3))
                                  ; easy-test-repository ; Easy Test Repository ; /localrepository ; /easytestrepository
 
-INSERT_UPDATE EasyExtension; groupId[unique = true]; id[unique = true]; repository(code)[unique = true]; name
-                           ; com.sap.cx.boosters.easy                 ; demo             ; easy-test-repository           ; Demo
+INSERT_UPDATE EasyExtension; groupId[unique = true]   ; id[unique = true]; repository(code)[unique = true]; name
+                           ; com.sap.cx.boosters.easy ; demo             ; easy-test-repository           ; Demo
 
 INSERT_UPDATE Employee; uid[unique = true]
                       ; test-user
+                      ; easyImpExImportTaskTestUser
 
 INSERT_UPDATE EasyEvent; code[unique = true]; repository(code)     ; extension(id, repository(code)); type(code)        ; start[dateformat = 'yyyy-MM-dd HH:mm:ss']; user(uid) ; masterNodeId; masterNodeType; startup
                        ; T00001             ; easy-test-repository ; demo:easy-test-repository      ; INSTALL_EXTENSION ; 2023-10-12 14:00:00                      ; test-user ; 0           ; local         ; false
@@ -16,7 +17,4 @@ INSERT_UPDATE EasyLocalEvent; code[unique = true]; globalEvent(code); start[date
 
 INSERT_UPDATE EasyExtensionTask; localEvent(code)[unique = true]; type(code)[unique = true]
                                ; T00001-0                       ; EXTENSIONCOPY
-                               ; T00001-0                       ; LOADPROPERTIES
-                               ; T00001-0                       ; LOADBEANS
-                               ; T00001-0                       ; IMPEXIMPORT
                                ; T00001-0                       ; INITSCRIPT
