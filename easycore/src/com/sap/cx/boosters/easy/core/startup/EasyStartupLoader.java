@@ -28,7 +28,7 @@ public class EasyStartupLoader {
     private ClusterService clusterService;
 
 
-    public void loadInstalledEasyExtensions() throws MalformedObjectNameException, ReflectionException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
+    public void load() throws MalformedObjectNameException, ReflectionException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
         if (!this.easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()) {
             MBeanServer mBeanServer = MBeanServerFactory.findMBeanServer(null).get(0);
 
@@ -52,7 +52,7 @@ public class EasyStartupLoader {
                     scope.setTenantId(this.tenantService.getCurrentTenantId());
                     scope.setClusterId(this.clusterService.getClusterId());
                     scope.setClusterIslandId(this.clusterService.getClusterIslandId());
-                    eventSender.sendEvent(event);
+                    this.eventSender.sendEvent(event);
                 } else {
                     LOG.warn("Waiting for SAP Commerce Cloud Server startup before reloading easy extensions...");
                 }
