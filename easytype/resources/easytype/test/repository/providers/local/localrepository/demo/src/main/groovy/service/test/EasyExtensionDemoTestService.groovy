@@ -1,4 +1,4 @@
-package easytype.test.repository.providers.local.localrepository.demo.src.main.groovy.service.test
+package service.test
 
 interface EasyExtensionDemoTestService {
 
