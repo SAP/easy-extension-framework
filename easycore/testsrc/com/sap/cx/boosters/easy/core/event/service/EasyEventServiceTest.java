@@ -313,7 +313,4 @@ public class EasyEventServiceTest {
         verify(newEvent, atMostOnce()).setType(EasyEventTypeEnum.UNINSTALL_EXTENSION);
     }
 
-    @Test
-    public void testCreateEvent() {
-    }
 }
