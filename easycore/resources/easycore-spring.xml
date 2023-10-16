@@ -437,7 +437,7 @@
         <property name="clusterService" ref="clusterService"/>
     </bean>
 
-    <bean class="com.sap.cx.boosters.easy.core.event.listener.EasyStartupListener" parent="abstractEventListener">
+    <bean class="com.sap.cx.boosters.easy.core.event.listener.EasyReloadExtensionsListener" parent="abstractEventListener">
         <property name="userService" ref="userService"/>
         <property name="easyEventProcessor" ref="easyEventProcessor"/>
         <property name="easyExtensionService" ref="easyExtensionService"/>
@@ -735,5 +735,8 @@
         </entry>
     </util:map>
 
+    <bean class="com.sap.cx.boosters.easy.core.initialization.listener.EasyInitializationEventListener" parent="abstractEventListener">
+        <property name="eventService" ref="eventService" />
+    </bean>
 
 </beans>

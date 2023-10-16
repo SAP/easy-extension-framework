@@ -1,10 +1,12 @@
 package com.sap.cx.boosters.easy.core.attribute.handler;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang.BooleanUtils;
 
 import java.util.Collection;
 
@@ -28,10 +30,18 @@ public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<
             return EasyEventStatusType.WARNING;
         }
 
-        if (null!= model.getClusterSizeOnEventCreation() && model.getClusterSizeOnEventCreation() != localEvents.size()) {
+        if (this.shouldCheckForCluster(model) && null != model.getClusterSizeOnEventCreation() && model.getClusterSizeOnEventCreation() != localEvents.size()) {
             return EasyEventStatusType.RUNNING;
         }
         return EasyEventStatusType.SUCCESS;
+    }
+
+    private boolean shouldCheckForCluster(EasyEventModel event) {
+        if (event.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+            return false;
+        } else {
+            return !BooleanUtils.isTrue(event.getStartup());
+        }
     }
 
     @Override
