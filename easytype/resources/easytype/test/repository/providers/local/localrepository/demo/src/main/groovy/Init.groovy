@@ -1,10 +1,9 @@
-package easytype.test.repository.providers.local.localrepository.demo.src.main.groovy
 
 import org.slf4j.LoggerFactory
 
-LOG = LoggerFactory.getLogger("demo");
+LOG = LoggerFactory.getLogger('demo')
 
-LOG.info("Init started ...");
+LOG.info('Init started ...')
 
 def userService = spring.getBean('userService')
 
@@ -16,4 +15,4 @@ def modelService = spring.getBean('modelService')
 
 modelService.save(user)
 
-LOG.info("Init completed...");
+LOG.info('Init completed...')

@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
+import org.apache.commons.lang.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
@@ -29,7 +30,7 @@ public class DefaultEasyExtensionTaskConfigurer implements EasyExtensionTaskConf
 
     private boolean applicableForUnInstallation;
 
-    private ConfigurationService configurationService;
+    protected ConfigurationService configurationService;
 
     /**
      * configures the task for the local event
@@ -43,7 +44,7 @@ public class DefaultEasyExtensionTaskConfigurer implements EasyExtensionTaskConf
             throw new EasyExtensionTaskConfigurationException("task not enabled.");
         }
 
-        if (event.getGlobalEvent().getStartup() && !applicableForStartup) {
+        if (BooleanUtils.isTrue(event.getGlobalEvent().getStartup()) && !applicableForStartup) {
             throw new EasyExtensionTaskConfigurationException("task not applicable for startup.");
         }
 

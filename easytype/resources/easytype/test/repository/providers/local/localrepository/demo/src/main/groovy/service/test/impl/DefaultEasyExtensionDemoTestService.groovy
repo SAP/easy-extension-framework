@@ -1,12 +1,12 @@
-package easytype.test.repository.providers.local.localrepository.demo.src.main.groovy.service.test.impl
+package service.test.impl
 
-import easytype.test.repository.providers.local.localrepository.demo.src.main.groovy.service.test.EasyExtensionDemoTestService
+import service.test.EasyExtensionDemoTestService
 
 class DefaultEasyExtensionDemoTestService implements EasyExtensionDemoTestService{
 
     @Override
     String getMessage(){
-        return "hello Demo";
+        return 'hello Demo'
     }
 
 }
