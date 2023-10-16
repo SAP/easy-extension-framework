@@ -42,6 +42,18 @@ public class EasyEventStatusAttributeHandlerTest {
     }
 
     @Test
+    public void getStartup() {
+        EasyEventModel event = mock(EasyEventModel.class);
+        EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
+        given(event.getLocalEvents()).willReturn(List.of(localEvent));
+        given(event.getStartup()).willReturn(Boolean.TRUE);
+        given(event.getClusterSizeOnEventCreation()).willReturn(2);
+        given(localEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+
+        assertEquals(EasyEventStatusType.SUCCESS, easyEventStatusAttributeHandler.get(event));
+    }
+
+    @Test
     public void getHasRunningTasks() {
         EasyEventModel event = mock(EasyEventModel.class);
         EasyLocalEventModel event1 = mock(EasyLocalEventModel.class);

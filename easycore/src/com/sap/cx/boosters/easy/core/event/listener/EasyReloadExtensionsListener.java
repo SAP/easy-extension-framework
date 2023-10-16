@@ -14,9 +14,9 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-public class EasyStartupListener extends AbstractEventListener<EasyStartupEvent> {
+public class EasyReloadExtensionsListener extends AbstractEventListener<EasyStartupEvent> {
 
-    private static final Logger LOG = LoggerFactory.getLogger(EasyStartupListener.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyReloadExtensionsListener.class);
 
     private EasyConfigurationHelper easyConfigurationHelper;
 
