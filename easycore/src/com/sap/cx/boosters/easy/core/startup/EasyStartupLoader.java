@@ -27,6 +27,8 @@ public class EasyStartupLoader {
 
     private ClusterService clusterService;
 
+    private boolean activateMasterTenant = true;
+
 
     public void load() throws MalformedObjectNameException, ReflectionException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
         if (!this.easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()) {
@@ -41,8 +43,10 @@ public class EasyStartupLoader {
                 if (server.getState() == LifecycleState.STARTED) {
                     LOG.info("SAP Commerce Cloud Server is started. Reloading easy extensions...");
                     this.easyStartupLoadingStatusHolder.setEasyStartupLoadExecuted(true);
-                    Registry.activateMasterTenant();
-                    JaloSession.getCurrentSession().activate();
+                    if(activateMasterTenant) {
+                        Registry.activateMasterTenant();
+                        JaloSession.getCurrentSession().activate();
+                    }
                     EasyStartupEvent event = new EasyStartupEvent();
                     EventScope scope = event.getScope();
                     if (scope == null) {
@@ -74,5 +78,9 @@ public class EasyStartupLoader {
 
     public void setClusterService(ClusterService clusterService) {
         this.clusterService = clusterService;
+    }
+
+    public void setActivateMasterTenant(boolean activateMasterTenant) {
+        this.activateMasterTenant = activateMasterTenant;
     }
 }
