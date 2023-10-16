@@ -80,7 +80,6 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
                 }
             }
         } catch (MultipleCompilationErrorsException exception) {
-            LOG.error("Groovy compilation error occurred while loading beans for easy extension '{}'", extension.getId(), exception);
             throw new EasyExtensionTaskProcessingException("Groovy compilation error occurred", exception);
         }
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executed load beans task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));

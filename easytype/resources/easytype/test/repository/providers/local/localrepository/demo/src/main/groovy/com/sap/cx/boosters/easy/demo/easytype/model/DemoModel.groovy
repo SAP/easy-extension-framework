@@ -5,11 +5,11 @@ import de.hybris.platform.core.model.ItemModel
 import de.hybris.platform.servicelayer.model.ItemModelContext
 
 class DemoModel extends ItemModel{
-    public static final String _TYPECODE = "Demo";
+    public static final String _TYPECODE = 'Demo'
 
-    public static final String CODE = "code"
+    public static final String CODE = 'code'
 
-    public static final String MESSAGE = "message"
+    public static final String MESSAGE = 'message'
 
     DemoModel(){
         super()
