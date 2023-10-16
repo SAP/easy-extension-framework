@@ -38,6 +38,7 @@
             <value code="INITSCRIPT"/>
             <value code="SYNCHRONIZEWITHBLOBSTORAGE"/>
             <value code="VERSIONUPDATE"/>
+            <value code="UNLOADPROPERTIES"/>
         </enumtype>
     </enumtypes>
 
