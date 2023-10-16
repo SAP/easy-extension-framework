@@ -1,2 +1,2 @@
 
-println('Executing easy beans')
+// Nothing required to implement
