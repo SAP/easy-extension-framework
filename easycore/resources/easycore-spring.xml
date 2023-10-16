@@ -447,7 +447,7 @@
     </bean>
 
     <task:scheduled-tasks>
-        <task:scheduled ref="easyStartupLoader" method="loadInstalledEasyExtensions" fixed-rate="30000"/>
+        <task:scheduled ref="easyStartupLoader" method="load" fixed-rate="30000"/>
     </task:scheduled-tasks>
 
     <alias name="defaultEasyEventTaskScheduler" alias="easyEventTaskScheduler"/>

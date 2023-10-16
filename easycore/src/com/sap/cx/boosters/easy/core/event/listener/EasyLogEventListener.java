@@ -111,17 +111,7 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
             eventLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
         }
 
-        EasyExtensionTaskType taskType = event.getTask();
-
-        if (!eventLogs.containsKey(taskType)) {
-            EasyTaskLogData taskLogData = new EasyTaskLogData();
-            taskLogData.setStartedAt(DATE_FORMAT.format(new Date()));
-            taskLogData.setStatus(EasyEventStatusType.RUNNING.getCode());
-            taskLogData.setLogs(new LinkedList<>());
-            eventLogs.put(taskType, taskLogData);
-        }
-
-        EasyTaskLogData taskLogData = eventLogs.get(taskType);
+        EasyTaskLogData taskLogData = eventLogs.computeIfAbsent(event.getTask(), this::createTaskLogData);
         if (event.getTaskStatus() == EasyEventStatusType.SUCCESS) {
             if (EasyEventStatusType.RUNNING.getCode().equals(taskLogData.getStatus())) {
                 taskLogData.setStatus(EasyEventStatusType.SUCCESS.getCode());
@@ -145,6 +135,14 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
 
         localEvent.setLogs(mapper.writeValueAsString(eventLogs));
         modelService.save(localEvent);
+    }
+
+    private EasyTaskLogData createTaskLogData(EasyExtensionTaskType taskType) {
+        EasyTaskLogData taskLogData = new EasyTaskLogData();
+        taskLogData.setStartedAt(DATE_FORMAT.format(new Date()));
+        taskLogData.setStatus(EasyEventStatusType.RUNNING.getCode());
+        taskLogData.setLogs(new LinkedList<>());
+        return taskLogData;
     }
 
     private String formatInfoMessage(String message) {
