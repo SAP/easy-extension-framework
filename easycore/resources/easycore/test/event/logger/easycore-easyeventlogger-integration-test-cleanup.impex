@@ -1,3 +1,4 @@
+
 UPDATE EasyExtension; id[unique = true]; repository(code)[unique = true]; installed
                     ; demo             ; easy-test-repository           ; false
 
