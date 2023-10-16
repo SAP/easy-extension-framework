@@ -1,7 +1,6 @@
 package com.sap.cx.boosters.easy.core.startup;
 
 import de.hybris.bootstrap.annotations.UnitTest;
-import de.hybris.platform.jalo.JaloSession;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventSender;
 import de.hybris.platform.servicelayer.tenant.TenantService;
@@ -47,6 +46,7 @@ public class EasyStartupLoaderTest {
     @Before
     public void setUp() throws Exception {
         loader = new EasyStartupLoader();
+        loader.setActivateMasterTenant(false);
         openMocks(this).close();
     }
 
@@ -97,12 +97,6 @@ public class EasyStartupLoaderTest {
         Server server = mock(Server.class);
         doReturn(server).when(mBeanServer).getAttribute(any(), any());
         doReturn(LifecycleState.STARTED).when(server).getState();
-
-        JaloSession session = mock(JaloSession.class);
-        doNothing().when(session).activate();
-        try (MockedStatic<JaloSession> mockedJaloSession = mockStatic(JaloSession.class)) {
-            mockedJaloSession.when(JaloSession::getCurrentSession).thenReturn(session);
-        }
 
         doReturn("junit").when(tenantService).getCurrentTenantId();
         doReturn(0).when(clusterService).getClusterId();
