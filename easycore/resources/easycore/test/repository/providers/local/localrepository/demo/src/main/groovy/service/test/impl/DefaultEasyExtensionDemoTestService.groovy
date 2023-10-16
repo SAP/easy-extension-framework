@@ -6,7 +6,7 @@ class DefaultEasyExtensionDemoTestService implements EasyExtensionDemoTestServic
 
     @Override
     String getMessage(){
-        return "hello Demo";
+        return 'hello Demo'
     }
 
 }
