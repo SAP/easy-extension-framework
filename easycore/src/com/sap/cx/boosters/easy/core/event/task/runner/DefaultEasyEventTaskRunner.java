@@ -82,6 +82,7 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
             }
         }
         modelService.save(event);
+        modelService.refresh(event);
     }
 
     /**

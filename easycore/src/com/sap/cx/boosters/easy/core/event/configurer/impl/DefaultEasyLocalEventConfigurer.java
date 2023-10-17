@@ -26,8 +26,6 @@ public class DefaultEasyLocalEventConfigurer implements EasyLocalEventConfigurer
     public void configure(EasyLocalEventModel localEvent) {
         validateParameterNotNull(localEvent, "local event can not be null");
         validateParameterNotNull(localEvent.getGlobalEvent(), "local event must belong to a global event.");
-        validateParameterNotNull(localEvent.getGlobalEvent().getMasterNodeType(), "local event must belong to a global event that has a master node type assigned.");
-        validateParameterNotNull(localEvent.getGlobalEvent().getType(), "local event must belong to a global event that has an event type assigned.");
         this.preConfigure(localEvent);
         if (localEvent.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
             this.configureForUpdateRepository(localEvent);
