@@ -7,7 +7,8 @@
   ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
   --%>
 
-<html>
+<!DOCTYPE html>
+<html lang="en" xml:lang="en">
 <head>
     <title><spring:message text="${pageTitle}"/></title>
 
@@ -49,7 +50,7 @@
                 </ul>
                 <hr />
                 <hac:note>
-                    For more information please refer to the <a href="https://sap.github.io/easy-extension-framework/" target="_blank">Easy Extension Framework</a> documentation.
+                    For more information please refer to the <a href="https://sap.github.io/easy-extension-framework/" target="_blank" rel="noopener">Easy Extension Framework</a> documentation.
                 </hac:note>
             </div>
         </div>

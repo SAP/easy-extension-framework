@@ -21,83 +21,66 @@ public class EasyExtensionInitScriptConfigurerIntegrationTest extends Servicelay
 
     @Test
     public void configureForStartup() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("local");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, true));
+        EasyLocalEventModel localEvent = configureEvent("T00001-0", "local", EasyEventTypeEnum.REINSTALL_EXTENSION, true);
 
         assertEquals(EasyExtensionTaskType.INITSCRIPT, easyInitScriptExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
     @Test
     public void configureForReinstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("local");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, false));
+        EasyLocalEventModel localEvent = configureEvent("T00001-0", null, EasyEventTypeEnum.REINSTALL_EXTENSION, false);
         assertEquals(EasyExtensionTaskType.INITSCRIPT, easyInitScriptExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
     @Test(expected = EasyExtensionTaskConfigurationException.class)
     public void configureForUninstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.UNINSTALL_EXTENSION, false));
+        EasyLocalEventModel localEvent = configureEvent("T00001-0", null, EasyEventTypeEnum.UNINSTALL_EXTENSION, false);
         easyInitScriptExtensionTaskConfigurer.configure(localEvent);
     }
 
     @Test
     public void configureForInstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("local");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
+        EasyLocalEventModel localEvent = configureEvent("T00001-0", "local", EasyEventTypeEnum.INSTALL_EXTENSION, false);
         assertEquals(EasyExtensionTaskType.INITSCRIPT, easyInitScriptExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
     @Test
     public void configureForBackoffice_Reinstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-1");
-        localEvent.setNodeType("backoffice");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, false));
+        EasyLocalEventModel localEvent = configureEvent("T00001-1", "backoffice", EasyEventTypeEnum.REINSTALL_EXTENSION, false);
         assertEquals(EasyExtensionTaskType.INITSCRIPT, easyInitScriptExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
     @Test
     public void configureForApi() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("api");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
+        EasyLocalEventModel localEvent = configureEvent("T00001-0", "api", EasyEventTypeEnum.INSTALL_EXTENSION, false);
         assertEquals(EasyExtensionTaskType.INITSCRIPT, easyInitScriptExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
     @Test
     public void configureForApi_Reinstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("api");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, false));
+        EasyLocalEventModel localEvent = configureEvent("T00001-0", "api", EasyEventTypeEnum.REINSTALL_EXTENSION, false);
         assertEquals(EasyExtensionTaskType.INITSCRIPT, easyInitScriptExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
     @Test
     public void configureForAccStorefront() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-2");
-        localEvent.setNodeType("accstorefront");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
+        EasyLocalEventModel localEvent = configureEvent("T00001-2", "accstorefront", EasyEventTypeEnum.INSTALL_EXTENSION, false);
+
         assertEquals(EasyExtensionTaskType.INITSCRIPT, easyInitScriptExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
     @Test
     public void configureForAccStorefront_Reinstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-2");
-        localEvent.setNodeType("accstorefront");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, false));
+        EasyLocalEventModel localEvent = configureEvent("T00001-2", "accstorefront", EasyEventTypeEnum.REINSTALL_EXTENSION, false);
         assertEquals(EasyExtensionTaskType.INITSCRIPT, easyInitScriptExtensionTaskConfigurer.configure(localEvent).getType());
+    }
+
+    private EasyLocalEventModel configureEvent(String code, String nodeType, EasyEventTypeEnum eventType, boolean startup) {
+        EasyLocalEventModel localEvent = new EasyLocalEventModel();
+        localEvent.setCode(code);
+        localEvent.setNodeType(nodeType);
+        localEvent.setGlobalEvent(getGlobalEventByType(eventType, startup));
+        return localEvent;
     }
 
     private EasyEventModel getGlobalEventByType(EasyEventTypeEnum type, boolean startup) {

@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.git.EasyGitService;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
+import de.hybris.platform.util.Utilities;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jgit.api.*;
@@ -210,7 +211,7 @@ public class DefaultEasyGitService implements EasyGitService {
         LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
         GIT_STATUS status;
         try {
-            final File validationsDirectory = Files.createTempDirectory("gitValidations").toFile();
+            final File validationsDirectory = Files.createTempDirectory(Utilities.getPlatformTempDir().toPath(), "gitValidations").toFile();
 
             Repository tempLocalRepository = FileRepositoryBuilder.create(validationsDirectory);
 

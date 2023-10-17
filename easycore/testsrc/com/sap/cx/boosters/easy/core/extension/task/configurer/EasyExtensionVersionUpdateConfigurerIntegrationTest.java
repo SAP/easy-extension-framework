@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.junit.Test;
 
 import javax.annotation.Resource;
@@ -18,6 +19,9 @@ public class EasyExtensionVersionUpdateConfigurerIntegrationTest extends Service
 
     @Resource
     private EasyExtensionTaskConfigurer easyVersionUpdateExtensionTaskConfigurer;
+
+    @Resource
+    private ConfigurationService configurationService;
 
     @Test(expected = EasyExtensionTaskConfigurationException.class)
     public void configureForStartup() throws EasyExtensionTaskConfigurationException {
@@ -60,7 +64,7 @@ public class EasyExtensionVersionUpdateConfigurerIntegrationTest extends Service
     public void configureForInstallOnBackgroundProcessing() throws EasyExtensionTaskConfigurationException {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-3");
-        localEvent.setNodeType("backgroundProcessing");
+        localEvent.setNodeType(configurationService.getConfiguration().getString("easy.master.nodegroup"));
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
         assertEquals(EasyExtensionTaskType.VERSIONUPDATE, easyVersionUpdateExtensionTaskConfigurer.configure(localEvent).getType());
     }
@@ -69,26 +73,26 @@ public class EasyExtensionVersionUpdateConfigurerIntegrationTest extends Service
     public void configureForUninstallOnBackgroundProcessing() throws EasyExtensionTaskConfigurationException {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-3");
-        localEvent.setNodeType("backgroundProcessing");
+        localEvent.setNodeType(configurationService.getConfiguration().getString("easy.master.nodegroup"));
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.UNINSTALL_EXTENSION, false));
         assertEquals(EasyExtensionTaskType.VERSIONUPDATE, easyVersionUpdateExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
     @Test(expected = EasyExtensionTaskConfigurationException.class)
     public void configureForInstallOnBackoffice() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-1");
-        localEvent.setNodeType("backoffice");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
-        easyVersionUpdateExtensionTaskConfigurer.configure(localEvent);
+        configureForBackoffice(EasyEventTypeEnum.INSTALL_EXTENSION);
     }
 
     @Test(expected = EasyExtensionTaskConfigurationException.class)
     public void configureForUnInstallOnBackoffice() throws EasyExtensionTaskConfigurationException {
+        configureForBackoffice(EasyEventTypeEnum.UNINSTALL_EXTENSION);
+    }
+
+    private void configureForBackoffice(EasyEventTypeEnum eventType) throws EasyExtensionTaskConfigurationException {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-1");
         localEvent.setNodeType("backoffice");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.UNINSTALL_EXTENSION, false));
+        localEvent.setGlobalEvent(getGlobalEventByType(eventType, false));
         easyVersionUpdateExtensionTaskConfigurer.configure(localEvent);
     }
 
