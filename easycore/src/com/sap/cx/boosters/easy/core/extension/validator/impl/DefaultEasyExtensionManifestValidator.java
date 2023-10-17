@@ -6,6 +6,7 @@ import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion;
 import com.networknt.schema.ValidationMessage;
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.extension.validator.EasyExtensionManifestValidator;
 import org.apache.commons.collections4.CollectionUtils;
 
@@ -20,8 +21,8 @@ public class DefaultEasyExtensionManifestValidator implements EasyExtensionManif
     @Override
     public void validate(Path path) throws ValidationException {
         validateParameterNotNullStandardMessage("path", path);
-
-        if (!path.toFile().exists()) {
+        Path easyJSONFilePath = Path.of(path.toString(), EasyCoreConstants.EASY_JSON_FILENAME);
+        if (!easyJSONFilePath.toFile().exists()) {
             throw new ValidationException("Extension manifest 'easy.json' not found at path specified.");
         }
 
@@ -29,7 +30,7 @@ public class DefaultEasyExtensionManifestValidator implements EasyExtensionManif
         JsonSchema jsonSchema = factory.getSchema(getClass().getResourceAsStream("/schema/easy-extension-schema.json"));
         ObjectMapper mapper = new ObjectMapper();
         try {
-            JsonNode jsonNode = mapper.readTree(path.toFile());
+            JsonNode jsonNode = mapper.readTree(easyJSONFilePath.toFile());
             Set<ValidationMessage> errors = jsonSchema.validate(jsonNode);
             if (CollectionUtils.isNotEmpty(errors)) {
                 StringBuilder errorMessageBuilder = new StringBuilder("The extension manifest 'easy.json' is not valid. Errors are: ");
