@@ -65,7 +65,7 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
     private void setNodeInfo(EasyEventModel event) {
         if (clusterService.isClusteringEnabled()) {
             // No need to set node info for event in cluster for startup as it will be set on master node by task engine
-            if (BooleanUtils.isTrue(event.getStartup())) {
+            if (!BooleanUtils.isTrue(event.getStartup())) {
                 event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
                 Collection<String> clusterGroups = clusterService.getClusterGroups();
                 event.setMasterNodeType(clusterGroups.stream().filter(masterNodeGroup::equals).findFirst().orElse(clusterGroups.stream().findFirst().orElse("unknown")));
