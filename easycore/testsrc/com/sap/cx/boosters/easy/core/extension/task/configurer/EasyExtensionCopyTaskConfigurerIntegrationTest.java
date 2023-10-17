@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.junit.Test;
 
 import javax.annotation.Resource;
@@ -18,6 +19,9 @@ public class EasyExtensionCopyTaskConfigurerIntegrationTest extends Servicelayer
 
     @Resource
     private EasyExtensionTaskConfigurer easyCopyExtensionTaskConfigurer;
+
+    @Resource
+    private ConfigurationService configurationService;
 
     @Test(expected = EasyExtensionTaskConfigurationException.class)
     public void configureForStartup() throws EasyExtensionTaskConfigurationException {
@@ -60,7 +64,7 @@ public class EasyExtensionCopyTaskConfigurerIntegrationTest extends Servicelayer
     public void configureForInstallOnBackgroundProcessing() throws EasyExtensionTaskConfigurationException {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-3");
-        localEvent.setNodeType("backgroundProcessing");
+        localEvent.setNodeType(configurationService.getConfiguration().getString("easy.master.nodegroup"));
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
         assertEquals(EasyExtensionTaskType.EXTENSIONCOPY, easyCopyExtensionTaskConfigurer.configure(localEvent).getType());
     }
