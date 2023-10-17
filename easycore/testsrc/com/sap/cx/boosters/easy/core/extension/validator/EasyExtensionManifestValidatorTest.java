@@ -24,21 +24,21 @@ public class EasyExtensionManifestValidatorTest {
 
     @Test
     public void validate() {
-        URL filePath = Objects.requireNonNull(getClass().getResource("/easycore/test/extension/validator/valid/easy.json"));
+        URL filePath = Objects.requireNonNull(getClass().getResource("/easycore/test/extension/validator/valid"));
         assertNotNull(filePath);
         validator.validate(Path.of(filePath.getFile()));
     }
 
     @Test(expected = ValidationException.class)
     public void validateMissingId() {
-        URL filePath = Objects.requireNonNull(getClass().getResource("/easycore/test/extension/validator/invalid/easy-missing-id.json"));
+        URL filePath = Objects.requireNonNull(getClass().getResource("/easycore/test/extension/validator/invalid-id"));
         assertNotNull(filePath);
         validator.validate(Path.of(filePath.getFile()));
     }
 
     @Test(expected = ValidationException.class)
     public void validateMissingGroupId() {
-        URL filePath = Objects.requireNonNull(getClass().getResource("/easycore/test/extension/validator/invalid/easy-missing-id.json"));
+        URL filePath = Objects.requireNonNull(getClass().getResource("/easycore/test/extension/validator/invalid-groupid"));
         assertNotNull(filePath);
         validator.validate(Path.of(filePath.getFile()));
     }

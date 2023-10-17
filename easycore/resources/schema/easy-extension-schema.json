@@ -15,7 +15,7 @@
       "type": "string"
     },
     "easyVersion": {
-      "type": "string"
+      "type": ["object", "string"]
     },
     "groovyMainPath": {
       "type": "string"
@@ -51,7 +51,7 @@
       "type": "string"
     },
     "version": {
-      "type": "string"
+      "type": ["object", "string"]
     }
   },
   "required": [
