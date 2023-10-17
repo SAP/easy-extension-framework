@@ -82,6 +82,7 @@
                   value="#{configurationService.configuration.getBoolean('easy.checkhash.repository.enabled', true)}"/>
         <property name="easyExtensionCheckHashEnabled"
                   value="#{configurationService.configuration.getBoolean('easy.checkhash.extension.enabled', true)}"/>
+        <property name="easyExtensionManifestValidator" ref="easyExtensionManifestValidator" />
     </bean>
 
     <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
@@ -462,6 +463,10 @@
         <property name="easyEventTaskRunnerBeanId" value="easyEventTaskRunner"/>
     </bean>
 
+    <alias name="defaultEasyExtensionManifestValidator" alias="easyExtensionManifestValidator"/>
+    <bean id="defaultEasyExtensionManifestValidator"
+          class="com.sap.cx.boosters.easy.core.extension.validator.impl.DefaultEasyExtensionManifestValidator"/>
+
     <alias name="defaultEasyEventTaskRunner" alias="easyEventTaskRunner"/>
     <bean id="defaultEasyEventTaskRunner"
           class="com.sap.cx.boosters.easy.core.event.task.runner.DefaultEasyEventTaskRunner">
@@ -527,15 +532,10 @@
           class="com.sap.cx.boosters.easy.core.event.validation.impl.EasyRepositoryCheckoutStatusValidator"
           parent="defaultEasyRepositoryHashValidator"/>
 
-    <alias name="defaultEasyExtensionCompatibilityValidator" alias="easyExtensionCompatibilityValidator"/>
-    <bean id="defaultEasyExtensionCompatibilityValidator"
-          class="com.sap.cx.boosters.easy.core.event.validation.impl.EasyExtensionCompatibilityValidator"
-          parent="easyRepositoryCheckoutStatusValidator"/>
-
     <alias name="defaultEasyExtensionPrerequisitesValidator" alias="easyExtensionPrerequisitesValidator"/>
     <bean id="defaultEasyExtensionPrerequisitesValidator"
           class="com.sap.cx.boosters.easy.core.event.validation.impl.EasyExtensionPrerequisitesValidator"
-          parent="defaultEasyExtensionCompatibilityValidator">
+          parent="defaultEasyRepositoryCheckoutStatusValidator">
         <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
     </bean>
 

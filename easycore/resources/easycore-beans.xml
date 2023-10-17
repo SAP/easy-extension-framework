@@ -113,19 +113,19 @@
 		<annotations>@JsonIgnoreProperties(ignoreUnknown = true)</annotations>
 		<property name="groupId" type="String" equals="true">
 			<description>Group identifier of an easy extension.</description>
-			<annotations>@JsonProperty(value="groupId", index=1)</annotations>
+			<annotations>@JsonProperty(value="groupId", required=true, index=1)</annotations>
 		</property>
 		<property name="id" type="String" equals="true">
 			<description>Identifier of an easy extension.</description>
-			<annotations>@JsonProperty(value="id", index=2, required = true)</annotations>
+			<annotations>@JsonProperty(value="id", required=true, index=2)</annotations>
 		</property>
 		<property name="version" type="Object" equals="true">
 			<description>The version for the extension.</description>
-			<annotations>@JsonProperty(value="version", index=3, required = true)</annotations>
+			<annotations>@JsonProperty(value="version", required=true, index=3)</annotations>
 		</property>
 		<property name="easyVersion" type="Object" equals="true">
 			<description>The easy version the extension built on.</description>
-			<annotations>@JsonProperty(value="easyVersion", index=4)</annotations>
+			<annotations>@JsonProperty(value="easyVersion", required=true, index=4)</annotations>
 		</property>
 		<property name="revision" type="Object" equals="true">
 			<description>The easy version the extension built on.</description>
@@ -133,7 +133,7 @@
 		</property>
 		<property name="name" type="String" equals="true">
 			<description>Name of the easy extension.</description>
-			<annotations>@JsonProperty(value="name", index=6)</annotations>
+			<annotations>@JsonProperty(value="name", required=true, index=6)</annotations>
 		</property>
 
 		<property name="thumbnail" type="String" equals="true">
