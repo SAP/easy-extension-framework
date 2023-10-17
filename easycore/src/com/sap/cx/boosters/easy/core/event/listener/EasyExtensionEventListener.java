@@ -56,6 +56,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         LOG.info("Processing event '{}' ", event.getEventId());
 
         EasyEventModel easyEvent = getEvent(event.getEventId());
+
         EasyLocalEventModel localEvent = easyLocalEventService.createEvent(easyEvent);
         try {
             LOG.info("Processing local event '{}' ", localEvent.getCode());
