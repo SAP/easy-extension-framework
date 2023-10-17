@@ -342,7 +342,7 @@
         <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
         <property name="forwardSyncNodeTypes">
             <util:list value-type="java.lang.String">
-                <value>backgroundProcessing</value>
+                <value>integration</value>
                 <value>local</value>
             </util:list>
         </property>
@@ -457,6 +457,9 @@
           class="com.sap.cx.boosters.easy.core.event.task.scheduler.impl.DefaultEasyEventTaskScheduler">
         <property name="modelService" ref="modelService"/>
         <property name="taskService" ref="taskService"/>
+        <property name="masterNodeGroup"
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
+        <property name="easyEventTaskRunnerBeanId" value="easyEventTaskRunner"/>
     </bean>
 
     <alias name="defaultEasyEventTaskRunner" alias="easyEventTaskRunner"/>
@@ -469,7 +472,7 @@
         <property name="clusterService" ref="clusterService"/>
         <property name="easyLogger" ref="easyLogger"/>
         <property name="masterNodeGroup"
-                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'backgroundProcessing')}"/>
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
     </bean>
 
     <alias name="defaultEasyEventService" alias="easyEventService"/>
@@ -486,7 +489,7 @@
         <property name="clusterService" ref="clusterService"/>
         <property name="easyEventIdGenerator" ref="easyEventIdGenerator"/>
         <property name="masterNodeGroup"
-                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'backgroundProcessing')}"/>
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
         <property name="userService" ref="userService"/>
     </bean>
 
@@ -503,7 +506,7 @@
           class="com.sap.cx.boosters.easy.core.event.configurer.impl.DefaultEasyLocalEventConfigurer">
         <property name="clusterService" ref="clusterService"/>
         <property name="masterNodeGroup"
-                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'backgroundProcessing')}"/>
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
     </bean>
 
     <bean id="abstractEasyEventValidator"
@@ -553,7 +556,7 @@
         <property name="easyLogger" ref="easyLogger"/>
         <property name="modelService" ref="modelService"/>
         <property name="masterNodeGroup"
-                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'backgroundProcessing')}"/>
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
     </bean>
 
     <alias name="defaultEasyLocalEventProcessor" alias="easyLocalEventProcessor"/>
@@ -583,7 +586,7 @@
         <property name="applicableForUnInstallation" value="false"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>backgroundProcessing</value>
+                <value>integration</value>
                 <value>local</value>
             </list>
         </property>
@@ -624,7 +627,7 @@
         <property name="applicableForUnInstallation" value="true"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>backgroundProcessing</value>
+                <value>integration</value>
                 <value>local</value>
             </list>
         </property>
@@ -656,7 +659,7 @@
         <property name="applicableForUnInstallation" value="true"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>backgroundProcessing</value>
+                <value>integration</value>
                 <value>local</value>
             </list>
         </property>

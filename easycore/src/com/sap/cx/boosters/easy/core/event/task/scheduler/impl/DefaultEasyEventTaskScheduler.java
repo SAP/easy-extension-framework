@@ -14,13 +14,17 @@ public class DefaultEasyEventTaskScheduler implements EasyEventTaskScheduler {
 
     private ModelService modelService;
 
+    private String easyEventTaskRunnerBeanId;
+
+    private String masterNodeGroup;
+
     @Override
     public void schedule(EasyEventModel easyEvent) {
             TaskModel task = modelService.create(TaskModel.class);
             task.setContextItem(easyEvent);
             task.setExecutionDate(new Date());
-            task.setRunnerBean("easyEventTaskRunner");
-            task.setNodeGroup("backgroundProcessing");
+            task.setRunnerBean(easyEventTaskRunnerBeanId);
+            task.setNodeGroup(masterNodeGroup);
             taskService.scheduleTask(task);
     }
 
@@ -31,5 +35,13 @@ public class DefaultEasyEventTaskScheduler implements EasyEventTaskScheduler {
 
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
+    }
+
+    public void setEasyEventTaskRunnerBeanId(String easyEventTaskRunnerBeanId) {
+        this.easyEventTaskRunnerBeanId = easyEventTaskRunnerBeanId;
+    }
+
+    public void setMasterNodeGroup(String masterNodeGroup) {
+        this.masterNodeGroup = masterNodeGroup;
     }
 }
