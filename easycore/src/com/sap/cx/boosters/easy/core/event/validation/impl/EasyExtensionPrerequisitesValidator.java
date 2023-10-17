@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class EasyExtensionPrerequisitesValidator extends EasyExtensionCompatibilityValidator {
+public class EasyExtensionPrerequisitesValidator extends EasyRepositoryCheckoutStatusValidator {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionPrerequisitesValidator.class);
 
@@ -26,6 +26,12 @@ public class EasyExtensionPrerequisitesValidator extends EasyExtensionCompatibil
     protected void validateEvent(EasyEventModel easyEvent) {
         super.validateEvent(easyEvent);
         if (EasyEventTypeEnum.INSTALL_EXTENSION == easyEvent.getType()) {
+            LOG.debug("Validating easy extension compatibility for event '{}'", easyEvent.getCode());
+            if (!easyCoreHelper.isSupportedEasyVersion(easyEvent.getExtension().getEasyVersion())) {
+                throw new ValidationException("Easy extension is not compatible with installed easy version.");
+            }
+            LOG.debug("Validated easy extension compatibility for event '{}'", easyEvent.getCode());
+
             LOG.debug("Validating easy extension installation prerequisites for event '{}'", easyEvent.getCode());
             EasyExtensionModel extension = easyEvent.getExtension();
             this.validateEasyExtensionsDependencies(extension);

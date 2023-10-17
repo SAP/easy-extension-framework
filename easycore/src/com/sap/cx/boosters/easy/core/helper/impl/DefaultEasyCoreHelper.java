@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.extension.validator.EasyExtensionManifestValidator;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -24,6 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.DigestUtils;
 
+import javax.validation.ValidationException;
 import javax.validation.constraints.NotBlank;
 import java.io.File;
 import java.io.FileInputStream;
@@ -64,6 +66,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     private boolean easyRepositoryCheckHashEnabled;
 
     private boolean easyExtensionCheckHashEnabled;
+
+    private EasyExtensionManifestValidator easyExtensionManifestValidator;
 
     @Override
     public String formatVersion(String repositoryVersion, String extensionVersion) {
@@ -164,13 +168,14 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             List<File> easyJSONList = paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).toList();
             List<EasyExtension> easyExtensions = new ArrayList<>();
             for (File file : easyJSONList) {
+                this.easyExtensionManifestValidator.validate(file.toPath());
                 var extension = this.parseEasyExtension(file);
                 if (null != extension) {
                     easyExtensions.add(extension);
                 }
             }
             return easyExtensions;
-        } catch (IOException exception) {
+        } catch (IOException | ValidationException exception) {
             throw new EasyCoreException("Unable to list easy extensions...", exception);
         }
     }
@@ -178,10 +183,6 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public EasyExtension parseEasyExtension(File easyExtensionDir) throws IOException {
         EasyExtension extension = new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
-        //TODO- Replace with JSON schema validation
-        if (StringUtils.isEmpty(extension.getId())) {
-            throw new IOException("Easy extension is missing the identifier ('id')");
-        }
         extension.setPath(String.format("/%s", easyExtensionDir.getName()));
         return extension;
     }
@@ -310,5 +311,9 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     public void setEasyExtensionCheckHashEnabled(boolean easyExtensionCheckHashEnabled) {
         this.easyExtensionCheckHashEnabled = easyExtensionCheckHashEnabled;
+    }
+
+    public void setEasyExtensionManifestValidator(EasyExtensionManifestValidator easyExtensionManifestValidator) {
+        this.easyExtensionManifestValidator = easyExtensionManifestValidator;
     }
 }
