@@ -44,6 +44,7 @@ public class DefaultEasyLocalEventService implements EasyLocalEventService {
     @Override
     public EasyLocalEventModel createEvent(EasyEventModel globalEvent) {
         validateParameterNotNull(globalEvent, "global event can not be null");
+        modelService.refresh(globalEvent);
         EasyLocalEventModel localEvent = modelService.create(EasyLocalEventModel.class);
         localEvent.setGlobalEvent(globalEvent);
         localEvent.setStart(new Date());

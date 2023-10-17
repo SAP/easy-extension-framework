@@ -133,10 +133,10 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
      */
     @Override
     public void publishOnRemainingNodes(EasyEventModel easyEvent) {
-        LOG.debug("Processing event '{}' to process locally in asynchronous mode.", easyEvent.getCode());
+        LOG.info("Publishing event '{}' to process on remaining nodes.", easyEvent.getCode());
         EasyExtensionEvent easyExtensionEvent = this.createEasyExtensionEvent(easyEvent.getCode(), false);
         eventService.publishEvent(easyExtensionEvent);
-        LOG.debug("Event '{}' submitted to process locally in asynchronous mode.", easyEvent.getCode());
+        LOG.info("Published event '{}' to process on remaining nodes.", easyEvent.getCode());
     }
 
     protected EasyExtensionEvent createEasyExtensionEvent(String eventId, boolean forLocalProcessing) {
