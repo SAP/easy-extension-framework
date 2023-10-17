@@ -50,6 +50,7 @@ public class DefaultEasyLocalEventService implements EasyLocalEventService {
         localEvent.setStart(new Date());
         easyLocalEventConfigurer.configure(localEvent);
         modelService.save(localEvent);
+        modelService.refresh(localEvent);
         return localEvent;
     }
 
