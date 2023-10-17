@@ -34,6 +34,8 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
 
     private EasyLogger easyLogger;
 
+    private String masterNodeGroup;
+
     /**
      * @param taskService the task Service
      * @param task        the task to perform
@@ -73,6 +75,11 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
     private void setNodeInfo(EasyEventModel event) {
         if (clusterService.isClusteringEnabled()) {
             event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
+            if (clusterService.getClusterGroups().contains(masterNodeGroup)) {
+                event.setMasterNodeType(masterNodeGroup);
+            } else {
+                event.setMasterNodeType(clusterService.getClusterGroups().iterator().next());
+            }
         }
         modelService.save(event);
     }
@@ -110,5 +117,9 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
 
     public void setEasyLogger(EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
+    }
+
+    public void setMasterNodeGroup(String masterNodeGroup) {
+        this.masterNodeGroup = masterNodeGroup;
     }
 }

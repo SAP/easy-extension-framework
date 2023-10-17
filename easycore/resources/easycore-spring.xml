@@ -382,7 +382,8 @@
     </bean>
 
     <alias name="defaultEasyEventLogger" alias="easyEventLogger"/>
-    <bean id="defaultEasyEventLogger" class="com.sap.cx.boosters.easy.core.event.logger.impl.DefaultEasyEventLogger" parent="defaultEasyLogger"/>
+    <bean id="defaultEasyEventLogger" class="com.sap.cx.boosters.easy.core.event.logger.impl.DefaultEasyEventLogger"
+          parent="defaultEasyLogger"/>
 
     <bean id="easyExtensionTaskLogDataPopulator"
           class="com.sap.cx.boosters.easy.core.extension.task.converter.EasyExtensionTaskLogDataPopulator"/>
@@ -437,7 +438,8 @@
         <property name="clusterService" ref="clusterService"/>
     </bean>
 
-    <bean class="com.sap.cx.boosters.easy.core.event.listener.EasyReloadExtensionsListener" parent="abstractEventListener">
+    <bean class="com.sap.cx.boosters.easy.core.event.listener.EasyReloadExtensionsListener"
+          parent="abstractEventListener">
         <property name="userService" ref="userService"/>
         <property name="easyEventProcessor" ref="easyEventProcessor"/>
         <property name="easyExtensionService" ref="easyExtensionService"/>
@@ -466,6 +468,8 @@
         <property name="modelService" ref="modelService"/>
         <property name="clusterService" ref="clusterService"/>
         <property name="easyLogger" ref="easyLogger"/>
+        <property name="masterNodeGroup"
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'backgroundProcessing')}"/>
     </bean>
 
     <alias name="defaultEasyEventService" alias="easyEventService"/>
@@ -474,6 +478,7 @@
         <property name="easyEventConfigurer" ref="easyEventConfigurer"/>
         <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
     </bean>
+
 
     <alias name="defaultEasyEventConfigurer" alias="easyEventConfigurer"/>
     <bean id="defaultEasyEventConfigurer"
@@ -546,6 +551,9 @@
         <property name="easyLocalEventProcessor" ref="easyLocalEventProcessor"/>
         <property name="easyLocalEventService" ref="easyLocalEventService"/>
         <property name="easyLogger" ref="easyLogger"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="masterNodeGroup"
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'backgroundProcessing')}"/>
     </bean>
 
     <alias name="defaultEasyLocalEventProcessor" alias="easyLocalEventProcessor"/>
@@ -735,8 +743,9 @@
         </entry>
     </util:map>
 
-    <bean class="com.sap.cx.boosters.easy.core.initialization.listener.EasyInitializationEventListener" parent="abstractEventListener">
-        <property name="eventService" ref="eventService" />
+    <bean class="com.sap.cx.boosters.easy.core.initialization.listener.EasyInitializationEventListener"
+          parent="abstractEventListener">
+        <property name="eventService" ref="eventService"/>
     </bean>
 
 </beans>
