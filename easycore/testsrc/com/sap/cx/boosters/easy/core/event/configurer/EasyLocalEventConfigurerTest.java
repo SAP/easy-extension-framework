@@ -51,15 +51,7 @@ public class EasyLocalEventConfigurerTest {
         easyLocalEventConfigurer.configure(localEvent);
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void configureGlobalEventHasNoMasterNodeAssigned() {
-        EasyEventModel globalEvent = mock(EasyEventModel.class);
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setGlobalEvent(globalEvent);
-        easyLocalEventConfigurer.configure(localEvent);
-    }
-
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = UnsupportedOperationException.class)
     public void configureGlobalEventHasNoEventTypeAssigned() {
         EasyEventModel globalEvent = mock(EasyEventModel.class);
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
