@@ -51,6 +51,7 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
         validateParameterNotNull(task.getLocalEvent().getGlobalEvent().getExtension(), "task extension can not be null");
         task.setStartTime(new Date());
         EasyEventStatusType status = EasyEventStatusType.RUNNING;
+        task.setStatus(status);
         getModelService().save(task);
         getEasyLogger().logStart(task.getLocalEvent(), task.getType());
         try {

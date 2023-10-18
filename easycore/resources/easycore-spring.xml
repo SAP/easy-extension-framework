@@ -23,7 +23,7 @@
 
     <bean id="easyExtensionModelToEntityPopulator"
           class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator">
-        <property name="easyLogger" ref="easyLogger"/>
+        <property name="easyEventService" ref="easyEventService"/>
     </bean>
 
     <bean id="easyExtensionDomainToModelPopulator"
@@ -82,7 +82,7 @@
                   value="#{configurationService.configuration.getBoolean('easy.checkhash.repository.enabled', true)}"/>
         <property name="easyExtensionCheckHashEnabled"
                   value="#{configurationService.configuration.getBoolean('easy.checkhash.extension.enabled', true)}"/>
-        <property name="easyExtensionManifestValidator" ref="easyExtensionManifestValidator" />
+        <property name="easyExtensionManifestValidator" ref="easyExtensionManifestValidator"/>
     </bean>
 
     <alias name="defaultEasyExtensionService" alias="easyExtensionService"/>
@@ -377,9 +377,8 @@
     <bean id="defaultEasyLogger" class="com.sap.cx.boosters.easy.core.event.logger.impl.DefaultEasyLogger">
         <property name="eventService" ref="eventService"/>
         <property name="clusterService" ref="clusterService"/>
-        <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
         <property name="eventLogDataConverter" ref="eventLogDataConverter"/>
-        <property name="easyExtensionService" ref="easyExtensionService"/>
+        <property name="easyEventService" ref="easyEventService"/>
     </bean>
 
     <alias name="defaultEasyEventLogger" alias="easyEventLogger"/>
@@ -401,8 +400,8 @@
 
     <bean id="eventLogDataPopulator"
           class="com.sap.cx.boosters.easy.core.event.logger.converter.EventLogDataPopulator">
-        <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
         <property name="easyExtensionTaskLogDataConverter" ref="easyExtensionTaskLogDataConverter"/>
+        <property name="easyEventService" ref="easyEventService" />
     </bean>
 
     <alias name="defaultEventLogDataConverter" alias="eventLogDataConverter"/>
@@ -485,6 +484,7 @@
         <property name="modelService" ref="modelService"/>
         <property name="easyEventConfigurer" ref="easyEventConfigurer"/>
         <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
+        <property name="easyExtensionService" ref="easyExtensionService"/>
     </bean>
 
 

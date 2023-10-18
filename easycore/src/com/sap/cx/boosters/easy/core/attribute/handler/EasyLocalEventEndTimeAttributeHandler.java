@@ -43,7 +43,7 @@ public class EasyLocalEventEndTimeAttributeHandler implements DynamicAttributeHa
                 ObjectMapper mapper = new ObjectMapper();
                 Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
                 if (MapUtils.isNotEmpty(eventLogs)) {
-                    return eventLogs.values().stream().map(EasyTaskLogData::getFinishedAt).map(this::parseDate).filter(Objects::nonNull).max(Date::compareTo).orElse(null);
+                    return eventLogs.values().stream().map(EasyTaskLogData::getFinishedAt).filter(Objects::nonNull).map(this::parseDate).filter(Objects::nonNull).max(Date::compareTo).orElse(null);
                 }
             } catch (JsonProcessingException exception) {
                 LOG.error("Failed to process logs.", exception);

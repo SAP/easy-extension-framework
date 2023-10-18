@@ -119,7 +119,7 @@ export default class RepoTabs extends LitElement {
         <ui5-tabcontainer fixed="true" class="full-width" id="repo-tabc">
           ${this.repoList.map(
             (repo) => html` <ui5-tab text="${repo.name}">
-              <div style="height: 60%; overflow: scroll;">
+              <div>
                 <repo-ext .repoCode=${repo.code} .extensions=${repo.extensions}></repo-ext>
               </div>
               <div class="prepend-top">
