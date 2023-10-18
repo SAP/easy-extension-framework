@@ -24,6 +24,7 @@ import groovy.util.ScriptException;
 import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
+import org.codehaus.groovy.control.customizers.ImportCustomizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
@@ -39,6 +40,8 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
@@ -130,56 +133,35 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      * @param task               the easy extension task
      */
     private void loadBeansWithGroovyEngine(final EasyExtensionTaskModel task) {
+
         final var start = Instant.now();
         final GroovyScriptEngine engine;
         EasyExtensionModel extension = getExtension(task);
         EasyEventTypeEnum eventType = getEventType(task);
+
         try {
+
             final var binding = new ApplicationContextAwareBinding(Registry.getCoreApplicationContext());
             binding.setVariable("spring", Registry.getCoreApplicationContext());
-
-            // TODO add a map of spring web context beans
-            binding.setVariable("springWeb", new HashMap<>());
+            binding.setVariable("springWeb", EasyBeanDefinitionReader.getContexts().values().stream().collect(Collectors.toMap(it -> it.getApplicationName(), Function.identity())));
 
             engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType));
+
+            var importCustomizer = new ImportCustomizer();
+            importCustomizer.addStaticStars(com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyBeanDefinitionReader.class.getName());
+            engine.getConfig().addCompilationCustomizers(importCustomizer);
             engine.loadScriptByName(EASY_BEANS_GROOVY);
             engine.run(EASY_BEANS_GROOVY, binding);
 
             final var end = Instant.now();
             final var timeElapsed = Duration.between(start, end);
             LOG.debug("Easy Extension {} beans loaded in {} ms", extension.getName(), timeElapsed.toMillis());
+
         } catch (final Exception exception) {
             LOG.debug("Load beans for Easy Extension '{}' failed.", extension.getName());
             throw new EasyExtensionTaskProcessingException(exception.getMessage(), exception);
         }
-    }
 
-    /**
-     * Retrieves the list of web application context from the context loader
-     *
-     * @return the map of web application contexts
-     */
-    private Map<ClassLoader, WebApplicationContext> getContexts() {
-        try {
-            final var field = findField(ContextLoader.class, "currentContextPerThread");
-            if (null != field) {
-                makeAccessible(field);
-                return (Map<ClassLoader, WebApplicationContext>) field.get(HybrisContextLoaderListener.class);
-            }
-        } catch (IllegalAccessException exception) {
-            throw new EasyExtensionTaskProcessingException(exception.getMessage(), exception);
-        }
-        return Collections.emptyMap();
-    }
-
-    /**
-     * Retrieves a specific web application context from the context loader
-     *
-     * @return the map of web application contexts
-     * @throws NoSuchElementException – if no context is found
-     */
-    private WebApplicationContext getContext(String name) {
-        return getContexts().entrySet().stream().map(it -> it.getValue()).filter(it -> it.getApplicationName().equals(name)).findAny().orElseThrow();
     }
 
     /**

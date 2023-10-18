@@ -45,10 +45,10 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         populateRequires(source, prototype);
         populateTags(source, prototype);
         populateAuthors(source, prototype);
-        poplateLastEventStatus(source, prototype);
+        populateLastEventStatus(source, prototype);
     }
 
-    private void poplateLastEventStatus(EasyExtensionModel source, EasyExtension prototype) {
+    private void populateLastEventStatus(EasyExtensionModel source, EasyExtension prototype) {
         var event = easyLogger.getLatestEvent(source.getRepository().getCode(), source.getId());
         if (null != event) {
             prototype.setLastEventStatus(event.getStatus().getCode());
