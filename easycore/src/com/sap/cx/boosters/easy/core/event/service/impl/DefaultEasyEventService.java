@@ -4,13 +4,16 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.configurer.EasyEventConfigurer;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.core.locking.ItemLockedForProcessingException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.BooleanUtils;
 
 import java.util.Collection;
 import java.util.Comparator;
@@ -26,6 +29,8 @@ public class DefaultEasyEventService implements EasyEventService {
     private EasyEventConfigurer easyEventConfigurer;
 
     private GenericDao<EasyEventModel> easyEventGenericDao;
+
+    private EasyExtensionService easyExtensionService;
 
     /**
      * finds the latest easy event for the extension
@@ -159,6 +164,57 @@ public class DefaultEasyEventService implements EasyEventService {
         }
     }
 
+    @Override
+    public EasyEventModel getLatestEvent(String repositoryCode, String extensionId) {
+        EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        return this.getLatestEventForExtension(extension);
+    }
+
+    @Override
+    public int getCompletionProgress(EasyEventModel source) {
+        if (source.getStatus() == EasyEventStatusType.SUCCESS) {
+            // 1. if the event status is success then the progress is 100%
+            return 100;
+        } else if (CollectionUtils.isEmpty(source.getLocalEvents())) {
+            // 2. If there is no local event created yet, then the progress is 0 (zero)
+            return 0;
+        } else {
+            // 3. Calculate progress for other statuses of the event
+            if (BooleanUtils.isTrue(source.getStartup())) {
+                // 3.1 for startup events there exists only one local event, so the status should be same as of the only local event
+                return this.getStatusForLocalExtensionEvent(source.getLocalEvents().iterator().next());
+            } else if (source.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+                // 3.2 for repository event there exists only one local event, so the status should be same as of the only local event
+                return this.getStatusForLocalRepositoryEvent(source.getLocalEvents().iterator().next());
+
+            } else {
+                // 3.3 for extension events the status should be the average of all the local events created at the time of main event creation
+                return source.getLocalEvents().stream().mapToInt(this::getStatusForLocalExtensionEvent).sum() / source.getClusterSizeOnEventCreation();
+            }
+        }
+    }
+
+    private int getStatusForLocalExtensionEvent(EasyLocalEventModel localEvent) {
+        if (localEvent.getStatus() == EasyEventStatusType.SUCCESS) {
+            // if local event status is success then the progress is 100%
+            return 100;
+        } else if (CollectionUtils.isEmpty(localEvent.getTasks())) {
+            // if there are no tasks for the local event yet then there is no progress on the event [Zero (0) progress]
+            return 0;
+        } else {
+            // consider validation as an additional task
+            return 100 * ((int) localEvent.getTasks().stream().filter(task -> task.getStatus() == EasyEventStatusType.SUCCESS).count() + 1) / (localEvent.getTasks().size() + 1);
+        }
+    }
+
+    private int getStatusForLocalRepositoryEvent(EasyLocalEventModel localEvent) {
+        if (localEvent.getStatus() == EasyEventStatusType.SUCCESS) {
+            return 100;
+        } else {
+            return 0;
+        }
+    }
+
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
     }
@@ -169,5 +225,9 @@ public class DefaultEasyEventService implements EasyEventService {
 
     public void setEasyEventGenericDao(GenericDao<EasyEventModel> easyEventGenericDao) {
         this.easyEventGenericDao = easyEventGenericDao;
+    }
+
+    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
+        this.easyExtensionService = easyExtensionService;
     }
 }

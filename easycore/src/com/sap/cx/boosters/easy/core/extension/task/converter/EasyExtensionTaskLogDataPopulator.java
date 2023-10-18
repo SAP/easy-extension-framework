@@ -45,6 +45,8 @@ public class EasyExtensionTaskLogDataPopulator implements Populator<EasyExtensio
         Date endTime = source.getEndTime();
         if (null != endTime) {
             target.setFinishedAt(DATE_FORMAT.format(endTime));
+            assert startTime != null;
+            target.setDuration(String.format("%s ms", Math.abs(endTime.getTime() - startTime.getTime())));
         }
 
         if (StringUtils.isNotEmpty(source.getLogs())) {

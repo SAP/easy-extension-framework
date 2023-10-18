@@ -13,6 +13,7 @@ import '@ui5/webcomponents/dist/Label';
 import '@ui5/webcomponents/dist/Badge';
 import '@ui5/webcomponents-icons/dist/hint';
 import '@ui5/webcomponents-icons/dist/add';
+import '@ui5/webcomponents-icons/dist/search';
 import '@ui5/webcomponents-icons/dist/delete';
 import '@ui5/webcomponents-icons/dist/synchronize';
 import '@ui5/webcomponents-icons/dist/message-success';
@@ -25,11 +26,13 @@ import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/BusyIndicator';
 import '@ui5/webcomponents/dist/ProgressIndicator';
 
-const DESIGN_BY_STATUS = { SUCCESS: 'Positive', RUNNING: 'Information', FAILED: 'Negative' };
+const DESIGN_BY_STATUS = { CREATED: 'Default', SUCCESS: 'Positive', RUNNING: 'Information', WARNING: 'Attention', FAILED: 'Negative' };
 const PROGRESS_STYLE_BY_STATUS = { SUCCESS: 'Success', WARNING: 'Warning', RUNNING: 'Information', FAILED: 'Error' };
 const TASK_NAME_MAPPING = {
   GENERIC: 'Generic',
   UPDATEREPOSITORY: 'Update Repository',
+  SYNCHRONIZEWITHBLOBSTORAGE: 'Synchronize with Blob Storage',
+  VALIDATION: 'Validation',
   EXTENSIONCOPY: 'Copy Extension',
   LOADPROPERTIES: 'Load Properties',
   LOADBEANS: 'Load Beans',
@@ -129,106 +132,166 @@ export default class RepoExt extends LitElement {
     return this;
   }
 
+  renderTableHeader() {
+    return html`
+      <ui5-table-column slot="columns" style="width: 5rem">
+        <span style="line-height: 1.4rem">Thumbnail</span>
+      </ui5-table-column>
+
+      <ui5-table-column slot="columns" min-width="375" popin-text="Name" demand-popin="">
+        <span style="line-height: 1.4rem">Name</span>
+      </ui5-table-column>
+
+      <ui5-table-column slot="columns" min-width="350" popin-text="Description" demand-popin="">
+        <span style="line-height: 1.4rem">Description</span>
+      </ui5-table-column>
+
+      <ui5-table-column slot="columns" style="width: 250px;" popin-text="Version" demand-popin="">
+        <span style="line-height: 1.4rem">Installed Version</span>
+      </ui5-table-column>
+
+      <ui5-table-column slot="columns" style="width: 165px;" popin-text="Actions" demand-popin="">
+        <span style="line-height: 1.4rem">Actions</span>
+      </ui5-table-column>
+
+      <ui5-table-column slot="columns" style="width: 100px;">
+        <span style="line-height: 1.4rem">Status</span>
+      </ui5-table-column>
+      <ui5-table-column slot="columns" style="width: 1rem">
+        <span style="line-height: 1.4rem"></span>
+      </ui5-table-column>
+    `;
+  }
+
+  renderThumbnail(ext) {
+    return html`
+      <ui5-avatar shape="Square">
+        <img src="${ext.thumbnail}" alt="extension icon" />
+      </ui5-avatar>
+    `;
+  }
+
+  renderName(ext) {
+    return html`
+      <ui5-label>${ext.name}</ui5-label>
+      ${ext.orphaned ? html` <ui5-badge color-scheme="1">Orphaned</ui5-badge>` : ''}
+    `;
+  }
+
+  renderDescription(ext) {
+    return html` <ui5-label>${ext.description}</ui5-label> `;
+  }
+
+  renderVersion(ext) {
+    return html` <ui5-label>${ext.installed ? ext.version.installed + '@' + ext.revision.installed : '-'}</ui5-label> `;
+  }
+
+  renderInstallButton(ext) {
+    return html`
+      <ui5-button
+        icon="add"
+        style="margin-right: 10px;"
+        class="easy-buttons-margin"
+        tooltip="Install version ${ext.version.available}@${ext.revision.available}"
+        @click=${this.performAction}
+        accessible-name-ref="lblInstall"
+        .disabled=${ext.orphaned || ext.revision.installed === ext.revision.available}
+        design="${ext.installed ? 'Emphasized' : 'Positive'}"
+        data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
+      >
+      </ui5-button>
+    `;
+  }
+
+  renderReInstallButton(ext) {
+    return html`
+      <ui5-button
+        icon="synchronize"
+        style="margin-right: 10px;"
+        class="easy-buttons-margin"
+        tooltip="Reinstall"
+        .disabled=${!ext.installed}
+        @click=${this.performAction}
+        accessible-name-ref="lblRedeploy"
+        design="Emphasized"
+        data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/reinstall"
+      >
+      </ui5-button>
+    `;
+  }
+
+  renderUnInstallButton(ext) {
+    return html`
+      <ui5-button
+        icon="delete"
+        style="margin-right: 10px;"
+        class="easy-buttons-margin"
+        tooltip="Uninstall"
+        design="Negative"
+        .disabled=${!ext.installed}
+        @click=${this.performAction}
+        accessible-name-ref="lblUninstall"
+        data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/uninstall"
+      >
+      </ui5-button>
+    `;
+  }
+
+  renderActions(ext) {
+    return html`
+      <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
+        ${this.renderInstallButton(ext)} ${this.renderReInstallButton(ext)} ${this.renderUnInstallButton(ext)}
+      </ui5-busy-indicator>
+    `;
+  }
+
+  renderEventStatus(ext) {
+    if (ext.lastEventStatus) {
+      return html` <ui5-progress-indicator
+        id="extension-progress-indicator-${this.repoCode}-${ext.id}"
+        value="${ext.progressPercentage}"
+        style="width: 70px; margin-right: 10px;"
+        value-state="${PROGRESS_STYLE_BY_STATUS[ext.lastEventStatus]}"
+      >
+      </ui5-progress-indicator>`;
+    } else {
+      return html``;
+    }
+  }
+
+  renderLogsButton(ext) {
+    if (ext.lastEventStatus) {
+      return html` <ui5-button
+        id="extension-status-button-${this.repoCode}-${ext.id}"
+        icon="search"
+        style="height: 20px;"
+        class="easy-buttons-margin"
+        tooltip="${ext.lastEventStatus}. Click for details."
+        design="${DESIGN_BY_STATUS[ext.lastEventStatus]}"
+        icon-only=""
+        @click=${this.getLogs}
+        accessible-name-ref="lblEventLogs"
+        data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/logs"
+      >
+      </ui5-button>`;
+    } else {
+      return html``;
+    }
+  }
+
   render() {
     return html`
       <ui5-table class="ext-table" no-data-text="No Data" growing="Scroll" sticky-column-header>
-        <ui5-table-column slot="columns" style="width: 5rem">
-          <span style="line-height: 1.4rem">Thumbnail</span>
-        </ui5-table-column>
-
-        <ui5-table-column slot="columns" style="width: 12rem">
-          <span style="line-height: 1.4rem">Name</span>
-        </ui5-table-column>
-
-        <ui5-table-column slot="columns" style="max-width: 600px" popin-text="Description" demand-popin>
-          <span style="line-height: 1.4rem">Description</span>
-        </ui5-table-column>
-
-        <ui5-table-column slot="columns" min-width="600" popin-text="Version" demand-popin>
-          <span style="line-height: 1.4rem">Installed Version</span>
-        </ui5-table-column>
-
-        <ui5-table-column slot="columns">
-          <span style="line-height: 1.4rem">Actions</span>
-        </ui5-table-column>
-
-        <ui5-table-column slot="columns" style="width: 5rem">
-          <span style="line-height: 1.4rem">Status</span>
-        </ui5-table-column>
-
+        ${this.renderTableHeader()}
         ${this.extensions.map(
           (ext) => html` <ui5-table-row ui5-table-row>
-            <ui5-table-cell>
-              <ui5-avatar shape="Square">
-                <img src="${ext.thumbnail}" alt="extension icon" />
-              </ui5-avatar>
-            </ui5-table-cell>
-            <ui5-table-cell>
-              <ui5-label>${ext.name}</ui5-label>
-              ${ext.orphaned ? html` <ui5-badge color-scheme="1">Orphaned</ui5-badge>` : ''}
-            </ui5-table-cell>
-            <ui5-table-cell>${ext.description}</ui5-table-cell>
-            <ui5-table-cell> ${ext.installed ? ext.version.installed + '@' + ext.revision.installed : '-'} </ui5-table-cell>
-            <ui5-table-cell>
-              <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
-                <ui5-button
-                  icon="add"
-                  style="margin-right: 10px;"
-                  class="easy-buttons-margin"
-                  tooltip="Install version ${ext.version.available}@${ext.revision.available}"
-                  @click=${this.performAction}
-                  accessible-name-ref="lblInstall"
-                  .disabled=${ext.orphaned || ext.revision.installed === ext.revision.available}
-                  design="${ext.installed ? 'Emphasized' : 'Positive'}"
-                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
-                ></ui5-button>
-                <ui5-button
-                  icon="synchronize"
-                  style="margin-right: 10px;"
-                  class="easy-buttons-margin"
-                  tooltip="Reinstall"
-                  .disabled=${!ext.installed}
-                  @click=${this.performAction}
-                  accessible-name-ref="lblRedeploy"
-                  design="Emphasized"
-                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/reinstall"
-                ></ui5-button>
-                <ui5-button
-                  icon="delete"
-                  style="margin-right: 10px;"
-                  class="easy-buttons-margin"
-                  tooltip="Uninstall"
-                  design="Negative"
-                  .disabled=${!ext.installed}
-                  @click=${this.performAction}
-                  accessible-name-ref="lblUninstall"
-                  data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/uninstall"
-                ></ui5-button>
-              </ui5-busy-indicator>
-            </ui5-table-cell>
-            <ui5-table-cell>
-              ${ext.lastEventStatus
-                ? html` <ui5-busy-indicator id="busy-container" .active="false" size="Large">
-                    <ui5-progress-indicator
-                      id="extension-progress-indicator-${this.repoCode}-${ext.id}"
-                      value="${ext.progressPercentage}"
-                      display-value="${ext.lastEventStatus === 'RUNNING' ? '' : ext.lastEventStatus}"
-                      style="height: 36px; width: 70px; margin-right: 10px;"
-                      value-state="${PROGRESS_STYLE_BY_STATUS[ext.lastEventStatus]}"
-                    ></ui5-progress-indicator>
-                    <ui5-button
-                      id="extension-status-button-${this.repoCode}-${ext.id}"
-                      icon="detail-view"
-                      class="easy-buttons-margin"
-                      tooltip="${ext.lastEventStatus}. Click for details."
-                      design="${DESIGN_BY_STATUS[ext.lastEventStatus]}"
-                      @click=${this.getLogs}
-                      accessible-name-ref="lblEventLogs"
-                      data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/logs"
-                    ></ui5-button>
-                  </ui5-busy-indicator>`
-                : html``}
-            </ui5-table-cell>
+            <ui5-table-cell>${this.renderThumbnail(ext)}</ui5-table-cell>
+            <ui5-table-cell>${this.renderName(ext)}</ui5-table-cell>
+            <ui5-table-cell>${this.renderDescription(ext)}</ui5-table-cell>
+            <ui5-table-cell>${this.renderVersion(ext)}</ui5-table-cell>
+            <ui5-table-cell>${this.renderActions(ext)}</ui5-table-cell>
+            <ui5-table-cell>${this.renderEventStatus(ext)}</ui5-table-cell>
+            <ui5-table-cell>${this.renderLogsButton(ext)}</ui5-table-cell>
           </ui5-table-row>`
         )}
       </ui5-table>
@@ -435,6 +498,21 @@ export default class RepoExt extends LitElement {
     `;
   }
 
+  renderLogs(logs) {
+    if (null == logs) {
+      return html`<p>Task is yet to start processing.</p>`;
+    } else {
+      return html`
+        <code>
+          ${logs.map(
+            (statement) => html` ${statement}
+              <br />`
+          )}
+        </code>
+      `;
+    }
+  }
+
   getNodeTab(clusterLogsByNode) {
     return html`
       <ui5-tab text="${clusterLogsByNode.nodeName}" design="${DESIGN_BY_STATUS[clusterLogsByNode.status]}">
@@ -495,17 +573,11 @@ export default class RepoExt extends LitElement {
               html`
                 <ui5-tab
                   icon="activities"
-                  additional-text="${clusterLogsByNode.taskLogs[task].duration}"
+                  additional-text="${null == clusterLogsByNode.taskLogs[task].duration ? '' : clusterLogsByNode.taskLogs[task].duration}"
                   text="${TASK_NAME_MAPPING[task]}"
                   design="${DESIGN_BY_STATUS[clusterLogsByNode.taskLogs[task].status]}"
+                  >${this.renderLogs(clusterLogsByNode.taskLogs[task].logs)}</ui5-tab
                 >
-                  <code>
-                    ${clusterLogsByNode.taskLogs[task].logs.map(
-                      (statement) => html` ${statement}
-                        <br />`
-                    )}
-                  </code>
-                </ui5-tab>
               `
           )}
         </ui5-tabcontainer>
