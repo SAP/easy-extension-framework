@@ -53,7 +53,7 @@ const A_FLEXIBLE_SEARCH_EXTENSION = {
     orphaned: false,
     thumbnail: 'https://picsum.photos/200',
     description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
-    lastEventStatus: "SUCCESS",
+    lastEventStatus: "WARNING",
     progressPercentage: "100"
 };
 
@@ -73,8 +73,8 @@ const A_HELLOWORLD_EXTENSION = {
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
     description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
-    lastEventStatus: "SUCCESS",
-    progressPercentage: "100"
+    lastEventStatus: "RUNNING",
+    progressPercentage: "35"
 };
 
 const A_Test1_EXTENSION = {
@@ -93,8 +93,8 @@ const A_Test1_EXTENSION = {
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
     description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
-    lastEventStatus: "SUCCESS",
-    progressPercentage: "100"
+    lastEventStatus: "CREATED",
+    progressPercentage: "0"
 };
 
 const A_Test2_EXTENSION = {
