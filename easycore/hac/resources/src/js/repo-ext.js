@@ -475,11 +475,23 @@ export default class RepoExt extends LitElement {
         </ui5-table>
       </ui5-panel>
       <ui5-panel width="100%" accessible-role="Complementary" header-text="Cluster Event Details By Node Type" class="full-width">
-        <ui5-tabcontainer tab-layout="Inline" fixed>
-          ${Object.keys(clusterLogs).map((nodeType) => this.getNodeTypeTab(nodeType, clusterLogs[nodeType]))}
-        </ui5-tabcontainer>
+        ${this.formatEventDetailsFromLogs(clusterLogs)}
       </ui5-panel>
     `;
+  }
+
+  formatEventDetailsFromLogs(clusterLogs) {
+    if (null == clusterLogs) {
+      return html` <ui5-label wrapping-type="Normal">Preparing to process event....</ui5-label> `;
+    } else {
+      return html`
+        <ui5-panel width="100%" accessible-role="Complementary" header-text="Cluster Event Details By Node Type" className="full-width">
+          <ui5-tabcontainer tab-layout="Inline" fixed>
+            ${Object.keys(clusterLogs).map((nodeType) => this.getNodeTypeTab(nodeType, clusterLogs[nodeType]))}
+          </ui5-tabcontainer>
+        </ui5-panel>
+      `;
+    }
   }
 
   getNodeTypeTab(nodeType, clusterLogsByNodeType) {
