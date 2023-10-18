@@ -9,6 +9,7 @@ import groovy.lang.DelegatesTo;
 import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.web.context.ContextLoader;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -32,7 +33,7 @@ public class EasyBeanDefinitionReader {
     ));
 
     private static GroovyBeanDefinitionReader buildBeanDefinitionReader(ApplicationContext context) {
-        return new GroovyBeanDefinitionReader((BeanDefinitionRegistry) (context));
+        return new GroovyBeanDefinitionReader((BeanDefinitionRegistry) ((ConfigurableApplicationContext)context).getBeanFactory());
     }
 
     /**
