@@ -100,6 +100,7 @@
         <property name="configurationService" ref="configurationService"/>
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
         <property name="easyLogger" ref="easyLogger"/>
+        <property name="modelService" ref="modelService" />
     </bean>
 
     <bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">
