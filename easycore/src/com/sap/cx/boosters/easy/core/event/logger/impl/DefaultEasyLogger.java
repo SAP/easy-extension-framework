@@ -5,22 +5,12 @@ import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.EasyLogEvent;
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
-import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
-import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.event.EventService;
-import de.hybris.platform.servicelayer.internal.dao.GenericDao;
-import de.hybris.platform.servicelayer.util.ServicesUtil;
-import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.BooleanUtils;
-
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
 
 public class DefaultEasyLogger implements EasyLogger {
 
@@ -28,11 +18,9 @@ public class DefaultEasyLogger implements EasyLogger {
 
     private ClusterService clusterService;
 
-    private GenericDao<EasyEventModel> easyEventGenericDao;
-
     private Converter<EasyEventModel, EasyEventLogData> eventLogDataConverter;
 
-    private EasyExtensionService easyExtensionService;
+    private EasyEventService easyEventService;
 
     @Override
     public void logStart(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType) {
@@ -114,45 +102,19 @@ public class DefaultEasyLogger implements EasyLogger {
 
     @Override
     public EasyEventLogData getLogsForEvent(String eventId) {
-        return eventLogDataConverter.convert(getEvent(eventId));
+        return eventLogDataConverter.convert(easyEventService.getEventForCode(eventId));
     }
 
     @Override
     public EasyEventLogData getLatestLogs(String repositoryCode, String extensionId) {
-        EasyEventModel event = getLatestEvent(repositoryCode, extensionId);
+        EasyEventModel event = easyEventService.getLatestEvent(repositoryCode, extensionId);
         if (null == event) {
             return null;
         } else {
             return eventLogDataConverter.convert(event);
         }
     }
-
-    @Override
-    public EasyEventModel getLatestEvent(String repositoryCode, String extensionId) {
-        EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
-        Collection<EasyEventModel> events = extension.getEvents();
-        if (CollectionUtils.isEmpty(events)) {
-            return null;
-        } else {
-            return events.stream().filter(event -> BooleanUtils.isFalse(event.getStartup()))
-                    .max(Comparator.comparing(EasyEventModel::getStart)).orElse(null);
-        }
-    }
-
-    @Override
-    public int getEventCompletionProgress(EasyEventModel event) {
-        if (null != event && CollectionUtils.isNotEmpty(event.getLocalEvents())) {
-            return this.getLogsForEvent(event.getCode()).getProgressPercentage();
-        }
-        return 0;
-    }
-
-    private EasyEventModel getEvent(String eventId) {
-        List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, eventId));
-        ServicesUtil.validateIfSingleResult(events, String.format("No easy event found with id '%s'.", eventId), String.format("More than one events found with id '%s'.", eventId));
-        return events.get(0);
-    }
-
+    
     public void setEventService(EventService eventService) {
         this.eventService = eventService;
     }
@@ -161,15 +123,12 @@ public class DefaultEasyLogger implements EasyLogger {
         this.clusterService = clusterService;
     }
 
-    public void setEasyEventGenericDao(GenericDao<EasyEventModel> easyEventGenericDao) {
-        this.easyEventGenericDao = easyEventGenericDao;
-    }
-
     public void setEventLogDataConverter(Converter<EasyEventModel, EasyEventLogData> eventLogDataConverter) {
         this.eventLogDataConverter = eventLogDataConverter;
     }
 
-    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
-        this.easyExtensionService = easyExtensionService;
+
+    public void setEasyEventService(EasyEventService easyEventService) {
+        this.easyEventService = easyEventService;
     }
 }

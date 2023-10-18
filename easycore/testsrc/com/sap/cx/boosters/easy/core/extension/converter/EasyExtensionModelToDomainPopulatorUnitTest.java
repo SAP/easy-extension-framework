@@ -8,7 +8,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
-import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
+import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -38,7 +38,7 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
     private Populator<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainPopulator;
 
     @Mock
-    private EasyLogger easyLogger;
+    private EasyEventService easyEventService;
 
     private EasyExtensionModel model;
 
@@ -72,7 +72,7 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
     @Test
     public void testPopulateNoLatestEvent() {
         EasyExtension extension = EasyExtension.instance();
-        doReturn(null).when(easyLogger).getLatestEvent(anyString(), anyString());
+        doReturn(null).when(easyEventService).getLatestEvent(anyString(), anyString());
         easyExtensionModelToDomainPopulator.populate(model, extension);
         assertNotNull(extension);
         assertEquals(model.getId(), extension.getId());
@@ -94,8 +94,8 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
         EasyExtension extension = EasyExtension.instance();
         EasyEventModel latestEvent = mock(EasyEventModel.class);
         doReturn(EasyEventStatusType.SUCCESS).when(latestEvent).getStatus();
-        doReturn(latestEvent).when(easyLogger).getLatestEvent(anyString(), anyString());
-        doReturn(100).when(easyLogger).getEventCompletionProgress(latestEvent);
+        doReturn(latestEvent).when(easyEventService).getLatestEvent(anyString(), anyString());
+        doReturn(100).when(easyEventService).getCompletionProgress(latestEvent);
         easyExtensionModelToDomainPopulator.populate(model, extension);
         assertNotNull(extension);
         assertEquals(model.getId(), extension.getId());

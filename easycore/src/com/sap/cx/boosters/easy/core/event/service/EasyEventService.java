@@ -21,4 +21,7 @@ public interface EasyEventService {
 
     List<EasyEventModel> createStartupEvents(List<EasyExtensionModel> extensions);
 
+    EasyEventModel getLatestEvent(String repositoryCode, String extensionId);
+
+    int getCompletionProgress(EasyEventModel source);
 }
