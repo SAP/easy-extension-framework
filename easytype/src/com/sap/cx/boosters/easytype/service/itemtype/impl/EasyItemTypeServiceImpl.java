@@ -97,6 +97,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             }
 
             modelService.save(itemType);
+
             if (GENERIC_ITEM.equals(superTypeCode)) {
                 associateTypeCodeAndTable(itemTypeJSON);
             }
@@ -151,7 +152,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             String alterTableSQL = prepareDDLForAttribute(itemTypeCode, columns, localizedColumns);
             if (StringUtils.isNotEmpty(alterTableSQL)) {
                 LOG.debug("Adding columns to table...");
-                easyPersistenceUtil.getDBScriptExecutor().executeDml(new StringReader(alterTableSQL));
+                easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
                 LOG.debug("Added columns to table...");
             }
         }

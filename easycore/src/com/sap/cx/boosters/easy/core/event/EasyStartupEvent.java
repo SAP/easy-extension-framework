@@ -12,10 +12,8 @@ import de.hybris.platform.servicelayer.event.ClusterAwareEvent;
 import de.hybris.platform.servicelayer.event.PublishEventContext;
 import de.hybris.platform.servicelayer.event.events.AbstractEvent;
 
-import java.io.Serializable;
-
 /**
- * The cluster aware event to reinstall easy extensions across cluster on startup.
+ * The startup easy extensions reload event
  */
 public class EasyStartupEvent extends AbstractEvent implements ClusterAwareEvent {
 
@@ -23,13 +21,8 @@ public class EasyStartupEvent extends AbstractEvent implements ClusterAwareEvent
         super();
     }
 
-    public EasyStartupEvent(final Serializable source) {
-        super(source);
-    }
-
     @Override
     public boolean canPublish(final PublishEventContext publishEventContext) {
-        return null == publishEventContext || publishEventContext.getSourceNodeId() != publishEventContext.getTargetNodeId();
+        return null == publishEventContext || publishEventContext.getSourceNodeId() == publishEventContext.getTargetNodeId();
     }
-
 }

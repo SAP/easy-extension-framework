@@ -1,0 +1,18 @@
+INSERT_UPDATE EasyLocalRepository; code[unique = true]  ; name                 ; sourceLocation        ; location
+#% beforeEach: line.put(3, de.hybris.platform.util.Utilities.getPlatformConfig().getExtensionInfo("easycore").getExtensionDirectory().getAbsolutePath() + "/resources/easycore/test/event/logger" + line.get(3))
+                                 ; easy-test-repository ; Easy Test Repository ; /easy-test-repository ; /easytestrepositoty
+
+INSERT_UPDATE EasyExtension; id[unique = true]; repository(code)[unique = true]; name ; version(key(code), value)[map-delimiter = ->]; easyVersion(key(code), value)[map-delimiter = ->]; revision(key(code), value)[map-delimiter = ->]; icon; description     ; path  ; init        ; groovyMainPath  ; groovyTestPath  ; installed; hash(key(code), value)[map-delimiter = ->]   ; orphaned; priority; authors     ; vendor; tags                  ; documentation; lastInstalledRevision
+                           ; demo             ; easy-test-repository           ; Demo ; AVAILABLE\->0.1.0                            ; AVAILABLE\->0.2                                  ; AVAILABLE\->91225b7                           ;     ; Demo Exstension ; /demo ; Init.groovy ; src/main/groovy ; src/test/groovy ; false    ; AVAILABLE\->d612193eafe215fe7f50e9aa81576e6f ; false   ; -1      ; Amit Panwar ; SAP   ; test,easy,task,runner ;
+
+INSERT_UPDATE EasyEvent; code[unique = true]; repository(code)[forceWrite = true]; extension(repository(code), id); user(uid); type(code)          ; extensionVersion; repositoryRevision; clusterSizeOnEventCreation; masterNodeId; masterNodeType
+                       ; 000020JB           ; easy-test-repository               ;                                ; admin    ; UPDATE_REPOSITORY   ;                 ;                   ; 1                         ; 0           ; local
+                       ; 000020JC           ; easy-test-repository               ; easy-test-repository:demo      ; admin    ; INSTALL_EXTENSION   ;                 ;                   ; 1                         ; 0           ; local
+
+INSERT_UPDATE EasyLocalEvent; code[unique = true]; globalEvent(code); start[dateFormat = 'yyyy-MM-dd HH:mm:ss')]; nodeType; nodeId
+#% beforeEach: line.put(3, org.apache.commons.lang.time.DateFormatUtils.format(new java.util.Date(), "yyyy-MM-dd HH:mm:ss"))
+                            ; 000020JB-0         ; 000020JB         ;                                           ; local   ; 0
+                            ; 000020JC-0         ; 000020JC         ;                                           ; local   ; 0
+
+INSERT_UPDATE EasyExtensionTask; localEvent(code)[unique = true]; type(code)
+                               ; 000020JC-0                     ; EXTENSIONCOPY

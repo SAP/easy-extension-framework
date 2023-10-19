@@ -2,12 +2,14 @@ package com.sap.cx.boosters.easy.core.attribute.handler;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
 import org.apache.commons.collections4.MapUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.FastDateFormat;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,38 +25,39 @@ public class EasyLocalEventEndTimeAttributeHandler implements DynamicAttributeHa
 
     @Override
     public Date get(EasyLocalEventModel model) {
-        String logs = model.getLogs();
-        if (StringUtils.isNotEmpty(logs)) {
-            ObjectMapper mapper = new ObjectMapper();
-            try {
-                Map<EasyEventTask, EasyTaskLogData> taskLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(Map.class, EasyEventTask.class, EasyTaskLogData.class));
-                List<Date> taskFinishDates = new ArrayList<>();
-                if (MapUtils.isNotEmpty(taskLogs)) {
-                    for (Map.Entry<EasyEventTask, EasyTaskLogData> entry : taskLogs.entrySet()) {
-                        Date taskFinishDate = getEndDateFromTaskLogData(entry.getValue());
-                        if (taskFinishDate == null) {
-                            return null;
-                        } else {
-                            taskFinishDates.add(taskFinishDate);
-                        }
-                    }
-                }
-                if (!taskFinishDates.isEmpty()) {
-                    Collections.sort(taskFinishDates);
-                    return taskFinishDates.get(taskFinishDates.size() - 1);
-                }
-            } catch (JsonProcessingException | ParseException e) {
-                LOG.error("Failed to process the EasyLocalEventEndTimeAttributeHandler to get 'endTime' for the local event '{}' ", model.getCode(), e);
+        Collection<EasyExtensionTaskModel> tasks = model.getTasks();
+        if (null != model.getStatus() && model.getStatus() != EasyEventStatusType.RUNNING) {
+            if (model.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+                return this.getForRepositoryEvent(model);
+            } else {
+                return tasks.stream().map(EasyExtensionTaskModel::getEndTime).max(Date::compareTo).orElse(this.getForRepositoryEvent(model));
             }
         }
         return null;
     }
 
-    private Date getEndDateFromTaskLogData(EasyTaskLogData taskLogData) throws ParseException{
-        if(taskLogData == null || taskLogData.getFinishedAt() == null){
+    private Date getForRepositoryEvent(EasyLocalEventModel event) {
+        String logs = event.getLogs();
+        if (null != logs) {
+            try {
+                ObjectMapper mapper = new ObjectMapper();
+                Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
+                if (MapUtils.isNotEmpty(eventLogs)) {
+                    return eventLogs.values().stream().map(EasyTaskLogData::getFinishedAt).filter(Objects::nonNull).map(this::parseDate).filter(Objects::nonNull).max(Date::compareTo).orElse(null);
+                }
+            } catch (JsonProcessingException exception) {
+                LOG.error("Failed to process logs.", exception);
+            }
+        }
+        return null;
+    }
+
+    private Date parseDate(String dateString) {
+        try {
+            return DATE_FORMAT.parse(dateString);
+        } catch (ParseException e) {
             return null;
         }
-        return DATE_FORMAT.parse(taskLogData.getFinishedAt());
     }
 
     @Override

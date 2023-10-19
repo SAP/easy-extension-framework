@@ -1,0 +1,8 @@
+REMOVE CronJob; code[unique = true]
+              ; easy-event-log-retention-cleanup-cron-job
+
+REMOVE RetentionJob; code[unique = true]
+                   ; easy-event-log-retention-cleanup-job
+
+REMOVE EasyEventRetentionRule; code[unique = true]
+                             ; easy-event-retention-cleanup-rule

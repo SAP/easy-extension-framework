@@ -32,8 +32,8 @@
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
-        <property name="easyTypesRegistry" ref="easyTypesRegistry" />
-        <property name="easyTypePersistenceService" ref="easyTypePersistenceService" />
+        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
+        <property name="easyTypePersistenceService" ref="easyTypePersistenceService"/>
         <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
         <property name="easySQLGenerator" ref="easySQLGenerator"/>
     </bean>
@@ -46,10 +46,12 @@
     </bean>
 
     <alias name="easyRelationServiceImpl" alias="easyRelationService"/>
-    <bean id="easyRelationServiceImpl" class="com.sap.cx.boosters.easytype.service.relations.impl.EasyRelationServiceImpl"/>
+    <bean id="easyRelationServiceImpl"
+          class="com.sap.cx.boosters.easytype.service.relations.impl.EasyRelationServiceImpl"/>
 
     <alias name="easyTypeSystemServiceImpl" alias="easyTypeSystemService"/>
-    <bean id="easyTypeSystemServiceImpl" class="com.sap.cx.boosters.easytype.service.types.impl.EasyTypeSystemServiceImpl">
+    <bean id="easyTypeSystemServiceImpl"
+          class="com.sap.cx.boosters.easytype.service.types.impl.EasyTypeSystemServiceImpl">
         <property name="easyCollectionService" ref="easyCollectionService"/>
         <property name="easyEnumService" ref="easyEnumService"/>
         <property name="easyItemTypeService" ref="easyItemTypeService"/>
@@ -57,7 +59,7 @@
         <property name="easyRelationsService" ref="easyRelationService"/>
     </bean>
 
-    <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry" />
+    <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry"/>
     <bean id="defaultEasyTypesRegistry" class="com.sap.cx.boosters.easytype.registry.impl.DefaultEasyTypesRegistry">
         <property name="converterRegistry" ref="converterRegistry"/>
         <property name="typeService" ref="typeService"/>
@@ -70,52 +72,98 @@
         <property name="configurationService" ref="configurationService"/>
     </bean>
 
-    <bean id="easyExtensionEasyTypeTask" class="com.sap.cx.boosters.easytype.tasks.impl.EasyExtensionEasyTypeTask" parent="abstractEasyExtensionTask">
+    <bean id="easyTypeExtensionTaskConfigurer" parent="abstractEasyExtensionTaskConfigurer">
+        <property name="taskType"
+                  value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).EASYTYPE }"/>
+        <property name="applicableForStartup" value="true"/>
+        <property name="applicableForInstallation" value="true"/>
+        <property name="applicableForReInstallation" value="true"/>
+        <property name="applicableForUnInstallation" value="false"/>
+    </bean>
+
+    <bean id="easyLoadModelClassesExtensionTaskConfigurer" parent="abstractEasyExtensionTaskConfigurer">
+        <property name="taskType"
+                  value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).LOADMODELCLASSES }"/>
+        <property name="applicableForStartup" value="true"/>
+        <property name="applicableForInstallation" value="true"/>
+        <property name="applicableForReInstallation" value="true"/>
+        <property name="applicableForUnInstallation" value="false"/>
+    </bean>
+
+    <bean id="easyExtensionEasyTypeTaskProcessor"
+          class="com.sap.cx.boosters.easytype.extension.tasks.processors.impl.EasyExtensionEasyTypeTaskProcessor"
+          parent="abstractEasyExtensionTaskProcessor">
         <property name="easyTypeSystemService" ref="easyTypeSystemService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
     </bean>
 
-    <bean id="easyExtensionLoadModelClassesTask" class="com.sap.cx.boosters.easytype.tasks.impl.EasyExtensionLoadModelClassesTask" parent="abstractEasyExtensionTask">
+    <bean id="easyExtensionLoadModelClassesTaskProcessor"
+          class="com.sap.cx.boosters.easytype.extension.tasks.processors.impl.EasyExtensionLoadModelClassesTaskProcessor"
+          parent="abstractEasyExtensionTaskProcessor">
         <property name="configurationService" ref="configurationService"/>
-        <property name="easyTypesRegistry" ref="easyTypesRegistry" />
+        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
     </bean>
 
-    <util:list id="afterBeansForEasyTypeTask" value-type="java.lang.String">
-        <value>easyExtensionLoadModelClassesTask</value>
+    <util:list id="afterBeansForEasyTypeTaskConfigurer" value-type="java.lang.String">
+        <value>easyLoadModelClassesExtensionTaskConfigurer</value>
     </util:list>
 
-    <util:list id="beforeBeansForEasyTypeTask" value-type="java.lang.String">
-        <value>easyExtensionLoadBeansTask</value>
+    <util:list id="beforeBeansForEasyTypeTaskConfigurer" value-type="java.lang.String">
+        <value>easyLoadBeansExtensionTaskConfigurer</value>
     </util:list>
 
-    <util:list id="afterBeansForLoadModelClassesTask" value-type="java.lang.String">
-        <value>easyExtensionLoadPropertiesTask</value>
+    <util:list id="afterBeansForLoadModelClassesTaskConfigurer" value-type="java.lang.String">
+        <value>easyLoadPropertiesExtensionTaskConfigurer</value>
     </util:list>
 
-    <util:list id="beforeBeansForLoadModelClassesTask" value-type="java.lang.String">
-        <value>easyExtensionLoadBeansTask</value>
+    <util:list id="beforeBeansForLoadModelClassesTaskConfigurer" value-type="java.lang.String">
+        <value>easyLoadBeansExtensionTaskConfigurer</value>
     </util:list>
 
-    <bean depends-on="easyExtensionInstallationTasks" parent="listMergeDirective">
-        <property name="add" ref="easyExtensionLoadModelClassesTask"/>
-        <property name="afterBeanNames" ref="afterBeansForLoadModelClassesTask"/>
-        <property name="beforeBeanNames" ref="beforeBeansForLoadModelClassesTask"/>
+    <bean depends-on="easyExtensionInstallationTaskConfigurers" parent="listMergeDirective">
+        <property name="add" ref="easyLoadModelClassesExtensionTaskConfigurer"/>
+        <property name="afterBeanNames" ref="afterBeansForLoadModelClassesTaskConfigurer"/>
+        <property name="beforeBeanNames" ref="beforeBeansForLoadModelClassesTaskConfigurer"/>
     </bean>
 
-    <bean depends-on="easyExtensionInstallationTasks" parent="listMergeDirective">
-        <property name="add" ref="easyExtensionEasyTypeTask"/>
-        <property name="afterBeanNames" ref="afterBeansForEasyTypeTask"/>
-        <property name="beforeBeanNames" ref="beforeBeansForEasyTypeTask"/>
+    <bean depends-on="easyExtensionInstallationTaskConfigurers" parent="listMergeDirective">
+        <property name="add" ref="easyTypeExtensionTaskConfigurer"/>
+        <property name="afterBeanNames" ref="afterBeansForEasyTypeTaskConfigurer"/>
+        <property name="beforeBeanNames" ref="beforeBeansForEasyTypeTaskConfigurer"/>
+    </bean>
+
+    <util:list id="easyExtensionEasyTypeTaskProcessors">
+        <ref bean="easyExtensionEasyTypeTaskProcessor"/>
+    </util:list>
+
+    <util:constant id="easyTypeTask" static-field="com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType.EASYTYPE"/>
+
+    <bean depends-on="easyExtensionTaskProcessors" parent="mapMergeDirective">
+        <property name="key" ref="easyTypeTask"/>
+        <property name="value" ref="easyExtensionEasyTypeTaskProcessors"/>
+    </bean>
+
+    <util:list id="easyExtensionLoadModelClassesTaskProcessors">
+        <ref bean="easyExtensionLoadModelClassesTaskProcessor"/>
+    </util:list>
+
+    <util:constant id="easyLoadModelClassesTask"
+                   static-field="com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType.LOADMODELCLASSES"/>
+    <bean depends-on="easyExtensionTaskProcessors" parent="mapMergeDirective">
+        <property name="key" ref="easyLoadModelClassesTask"/>
+        <property name="value" ref="easyExtensionLoadModelClassesTaskProcessors"/>
     </bean>
 
     <alias name="easyTypePersistenceServiceImpl" alias="easyTypePersistenceService"/>
-    <bean id="easyTypePersistenceServiceImpl" class="com.sap.cx.boosters.easytype.persistence.impl.EasyTypePersistenceServiceImpl">
+    <bean id="easyTypePersistenceServiceImpl"
+          class="com.sap.cx.boosters.easytype.persistence.impl.EasyTypePersistenceServiceImpl">
         <property name="typeService" ref="typeService"/>
-        <property name="typesystemCacheRegion" ref="typesystemCacheRegion" />
+        <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
     </bean>
 
     <alias name="easyPersistenceUtilImpl" alias="easyPersistenceUtil"/>
-    <bean id="easyPersistenceUtilImpl" class="com.sap.cx.boosters.easytype.persistence.utils.impl.EasyPersistenceUtilImpl"/>
+    <bean id="easyPersistenceUtilImpl"
+          class="com.sap.cx.boosters.easytype.persistence.utils.impl.EasyPersistenceUtilImpl"/>
 
     <alias name="easySQLGeneratorImpl" alias="easySQLGenerator"/>
     <bean id="easySQLGeneratorImpl" class="com.sap.cx.boosters.easytype.persistence.impl.EasySQLGeneratorImpl">
