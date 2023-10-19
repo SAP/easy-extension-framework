@@ -1,0 +1,10 @@
+[
+  "2023-09-12T12:00:10.000+01:00 - [INFO] - Starting to process task 'LOADBEANS' for event '000020JD-0' at cluster node '0' ",
+  "2023-09-12T12:00:10.100+01:00 - [INFO] - Starting task for easy extension 'demo' of repository 'easy-test-repository'. ",
+  "2023-09-12T12:00:10.200+01:00 - [INFO] - Loading beans for application '/occ' ",
+  "2023-09-12T12:00:10.300+01:00 - [INFO] - Loaded beans for application '/occ' ",
+  "2023-09-12T12:00:10.400+01:00 - [INFO] - Loading beans for application '/easyrest' ",
+  "2023-09-12T12:00:10.500+01:00 - [INFO] - Loaded beans for application '/easyrest' ",
+  "2023-09-12T12:00:10.800+01:00 - [INFO] - Completed task for easy extension 'demo' of repository 'easy-test-repository'. ",
+  "2023-09-12T12:00:10.899+01:00 - [INFO] - Processed task 'LOADBEANS' for event '000020JD-0' at cluster node '0' "
+]

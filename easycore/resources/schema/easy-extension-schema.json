@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "description": {
+      "type": "string"
+    },
+    "documentation": {
+      "type": "string"
+    },
+    "easyVersion": {
+      "type": ["object", "string"]
+    },
+    "groovyMainPath": {
+      "type": "string"
+    },
+    "groovyTestPath": {
+      "type": "string"
+    },
+    "groupId": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "init": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "requires": {
+      "type": "object"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "thumbnail": {
+      "type": "string"
+    },
+    "vendor": {
+      "type": "string"
+    },
+    "version": {
+      "type": ["object", "string"]
+    }
+  },
+  "required": [
+    "groupId",
+    "id",
+    "name",
+    "version",
+    "easyVersion"
+  ]
+}
