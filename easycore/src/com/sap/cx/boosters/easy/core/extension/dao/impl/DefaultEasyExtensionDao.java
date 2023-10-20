@@ -7,8 +7,7 @@ import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
 import de.hybris.platform.servicelayer.search.SearchResult;
 
 import java.util.List;
-
-import static de.hybris.platform.servicelayer.util.ServicesUtil.validateIfSingleResult;
+import java.util.Objects;
 
 public class DefaultEasyExtensionDao extends DefaultGenericDao<EasyExtensionModel> implements EasyExtensionDao {
 
@@ -18,13 +17,11 @@ public class DefaultEasyExtensionDao extends DefaultGenericDao<EasyExtensionMode
 
     @Override
     public Integer getMaxPriority() {
-        StringBuilder queryBuilder = new StringBuilder("SELECT MAX({").append(EasyExtensionModel.PRIORITY).append("}) FROM {").append(EasyExtensionModel._TYPECODE).append("}");
-        FlexibleSearchQuery query = new FlexibleSearchQuery(queryBuilder.toString());
+        FlexibleSearchQuery query = new FlexibleSearchQuery("SELECT MAX({" + EasyExtensionModel.PRIORITY + "}) FROM {" + EasyExtensionModel._TYPECODE + "}");
         query.setResultClassList(List.of(Integer.class));
         SearchResult<Integer> result = getFlexibleSearchService().search(query);
-        List<Integer> priorities = result.getResult();
-        validateIfSingleResult(priorities, "No priorities found.", "Multiple priorities found.");
-        Integer maxPriority = priorities.get(0);
+        Integer maxPriority = result.getResult().stream().filter(Objects::nonNull).findAny().orElse(-1);
+
         if (maxPriority < 0) {
             return 0;
         } else {

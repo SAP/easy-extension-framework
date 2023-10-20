@@ -4,29 +4,23 @@
 
 package com.sap.cx.boosters.easy.core.event.listener;
 
-import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
-import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
-import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
+import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
+import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
-import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
-import com.sap.cx.boosters.easycore.data.EasyExtensionActionParameters;
-import de.hybris.platform.servicelayer.cluster.ClusterService;
-import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
-import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.validation.ValidationException;
 import java.lang.invoke.MethodHandles;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
-
-import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.LOCAL;
 
 
 /**
@@ -39,17 +33,13 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
      */
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-    private EasyRepositoryService easyRepositoryService;
-
-    private EasyExtensionService easyExtensionService;
-
     private GenericDao<EasyEventModel> easyEventGenericDao;
 
-    private EventService eventService;
+    private EasyLogger easyLogger;
 
-    private ClusterService clusterService;
+    private EasyLocalEventProcessor easyLocalEventProcessor;
 
-    private ModelService modelService;
+    private EasyLocalEventService easyLocalEventService;
 
     /**
      * listens the {@link EasyExtensionEvent} and processes the event to perform one of the following tasks:
@@ -66,52 +56,28 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         LOG.info("Processing event '{}' ", event.getEventId());
 
         EasyEventModel easyEvent = getEvent(event.getEventId());
-        EasyLocalEventModel easyLocalEvent = modelService.create(EasyLocalEventModel.class);
 
-        if (clusterService.isClusteringEnabled()) {
-            easyLocalEvent.setNodeId(String.valueOf(clusterService.getClusterId()));
-            easyLocalEvent.setNodeType(clusterService.getClusterGroups().iterator().next());
-        } else {
-            easyLocalEvent.setNodeId(String.valueOf(0));
-            easyLocalEvent.setNodeType(LOCAL);
-        }
-        easyLocalEvent.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, easyEvent.getCode(), easyLocalEvent.getNodeId()));
-        easyLocalEvent.setGlobalEvent(easyEvent);
-        easyLocalEvent.setStart(new Date());
-        modelService.save(easyLocalEvent);
+        EasyLocalEventModel localEvent = easyLocalEventService.createEvent(easyEvent);
         try {
-            if (easyEvent.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
-                easyRepositoryService.updateRepository(easyEvent.getRepository(), easyLocalEvent.getCode(), event.isLocalNodeOnly());
-            } else if (easyEvent.getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
-                EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
-                        .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withInitImpexEnabled(true)
-                        .withLoadBeansEnabled(true).withLocalEventId(easyLocalEvent.getCode());
-                easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
-            } else if (easyEvent.getType() == EasyEventTypeEnum.REINSTALL_EXTENSION) {
-                EasyExtensionActionParameters parameters = EasyExtensionActionParameters.instance()
-                        .withInitScriptEnabled(true).withInitPropertiesEnabled(true).withReinstall(true)
-                        .withLoadBeansEnabled(true).withLocalEventId(easyLocalEvent.getCode());
-                easyExtensionService.installExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
-            } else if (easyEvent.getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
-                EasyExtensionActionParameters parameters =
-                        EasyExtensionActionParameters.instance().withUninstall(true).withLocalEventId(easyLocalEvent.getCode());
-                easyExtensionService.uninstallExtension(easyEvent.getRepository().getCode(), easyEvent.getExtension().getId(), parameters);
-            } else {
-                LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
-                throw new UnsupportedOperationException("Unknown event");
-            }
-            if (clusterService.isClusteringEnabled() && event.isLocalNodeOnly()) {
-                LOG.info("Dispatching event to other cluster nodes...");
-                EasyExtensionEvent eventForOtherClusterNodes = new EasyExtensionEvent();
-                eventForOtherClusterNodes.setEventId(event.getEventId());
-                eventForOtherClusterNodes.setLocalNodeOnly(false);
-                eventService.publishEvent(eventForOtherClusterNodes);
-                LOG.info("Dispatched event event to other cluster nodes.");
-            }
-        } catch (final Exception ex) {
-            LOG.error("Error occurred while executing redeploy listener!", ex);
+            LOG.info("Processing local event '{}' ", localEvent.getCode());
+            easyLocalEventProcessor.process(localEvent);
+            LOG.info("Processed local event '{}' ", localEvent.getCode());
+        } catch (ValidationException exception) {
+            LOG.error("Error occurred while processing event!", exception);
+            this.logError(localEvent, EasyExtensionTaskType.VALIDATION, exception);
+        } catch (Exception exception) {
+            LOG.error("Error occurred while processing event!", exception);
+            this.logError(localEvent, EasyExtensionTaskType.GENERIC, exception);
         }
         LOG.info("Processed event '{}' ", event.getEventId());
+    }
+
+    private void logError(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, Throwable exception) {
+        if (null != localEvent.getCode()) {
+            easyLogger.logStart(localEvent, taskType);
+            easyLogger.logError(localEvent, taskType, exception);
+            easyLogger.logEnd(localEvent, taskType);
+        }
     }
 
     private EasyEventModel getEvent(String eventId) {
@@ -120,30 +86,20 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         return events.get(0);
     }
 
-    public void setEventService(EventService eventService) {
-        this.eventService = eventService;
-    }
-
-    public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
-        this.easyRepositoryService = easyRepositoryService;
-    }
-
-    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
-        this.easyExtensionService = easyExtensionService;
-    }
-
     public void setEasyEventGenericDao(GenericDao<EasyEventModel> easyEventGenericDao) {
         this.easyEventGenericDao = easyEventGenericDao;
     }
 
-    @Override
-    public void setClusterService(ClusterService clusterService) {
-        this.clusterService = clusterService;
-        super.setClusterService(clusterService);
+
+    public void setEasyLogger(EasyLogger easyLogger) {
+        this.easyLogger = easyLogger;
     }
 
-    public void setModelService(ModelService modelService) {
-        this.modelService = modelService;
+    public void setEasyLocalEventService(EasyLocalEventService easyLocalEventService) {
+        this.easyLocalEventService = easyLocalEventService;
     }
 
+    public void setEasyLocalEventProcessor(EasyLocalEventProcessor easyLocalEventProcessor) {
+        this.easyLocalEventProcessor = easyLocalEventProcessor;
+    }
 }

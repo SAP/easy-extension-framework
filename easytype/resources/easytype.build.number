@@ -1,0 +1,11 @@
+#Ant properties
+#Fri May 24 12:48:50 UTC 2019
+version.api=2211
+vendor=SAP
+group.id=com.sap.cx.boosters.easy
+name=easytype
+description=easytype
+builddate=20230925 2000
+releasedate=20230925 2000
+version=0.2.4
+module.name=easy-extension-framework

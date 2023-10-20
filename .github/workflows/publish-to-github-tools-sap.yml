@@ -6,6 +6,7 @@ on:
       - main
       - v0.1
       - v0.2
+      - v0.3
 jobs:
   publish:
     runs-on:  ubuntu-latest
@@ -21,9 +22,13 @@ jobs:
       
       - name: Copy Files
         run: |
+          rm -rf easy-extension-framework/easycore
+          rm -rf easy-extension-framework/easyrest* 
+          rm -rf easy-extension-framework/easytype 
+          rm -rf easy-extension-framework/easybackoffice
           cp -r easycore easy-extension-framework/
+          cp -r easyrest* easy-extension-framework/
           cp -r easytype easy-extension-framework/
-          cp -r easyrest easy-extension-framework/
           cp -r easybackoffice easy-extension-framework/
           cp -r docs easy-extension-framework/
       

@@ -20,13 +20,14 @@ public interface EasyRepositoryProvider {
     <T> void getLatestFromRepository(T repository) throws EasyCoreException;
 
     /**
-     * Validate repository.
+     * Check if repository checked out.
      *
      * @param <T>        the type parameter
      * @param repository the repository
-     * @throws EasyCoreException the easy core exception
+     *
+     * @throws EasyCoreException if repository doesn't exist
      */
-    <T> void validateRepository(T repository) throws EasyCoreException;
+    <T> void repositoryExists(T repository) throws EasyCoreException;
 
     /**
      * Gets repository version.

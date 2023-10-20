@@ -8,7 +8,6 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.collections.CollectionUtils;
@@ -42,9 +41,6 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
     @Resource
     private EasyCoreHelper easyCoreHelper;
 
-    @Resource
-    private ConfigurationService configurationService;
-
     @Before
     public void setUp() throws Exception {
 
@@ -58,6 +54,18 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
 
             modelService.save(gitRepository);
         }
+
+        List<EasyRepositoryModel> repositories2 = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository2"));
+        if (CollectionUtils.isEmpty(repositories2)) {
+            EasyGitRepositoryModel gitRepository = modelService.create(EasyGitRepositoryModel.class);
+            gitRepository.setCode("git-test-repository2");
+            gitRepository.setName("Git Test Repository2");
+
+            gitRepository.setUrl(REPO_URL);
+            gitRepository.setBranch(REPO_BRANCH);
+
+            modelService.save(gitRepository);
+        }
     }
 
     @After
@@ -65,6 +73,11 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository"));
         if (CollectionUtils.isNotEmpty(repositories)) {
             modelService.removeAll(repositories);
+        }
+
+        List<EasyRepositoryModel> repositories2 = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository2"));
+        if (CollectionUtils.isNotEmpty(repositories2)) {
+            modelService.removeAll(repositories2);
         }
     }
 
@@ -88,7 +101,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        easyGitRepositoryProvider.validateRepository(repositories.get(0));
+        easyGitRepositoryProvider.repositoryExists(repositories.get(0));
     }
 
     @Test
@@ -134,14 +147,13 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
 
     @Test
     public void isRepositoryHashValid_InvalidHash() throws EasyCoreException {
-        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository"));
+        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository2"));
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
-        configurationService.getConfiguration().setProperty(String.format(EasyGitRepositoryProvider.REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()), "unknown");
         setCheckHashValidation(true);
 
         assertFalse(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
@@ -157,8 +169,6 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
         setCheckHashValidation(true);
-        String calculatedHash = easyGitRepositoryProvider.calculateRepositoryHash(gitRepository);
-        configurationService.getConfiguration().setProperty(String.format(EasyGitRepositoryProvider.REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()), calculatedHash);
 
         assertTrue(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
     }

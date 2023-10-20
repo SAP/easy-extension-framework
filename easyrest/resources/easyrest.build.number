@@ -3,9 +3,9 @@
 version.api=2211
 vendor=SAP
 group.id=com.sap.cx.boosters.easy
-name=easycore
+name=easyrest
 description=easyrest
-builddate=23040424 1248
-releasedate=23040424 1248
-version=0.2
-module.name=easy-extensibility-framework
+builddate=20230925 2000
+releasedate=20230925 2000
+version=0.2.4
+module.name=easy-extension-framework

@@ -1,0 +1,33 @@
+{
+  "groupId": "com.sap.cx.boosters.easy",
+  "id": "demo",
+  "name": "Demo",
+  "version": {
+    "available": "0.0.1"
+  },
+  "easyVersion": {
+    "available": "0.2"
+  },
+  "description": "The demo easy extension",
+  "documentation": "https://github.com/apanwar/easy-extensions/blob/main/README.md",
+  "groovy_main_path": "lib/src/main/groovy",
+  "groovy_test_path": "lib/src/test/groovy",
+  "thumbnail": "https://raw.githubusercontent.com/apanwar/easy-extensions/main/demo_icon.png",
+  "init": "Init.groovy",
+  "authors": [
+    "Amit Panwar",
+    "Yannick Robin"
+  ],
+  "vendor": "SAP",
+  "tags": [
+    "easy",
+    "demo"
+  ],
+  "requires": {
+    "easy": [
+    ],
+    "commerce": [
+      "easycore"
+    ]
+  }
+}

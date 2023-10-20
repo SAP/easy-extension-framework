@@ -4,8 +4,7 @@
 package com.sap.cx.boosters.easy.core.extension.converter;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
-import com.sap.cx.boosters.easy.core.event.logger.EasyEventLogger;
+import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
@@ -21,7 +20,7 @@ import java.util.Map;
  */
 public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtensionModel, EasyExtension> {
 
-    private EasyEventLogger easyEventLogger;
+    private EasyEventService easyEventService;
 
     @Override
     public void populate(final EasyExtensionModel source, final EasyExtension prototype) throws ConversionException {
@@ -36,6 +35,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         Map<String, String> revision = new HashMap<>();
         source.getRevision().forEach((k, v) -> revision.put(k.getCode().toLowerCase(), v));
         prototype.withRevision(revision);
+        prototype.withLastInstalledRevision(source.getLastInstalledRevision());
         prototype.withThumbnail(source.getIcon()).withDescription(source.getDescription())
                 .withInstalled(BooleanUtils.isTrue(source.getInstalled()))
                 .withGroovyMainPath(source.getGroovyMainPath()).withGroovyTestPath(source.getGroovyTestPath())
@@ -49,9 +49,10 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
     }
 
     private void poplateLastEventStatus(EasyExtensionModel source, EasyExtension prototype) {
-        var event = easyEventLogger.getLatestEvent(source.getRepository().getCode(), source.getId());
-        if (null != event && event.getStatus() != EasyEventStatusType.RUNNING) {
+        var event = easyEventService.getLatestEvent(source.getRepository().getCode(), source.getId());
+        if (null != event) {
             prototype.setLastEventStatus(event.getStatus().getCode());
+            prototype.setProgressPercentage(easyEventService.getCompletionProgress(event));
         }
     }
 
@@ -74,7 +75,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         }
     }
 
-    public void setEasyEventLogger(EasyEventLogger easyEventLogger) {
-        this.easyEventLogger = easyEventLogger;
+    public void setEasyEventService(EasyEventService easyEventService) {
+        this.easyEventService = easyEventService;
     }
 }

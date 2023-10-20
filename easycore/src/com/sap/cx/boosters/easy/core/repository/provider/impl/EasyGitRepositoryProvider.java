@@ -7,7 +7,7 @@ package com.sap.cx.boosters.easy.core.repository.provider.impl;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.git.EasyGitService;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -15,26 +15,40 @@ import org.apache.commons.codec.digest.MessageDigestAlgorithms;
 import org.apache.commons.lang3.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.util.DigestUtils;
 
 import java.nio.charset.Charset;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Iterator;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The implementation of {@link EasyRepositoryProvider} for a git repository
  */
-public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
+public class EasyGitRepositoryProvider implements EasyRepositoryProvider, InitializingBean {
     /**
      * The logger constant for {@link EasyGitRepositoryProvider}
      */
     private static final Logger LOG = LoggerFactory.getLogger(EasyGitRepositoryProvider.class);
 
     /**
+     * The constant REPOSITORY_HASH_PROPERTY_KEY_PREFIX
+     */
+    public static final String REPOSITORY_HASH_PROPERTY_KEY_PREFIX = "easy.repository.checkhash.repo";
+
+    /**
      * The constant REPOSITORY_HASH_PROPERTY_KEY_PATTERN
      */
     public static final String REPOSITORY_HASH_PROPERTY_KEY_PATTERN = "easy.repository.checkhash.repo.%s.hash";
+
+    /**
+     * The instance for Configured repository hashes
+     */
+    private static final Map<String, String> CONFIGURED_REPOSITORY_HASHES = new ConcurrentHashMap<>();
 
     /**
      * The instance of {@link EasyGitService}
@@ -46,7 +60,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
      */
     private ConfigurationService configurationService;
 
-    private EasyCoreHelper easyCoreHelper;
+    private EasyConfigurationHelper easyConfigurationHelper;
 
     @Override
     public <T> void getLatestFromRepository(T repository) throws EasyCoreException {
@@ -61,7 +75,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
     }
 
     @Override
-    public <T> void validateRepository(T repository) throws EasyCoreException {
+    public <T> void repositoryExists(T repository) throws EasyCoreException {
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
         LOG.debug("Validating git repository '{}'", gitRepository.getCode());
         final EasyCoreConstants.GIT_STATUS result = easyGitService.validate(gitRepository.getUrl(), gitRepository.getBranch(), gitRepository.getLogin(),
@@ -79,7 +93,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
 
     @Override
     public <T> String calculateRepositoryHash(T repository) throws EasyCoreException {
-        if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
+        if (easyConfigurationHelper.isEasyRepositoryCheckHashEnabled()) {
             EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
             try {
                 return getHashForGitRepositoryModel(gitRepository);
@@ -113,19 +127,23 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
 
     @Override
     public <T> boolean isRepositoryHashValid(T repository) {
-        if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
+        if (easyConfigurationHelper.isEasyRepositoryCheckHashEnabled()) {
             EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
-            try {
-                String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
-                String configuredRepositoryHash = configurationService.getConfiguration().getString(String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode()));
-                return Objects.equals(calculatedRepositoryHash, configuredRepositoryHash);
-            } catch (EasyCoreException exception) {
-                LOG.error("Failed to calculate repository hash.", exception);
+            String key = String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode());
+            if (CONFIGURED_REPOSITORY_HASHES.containsKey(key)) {
+                try {
+                    String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
+                    String configuredRepositoryHash = CONFIGURED_REPOSITORY_HASHES.get(key);
+                    return Objects.equals(calculatedRepositoryHash, configuredRepositoryHash);
+                } catch (EasyCoreException exception) {
+                    LOG.error("Failed to calculate repository hash.", exception);
+                    return false;
+                }
+            } else {
                 return false;
             }
-        } else {
-            return true;
         }
+        return true;
     }
 
     /**
@@ -141,7 +159,16 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider {
         this.configurationService = configurationService;
     }
 
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
+    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
+        this.easyConfigurationHelper = easyConfigurationHelper;
+    }
+
+    @Override
+    public void afterPropertiesSet() {
+        Iterator<String> keysIterator = configurationService.getConfiguration().getKeys(REPOSITORY_HASH_PROPERTY_KEY_PREFIX);
+        while (keysIterator.hasNext()) {
+            String key = keysIterator.next();
+            CONFIGURED_REPOSITORY_HASHES.put(key, configurationService.getConfiguration().getString(key));
+        }
     }
 }

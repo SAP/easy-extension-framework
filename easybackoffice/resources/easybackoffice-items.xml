@@ -12,7 +12,14 @@
 	<collectiontypes>
 		<collectiontype code="EasyBackofficeWidgetCollection" elementtype="EasyBackofficeWidget" type="set"/>
 	</collectiontypes>
-	
+
+	<enumtypes>
+		<enumtype code="EasyExtensionTaskType" autocreate="false" generate="true">
+			<value code="BACKOFFICECONFIGUPDATE"/>
+			<value code="BACKOFFICECONFIGUNINSTALL"/>
+		</enumtype>
+	</enumtypes>
+
 	<relations>
 		<relation code="EasyBackofficeConfigurationPrincipalRel" localized="false">
 			<description>EasyBackofficeConfiguration and Principal relations</description>

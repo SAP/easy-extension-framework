@@ -1,0 +1,63 @@
+{
+        "EXTENSIONCOPY" : {
+          "status" : "SUCCESS",
+          "startedAt" : "2023-07-04T09:00:47.000+00:00",
+          "finishedAt" : "2023-07-04T09:00:47.474+00:00",
+          "duration" : "474 ms",
+          "logs" : [ "2023-07-04T09:00:47.377Z - [INFO] - Starting to process task 'EXTENSIONCOPY' for event '00000RSE-1' at cluster node '1' ", "2023-07-04T09:00:47.400Z - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:47.449Z - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:47.474Z - [INFO] - Processed task 'EXTENSIONCOPY' for event '00000RSE-1' at cluster node '1' " ]
+        },
+        "LOADPROPERTIES" : {
+          "status" : "SUCCESS",
+          "startedAt" : "2023-07-04T09:00:47.000+00:00",
+          "finishedAt" : "2023-07-04T09:00:47.592+00:00",
+          "duration" : "592 ms",
+          "logs" : [ "2023-07-04T09:00:47.500Z - [INFO] - Starting to process task 'LOADPROPERTIES' for event '00000RSE-1' at cluster node '1' ", "2023-07-04T09:00:47.525Z - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:47.567Z - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:47.592Z - [INFO] - Processed task 'LOADPROPERTIES' for event '00000RSE-1' at cluster node '1' " ]
+        },
+        "LOADMODELCLASSES" : {
+          "status" : "SUCCESS",
+          "startedAt" : "2023-07-04T09:00:47.000+00:00",
+          "finishedAt" : "2023-07-04T09:00:48.154+00:00",
+          "duration" : "1154 ms",
+          "logs" : [ "2023-07-04T09:00:47.629Z - [INFO] - Starting to process task 'LOADMODELCLASSES' for event '00000RSE-1' at cluster node '1' ", "2023-07-04T09:00:47.651Z - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:48.128Z - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:48.154Z - [INFO] - Processed task 'LOADMODELCLASSES' for event '00000RSE-1' at cluster node '1' " ]
+        },
+        "EASYTYPE" : {
+          "status" : "SUCCESS",
+          "startedAt" : "2023-07-04T09:00:48.000+00:00",
+          "finishedAt" : "2023-07-04T09:00:48.712+00:00",
+          "duration" : "712 ms",
+          "logs" : [ "2023-07-04T09:00:48.186Z - [INFO] - Starting to process task 'EASYTYPE' for event '00000RSE-1' at cluster node '1' ", "2023-07-04T09:00:48.211Z - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:48.257Z - [INFO] - Easy type(s) is/are configured for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. Skipping ... ", "2023-07-04T09:00:48.651Z - [INFO] - Processed easy type(s) for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. Skipping ... ", "2023-07-04T09:00:48.684Z - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:48.712Z - [INFO] - Processed task 'EASYTYPE' for event '00000RSE-1' at cluster node '1' " ]
+        },
+        "LOADBEANS" : {
+          "status" : "SUCCESS",
+          "startedAt" : "2023-07-04T09:00:48.000+00:00",
+          "finishedAt" : "2023-07-04T09:00:49.628+00:00",
+          "duration" : "1628 ms",
+          "logs" : [ "2023-07-04T09:00:48.736Z - [INFO] - Starting to process task 'LOADBEANS' for event '00000RSE-1' at cluster node '1' ", "2023-07-04T09:00:48.758Z - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:48.789Z - [INFO] - Loading beans for application '/occ' ", "2023-07-04T09:00:49.215Z - [INFO] - Loaded beans for application '/occ' ", "2023-07-04T09:00:49.238Z - [INFO] - Loading beans for application '/easyrest' ", "2023-07-04T09:00:49.572Z - [INFO] - Loaded beans for application '/easyrest' ", "2023-07-04T09:00:49.603Z - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:49.628Z - [INFO] - Processed task 'LOADBEANS' for event '00000RSE-1' at cluster node '1' " ]
+        },
+        "IMPEXIMPORT" : {
+          "status" : "SUCCESS",
+          "startedAt" : "2023-07-04T09:00:49.000+00:00",
+          "finishedAt" : "2023-07-04T09:00:51.396+00:00",
+          "duration" : "2396 ms",
+          "logs" : [ "2023-07-04T09:00:49.653Z - [INFO] - Starting to process task 'IMPEXIMPORT' for event '00000RSE-1' at cluster node '1' ", "2023-07-04T09:00:49.675Z - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:49.715Z - [INFO] - Starting impex import for 'easy.impex' ", "2023-07-04T09:00:51.337Z - [INFO] - Finished impex import for 'easy.impex'. ", "2023-07-04T09:00:51.370Z - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:51.396Z - [INFO] - Processed task 'IMPEXIMPORT' for event '00000RSE-1' at cluster node '1' " ]
+        },
+        "INITSCRIPT" : {
+          "status" : "SUCCESS",
+          "startedAt" : "2023-07-04T09:00:51.000+00:00",
+          "finishedAt" : "2023-07-04T09:00:51.573+00:00",
+          "duration" : "573 ms",
+          "logs" : [ "2023-07-04T09:00:51.422Z - [INFO] - Starting to process task 'INITSCRIPT' for event '00000RSE-1' at cluster node '1' ", "2023-07-04T09:00:51.444Z - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:51.547Z - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:51.573Z - [INFO] - Processed task 'INITSCRIPT' for event '00000RSE-1' at cluster node '1' " ]
+        },
+        "VERSIONUPDATE" : {
+          "status" : "FAILED",
+          "startedAt" : "2023-07-04T09:00:51.000+00:00",
+          "finishedAt" : "2023-07-04T09:00:51.724+00:00",
+          "duration" : "724 ms",
+          "logs" : [ "2023-07-04T09:00:51.600Z - [INFO] - Starting to process task 'VERSIONUPDATE' for event '00000RSE-1' at cluster node '1' ", "2023-07-04T09:00:51.623Z - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:51.668Z - [INFO] - Version information updated for extension 'googlepay' of repository 'cx-boosters-easy-extensions' after installation. ", "2023-07-04T09:00:51.699Z - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:51.724Z - [INFO] - Processed task 'VERSIONUPDATE' for event '00000RSE-1' at cluster node '1' " ]
+        },
+        "BACKOFFICECONFIGUPDATE" : {
+          "status" : "RUNNING",
+          "startedAt" : "2023-07-04T09:00:51.000+00:00",
+          "logs" : [ "2023-07-04T09:00:51.750Z - [INFO] - Starting to process task 'BACKOFFICECONFIGUPDATE' for event '00000RSE-1' at cluster node '1' ", "2023-07-04T09:00:51.772Z - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ", "2023-07-04T09:00:51.803Z - [INFO] - Initializing backoffice configuration update for extension 'Google Pay' "]
+        }
+      }

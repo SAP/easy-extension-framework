@@ -3,8 +3,7 @@
  */
 package com.sap.cx.boosters.easy.core.impex;
 
-import com.sap.cx.boosters.easy.core.data.EasyExtension;
-import com.sap.cx.boosters.easy.core.enums.EasyEventTask;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 
 import java.io.File;
 
@@ -13,25 +12,21 @@ import java.io.File;
  */
 public interface EasyImportService {
     /**
-     * Imports an impex script file
+     * Imports an impEx script file
      *
-     * @param easyExtension the easy extension
-     * @param file          the impex script file
-     * @param eventId       event id
-     * @param task          task
-     * @param legacyMode    if the impex must be imported in the legacy mode
+     * @param task       the easy extension task
+     * @param file       the impex file
+     * @param legacyMode if the impex must be imported in the legacy mode
      */
-    void importImpexFile(final EasyExtension easyExtension, final File file, String eventId, EasyEventTask task, final boolean legacyMode);
+    void importImpexFile(final EasyExtensionTaskModel task, File file, final boolean legacyMode);
 
     /**
-     * Import imp ex scripts.
+     * Import impEx scripts.
      *
-     * @param easyExtension  the easy extension
-     * @param impExDirectory the imp ex directory
-     * @param eventId        event id
-     * @param task           task
-     * @param legacyMode     the legacy mode
+     * @param task           the easy extension task
+     * @param impexDirectory the impex directory
+     * @param legacyMode     if the impex must be imported in the legacy mode
      */
-    void importImpExScripts(final EasyExtension easyExtension, final File impExDirectory, String eventId, EasyEventTask task, final boolean legacyMode);
+    void importImpExScripts(final EasyExtensionTaskModel task, File impexDirectory, final boolean legacyMode);
 
 }

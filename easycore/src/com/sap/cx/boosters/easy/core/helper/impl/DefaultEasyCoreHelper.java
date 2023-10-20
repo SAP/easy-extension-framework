@@ -7,20 +7,25 @@ package com.sap.cx.boosters.easy.core.helper.impl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.extension.validator.EasyExtensionManifestValidator;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.config.ConfigUtil;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao;
 import de.hybris.platform.util.Utilities;
 import org.apache.commons.codec.digest.MessageDigestAlgorithms;
+import org.apache.commons.lang.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.DigestUtils;
 
+import javax.validation.ValidationException;
 import javax.validation.constraints.NotBlank;
 import java.io.File;
 import java.io.FileInputStream;
@@ -52,16 +57,17 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.*;
 public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyCoreHelper.class);
+    public static final String MASTER = "master";
 
     private ConfigurationService configurationService;
-
-    private DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao;
 
     private String ccv2ExtensionIdentifier;
 
     private boolean easyRepositoryCheckHashEnabled;
 
     private boolean easyExtensionCheckHashEnabled;
+
+    private EasyExtensionManifestValidator easyExtensionManifestValidator;
 
     @Override
     public String formatVersion(String repositoryVersion, String extensionVersion) {
@@ -79,10 +85,19 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getInstallationDirectory(EasyExtension easyExtension) {
-        return Path.of(getBaseDataDirectory(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                sanitize(easyExtension.getRepoCode()),
-                getExtensionPath(easyExtension, getInstallationRevision(easyExtension))).toString();
+    public String getInstallationDirectory(EasyExtensionModel extension) {
+        return Path.of(getBaseDataDirectory(), getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
+                sanitize(extension.getRepository().getCode()),
+                getExtensionPath(extension, getInstallationRevision(extension))).toString();
+    }
+
+    private static String getBaseInstallationDir() {
+        String tenantId = Registry.getCurrentTenant().getTenantID();
+        if (tenantId.equals(MASTER)) {
+            return EasyCoreConstants.BASE_INSTALLATION_DIR;
+        } else {
+            return String.format("%s_%s", EasyCoreConstants.BASE_INSTALLATION_DIR, tenantId);
+        }
     }
 
     private String getBaseDataDirectory() {
@@ -90,28 +105,31 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getAvailableVersionDirectory(EasyExtension easyExtension) {
-        return Path.of(getBaseDataDirectory(), EasyCoreConstants.BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                sanitize(easyExtension.getRepoCode()), getExtensionPath(easyExtension, getValue(easyExtension.getRevision(), AVAILABLE))).toString();
+    public String getAvailableVersionDirectory(EasyExtensionModel extension) {
+        return Path.of(getBaseDataDirectory(), getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
+                sanitize(extension.getRepository().getCode()), getExtensionPath(extension, extension.getRevision().get(ExtensionVersionType.AVAILABLE))).toString();
     }
 
-    private String getValue(Object object, String key) {
+    private String getAvailableRevision(Object object) {
         if (object == null) {
             return null;
         } else if (object instanceof String value) {
             return value;
-        } else if (object instanceof Map<?, ?> map && map.containsKey(key)) {
-            return map.get(key).toString();
-        } else {
-            return null;
+        } else if (object instanceof Map<?, ?> map) {
+            if (map.containsKey(ExtensionVersionType.AVAILABLE)) {
+                return map.get(ExtensionVersionType.AVAILABLE).toString();
+            }
+            if (map.containsKey(AVAILABLE)) {
+                return map.get(AVAILABLE).toString();
+            }
         }
+        return null;
     }
 
     @Override
-    public String getRepositoryDirectory(EasyExtension easyExtension) {
-        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE,
-                easyExtension.getRepoCode()));
-        return Path.of(getRepositoryBaseDirectory(), repositories.get(0).getLocation(), easyExtension.getPath()).toString();
+    public String getRepositoryDirectory(EasyExtensionModel extension) {
+        EasyRepositoryModel repository = extension.getRepository();
+        return Path.of(getRepositoryBaseDirectory(), repository.getLocation(), extension.getPath()).toString();
     }
 
     /**
@@ -150,38 +168,50 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             List<File> easyJSONList = paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).toList();
             List<EasyExtension> easyExtensions = new ArrayList<>();
             for (File file : easyJSONList) {
+                this.easyExtensionManifestValidator.validate(file.toPath());
                 var extension = this.parseEasyExtension(file);
                 if (null != extension) {
                     easyExtensions.add(extension);
                 }
             }
             return easyExtensions;
-        } catch (IOException exception) {
+        } catch (IOException | ValidationException exception) {
             throw new EasyCoreException("Unable to list easy extensions...", exception);
         }
     }
 
     @Override
-    public EasyExtension parseEasyExtension(File easyExtensionDir) {
-        EasyExtension extension = null;
-        try {
-            extension = new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
-            extension.setPath(String.format("/%s", easyExtensionDir.getName()));
-        } catch (Exception exception) {
-            LOG.error("Could not parse easy extension from directory '{}'. Ignoring it...", easyExtensionDir.getName(), exception);
-        }
+    public EasyExtension parseEasyExtension(File easyExtensionDir) throws IOException {
+        EasyExtension extension = new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
+        extension.setPath(String.format("/%s", easyExtensionDir.getName()));
         return extension;
     }
 
     @Override
     public boolean isExtensionSupportedWithDeployedEasyVersion(EasyExtension extension) {
+        return this.isSupportedEasyVersion(this.getAvailableRevision(extension.getEasyVersion()));
+    }
+
+    @Override
+    public boolean isSupportedEasyVersion(Object easyVersion) {
         if (configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
             String[] supportedEasyVersions = configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
                     ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion()).split(",");
-            return List.of(supportedEasyVersions).contains(getValue(extension.getEasyVersion(), AVAILABLE));
+            return List.of(supportedEasyVersions).contains(this.getAvailableRevision(easyVersion));
         } else {
             return true;
         }
+    }
+
+    @Override
+    public File getInstalledBaseEasyDirectory() {
+        return Path.of(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY), getBaseInstallationDir()).toFile();
+    }
+
+    @Override
+    public boolean isAzureBlobMediaStorageStrategyUsed() {
+        String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
+        return StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY);
     }
 
     /**
@@ -194,12 +224,15 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         return configurationService.getConfiguration().getBoolean(EASY_ENABLED, true);
     }
 
-    private String getInstallationRevision(EasyExtension easyExtension) {
-        String revision = getValue(easyExtension.getRevision(), INSTALLED);
-        return revision == null ? getValue(easyExtension.getRevision(), AVAILABLE) : revision;
+    private String getInstallationRevision(EasyExtensionModel extension) {
+        if (BooleanUtils.isTrue(extension.getInstalled())) {
+            return extension.getRevision().get(ExtensionVersionType.INSTALLED);
+        } else {
+            return extension.getRevision().get(ExtensionVersionType.AVAILABLE);
+        }
     }
 
-    private String getExtensionPath(EasyExtension easyExtension, String revision) {
+    private String getExtensionPath(EasyExtensionModel easyExtension, String revision) {
         return Path.of(revision, easyExtension.getPath()).toString();
     }
 
@@ -243,15 +276,6 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         this.configurationService = configurationService;
     }
 
-    /**
-     * Sets repository generic dao.
-     *
-     * @param repositoryGenericDao the repository generic dao
-     */
-    public void setRepositoryGenericDao(DefaultGenericDao<EasyRepositoryModel> repositoryGenericDao) {
-        this.repositoryGenericDao = repositoryGenericDao;
-    }
-
     public void setCcv2ExtensionIdentifier(String ccv2ExtensionIdentifier) {
         this.ccv2ExtensionIdentifier = ccv2ExtensionIdentifier;
     }
@@ -270,7 +294,26 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         return easyExtensionCheckHashEnabled;
     }
 
+    @Override
+    public String getDeployedEasyVersion() {
+        try {
+            Properties props = new Properties();
+            InputStream input = this.getClass().getResourceAsStream(String.format("/%s.build.number", EXTENSIONNAME));
+            if (input != null) {
+                props.load(input);
+            }
+            IOUtils.closeQuietly(input);
+            return props.getProperty("version");
+        } catch (IOException exception) {
+            return null;
+        }
+    }
+
     public void setEasyExtensionCheckHashEnabled(boolean easyExtensionCheckHashEnabled) {
         this.easyExtensionCheckHashEnabled = easyExtensionCheckHashEnabled;
+    }
+
+    public void setEasyExtensionManifestValidator(EasyExtensionManifestValidator easyExtensionManifestValidator) {
+        this.easyExtensionManifestValidator = easyExtensionManifestValidator;
     }
 }

@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easy.core.repository.service;
 
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 
@@ -27,11 +28,11 @@ public interface EasyRepositoryService {
      * Updates the repository with details of extensions and location
      *
      * @param repository the repository
-     * @param eventId the eventId
+     * @param event      the local event
      * @param updateInDB the flag to control update in database
      * @throws EasyCoreException the easy core exception
      */
-    void updateRepository(EasyRepositoryModel repository, String eventId, boolean updateInDB) throws EasyCoreException;
+    void updateRepository(EasyRepositoryModel repository, EasyLocalEventModel event, boolean updateInDB) throws EasyCoreException;
 
     /**
      * wrapping boilerplate check for repo code in method.
@@ -72,11 +73,4 @@ public interface EasyRepositoryService {
      */
     EasyRepository getRepositoryForCode(String code);
 
-    /**
-     * Validates the repository Hash.
-     *
-     * @param repository the repository
-     * @throws EasyCoreException if the repository hash is not valid
-     */
-    void validateRepositoryHash(EasyRepositoryModel repository) throws EasyCoreException;
 }

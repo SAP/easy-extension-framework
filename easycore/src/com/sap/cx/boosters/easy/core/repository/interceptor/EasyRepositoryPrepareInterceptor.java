@@ -4,10 +4,9 @@
 
 package com.sap.cx.boosters.easy.core.repository.interceptor;
 
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyHelper;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
-import de.hybris.platform.servicelayer.interceptor.InterceptorException;
 import de.hybris.platform.servicelayer.interceptor.PrepareInterceptor;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -24,15 +23,15 @@ public class EasyRepositoryPrepareInterceptor implements PrepareInterceptor<Easy
     private static final Logger LOG = LoggerFactory.getLogger(EasyRepositoryPrepareInterceptor.class);
 
     /**
-     * The instance of {@link EasyCoreHelper}
+     * The instance of {@link EasyHelper}
      */
-    private EasyCoreHelper easyCoreHelper;
+    private EasyHelper easyHelper;
 
     @Override
-    public void onPrepare(EasyRepositoryModel repository, InterceptorContext ctx) throws InterceptorException {
+    public void onPrepare(EasyRepositoryModel repository, InterceptorContext ctx) {
         if (StringUtils.isBlank(repository.getLocation())) {
             LOG.info("Repository location is blank. Setting it...");
-            repository.setLocation(String.format("/%s", easyCoreHelper.sanitize(repository.getCode())));
+            repository.setLocation(String.format("/%s", easyHelper.sanitize(repository.getCode())));
             LOG.info("Repository location is updated to '{}'", repository.getLocation());
         }
     }
@@ -40,10 +39,10 @@ public class EasyRepositoryPrepareInterceptor implements PrepareInterceptor<Easy
     /**
      * Sets easy core helper.
      *
-     * @param easyCoreHelper the easy core helper
+     * @param easyHelper the easy core helper
      */
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
-        this.easyCoreHelper = easyCoreHelper;
+    public void setEasyHelper(EasyHelper easyHelper) {
+        this.easyHelper = easyHelper;
     }
 
 }
