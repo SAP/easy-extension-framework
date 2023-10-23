@@ -6,7 +6,6 @@ package com.sap.cx.boosters.easy.core.extension.task.processor.impl.install;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -14,39 +13,30 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.spring.HybrisContextLoaderListener;
 import groovy.lang.Binding;
-import groovy.lang.Closure;
 import groovy.lang.MissingPropertyException;
 import groovy.util.GroovyScriptEngine;
 import groovy.util.ResourceException;
 import groovy.util.ScriptException;
-import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.codehaus.groovy.control.customizers.ImportCustomizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
-import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader;
-import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.web.context.ContextLoader;
-import org.springframework.web.context.WebApplicationContext;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.*;
+import java.util.Arrays;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
-import static org.springframework.util.ReflectionUtils.findField;
-import static org.springframework.util.ReflectionUtils.makeAccessible;
 
 /**
  * The implementation of {@link EasyExtensionTaskProcessor} to load easy beans
@@ -64,6 +54,9 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      */
     private ConfigurationService configurationService;
 
+    /**
+     * Simple extension of groovy.lang.Binding to resolve spring beans names and aliass
+     */
     static class ApplicationContextAwareBinding extends Binding {
 
         private ApplicationContext context;
@@ -107,7 +100,6 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
         LOG.info("Executed load beans task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
     }
 
-
     /**
      * Validates if the (EasyBeans.groovy) file exists and performs its load operation for the application context
      *
@@ -128,6 +120,29 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     }
 
     /**
+     * Build groovy script engine
+     *
+     * @param extension
+     * @param eventType
+     * @return
+     * @throws IOException
+     * @throws ScriptException
+     * @throws ResourceException
+     */
+    private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) throws IOException, ScriptException, ResourceException {
+
+        final GroovyScriptEngine engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType));
+
+        var importCustomizer = new ImportCustomizer();
+        importCustomizer.addStaticStars(com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyBeanDefinitionReader.class.getName());
+        engine.getConfig().addCompilationCustomizers(importCustomizer);
+        engine.loadScriptByName(EASY_BEANS_GROOVY);
+
+        return engine;
+
+    }
+
+    /**
      * Performs its load operation easy beans in the application context
      *
      * @param task               the easy extension task
@@ -135,7 +150,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     private void loadBeansWithGroovyEngine(final EasyExtensionTaskModel task) {
 
         final var start = Instant.now();
-        final GroovyScriptEngine engine;
+
         EasyExtensionModel extension = getExtension(task);
         EasyEventTypeEnum eventType = getEventType(task);
 
@@ -145,12 +160,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
             binding.setVariable("spring", Registry.getCoreApplicationContext());
             binding.setVariable("springWeb", EasyBeanDefinitionReader.getContexts().values().stream().collect(Collectors.toMap(it -> it.getApplicationName(), Function.identity())));
 
-            engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType));
-
-            var importCustomizer = new ImportCustomizer();
-            importCustomizer.addStaticStars(com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyBeanDefinitionReader.class.getName());
-            engine.getConfig().addCompilationCustomizers(importCustomizer);
-            engine.loadScriptByName(EASY_BEANS_GROOVY);
+            final var engine = buildGroovyEngine(extension, eventType);
             engine.run(EASY_BEANS_GROOVY, binding);
 
             final var end = Instant.now();
@@ -203,4 +213,5 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
+
 }

@@ -23,12 +23,15 @@ public abstract class AbstractEasyExtensionGroovyTaskProcessor extends AbstractE
      * @return the groovy src extension path
      */
     protected String getGroovySrcExtensionPath(EasyExtensionModel easyExtension, EasyEventTypeEnum eventType) {
+
         String groovySrcExtensionPath;
+
         if (eventType == EasyEventTypeEnum.REINSTALL_EXTENSION) {
             groovySrcExtensionPath = getEasyHelper().getInstallationDirectory(easyExtension);
         } else {
             groovySrcExtensionPath = getEasyHelper().getAvailableVersionDirectory(easyExtension);
         }
+
         final String gMainPath = easyExtension.getGroovyMainPath();
 
         if (StringUtils.isNotBlank(gMainPath)) {
@@ -38,4 +41,5 @@ public abstract class AbstractEasyExtensionGroovyTaskProcessor extends AbstractE
         return groovySrcExtensionPath;
 
     }
+
 }
