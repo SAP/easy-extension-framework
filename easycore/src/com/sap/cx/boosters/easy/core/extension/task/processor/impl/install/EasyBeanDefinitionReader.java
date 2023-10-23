@@ -8,6 +8,7 @@ import groovy.lang.Closure;
 import groovy.lang.DelegatesTo;
 import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.web.context.ContextLoader;
@@ -69,7 +70,7 @@ public class EasyBeanDefinitionReader {
      *
      * @param closure
      */
-    public static void easyCoreBeans(@DelegatesTo(GroovyBeanDefinitionReader.class) Closure closure) {
+    public static void easyCoreBeans(@DelegatesTo(DefaultListableBeanFactory.class) Closure closure) {
         EASY_CORE_BEAN_FACTORY.beans(closure);
     }
 
@@ -78,7 +79,7 @@ public class EasyBeanDefinitionReader {
      *
      * @param closure
      */
-    public static void easyRESTBeans(@DelegatesTo(GroovyBeanDefinitionReader.class) Closure closure) {
+    public static void easyRESTBeans(@DelegatesTo(DefaultListableBeanFactory.class) Closure closure) {
         REST_CORE_BEAN_FACTORY.beans(closure);
     }
 
@@ -87,7 +88,7 @@ public class EasyBeanDefinitionReader {
      *
      * @param closure
      */
-    public static void easyWebBeans(String context, @DelegatesTo(GroovyBeanDefinitionReader.class) Closure closure) throws EasyCoreException {
+    public static void easyWebBeans(String context, @DelegatesTo(DefaultListableBeanFactory.class) Closure closure) throws EasyCoreException {
         if (WEB_CORE_BEAN_FACTORY_MAP.containsKey(context)) {
             WEB_CORE_BEAN_FACTORY_MAP.get(context).beans(closure);
         } else {
