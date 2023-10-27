@@ -670,3 +670,4 @@ While the Easy item types can be defined at runtime, following points must be of
 - Cleanup of the Easy types is not supported as part of uninstall process for an easy extension.
 - The direct referencing of `Groovy` model classes doesn't work. Related issues [[#172](#https://github.tools.sap/cx-boosters/easy-extensibility-framework/issues/172)]
 - The new attributes atted via easy item type are not available with existing model classes. [Use approach explained here](#using-standard-model-class-to-getset-value-of-attribute-defined-via-easy-type)
+- Creation of item types extending any existing item type in the hierarchy of `CronJob` is not supported yet in the framework.
