@@ -1,4 +1,4 @@
-package com.sap.cx.boosters.easy.core.extension.task.processor.impl.install;
+package com.sap.cx.boosters.easy.core.spring.beans.reader.impl;
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
@@ -22,7 +22,8 @@ import java.util.stream.Collectors;
 import static org.springframework.util.ReflectionUtils.findField;
 import static org.springframework.util.ReflectionUtils.makeAccessible;
 
-public class EasyBeanDefinitionReader {
+// TODO: see com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DefaultEasyBeanDefinitionReaderFactory.createReader
+public class EasyBeanDefinitionReaderUtil {
 
     private static GroovyBeanDefinitionReader EASY_CORE_BEAN_FACTORY = buildBeanDefinitionReader(Registry.getApplicationContext());
 

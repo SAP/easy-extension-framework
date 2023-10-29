@@ -6,19 +6,23 @@ package com.sap.cx.boosters.easy.core.extension.task.processor.impl.install;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.spring.beans.reader.impl.EasyBeanDefinitionReaderUtil;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import groovy.lang.Binding;
+import groovy.lang.GroovyClassLoader;
 import groovy.lang.MissingPropertyException;
 import groovy.util.GroovyScriptEngine;
 import groovy.util.ResourceException;
 import groovy.util.ScriptException;
 import org.apache.commons.lang3.StringUtils;
+import org.codehaus.groovy.control.CompilerConfiguration;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.codehaus.groovy.control.customizers.ImportCustomizer;
 import org.slf4j.Logger;
@@ -26,6 +30,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 
+import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -52,7 +58,13 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     /**
      * The instance of {@link ConfigurationService}
      */
+    @Resource
     private ConfigurationService configurationService;
+
+    @Resource
+    private EasyExtensionService easyExtensionService;
+
+    private GroovyClassLoader modelsGroovyClassLoader;
 
     /**
      * Simple extension of groovy.lang.Binding to resolve spring beans names and aliass
@@ -80,6 +92,16 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
 
         }
 
+    }
+
+    @PostConstruct
+    public void init() {
+        final CompilerConfiguration compilerConfig = new CompilerConfiguration();
+        // compilerConfig.setClasspath(directory.getAbsolutePath());
+        var importCustomizer = new ImportCustomizer();
+        importCustomizer.addStaticStars(EasyBeanDefinitionReaderUtil.class.getName());
+        compilerConfig.addCompilationCustomizers(importCustomizer);
+        this.modelsGroovyClassLoader = new GroovyClassLoader(getClass().getClassLoader(), compilerConfig);
     }
 
     @Override
@@ -131,10 +153,11 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      */
     private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) throws IOException, ScriptException, ResourceException {
 
-        final GroovyScriptEngine engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType));
+        final GroovyScriptEngine engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType),modelsGroovyClassLoader);
 
         var importCustomizer = new ImportCustomizer();
-        importCustomizer.addStaticStars(com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyBeanDefinitionReader.class.getName());
+        importCustomizer.addStaticStars(EasyBeanDefinitionReaderUtil.class.getName());
+        // importCustomizer.addStaticImport(EasyBeanDefinitionReaderUtil.class.getName(), "easyCoreBeans");
         engine.getConfig().addCompilationCustomizers(importCustomizer);
         engine.loadScriptByName(EASY_BEANS_GROOVY);
 
@@ -151,14 +174,18 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
 
         final var start = Instant.now();
 
-        EasyExtensionModel extension = getExtension(task);
-        EasyEventTypeEnum eventType = getEventType(task);
+        final var extension = getExtension(task);
+        final var eventType = getEventType(task);
 
         try {
 
+            final var easyExtension = easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(extension.getRepository().getCode(),extension.getId());
+
             final var binding = new ApplicationContextAwareBinding(Registry.getCoreApplicationContext());
             binding.setVariable("spring", Registry.getCoreApplicationContext());
-            binding.setVariable("springWeb", EasyBeanDefinitionReader.getContexts().values().stream().collect(Collectors.toMap(it -> it.getApplicationName(), Function.identity())));
+            binding.setVariable("springWeb", EasyBeanDefinitionReaderUtil.getContexts().values().stream().collect(Collectors.toMap(it -> it.getApplicationName(), Function.identity())));
+            binding.setVariable("extension", easyExtension);
+            binding.setVariable("logger", LoggerFactory.getLogger("easy." + extension.getId()));
 
             final var engine = buildGroovyEngine(extension, eventType);
             engine.run(EASY_BEANS_GROOVY, binding);
@@ -206,12 +233,30 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     }
 
     /**
+     * Gets models Groovy classloader
+     *
+     * @return
+     */
+    public GroovyClassLoader getModelsGroovyClassLoader() {
+        return modelsGroovyClassLoader;
+    }
+
+    /**
      * Sets configuration service.
      *
      * @param configurationService the configuration service
      */
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
+    }
+
+    /**
+     * Sets easyExtension Service
+     *
+     * @param easyExtensionService
+     */
+    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
+        this.easyExtensionService = easyExtensionService;
     }
 
 }

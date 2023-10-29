@@ -224,11 +224,13 @@
                 <attribute type="java.lang.String"
                            qualifier="groovyMainPath">
                     <description>location of extensions groovy runtime script</description>
+                    <defaultvalue>"src/main/groovy"</defaultvalue>
                     <persistence type="property"/>
                 </attribute>
                 <attribute type="java.lang.String"
                            qualifier="groovyTestPath">
                     <description>location of extensions groovy test script</description>
+                    <defaultvalue>"src/test/groovy"</defaultvalue>
                     <persistence type="property"/>
                 </attribute>
                 <attribute type="java.lang.Boolean" qualifier="installed">
