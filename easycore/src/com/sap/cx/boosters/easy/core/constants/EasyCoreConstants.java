@@ -68,6 +68,11 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String DEFAULT_GROOVY_MAIN_SRC = "src/main/groovy";
 
     /**
+     * The constant DEFAULT_GROOVY_MODELS_SRC
+     */
+    public static final String DEFAULT_GROOVY_MODELS_SRC = "src/models/groovy";
+
+    /**
      * The constant DEFAULT_GROOVY_TEST_SRC.
      */
     public static final String DEFAULT_GROOVY_TEST_SRC = "src/test/groovy";

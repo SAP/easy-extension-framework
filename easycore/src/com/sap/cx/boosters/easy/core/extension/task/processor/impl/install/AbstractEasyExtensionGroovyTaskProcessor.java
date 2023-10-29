@@ -10,6 +10,9 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import org.apache.commons.lang3.StringUtils;
 
 import java.nio.file.Paths;
+import java.util.Optional;
+
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.DEFAULT_GROOVY_MAIN_SRC;
 
 /**
  * The abstract implementation of groovy tasks to have common definition of src path retrieval
@@ -32,7 +35,7 @@ public abstract class AbstractEasyExtensionGroovyTaskProcessor extends AbstractE
             groovySrcExtensionPath = getEasyHelper().getAvailableVersionDirectory(easyExtension);
         }
 
-        final String gMainPath = easyExtension.getGroovyMainPath();
+        final String gMainPath = Optional.ofNullable(easyExtension.getGroovyMainPath()).orElse(DEFAULT_GROOVY_MAIN_SRC);
 
         if (StringUtils.isNotBlank(gMainPath)) {
             groovySrcExtensionPath = Paths.get(groovySrcExtensionPath, gMainPath).toString();

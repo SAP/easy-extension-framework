@@ -2,22 +2,24 @@ package com.sap.cx.boosters.easytype.extension.tasks.processors.impl;
 
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
-import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionLoadBeansTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
-import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import groovy.lang.GroovyClassLoader;
-import org.codehaus.groovy.control.CompilerConfiguration;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.DEFAULT_GROOVY_MODELS_SRC;
 
 public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExtensionTaskProcessor {
 
@@ -26,17 +28,26 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
 
     private static final String BASE_MODELS_PACKAGE_PROPERTY = "easyextension.%s.easy.type.base.models.package";
 
+    @Resource
     private ConfigurationService configurationService;
 
+    @Resource
+    private EasyExtensionLoadBeansTaskProcessor easyExtensionLoadBeansTaskProcessor;
+
+    @Resource
     private EasyTypesRegistry easyTypesRegistry;
+
 
     @Override
     protected void processTask(EasyExtensionTaskModel task) {
-        EasyExtensionModel extension = getExtension(task);
-        EasyRepositoryModel repository = getRepository(task);
+        final var extension = getExtension(task);
+        final var repository = getRepository(task);
         LOG.info("Executing load model classes task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
-        String packageName = configurationService.getConfiguration().getString(String.format(BASE_MODELS_PACKAGE_PROPERTY, extension.getId()), DEFAULT_BASE_MODELS_PACKAGE);
-        File baseModelClassesDirectory = Path.of(getEasyHelper().getInstallationDirectory(extension), extension.getGroovyMainPath(), packageName.replaceAll("[.]", "/")).toFile();
+        final var packageName = configurationService.getConfiguration().getString(String.format(BASE_MODELS_PACKAGE_PROPERTY, extension.getId()), DEFAULT_BASE_MODELS_PACKAGE);
+        final var baseModelClassesDirectory = Path.of(
+                getEasyHelper().getInstallationDirectory(extension),
+                Optional.ofNullable(extension.getGroovyModelsPath()).orElse(DEFAULT_GROOVY_MODELS_SRC),
+                packageName.replaceAll("[.]", "/")).toFile();
         if (baseModelClassesDirectory.exists()) {
             LOG.info("loading groovy classes from directory '{}' ", baseModelClassesDirectory.getAbsolutePath());
             loadModelsFromDirectory(baseModelClassesDirectory);
@@ -48,36 +59,43 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
     }
 
     private void loadModelsFromDirectory(File directory) {
-        CompilerConfiguration compilerConfig = new CompilerConfiguration();
-        compilerConfig.setClasspath(directory.getAbsolutePath());
-        GroovyClassLoader groovyClassLoader = new GroovyClassLoader(getClass().getClassLoader(), compilerConfig);
+
+        final var modelsGroovyClassLoader = easyExtensionLoadBeansTaskProcessor.getModelsGroovyClassLoader();
+        final var urls = modelsGroovyClassLoader.getURLs();
+
+        if (urls == null || urls.length == 0 && !Arrays.asList(urls).contains(directory.getAbsolutePath())) {
+            modelsGroovyClassLoader.addClasspath(directory.getAbsolutePath());
+        }
+
         List<File> toRetry = new ArrayList<>();
-        loadModels(directory, groovyClassLoader, toRetry);
+        loadModels(directory, toRetry);
         List<File> toRetryAgain = new ArrayList<>();
         for (File file : toRetry) {
-            loadModelFromFile(groovyClassLoader, toRetryAgain, file, false);
+            loadModelFromFile(toRetryAgain, file, false);
         }
+
         if (!toRetryAgain.isEmpty()) {
             throw new EasyExtensionTaskProcessingException("Couldn't load all model classes from easy extension");
         }
+
     }
 
-    private void loadModels(File directory, GroovyClassLoader groovyClassLoader, List<File> toRetry) {
+    private void loadModels(File directory, List<File> toRetry) {
         File[] files = directory.listFiles();
         if (files != null) {
             for (File file : files) {
                 if (file.isDirectory()) {
-                    loadModels(file, groovyClassLoader, toRetry);
+                    loadModels(file, toRetry);
                 } else {
-                    loadModelFromFile(groovyClassLoader, toRetry, file, true);
+                    loadModelFromFile(toRetry, file, true);
                 }
             }
         }
     }
 
-    private void loadModelFromFile(GroovyClassLoader groovyClassLoader, List<File> toRetry, File file, boolean retry) {
+    private void loadModelFromFile(List<File> toRetry, File file, boolean retry) {
         try {
-            Class<?> clazz = groovyClassLoader.parseClass(file);
+            final var clazz = easyExtensionLoadBeansTaskProcessor.getModelsGroovyClassLoader().parseClass(file);
             easyTypesRegistry.registerClass(clazz);
         } catch (IOException e) {
             LOG.error("Could not load groovy class from file {}", file.getName());
@@ -98,4 +116,5 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
     public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
         this.easyTypesRegistry = easyTypesRegistry;
     }
+
 }
