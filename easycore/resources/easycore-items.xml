@@ -406,5 +406,24 @@
                 </attribute>
             </attributes>
         </itemtype>
+        
+		<itemtype code="EasyCronJob" extends="CronJob">
+			<description>Easy CronJob definition</description>
+			<attributes>
+				<attribute type="java.lang.String" qualifier="springBeanId">
+					<description>Id of the Spring bean</description>
+					<modifiers optional="false" />
+					<persistence type="property" />
+				</attribute>
+                <attribute type="java.lang.String" qualifier="configuration">
+                    <description>Configuration that will be passed to Spring bean</description>
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>				
+			</attributes> 
+		</itemtype>
     </itemtypes>
 </items>
