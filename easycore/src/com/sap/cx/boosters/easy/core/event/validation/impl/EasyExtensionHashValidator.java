@@ -22,7 +22,7 @@ public class EasyExtensionHashValidator extends EasyExtensionPrerequisitesValida
     @Override
     protected void validateEvent(EasyEventModel easyEvent) {
         super.validateEvent(easyEvent);
-        if (List.of(EasyEventTypeEnum.UNINSTALL_EXTENSION, EasyEventTypeEnum.REINSTALL_EXTENSION).contains(easyEvent.getType())) {
+        if (easyCoreHelper.isEasyExtensionCheckHashEnabled() && List.of(EasyEventTypeEnum.UNINSTALL_EXTENSION, EasyEventTypeEnum.REINSTALL_EXTENSION).contains(easyEvent.getType())) {
             LOG.debug("Validating easy extension installation prerequisites for event '{}'", easyEvent.getCode());
             EasyExtensionModel extension = easyEvent.getExtension();
             String extensionDirectoryPath = easyCoreHelper.getInstallationDirectory(extension);
