@@ -1,12 +1,14 @@
 package com.sap.cx.boosters.easy.core.extension.task.scheduler.impl;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.extension.task.configurer.EasyExtensionTaskConfigurer;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskConfigurationException;
 import com.sap.cx.boosters.easy.core.extension.task.scheduler.EasyExtensionTaskScheduler;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.model.ModelService;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,7 +36,13 @@ public class DefaultEasyExtensionTaskScheduler implements EasyExtensionTaskSched
 
         for (EasyExtensionTaskConfigurer configurer : getConfigurers(event)) {
             try {
-                tasks.add(configurer.configure(event));
+                EasyExtensionTaskModel task = configurer.configure(event);
+                if (!StringUtils.equals(event.getNodeType(), event.getGlobalEvent().getMasterNodeType()) && task.getType() == EasyExtensionTaskType.SYNCHRONIZEWITHBLOBSTORAGE) {
+                    // Synchronize from blob storage is first task on non-master nodes
+                    tasks.add(0, task);
+                } else {
+                    tasks.add(task);
+                }
             } catch (EasyExtensionTaskConfigurationException exception) {
                 LOG.debug("Task is not applicable for the event. Ignoring..");
                 LOG.debug(exception.getMessage(), exception);
