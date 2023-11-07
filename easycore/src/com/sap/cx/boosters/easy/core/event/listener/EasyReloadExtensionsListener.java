@@ -33,14 +33,14 @@ public class EasyReloadExtensionsListener extends AbstractEventListener<EasyStar
 
     @Override
     protected void onEvent(EasyStartupEvent easyStartupEvent) {
-        LOG.info("Submitting re-installation for startup.");
+        LOG.info("Reloading installed easy extensions on startup.");
         userService.setCurrentUser(userService.getAdminUser());
         if (easyConfigurationHelper.isAzureBlobMediaStorageStrategyUsed()) {
             easyCloudStorageSynchronizer.synchronizeFromBlobStorage(easyConfigurationHelper.getInstalledBaseEasyDirectory());
         }
         List<EasyEventModel> events = easyEventService.createStartupEvents(easyExtensionService.getInstalledExtensions());
         events.forEach(easyEventProcessor::processSynchronously);
-        LOG.info("Submitted re-installation for startup.");
+        LOG.info("Installed easy extensions reload complete on startup.");
 
     }
 
