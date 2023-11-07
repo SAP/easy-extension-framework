@@ -478,6 +478,7 @@
         <property name="easyLogger" ref="easyLogger"/>
         <property name="masterNodeGroup"
                   value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
+        <property name="sessionService" ref="sessionService"/>
     </bean>
 
     <alias name="defaultEasyEventService" alias="easyEventService"/>
