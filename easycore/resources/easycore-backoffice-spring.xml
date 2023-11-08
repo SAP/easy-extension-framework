@@ -40,6 +40,11 @@
             <property name="exceptionClass"
                       value="com.sap.cx.boosters.easy.core.exception.EasyRepositoryValidationFailedInterceptorException"/>
         </bean>
+        <bean class="de.hybris.platform.platformbackoffice.services.handlers.SimpleExceptionTranslationHandler">
+            <property name="labelKey" value="easy.cronjob.save.jsonvalidation.error"/>
+            <property name="exceptionClass"
+                      value="com.sap.cx.boosters.easy.core.exception.EasyCronJobValidationFailedInterceptorException"/>
+        </bean>        
     </cng:add>
     </cng:list-extender>
 
