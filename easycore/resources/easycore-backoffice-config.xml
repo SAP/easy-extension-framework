@@ -19,6 +19,7 @@
                 <n:navigation-node id="hmc_navnode_easycore" merge-mode="append">
                     <n:type-node id="hmc_typenode_repository" code="EasyRepository"/>
                     <n:type-node id="hmc_typenode_events" code="EasyEvent"/>
+                    <n:type-node id="hmc_typenode_jobs" code="EasyCronJob"/>
                 </n:navigation-node>
             </n:navigation-node>
         </n:explorer-tree>
@@ -514,4 +515,53 @@
             </as:advanced-search>
         </context>
     </context>
+    
+	<context merge-by="type" parent="CronJob" type="EasyCronJob" component="editor-area">
+		<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+			<editorArea:tab name="easy.job.advanced.tab" position="6" displayEssentialSectionIfPresent="false">
+				<editorArea:section name="easy.job.advanced.tab" columns="1">
+					<editorArea:panel name="easy.job.advanced.tab" colspan="1">
+						<editorArea:attribute qualifier="configuration" editor="com.hybris.cockpitng.editor.defaulttext">
+							 <editorArea:editor-parameter>
+								 <editorArea:name>rows</editorArea:name>
+								 <editorArea:value>2</editorArea:value>
+							 </editorArea:editor-parameter>
+						</editorArea:attribute>
+					</editorArea:panel>
+				</editorArea:section>
+			</editorArea:tab>
+		</editorArea:editorArea>
+	</context>
+	
+	<context type="EasyCronJob" component="create-wizard">
+        <wz:flow id="easycronjob-create-wizard" title="create.title(ctx.TYPE_CODE)" xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config">
+			<wz:prepare id="prepare">
+				<wz:initialize property="newItem" type="ctx.TYPE_CODE"/>
+				<wz:assign property="newItem.indexType" value="ctx.parentObject"/>
+			</wz:prepare>
+			<wz:step id="step1">
+                <wz:content id="step1.content">
+                    <wz:property-list root="newItem">
+                        <wz:property qualifier="code"/>
+                        <wz:property qualifier="job"/>
+                        <wz:property qualifier="configuration">
+							<wz:editor-parameter>
+								<wz:name>rows</wz:name>
+								<wz:value>2</wz:value>
+							</wz:editor-parameter>	
+						</wz:property>
+                        <wz:property qualifier="sessionUser"/>
+                        <wz:property qualifier="sessionCurrency"/>
+                        <wz:property qualifier="sessionLanguage"/>
+					</wz:property-list>
+				</wz:content>
+				<wz:navigation id="step1.navigation">
+					<wz:cancel/>
+					<wz:done visible="!#empty(newItem.code) AND newItem.job != null">
+						<wz:save property="newItem"/>
+					</wz:done>
+					</wz:navigation>
+				</wz:step>
+			</wz:flow>
+    </context>    
 </config>
