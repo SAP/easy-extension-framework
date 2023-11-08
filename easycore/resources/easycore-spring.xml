@@ -752,4 +752,11 @@
         <property name="eventService" ref="eventService"/>
     </bean>
 
+	<bean id="easyCronJobValidateInterceptor" class="com.sap.cx.boosters.easy.core.cronjob.interceptor.EasyCronJobValidateInterceptor" />
+	<bean id="easyCronJobValidateInterceptorMapping"  class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+		<property name="interceptor" ref="easyCronJobValidateInterceptor"/>
+		<property name="typeCode" value="EasyCronJob"/>
+	</bean>
+	
+	<bean id="easyJobPerformable" class="com.sap.cx.boosters.easy.core.cronjob.EasyJobPerformable" parent="abstractJobPerformable" abstract="true" />    
 </beans>
