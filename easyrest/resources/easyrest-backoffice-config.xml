@@ -141,7 +141,7 @@
 				   			<editorArea:attribute qualifier="Script" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
 		    					<editorArea:editor-parameter>
 									<editorArea:name>rows</editorArea:name>
-									<editorArea:value>20</editorArea:value>
+									<editorArea:value>40</editorArea:value>
 								</editorArea:editor-parameter>
 							</editorArea:attribute>		
 						</editorArea:panel>               	
@@ -156,19 +156,19 @@
    						<editorArea:attribute qualifier="SwaggerParameters" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
 			    			<editorArea:editor-parameter>
 								<editorArea:name>rows</editorArea:name>
-								<editorArea:value>10</editorArea:value>
+								<editorArea:value>20</editorArea:value>
 							</editorArea:editor-parameter>
 						</editorArea:attribute>							
    						<editorArea:attribute qualifier="SwaggerRequestBody" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
 		    				<editorArea:editor-parameter>
 								<editorArea:name>rows</editorArea:name>
-								<editorArea:value>10</editorArea:value>
+								<editorArea:value>20</editorArea:value>
 							</editorArea:editor-parameter>
 						</editorArea:attribute>							
 						<editorArea:attribute qualifier="SwaggerResponses" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
 	    					<editorArea:editor-parameter>
 								<editorArea:name>rows</editorArea:name>
-								<editorArea:value>10</editorArea:value>
+								<editorArea:value>20</editorArea:value>
 							</editorArea:editor-parameter>
 						</editorArea:attribute>							
                 	</editorArea:section>
