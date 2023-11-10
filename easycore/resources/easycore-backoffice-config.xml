@@ -453,12 +453,12 @@
 	<context merge-by="type" parent="CronJob" type="EasyCronJob" component="editor-area">
 		<editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
 			<editorArea:tab name="easy.job.advanced.tab" position="6" displayEssentialSectionIfPresent="false">
-				<editorArea:section name="easy.job.advanced.tab" columns="1">
-					<editorArea:panel name="easy.job.advanced.tab" colspan="1">
-						<editorArea:attribute qualifier="configuration" editor="com.hybris.cockpitng.editor.defaulttext">
+				<editorArea:section name="easy.job.advanced.tab">
+					<editorArea:panel>
+						<editorArea:attribute qualifier="configuration" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
 							 <editorArea:editor-parameter>
 								 <editorArea:name>rows</editorArea:name>
-								 <editorArea:value>2</editorArea:value>
+								 <editorArea:value>20</editorArea:value>
 							 </editorArea:editor-parameter>
 						</editorArea:attribute>
 					</editorArea:panel>
@@ -478,10 +478,10 @@
                     <wz:property-list root="newItem">
                         <wz:property qualifier="code"/>
                         <wz:property qualifier="job"/>
-                        <wz:property qualifier="configuration">
+                        <wz:property qualifier="configuration" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
 							<wz:editor-parameter>
 								<wz:name>rows</wz:name>
-								<wz:value>2</wz:value>
+								<wz:value>10</wz:value>
 							</wz:editor-parameter>	
 						</wz:property>
                         <wz:property qualifier="sessionUser"/>
