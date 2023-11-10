@@ -46,7 +46,12 @@
 							<wz:property qualifier="SSL" />
 							<wz:property qualifier="Method" />
 							<wz:property qualifier="Format" />
-							<wz:property qualifier="Script" />																		
+							<wz:property qualifier="Script" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+								<wz:editor-parameter>
+									<wz:name>rows</wz:name>
+									<wz:value>10</wz:value>
+								</wz:editor-parameter>	
+							</wz:property>																		
 						</wz:property-list>
 					</wz:content>
 					<wz:navigation id="step1.navigation">
@@ -131,37 +136,41 @@
                 	<editorArea:section name="hmc.section.easyrest.springBean">
 						<editorArea:attribute qualifier="SpringBean"/>
                 	</editorArea:section>	    		
-                	<editorArea:section name="hmc.section.easyrest.script" column="1">               	
-   						<editorArea:attribute qualifier="Script" >
-		    				<editorArea:editor-parameter>
+                	<editorArea:section name="hmc.section.easyrest.script">
+						<editorArea:panel>
+				   			<editorArea:attribute qualifier="Script" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+		    					<editorArea:editor-parameter>
 									<editorArea:name>rows</editorArea:name>
 									<editorArea:value>20</editorArea:value>
-							</editorArea:editor-parameter>
-							</editorArea:attribute>
+								</editorArea:editor-parameter>
+							</editorArea:attribute>		
+						</editorArea:panel>               	
                 	</editorArea:section>
             	</editorArea:tab>
 	    		<editorArea:tab name="hmc.tab.easyrest.swagger">
+					<editorArea:section name="hmc.section.easyrest.swagger.description">
+						<editorArea:attribute qualifier="SwaggerSummary"/>
+		    			<editorArea:attribute qualifier="SwaggerDescription"/>
+					</editorArea:section>
                 	<editorArea:section name="hmc.section.easyrest.swagger">
-		    			<editorArea:attribute qualifier="SwaggerSummary"/>
-		    			<editorArea:attribute qualifier="SwaggerDescription"/>              	
-   						<editorArea:attribute qualifier="SwaggerParameters" >
-		    			<editorArea:editor-parameter>
-									<editorArea:name>rows</editorArea:name>
-									<editorArea:value>10</editorArea:value>
-						</editorArea:editor-parameter>
-						</editorArea:attribute>
-   						<editorArea:attribute qualifier="SwaggerRequestBody" >
-		    					<editorArea:editor-parameter>
-									<editorArea:name>rows</editorArea:name>
-									<editorArea:value>10</editorArea:value>
-								</editorArea:editor-parameter>
-							</editorArea:attribute>							
-   						<editorArea:attribute qualifier="SwaggerResponses" >
-		    					<editorArea:editor-parameter>
-									<editorArea:name>rows</editorArea:name>
-									<editorArea:value>10</editorArea:value>
-								</editorArea:editor-parameter>
-							</editorArea:attribute>							
+   						<editorArea:attribute qualifier="SwaggerParameters" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+			    			<editorArea:editor-parameter>
+								<editorArea:name>rows</editorArea:name>
+								<editorArea:value>10</editorArea:value>
+							</editorArea:editor-parameter>
+						</editorArea:attribute>							
+   						<editorArea:attribute qualifier="SwaggerRequestBody" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+		    				<editorArea:editor-parameter>
+								<editorArea:name>rows</editorArea:name>
+								<editorArea:value>10</editorArea:value>
+							</editorArea:editor-parameter>
+						</editorArea:attribute>							
+						<editorArea:attribute qualifier="SwaggerResponses" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+	    					<editorArea:editor-parameter>
+								<editorArea:name>rows</editorArea:name>
+								<editorArea:value>10</editorArea:value>
+							</editorArea:editor-parameter>
+						</editorArea:attribute>							
                 	</editorArea:section>
             	</editorArea:tab>
 				<editorArea:tab name="hmc.tab.easyrest.cache">
