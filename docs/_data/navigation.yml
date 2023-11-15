@@ -104,8 +104,6 @@ docs:
                               url: /uninstall-an-easy-extension-from-hac/
                             - title: "Other Options"
                               url: /other-uninstallation-options/ 
-          - title: "Easy Cronjob"
-            url: /easy-cronjob/
           - title: "Easy Events"
             url: /easy-events/ 
           - title: "Easy Logger"
