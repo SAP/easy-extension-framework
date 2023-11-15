@@ -12,7 +12,7 @@ import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskP
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
-import com.sap.cx.boosters.easy.core.spring.beans.reader.impl.EasyBeanDefinitionReaderUtil;
+import com.sap.cx.boosters.easy.core.spring.WebApplicationContextsUtil;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import groovy.lang.Binding;
@@ -54,6 +54,11 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      * The logger constant for {@link EasyExtensionLoadBeansTaskProcessor}
      */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadBeansTaskProcessor.class);
+
+    /**
+     * this class defines easyCoreBeans and easyWebBeans methods used in EasyBeans.groovy
+     */
+    public static final String DSL_STATIC_IMPORT = "com.sap.cx.boosters.easy.core.spring.beans.reader.DSLEasyBeanDefinitionReaders";
 
     /**
      * The instance of {@link ConfigurationService}
@@ -98,10 +103,11 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     public void init() {
         final CompilerConfiguration compilerConfig = new CompilerConfiguration();
         // compilerConfig.setClasspath(directory.getAbsolutePath());
+        // REVIEWME: this one is required for the groovyEngine that uses this ine as parent classloader
         var importCustomizer = new ImportCustomizer();
-        importCustomizer.addStaticStars(EasyBeanDefinitionReaderUtil.class.getName());
+        importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
         compilerConfig.addCompilationCustomizers(importCustomizer);
-        this.modelsGroovyClassLoader = new GroovyClassLoader(getClass().getClassLoader(), compilerConfig);
+        this.modelsGroovyClassLoader = new GroovyClassLoader(Registry.class.getClassLoader(), compilerConfig);
     }
 
     @Override
@@ -156,7 +162,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
         final GroovyScriptEngine engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType),modelsGroovyClassLoader);
 
         var importCustomizer = new ImportCustomizer();
-        importCustomizer.addStaticStars(EasyBeanDefinitionReaderUtil.class.getName());
+        importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
         // importCustomizer.addStaticImport(EasyBeanDefinitionReaderUtil.class.getName(), "easyCoreBeans");
         engine.getConfig().addCompilationCustomizers(importCustomizer);
         engine.loadScriptByName(EASY_BEANS_GROOVY);
@@ -183,7 +189,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
 
             final var binding = new ApplicationContextAwareBinding(Registry.getCoreApplicationContext());
             binding.setVariable("spring", Registry.getCoreApplicationContext());
-            binding.setVariable("springWeb", EasyBeanDefinitionReaderUtil.getContexts().values().stream().collect(Collectors.toMap(it -> it.getApplicationName(), Function.identity())));
+            binding.setVariable("springWeb", WebApplicationContextsUtil.getContexts().values().stream().collect(Collectors.toMap(it -> it.getApplicationName(), Function.identity())));
             binding.setVariable("extension", easyExtension);
             binding.setVariable("logger", LoggerFactory.getLogger("easy." + extension.getId()));
 

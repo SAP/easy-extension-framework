@@ -9,6 +9,7 @@ import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Required;
 
 import javax.annotation.Resource;
 import java.io.File;
@@ -24,30 +25,35 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.DEFAULT_
 public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExtensionTaskProcessor {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadModelClassesTaskProcessor.class);
-    private static final String DEFAULT_BASE_MODELS_PACKAGE = "com.sap.cx.boosters.easy.extension";
 
-    private static final String BASE_MODELS_PACKAGE_PROPERTY = "easyextension.%s.easy.type.base.models.package";
+    // we are not using these properties anymore, we are using a separate folder for models
+    // private static final String DEFAULT_BASE_MODELS_PACKAGE = "com.sap.cx.boosters.easy.extension";
 
-    @Resource
+    // private static final String BASE_MODELS_PACKAGE_PROPERTY = "easyextension.%s.easy.type.base.models.package";
+
     private ConfigurationService configurationService;
 
-    @Resource
     private EasyExtensionLoadBeansTaskProcessor easyExtensionLoadBeansTaskProcessor;
 
-    @Resource
     private EasyTypesRegistry easyTypesRegistry;
-
 
     @Override
     protected void processTask(EasyExtensionTaskModel task) {
+
         final var extension = getExtension(task);
         final var repository = getRepository(task);
         LOG.info("Executing load model classes task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
-        final var packageName = configurationService.getConfiguration().getString(String.format(BASE_MODELS_PACKAGE_PROPERTY, extension.getId()), DEFAULT_BASE_MODELS_PACKAGE);
+
+        // final var packageName = configurationService.getConfiguration().getString(String.format(BASE_MODELS_PACKAGE_PROPERTY, extension.getId()), DEFAULT_BASE_MODELS_PACKAGE);
+        // final var baseModelClassesDirectory = Path.of(
+        //        getEasyHelper().getInstallationDirectory(extension),
+        //        Optional.ofNullable(extension.getGroovyModelsPath()).orElse(DEFAULT_GROOVY_MODELS_SRC),
+        //        packageName.replaceAll("[.]", "/")).toFile();
+
         final var baseModelClassesDirectory = Path.of(
                 getEasyHelper().getInstallationDirectory(extension),
-                Optional.ofNullable(extension.getGroovyModelsPath()).orElse(DEFAULT_GROOVY_MODELS_SRC),
-                packageName.replaceAll("[.]", "/")).toFile();
+                Optional.ofNullable(extension.getGroovyModelsPath()).orElse(DEFAULT_GROOVY_MODELS_SRC)).toFile();
+
         if (baseModelClassesDirectory.exists()) {
             LOG.info("loading groovy classes from directory '{}' ", baseModelClassesDirectory.getAbsolutePath());
             loadModelsFromDirectory(baseModelClassesDirectory);
@@ -56,16 +62,17 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
             LOG.info("No model classes directory found. Ignoring loading of model classes for extension {}.", extension.getName());
         }
         LOG.info("Executed load model classes task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
+
     }
 
     private void loadModelsFromDirectory(File directory) {
 
-        final var modelsGroovyClassLoader = easyExtensionLoadBeansTaskProcessor.getModelsGroovyClassLoader();
-        final var urls = modelsGroovyClassLoader.getURLs();
+        // final var modelsGroovyClassLoader = easyExtensionLoadBeansTaskProcessor.getModelsGroovyClassLoader();
 
-        if (urls == null || urls.length == 0 && !Arrays.asList(urls).contains(directory.getAbsolutePath())) {
-            modelsGroovyClassLoader.addClasspath(directory.getAbsolutePath());
-        }
+        // final var urls = modelsGroovyClassLoader.getURLs();
+        // if (urls == null || urls.length == 0 && !Arrays.asList(urls).contains(directory.getAbsolutePath())) {
+        //    modelsGroovyClassLoader.addClasspath(directory.getAbsolutePath());
+        // }
 
         List<File> toRetry = new ArrayList<>();
         loadModels(directory, toRetry);
@@ -107,6 +114,10 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
                 throw new EasyExtensionTaskProcessingException("Failed to compile Groovy class(es).", gce);
             }
         }
+    }
+
+    public void setEasyExtensionLoadBeansTaskProcessor(EasyExtensionLoadBeansTaskProcessor easyExtensionLoadBeansTaskProcessor) {
+        this.easyExtensionLoadBeansTaskProcessor = easyExtensionLoadBeansTaskProcessor;
     }
 
     public void setConfigurationService(ConfigurationService configurationService) {
