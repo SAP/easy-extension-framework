@@ -12,6 +12,7 @@
 
 		<requires-extension name="azurecloud"/>
 		<requires-extension name="backoffice"/>
+		<requires-extension name="azurecloud"/>
 
 		<coremodule generated="true" manager="com.sap.cx.boosters.easy.core.jalo.EasyCoreManager"
         packageroot="com.sap.cx.boosters.easy.core"/>
