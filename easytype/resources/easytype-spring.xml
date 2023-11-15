@@ -101,6 +101,7 @@
           class="com.sap.cx.boosters.easytype.extension.tasks.processors.impl.EasyExtensionLoadModelClassesTaskProcessor"
           parent="abstractEasyExtensionTaskProcessor">
         <property name="configurationService" ref="configurationService"/>
+        <property name="easyExtensionLoadBeansTaskProcessor" ref="easyExtensionLoadBeansTaskProcessor"/>
         <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
     </bean>
 
