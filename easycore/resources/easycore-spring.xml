@@ -299,7 +299,6 @@
     <bean id="easyExtensionLoadBeansTaskProcessor"
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionLoadBeansTaskProcessor"
           parent="abstractEasyExtensionGroovyTaskProcessor">
-        <property name="configurationService" ref="configurationService"/>
     </bean>
 
     <bean id="easyExtensionImpExImportTaskProcessor"
