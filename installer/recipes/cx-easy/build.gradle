@@ -58,7 +58,6 @@ def platform = platform {
             extName 'easycore'
             extName 'easytype'
             extName 'easyrest'
-            extName 'easyrestocc'
             extName 'easybackoffice'
         // spartacus extensions
             // Uncomment the following line if you want to add spartacussampledata to your build. The spartacussampledata extension is not included in the zip - to download spartacussampledata, see https://sap.github.io/spartacus-docs/spartacussampledata-extension/
