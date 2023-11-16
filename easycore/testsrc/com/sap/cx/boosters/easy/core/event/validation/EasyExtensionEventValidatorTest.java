@@ -321,6 +321,7 @@ public class EasyExtensionEventValidatorTest {
         }
         doReturn(easyExtensionData).when(easyExtensionService).getExtensionByRepositoryCodeAndExtensionId("test-repository", "demo");
         doReturn(easyExtensionInstallationDirectoryPath).when(easyCoreHelper).getInstallationDirectory(extension);
+        doReturn(true).when(easyCoreHelper).isEasyExtensionCheckHashEnabled();
         doReturn("j9u8yh8ug87g8h7t8tiyh8").when(easyCoreHelper).getHashForDirectory(easyExtensionInstallationDirectoryPath);
         doReturn(Map.of(ExtensionVersionType.INSTALLED, "hy7f6r56df5rf6yr")).when(extension).getHash();
         validator.validate(event);
@@ -361,6 +362,7 @@ public class EasyExtensionEventValidatorTest {
         }
         doReturn(easyExtensionData).when(easyExtensionService).getExtensionByRepositoryCodeAndExtensionId("test-repository", "demo");
         doReturn(easyExtensionInstallationDirectoryPath).when(easyCoreHelper).getInstallationDirectory(extension);
+        doReturn(true).when(easyCoreHelper).isEasyExtensionCheckHashEnabled();
         doReturn("j9u8yh8ug87g8h7t8tiyh8").when(easyCoreHelper).getHashForDirectory(easyExtensionInstallationDirectoryPath);
         doReturn(Map.of(ExtensionVersionType.INSTALLED, "hy7f6r56df5rf6yr")).when(extension).getHash();
         validator.validate(event);
