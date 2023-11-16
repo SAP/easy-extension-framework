@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.junit.After;
@@ -24,6 +25,7 @@ import java.util.Map;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
+@IntegrationTest
 public class EasyExtensionLoadModelClassesTaskProcessorTest extends ServicelayerTransactionalTest {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadModelClassesTaskProcessorTest.class);
