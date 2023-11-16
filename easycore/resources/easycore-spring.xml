@@ -100,7 +100,7 @@
         <property name="configurationService" ref="configurationService"/>
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
         <property name="easyLogger" ref="easyLogger"/>
-        <property name="modelService" ref="modelService" />
+        <property name="modelService" ref="modelService"/>
     </bean>
 
     <bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">
@@ -114,6 +114,16 @@
         <property name="easyLogger" ref="easyLogger"/>
         <property name="easyLocalEventService" ref="easyLocalEventService"/>
         <property name="easyLocalEventProcessor" ref="easyLocalEventProcessor"/>
+    </bean>
+
+    <bean id="easyInstallerEventListener"
+          class="com.sap.cx.boosters.easy.core.event.listener.EasyInstallerEventListener"
+          parent="abstractEventListener">
+        <property name="easyLogger" ref="easyLogger"/>
+        <property name="easyLocalEventService" ref="easyLocalEventService"/>
+        <property name="easyEventService" ref="easyEventService"/>
+        <property name="easyLocalEventProcessor" ref="easyLocalEventProcessor"/>
+        <property name="easyEventProcessor" ref="easyEventProcessor"/>
     </bean>
 
     <bean id="easyLogEventListener" class="com.sap.cx.boosters.easy.core.event.listener.EasyLogEventListener"
@@ -402,7 +412,7 @@
     <bean id="eventLogDataPopulator"
           class="com.sap.cx.boosters.easy.core.event.logger.converter.EventLogDataPopulator">
         <property name="easyExtensionTaskLogDataConverter" ref="easyExtensionTaskLogDataConverter"/>
-        <property name="easyEventService" ref="easyEventService" />
+        <property name="easyEventService" ref="easyEventService"/>
     </bean>
 
     <alias name="defaultEventLogDataConverter" alias="eventLogDataConverter"/>
@@ -461,6 +471,9 @@
         <property name="masterNodeGroup"
                   value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
         <property name="easyEventTaskRunnerBeanId" value="easyEventTaskRunner"/>
+        <property name="eventService" ref="eventService"/>
+        <property name="legacyProcessingMode"
+                  value="#{configurationService.configuration.getBoolean('easy.installer.legacy.mode', true)}"/>
     </bean>
 
     <alias name="defaultEasyExtensionManifestValidator" alias="easyExtensionManifestValidator"/>
