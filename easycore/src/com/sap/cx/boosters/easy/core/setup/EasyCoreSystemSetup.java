@@ -6,7 +6,6 @@ package com.sap.cx.boosters.easy.core.setup;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import de.hybris.platform.core.initialization.SystemSetup;
 
-
 /**
  * The system setup implementation for easy core extension
  */
@@ -15,7 +14,7 @@ public class EasyCoreSystemSetup {
     /**
      * Create essential data.
      */
-    @SystemSetup(process = SystemSetup.Process.INIT, type = SystemSetup.Type.ESSENTIAL)
+    @SystemSetup(process = SystemSetup.Process.UPDATE, type = SystemSetup.Type.ALL)
     public void createEssentialData() {
         // Add any initial data to import
     }
