@@ -133,6 +133,18 @@
         <property name="beforeBeanNames" ref="beforeBeansForEasyTypeTaskConfigurer"/>
     </bean>
 
+    <bean depends-on="easyExtensionReInstallationTaskConfigurers" parent="listMergeDirective">
+        <property name="add" ref="easyLoadModelClassesExtensionTaskConfigurer"/>
+        <property name="afterBeanNames" ref="afterBeansForLoadModelClassesTaskConfigurer"/>
+        <property name="beforeBeanNames" ref="beforeBeansForLoadModelClassesTaskConfigurer"/>
+    </bean>
+
+    <bean depends-on="easyExtensionReInstallationTaskConfigurers" parent="listMergeDirective">
+        <property name="add" ref="easyTypeExtensionTaskConfigurer"/>
+        <property name="afterBeanNames" ref="afterBeansForEasyTypeTaskConfigurer"/>
+        <property name="beforeBeanNames" ref="beforeBeansForEasyTypeTaskConfigurer"/>
+    </bean>
+
     <util:list id="easyExtensionEasyTypeTaskProcessors">
         <ref bean="easyExtensionEasyTypeTaskProcessor"/>
     </util:list>
