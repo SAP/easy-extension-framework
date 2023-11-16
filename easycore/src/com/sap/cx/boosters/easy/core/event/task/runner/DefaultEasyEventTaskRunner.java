@@ -51,7 +51,7 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
     @Override
     public void run(TaskService taskService, TaskModel task) throws RetryLaterException {
         LOG.info("Running Event Task executed for easy event.");
-
+        EasyEventModel event = (EasyEventModel) task.getContextItem();
         // Disable transactions if enabled and then execute task without transactions
         sessionService.executeInLocalView(new SessionExecutionBody() {
             @Override
@@ -62,7 +62,7 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
                     if (BooleanUtils.isTrue(transactionsEnabled)) {
                         modelService.disableTransactions();
                     }
-                    EasyEventModel event = (EasyEventModel) task.getContextItem();
+
                     this.setNodeInfo(event);
                     localEvent = easyLocalEventService.createEvent(event);
                     LOG.info("Processing local event '{}' on current node.", localEvent.getCode());
@@ -108,7 +108,7 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
                 modelService.save(event);
                 modelService.refresh(event);
             }
-        });
+        }, event.getUser());
     }
 
     /**

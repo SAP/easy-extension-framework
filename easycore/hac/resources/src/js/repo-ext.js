@@ -142,7 +142,7 @@ export default class RepoExt extends LitElement {
         <span style="line-height: 1.4rem">Name</span>
       </ui5-table-column>
 
-      <ui5-table-column slot="columns" min-width="350" popin-text="Description" demand-popin="">
+      <ui5-table-column slot="columns" style="max-width: 500px;" min-width="350" popin-text="Description" demand-popin="">
         <span style="line-height: 1.4rem">Description</span>
       </ui5-table-column>
 
