@@ -271,7 +271,7 @@
                 <list-view:column qualifier="id" />
                 <list-view:column qualifier="name" />
                 <list-view:column qualifier="repository" />
-                <list-view:column qualifier="installedVersion" />
+                <list-view:column qualifier="lastInstalledRevision" />
             </list-view:list-view>
         </context>
 
@@ -281,7 +281,7 @@
                 <tree:node attribute="id" position="1"/>
                 <tree:node attribute="name" position="2"/>
                 <tree:node attribute="repository" position="3"/>
-                <tree:node attribute="installedVersion" position="4"/>
+                <tree:node attribute="lastInstalledRevision" position="4"/>
             </tree:tree-collection-nodes>
         </context>
 
@@ -303,8 +303,8 @@
                     <as:field name="name"  selected="true"/>
                     <as:field name="repository"  selected="true"/>
                     <as:field name="installed"/>
-                    <as:field name="installedVersion"/>
-                    <as:field name="availableVersion"/>
+                    <as:field name="lastInstalledRevision"/>
+                    <!-- <as:field name="availableVersion"/> -->
                 </as:field-list>
             </as:advanced-search>
         </context>

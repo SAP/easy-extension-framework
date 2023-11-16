@@ -6,37 +6,43 @@ package com.sap.cx.boosters.easy.core.extension.task.processor.impl.install;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.spring.WebApplicationContextsUtil;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.spring.HybrisContextLoaderListener;
 import groovy.lang.Binding;
+import groovy.lang.GroovyClassLoader;
+import groovy.lang.MissingPropertyException;
 import groovy.util.GroovyScriptEngine;
-import org.apache.commons.collections.MapUtils;
+import groovy.util.ResourceException;
+import groovy.util.ScriptException;
 import org.apache.commons.lang3.StringUtils;
+import org.codehaus.groovy.control.CompilerConfiguration;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
+import org.codehaus.groovy.control.customizers.ImportCustomizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
-import org.springframework.web.context.ContextLoader;
-import org.springframework.web.context.WebApplicationContext;
 
+import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
-import static org.springframework.util.ReflectionUtils.findField;
-import static org.springframework.util.ReflectionUtils.makeAccessible;
 
 /**
  * The implementation of {@link EasyExtensionTaskProcessor} to load easy beans
@@ -50,9 +56,59 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadBeansTaskProcessor.class);
 
     /**
+     * this class defines easyCoreBeans and easyWebBeans methods used in EasyBeans.groovy
+     */
+    public static final String DSL_STATIC_IMPORT = "com.sap.cx.boosters.easy.core.spring.beans.reader.DSLEasyBeanDefinitionReaders";
+
+    /**
      * The instance of {@link ConfigurationService}
      */
+    @Resource
     private ConfigurationService configurationService;
+
+    @Resource
+    private EasyExtensionService easyExtensionService;
+
+    private GroovyClassLoader modelsGroovyClassLoader;
+
+    /**
+     * Simple extension of groovy.lang.Binding to resolve spring beans names and aliass
+     */
+    static class ApplicationContextAwareBinding extends Binding {
+
+        private ApplicationContext context;
+
+        public ApplicationContextAwareBinding(ApplicationContext context) {
+            this.context = context;
+        }
+
+        @Override
+        public Object getVariable(String name) {
+
+            if (hasVariable(name)) {
+                return super.getVariable(name);
+            } else {
+                try {
+                    return context.getBean(name);
+                } catch (BeansException e) {
+                    throw new MissingPropertyException(name, this.getClass());
+                }
+            }
+
+        }
+
+    }
+
+    @PostConstruct
+    public void init() {
+        final CompilerConfiguration compilerConfig = new CompilerConfiguration();
+        // compilerConfig.setClasspath(directory.getAbsolutePath());
+        // REVIEWME: this one is required for the groovyEngine that uses this ine as parent classloader
+        var importCustomizer = new ImportCustomizer();
+        importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
+        compilerConfig.addCompilationCustomizers(importCustomizer);
+        this.modelsGroovyClassLoader = new GroovyClassLoader(Registry.class.getClassLoader(), compilerConfig);
+    }
 
     @Override
     public void processTask(EasyExtensionTaskModel task) {
@@ -62,39 +118,22 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing load beans task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
 
         try {
-            var contexts = getContexts();
-            if (MapUtils.isEmpty(getContexts())) {
-                LOG.info("No web application context found. Loading easy beans in core context ...");
-                getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), "No web application context found. Loading easy beans in core context ...");
-                loadBeans(task, Registry.getCoreApplicationContext());
-            } else {
-                for (final Map.Entry<ClassLoader, WebApplicationContext> context : contexts.entrySet()) {
-                    final ApplicationContext applicationContext = context.getValue();
-
-                    final String applicationName = applicationContext.getApplicationName();
-                    if (isApplicationIncluded(applicationName)) {
-                        getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Loading beans for application '%s'", applicationName));
-                        this.loadBeans(task, applicationContext);
-                        getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Loaded beans for application '%s'", applicationName));
-                    }
-                }
-            }
+            loadBeans(task);
         } catch (MultipleCompilationErrorsException exception) {
             throw new EasyExtensionTaskProcessingException("Groovy compilation error occurred", exception);
         }
+
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executed load beans task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
 
         LOG.info("Executed load beans task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
     }
 
-
     /**
      * Validates if the (EasyBeans.groovy) file exists and performs its load operation for the application context
      *
      * @param task               the easy extension task
-     * @param applicationContext the application context to which the easy beans to be loaded
      */
-    private void loadBeans(final EasyExtensionTaskModel task, final ApplicationContext applicationContext) {
+    private void loadBeans(final EasyExtensionTaskModel task) {
         EasyExtensionModel extension = getExtension(task);
         EasyEventTypeEnum eventType = getEventType(task);
         if (!Files.exists(Path.of(getGroovySrcExtensionPath(extension, eventType), EASY_BEANS_GROOVY))) {
@@ -103,55 +142,69 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
             return;
         }
 
-        LOG.debug("Loading beans for web application {} and Easy Extension {}...", applicationContext.getApplicationName(), extension.getName());
+        LOG.debug("Loading beans for Easy Extension {}...", extension.getName());
 
-        this.loadBeansWithGroovyEngine(task, applicationContext);
+        this.loadBeansWithGroovyEngine(task);
+    }
+
+    /**
+     * Build groovy script engine
+     *
+     * @param extension
+     * @param eventType
+     * @return
+     * @throws IOException
+     * @throws ScriptException
+     * @throws ResourceException
+     */
+    private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) throws IOException, ScriptException, ResourceException {
+
+        final GroovyScriptEngine engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType),modelsGroovyClassLoader);
+
+        var importCustomizer = new ImportCustomizer();
+        importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
+        // importCustomizer.addStaticImport(EasyBeanDefinitionReaderUtil.class.getName(), "easyCoreBeans");
+        engine.getConfig().addCompilationCustomizers(importCustomizer);
+        engine.loadScriptByName(EASY_BEANS_GROOVY);
+
+        return engine;
+
     }
 
     /**
      * Performs its load operation easy beans in the application context
      *
      * @param task               the easy extension task
-     * @param applicationContext the application context to which the easy beans to be loaded
      */
-    private void loadBeansWithGroovyEngine(final EasyExtensionTaskModel task, final ApplicationContext applicationContext) {
-        final var start = Instant.now();
-        final GroovyScriptEngine engine;
-        EasyExtensionModel extension = getExtension(task);
-        EasyEventTypeEnum eventType = getEventType(task);
-        try {
-            final var binding = new Binding();
-            binding.setVariable("spring", applicationContext);
+    private void loadBeansWithGroovyEngine(final EasyExtensionTaskModel task) {
 
-            engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType));
-            engine.loadScriptByName(EASY_BEANS_GROOVY);
+        final var start = Instant.now();
+
+        final var extension = getExtension(task);
+        final var eventType = getEventType(task);
+
+        try {
+
+            final var easyExtension = easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(extension.getRepository().getCode(),extension.getId());
+
+            final var binding = new ApplicationContextAwareBinding(Registry.getCoreApplicationContext());
+            binding.setVariable("spring", Registry.getCoreApplicationContext());
+            binding.setVariable("springWeb", WebApplicationContextsUtil.getContexts().values().stream().collect(Collectors.toMap(it -> it.getApplicationName(), Function.identity())));
+            binding.setVariable("extension", easyExtension);
+            binding.setVariable("logger", LoggerFactory.getLogger("easy." + extension.getId()));
+
+            final var engine = buildGroovyEngine(extension, eventType);
             engine.run(EASY_BEANS_GROOVY, binding);
 
             final var end = Instant.now();
             final var timeElapsed = Duration.between(start, end);
             LOG.debug("Easy Extension {} beans loaded in {} ms", extension.getName(), timeElapsed.toMillis());
+
         } catch (final Exception exception) {
             LOG.debug("Load beans for Easy Extension '{}' failed.", extension.getName());
             throw new EasyExtensionTaskProcessingException(exception.getMessage(), exception);
         }
-    }
 
-    /**
-     * Retrieves the list of web application context from the context loader
-     *
-     * @return the map of web application contexts
-     */
-    private Map<ClassLoader, WebApplicationContext> getContexts() {
-        try {
-            final var field = findField(ContextLoader.class, "currentContextPerThread");
-            if (null != field) {
-                makeAccessible(field);
-                return (Map<ClassLoader, WebApplicationContext>) field.get(HybrisContextLoaderListener.class);
-            }
-        } catch (IllegalAccessException exception) {
-            throw new EasyExtensionTaskProcessingException(exception.getMessage(), exception);
-        }
-        return Collections.emptyMap();
     }
 
     /**
@@ -186,6 +239,15 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     }
 
     /**
+     * Gets models Groovy classloader
+     *
+     * @return
+     */
+    public GroovyClassLoader getModelsGroovyClassLoader() {
+        return modelsGroovyClassLoader;
+    }
+
+    /**
      * Sets configuration service.
      *
      * @param configurationService the configuration service
@@ -193,4 +255,14 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
+
+    /**
+     * Sets easyExtension Service
+     *
+     * @param easyExtensionService
+     */
+    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
+        this.easyExtensionService = easyExtensionService;
+    }
+
 }
