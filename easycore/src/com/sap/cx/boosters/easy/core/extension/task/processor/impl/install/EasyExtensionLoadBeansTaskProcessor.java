@@ -58,7 +58,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     /**
      * this class defines easyCoreBeans and easyWebBeans methods used in EasyBeans.groovy
      */
-    public static final String DSL_STATIC_IMPORT = "com.sap.cx.boosters.easy.core.spring.beans.reader.DSLEasyBeanDefinitionReaders";
+    public static final String DSL_STATIC_IMPORT = "com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DSLEasyBeanDefinitionReaders";
 
     /**
      * The instance of {@link ConfigurationService}
@@ -189,7 +189,10 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
 
             final var binding = new ApplicationContextAwareBinding(Registry.getCoreApplicationContext());
             binding.setVariable("spring", Registry.getCoreApplicationContext());
-            binding.setVariable("springWeb", WebApplicationContextsUtil.getContexts().values().stream().collect(Collectors.toMap(it -> it.getApplicationName(), Function.identity())));
+            // examples to retrieve the springWebContext:
+            //   springWeb['/occ']
+            //   springWeb['/occ/springmvc-v2']
+            binding.setVariable("springWeb", WebApplicationContextsUtil.getSpringWebContexts());
             binding.setVariable("extension", easyExtension);
             binding.setVariable("logger", LoggerFactory.getLogger("easy." + extension.getId()));
 

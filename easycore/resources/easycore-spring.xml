@@ -438,8 +438,12 @@
         <property name="loadBeansService" ref="loadBeansService"/>
     </bean>
 
-    <bean id="easyEventApplicableTasksHandler"
-          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventApplicableTasksHandler"/>
+    <alias name="defaultEasyBeanDefinitionReaderService" alias="easyBeanDefinitionReaderService"/>
+    <bean id="defaultEasyBeanDefinitionReaderService" class="com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DefaultEasyBeanDefinitionReaderService">
+        <property name="loadBeansService" ref="loadBeansService"/>
+    </bean>
+
+    <bean id="easyEventApplicableTasksHandler" class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventApplicableTasksHandler"/>
 
     <bean id="easyStartupLoader" class="com.sap.cx.boosters.easy.core.startup.EasyStartupLoader">
         <property name="easyStartupLoadingStatusHolder" ref="easyStartupLoadingStatusHolder"/>
