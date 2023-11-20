@@ -10,13 +10,17 @@ import org.springframework.beans.factory.support.DefaultListableBeanFactory
 import org.springframework.beans.factory.support.ManagedList
 import org.springframework.beans.factory.support.ManagedMap
 import org.springframework.util.ReflectionUtils
+import org.springframework.web.context.WebApplicationContext
+import org.springframework.web.servlet.DispatcherServlet
+import org.springframework.web.servlet.FrameworkServlet
 
 import java.lang.reflect.Method
 
 class DefaultLoadBeansService implements LoadBeansService {
 
-    //TODO Should be a composite key with beanName and beanClass
+    // TODO Should be a composite key with beanName and beanClass
     private Map<DefaultListableBeanFactory, Map<String, List<Tuple>>> dependentBeansPropertiesCache = Collections.synchronizedMap(new HashMap<>())
+
     private Map<String, Object> backupBeans = Collections.synchronizedMap(new HashMap<String, Object>())
 
     def LOG = LoggerFactory.getLogger(DefaultLoadBeansService.class)
@@ -29,6 +33,7 @@ class DefaultLoadBeansService implements LoadBeansService {
     }
 
     protected List<Tuple> getDependentBeansProperties(DefaultListableBeanFactory beanFactory, String beanName) {
+
         def dependentBeansProperties = new ArrayList<Tuple>()
 
         def dependentBeans = beanFactory.getDependentBeans(beanName)
@@ -137,6 +142,7 @@ class DefaultLoadBeansService implements LoadBeansService {
         return beanName
     }
 
+    @Override
     void registerDependentBeansProperties(DefaultListableBeanFactory beanFactory, String alias) {
         def cache = dependentBeansPropertiesCache.computeIfAbsent(beanFactory, _ -> new HashMap<>())
         def beanName = getBeanName(beanFactory, alias)
@@ -148,10 +154,12 @@ class DefaultLoadBeansService implements LoadBeansService {
         }
     }
 
+    @Override
     void clearDependentBeansPropertiesCache(DefaultListableBeanFactory beanFactory, String beanName) {
         getCache(beanFactory).remove(beanName)
     }
 
+    @Override
     void backupBeanValue(DefaultListableBeanFactory beanFactory, String beanName) {
         //TODO We should have a tree to manage versionning and rollback to previous version
         if (!backupBeans.containsKey(beanName)) {
@@ -160,6 +168,7 @@ class DefaultLoadBeansService implements LoadBeansService {
         }
     }
 
+    @Override
     void restoreBeanValue(DefaultListableBeanFactory beanFactory, String alias) {
         def bean = backupBeans.get(alias)
         if (bean == null) {
@@ -172,6 +181,7 @@ class DefaultLoadBeansService implements LoadBeansService {
         backupBeans.remove(alias)
     }
 
+    @Override
     void injectBeanToDependentBeansProperty(DefaultListableBeanFactory beanFactory, String alias) {
         def bean = beanFactory.getBean(alias)
         injectBeanToDependentBeansProperty(beanFactory, alias, bean)
@@ -232,5 +242,83 @@ class DefaultLoadBeansService implements LoadBeansService {
                 LOG.warn("Unknown propertyType '{}'", propertyType)
             }
         }
+
     }
+
+    /**
+     *
+     * This is the trick to iterates on all WebContext using spring
+     *
+     * Java version of the method would be
+     *
+     * import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
+     * import de.hybris.platform.spring.HybrisContextLoaderListener;
+     * import org.springframework.web.context.ContextLoader;
+     * import org.springframework.web.context.WebApplicationContext;
+     *
+     * import java.util.Collections;
+     * import java.util.Map;
+     *
+     * import static org.springframework.util.ReflectionUtils.findField;
+     * import static org.springframework.util.ReflectionUtils.makeAccessible;
+     *
+     * public static Map<ClassLoader, WebApplicationContext> getContexts() {
+     *   try {
+     *     final var field = findField(ContextLoader.class, "currentContextPerThread");
+     *     if (null != field) {
+     *       makeAccessible(field);
+     *       return (Map<ClassLoader, WebApplicationContext>) field.get(HybrisContextLoaderListener.class);
+     *     }
+     *   } catch (IllegalAccessException exception) {
+     *     throw new EasyExtensionTaskProcessingException(exception.getMessage(), exception);
+     *   }
+     *   return Collections.emptyMap();
+     * }
+     *
+     * Alternative trick to iterates over WebContext is using Tomcat classes but it's more 'hacky'
+     *
+     * import org.apache.catalina.core.StandardContext
+     * import org.apache.catalina.core.StandardServer
+     *
+     * def server = org.apache.catalina.startup.Bootstrap.daemon.catalinaDaemon.server as StandardServer
+     * def tomcatContexts = server.findServices()*.container*.findChildren().flatten()*.findChildren().flatten() as List<StandardContext>
+     *
+     */
+    @Override
+    Map<ClassLoader, WebApplicationContext> getWebApplicationContexts() {
+        org.springframework.web.context.ContextLoader.currentContextPerThread
+    }
+
+    /**
+     * Retrieves a specific web application context from the context loader
+     *
+     * @return the map of web application contexts
+     * @throws NoSuchElementException – if no context is found
+     */
+    @Override
+    WebApplicationContext getWebApplicationContext(String name) {
+        return getWebApplicationContexts().entrySet().stream().map(it -> it.value).filter(it -> it.applicationName == name).findAny().orElseThrow()
+    }
+
+    @Override
+    Map<String, WebApplicationContext> getSpringWebContexts() {
+
+        var springWebContextMap = [:] as Map<String,WebApplicationContext>
+        webApplicationContexts.values().forEach(context -> {
+            springWebContextMap.put(context.applicationName,context)
+            context.servletContext.attributeNames.each{ attributeName ->
+                if (attributeName.startsWith(FrameworkServlet.SERVLET_CONTEXT_PREFIX)) {
+                    var value = context.getServletContext().getAttribute(attributeName)
+                    if (value instanceof WebApplicationContext) {
+                        var key = "${context.applicationName}/${attributeName.drop(DispatcherServlet.WEB_APPLICATION_CONTEXT_ATTRIBUTE.length())}".toString()
+                        springWebContextMap.put(key,value)
+                    }
+                }
+            }
+        })
+
+        springWebContextMap
+
+    }
+
 }

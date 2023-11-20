@@ -12,11 +12,11 @@ import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskP
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
-import com.sap.cx.boosters.easy.core.spring.WebApplicationContextsUtil;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import groovy.lang.Binding;
 import groovy.lang.GroovyClassLoader;
+import groovy.lang.GroovyShell;
 import groovy.lang.MissingPropertyException;
 import groovy.util.GroovyScriptEngine;
 import groovy.util.ResourceException;
@@ -38,8 +38,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
@@ -58,17 +56,21 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     /**
      * this class defines easyCoreBeans and easyWebBeans methods used in EasyBeans.groovy
      */
-    public static final String DSL_STATIC_IMPORT = "com.sap.cx.boosters.easy.core.spring.beans.reader.DSLEasyBeanDefinitionReaders";
+    public static final String DSL_STATIC_IMPORT = "com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DSLEasyBeanDefinitionReaders";
 
     /**
      * The instance of {@link ConfigurationService}
      */
-    @Resource
     private ConfigurationService configurationService;
 
-    @Resource
+    /**
+     * The instance of {@link EasyExtensionService}
+     */
     private EasyExtensionService easyExtensionService;
 
+    /**
+     * shared classloader for Commerce model classes
+     */
     private GroovyClassLoader modelsGroovyClassLoader;
 
     /**
@@ -189,7 +191,16 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
 
             final var binding = new ApplicationContextAwareBinding(Registry.getCoreApplicationContext());
             binding.setVariable("spring", Registry.getCoreApplicationContext());
-            binding.setVariable("springWeb", WebApplicationContextsUtil.getContexts().values().stream().collect(Collectors.toMap(it -> it.getApplicationName(), Function.identity())));
+
+            // examples to retrieve the springWebContext in EasyBeans.groovy
+            //   springWeb['/occ']
+            //   springWeb['/occ/springmvc-v2']
+
+            // LoadBeansService is a groovy class which is not visible here
+            var shell = new GroovyShell();
+            shell.setVariable("loadBeansService", Registry.getCoreApplicationContext().getBean("loadBeansService"));
+            binding.setVariable("springWeb", shell.evaluate("loadBeansService.springWebContexts"));
+
             binding.setVariable("extension", easyExtension);
             binding.setVariable("logger", LoggerFactory.getLogger("easy." + extension.getId()));
 
