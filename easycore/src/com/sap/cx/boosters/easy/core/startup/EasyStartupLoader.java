@@ -37,7 +37,7 @@ public class EasyStartupLoader {
             ObjectName name = new ObjectName("Catalina", "type", "Server");
             Set<ObjectName> foundObjectNames = mBeanServer.queryNames(name, null);
             if (foundObjectNames.isEmpty()) {
-                LOG.warn("Catelina Server mbean is not found from MBean Server. Skipping easy extensions reload..");
+                LOG.warn("Catalina Server mbean is not found from MBean Server. Skipping easy extensions reload..");
             } else {
                 Server server = (Server) mBeanServer.getAttribute(name, "managedResource");
                 if (server.getState() == LifecycleState.STARTED) {
