@@ -9,6 +9,9 @@
         <requires-extension name="backoffice"/>
         <requires-extension name="easycore"/>
 
+        <!-- FIXME: uncomment this to run junit tests in ItelliJ IDEA -->
+        <!-- <requires-extension name="acceleratorfacades"/> -->
+
         <coremodule generated="true" manager="com.sap.cx.boosters.easytype.jalo.EasytypeManager" packageroot="com.sap.cx.boosters.easytype"/>
 
         <meta key="backoffice-module" value="true"/>
