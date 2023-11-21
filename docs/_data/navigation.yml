@@ -140,8 +140,8 @@ docs:
       children:
           - title: "Contributing"
             url: /contributing-to-easy/
-          - title: "Setup Guide"
-            url: /contributor-setup/
+          - title: "Documentation Contribution"
+            url: /contributing-documentation/
           - title: "Coding Guidelines"
             url: /coding-guidelines/
           - title: "Definition of Done"

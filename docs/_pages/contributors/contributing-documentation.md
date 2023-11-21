@@ -1,21 +1,10 @@
 ---
-title: Contributor Setup
+title: Documentation Contribution
 ---
 
-This page provides the setup instructions for a contributor.
+This page provides the setup instructions for contributing documentation.
 
-***
-
-**Table of Contents**
-
-- This will become a table of contents (this text will be scrapped).
-{:toc}
-
-***
-
->Note: This is a living document. Like the Easy Extension Framework code, this document will be improved over time with the help of our community. We welcome your feedback to improve the documentation!.
-
-## Local Setup for Document Contribution
+## Local Setup for Documention Contribution
 Easy Extension Framework documention is converted with [Jekyll](https://jekyllrb.com) into HTML pages. The easiest way to contribute documentation in your local would be using the [Dockerized version of Jekyll](https://hub.docker.com/r/jekyll/jekyll/).
 
 1. Create a Gemfile inside `docs` folder with following content
