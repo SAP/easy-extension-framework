@@ -6,7 +6,7 @@ Thank you for your interest in the Easy Extension Framework! We welcome contribu
 
 Here are some of the ways you can contribute to Easy Extension Framework:
 
->**Note:** This is a living document. Like the Easy Extension Framework code, this document will be improved over time with the help of our community. We welcome your feedback to improve the docuemntation!.
+>**Note:** This is a living document. Like the Easy Extension Framework code, this document will be improved over time with the help of our community. We welcome your feedback to improve the documentation!.
 
 ***
 
