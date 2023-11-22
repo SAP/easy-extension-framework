@@ -68,11 +68,6 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String DEFAULT_GROOVY_MAIN_SRC = "src/main/groovy";
 
     /**
-     * The constant DEFAULT_GROOVY_MODELS_SRC
-     */
-    public static final String DEFAULT_GROOVY_MODELS_SRC = "gensrc/models/groovy";
-
-    /**
      * The constant DEFAULT_GROOVY_TEST_SRC.
      */
     public static final String DEFAULT_GROOVY_TEST_SRC = "src/test/groovy";
@@ -115,6 +110,7 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String SUPPORTED_EASY_VERSIONS = "easy.supported.versions";
     public static final String LOCAL_EVENT_CODE_FORMAT = "%s-%s";
     public static final String LOCAL = "local";
+    public static final String GENERATED_SRC_PREFIX = "gen%s";
 
     private EasyCoreConstants() {
         //empty to avoid instantiating this constant class
