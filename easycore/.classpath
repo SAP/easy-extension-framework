@@ -10,8 +10,6 @@
 			<attribute name="module" value="true"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="lib" path="lib/activation-1.1.1.jar"/>
-	<classpathentry kind="lib" path="lib/org.eclipse.jgit-6.1.0.202203080745-r.jar"/>
 	<classpathentry kind="lib" path="lib/jaxb-api-2.3.1.jar"/>
 	<classpathentry kind="lib" path="resources/backoffice/easycore_bof.jar"/>
 	<classpathentry kind="lib" path="lib/jaxb-impl-2.3.2.jar"/>
@@ -22,5 +20,8 @@
 	<classpathentry kind="src" path="/backoffice"/>
 	<classpathentry kind="src" path="/platform"/>
 	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/azurecloud"/>
+	<classpathentry kind="lib" path="lib/jackson-dataformat-yaml-2.15.3.jar"/>
+	<classpathentry kind="lib" path="lib/json-schema-validator-1.0.87.jar"/>
+	<classpathentry kind="lib" path="lib/org.eclipse.jgit-6.7.0.202309050840-r.jar"/>
 	<classpathentry kind="output" path="eclipsebin/notused"/>
 </classpath>

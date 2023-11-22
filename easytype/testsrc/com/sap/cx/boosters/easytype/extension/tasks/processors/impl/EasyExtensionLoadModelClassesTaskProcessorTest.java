@@ -4,6 +4,7 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
+import com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionLoadBeansTaskProcessor;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
@@ -45,6 +46,9 @@ public class EasyExtensionLoadModelClassesTaskProcessorTest extends Servicelayer
     @Resource
     private EasyTypesRegistry easyTypesRegistry;
 
+    @Resource
+    private EasyExtensionLoadBeansTaskProcessor easyExtensionLoadBeansTaskProcessor;
+
     @Before
     public void setUp() throws Exception {
         importCsv("/easytype/test/extension/task/processors/install/loadmodels/easyextensionloadmodelstaskprocessortest-cleanup.impex", "utf-8");
@@ -68,7 +72,7 @@ public class EasyExtensionLoadModelClassesTaskProcessorTest extends Servicelayer
         assertEquals(EasyExtensionTaskType.LOADMODELCLASSES, lastTask.getType());
         assertNotNull(lastTask.getEndTime());
         assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus());
-        Class<?> loadedClass = easyTypesRegistry.loadClass("com.sap.cx.boosters.easy.demo.easytype.model.DemoModel", getClass().getClassLoader());
+        Class<?> loadedClass = easyTypesRegistry.loadClass("com.sap.cx.boosters.easy.demo.easytype.model.DemoModel", easyExtensionLoadBeansTaskProcessor.getModelsGroovyClassLoader());
         assertNotNull(loadedClass);
         Object demoModelInstance = loadedClass.getDeclaredConstructor().newInstance();
         Method setCodeMethod = loadedClass.getDeclaredMethod("setCode", String.class);
