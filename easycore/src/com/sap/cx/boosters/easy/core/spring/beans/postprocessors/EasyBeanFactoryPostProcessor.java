@@ -15,7 +15,7 @@ import java.util.Optional;
 
 public class EasyBeanFactoryPostProcessor implements BeanFactoryPostProcessor {
 
-    final static Logger LOG = LoggerFactory.getLogger(EasyBeanFactoryPostProcessor.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyBeanFactoryPostProcessor.class);
 
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
@@ -30,18 +30,18 @@ public class EasyBeanFactoryPostProcessor implements BeanFactoryPostProcessor {
 
                 final var clazz = Thread.currentThread().getContextClassLoader().loadClass(beanDefinition.getBeanClassName());
 
-                final var parent = Optional.of(AnnotationUtils.findAnnotation(clazz, Parent.class));
+                final var parent = Optional.ofNullable(AnnotationUtils.findAnnotation(clazz, Parent.class));
                 parent.ifPresent(p -> {
                     if (StringUtils.hasText(p.value())) beanDefinition.setParentName(p.value());
                 });
 
-                final var alias = Optional.of(AnnotationUtils.findAnnotation(clazz, Alias.class));
+                final var alias = Optional.ofNullable(AnnotationUtils.findAnnotation(clazz, Alias.class));
                 alias.ifPresent(a -> {
                     if (StringUtils.hasText(a.value())) beanFactory.registerAlias(beanName, a.value());
                 });
 
             } catch (ClassNotFoundException ex) {
-                LOG.error("Error loading class for bean {}",beanName, ex);
+                LOG.error("Error loading class for bean {}", beanName, ex);
             }
 
         });

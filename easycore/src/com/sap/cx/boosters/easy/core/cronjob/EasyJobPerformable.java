@@ -3,37 +3,32 @@
  */
 package com.sap.cx.boosters.easy.core.cronjob;
 
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
+import com.sap.cx.boosters.easy.core.model.EasyCronJobModel;
 import de.hybris.platform.servicelayer.cronjob.AbstractJobPerformable;
 import de.hybris.platform.servicelayer.cronjob.PerformResult;
+import groovy.json.JsonSlurper;
 
 import java.util.Map;
 
-import com.sap.cx.boosters.easy.core.model.EasyCronJobModel;
 
-import groovy.json.JsonSlurper;
+public abstract class EasyJobPerformable extends AbstractJobPerformable<EasyCronJobModel> {
+    private static final JsonSlurper JSONSLURPER = new JsonSlurper();
 
+    protected abstract PerformResult performInternal(EasyCronJobModel cronJob, Map configuration);
 
-public abstract class EasyJobPerformable extends AbstractJobPerformable<EasyCronJobModel>
-{
-	private static final JsonSlurper JSONSLURPER = new JsonSlurper();
+    @Override
+    public PerformResult perform(final EasyCronJobModel cronJob) {
+        final var configuration = JSONSLURPER.parseText(cronJob.getConfiguration());
+        if (!(configuration instanceof Map)) {
+            throw new EasySystemException("EasyCronjob.configuration couldn't be converted into a configuration object");
+        }
 
-	protected abstract PerformResult performInternal(EasyCronJobModel cronJob, Map configuration);
+        return performInternal(cronJob, (Map) configuration);
+    }
 
-	@Override
-	public PerformResult perform(final EasyCronJobModel cronJob)
-	{
-		final Object configuration = JSONSLURPER.parseText(cronJob.getConfiguration());
-		if (!(configuration instanceof Map))
-		{
-			throw new RuntimeException("EasyCronjob.configuration couldn't be converted into a configuration object");
-		}
-
-		return performInternal(cronJob, (Map) configuration);
-	}
-
-	@Override
-	public boolean isAbortable()
-	{
-		return true;
-	}
+    @Override
+    public boolean isAbortable() {
+        return true;
+    }
 }
