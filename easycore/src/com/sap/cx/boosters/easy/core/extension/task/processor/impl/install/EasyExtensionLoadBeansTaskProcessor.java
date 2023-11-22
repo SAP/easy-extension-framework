@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easy.core.extension.task.processor.impl.install;
 
-import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
@@ -13,7 +12,6 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.core.Registry;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
 import groovy.lang.Binding;
 import groovy.lang.GroovyClassLoader;
 import groovy.lang.GroovyShell;
@@ -21,7 +19,6 @@ import groovy.lang.MissingPropertyException;
 import groovy.util.GroovyScriptEngine;
 import groovy.util.ResourceException;
 import groovy.util.ScriptException;
-import org.apache.commons.lang3.StringUtils;
 import org.codehaus.groovy.control.CompilerConfiguration;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.codehaus.groovy.control.customizers.ImportCustomizer;
@@ -31,14 +28,11 @@ import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 
 import javax.annotation.PostConstruct;
-import javax.annotation.Resource;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
-import java.util.stream.Stream;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
 
@@ -59,11 +53,6 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     public static final String DSL_STATIC_IMPORT = "com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DSLEasyBeanDefinitionReaders";
 
     /**
-     * The instance of {@link ConfigurationService}
-     */
-    private ConfigurationService configurationService;
-
-    /**
      * The instance of {@link EasyExtensionService}
      */
     private EasyExtensionService easyExtensionService;
@@ -78,7 +67,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      */
     static class ApplicationContextAwareBinding extends Binding {
 
-        private ApplicationContext context;
+        private final ApplicationContext context;
 
         public ApplicationContextAwareBinding(ApplicationContext context) {
             this.context = context;
@@ -104,8 +93,6 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     @PostConstruct
     public void init() {
         final CompilerConfiguration compilerConfig = new CompilerConfiguration();
-        // compilerConfig.setClasspath(directory.getAbsolutePath());
-        // REVIEWME: this one is required for the groovyEngine that uses this ine as parent classloader
         var importCustomizer = new ImportCustomizer();
         importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
         compilerConfig.addCompilationCustomizers(importCustomizer);
@@ -133,7 +120,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     /**
      * Validates if the (EasyBeans.groovy) file exists and performs its load operation for the application context
      *
-     * @param task               the easy extension task
+     * @param task the easy extension task
      */
     private void loadBeans(final EasyExtensionTaskModel task) {
         EasyExtensionModel extension = getExtension(task);
@@ -152,20 +139,19 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     /**
      * Build groovy script engine
      *
-     * @param extension
-     * @param eventType
-     * @return
-     * @throws IOException
-     * @throws ScriptException
-     * @throws ResourceException
+     * @param extension the easy extension
+     * @param eventType the event type
+     * @return the groovy scripting engine
+     * @throws IOException       if unable to read extension files
+     * @throws ScriptException   if there are errors in groovy classes
+     * @throws ResourceException if there are errors while loading groovy script
      */
     private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) throws IOException, ScriptException, ResourceException {
 
-        final GroovyScriptEngine engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType),modelsGroovyClassLoader);
+        final GroovyScriptEngine engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType), modelsGroovyClassLoader);
 
         var importCustomizer = new ImportCustomizer();
         importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
-        // importCustomizer.addStaticImport(EasyBeanDefinitionReaderUtil.class.getName(), "easyCoreBeans");
         engine.getConfig().addCompilationCustomizers(importCustomizer);
         engine.loadScriptByName(EASY_BEANS_GROOVY);
 
@@ -176,7 +162,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     /**
      * Performs its load operation easy beans in the application context
      *
-     * @param task               the easy extension task
+     * @param task the easy extension task
      */
     private void loadBeansWithGroovyEngine(final EasyExtensionTaskModel task) {
 
@@ -187,7 +173,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
 
         try {
 
-            final var easyExtension = easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(extension.getRepository().getCode(),extension.getId());
+            final var easyExtension = easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(extension.getRepository().getCode(), extension.getId());
 
             final var binding = new ApplicationContextAwareBinding(Registry.getCoreApplicationContext());
             binding.setVariable("spring", Registry.getCoreApplicationContext());
@@ -219,58 +205,18 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     }
 
     /**
-     * Validates if the application context is included to perform the
-     * {@link EasyExtensionTaskProcessor}
-     *
-     * @param applicationName the name of application
-     * @return true if the application is included for
-     * {@link EasyExtensionTaskProcessor}
-     */
-    private boolean isApplicationIncluded(String applicationName) {
-
-        final var easyApplicationContextIncludeEnabled = configurationService.getConfiguration().getBoolean(EasyCoreConstants.CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED);
-
-        //if include is not enabled, include all applications
-        if (!easyApplicationContextIncludeEnabled) {
-            return true;
-        }
-
-        //if application in included list, include
-        final var easyApplicationContextIncludeList = configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_LIST);
-
-        //if no application name, replace by "default"
-        if (StringUtils.isEmpty(applicationName)) {
-            applicationName = "default";
-        }
-
-        final Stream<String> streamEasyApplicationContextIncludeList = Arrays.stream(easyApplicationContextIncludeList.split(","));
-        final String myApplicationName = applicationName;
-
-        return streamEasyApplicationContextIncludeList.anyMatch(name -> name.equals(myApplicationName));
-    }
-
-    /**
      * Gets models Groovy classloader
      *
-     * @return
+     * @return the models groovy class loader
      */
     public GroovyClassLoader getModelsGroovyClassLoader() {
         return modelsGroovyClassLoader;
     }
 
     /**
-     * Sets configuration service.
-     *
-     * @param configurationService the configuration service
-     */
-    public void setConfigurationService(ConfigurationService configurationService) {
-        this.configurationService = configurationService;
-    }
-
-    /**
      * Sets easyExtension Service
      *
-     * @param easyExtensionService
+     * @param easyExtensionService the easy extension service
      */
     public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
         this.easyExtensionService = easyExtensionService;
