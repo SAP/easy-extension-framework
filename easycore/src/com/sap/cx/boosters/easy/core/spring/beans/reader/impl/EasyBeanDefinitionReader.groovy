@@ -2,7 +2,6 @@ package com.sap.cx.boosters.easy.core.spring.beans.reader.impl
 
 import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
 import org.codehaus.groovy.runtime.DefaultGroovyMethods
-import org.springframework.beans.factory.config.ConfigurableListableBeanFactory
 import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader
 import org.springframework.beans.factory.support.DefaultListableBeanFactory
 import org.springframework.context.ConfigurableApplicationContext

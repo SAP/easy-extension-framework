@@ -105,6 +105,7 @@ class DefaultLoadBeansService implements LoadBeansService {
                     }
                 }
             } catch (NoSuchBeanDefinitionException e) {
+                LOG.debug("No bean definition found for bean '{}:{}'", beanName, dependentBean, e)
                 LOG.warn("No bean definition found for bean '{}:{}'", beanName, dependentBean)
             }
         }
@@ -161,7 +162,7 @@ class DefaultLoadBeansService implements LoadBeansService {
 
     @Override
     void backupBeanValue(DefaultListableBeanFactory beanFactory, String beanName) {
-        //TODO We should have a tree to manage versionning and rollback to previous version
+        //TODO We should have a tree to manage versioning and rollback to previous version
         if (!backupBeans.containsKey(beanName)) {
             def bean = beanFactory.getBean(beanName)
             backupBeans.put(beanName, bean)
@@ -246,7 +247,6 @@ class DefaultLoadBeansService implements LoadBeansService {
     }
 
     /**
-     *
      * This is the trick to iterates on all WebContext using spring
      *
      * Java version of the method would be
@@ -282,7 +282,6 @@ class DefaultLoadBeansService implements LoadBeansService {
      *
      * def server = org.apache.catalina.startup.Bootstrap.daemon.catalinaDaemon.server as StandardServer
      * def tomcatContexts = server.findServices()*.container*.findChildren().flatten()*.findChildren().flatten() as List<StandardContext>
-     *
      */
     @Override
     Map<ClassLoader, WebApplicationContext> getWebApplicationContexts() {
