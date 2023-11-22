@@ -1,7 +1,7 @@
-package com.sap.cx.boosters.easy.core.spring.beans;
+package com.sap.cx.boosters.easy.core.spring.beans.postprocessors;
 
-import com.sap.cx.boosters.easy.core.spring.beans.annotations.Alias;
-import com.sap.cx.boosters.easy.core.spring.beans.annotations.Parent;
+import com.sap.cx.boosters.easy.core.spring.beans.postprocessors.annotations.Alias;
+import com.sap.cx.boosters.easy.core.spring.beans.postprocessors.annotations.Parent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;

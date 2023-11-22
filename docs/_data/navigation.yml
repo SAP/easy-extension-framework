@@ -104,6 +104,8 @@ docs:
                               url: /uninstall-an-easy-extension-from-hac/
                             - title: "Other Options"
                               url: /other-uninstallation-options/ 
+          - title: "Easy Cronjob"
+            url: /easy-cronjob/
           - title: "Easy Events"
             url: /easy-events/ 
           - title: "Easy Logger"
@@ -138,8 +140,8 @@ docs:
       children:
           - title: "Contributing"
             url: /contributing-to-easy/
-          - title: "Setup Guide"
-            url: /contributor-setup/
+          - title: "Documentation Contribution"
+            url: /contributing-documentation/
           - title: "Coding Guidelines"
             url: /coding-guidelines/
           - title: "Definition of Done"

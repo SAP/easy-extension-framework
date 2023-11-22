@@ -2,6 +2,7 @@ package com.sap.cx.boosters.easy.core.spring.beans
 
 
 import org.springframework.beans.factory.support.DefaultListableBeanFactory
+import org.springframework.web.context.WebApplicationContext
 
 interface LoadBeansService {
 
@@ -14,4 +15,11 @@ interface LoadBeansService {
     void restoreBeanValue(DefaultListableBeanFactory beanFactory, String alias)
 
     void injectBeanToDependentBeansProperty(DefaultListableBeanFactory beanFactory, String alias)
+
+    Map<ClassLoader, WebApplicationContext> getWebApplicationContexts()
+
+    WebApplicationContext getWebApplicationContext(String name)
+
+    Map<String, WebApplicationContext> getSpringWebContexts()
+
 }
