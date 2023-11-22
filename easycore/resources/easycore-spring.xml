@@ -309,7 +309,6 @@
     <bean id="easyExtensionLoadBeansTaskProcessor"
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionLoadBeansTaskProcessor"
           parent="abstractEasyExtensionGroovyTaskProcessor">
-        <property name="configurationService" ref="configurationService"/>
         <property name="easyExtensionService" ref="easyExtensionService"/>
     </bean>
 
@@ -440,7 +439,8 @@
         <property name="loadBeansService" ref="loadBeansService"/>
     </bean>
 
-    <bean id="easyEventApplicableTasksHandler" class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventApplicableTasksHandler"/>
+    <bean id="easyEventApplicableTasksHandler"
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventApplicableTasksHandler"/>
 
     <bean id="easyStartupLoader" class="com.sap.cx.boosters.easy.core.startup.EasyStartupLoader">
         <property name="easyStartupLoadingStatusHolder" ref="easyStartupLoadingStatusHolder"/>
@@ -766,11 +766,14 @@
         <property name="eventService" ref="eventService"/>
     </bean>
 
-	<bean id="easyCronJobValidateInterceptor" class="com.sap.cx.boosters.easy.core.cronjob.interceptor.EasyCronJobValidateInterceptor" />
-	<bean id="easyCronJobValidateInterceptorMapping"  class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
-		<property name="interceptor" ref="easyCronJobValidateInterceptor"/>
-		<property name="typeCode" value="EasyCronJob"/>
-	</bean>
-	
-	<bean id="easyJobPerformable" class="com.sap.cx.boosters.easy.core.cronjob.EasyJobPerformable" parent="abstractJobPerformable" abstract="true" />    
+    <bean id="easyCronJobValidateInterceptor"
+          class="com.sap.cx.boosters.easy.core.cronjob.interceptor.EasyCronJobValidateInterceptor"/>
+    <bean id="easyCronJobValidateInterceptorMapping"
+          class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+        <property name="interceptor" ref="easyCronJobValidateInterceptor"/>
+        <property name="typeCode" value="EasyCronJob"/>
+    </bean>
+
+    <bean id="easyJobPerformable" class="com.sap.cx.boosters.easy.core.cronjob.EasyJobPerformable"
+          parent="abstractJobPerformable" abstract="true"/>
 </beans>
