@@ -33,7 +33,7 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing backoffice configuration update task for extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
         LOG.debug("Initializing backoffice configuration update for extension '{}'", extension.getName());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Initializing backoffice configuration update for extension '%s'", extension.getName()));
-        var backofficeDirectory = Paths.get(getExtensionDirectory(task), EASY_BACKOFFICE_CONFIG_DIR);
+        var backofficeDirectory = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EASY_BACKOFFICE_CONFIG_DIR);
 
         if (!Files.exists(backofficeDirectory)) {
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), "No backoffice directory exists in the easy extension to update backoffice configuration. Skipping...");
