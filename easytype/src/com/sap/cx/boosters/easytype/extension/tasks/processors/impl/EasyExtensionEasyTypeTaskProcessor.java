@@ -34,8 +34,7 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
         EasyExtensionModel extension = getExtension(task);
         EasyRepositoryModel repository = getRepository(task);
         LOG.info("Executing easy type update task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
-        final var easyTypesJSONPath = Paths.get(getEasyHelper().getInstallationDirectory(extension),
-                EASY_TYPE_JSON_FILENAME);
+        final var easyTypesJSONPath = Paths.get(getExtensionDirectory(task),  EASY_TYPE_JSON_FILENAME);
         if (Files.exists(easyTypesJSONPath)) {
             try {
                 LOG.info("Easy type(s) is/are configured for easy extension '{}' and repository '{}'. Processing..", extension.getId(), repository.getCode());

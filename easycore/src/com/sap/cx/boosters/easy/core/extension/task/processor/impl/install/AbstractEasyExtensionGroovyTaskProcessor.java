@@ -29,10 +29,10 @@ public abstract class AbstractEasyExtensionGroovyTaskProcessor extends AbstractE
 
         String groovySrcExtensionPath;
 
-        if (eventType == EasyEventTypeEnum.REINSTALL_EXTENSION) {
-            groovySrcExtensionPath = getEasyHelper().getInstallationDirectory(easyExtension);
-        } else {
+        if (eventType == EasyEventTypeEnum.INSTALL_EXTENSION) {
             groovySrcExtensionPath = getEasyHelper().getAvailableVersionDirectory(easyExtension);
+        } else {
+            groovySrcExtensionPath = getEasyHelper().getInstallationDirectory(easyExtension);
         }
 
         final String gMainPath = Optional.ofNullable(easyExtension.getGroovyMainPath()).orElse(DEFAULT_GROOVY_MAIN_SRC);

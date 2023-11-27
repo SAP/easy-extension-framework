@@ -138,11 +138,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     private void setRequires(EasyExtension source, EasyExtensionModel prototype) {
         if (null != source.getRequires()) {
-            if (null == prototype.getRequires() || prototype.getRequires().isEmpty()) {
-                prototype.setRequires(new EnumMap<>(ExtensionDependencyType.class));
-            } else {
-                prototype.setRequires(new EnumMap<>(prototype.getRequires()));
-            }
+            prototype.setRequires(new EnumMap<>(ExtensionDependencyType.class));
             source.getRequires().forEach((key, value) -> prototype.getRequires().put(ExtensionDependencyType.valueOf(key.toUpperCase()), value));
         }
     }
