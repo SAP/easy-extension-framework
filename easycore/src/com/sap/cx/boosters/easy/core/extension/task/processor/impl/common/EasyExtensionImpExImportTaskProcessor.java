@@ -65,7 +65,7 @@ public class EasyExtensionImpExImportTaskProcessor extends AbstractEasyExtension
      */
     private void importImpExFolder(EasyExtensionTaskModel task) {
         EasyExtensionModel extension = getExtension(task);
-        final Path impexDirectoryPath = Path.of(getEasyHelper().getInstallationDirectory(extension), getImpExDirectory(task));
+        final Path impexDirectoryPath = Path.of(getExtensionDirectory(task), getImpExDirectory(task));
         if (impexDirectoryPath.toFile().exists()) {
             easyImportService.importImpExScripts(task, impexDirectoryPath.toFile(), false);
         } else {

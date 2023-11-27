@@ -49,7 +49,7 @@ public class EasyExtensionLoadPropertiesTaskProcessor extends AbstractEasyExtens
         EasyRepositoryModel repository = getRepository(task);
         LOG.info("Executing load properties task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing load properties task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
-        final var propertiesFile = Paths.get(getEasyHelper().getInstallationDirectory(extension), EASY_PROPERTIES_FILENAME);
+        final var propertiesFile = Paths.get(getExtensionDirectory(task), EASY_PROPERTIES_FILENAME);
         if (!Files.exists(propertiesFile)) {
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("'%s' file doesn't exist for easy extension '%s' of repository '%s'. Skipping ...", EASY_PROPERTIES_FILENAME, extension.getId(), repository.getCode()));
             LOG.debug("'{}' file doesn't exist for easy extension '{}'. Skipping ...", EASY_PROPERTIES_FILENAME, extension.getId());

@@ -84,6 +84,14 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
         return task.getLocalEvent().getGlobalEvent().getType();
     }
 
+    protected String getExtensionDirectory(EasyExtensionTaskModel task){
+        if(getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION){
+            return getEasyHelper().getAvailableVersionDirectory(getExtension(task));
+        }else{
+            return getEasyHelper().getInstallationDirectory(getExtension(task));
+        }
+    }
+
     /**
      * Performs an easy extension task.
      *
