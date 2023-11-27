@@ -4,10 +4,10 @@
 package com.sap.cx.boosters.easy.core.impex.impl;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.impex.EasyImportService;
-import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import de.hybris.platform.impex.jalo.ImpExException;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -58,12 +58,9 @@ public class DefaultEasyImportService implements EasyImportService {
     @Override
     public void importImpexFile(final EasyExtensionTaskModel task, File file, final boolean legacyMode) {
         try (final InputStream stream = new FileInputStream(file)) {
-            EasyExtensionModel extension = task.getLocalEvent().getGlobalEvent().getExtension();
             LOG.info("Importing [{}]...", file.getPath());
             easyLogger.logMessage(task.getLocalEvent(), task.getType(), String.format("Starting impex import for '%s'", file.getName()));
-            String extensionHeader = String.format("$extensionPath=file://%s %s",
-                    easyCoreHelper.getInstallationDirectory(extension),
-                    System.lineSeparator());
+            String extensionHeader = String.format("$extensionPath=file://%s %s", getExtensionDirectory(task), System.lineSeparator());
             InputStream headerInputStream = new ByteArrayInputStream(extensionHeader.getBytes(StandardCharsets.UTF_8));
             SequenceInputStream sequenceInputStream = new SequenceInputStream(headerInputStream, stream);
 
@@ -97,6 +94,14 @@ public class DefaultEasyImportService implements EasyImportService {
         }
     }
 
+    private String getExtensionDirectory(EasyExtensionTaskModel task) {
+        if (task.getLocalEvent().getGlobalEvent().getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
+            return easyCoreHelper.getAvailableVersionDirectory(task.getLocalEvent().getGlobalEvent().getExtension());
+        } else {
+            return easyCoreHelper.getInstallationDirectory(task.getLocalEvent().getGlobalEvent().getExtension());
+        }
+    }
+
     @Override
     public void importImpExScripts(final EasyExtensionTaskModel task, File impExDirectory, final boolean legacyMode) {
         try (var pathStream = Files.list(impExDirectory.toPath())) {
@@ -106,7 +111,7 @@ public class DefaultEasyImportService implements EasyImportService {
 
         } catch (final Exception e) {
             easyLogger.logError(task.getLocalEvent(), task.getType(), e);
-            if(task.getStatus() == EasyEventStatusType.RUNNING){
+            if (task.getStatus() == EasyEventStatusType.RUNNING) {
                 modelService.refresh(task);
                 task.setStatus(EasyEventStatusType.WARNING);
                 modelService.save(task);

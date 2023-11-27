@@ -35,7 +35,7 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
         LOG.info("Executing load model classes task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
 
         final var baseModelClassesDirectory = Path.of(
-                getEasyHelper().getInstallationDirectory(extension),
+                getExtensionDirectory(task),
                 Optional.ofNullable(String.format(GENERATED_SRC_PREFIX, extension.getGroovyMainPath())).orElse(DEFAULT_GROOVY_MAIN_SRC)).toFile();
 
         if (baseModelClassesDirectory.exists()) {
