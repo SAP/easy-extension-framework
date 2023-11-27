@@ -67,7 +67,7 @@ public class EasyRestOccRequestValidatorFilter extends OncePerRequestFilter {
         // Check if service exists
         final Map<EasyRestPathMethod, Map<String, String>> easyRestByPath = requestHandler.findEasyRestByPath();
 
-        if (easyRestByPath.size() == 0) {
+        if (easyRestByPath.isEmpty()) {
             LOG.debug("Service not found {}", requestHandler.getPath());
             sendError(httpServletResponse, HttpStatus.NOT_FOUND.value(), "Service not found");
             return false;
