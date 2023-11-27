@@ -92,6 +92,10 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
         }
     }
 
+    protected String getGroovyResourcePath(EasyExtensionTaskModel task){
+        return getExtension(task).getGroovyMainPath().replace("groovy", "resources");
+    }
+
     /**
      * Performs an easy extension task.
      *
