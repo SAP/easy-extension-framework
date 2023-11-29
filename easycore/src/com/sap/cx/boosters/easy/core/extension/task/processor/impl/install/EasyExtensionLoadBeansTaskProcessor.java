@@ -74,7 +74,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     private GroovyClassLoader modelsGroovyClassLoader;
 
     /**
-     * Simple extension of groovy.lang.Binding to resolve spring beans names and aliass
+     * Simple extension of groovy.lang.Binding to resolve spring beans names and aliases
      */
     static class ApplicationContextAwareBinding extends Binding {
 

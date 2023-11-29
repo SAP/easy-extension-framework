@@ -16,7 +16,7 @@
         <attributes>
             <attribute type="java.lang.String" qualifier="groovyModelsPath">
                 <description>location of extensions groovy model classes</description>
-                <defaultvalue>"gensrc/models/groovy"</defaultvalue>
+                <defaultvalue>"gensrc/main/groovy"</defaultvalue>
                 <persistence type="property"/>
             </attribute>
         </attributes>
