@@ -65,7 +65,7 @@ public class EasyExtensionImpExImportTaskProcessor extends AbstractEasyExtension
      */
     private void importImpExFolder(EasyExtensionTaskModel task) {
         EasyExtensionModel extension = getExtension(task);
-        final Path impexDirectoryPath = Path.of(getExtensionDirectory(task), getImpExDirectory(task));
+        final Path impexDirectoryPath = Path.of(getExtensionDirectory(task), getGroovyResourcePath(task), getImpExDirectory(task));
         if (impexDirectoryPath.toFile().exists()) {
             easyImportService.importImpExScripts(task, impexDirectoryPath.toFile(), false);
         } else {
@@ -89,10 +89,10 @@ public class EasyExtensionImpExImportTaskProcessor extends AbstractEasyExtension
      * @return the imp ex directory
      */
     public String getImpExDirectory(EasyExtensionTaskModel task) {
-        if(getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION){
+        if (getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION) {
             return impexInstallDirectory;
         }
-        if(getEventType(task) == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
+        if (getEventType(task) == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
             return impexUnInstallDirectory;
         }
         throw new UnsupportedOperationException("Impex import is not support for this event type.");
