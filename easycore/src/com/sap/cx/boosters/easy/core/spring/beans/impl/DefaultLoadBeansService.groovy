@@ -296,7 +296,12 @@ class DefaultLoadBeansService implements LoadBeansService {
      */
     @Override
     WebApplicationContext getWebApplicationContext(String name) {
-        return getWebApplicationContexts().entrySet().stream().map(it -> it.value).filter(it -> it.applicationName == name).findAny().orElseThrow()
+        def webContext = springWebContexts[name]
+        if (webContext) {
+            return webContext
+        } else {
+            throw new NoSuchElementException("No context $name found")
+        }
     }
 
     @Override
