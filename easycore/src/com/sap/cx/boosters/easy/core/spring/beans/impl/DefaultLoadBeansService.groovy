@@ -131,7 +131,7 @@ class DefaultLoadBeansService implements LoadBeansService {
             }
         }
         if (beanName == null) {
-            LOG.warn("No bean name found for alias {}", alias)
+            LOG.warn("No bean name found for alias {}, alias will be used", alias)
             beanName = alias
         }
 
