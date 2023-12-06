@@ -5,13 +5,13 @@ import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
+import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.event.task.scheduler.EasyEventTaskScheduler;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventService;
-import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.lang.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,15 +30,13 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
 
     private EasyEventTaskScheduler easyEventTaskScheduler;
 
+    private EasyEventService easyEventService;
+
     private EasyLocalEventService easyLocalEventService;
 
     private EasyLocalEventProcessor easyLocalEventProcessor;
 
     private EasyLogger easyLogger;
-
-    private ModelService modelService;
-
-    private String masterNodeGroup;
 
     /**
      * processes an easy event locally or in a cluster (if cluster is enabled)
@@ -63,7 +61,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
     @Override
     public void processSynchronously(EasyEventModel event) {
         validateParameterNotNull(event, "event can not be null");
-        this.preProcess(event);
+        event = easyEventService.updateMasterNodeInfo(event);
         EasyLocalEventModel localEvent = easyLocalEventService.createEvent(event);
         try {
             easyLocalEventProcessor.process(localEvent);
@@ -76,18 +74,6 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
         }
         if (!BooleanUtils.isTrue(event.getStartup()) && clusterService.isClusteringEnabled()) {
             this.publishOnRemainingNodes(event);
-        }
-    }
-
-    private void preProcess(EasyEventModel event) {
-        if (null == event.getMasterNodeId()) {
-            event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
-            if (clusterService.getClusterGroups().contains(masterNodeGroup)) {
-                event.setMasterNodeType(masterNodeGroup);
-            } else {
-                event.setMasterNodeType(clusterService.getClusterGroups().iterator().next());
-            }
-            modelService.save(event);
         }
     }
 
@@ -170,11 +156,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
         this.easyLogger = easyLogger;
     }
 
-    public void setModelService(ModelService modelService) {
-        this.modelService = modelService;
-    }
-
-    public void setMasterNodeGroup(String masterNodeGroup) {
-        this.masterNodeGroup = masterNodeGroup;
+    public void setEasyEventService(EasyEventService easyEventService) {
+        this.easyEventService = easyEventService;
     }
 }
