@@ -80,6 +80,14 @@ public class DefaultEasyEventService implements EasyEventService {
         return events.get(0);
     }
 
+    @Override
+    public EasyEventModel updateMasterNodeInfo(EasyEventModel event) {
+        easyEventConfigurer.updateMasterNodeInfo(event);
+        modelService.save(event);
+        modelService.refresh(event);
+        return event;
+    }
+
     /**
      * creates a new easy event instance
      *
@@ -230,4 +238,5 @@ public class DefaultEasyEventService implements EasyEventService {
     public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
         this.easyExtensionService = easyExtensionService;
     }
+
 }
