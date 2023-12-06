@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.core.locking.ItemLockedForProcessingException;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.collections4.CollectionUtils;
@@ -31,6 +32,8 @@ public class DefaultEasyEventService implements EasyEventService {
     private GenericDao<EasyEventModel> easyEventGenericDao;
 
     private EasyExtensionService easyExtensionService;
+
+    private ClusterService clusterService;
 
     /**
      * finds the latest easy event for the extension
@@ -83,6 +86,9 @@ public class DefaultEasyEventService implements EasyEventService {
     @Override
     public EasyEventModel updateMasterNodeInfo(EasyEventModel event) {
         easyEventConfigurer.updateMasterNodeInfo(event);
+        if (clusterService.isClusteringEnabled() && CollectionUtils.containsAny(clusterService.getClusterGroups(), event.getMasterNodeType())) {
+            event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
+        }
         modelService.save(event);
         modelService.refresh(event);
         return event;
@@ -239,4 +245,7 @@ public class DefaultEasyEventService implements EasyEventService {
         this.easyExtensionService = easyExtensionService;
     }
 
+    public void setClusterService(ClusterService clusterService) {
+        this.clusterService = clusterService;
+    }
 }
