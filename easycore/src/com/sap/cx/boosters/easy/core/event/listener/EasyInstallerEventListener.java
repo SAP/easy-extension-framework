@@ -56,6 +56,7 @@ public class EasyInstallerEventListener extends AbstractEventListener<EasyInstal
         LOG.info("Processing installer event '{}' ", event.getEventId());
 
         EasyEventModel easyEvent = easyEventService.getEventForCode(event.getEventId());
+        easyEvent = easyEventService.updateMasterNodeInfo(easyEvent);
 
         EasyLocalEventModel localEvent = easyLocalEventService.createEvent(easyEvent);
         try {

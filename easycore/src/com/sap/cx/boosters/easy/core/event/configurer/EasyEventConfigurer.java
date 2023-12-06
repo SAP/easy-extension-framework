@@ -6,4 +6,5 @@ public interface EasyEventConfigurer {
 
     void configure(EasyEventModel event);
 
+    void updateMasterNodeInfo(EasyEventModel event);
 }
