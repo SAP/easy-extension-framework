@@ -53,12 +53,7 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
     @Override
     public void updateMasterNodeInfo(EasyEventModel event) {
         if (clusterService.isClusteringEnabled()) {
-            event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
-            if (clusterService.getClusterGroups().contains(masterNodeGroup)) {
-                event.setMasterNodeType(masterNodeGroup);
-            } else {
-                event.setMasterNodeType(clusterService.getClusterGroups().iterator().next());
-            }
+            event.setMasterNodeType(masterNodeGroup);
         } else {
             event.setMasterNodeId(String.valueOf(0));
             event.setMasterNodeType(EasyCoreConstants.LOCAL);
