@@ -4,10 +4,10 @@ import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
+import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
-import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.session.SessionExecutionBody;
 import de.hybris.platform.servicelayer.session.SessionService;
@@ -31,15 +31,13 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
 
     private EasyLocalEventService easyLocalEventService;
 
+    private EasyEventService easyEventService;
+
     private EasyLocalEventProcessor easyLocalEventProcessor;
 
     private ModelService modelService;
 
-    private ClusterService clusterService;
-
     private EasyLogger easyLogger;
-
-    private String masterNodeGroup;
 
     private SessionService sessionService;
 
@@ -62,14 +60,13 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
                     if (BooleanUtils.isTrue(transactionsEnabled)) {
                         modelService.disableTransactions();
                     }
-
-                    this.setNodeInfo(event);
-                    localEvent = easyLocalEventService.createEvent(event);
+                    EasyEventModel globalEvent = easyEventService.updateMasterNodeInfo(event);
+                    localEvent = easyLocalEventService.createEvent(globalEvent);
                     LOG.info("Processing local event '{}' on current node.", localEvent.getCode());
                     easyLocalEventProcessor.process(localEvent);
                     LOG.info("Processed local event '{}' on current node.", localEvent.getCode());
-                    LOG.info("Notifying remaining cluster nodes to process the easy event '{}'.", event.getCode());
-                    easyExtensionEventProcessor.publishOnRemainingNodes(event);
+                    LOG.info("Notifying remaining cluster nodes to process the easy event '{}'.", globalEvent.getCode());
+                    easyExtensionEventProcessor.publishOnRemainingNodes(globalEvent);
                 } catch (ValidationException exception) {
                     LOG.error("Error occurred while processing event!", exception);
                     if (null != localEvent) {
@@ -96,18 +93,6 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
                 }
             }
 
-            private void setNodeInfo(EasyEventModel event) {
-                if (clusterService.isClusteringEnabled()) {
-                    event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
-                    if (clusterService.getClusterGroups().contains(masterNodeGroup)) {
-                        event.setMasterNodeType(masterNodeGroup);
-                    } else {
-                        event.setMasterNodeType(clusterService.getClusterGroups().iterator().next());
-                    }
-                }
-                modelService.save(event);
-                modelService.refresh(event);
-            }
         }, event.getUser());
     }
 
@@ -138,19 +123,15 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
         this.modelService = modelService;
     }
 
-    public void setClusterService(ClusterService clusterService) {
-        this.clusterService = clusterService;
-    }
-
     public void setEasyLogger(EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
     }
 
-    public void setMasterNodeGroup(String masterNodeGroup) {
-        this.masterNodeGroup = masterNodeGroup;
-    }
-
     public void setSessionService(SessionService sessionService) {
         this.sessionService = sessionService;
+    }
+
+    public void setEasyEventService(EasyEventService easyEventService) {
+        this.easyEventService = easyEventService;
     }
 }
