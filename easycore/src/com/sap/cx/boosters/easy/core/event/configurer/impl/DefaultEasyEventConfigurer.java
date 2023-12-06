@@ -10,9 +10,7 @@ import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.BooleanUtils;
 
-import java.util.Collection;
 import java.util.Date;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
@@ -37,7 +35,7 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
         validateParameterNotNull(event.getRepository(), "event must belong to an easy repository.");
 
         event.setCode(easyEventIdGenerator.generate().toString());
-        setNodeInfo(event);
+        updateMasterNodeInfo(event);
 
         if (clusterService.isClusteringEnabled()) {
             var pingHandler = PingBroadcastHandler.getInstance();
@@ -52,6 +50,21 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
         event.setUser(userService.getCurrentUser());
     }
 
+    @Override
+    public void updateMasterNodeInfo(EasyEventModel event) {
+        if (clusterService.isClusteringEnabled()) {
+            event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
+            if (clusterService.getClusterGroups().contains(masterNodeGroup)) {
+                event.setMasterNodeType(masterNodeGroup);
+            } else {
+                event.setMasterNodeType(clusterService.getClusterGroups().iterator().next());
+            }
+        } else {
+            event.setMasterNodeId(String.valueOf(0));
+            event.setMasterNodeType(EasyCoreConstants.LOCAL);
+        }
+    }
+
     private void populateRevisionAndVersionForEvent(EasyEventModel easyEvent) {
         if (easyEvent.getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION || easyEvent.getType() == EasyEventTypeEnum.REINSTALL_EXTENSION) {
             easyEvent.setRepositoryRevision(easyEvent.getExtension().getRevision().get(ExtensionVersionType.INSTALLED));
@@ -59,20 +72,6 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
         } else {
             easyEvent.setRepositoryRevision(easyEvent.getExtension().getRevision().get(ExtensionVersionType.AVAILABLE));
             easyEvent.setExtensionVersion(easyEvent.getExtension().getVersion().get(ExtensionVersionType.AVAILABLE));
-        }
-    }
-
-    private void setNodeInfo(EasyEventModel event) {
-        if (clusterService.isClusteringEnabled()) {
-            // Set node info for event in cluster for startup as it needs to run on current node
-            if (BooleanUtils.isTrue(event.getStartup())) {
-                event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
-                Collection<String> clusterGroups = clusterService.getClusterGroups();
-                event.setMasterNodeType(clusterGroups.stream().filter(masterNodeGroup::equals).findFirst().orElse(clusterGroups.stream().findFirst().orElse("unknown")));
-            }
-        } else {
-            event.setMasterNodeId(String.valueOf(0));
-            event.setMasterNodeType(EasyCoreConstants.LOCAL);
         }
     }
 

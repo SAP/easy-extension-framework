@@ -487,10 +487,8 @@
         <property name="easyLocalEventProcessor" ref="easyLocalEventProcessor"/>
         <property name="easyLocalEventService" ref="easyLocalEventService"/>
         <property name="modelService" ref="modelService"/>
-        <property name="clusterService" ref="clusterService"/>
         <property name="easyLogger" ref="easyLogger"/>
-        <property name="masterNodeGroup"
-                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
+        <property name="easyEventService" ref="easyEventService" />
         <property name="sessionService" ref="sessionService"/>
     </bean>
 
@@ -569,9 +567,7 @@
         <property name="easyLocalEventProcessor" ref="easyLocalEventProcessor"/>
         <property name="easyLocalEventService" ref="easyLocalEventService"/>
         <property name="easyLogger" ref="easyLogger"/>
-        <property name="modelService" ref="modelService"/>
-        <property name="masterNodeGroup"
-                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
+        <property name="easyEventService" ref="easyEventService"/>
     </bean>
 
     <alias name="defaultEasyLocalEventProcessor" alias="easyLocalEventProcessor"/>

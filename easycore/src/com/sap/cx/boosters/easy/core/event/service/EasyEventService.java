@@ -15,6 +15,8 @@ public interface EasyEventService {
 
     EasyEventModel getEventForCode(String code);
 
+    EasyEventModel updateMasterNodeInfo(EasyEventModel event);
+
     EasyEventModel createEvent(EasyRepositoryModel repository, EasyEventTypeEnum type);
 
     EasyEventModel createEvent(EasyExtensionModel extension, EasyEventTypeEnum type);
