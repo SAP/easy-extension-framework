@@ -5,13 +5,16 @@ import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyE
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionLoadBeansTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import org.codehaus.groovy.control.CompilationFailedException;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -40,6 +43,7 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
 
         if (baseModelClassesDirectory.exists()) {
             LOG.info("loading groovy classes from directory '{}' ", baseModelClassesDirectory.getAbsolutePath());
+            easyExtensionLoadBeansTaskProcessor.getModelsGroovyClassLoader().addClasspath(baseModelClassesDirectory.getAbsolutePath());
             loadModelsFromDirectory(baseModelClassesDirectory);
         } else {
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("No model classes directory found. Ignoring loading of model classes for extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));
@@ -51,46 +55,21 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
 
     private void loadModelsFromDirectory(File directory) {
 
-        List<File> toRetry = new ArrayList<>();
-        loadModels(directory, toRetry);
-        List<File> toRetryAgain = new ArrayList<>();
-        for (File file : toRetry) {
-            loadModelFromFile(toRetryAgain, file, false);
-        }
-
-        if (!toRetryAgain.isEmpty()) {
-            throw new EasyExtensionTaskProcessingException("Couldn't load all model classes from easy extension");
-        }
-
-    }
-
-    private void loadModels(File directory, List<File> toRetry) {
-        File[] files = directory.listFiles();
-        if (files != null) {
-            for (File file : files) {
-                if (file.isDirectory()) {
-                    loadModels(file, toRetry);
-                } else {
-                    loadModelFromFile(toRetry, file, true);
-                }
-            }
-        }
-    }
-
-    private void loadModelFromFile(List<File> toRetry, File file, boolean retry) {
         try {
-            final var clazz = easyExtensionLoadBeansTaskProcessor.getModelsGroovyClassLoader().parseClass(file);
-            easyTypesRegistry.registerClass(clazz);
+            Files.walk(Path.of(directory.toURI())).forEach(path -> {
+                try {
+                    if (path.toFile().isFile() && path.toFile().getName().endsWith(".groovy")) {
+                        final Class clazz = easyExtensionLoadBeansTaskProcessor.getModelsGroovyClassLoader().parseClass(path.toFile());
+                        easyTypesRegistry.registerClass(clazz);
+                    }
+                } catch (IOException | CompilationFailedException e) {
+                    throw new EasyExtensionTaskProcessingException(String.format("Can't parse model class %s", path),e);
+                }
+            });
         } catch (IOException e) {
-            LOG.error("Could not load groovy class from file {}", file.getName());
-            throw new EasyExtensionTaskProcessingException("Could not load groovy class.", e);
-        } catch (MultipleCompilationErrorsException gce) {
-            if (retry) {
-                toRetry.add(file);
-            } else {
-                throw new EasyExtensionTaskProcessingException("Failed to compile Groovy class(es).", gce);
-            }
+            throw new EasyExtensionTaskProcessingException("Couldn't load model classes from easy extension",e);
         }
+
     }
 
     public void setEasyExtensionLoadBeansTaskProcessor(EasyExtensionLoadBeansTaskProcessor easyExtensionLoadBeansTaskProcessor) {
