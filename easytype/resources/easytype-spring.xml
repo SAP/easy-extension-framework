@@ -70,6 +70,7 @@
         <property name="serializationStrategy" ref="leanSerializationStrategy"/>
         <property name="sourceTransformer" ref="sourceTransformer"/>
         <property name="configurationService" ref="configurationService"/>
+        <property name="easyClassesRegistry" ref="easyClassesRegistry"/>
     </bean>
 
     <bean id="easyTypeExtensionTaskConfigurer" parent="abstractEasyExtensionTaskConfigurer">
@@ -100,8 +101,7 @@
     <bean id="easyExtensionLoadModelClassesTaskProcessor"
           class="com.sap.cx.boosters.easytype.extension.tasks.processors.impl.EasyExtensionLoadModelClassesTaskProcessor"
           parent="abstractEasyExtensionTaskProcessor">
-        <property name="easyExtensionLoadBeansTaskProcessor" ref="easyExtensionLoadBeansTaskProcessor"/>
-        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
+        <property name="easyClassesRegistry" ref="easyClassesRegistry"/>
     </bean>
 
     <util:list id="afterBeansForEasyTypeTaskConfigurer" value-type="java.lang.String">

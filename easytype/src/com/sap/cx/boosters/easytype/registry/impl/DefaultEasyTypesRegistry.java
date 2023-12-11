@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easytype.registry.impl;
 
+import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import com.sap.cx.boosters.easytype.model.converter.EasyTypeItemModelConverter;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.HybrisEnumValue;
@@ -25,12 +26,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The type Default easy types registry.
+ * The type Default easy type registry.
  */
 public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
@@ -41,8 +40,6 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     private static final String MODEL_CLASS_CAN_HANDLE_PROPERTY = "%s.canHandle";
 
     private static final String TRUE = "true";
-
-    private final Map<String, Class<?>> easyClasses = new ConcurrentHashMap<>();
 
     private final Set<String> easyTypes = new ConcurrentHashSet<>();
 
@@ -64,39 +61,24 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     private ConfigurationService configurationService;
 
+    private EasyClassesRegistry easyClassesRegistry;
+
     @Override
     public Class<?> loadClass(String type, final ClassLoader loader) {
         try {
-            if (easyClasses.containsKey(type)) {
-                return easyClasses.get(type);
-            }
             return loader.loadClass(type);
         } catch (final ClassNotFoundException exception) {
-            if (LOG.isDebugEnabled()) {
-                LOG.debug("Could not resolve type: {}", type, exception);
-            } else {
-                LOG.warn("Could not resolve type: {}", type);
+            try {
+                return easyClassesRegistry.getGroovyClassLoader().loadClass(type);
+            } catch (final ClassNotFoundException classNotFoundException) {
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Could not resolve type: {}", type, classNotFoundException);
+                } else {
+                    LOG.warn("Could not resolve type: {}", type);
+                }
             }
         }
         return null;
-    }
-
-    @Override
-    public void registerClass(String type, String easyClass) {
-        easyClasses.put(type, easyClasses.get(easyClass));
-    }
-
-    @Override
-    public void registerClass(Class<?> easyClass) {
-        easyClasses.put(easyClass.getName(), easyClass);
-    }
-
-    /**
-     * @param type the type
-     */
-    @Override
-    public void unregisterClass(String type) {
-        easyClasses.remove(type);
     }
 
     @Override
@@ -111,36 +93,25 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
         if (StringUtils.isEmpty(modelClassNameString)) {
             if (existingModelConverter instanceof ItemModelConverter itemModelConverter) {
+                LOG.warn("Model class is not defined for the easy type '{}'. Existing or parent's model class will be used", type);
                 ModelConverter converter = new EasyTypeItemModelConverter(modelService, i18nService, commonI18NService, type, itemModelConverter.getModelClass(), serializationStrategy, sourceTransformer, selfHealingService, typeService);
                 ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, itemModelConverter.getModelClass(), converter);
-                modelClassNameString = itemModelConverter.getModelClass().getName();
             }
         } else {
-            easyClasses.put(type, easyClasses.get(modelClassNameString));
-            Class<?> modelClass;
-            if (easyClasses.containsKey(type)) {
-                modelClass = easyClasses.get(type);
+            Class<?> modelClass = loadClass(modelClassNameString, easyClassesRegistry.getGroovyClassLoader());
+            if (modelClass != null) {
                 ModelConverter converter = null;
                 if (HybrisEnumValue.class.isAssignableFrom(modelClass)) {
                     converter = new EnumValueModelConverter(modelClass, sourceTransformer);
                 }
-
+                configurationService.getConfiguration().setProperty(String.format(MODEL_CLASS_CAN_HANDLE_PROPERTY, modelClassNameString), TRUE);
                 ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, converter);
             } else {
                 LOG.warn("Model class is not defined for the easy type '{}'. Existing or parent's model class will be used", type);
             }
         }
-        configurationService.getConfiguration().setProperty(String.format(MODEL_CLASS_CAN_HANDLE_PROPERTY, modelClassNameString), TRUE);
         easyTypes.add(type);
         LOG.info("Registered the easy type '{}'", type);
-    }
-
-    /**
-     * @param type the type
-     */
-    @Override
-    public void unregisterEasyType(String type) {
-        easyTypes.remove(type);
     }
 
     @Override
@@ -182,5 +153,9 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
+    }
+
+    public void setEasyClassesRegistry(EasyClassesRegistry easyClassesRegistry) {
+        this.easyClassesRegistry = easyClassesRegistry;
     }
 }

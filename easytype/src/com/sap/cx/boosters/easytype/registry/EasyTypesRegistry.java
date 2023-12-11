@@ -15,27 +15,9 @@ public interface EasyTypesRegistry {
      *
      * @param type   the type
      * @param loader the loader
-     *
      * @return the class
      */
     Class<?> loadClass(String type, final ClassLoader loader);
-
-    /**
-     * Register class.
-     *
-     * @param type      the type
-     * @param easyClass the easy class
-     */
-    void registerClass(String type, String easyClass);
-
-    void registerClass(Class<?> easyClass);
-
-    /**
-     * Unregister class.
-     *
-     * @param type      the type
-     */
-    void unregisterClass(String type);
 
     /**
      * Register easy type.
@@ -43,13 +25,6 @@ public interface EasyTypesRegistry {
      * @param type the type
      */
     void registerEasyType(String type);
-
-    /**
-     * Unregister easy type.
-     *
-     * @param type the type
-     */
-    void unregisterEasyType(String type);
 
     /**
      * Gets easy types.

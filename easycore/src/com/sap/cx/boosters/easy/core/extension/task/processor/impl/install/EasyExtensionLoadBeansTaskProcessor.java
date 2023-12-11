@@ -11,15 +11,14 @@ import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskP
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import de.hybris.platform.core.Registry;
 import groovy.lang.Binding;
-import groovy.lang.GroovyClassLoader;
 import groovy.lang.GroovyShell;
 import groovy.lang.MissingPropertyException;
 import groovy.util.GroovyScriptEngine;
 import groovy.util.ResourceException;
 import groovy.util.ScriptException;
-import org.codehaus.groovy.control.CompilerConfiguration;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.codehaus.groovy.control.customizers.ImportCustomizer;
 import org.slf4j.Logger;
@@ -27,7 +26,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 
-import javax.annotation.PostConstruct;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -57,10 +55,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      */
     private EasyExtensionService easyExtensionService;
 
-    /**
-     * shared classloader for Commerce model classes
-     */
-    private GroovyClassLoader modelsGroovyClassLoader;
+    private EasyClassesRegistry easyClassesRegistry;
 
     /**
      * Simple extension of groovy.lang.Binding to resolve spring beans names and aliases
@@ -88,15 +83,6 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
 
         }
 
-    }
-
-    @PostConstruct
-    public void init() {
-        final CompilerConfiguration compilerConfig = new CompilerConfiguration();
-        var importCustomizer = new ImportCustomizer();
-        importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
-        compilerConfig.addCompilationCustomizers(importCustomizer);
-        this.modelsGroovyClassLoader = new GroovyClassLoader(Registry.class.getClassLoader(), compilerConfig);
     }
 
     @Override
@@ -148,7 +134,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      */
     private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) throws IOException, ScriptException, ResourceException {
 
-        final GroovyScriptEngine engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType), modelsGroovyClassLoader);
+        final GroovyScriptEngine engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType), easyClassesRegistry.getGroovyClassLoader());
 
         var importCustomizer = new ImportCustomizer();
         importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
@@ -205,21 +191,16 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     }
 
     /**
-     * Gets models Groovy classloader
-     *
-     * @return the models groovy class loader
-     */
-    public GroovyClassLoader getModelsGroovyClassLoader() {
-        return modelsGroovyClassLoader;
-    }
-
-    /**
      * Sets easyExtension Service
      *
      * @param easyExtensionService the easy extension service
      */
     public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
         this.easyExtensionService = easyExtensionService;
+    }
+
+    public void setEasyClassesRegistry(EasyClassesRegistry easyClassesRegistry) {
+        this.easyClassesRegistry = easyClassesRegistry;
     }
 
 }

@@ -310,7 +310,11 @@
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionLoadBeansTaskProcessor"
           parent="abstractEasyExtensionGroovyTaskProcessor">
         <property name="easyExtensionService" ref="easyExtensionService"/>
+        <property name="easyClassesRegistry" ref="easyClassesRegistry" />
     </bean>
+
+    <alias name="defaultEasyClassesRegistry" alias="easyClassesRegistry" />
+    <bean id="defaultEasyClassesRegistry" class="com.sap.cx.boosters.easy.core.registry.impl.DefaultEasyClassesRegistry"/>
 
     <bean id="easyExtensionImpExImportTaskProcessor"
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.common.EasyExtensionImpExImportTaskProcessor"
