@@ -38,7 +38,7 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
         if (Files.exists(easyTypesJSONPath)) {
             try {
                 LOG.info("Easy type(s) is/are configured for easy extension '{}' and repository '{}'. Processing..", extension.getId(), repository.getCode());
-                getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Easy type(s) is/are configured for easy extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));
+                getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Easy type(s) is/are configured for easy extension '%s' of repository '%s'. Processing..", extension.getId(), repository.getCode()));
                 easyTypeSystemService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
                 LOG.info("Processed easy type(s) for easy extension '{}' and repository '{}'. ", extension.getId(), repository.getCode());
                 getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Processed easy type(s) for easy extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));

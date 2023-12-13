@@ -2,18 +2,14 @@ package com.sap.cx.boosters.easytype.extension.tasks.processors.impl;
 
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
-import com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionLoadBeansTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
-import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.File;
-import java.io.IOException;
+import java.net.MalformedURLException;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.DEFAULT_GROOVY_MAIN_SRC;
@@ -23,9 +19,7 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadModelClassesTaskProcessor.class);
 
-    private EasyExtensionLoadBeansTaskProcessor easyExtensionLoadBeansTaskProcessor;
-
-    private EasyTypesRegistry easyTypesRegistry;
+    private EasyClassesRegistry easyClassesRegistry;
 
     @Override
     protected void processTask(EasyExtensionTaskModel task) {
@@ -40,7 +34,13 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
 
         if (baseModelClassesDirectory.exists()) {
             LOG.info("loading groovy classes from directory '{}' ", baseModelClassesDirectory.getAbsolutePath());
-            loadModelsFromDirectory(baseModelClassesDirectory);
+            try {
+                easyClassesRegistry.getGroovyClassLoader().addURL(baseModelClassesDirectory.toURI().toURL());
+            } catch (MalformedURLException exception) {
+                throw new EasyExtensionTaskProcessingException("Malformed url of classes");
+            } catch (MultipleCompilationErrorsException exception) {
+                throw new EasyExtensionTaskProcessingException("Failed to compile Groovy class(es).", exception);
+            }
         } else {
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("No model classes directory found. Ignoring loading of model classes for extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));
             LOG.info("No model classes directory found. Ignoring loading of model classes for extension {}.", extension.getName());
@@ -49,56 +49,7 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
 
     }
 
-    private void loadModelsFromDirectory(File directory) {
-
-        List<File> toRetry = new ArrayList<>();
-        loadModels(directory, toRetry);
-        List<File> toRetryAgain = new ArrayList<>();
-        for (File file : toRetry) {
-            loadModelFromFile(toRetryAgain, file, false);
-        }
-
-        if (!toRetryAgain.isEmpty()) {
-            throw new EasyExtensionTaskProcessingException("Couldn't load all model classes from easy extension");
-        }
-
+    public void setEasyClassesRegistry(EasyClassesRegistry easyClassesRegistry) {
+        this.easyClassesRegistry = easyClassesRegistry;
     }
-
-    private void loadModels(File directory, List<File> toRetry) {
-        File[] files = directory.listFiles();
-        if (files != null) {
-            for (File file : files) {
-                if (file.isDirectory()) {
-                    loadModels(file, toRetry);
-                } else {
-                    loadModelFromFile(toRetry, file, true);
-                }
-            }
-        }
-    }
-
-    private void loadModelFromFile(List<File> toRetry, File file, boolean retry) {
-        try {
-            final var clazz = easyExtensionLoadBeansTaskProcessor.getModelsGroovyClassLoader().parseClass(file);
-            easyTypesRegistry.registerClass(clazz);
-        } catch (IOException e) {
-            LOG.error("Could not load groovy class from file {}", file.getName());
-            throw new EasyExtensionTaskProcessingException("Could not load groovy class.", e);
-        } catch (MultipleCompilationErrorsException gce) {
-            if (retry) {
-                toRetry.add(file);
-            } else {
-                throw new EasyExtensionTaskProcessingException("Failed to compile Groovy class(es).", gce);
-            }
-        }
-    }
-
-    public void setEasyExtensionLoadBeansTaskProcessor(EasyExtensionLoadBeansTaskProcessor easyExtensionLoadBeansTaskProcessor) {
-        this.easyExtensionLoadBeansTaskProcessor = easyExtensionLoadBeansTaskProcessor;
-    }
-
-    public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
-        this.easyTypesRegistry = easyTypesRegistry;
-    }
-
 }
