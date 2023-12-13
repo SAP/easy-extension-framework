@@ -5,18 +5,14 @@
 package com.sap.cx.boosters.easytype.service.itemtype.impl;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
-import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
 import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
 import com.sap.cx.boosters.easytype.persistence.impl.EasySQLGeneratorImpl;
 import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import de.hybris.platform.core.Registry;
-import de.hybris.platform.core.model.type.AttributeDescriptorModel;
-import de.hybris.platform.core.model.type.ComposedTypeModel;
-import de.hybris.platform.core.model.type.DescriptorModel;
-import de.hybris.platform.core.model.type.TypeManagerManagedModel;
-import de.hybris.platform.core.model.type.TypeModel;
+import de.hybris.platform.core.model.type.*;
 import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
@@ -145,15 +141,17 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
     private void createAttributes(String itemTypeCode, JSONObject itemTypeJSON) {
 
         JSONArray attributesJSONArray = (JSONArray) itemTypeJSON.get("attributes");
-        List<Column> columns = new ArrayList<>();
-        List<Column> localizedColumns = new ArrayList<>();
-        attributesJSONArray.forEach(object -> this.createAttribute(itemTypeCode, object, columns, localizedColumns));
-        if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
-            String alterTableSQL = prepareDDLForAttribute(itemTypeCode, columns, localizedColumns);
-            if (StringUtils.isNotEmpty(alterTableSQL)) {
-                LOG.debug("Adding columns to table...");
-                easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
-                LOG.debug("Added columns to table...");
+        if (null != attributesJSONArray) {
+            List<Column> columns = new ArrayList<>();
+            List<Column> localizedColumns = new ArrayList<>();
+            attributesJSONArray.forEach(object -> this.createAttribute(itemTypeCode, object, columns, localizedColumns));
+            if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
+                String alterTableSQL = prepareDDLForAttribute(itemTypeCode, columns, localizedColumns);
+                if (StringUtils.isNotEmpty(alterTableSQL)) {
+                    LOG.debug("Adding columns to table...");
+                    easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
+                    LOG.debug("Added columns to table...");
+                }
             }
         }
     }
@@ -185,13 +183,13 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             });
             JSONObject persistenceJSON = (JSONObject) attributeJSON.get("persistence");
             String persistenceType = persistenceJSON.get("type").toString();
-            if("property".equals(persistenceType)) {
+            if ("property".equals(persistenceType)) {
                 attributeDescriptor.setProperty(true);
                 Object column = persistenceJSON.get("column");
                 if (null != column) {
                     attributeDescriptor.setDatabaseColumn(column.toString());
                 }
-            }else if ("dynamic".equals(persistenceType)){
+            } else if ("dynamic".equals(persistenceType)) {
                 attributeDescriptor.setProperty(false);
                 attributeDescriptor.setAttributeHandler(persistenceJSON.get(AttributeDescriptorModel.ATTRIBUTEHANDLER).toString());
             }
@@ -207,7 +205,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             attributeDescriptor.setGenerate(true);
 
             modelService.save(attributeDescriptor);
-            if("property".equals(persistenceType)) {
+            if ("property".equals(persistenceType)) {
                 addColumnForAttribute(attributeDescriptor, columns, localizedColumns);
             }
             LOG.info("Attribute with qualifier '{}' created for item type '{}'...", qualifier, itemTypeCode);
