@@ -1,4 +1,5 @@
 # Easy Extension Framework
+[![Build documentation](https://github.com/SAP/easy-extension-framework/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/SAP/easy-extension-framework/actions/workflows/deploy.yml)
 
 ## About this project
 
