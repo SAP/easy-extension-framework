@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE instance-profile
+        SYSTEM "https://resources.jetbrains.com/writerside/1.0/product-profile.dtd">
+
+<instance-profile id="easy-extension-framework"
+                 name="Easy Extension Framework"
+                 start-page="overview.md">
+
+    <toc-element topic="overview.md"/>
+    <toc-element topic="release-information.md">
+        <toc-element topic="compatibility.md">
+        </toc-element>
+        <toc-element topic="upgrading.md">
+            <toc-element topic="technical-changes-in-current-release.md"/>
+        </toc-element>
+        <toc-element topic="known-issues.md"/>
+    </toc-element>
+    <toc-element topic="frequently-asked-questions.md"/>
+    <toc-element topic="getting-started.md">
+        <toc-element topic="commerce-installation.md"/>
+        <toc-element topic="setting-admin-password-with-a-recipe.md"/>
+        <toc-element topic="using-easy-installer-recipe.md"/>
+        <toc-element topic="install-for-existing-setup.md"/>
+    </toc-element>
+    <toc-element topic="developer-guide.md">
+        <toc-element topic="easy-gradle-plugin.md"/>
+        <toc-element topic="ide-setup.md">
+            <toc-element topic="eclipse-setup.md"/>
+            <toc-element topic="intellij-idea-setup.md"/>
+        </toc-element>
+        <toc-element topic="remote-debugging.md">
+            <toc-element topic="debug-in-eclipse.md"/>
+            <toc-element topic="debug-in-intellij-idea.md"/>
+        </toc-element>
+        <toc-element topic="hac-development.md"/>
+    </toc-element>
+    <toc-element topic="building-blocks.md">
+        <toc-element topic="easy-core.md">
+            <toc-element topic="easy-repository.md">
+                <toc-element topic="updating-an-easy-repository-from-hac.md"/>
+                <toc-element topic="securing-the-repository-configurations.md"/>
+                <toc-element topic="configuring-an-easy-repository-using-impex-import.md"/>
+                <toc-element topic="configuring-an-easy-repository-in-backoffice.md"/>
+                <toc-element topic="repository-provider.md">
+                    <toc-element topic="adding-support-for-additional-repository-types.md"/>
+                </toc-element>
+            </toc-element>
+            <toc-element topic="easy-extension.md"/>
+            <toc-element topic="easy-installer.md"/>
+            <toc-element topic="easy-events.md"/>
+            <toc-element topic="easy-logger.md"/>
+            <toc-element topic="easy-cron-job.md"/>
+        </toc-element>
+        <toc-element topic="easy-rest.md"/>
+        <toc-element topic="easy-type.md">
+            <toc-element topic="easy-collection-types.md"/>
+            <toc-element topic="easy-enumerations.md"/>
+            <toc-element topic="easy-map-types.md"/>
+            <toc-element topic="easy-relations.md"/>
+            <toc-element topic="easy-item-types.md"/>
+        </toc-element>
+        <toc-element topic="easy-backoffice.md"/>
+    </toc-element>
+</instance-profile>
