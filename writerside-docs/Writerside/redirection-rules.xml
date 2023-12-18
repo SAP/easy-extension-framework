@@ -6,4 +6,12 @@
         <accepts>page.html</accepts>
     </rule>
     -->
+    <rule id="6a30bfc4">
+        <description>Created after removal of "Contributing" from Easy Extension Framework</description>
+        <accepts>contributing.html</accepts>
+    </rule>
+    <rule id="ee08d1d">
+        <description>Created after removal of "Code of Conduct" from Easy Extension Framework</description>
+        <accepts>code-of-conduct.html</accepts>
+    </rule>
 </rules>
