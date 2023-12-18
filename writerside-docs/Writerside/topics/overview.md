@@ -1,4 +1,5 @@
 # Overview
+
 **Easy Extension Framework** is a cutting-edge, lightweight framework designed specifically for creating runtime extensions for SAP Commerce Cloud.
 
 Frustrated with the delays caused by building and restarting SAP Commerce for every code modification?
