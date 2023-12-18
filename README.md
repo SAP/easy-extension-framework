@@ -1,5 +1,6 @@
 # Easy Extension Framework
 [![Build documentation](https://github.com/SAP/easy-extension-framework/actions/workflows/deploy.yml/badge.svg)](https://github.com/SAP/easy-extension-framework)
+[![Publish to SAP Github Tools](https://github.com/SAP/easy-extension-framework/actions/workflows/publish-to-github-tools-sap.yml/badge.svg)](https://github.com/SAP/easy-extension-framework/actions/workflows/publish-to-github-tools-sap.yml)
 
 ## About this project
 
