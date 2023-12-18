@@ -160,7 +160,7 @@ _For example:_ the blow definition defines a new easy item type _EasyItem_ and a
 ## Adding an enumeration value to an existing enumeration type
 Enumerations values can be added to existing enumerations using easy types.
 
-> :exclamation: There is no need to define an enumeration value to an existing enumeration type if the enumeration type is dynamic.
+> There is no need to define an enumeration value to an existing enumeration type if the enumeration type is dynamic.
 
 Following these steps to add a new enumeration value to an existing enumeration type:
 * Define an enumeration type in the Easy type descriptor `easytypes.json`. An example for the same is provided below:
@@ -391,7 +391,7 @@ _For example:_ The model class definition below defined the getter and setter fo
 ## Define the property to map the enum class with an easy enumeration type
 
 * if your model classes are not defined in the package `com.sap.cx.boosters.easy.extension.easytype`, then add the following property to `easy.properties`. This informs the easy extension framework to load the model classes from the package where you defined the model classes.
-    ```properties
+    ```Generic
         easyextension.<easy extension id>.easy.type.base.models.package=<Root package of model/enum classes>
         # For example
         # easyextension.easytype.easy.type.base.models.package=com.sap.cx.boosters.easy.extension.easytype
@@ -399,7 +399,7 @@ _For example:_ The model class definition below defined the getter and setter fo
 
 * To inform the model class of an easy item type to the easy extensibility framework, add the following property to `easy.properties`
 
-    ```properties
+    ```Generic
     easytype.<Code of the Easy enumeration type>.modelClass = <Fully qualified name of the enum class>
     ```
 
