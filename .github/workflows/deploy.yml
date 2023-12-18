@@ -1,10 +1,12 @@
 name: Build documentation
 
 on:
-# If specified, the workflow will be triggered automatically once you push to the `main` branch.
-# Replace `main` with your branch’s name
     push:
-        branches: ["main"]
+        branches:
+          - main
+          - v0.1
+          - v0.2
+          - v0.3
 # Specify to run a workflow manually from the Actions tab on GitHub
     workflow_dispatch:
 
