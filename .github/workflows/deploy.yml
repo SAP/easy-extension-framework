@@ -43,7 +43,7 @@ jobs:
           run: |
             ls -ltr
             sudo chown -R runner:docker artifacts
-            unzip -O UTF-8 -qq ${{ env.ARTIFACT }} -d documentation/
+            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d documentation/
             rm -rf artifacts
 
         - name: Checkout main branch
@@ -62,7 +62,7 @@ jobs:
           run: |
             ls -ltr
             sudo chown -R runner:docker artifacts
-            unzip -O UTF-8 -qq ${{ env.ARTIFACT }} -d documentation/main/
+            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d documentation/main/
             
         - name: Package documentation
           run:
