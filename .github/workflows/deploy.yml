@@ -67,7 +67,7 @@ jobs:
     deploy:
         environment:
             name: github-pages
-            url: ${{ steps.deployment.outputs.page_url }}/main
+            url: ${{ steps.deployment.outputs.page_url }}main/
         # Requires the build job results
         needs: test
         runs-on: ubuntu-latest
