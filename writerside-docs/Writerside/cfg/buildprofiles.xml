@@ -10,6 +10,7 @@
     </variables>
     <build-profile instance="easy-extension-framework">
         <variables>
+            <web-root>/easy-extension-framework/main</web-root>
             <noindex-content>true</noindex-content>
         </variables>
     </build-profile>
