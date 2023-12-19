@@ -102,7 +102,7 @@ jobs:
             - name: Upload artifact
               uses: actions/upload-pages-artifact@v1
               with:
-                path: dir
+                path: dir/home/runner/work/easy-extension-framework/documentation
 
             - name: Deploy to GitHub Pages
               id: deployment
