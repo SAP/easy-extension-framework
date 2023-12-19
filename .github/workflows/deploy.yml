@@ -43,7 +43,8 @@ jobs:
           run: |
             ls -ltr
             sudo chown -R runner:docker artifacts
-            ls -ltr
+            mkdir documentation
+            mv artifacts documentation/
 
         - name: Upload documentation
           uses: actions/upload-artifact@v3
@@ -88,6 +89,7 @@ jobs:
             - name: Unzip artifact
               run: |
                 unzip -O UTF-8 -qq ${{ env.ARTIFACT }} -d dir
+                ls -ltr
 
             - name: Setup Pages
               uses: actions/configure-pages@v2
