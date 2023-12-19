@@ -67,7 +67,7 @@ jobs:
     deploy:
         environment:
             name: github-pages
-            url: ${{ steps.deployment.outputs.page_url }}main/
+            url: ${{ steps.deployment.outputs.page_url }}
         # Requires the build job results
         needs: test
         runs-on: ubuntu-latest
@@ -78,7 +78,10 @@ jobs:
                 name: docs
 
             - name: Unzip artifact
-              run: unzip -O UTF-8 -qq ${{ env.ARTIFACT }} -d dir
+              run: |
+                unzip -O UTF-8 -qq ${{ env.ARTIFACT }} -d dir
+                pwd
+                ls -ltr
 
             - name: Setup Pages
               uses: actions/configure-pages@v2
