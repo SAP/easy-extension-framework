@@ -27,10 +27,12 @@ jobs:
         name: Build Documentation
         runs-on: ubuntu-latest
         steps:
-        - name: Checkout repository
+        - name: Checkout latest stable branch
           uses: actions/checkout@v3
+          with:
+            ref: v0.2
 
-        - name: Build Writerside docs using Docker
+        - name: Build Writerside docs using Docker for latest stable branch
           uses: JetBrains/writerside-github-action@v4
           with:
             instance: ${{ env.INSTANCE }}
@@ -44,6 +46,7 @@ jobs:
             path: |
                 artifacts/${{ env.ARTIFACT }}
                 artifacts/report.json
+                pwd
             retention-days: 7
 
 # Add the job below and artifacts/report.json on Upload documentation step above if you want to fail the build when documentation contains errors
