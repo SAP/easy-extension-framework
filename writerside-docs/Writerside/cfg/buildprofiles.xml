@@ -7,11 +7,12 @@
         <product-web-url>https://sap.github.io/easy-extension-framework/overview.html</product-web-url>
         <versions-switcher>https://raw.githubusercontent.com/SAP-samples/easy-extension-samples/main/versions.json</versions-switcher>
         <custom-favicons>favicon.ico</custom-favicons>
+        <primary-color>purple</primary-color>
         <showDownloadButton>true</showDownloadButton>
     </variables>
     <build-profile instance="easy-extension-framework">
         <variables>
-            <web-root>/easy-extension-framework/main</web-root>
+            <web-root>/easy-extension-framework</web-root>
             <noindex-content>true</noindex-content>
         </variables>
     </build-profile>
