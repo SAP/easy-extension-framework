@@ -90,8 +90,6 @@ jobs:
             - name: Unzip artifact
               run: |
                 unzip -O UTF-8 -qq ${{ env.ARTIFACT }} -d dir
-                pwd
-                ls -ltr
 
             - name: Setup Pages
               uses: actions/configure-pages@v2
