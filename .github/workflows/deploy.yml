@@ -42,7 +42,7 @@ jobs:
         - name: Move latest stable artifact to documentation directory
           run: |
             ls -ltr
-            chown -R runner:docker artifacts
+            sudo chown -R runner:docker artifacts
             ls -ltr
 
         - name: Upload documentation
