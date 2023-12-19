@@ -23,14 +23,12 @@ env:
     DOCKER_VERSION: 232.10275
 
 jobs:
-    build-main:
-        name: Build Main Documentation
+    build:
+        name: Build Documentation
         runs-on: ubuntu-latest
         steps:
         - name: Checkout repository
           uses: actions/checkout@v3
-          with:
-            ref: main
 
         - name: Build Writerside docs using Docker
           uses: JetBrains/writerside-github-action@v4
@@ -44,38 +42,14 @@ jobs:
           with:
             name: docs
             path: |
-                main/artifacts/${{ env.ARTIFACT }}
-                main/artifacts/report.json
+                artifacts/${{ env.ARTIFACT }}
+                artifacts/report.json
             retention-days: 7
-    build-v02:
-      name: Build V0.2 Documentation
-      runs-on: ubuntu-latest
-      steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-        with:
-          ref: v0.2
-
-      - name: Build Writerside docs using Docker
-        uses: JetBrains/writerside-github-action@v4
-        with:
-          instance: ${{ env.INSTANCE }}
-          artifact: ${{ env.ARTIFACT }}
-          docker-version: ${{ env.DOCKER_VERSION }}
-
-      - name: Upload documentation
-        uses: actions/upload-artifact@v3
-        with:
-          name: docs
-          path: |
-              v0.2/artifacts/${{ env.ARTIFACT }}
-              v0.2/artifacts/report.json
-          retention-days: 7
 
 # Add the job below and artifacts/report.json on Upload documentation step above if you want to fail the build when documentation contains errors
-    test-main:
+    test:
     # Requires build job results
-        needs: build-main
+        needs: build
         runs-on: ubuntu-latest
 
         steps:
@@ -83,37 +57,19 @@ jobs:
               uses: actions/download-artifact@v1
               with:
                 name: docs
-                path: main/artifacts
+                path: artifacts
 
             - name: Test documentation
               uses: JetBrains/writerside-checker-action@v1
               with:
                 instance: ${{ env.INSTANCE }}
-    test-v02:
-      # Requires build job results
-          needs: build-v02
-          runs-on: ubuntu-latest
-  
-          steps:
-              - name: Download artifacts
-                uses: actions/download-artifact@v1
-                with:
-                  name: docs
-                  path: v0.2/artifacts
-  
-              - name: Test documentation
-                uses: JetBrains/writerside-checker-action@v1
-                with:
-                  instance: ${{ env.INSTANCE }}            
 
     deploy:
         environment:
             name: github-pages
             url: ${{ steps.deployment.outputs.page_url }}
         # Requires the build job results
-        needs: 
-            - test-main
-            - test-v02
+        needs: test
         runs-on: ubuntu-latest
         steps:
             - name: Download artifact
@@ -123,8 +79,7 @@ jobs:
 
             - name: Unzip artifact
               run: |
-                unzip -O UTF-8 -qq main/${{ env.ARTIFACT }} -d dir/main
-                unzip -O UTF-8 -qq v0.2/${{ env.ARTIFACT }} -d dir
+                unzip -O UTF-8 -qq ${{ env.ARTIFACT }} -d dir
                 pwd
                 ls -ltr
 
