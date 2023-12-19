@@ -5,7 +5,7 @@
     <variables>
         <header-logo>easy-logo.png</header-logo>
         <product-web-url>https://sap.github.io/easy-extension-framework/overview.html</product-web-url>
-        <versions-switcher>https://sap.github.io/easy-extension-framework/assets/versions.json</versions-switcher>
+        <versions-switcher>https://raw.githubusercontent.com/SAP-samples/easy-extension-samples/main/versions.json</versions-switcher>
         <showDownloadButton>true</showDownloadButton>
     </variables>
     <build-profile instance="easy-extension-framework">
