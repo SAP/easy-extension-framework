@@ -39,17 +39,13 @@ jobs:
             artifact: ${{ env.ARTIFACT }}
             docker-version: ${{ env.DOCKER_VERSION }}
 
-        - name: Move v0.2 artifact to documentation directory
+        - name: Move v0.2 artifact to documentation directory and checkout main
           run: |
             ls -ltr
             sudo chown -R runner:docker artifacts
-            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d documentation/
+            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d /home/runner/work/easy-extension-framework/documentation/
             rm -rf artifacts
-
-        - name: Checkout main branch
-          uses: actions/checkout@v3
-          with:
-            ref: main
+            /usr/bin/git checkout main
             
         - name: Build Writerside docs using Docker for main branch
           uses: JetBrains/writerside-github-action@v4
@@ -62,11 +58,11 @@ jobs:
           run: |
             ls -ltr
             sudo chown -R runner:docker artifacts
-            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d documentation/main/
+            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d /home/runner/work/easy-extension-framework/documentation/main/
             
         - name: Package documentation
           run:
-            zip -r documentation.zip documentation
+            zip -r documentation.zip /home/runner/work/easy-extension-framework/documentation
 
         - name: Upload documentation
           uses: actions/upload-artifact@v3
