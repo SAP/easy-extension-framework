@@ -39,14 +39,21 @@ jobs:
             artifact: ${{ env.ARTIFACT }}
             docker-version: ${{ env.DOCKER_VERSION }}
 
+        - name: Move latest stable artifact to documentation directory
+          run: |
+            mkdir documentation
+            mv artifacts documentation/
+            ls -ltr
+            cd documentation
+            ls -ltr
+
         - name: Upload documentation
           uses: actions/upload-artifact@v3
           with:
             name: docs
             path: |
-                artifacts/${{ env.ARTIFACT }}
-                artifacts/report.json
-                pwd
+                documentation/artifacts/${{ env.ARTIFACT }}
+                documentation/artifacts/report.json
             retention-days: 7
 
 # Add the job below and artifacts/report.json on Upload documentation step above if you want to fail the build when documentation contains errors
