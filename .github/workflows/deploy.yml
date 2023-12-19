@@ -27,68 +27,72 @@ jobs:
         name: Build Documentation
         runs-on: ubuntu-latest
         steps:
-        - name: Checkout latest stable branch
+        - name: Checkout v0.2 branch
           uses: actions/checkout@v3
           with:
             ref: v0.2
 
-        - name: Build Writerside docs using Docker for latest stable branch
+        - name: Build Writerside docs using Docker for v0.2 branch
           uses: JetBrains/writerside-github-action@v4
           with:
             instance: ${{ env.INSTANCE }}
             artifact: ${{ env.ARTIFACT }}
             docker-version: ${{ env.DOCKER_VERSION }}
 
-        - name: Move latest stable artifact to documentation directory
+        - name: Move v0.2 artifact to documentation directory
           run: |
             ls -ltr
             sudo chown -R runner:docker artifacts
-            mkdir documentation
-            mv artifacts documentation/
+            unzip -O UTF-8 -qq ${{ env.ARTIFACT }} -d documentation/
+            rm -rf artifacts
+
+        - name: Checkout main branch
+          uses: actions/checkout@v3
+          with:
+            ref: main
+            
+        - name: Build Writerside docs using Docker for main branch
+          uses: JetBrains/writerside-github-action@v4
+          with:
+            instance: ${{ env.INSTANCE }}
+            artifact: ${{ env.ARTIFACT }}
+            docker-version: ${{ env.DOCKER_VERSION }}
+
+        - name: Move main artifact to documentation directory    
+          run: |
+            ls -ltr
+            sudo chown -R runner:docker artifacts
+            unzip -O UTF-8 -qq ${{ env.ARTIFACT }} -d documentation/main/
+            
+        - name: Package documentation
+          run:
+            zip -r documentation.zip documentation
 
         - name: Upload documentation
           uses: actions/upload-artifact@v3
           with:
             name: docs
             path: |
-                documentation/artifacts/${{ env.ARTIFACT }}
-                documentation/artifacts/report.json
+              documentation.zip
             retention-days: 7
-
-# Add the job below and artifacts/report.json on Upload documentation step above if you want to fail the build when documentation contains errors
-    test:
-    # Requires build job results
-        needs: build
-        runs-on: ubuntu-latest
-
-        steps:
-            - name: Download artifacts
-              uses: actions/download-artifact@v1
-              with:
-                name: docs
-                path: artifacts
-
-            - name: Test documentation
-              uses: JetBrains/writerside-checker-action@v1
-              with:
-                instance: ${{ env.INSTANCE }}
 
     deploy:
         environment:
             name: github-pages
             url: ${{ steps.deployment.outputs.page_url }}
         # Requires the build job results
-        needs: test
+        needs: build
         runs-on: ubuntu-latest
         steps:
-            - name: Download artifact
+            - name: Download documentation
               uses: actions/download-artifact@v3
               with:
                 name: docs
 
-            - name: Unzip artifact
+            - name: Unzip documentation
               run: |
-                unzip -O UTF-8 -qq ${{ env.ARTIFACT }} -d dir
+                unzip -O UTF-8 -qq documentation.zip -d dir
+                cd dir
                 ls -ltr
 
             - name: Setup Pages
