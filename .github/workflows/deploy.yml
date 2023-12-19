@@ -4,9 +4,6 @@ on:
     push:
         branches:
           - main
-          - v0.1
-          - v0.2
-          - v0.3
 # Specify to run a workflow manually from the Actions tab on GitHub
     workflow_dispatch:
 
@@ -27,8 +24,8 @@ env:
 
 jobs:
     build:
+        name: Build Documentation
         runs-on: ubuntu-latest
-
         steps:
         - name: Checkout repository
           uses: actions/checkout@v3
@@ -70,7 +67,7 @@ jobs:
     deploy:
         environment:
             name: github-pages
-            url: ${{ steps.deployment.outputs.page_url }}
+            url: ${{ steps.deployment.outputs.page_url }}/main
         # Requires the build job results
         needs: test
         runs-on: ubuntu-latest
