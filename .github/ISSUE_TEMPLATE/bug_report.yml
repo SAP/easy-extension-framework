@@ -57,9 +57,9 @@ body:
     attributes:
       label: Easy Version
       options:
-        - v0.1
-        - v0.2 (Default)
-        - v0.3
+        - Version 0.3
+        - Version 0.2
+        - Version 0.1
       default: 0
     validations:
       required: true
