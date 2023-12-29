@@ -142,6 +142,7 @@ export default class RepoTabs extends LitElement {
             </ui5-tab>`
           )}
         </ui5-tabcontainer>
+        <easy-installwizard></easy-installwizard>
       `;
     }
   }

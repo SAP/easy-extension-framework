@@ -128,6 +128,11 @@ export default class RepoExt extends LitElement {
     logsDialog.close();
   }
 
+  closeInstallDialog() {
+    let installDialog = document.getElementById('ext-install-dialog-' + this.repoCode);
+    installDialog.close();
+  }
+
   createRenderRoot() {
     return this;
   }
@@ -193,7 +198,7 @@ export default class RepoExt extends LitElement {
         style="margin-right: 10px;"
         class="easy-buttons-margin"
         tooltip="Install version ${ext.version.available}@${ext.revision.available}"
-        @click=${this.performAction}
+        @click=${this.openInstallDialog}
         accessible-name-ref="lblInstall"
         .disabled=${ext.orphaned || ext.revision.installed === ext.revision.available}
         design="${ext.installed ? 'Emphasized' : 'Positive'}"
@@ -310,9 +315,12 @@ export default class RepoExt extends LitElement {
     this.busy = true;
     const button = event.target;
     const actionUrl = button.getAttribute('data-url');
+    const requestBody = button.getAttribute('data-configuration');
+
     fetch(ctx + actionUrl, {
       method: 'POST',
       headers: this.getHeader(),
+      body: requestBody,
     })
       .then(async (res) => {
         const data = await res.text();
@@ -382,6 +390,23 @@ export default class RepoExt extends LitElement {
         logsSection.appendChild(logsDiv);
         logsDialog.show();
       });
+  }
+
+  openInstallDialog(event) {
+    const button = event.target;
+    const actionUrl = button.getAttribute('data-url');
+
+    document.dispatchEvent(
+      new CustomEvent('easy-installwizard-open', {
+        detail: {
+          extensions: this.extensions,
+          repoCode: this.repoCode,
+          actionUrl: actionUrl,
+          action: this.performAction,
+          bind: this,
+        },
+      })
+    );
   }
 
   formatLogs(eventLogJSONData) {

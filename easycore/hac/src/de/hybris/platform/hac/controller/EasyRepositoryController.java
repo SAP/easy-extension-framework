@@ -180,9 +180,10 @@ public class EasyRepositoryController {
      */
     @PostMapping("repository/{repoCode}/extension/{id}/install")
     @ResponseBody
-    public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id) {
+    public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id, @RequestBody(required=false) final String requestBody) {
         String eventId;
         try {
+      	  	LOG.info("Request body: {}", requestBody);
             eventId = easyInstaller.install(repoCode, id, true);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension installation!!", exception);
