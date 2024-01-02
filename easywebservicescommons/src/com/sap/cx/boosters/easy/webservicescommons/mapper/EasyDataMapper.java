@@ -7,6 +7,7 @@ public class EasyDataMapper extends DefaultDataMapper {
 
     @Override
     protected void configureFactoryBuilder(DefaultMapperFactory.Builder factoryBuilder) {
+        super.configureFactoryBuilder(factoryBuilder);
         factoryBuilder.classMapBuilderFactory(new EasyClassMapBuilder.Factory());
     }
 

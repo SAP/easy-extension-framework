@@ -5,6 +5,6 @@ import ma.glasnost.orika.metadata.ClassMapBuilder;
 
 public interface ExtendedClassMapper {
 
-    void map(ClassMapBuilder classMapBuilder, Object source, Object target, MappingContext context);
+    void map(Object source, Object target, MappingContext context);
 
 }

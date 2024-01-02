@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
  */
-package om.sap.cx.boosters.easy.webservicescommons.controllers;
+package com.sap.cx.boosters.easy.webservicescommons.controllers;
 
 import static org.junit.Assert.assertTrue;
 

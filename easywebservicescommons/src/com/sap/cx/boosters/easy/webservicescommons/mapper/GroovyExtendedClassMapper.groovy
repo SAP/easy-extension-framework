@@ -1,16 +1,11 @@
 package com.sap.cx.boosters.easy.webservicescommons.mapper
 
 import ma.glasnost.orika.MappingContext
-import ma.glasnost.orika.metadata.ClassMapBuilder
 import org.codehaus.groovy.reflection.ClassInfo
 
 class GroovyExtendedClassMapper implements ExtendedClassMapper {
 
-    void map(ClassMapBuilder classMapBuilder, Object source, Object target, MappingContext context ) {
-
-        def customizedMapper = classMapBuilder.customizedMapper
-
-        if (customizedMapper) customizedMapper.mapAtoB(source, target, context)
+    void map(Object source, Object target, MappingContext context ) {
 
         println ">>> mapping ${source} -> ${target}"
 
