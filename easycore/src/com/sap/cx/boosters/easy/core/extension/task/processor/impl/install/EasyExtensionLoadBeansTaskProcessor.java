@@ -33,6 +33,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
+import static com.sap.cx.boosters.easy.core.registry.impl.DefaultEasyClassesRegistry.DSL_STATIC_IMPORT;
 
 /**
  * The implementation of {@link EasyExtensionTaskProcessor} to load easy beans
@@ -44,11 +45,6 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      * The logger constant for {@link EasyExtensionLoadBeansTaskProcessor}
      */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadBeansTaskProcessor.class);
-
-    /**
-     * this class defines easyCoreBeans and easyWebBeans methods used in EasyBeans.groovy
-     */
-    public static final String DSL_STATIC_IMPORT = "com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DSLEasyBeanDefinitionReaders";
 
     /**
      * The instance of {@link EasyExtensionService}

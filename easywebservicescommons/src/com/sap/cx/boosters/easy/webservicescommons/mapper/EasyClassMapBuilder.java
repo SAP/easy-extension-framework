@@ -9,6 +9,7 @@ import ma.glasnost.orika.property.PropertyResolverStrategy;
 import org.apache.commons.lang3.reflect.FieldUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.ReflectionUtils;
 
 public class EasyClassMapBuilder<A,B> extends ClassMapBuilder<A,B> {
 
@@ -18,6 +19,7 @@ public class EasyClassMapBuilder<A,B> extends ClassMapBuilder<A,B> {
 
         private <A,B> Mapper<A, B> getCustomizedMapper(ClassMapBuilder<A,B> builder) {
             try {
+                // REVIEWME
                 var customizedMapper = (Mapper<A, B>)FieldUtils.readField(builder, "customizedMapper",true);
                 if (customizedMapper != null) {
                     LOG.info("found customizedMapper %s -> %s",builder,customizedMapper);

@@ -10,6 +10,7 @@
                managersuperclass="de.hybris.platform.jalo.extension.Extension"
                name="easywebservicescommons">
         <requires-extension name="commercewebservices"/>
+        <requires-extension name="easycore"/>
         <coremodule generated="true"
                     manager="com.sap.cx.boosters.easy.webservicescommons.jalo.EasywebservicescommonsManager"
                     packageroot="com.sap.cx.boosters.easy.webservicescommons"/>
