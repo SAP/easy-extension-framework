@@ -28,6 +28,7 @@ There are need to configure some backoffice labels for the backoffice configurat
 * Add the backoffice labels in the property files for the languages of your needs.
 
 >__Important Notes__
+* Once the extension is installed, you need to refresh the backoffice page on your browser to see the modifications.
 * Only backoffice cockpit configurations and labels are supported currently via Easy extensions.
 * The widgets configurations are not yet supported via Easy extensions.
 * Widget configurations may be supported in a future release of Easy framework. Please keep watching the release notes of specific release to get the information about the new features or fixed issues.
