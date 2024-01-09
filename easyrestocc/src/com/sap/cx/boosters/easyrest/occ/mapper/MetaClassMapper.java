@@ -4,8 +4,12 @@ import de.hybris.platform.core.Registry;
 import ma.glasnost.orika.CustomMapper;
 import ma.glasnost.orika.Mapper;
 import ma.glasnost.orika.MappingContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class MetaClassMapper <A,B> extends CustomMapper<A,B> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MetaClassMapper.class);
 
     Mapper<A, B> customizedMapper;
 
@@ -18,14 +22,14 @@ public class MetaClassMapper <A,B> extends CustomMapper<A,B> {
 
     @Override
     public void mapAtoB(A a, B b, MappingContext context) {
-        System.out.printf(">>> mapping %s -> %s%n",a,b);
+        LOG.debug("mapping {} -> {}",a,b);
         if (customizedMapper != null) customizedMapper.mapAtoB(a, b, context);
         extendedClassMapper.map(a,b,context);
     }
 
     @Override
     public void mapBtoA(B b, A a, MappingContext context) {
-        System.out.printf(">>> mapping %s -> %s%n",b,a);
+        LOG.debug("mapping {} -> {}",b,a);
         if (customizedMapper != null) customizedMapper.mapBtoA(b, a, context);
         extendedClassMapper.map(b,a,context);
     }
