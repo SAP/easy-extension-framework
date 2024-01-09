@@ -37,11 +37,11 @@
     <!-- Orika : DataMapper -->
 
     <alias alias="dataMapper" name="easyDataMapper"/>
-    <bean id="easyDataMapper" class="com.sap.cx.boosters.easy.webservicescommons.mapper.EasyDataMapper" parent="defaultDataMapper"/>
+    <bean id="easyDataMapper" class="com.sap.cx.boosters.easyrest.occ.mapper.EasyDataMapper" parent="defaultDataMapper"/>
 
     <!-- message converters -->
 
-    <bean id="groovyJsonMessageConverter" class="com.sap.cx.boosters.easy.webservicescommons.converters.GroovyJsonMessageConverter"/>
+    <bean id="groovyJsonMessageConverter" class="com.sap.cx.boosters.easyrest.occ.converters.GroovyJsonMessageConverter"/>
 
     <bean id="insertBeforeOOTBMessageConverters" depends-on="messageConvertersV2" parent="listMergeDirective">
         <property name="add" ref="groovyJsonMessageConverter" />

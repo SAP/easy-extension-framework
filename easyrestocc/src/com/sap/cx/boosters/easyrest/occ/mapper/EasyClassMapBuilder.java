@@ -18,7 +18,7 @@ public class EasyClassMapBuilder<A,B> extends ClassMapBuilder<A,B> {
 
         private <A,B> Mapper<A, B> getCustomizedMapper(ClassMapBuilder<A,B> builder) {
             try {
-                // REVIEWME
+                // REVIEWME I needed to access a private field here
                 var customizedMapper = (Mapper<A, B>)FieldUtils.readField(builder, "customizedMapper",true);
                 if (customizedMapper != null) {
                     LOG.info("found customizedMapper %s -> %s",builder,customizedMapper);

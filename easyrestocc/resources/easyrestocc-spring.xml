@@ -37,4 +37,7 @@
         <constructor-arg ref="easyRestOccServiceFilter"/>
     </bean>
 
+    <!-- Orika: Mappers -->
+    <bean id="groovyExtendedClassMapper" class="com.sap.cx.boosters.easyrest.occ.mapper.GroovyExtendedClassMapper"/>
+
 </beans>
