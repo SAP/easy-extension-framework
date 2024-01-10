@@ -10,7 +10,7 @@ import javax.annotation.PostConstruct;
 
 public class DefaultEasyClassesRegistry implements EasyClassesRegistry {
 
-    public static final String DSL_STATIC_IMPORT = "com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DSLEasyBeanDefinitionReaders";
+    public static final String DSL_STATIC_IMPORT = "com.sap.cx.boosters.easy.core.spring.beans.dsl.EasyBeanDefinitionReadersDSL";
 
     private GroovyClassLoader classLoader;
 
