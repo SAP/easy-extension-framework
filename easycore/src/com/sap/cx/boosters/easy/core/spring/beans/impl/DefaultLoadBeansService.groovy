@@ -46,80 +46,70 @@ class DefaultLoadBeansService implements LoadBeansService {
 
             try {
 
-                def definition = beanFactory.getBeanDefinition(dependentBean)
+                def definition = beanFactory.getMergedBeanDefinition(dependentBean)
 
-                while (definition != null) {
+                for (propertyValue in definition.getPropertyValues()) {
 
-                    for (propertyValue in definition.getPropertyValues()) {
+                    def propertyName = propertyValue.name
 
-                        def propertyName = propertyValue.name
+                    LOG.debug("{} - Property: {} - Reference: {}", dependentBean, propertyName, propertyValue.value)
 
-                        LOG.debug("{} - Property: {} - Reference: {}", dependentBean, propertyName, propertyValue.value)
-
-                        //Bean property is a bean reference
-                        if (propertyValue.value instanceof RuntimeBeanReference) {
-                            def refBean = propertyValue.value as RuntimeBeanReference
-                            if (beanNames.contains(refBean.beanName)) {
-                                LOG.debug("dependentBean property: {}: {}", dependentBean, propertyName)
-                                dependentBeansProperties.add(new Tuple(dependentBean, "ref", propertyName))
-                            }
-                        }
-                        //Bean property is a map
-                        else if (propertyValue.value instanceof ManagedMap) {
-                            def managedMap = propertyValue.value as ManagedMap
-
-                            for (propertyValueEntry in managedMap) {
-                                def targetBeanName = getTargetBeanName(propertyValueEntry.value, beanName, propertyName)
-
-                                if (beanNames.contains(targetBeanName)) {
-                                    LOG.debug("ManagedMap entry key: {} - value: {}", propertyValueEntry.key, propertyValueEntry.value)
-                                    dependentBeansProperties.add(new Tuple(dependentBean, "map", propertyName, propertyValueEntry.key))
-                                }
-                            }
-                        }
-                        //Bean property is a list
-                        else if (propertyValue.value instanceof ManagedList) {
-                            def managedList = propertyValue.value as ManagedList
-
-                            int index = 0
-                            for (propertyValueValue in managedList) {
-                                def targetBeanName = getTargetBeanName(propertyValueValue, beanName, propertyName)
-
-                                if (beanNames.contains(targetBeanName)) {
-                                    LOG.debug("ManagedList value: {} - i: {}", propertyValueValue, index)
-                                    dependentBeansProperties.add(new Tuple(dependentBean, "list", propertyName, index++))
-                                }
-                            }
-                        } else if (propertyValue.value instanceof TypedStringValue) {
-                            def stringValue = propertyValue.value as TypedStringValue
-                            LOG.debug("TypedStringValue : {}, property: {}, reference: {}", dependentBean, propertyValue.name, stringValue.value)
-                        } else {
-                            LOG.warn("**** Unknown bean property type : {}, property: {}, reference: {}", dependentBean, propertyValue.name, propertyValue.value)
+                    //Bean property is a bean reference
+                    if (propertyValue.value instanceof RuntimeBeanReference) {
+                        def refBean = propertyValue.value as RuntimeBeanReference
+                        if (beanNames.contains(refBean.beanName)) {
+                            LOG.debug("dependentBean property: {}: {}", dependentBean, propertyName)
+                            dependentBeansProperties.add(new Tuple(dependentBean, "ref", propertyName))
                         }
                     }
+                    //Bean property is a map
+                    else if (propertyValue.value instanceof ManagedMap) {
+                        def managedMap = propertyValue.value as ManagedMap
 
-                    for (constructorArgumentValue in definition.getConstructorArgumentValues().getIndexedArgumentValues().values()) {
-                        //Bean constructor is a bean reference
-                        def targetBeanName = getTargetBeanName(constructorArgumentValue.value, beanName, constructorArgumentValue.name)
-                        if (beanNames.contains(targetBeanName)) {
-                            LOG.warn("Constructor argument not supported for bean {}", dependentBean)
+                        for (propertyValueEntry in managedMap) {
+                            def targetBeanName = getTargetBeanName(propertyValueEntry.value, beanName, propertyName)
+
+                            if (beanNames.contains(targetBeanName)) {
+                                LOG.debug("ManagedMap entry key: {} - value: {}", propertyValueEntry.key, propertyValueEntry.value)
+                                dependentBeansProperties.add(new Tuple(dependentBean, "map", propertyName, propertyValueEntry.key))
+                            }
                         }
                     }
+                    //Bean property is a list
+                    else if (propertyValue.value instanceof ManagedList) {
+                        def managedList = propertyValue.value as ManagedList
 
-                    for (constructorArgumentValue in definition.getConstructorArgumentValues().getGenericArgumentValues()) {
-                        //Bean constructor is a bean reference
-                        def targetBeanName = getTargetBeanName(constructorArgumentValue.value, beanName, constructorArgumentValue.name)
-                        if (beanNames.contains(targetBeanName)) {
-                            LOG.warn("Constructor argument not supported for bean {}", dependentBean)
+                        int index = 0
+                        for (propertyValueValue in managedList) {
+                            def targetBeanName = getTargetBeanName(propertyValueValue, beanName, propertyName)
+
+                            if (beanNames.contains(targetBeanName)) {
+                                LOG.debug("ManagedList value: {} - i: {}", propertyValueValue, index)
+                                dependentBeansProperties.add(new Tuple(dependentBean, "list", propertyName, index++))
+                            }
                         }
-                    }
-
-                    if (definition.parentName != null)  {
-                        definition = beanFactory.getBeanDefinition(definition.parentName)
+                    } else if (propertyValue.value instanceof TypedStringValue) {
+                        def stringValue = propertyValue.value as TypedStringValue
+                        LOG.debug("TypedStringValue : {}, property: {}, reference: {}", dependentBean, propertyValue.name, stringValue.value)
                     } else {
-                        definition = null
+                        LOG.warn("**** Unknown bean property type : {}, property: {}, reference: {}", dependentBean, propertyValue.name, propertyValue.value)
                     }
+                }
 
+                for (constructorArgumentValue in definition.getConstructorArgumentValues().getIndexedArgumentValues().values()) {
+                    //Bean constructor is a bean reference
+                    def targetBeanName = getTargetBeanName(constructorArgumentValue.value, beanName, constructorArgumentValue.name)
+                    if (beanNames.contains(targetBeanName)) {
+                        LOG.warn("Constructor argument not supported for bean {}", dependentBean)
+                    }
+                }
+
+                for (constructorArgumentValue in definition.getConstructorArgumentValues().getGenericArgumentValues()) {
+                    //Bean constructor is a bean reference
+                    def targetBeanName = getTargetBeanName(constructorArgumentValue.value, beanName, constructorArgumentValue.name)
+                    if (beanNames.contains(targetBeanName)) {
+                        LOG.warn("Constructor argument not supported for bean {}", dependentBean)
+                    }
                 }
 
             } catch (NoSuchBeanDefinitionException e) {

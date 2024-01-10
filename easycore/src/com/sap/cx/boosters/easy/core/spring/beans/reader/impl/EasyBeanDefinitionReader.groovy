@@ -10,8 +10,6 @@ class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
 
     final LoadBeansService loadBeansService
 
-    boolean injectDependenciesIntoWebContexts = false
-
     EasyBeanDefinitionReader(DefaultListableBeanFactory registry, LoadBeansService loadBeansService) {
         super(registry)
         this.loadBeansService = loadBeansService
@@ -35,16 +33,6 @@ class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
             def result = mc.invokeMethod(this.registry, name, args)
 
             loadBeansService.injectBeanToDependentBeansProperty(beanFactory, alias)
-
-            if (injectDependenciesIntoWebContexts) {
-
-                loadBeansService.springWebContexts.values().each { context ->
-                    if (context instanceof ConfigurableApplicationContext) {
-                        loadBeansService.injectBeanToDependentBeansProperty(context.beanFactory, alias)
-                    }
-                }
-
-            }
 
             return result
 
