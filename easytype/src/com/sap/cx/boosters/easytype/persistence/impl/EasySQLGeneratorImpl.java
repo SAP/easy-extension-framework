@@ -27,10 +27,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * The type Easy sql generator.
@@ -217,17 +214,27 @@ public class EasySQLGeneratorImpl implements EasySQLGenerator {
     }
 
     @Override
-    public String generateDDLForAttribute(String itemTableName, String lpTableName, List<Column> columns,
-                                          List<Column> localizedColumns) {
-        Database oldDatabase = new Database();
-        Database newDatabase = new Database();
-        setColumns(itemTableName, columns, oldDatabase, newDatabase);
-        setColumns(lpTableName, localizedColumns, oldDatabase, newDatabase);
+    public String generateDDLForAttribute(String itemTableName, String lpTableName, List<Column> columns, List<Column> localizedColumns) {
 
-        SqlBuilder sqlBuilder = easyPersistenceUtil.getPlatform().getSqlBuilder();
+        var oldDatabase = new Database();
+        var newDatabase = new Database();
+
+        var t0 = System.currentTimeMillis();
+        var database = easyPersistenceUtil.getPlatform().readModelFromDatabase(null);
+        LOG.debug("db model read in {} ms",System.currentTimeMillis()-t0);
+
+        var table = Arrays.stream(database.getTables()).filter(it -> itemTableName.equals(it.getName())).findAny().get();
+        var lpTable = Arrays.stream(database.getTables()).filter(it -> lpTableName.equals(it.getName())).findAny().get();
+
+        oldDatabase.addTable(table);
+        oldDatabase.addTable(lpTable);
+        newDatabase.addTable(buildNewTable(table, columns));
+        newDatabase.addTable(buildNewTable(lpTable, localizedColumns));
+
+        var sqlBuilder = easyPersistenceUtil.getPlatform().getSqlBuilder();
 
         String ddlSQLStatement;
-        try(Writer writer = new StringWriter()) {
+        try (Writer writer = new StringWriter()) {
             sqlBuilder.setWriter(writer);
             sqlBuilder.alterDatabase(oldDatabase, newDatabase, null);
             ddlSQLStatement = writer.toString();
@@ -238,18 +245,15 @@ public class EasySQLGeneratorImpl implements EasySQLGenerator {
         }
 
         return ddlSQLStatement;
+
     }
 
-    private static void setColumns(String itemTableName, List<Column> columns, Database oldDatabase, Database newDatabase) {
-        if (CollectionUtils.isNotEmpty(columns)) {
-            Table oldItemTable = new Table();
-            oldItemTable.setName(itemTableName);
-            oldDatabase.addTable(oldItemTable);
-            Table newItemTable = new Table();
-            newItemTable.setName(itemTableName);
-            newDatabase.addTable(newItemTable);
-            newItemTable.addColumns(columns);
-        }
+    private static Table buildNewTable(Table oldItemTable, List<Column> columns) {
+        Table newItemTable = new Table();
+        newItemTable.setName(oldItemTable.getName());
+        newItemTable.addColumns(Arrays.stream(oldItemTable.getColumns()).toList());
+        newItemTable.addColumns(columns);
+        return newItemTable;
     }
 
     private void addItemTable(Database database, String tableName, String superType) {
