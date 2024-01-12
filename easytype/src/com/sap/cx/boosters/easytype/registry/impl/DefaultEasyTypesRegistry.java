@@ -19,6 +19,7 @@ import de.hybris.platform.servicelayer.internal.converter.impl.DefaultModelConve
 import de.hybris.platform.servicelayer.internal.converter.impl.EnumValueModelConverter;
 import de.hybris.platform.servicelayer.internal.converter.impl.ItemModelConverter;
 import de.hybris.platform.servicelayer.internal.model.impl.SourceTransformer;
+import de.hybris.platform.servicelayer.model.AbstractItemModel;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.model.strategies.SerializationStrategy;
 import de.hybris.platform.servicelayer.type.TypeService;
@@ -121,6 +122,17 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     public void setConverterRegistry(ConverterRegistry converterRegistry) {
         this.converterRegistry = converterRegistry;
+    }
+
+    @Override
+    public Class<? extends AbstractItemModel> getModelClass(String type) {
+        var converter = this.converterRegistry.getModelConverterBySourceType(type);
+        if (converter == null) return null;
+        if (converter instanceof ItemModelConverter) {
+            return ((ItemModelConverter)converter).getModelClass();
+        } else {
+            return null;
+        }
     }
 
     public void setTypeService(TypeService typeService) {
