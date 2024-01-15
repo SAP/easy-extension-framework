@@ -6,8 +6,7 @@ package com.sap.cx.boosters.easytype.constants;
 /**
  * Global class for all Easytype constants. You can add global constants for your extension into this class.
  */
-public final class EasytypeConstants extends GeneratedEasytypeConstants
-{
+public final class EasytypeConstants extends GeneratedEasytypeConstants {
     /**
      * The constant EXTENSIONNAME.
      */
@@ -58,6 +57,17 @@ public final class EasytypeConstants extends GeneratedEasytypeConstants
      * The constant TYPECODE.
      */
     public static final String TYPECODE = "typecode";
+
+    /**
+     * The constant TABLE.
+     */
+    public static final String TABLE = "table";
+
+    /**
+     * The constant PROPS_TABLE.
+     */
+    public static final String PROPS_TABLE = "propstable";
+
     /**
      * The constant ENCODING.
      */
@@ -85,10 +95,19 @@ public final class EasytypeConstants extends GeneratedEasytypeConstants
      */
     public static final String DEPLOYMENT = "deployment";
 
-	private EasytypeConstants()
-	{
-		//empty to avoid instantiating this constant class
-	}
+    /**
+     * The constant DEPLOYMENT_TYPECODE_OFFSET.
+     */
+    public static final String DEPLOYMENT_TYPECODE_OFFSET = "easytype.deploymentTypeCode.offset";
 
-	// implement here constants used by this extension
+    /**
+     * The constant DEPLOYMENT_TYPECODE_INCREMENT.
+     */
+    public static final String DEPLOYMENT_TYPECODE_INCREMENT = "easytype.deploymentTypeCode.increment";
+
+    private EasytypeConstants() {
+        //empty to avoid instantiating this constant class
+    }
+
+    // implement here constants used by this extension
 }

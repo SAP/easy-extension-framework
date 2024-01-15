@@ -10,5 +10,17 @@
             <value code="EASYTYPE"/>
         </enumtype>
     </enumtypes>
+    <itemtypes>
+        <itemtype code="EasyTypeInstallation" generate="true" autocreate="true" singleton="true">
+            <description>Item type tracking state required for Easy Type installation</description>
+            <deployment table="EasyTypeInstState" typecode="22100"/>
+            <attributes>
+                <attribute qualifier="lastDeployedTypeCode" type="java.lang.Integer">
+                    <description>The last deployed type code</description>
+                    <persistence type="property"/>
+                </attribute>
+            </attributes>
+        </itemtype>
+    </itemtypes>
 
 </items>
