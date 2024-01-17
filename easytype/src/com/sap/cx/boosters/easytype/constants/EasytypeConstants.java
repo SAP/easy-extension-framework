@@ -47,6 +47,10 @@ public final class EasytypeConstants extends GeneratedEasytypeConstants
      */
     public static final String TYPE = "type";
     /**
+     * The constant CLASS_TYPE.
+     */
+    public static final String TYPE_CLASS = "typeClass";
+    /**
      * The constant TYPE_CODE.
      */
     public static final String TYPE_CODE = "typeCode";
@@ -63,7 +67,14 @@ public final class EasytypeConstants extends GeneratedEasytypeConstants
      * The constant TABLE_NAME.
      */
     public static final String TABLE_NAME = "tableName";
-
+    /**
+     * The constant TABLE_NAME.
+     */
+    public static final String PERSISTENCE_TYPE_PROPERTY = "property";
+    /**
+     * The constant TABLE_NAME.
+     */
+    public static final String PERSISTENCE_TYPE_DYNAMIC = "dynamic";
     /**
      * The constant GENERIC_ITEM.
      */

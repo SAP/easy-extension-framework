@@ -5,21 +5,24 @@
 package com.sap.cx.boosters.easytype.backoffice.dataaccess.facades.common;
 
 import com.hybris.backoffice.cockpitng.dataaccess.facades.common.PlatformFacadeStrategyHandleCache;
+import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 
 public class EasyPlatformFacadeStrategyHandleCache extends PlatformFacadeStrategyHandleCache {
 
-    private ConfigurationService configurationService;
+    private EasyTypesRegistry easyTypesRegistry;
 
     @Override
     public synchronized boolean canHandle(String typeCode) {
-        if (configurationService.getConfiguration().getBoolean(typeCode + ".canHandle", false)) {
+        if (easyTypesRegistry.getEasyTypes().values().contains(typeCode)) {
             return true;
+        } else {
+            return super.canHandle(typeCode);
         }
-        return super.canHandle(typeCode);
     }
 
-    public void setConfigurationService(ConfigurationService configurationService) {
-        this.configurationService = configurationService;
+    public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
+        this.easyTypesRegistry = easyTypesRegistry;
     }
+
 }

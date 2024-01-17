@@ -8,6 +8,8 @@ import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import com.sap.cx.boosters.easytype.model.converter.EasyTypeItemModelConverter;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.HybrisEnumValue;
+import de.hybris.platform.core.model.ItemModel;
+import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.directpersistence.selfhealing.SelfHealingService;
 import de.hybris.platform.regioncache.ConcurrentHashSet;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -27,7 +29,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The type Default easy type registry.
@@ -42,7 +47,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     private static final String TRUE = "true";
 
-    private final Set<String> easyTypes = new ConcurrentHashSet<>();
+    private final Map<String,String> easyTypes = new ConcurrentHashMap<>();
 
     private ConverterRegistry converterRegistry;
 
@@ -64,6 +69,8 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     private EasyClassesRegistry easyClassesRegistry;
 
+    private Map<String,String> groovyModelClassRegistry = new HashMap<>();
+
     @Override
     public Class<?> loadClass(String type, final ClassLoader loader) {
         try {
@@ -84,8 +91,13 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     @Override
     public void registerEasyType(String type) {
+
         LOG.info("Registering the easy type '{}'", type);
         String modelClassNameString = configurationService.getConfiguration().getString(String.format(MODEL_CLASS_PROPERTY, type));
+
+        if (StringUtils.isEmpty(modelClassNameString)) {
+            modelClassNameString = groovyModelClassRegistry.get(type);
+        }
 
         ModelConverter existingModelConverter = null;
         if (converterRegistry.hasModelConverterForSourceType(type)) {
@@ -93,12 +105,16 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
         }
 
         if (StringUtils.isEmpty(modelClassNameString)) {
+
             if (existingModelConverter instanceof ItemModelConverter itemModelConverter) {
                 LOG.warn("Model class is not defined for the easy type '{}'. Existing or parent's model class will be used", type);
-                ModelConverter converter = new EasyTypeItemModelConverter(modelService, i18nService, commonI18NService, type, itemModelConverter.getModelClass(), serializationStrategy, sourceTransformer, selfHealingService, typeService);
+                EasyTypeItemModelConverter converter = new EasyTypeItemModelConverter(modelService, i18nService, commonI18NService, type, itemModelConverter.getModelClass(), serializationStrategy, sourceTransformer, selfHealingService, typeService);
                 ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, itemModelConverter.getModelClass(), converter);
+                modelClassNameString = converter.getModelClass().getName();
             }
+
         } else {
+
             Class<?> modelClass = loadClass(modelClassNameString, easyClassesRegistry.getGroovyClassLoader());
             if (modelClass != null) {
                 ModelConverter converter = null;
@@ -110,13 +126,29 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
             } else {
                 LOG.warn("Model class is not defined for the easy type '{}'. Existing or parent's model class will be used", type);
             }
+
         }
-        easyTypes.add(type);
+
+        easyTypes.put(type,modelClassNameString);
         LOG.info("Registered the easy type '{}'", type);
+
     }
 
     @Override
-    public Set<String> getEasyTypes() {
+    public void registerEasyType(String type, Class<? extends ItemModel> modelClass) {
+
+        ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, HybrisEnumValue.class.isAssignableFrom(modelClass) ? new EnumValueModelConverter(modelClass, sourceTransformer) : null);
+        easyTypes.put(type,modelClass.getName());
+
+    }
+
+    @Override
+    public void registerGroovyModelClass(String type, String modelClassName) {
+        groovyModelClassRegistry.put(type,modelClassName);
+    }
+
+    @Override
+    public Map<String,String> getEasyTypes() {
         return this.easyTypes;
     }
 
@@ -133,6 +165,10 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
         } else {
             return null;
         }
+    }
+
+    public EasyClassesRegistry getEasyClassesRegistry() {
+        return easyClassesRegistry;
     }
 
     public void setTypeService(TypeService typeService) {
@@ -170,4 +206,5 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     public void setEasyClassesRegistry(EasyClassesRegistry easyClassesRegistry) {
         this.easyClassesRegistry = easyClassesRegistry;
     }
+
 }

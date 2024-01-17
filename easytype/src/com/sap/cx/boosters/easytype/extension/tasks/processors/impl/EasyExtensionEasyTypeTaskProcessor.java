@@ -23,37 +23,46 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionEasyTypeTaskProcessor.class);
 
-    private static final String EASY_TYPE_JSON_FILENAME = "easytypes.json";
-
     private EasyTypeSystemService easyTypeSystemService;
 
     private CacheRegion typesystemCacheRegion;
 
     @Override
     public void processTask(EasyExtensionTaskModel task) {
+
         EasyExtensionModel extension = getExtension(task);
         EasyRepositoryModel repository = getRepository(task);
         LOG.info("Executing easy type update task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
-        final var easyTypesJSONPath = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EASY_TYPE_JSON_FILENAME);
-        if (Files.exists(easyTypesJSONPath)) {
-            try {
-                LOG.info("Easy type(s) is/are configured for easy extension '{}' and repository '{}'. Processing..", extension.getId(), repository.getCode());
-                getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Easy type(s) is/are configured for easy extension '%s' of repository '%s'. Processing..", extension.getId(), repository.getCode()));
-                easyTypeSystemService.createOrUpdateEasyTypes(easyTypesJSONPath.toString());
-                LOG.info("Processed easy type(s) for easy extension '{}' and repository '{}'. ", extension.getId(), repository.getCode());
-                getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Processed easy type(s) for easy extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));
-            } catch (Exception exception) {
-                getEasyLogger().logError(task.getLocalEvent(), task.getType(), exception);
-                LOG.error("Error occurred while creating/updating easy types for easy extension {}",
-                        extension.getName(), exception);
-                LOG.error("Error occurred while creating/updating easy types for easy extension {}.", extension.getName());
-            }
-            typesystemCacheRegion.clearCache();
-        } else {
-            LOG.info("No easy type configured for easy extension '{}' and repository '{}'. Skipping..", extension.getId(), repository.getCode());
-            getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("No easy type configured for easy extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));
+
+        // src/main/groovy -> src/main/resources
+        // final var easyTypesJSONPath = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EASY_TYPE_JSON_FILENAME);
+
+        // if (Files.exists(easyTypesJSONPath)) {
+
+        try {
+
+            LOG.info("Easy type(s) is/are configured for easy extension '{}' and repository '{}'. Processing..", extension.getId(), repository.getCode());
+            getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Easy type(s) is/are configured for easy extension '%s' of repository '%s'. Processing..", extension.getId(), repository.getCode()));
+
+            easyTypeSystemService.createOrUpdateEasyTypes(getExtensionDirectory(task));
+            LOG.info("Processed easy type(s) for easy extension '{}' and repository '{}'. ", extension.getId(), repository.getCode());
+            getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Processed easy type(s) for easy extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));
+
+        } catch (Exception exception) {
+            getEasyLogger().logError(task.getLocalEvent(), task.getType(), exception);
+            LOG.error("Error occurred while creating/updating easy types for easy extension {}",
+                    extension.getName(), exception);
+            LOG.error("Error occurred while creating/updating easy types for easy extension {}.", extension.getName());
         }
+        typesystemCacheRegion.clearCache();
+
+        // } else {
+        //     LOG.info("No easy type configured for easy extension '{}' and repository '{}'. Skipping..", extension.getId(), repository.getCode());
+        //     getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("No easy type configured for easy extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));
+        // }
+
         LOG.info("Executed easy type update task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
+
     }
 
 
@@ -74,4 +83,5 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
     public void setTypesystemCacheRegion(CacheRegion typesystemCacheRegion) {
         this.typesystemCacheRegion = typesystemCacheRegion;
     }
+
 }

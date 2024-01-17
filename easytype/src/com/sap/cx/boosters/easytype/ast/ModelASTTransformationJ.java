@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 @GroovyASTTransformation(phase = CompilePhase.SEMANTIC_ANALYSIS)
 public class ModelASTTransformationJ implements ASTTransformation, CompilationUnitAware {
 
+
     private CompilationUnit compilationUnit;
 
     private EasyTypesRegistry easyTypesRegistry;
