@@ -55,6 +55,8 @@ class ModelAttributeASTTransformation extends AbstractASTTransformation implemen
         // declaringClass.getProperty(fieldNode.name).setSetterBlock(null)
         // declaringClass.getProperty(fieldNode.name).setGetterBlock(null)
 
+        // FIXME no support for localized attribute here
+
         // adding getter
         if ('true' == annotationNode.getMember('read').text) {
 
@@ -76,6 +78,7 @@ class ModelAttributeASTTransformation extends AbstractASTTransformation implemen
         // adding setter
         if ('true' == annotationNode.getMember('write').text) {
 
+            // FIXME
             BlockStatement code = macro(true) { getPersistenceContext().setPropertyValue(qualifier, qualifier) }
 
             MethodNode methodNode =

@@ -1,4 +1,4 @@
-package com.sap.cx.boosters.easytype.annotations;
+package com.sap.cx.boosters.easy.core.annotations;
 
 import org.codehaus.groovy.transform.GroovyASTTransformationClass;
 
@@ -6,6 +6,8 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+
+// REVIEWME this is supposed to be in easytypes extension
 
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.FIELD)
