@@ -477,6 +477,13 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
         // TODO: shall we check here for duplicated methods?
 
+        // REVIEWME force the type to be loaded on the classloader
+        try {
+            easyTypesRegistry.getEasyClassesRegistry().getGroovyClassLoader().loadClass(attributeType);
+        } catch (ClassNotFoundException e) {
+            throw new CannotCompileException(e.getMessage(),e);
+        }
+
         // getter
 
         // NOTE isReadable is available on de.hybris.bootstrap.typesystem.YAttributeDescriptor

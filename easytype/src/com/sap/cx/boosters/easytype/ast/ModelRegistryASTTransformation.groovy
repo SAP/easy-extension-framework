@@ -33,7 +33,7 @@ class ModelRegistryASTTransformation implements ASTTransformation, CompilationUn
             this.easyTypesRegistry = (EasyTypesRegistry)Registry.getCoreApplicationContext().getBean("easyTypesRegistry")
         } else {
             System.out.printf("initialization of %s [STANDALONE COMPILATION]%n", CSN)
-            LOG.debug("no tenant started, ast transformation for {} are switched off", ModelASTTransformationJ.class.getName())
+            LOG.debug("no tenant started, ast transformation for {} are switched off", ModelASTTransformation.simpleName)
         }
     }
 
@@ -47,7 +47,7 @@ class ModelRegistryASTTransformation implements ASTTransformation, CompilationUn
         // reference to the classloader
         final GroovyClassLoader classLoader = compilationUnit != null ? compilationUnit.getTransformLoader() : sourceUnit.getClassLoader()
         LOG.debug("nodes: {}, source: {}, classLoader: {}",astNodes, sourceUnit, classLoader)
-        System.out.printf("%s nodes: %s, source: %s, classLoader: %s%n", ModelASTTransformationJ.class.getSimpleName(), astNodes, sourceUnit, classLoader)
+        System.out.printf("%s nodes: %s, source: %s, classLoader: %s%n", ModelASTTransformation.simpleName, astNodes, sourceUnit, classLoader)
 
         def annotationNode = (AnnotationNode)astNodes[0]
         def classNode = (ClassNode)astNodes[1]
@@ -60,6 +60,9 @@ class ModelRegistryASTTransformation implements ASTTransformation, CompilationUn
         // TODO you might also want to check the class extends ItemModel
         if (code != null) {
             easyTypesRegistry.registerGroovyModelClass(code, classNode.getName())
+        } else {
+            // for enum code can be omitted
+            easyTypesRegistry.registerGroovyModelClass(classNode.nameWithoutPackage, classNode.getName())
         }
 
     }
