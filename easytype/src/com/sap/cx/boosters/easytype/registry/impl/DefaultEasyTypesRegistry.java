@@ -5,7 +5,6 @@
 package com.sap.cx.boosters.easytype.registry.impl;
 
 import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
-import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import com.sap.cx.boosters.easytype.model.converter.EasyTypeItemModelConverter;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.HybrisEnumValue;
@@ -92,13 +91,14 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
             existingModelConverter = converterRegistry.getModelConverterBySourceType(type);
         }
 
-        if (StringUtils.isEmpty(modelClassNameString) || !this.isEasyType(type)) {
+        if (StringUtils.isEmpty(modelClassNameString)) {
             if (existingModelConverter instanceof ItemModelConverter itemModelConverter) {
                 LOG.warn("Model class is not defined for the easy type '{}'. Existing or parent's model class will be used", type);
                 ModelConverter converter = new EasyTypeItemModelConverter(modelService, i18nService, commonI18NService, type, itemModelConverter.getModelClass(), serializationStrategy, sourceTransformer, selfHealingService, typeService);
                 ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, itemModelConverter.getModelClass(), converter);
             }
         } else {
+            converterRegistry.removeModelConverterBySourceType(type);
             Class<?> modelClass = loadClass(modelClassNameString, easyClassesRegistry.getGroovyClassLoader());
             if (modelClass != null) {
                 ModelConverter converter = null;
@@ -113,10 +113,6 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
         }
         easyTypes.add(type);
         LOG.info("Registered the easy type '{}'", type);
-    }
-
-    private boolean isEasyType(String typeCode){
-        return EasytypeConstants.EXTENSIONNAME.equals(typeService.getTypeForCode(typeCode).getExtensionName());
     }
 
     @Override
