@@ -68,7 +68,9 @@ class BeanDefinitionReaderDSL {
     GroovyBeanDefinitionWrapper bean(String name, Class beanClass, @ClosureParams(value = SimpleType, options = 'com.sap.cx.boosters.easy.core.spring.beans.dsl.GroovyBeanDefinitionWrapperDSL') Closure beanDefinition = null) {
         List<Object> args = [beanClass]
         // if (constructorArgs) args.addAll(constructorArgs)
-        if (beanDefinition) args << beanDefinition
+        if (beanDefinition) {
+            args << beanDefinition
+        }
         // reader.invokeBeanDefiningMethod(name,args.toArray())
         reader.invokeMethod('invokeBeanDefiningMethod',args.toArray())
     }
@@ -77,7 +79,9 @@ class BeanDefinitionReaderDSL {
         def beanClass = reader.resourceLoader.classLoader.loadClass(beanClassName)
         List<Object> args = [beanClass]
         // if (constructorArgs) args.addAll(constructorArgs)
-        if (beanDefinition) args << beanDefinition
+        if (beanDefinition) {
+            args << beanDefinition
+        }
         // reader.invokeBeanDefiningMethod(name,args.toArray())
         reader.invokeMethod('invokeBeanDefiningMethod',args.toArray())
     }
@@ -102,7 +106,7 @@ class BeanDefinitionReaderDSL {
 
     def propertyMissing(String name) {
         if (context.containsBean(name)) {
-            return context.getBean(name)
+            context.getBean(name)
         } else {
             reader.getMetaClass().getProperty(reader, name)
         }

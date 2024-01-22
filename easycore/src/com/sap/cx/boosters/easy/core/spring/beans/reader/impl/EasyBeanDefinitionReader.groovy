@@ -4,7 +4,6 @@ import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
 import org.codehaus.groovy.runtime.DefaultGroovyMethods
 import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader
 import org.springframework.beans.factory.support.DefaultListableBeanFactory
-import org.springframework.context.ConfigurableApplicationContext
 
 class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
 
