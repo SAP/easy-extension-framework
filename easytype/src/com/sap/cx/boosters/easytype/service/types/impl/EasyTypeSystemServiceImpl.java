@@ -4,6 +4,8 @@
 
 package com.sap.cx.boosters.easytype.service.types.impl;
 
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import org.apache.commons.collections.CollectionUtils;
@@ -26,7 +28,7 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyTypeSystemServiceImpl.class);
 
-    private static final String EASY_TYPE_JSON_FILENAME = "easytypes.json";
+    public static final String EASY_TYPE_JSON_FILENAME = "easytypes.json";
 
     private EasyTypeService easyEnumService;
 
@@ -76,7 +78,8 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
                 }
 
             } catch (IOException | ParseException e) {
-                LOG.error("Error occurred", e);
+                // LOG.error(e.getMessage(), e);
+                throw new EasyExtensionTaskProcessingException(e.getMessage(),e);
             }
 
         } else {

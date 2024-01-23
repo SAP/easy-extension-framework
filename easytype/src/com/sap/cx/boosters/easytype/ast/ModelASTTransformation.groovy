@@ -1,19 +1,16 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easytype.ast
 
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry
 import de.hybris.platform.core.Registry
-import de.hybris.platform.core.model.type.AtomicTypeModel
 import de.hybris.platform.servicelayer.type.TypeService
-import org.apache.groovy.ast.tools.ClassNodeUtils
 import org.codehaus.groovy.ast.ASTNode
 import org.codehaus.groovy.ast.AnnotationNode
 import org.codehaus.groovy.ast.ClassHelper
 import org.codehaus.groovy.ast.ClassNode
-import org.codehaus.groovy.ast.MethodNode
-import org.codehaus.groovy.ast.Parameter
-import org.codehaus.groovy.ast.stmt.BlockStatement
-import org.codehaus.groovy.ast.stmt.ReturnStatement
-import org.codehaus.groovy.ast.tools.GeneralUtils
 import org.codehaus.groovy.control.CompilationUnit
 import org.codehaus.groovy.control.CompilePhase
 import org.codehaus.groovy.control.SourceUnit
@@ -21,8 +18,6 @@ import org.codehaus.groovy.transform.ASTTransformation
 import org.codehaus.groovy.transform.GroovyASTTransformation
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-
-import static groovyjarjarasm.asm.Opcodes.*
 
 // REVIEWME: check what phase is best to apply the transformation
 @GroovyASTTransformation(phase = CompilePhase.SEMANTIC_ANALYSIS)
