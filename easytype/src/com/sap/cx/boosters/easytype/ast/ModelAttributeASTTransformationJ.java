@@ -1,9 +1,12 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easytype.ast;
 
 import groovy.lang.GroovyClassLoader;
 import groovy.transform.CompilationUnitAware;
 import org.codehaus.groovy.ast.*;
-import org.codehaus.groovy.ast.expr.MethodCallExpression;
 import org.codehaus.groovy.ast.stmt.BlockStatement;
 import org.codehaus.groovy.ast.stmt.ReturnStatement;
 import org.codehaus.groovy.control.CompilationUnit;
@@ -55,16 +58,7 @@ public class ModelAttributeASTTransformationJ extends AbstractASTTransformation 
         declaringClass.removeField(fieldNode.getName());
 
         LOG.debug("field: {}, property: {}", fieldNode.getName(), propertyNode != null ? propertyNode.getName() : "-");
-
-        // def properties = GeneralUtils.getInstanceProperties(declaringClass)
-        // properties.each{
-        //      println "${CSN} > propertyNode ${it}"
-        // }
-
         LOG.debug("field: {}, annotation: {}", fieldNode.getName(), annotationNode);
-
-        // declaringClass.getProperty(fieldNode.name).setSetterBlock(null)
-        // declaringClass.getProperty(fieldNode.name).setGetterBlock(null)
 
         var read = annotationNode.getMember("read") != null ? annotationNode.getMember("read").getText() : "true";
 

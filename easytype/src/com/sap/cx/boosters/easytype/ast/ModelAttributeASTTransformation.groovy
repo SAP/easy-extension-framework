@@ -1,3 +1,7 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
 package com.sap.cx.boosters.easytype.ast
 
 import groovy.transform.CompilationUnitAware
@@ -44,16 +48,7 @@ class ModelAttributeASTTransformation extends AbstractASTTransformation implemen
         declaringClass.removeField(fieldNode.name)
 
         println "${CSN} > field: ${fieldNode.name}, property: ${propertyNode?.name}"
-
-        // def properties = GeneralUtils.getInstanceProperties(declaringClass)
-        // properties.each{
-        //      println "${CSN} > propertyNode ${it}"
-        // }
-
         println "${CSN} > field: ${fieldNode.name}, annotation: ${annotationNode}"
-
-        // declaringClass.getProperty(fieldNode.name).setSetterBlock(null)
-        // declaringClass.getProperty(fieldNode.name).setGetterBlock(null)
 
         // FIXME no support for localized attribute here
 
