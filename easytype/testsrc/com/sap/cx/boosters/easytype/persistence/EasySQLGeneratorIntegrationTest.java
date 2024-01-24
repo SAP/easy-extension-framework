@@ -106,7 +106,7 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
         Column localizedColumn = easyPersistenceUtil.createColumn("testLocalizedColumn",
                 easyPersistenceUtil.getColumnTypeForPersistenceType("HYBRIS.PK"), true, false);
 
-        String sqlStatement =  easySQLGenerator.generateDDLForAttribute("junit_genericitems", "junit_genericitemslp",
+        String sqlStatement =  easySQLGenerator.generateDDLForAttribute("junit_products", "junit_productslp",
                 Collections.singletonList(column), Collections.singletonList(localizedColumn));
         LOG.info("####################################");
         LOG.info("Alter Table DDL SQL Statement is : {}", sqlStatement);

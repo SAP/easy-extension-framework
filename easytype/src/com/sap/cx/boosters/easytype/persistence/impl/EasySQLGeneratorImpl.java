@@ -252,6 +252,8 @@ public class EasySQLGeneratorImpl implements EasySQLGenerator {
         Table newItemTable = new Table();
         newItemTable.setName(oldItemTable.getName());
         newItemTable.addColumns(Arrays.stream(oldItemTable.getColumns()).toList());
+        newItemTable.addIndices(Arrays.stream(oldItemTable.getIndices()).toList());
+        newItemTable.addForeignKeys(Arrays.asList(oldItemTable.getForeignKeys()));
         newItemTable.addColumns(columns);
         return newItemTable;
     }
