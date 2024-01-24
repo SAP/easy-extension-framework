@@ -23,11 +23,13 @@ import javax.annotation.Resource;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.TABLE_NAME;
+import static org.hibernate.validator.internal.util.Contracts.assertNotEmpty;
 import static org.junit.Assert.assertNotNull;
 
 /**
@@ -93,6 +95,20 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
         LOG.info("ComposedTypes Update SQL Statement is : {}", sqlStatement);
         LOG.info("####################################");
         assertNotNull(sqlStatement);
+    }
+
+    /**
+     * Test generate ddl for attribute.
+     */
+    @Test
+    public void testExtractMetadata(){
+        var database = easyPersistenceUtil.getPlatform().readModelFromDatabase(null);
+        var tables = Arrays.stream(database.getTables()).toList();
+        LOG.info("####################################");
+        LOG.info("Table List:");
+        tables.forEach(t -> System.out.println(t.getName()));
+        LOG.info("####################################");
+        assertNotNull(tables);
     }
 
     /**

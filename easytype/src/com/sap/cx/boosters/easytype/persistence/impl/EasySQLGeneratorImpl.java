@@ -223,8 +223,8 @@ public class EasySQLGeneratorImpl implements EasySQLGenerator {
         var database = easyPersistenceUtil.getPlatform().readModelFromDatabase(null);
         LOG.debug("db model read in {} ms",System.currentTimeMillis()-t0);
 
-        var table = Arrays.stream(database.getTables()).filter(it -> itemTableName.equals(it.getName())).findAny().get();
-        var lpTable = Arrays.stream(database.getTables()).filter(it -> lpTableName.equals(it.getName())).findAny().get();
+        var table = Arrays.stream(database.getTables()).filter(it -> itemTableName.equalsIgnoreCase(it.getName())).findAny().get();
+        var lpTable = Arrays.stream(database.getTables()).filter(it -> lpTableName.equalsIgnoreCase(it.getName())).findAny().get();
 
         oldDatabase.addTable(table);
         oldDatabase.addTable(lpTable);
