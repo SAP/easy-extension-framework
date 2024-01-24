@@ -5,6 +5,7 @@
 *.classpath.bak
 *.springBeans
 *.springBeans.new
+*.project
 .idea
 hybris4intellij.properties
 eclipsebin*
