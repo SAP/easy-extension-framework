@@ -115,6 +115,8 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
         } else {
 
+            converterRegistry.removeModelConverterBySourceType(type);
+
             Class<?> modelClass = loadClass(modelClassNameString, easyClassesRegistry.getGroovyClassLoader());
             if (modelClass != null) {
                 ModelConverter converter = null;

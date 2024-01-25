@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easyrest.occ.mapper;
 
+import de.hybris.platform.servicelayer.exceptions.SystemException;
 import ma.glasnost.orika.DefaultFieldMapper;
 import ma.glasnost.orika.Mapper;
 import ma.glasnost.orika.MapperFactory;
@@ -19,13 +20,13 @@ public class EasyClassMapBuilder<A,B> extends ClassMapBuilder<A,B> {
         private <A,B> Mapper<A, B> getCustomizedMapper(ClassMapBuilder<A,B> builder) {
             try {
                 // REVIEWME I needed to access a private field here
-                var customizedMapper = (Mapper<A, B>)FieldUtils.readField(builder, "customizedMapper",true);
+                var customizedMapper = (Mapper<A, B>) FieldUtils.readField(builder, "customizedMapper",true);
                 if (customizedMapper != null) {
-                    LOG.info("found customizedMapper %s -> %s",builder,customizedMapper);
+                    LOG.info("found customizedMapper {} -> {}",builder,customizedMapper);
                 }
                 return customizedMapper;
             } catch (IllegalAccessException e) {
-                throw new RuntimeException(e);
+                throw new SystemException(e);
             }
         }
 
@@ -36,7 +37,7 @@ public class EasyClassMapBuilder<A,B> extends ClassMapBuilder<A,B> {
                 MapperFactory mapperFactory,
                 PropertyResolverStrategy propertyResolver,
                 DefaultFieldMapper[] defaults) {
-            return new EasyClassMapBuilder(aType, bType, mapperFactory, propertyResolver, defaults);
+            return new EasyClassMapBuilder<>(aType, bType, mapperFactory, propertyResolver, defaults);
         }
 
         @Override
