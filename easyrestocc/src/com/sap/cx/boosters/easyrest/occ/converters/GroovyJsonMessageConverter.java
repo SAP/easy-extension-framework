@@ -30,8 +30,7 @@ public class GroovyJsonMessageConverter extends AbstractHttpMessageConverter<Obj
         var modifiedExpando = classInfo.getModifiedExpando();
         if (modifiedExpando == null) return false;
         var expandoProperties = modifiedExpando.getExpandoProperties();
-        if (expandoProperties == null || expandoProperties.isEmpty()) return false;
-        return true;
+        return expandoProperties != null && !expandoProperties.isEmpty();
     }
 
     @Override
@@ -46,7 +45,6 @@ public class GroovyJsonMessageConverter extends AbstractHttpMessageConverter<Obj
 
     @Override
     protected void writeInternal(Object obj, HttpOutputMessage outputMessage) throws IOException, HttpMessageNotWritableException {
-        // outputMessage.getBody().withWriter {w -> w.write(jsonParser.toJson(obj))}
         try (var pw = new PrintWriter(outputMessage.getBody())) {
             pw.println(jsonParser.toJson(obj));
         }
