@@ -3,12 +3,19 @@
  */
 package com.sap.cx.boosters.easy.core.extension.converter;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
+
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.apache.commons.lang3.BooleanUtils;
 
 import java.util.HashMap;
@@ -20,6 +27,8 @@ import java.util.Map;
  */
 public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtensionModel, EasyExtension> {
 
+	 private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionModelToDomainPopulator.class);
+	
     private EasyEventService easyEventService;
 
     @Override
@@ -46,6 +55,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         populateTags(source, prototype);
         populateAuthors(source, prototype);
         poplateLastEventStatus(source, prototype);
+        populateInstallConfiguration(source, prototype);
     }
 
     private void poplateLastEventStatus(EasyExtensionModel source, EasyExtension prototype) {
@@ -75,6 +85,17 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         }
     }
 
+    private void populateInstallConfiguration(final EasyExtensionModel source, final EasyExtension prototype) {
+       if (StringUtils.isNotEmpty(source.getInstallConfiguration())) {
+      	 final ObjectMapper mapper = new ObjectMapper();
+          try {
+            prototype.setInstallConfiguration(mapper.readValue(source.getInstallConfiguration(), Map.class));
+	       } catch (final JsonProcessingException e){
+            LOG.error("Couldn't convert install configuration json into Map '{}'", source.getPk().toString(), e);
+          }
+       }
+   }
+    
     public void setEasyEventService(EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
     }
