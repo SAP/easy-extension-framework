@@ -486,6 +486,12 @@ const DF_RECENTLY_VIEWED_PRODUCTS_EXTENSION = {
     orphaned: false,
     thumbnail: 'https://picsum.photos/200',
     description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    installConfiguration: {
+        configOne: 123,
+        configTwo: false,
+        configThree: "value",
+        configFour: [1, 2, 3]
+    }
 };
 
 const REPO_DF_EXTENSIONS = [
