@@ -4,7 +4,6 @@
 package com.sap.cx.boosters.easy.core.extension.converter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
@@ -91,7 +90,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
           try {
             prototype.setInstallConfiguration(mapper.readValue(source.getInstallConfiguration(), Map.class));
 	       } catch (final JsonProcessingException e){
-            LOG.error("Couldn't convert install configuration json into Map '{}'", source.getPk().toString(), e);
+            LOG.error("Couldn't convert install configuration json into Map '{}'", source.getPk(), e);
           }
        }
    }
