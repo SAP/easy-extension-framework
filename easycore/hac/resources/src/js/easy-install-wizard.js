@@ -13,17 +13,13 @@ import '@ui5/webcomponents-icons/dist/hint';
 import '@ui5/webcomponents-icons/dist/save';
 
 export default class EasyInstallWizard extends LitElement {
-  constructor() {
-    super();
-  }
-
   createRenderRoot() {
     return this;
   }
 
   render() {
     return html`
-      <ui5-dialog stretch header-heading="Wizard" id="easy-install-dialog">
+      <ui5-dialog header-heading="Wizard" id="easy-install-dialog">
         <ui5-wizard content-layout="SingleStep" id="easy-install-wizard">
           <ui5-wizard-step icon="hint" title-text="Description" selected>  
             <div class="container">
@@ -79,25 +75,14 @@ export default class EasyInstallWizard extends LitElement {
       extensionDescription.innerText = extensionDetails.description;
 
       const extensionConfiguration = document.getElementById('easy-install-extensionconfiguration');
-      extensionConfiguration.value = JSON.stringify(
-        {
-          extensionDetails: extensionDetails,
-          configuration: {
-            sampleParameter: 'Sample Value',
-            sampleParameterArray: ['one', 'two', 'three'],
-          },
-        },
-        null,
-        ' '
-      );
+      extensionConfiguration.value = JSON.stringify(extensionDetails.installConfiguration, null, '\t');
 
       const internalInstallButton = document.getElementById('easy-install-installbuttoninternal');
       internalInstallButton.dataset.url = eventDetail.actionUrl;
       internalInstallButton.onclick = eventDetail.action.bind(eventDetail.bind);
 
       const wizard = document.getElementById('easy-install-wizard');
-      const index = wizard.getSelectedStepIndex();
-      this.#setButtonVisibility(index, wizard.children.length);
+      this.#displayStep(wizard, 0);
 
       const installDialog = document.getElementById('easy-install-dialog');
       installDialog.show();
@@ -111,34 +96,31 @@ export default class EasyInstallWizard extends LitElement {
     installDialog.close();
   }
 
+  #displayStep(wizard, index) {
+    const steps = Array.from(wizard.children);
+    for (let i = 0; i < steps.length; i++) {
+      if (i == index) {
+        steps[i].selected = true;
+        steps[i].disabled = false;
+      } else {
+        steps[i].selected = false;
+        steps[i].disabled = true;
+      }
+    }
+
+    this.#setButtonVisibility(index, wizard.children.length);
+  }
+
   next() {
     const wizard = document.getElementById('easy-install-wizard');
     const index = wizard.getSelectedStepIndex();
-
-    const nextStep = Array.from(wizard.children)[index + 1];
-    nextStep.selected = true;
-    nextStep.disabled = false;
-
-    const currentStep = Array.from(wizard.children)[index];
-    currentStep.selected = false;
-    currentStep.disabled = true;
-
-    this.#setButtonVisibility(index + 1, wizard.children.length);
+    this.#displayStep(wizard, index + 1);
   }
 
   back() {
     const wizard = document.getElementById('easy-install-wizard');
     const index = wizard.getSelectedStepIndex();
-
-    const previousStep = Array.from(wizard.children)[index - 1];
-    previousStep.selected = true;
-    previousStep.disabled = false;
-
-    const currentStep = Array.from(wizard.children)[index];
-    currentStep.selected = false;
-    currentStep.disabled = true;
-
-    this.#setButtonVisibility(index - 1, wizard.children.length);
+    this.#displayStep(wizard, index - 1);
   }
 
   install() {
@@ -161,7 +143,7 @@ export default class EasyInstallWizard extends LitElement {
   }
 
   #fetchExtensionId(extensionInstallUrl) {
-    const match = extensionInstallUrl.match(/\/extension\/([^\/]+)/);
+    const match = extensionInstallUrl.match(/\/extension\/([^/]+)/);
     return match ? match[1] : null;
   }
 

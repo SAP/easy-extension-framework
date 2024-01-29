@@ -3,6 +3,9 @@
  */
 package com.sap.cx.boosters.easy.core.extension.converter;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.ExtensionDependencyType;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
@@ -74,6 +77,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         setEasyVersion(source, prototype);
         setRevision(source, prototype);
         setHash(source, prototype);
+        setInstallConfiguration(source, prototype);
     }
 
     private void setHash(EasyExtension source, EasyExtensionModel prototype) {
@@ -143,6 +147,17 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
     }
 
+    private void setInstallConfiguration(final EasyExtension source, final EasyExtensionModel prototype) {
+       if(null != source.getInstallConfiguration()) {
+          final ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+          try {
+         	 prototype.setInstallConfiguration(ow.writeValueAsString(source.getInstallConfiguration()));
+          } catch (final JsonProcessingException e){
+         	 LOG.error("Couldn't convert install configuration into json '{}'", source.getId(), e);
+          }
+   	 }
+    }
+    
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
