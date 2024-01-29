@@ -128,11 +128,6 @@ export default class RepoExt extends LitElement {
     logsDialog.close();
   }
 
-  closeInstallDialog() {
-    let installDialog = document.getElementById('ext-install-dialog-' + this.repoCode);
-    installDialog.close();
-  }
-
   createRenderRoot() {
     return this;
   }
@@ -203,6 +198,7 @@ export default class RepoExt extends LitElement {
         .disabled=${ext.orphaned || ext.revision.installed === ext.revision.available}
         design="${ext.installed ? 'Emphasized' : 'Positive'}"
         data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
+        data-install-configuration="${ext.installConfiguration}"
       >
       </ui5-button>
     `;
@@ -394,19 +390,24 @@ export default class RepoExt extends LitElement {
 
   openInstallDialog(event) {
     const button = event.target;
-    const actionUrl = button.getAttribute('data-url');
+    const installConfiguration = button.getAttribute('data-install-configuration');
 
-    document.dispatchEvent(
-      new CustomEvent('easy-installwizard-open', {
-        detail: {
-          extensions: this.extensions,
-          repoCode: this.repoCode,
-          actionUrl: actionUrl,
-          action: this.performAction,
-          bind: this,
-        },
-      })
-    );
+    if (installConfiguration) {
+      const actionUrl = button.getAttribute('data-url');
+      document.dispatchEvent(
+        new CustomEvent('easy-installwizard-open', {
+          detail: {
+            extensions: this.extensions,
+            repoCode: this.repoCode,
+            actionUrl: actionUrl,
+            action: this.performAction,
+            bind: this,
+          },
+        })
+      );
+    } else {
+      this.performAction(event);
+    }
   }
 
   formatLogs(eventLogJSONData) {
