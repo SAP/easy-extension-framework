@@ -21,7 +21,7 @@
     <bean id="easyPlatformFacadeStrategyHandleCache"
           class="com.sap.cx.boosters.easytype.backoffice.dataaccess.facades.common.EasyPlatformFacadeStrategyHandleCache">
         <property name="typeService" ref="typeService"/>
-        <property name="configurationService" ref="configurationService"/>
+        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
     </bean>
 
 </beans>

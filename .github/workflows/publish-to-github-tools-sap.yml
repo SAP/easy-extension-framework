@@ -7,6 +7,7 @@ on:
       - v0.1
       - v0.2
       - v0.3
+      - aa-2312-wip
 jobs:
   publish:
     runs-on:  ubuntu-latest

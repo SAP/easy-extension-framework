@@ -18,7 +18,7 @@ public class EasyTypeSystemLocalizationHelper extends DefaultTypeSystemLocalizat
 
     @Override
     protected Map<Locale, String> findAttributeLocalization(AttributeDescriptorModel attributeDescriptor, String attributeName) {
-        if (easyTypesRegistry.getEasyTypes().contains(attributeDescriptor.getEnclosingType().getCode())) {
+        if (easyTypesRegistry.getEasyTypes().keySet().contains(attributeDescriptor.getEnclosingType().getCode())) {
             Map<Locale, String> attributeLocalization = new HashMap<>();
             this.loadLocalesMap().forEach((key, value) -> attributeLocalization.put(value,
                     attributeDescriptor.getProperty(attributeName,
