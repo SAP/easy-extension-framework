@@ -4,6 +4,8 @@
 
 package com.sap.cx.boosters.easytype.service;
 
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+
 /**
  * The interface Easy type service.
  */

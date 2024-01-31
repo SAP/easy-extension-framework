@@ -23,11 +23,13 @@ import javax.annotation.Resource;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.TABLE_NAME;
+import static org.hibernate.validator.internal.util.Contracts.assertNotEmpty;
 import static org.junit.Assert.assertNotNull;
 
 /**
@@ -99,6 +101,20 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
      * Test generate ddl for attribute.
      */
     @Test
+    public void testExtractMetadata(){
+        var database = easyPersistenceUtil.getPlatform().readModelFromDatabase(null);
+        var tables = Arrays.stream(database.getTables()).toList();
+        LOG.info("####################################");
+        LOG.info("Table List:");
+        tables.forEach(t -> System.out.println(t.getName()));
+        LOG.info("####################################");
+        assertNotNull(tables);
+    }
+
+    /**
+     * Test generate ddl for attribute.
+     */
+    @Test
     public void testGenerateDDLForAttribute(){
 
         Column column = easyPersistenceUtil.createColumn("testColumn",
@@ -106,7 +122,7 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
         Column localizedColumn = easyPersistenceUtil.createColumn("testLocalizedColumn",
                 easyPersistenceUtil.getColumnTypeForPersistenceType("HYBRIS.PK"), true, false);
 
-        String sqlStatement =  easySQLGenerator.generateDDLForAttribute("junit_genericitems", "junit_genericitemslp",
+        String sqlStatement =  easySQLGenerator.generateDDLForAttribute("junit_products", "junit_productslp",
                 Collections.singletonList(column), Collections.singletonList(localizedColumn));
         LOG.info("####################################");
         LOG.info("Alter Table DDL SQL Statement is : {}", sqlStatement);
