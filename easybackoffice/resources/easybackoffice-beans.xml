@@ -8,6 +8,12 @@
 
 <beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
 
+    <enum class="com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventStatus">
+        <value>RUNNING</value>
+        <value>FAILED</value>
+        <value>SUCCESSFUL</value>
+    </enum>
+
     <enum class="com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType">
         <value>RESET</value>
         <value>UPDATE</value>
@@ -16,7 +22,9 @@
     <bean type="event" class="com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent">
         <property name="configurationPath" type="String"/>
         <property name="easyExtensionId" type="String"/>
+        <property name="easyLocalEventId" type="String"/>
         <property name="eventType" type="com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType"/>
+        <property name="status" type="com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventStatus"/>
     </bean>
 
 </beans>

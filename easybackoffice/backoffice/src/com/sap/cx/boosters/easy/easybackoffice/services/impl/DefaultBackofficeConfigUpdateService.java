@@ -10,7 +10,11 @@ import com.hybris.cockpitng.core.config.CockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.DefaultCockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.jaxb.Config;
 import com.hybris.cockpitng.core.config.impl.jaxb.Context;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
+import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
+import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventStatus;
 import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
 import com.sap.cx.boosters.easy.easybackoffice.labels.EasyResourcesLabelLocator;
 import com.sap.cx.boosters.easy.easybackoffice.services.BackofficeConfigUpdateService;
@@ -25,6 +29,9 @@ import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamException;
+
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -50,6 +57,10 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     private CockpitConfigurationService cockpitConfigurationService;
 
     private AbstractBackofficeEventListener<BackofficeConfigurationUpdateEvent> backofficeConfigurationUpdateEventListener;
+    
+    private GenericDao<EasyLocalEventModel> easyLocalEventGenericDao;
+    
+    private EasyLogger easyLogger;
 
     @Override
     public Config parseConfiguration(String configString) {
@@ -60,8 +71,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
         try {
             return parseConfigFromXml(configString);
         } catch (JAXBException | XMLStreamException exception) {
-            LOG.error("Couldn't parse the configuration.", exception);
-            return null;
+      	  	throw new IllegalArgumentException("Couldn't parse the configuration", exception);
         }
     }
 
@@ -176,7 +186,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                 if (this.updateConfiguration(Files.readString(Path.of(configurationPath)))) {
                     LOG.debug("Backoffice configuration update is processed...");
                 } else {
-                    LOG.warn("Backoffice configuration update could not be processed...");
+                    throw new IllegalStateException("Backoffice configuration update could not be processed...");
                 }
                 registerLabelLocator(event);
             } else if (event.getEventType() == BackofficeConfigurationEventType.RESET) {
@@ -184,13 +194,17 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
             } else {
                 throw new UnsupportedOperationException("Unknown event type: " + event.getEventType());
             }
-
-        } catch (CockpitConfigurationException | IOException e) {
-            LOG.error("Error occurred while updating backoffice configurations.", e);
+            event.setStatus(BackofficeConfigurationEventStatus.SUCCESSFUL);
+        } catch (final Exception e) {
+      	  final EasyLocalEventModel easyLocalEvent = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, event.getEasyLocalEventId())).get(0);
+      	  final EasyExtensionTaskType taskType = event.getEventType() == BackofficeConfigurationEventType.RESET 
+      			  ? EasyExtensionTaskType.BACKOFFICECONFIGUNINSTALL : EasyExtensionTaskType.BACKOFFICECONFIGUPDATE;
+      	  easyLogger.logError(easyLocalEvent, taskType, e); 
+      	  event.setStatus(BackofficeConfigurationEventStatus.FAILED);
         }
     }
 
-    private void registerLabelLocator(BackofficeConfigurationUpdateEvent event) {
+    private void registerLabelLocator(BackofficeConfigurationUpdateEvent event) throws IOException {
         try (Stream<Path> pathStream = Files.list(Path.of(event.getConfigurationPath()).getParent())) {
             pathStream.filter(Files::isDirectory).filter(path -> LABELS.equals(path.getFileName().toString())).forEach(path -> {
                 LOG.debug("Registering label locator for for easy extension id '{}'", event.getEasyExtensionId());
@@ -208,11 +222,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                 easyExtensionResourceLocators.putIfAbsent(path, labelLocator);
                 LOG.debug("Registered label locator for for easy extension id '{}'", event.getEasyExtensionId());
             });
-        } catch (IOException e) {
-            LOG.error("Error occurred while registering backoffice labels locator for easy extension id '{}'",
-                    event.getEasyExtensionId(), e);
         }
-
     }
 
     /**
@@ -228,7 +238,15 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
         this.backofficeConfigurationUpdateEventListener = backofficeConfigurationUpdateEventListener;
     }
 
-    @Override
+    public void setEasyLocalEventGenericDao(final GenericDao<EasyLocalEventModel> easyLocalEventGenericDao) {
+   	 this.easyLocalEventGenericDao = easyLocalEventGenericDao;
+    }
+
+    public void setEasyLogger(final EasyLogger easyLogger) {
+   	 this.easyLogger = easyLogger;
+    }
+
+	@Override
     public void afterPropertiesSet() {
         LOG.debug("Registering callback for backoffice configuration update ... ");
         this.backofficeConfigurationUpdateEventListener.registerCallback(this::listenEvent);
