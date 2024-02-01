@@ -6,7 +6,7 @@ As deploying code in production could be dangerous if executed by an unauthorise
 You need to add the repository checksum hash as a SAP Commerce Cloud Portal property. The checksum validation can be enabled by adding the following cloud portal property in `hac_common` service of your environment:
 
 ```Generic
-    easy.checkhash.repository.enabled= true
+    easy.checkhash.repository.enabled = true
 
 ``` 
 

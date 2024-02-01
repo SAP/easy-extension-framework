@@ -4,9 +4,21 @@
 
 package com.sap.cx.boosters.easytype.service.types.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
+import com.sap.cx.boosters.easytype.collections.data.Collection;
+import com.sap.cx.boosters.easytype.enums.data.EnumType;
+import com.sap.cx.boosters.easytype.items.data.ItemType;
+import com.sap.cx.boosters.easytype.map.data.MapType;
+import com.sap.cx.boosters.easytype.relations.data.Relation;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
-import org.apache.commons.collections.CollectionUtils;
+import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
+import de.hybris.platform.core.model.type.CollectionTypeModel;
+import de.hybris.platform.core.model.type.ComposedTypeModel;
+import de.hybris.platform.core.model.type.MapTypeModel;
+import de.hybris.platform.core.model.type.RelationMetaTypeModel;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -16,92 +28,85 @@ import org.slf4j.LoggerFactory;
 
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * The type Easy type service.
  */
 public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
+
     private static final Logger LOG = LoggerFactory.getLogger(EasyTypeSystemServiceImpl.class);
 
-    private EasyTypeService easyEnumService;
+    private static final String ENUM_TYPES = "enumtypes";
 
-    private EasyTypeService easyCollectionService;
+    private static final String COLLECTION_TYPES = "collectiontypes";
 
-    private EasyTypeService easyItemTypeService;
+    private static final String MAP_TYPES = "maptypes";
 
-    private EasyTypeService easyMapTypeService;
+    private static final String ITEM_TYPES = "itemtypes";
 
-    private EasyTypeService easyRelationsService;
+    private static final String RELATIONS = "relations";
+
+    private EasyTypeService<EnumType, EnumerationMetaTypeModel> easyEnumService;
+
+    private EasyTypeService<Collection, CollectionTypeModel> easyCollectionService;
+
+    private EasyTypeService<ItemType, ComposedTypeModel> easyItemTypeService;
+
+    private EasyTypeService<MapType, MapTypeModel> easyMapTypeService;
+
+    private EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService;
 
 
     @Override
     public void createOrUpdateEasyTypes(String itemDefinitionsLocation) {
-
-        JSONObject definitions;
         JSONParser jsonParser = new JSONParser();
         try (var reader = new FileReader(itemDefinitionsLocation)) {
-            definitions = (JSONObject) jsonParser.parse(reader);
-
-            JSONArray enumTypes = (JSONArray) definitions.get("enumtypes");
-            JSONArray collectionTypes = (JSONArray) definitions.get("collectiontypes");
-            JSONArray mapTypes = (JSONArray) definitions.get("maptypes");
-            JSONArray easyItemTypes = (JSONArray) definitions.get("itemtypes");
-            JSONArray relations = (JSONArray) definitions.get("relations");
-
-            if (CollectionUtils.isNotEmpty(enumTypes)) {
-                enumTypes.forEach(easyEnumService::createOrUpdate);
-            }
-            if (CollectionUtils.isNotEmpty(collectionTypes)) {
-                collectionTypes.forEach(easyCollectionService::createOrUpdate);
-            }
-            if (CollectionUtils.isNotEmpty(mapTypes)) {
-                mapTypes.forEach(easyMapTypeService::createOrUpdate);
-            }
-            if (CollectionUtils.isNotEmpty(easyItemTypes)) {
-                easyItemTypes.forEach(easyItemTypeService::createOrUpdate);
-            }
-            if (CollectionUtils.isNotEmpty(relations)) {
-                relations.forEach(easyRelationsService::createOrUpdate);
-            }
-
+            JSONObject definitions = (JSONObject) jsonParser.parse(reader);
+            this.<EnumType>parseTypes(definitions, ENUM_TYPES, EnumType.class).forEach(easyEnumService::createOrUpdate);
+            this.<Collection>parseTypes(definitions, COLLECTION_TYPES, Collection.class).forEach(easyCollectionService::createOrUpdate);
+            this.<MapType>parseTypes(definitions, MAP_TYPES, MapType.class).forEach(easyMapTypeService::createOrUpdate);
+            this.<ItemType>parseTypes(definitions, ITEM_TYPES, ItemType.class).forEach(easyItemTypeService::createOrUpdate);
+            this.<Relation>parseTypes(definitions, RELATIONS, Relation.class).forEach(easyRelationsService::createOrUpdate);
         } catch (IOException | ParseException e) {
             LOG.error("Error occurred", e);
         }
-
     }
 
-    /**
-     * Sets easy item type service.
-     *
-     * @param easyItemTypeService the easy item type service
-     */
-    public void setEasyItemTypeService(EasyTypeService easyItemTypeService) {
-        this.easyItemTypeService = easyItemTypeService;
+    private <T> List<T> parseTypes(JSONObject definition, String definitionType, Class<?> definitionClass) {
+        if (definition.containsKey(definitionType)) {
+            JSONArray easyItemTypes = (JSONArray) definition.get(definitionType);
+            if (!easyItemTypes.isEmpty()) {
+                ObjectMapper mapper = new ObjectMapper();
+                try {
+                    return mapper.readValue(easyItemTypes.toJSONString(), mapper.getTypeFactory().constructParametricType(ArrayList.class, definitionClass));
+                } catch (JsonProcessingException exception) {
+                    throw new EasySystemException(String.format("Failed to parse [%s] from easytype.json ", definitionType), exception);
+                }
+            }
+        }
+        return Collections.emptyList();
     }
 
-    /**
-     * Sets easy enum service.
-     *
-     * @param easyEnumService the easy enum service
-     */
-    public void setEasyEnumService(EasyTypeService easyEnumService) {
+    public void setEasyEnumService(EasyTypeService<EnumType, EnumerationMetaTypeModel> easyEnumService) {
         this.easyEnumService = easyEnumService;
     }
 
-    /**
-     * Sets easy collection service.
-     *
-     * @param easyCollectionService the easy collection service
-     */
-    public void setEasyCollectionService(EasyTypeService easyCollectionService) {
+    public void setEasyCollectionService(EasyTypeService<Collection, CollectionTypeModel> easyCollectionService) {
         this.easyCollectionService = easyCollectionService;
     }
 
-    public void setEasyMapTypeService(EasyTypeService easyMapTypeService) {
+    public void setEasyItemTypeService(EasyTypeService<ItemType, ComposedTypeModel> easyItemTypeService) {
+        this.easyItemTypeService = easyItemTypeService;
+    }
+
+    public void setEasyMapTypeService(EasyTypeService<MapType, MapTypeModel> easyMapTypeService) {
         this.easyMapTypeService = easyMapTypeService;
     }
 
-    public void setEasyRelationsService(EasyTypeService easyRelationsService) {
+    public void setEasyRelationsService(EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService) {
         this.easyRelationsService = easyRelationsService;
     }
 }

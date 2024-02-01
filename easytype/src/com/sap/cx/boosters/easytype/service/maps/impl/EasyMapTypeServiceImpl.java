@@ -5,20 +5,17 @@
 package com.sap.cx.boosters.easytype.service.maps.impl;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
+import com.sap.cx.boosters.easytype.map.data.MapType;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import de.hybris.platform.core.model.type.MapTypeModel;
-import de.hybris.platform.core.model.type.TypeManagerManagedModel;
-import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class EasyMapTypeServiceImpl implements EasyTypeService {
+public class EasyMapTypeServiceImpl implements EasyTypeService<MapType, MapTypeModel> {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyMapTypeServiceImpl.class);
 
@@ -29,34 +26,34 @@ public class EasyMapTypeServiceImpl implements EasyTypeService {
     private CommonI18NService commonI18NService;
 
     @Override
-    public void createOrUpdate(Object object) {
-        JSONObject mapTypeJSON = (JSONObject) object;
-        String mapTypeCode = mapTypeJSON.get(TypeModel.CODE).toString();
+    public MapTypeModel createOrUpdate(MapType definition) {
+        String mapTypeCode = definition.getCode();
+        MapTypeModel mapTypeToReturn;
         try {
-            typeService.getTypeForCode(mapTypeCode);
+            mapTypeToReturn = (MapTypeModel) typeService.getTypeForCode(mapTypeCode);
             LOG.info("A map type with code '{}' already exists, ignoring creation...", mapTypeCode);
         } catch (UnknownIdentifierException exception) {
             LOG.debug("No existing map type found with code '{}', creating new ...", mapTypeCode);
             MapTypeModel mapType = modelService.create(MapTypeModel.class);
             mapType.setCode(mapTypeCode);
-            JSONArray names = (JSONArray) mapTypeJSON.get(TypeManagerManagedModel.NAME);
-            names.forEach(nameObject -> {
-                JSONObject nameJSONObject = (JSONObject) nameObject;
-                mapType.setName(nameJSONObject.get(EasytypeConstants.VALUE).toString(),
-                        commonI18NService.getLocaleForIsoCode(nameJSONObject.get(EasytypeConstants.LANG).toString()));
-                mapType.setDescription(nameJSONObject.get(EasytypeConstants.VALUE).toString(),
-                        commonI18NService.getLocaleForIsoCode(nameJSONObject.get(EasytypeConstants.LANG).toString()));
+            definition.getName().forEach(config -> {
+                mapType.setName(config.getValue(),
+                        commonI18NService.getLocaleForIsoCode(config.getLang()));
+                mapType.setDescription(config.getValue(),
+                        commonI18NService.getLocaleForIsoCode(config.getLang()));
             });
 
-            mapType.setArgumentType(typeService.getTypeForCode(mapTypeJSON.get(MapTypeModel.ARGUMENTTYPE).toString()));
-            mapType.setReturntype(typeService.getTypeForCode(mapTypeJSON.get(MapTypeModel.RETURNTYPE).toString()));
+            mapType.setArgumentType(typeService.getTypeForCode(definition.getArgumentType()));
+            mapType.setReturntype(typeService.getTypeForCode(definition.getReturntype()));
             mapType.setExtensionName(EasytypeConstants.EXTENSIONNAME);
             mapType.setAutocreate(true);
             mapType.setGenerate(false);
 
             modelService.save(mapType);
+            mapTypeToReturn = mapType;
             LOG.info("Map type '{}'  created...", mapTypeCode);
         }
+        return mapTypeToReturn;
     }
 
     public void setModelService(ModelService modelService) {

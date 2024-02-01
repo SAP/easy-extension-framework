@@ -4,25 +4,22 @@
 
 package com.sap.cx.boosters.easytype.service.collection.impl;
 
+import com.sap.cx.boosters.easytype.collections.data.Collection;
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import de.hybris.platform.core.enums.TypeOfCollectionEnum;
 import de.hybris.platform.core.model.type.CollectionTypeModel;
-import de.hybris.platform.core.model.type.TypeManagerManagedModel;
-import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * The type Easy collection service.
  */
-public class EasyCollectionServiceImpl implements EasyTypeService {
+public class EasyCollectionServiceImpl implements EasyTypeService<Collection, CollectionTypeModel> {
     private static final Logger LOG = LoggerFactory.getLogger(EasyCollectionServiceImpl.class);
 
     private ModelService modelService;
@@ -32,35 +29,32 @@ public class EasyCollectionServiceImpl implements EasyTypeService {
     private CommonI18NService commonI18NService;
 
     @Override
-    public void createOrUpdate(Object object) {
-        JSONObject collectionTypeJSON = (JSONObject) object;
-        String collectionTypeCode = collectionTypeJSON.get(TypeModel.CODE).toString();
-
+    public CollectionTypeModel createOrUpdate(Collection collection) {
         try {
-            typeService.getTypeForCode(collectionTypeCode);
-            LOG.info("A collection with code '{}' already exists, ignoring creation...", collectionTypeCode);
+            var collectionType = typeService.getTypeForCode(collection.getCode());
+            LOG.info("A collection with code '{}' already exists, ignoring creation...", collection.getCode());
+            return (CollectionTypeModel) collectionType;
         } catch (UnknownIdentifierException exception) {
-            LOG.debug("No existing collection found with code '{}', creating new ...", collectionTypeCode);
+            LOG.debug("No existing collection found with code '{}', creating new ...", collection.getCode());
             CollectionTypeModel collectionType = modelService.create(CollectionTypeModel.class);
-            collectionType.setCode(collectionTypeCode);
-            JSONArray names = (JSONArray) collectionTypeJSON.get(TypeManagerManagedModel.NAME);
-            names.forEach(nameObject -> {
-                JSONObject nameJSONObject = (JSONObject) nameObject;
-                collectionType.setName(nameJSONObject.get(EasytypeConstants.VALUE).toString(),
-                        commonI18NService.getLocaleForIsoCode(nameJSONObject.get(EasytypeConstants.LANG).toString()));
-                collectionType.setDescription(nameJSONObject.get(EasytypeConstants.VALUE).toString(),
-                        commonI18NService.getLocaleForIsoCode(nameJSONObject.get(EasytypeConstants.LANG).toString()));
+            collectionType.setCode(collection.getCode());
+            collection.getName().forEach(config -> {
+                collectionType.setName(config.getValue(),
+                        commonI18NService.getLocaleForIsoCode(config.getLang()));
+                collectionType.setDescription(config.getValue(),
+                        commonI18NService.getLocaleForIsoCode(config.getLang()));
             });
 
-            collectionType.setElementType(typeService.getTypeForCode(collectionTypeJSON.get(CollectionTypeModel.ELEMENTTYPE).toString()));
+            collectionType.setElementType(typeService.getTypeForCode(collection.getElementType()));
 
-            collectionType.setTypeOfCollection(TypeOfCollectionEnum.valueOf(collectionTypeJSON.get(CollectionTypeModel.TYPEOFCOLLECTION).toString().toUpperCase()));
+            collectionType.setTypeOfCollection(TypeOfCollectionEnum.valueOf(collection.getTypeOfCollection().toUpperCase()));
             collectionType.setExtensionName(EasytypeConstants.EXTENSIONNAME);
             collectionType.setAutocreate(true);
             collectionType.setGenerate(false);
 
             modelService.save(collectionType);
-            LOG.info("Collection '{}'  created...", collectionTypeCode);
+            LOG.info("Collection '{}'  created...", collection.getCode());
+            return collectionType;
         }
     }
 
