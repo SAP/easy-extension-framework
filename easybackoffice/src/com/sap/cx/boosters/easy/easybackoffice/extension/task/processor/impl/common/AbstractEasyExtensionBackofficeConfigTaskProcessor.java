@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.common;
 
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -49,7 +50,7 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing backoffice configuration update task for extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
         LOG.debug("Initializing backoffice configuration update for extension '{}'", extension.getName());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Initializing backoffice configuration update for extension '%s'", extension.getName()));
-        var backofficeDirectory = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EASY_BACKOFFICE_CONFIG_DIR);
+        var backofficeDirectory = getBackofficeDirectory(task, extension);
 
         if (!Files.exists(backofficeDirectory)) {
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), "No backoffice directory exists in the easy extension to update backoffice configuration. Skipping...");
@@ -85,6 +86,17 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
         LOG.info("Executed backoffice configuration update task for extension '{}' and repository '{}'",  extension.getId(), repository.getCode());
     }
 
+    protected Path getBackofficeDirectory(final EasyExtensionTaskModel task, final EasyExtensionModel extension) {
+   	 String extensionDirectory;
+   	 if(getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION){
+   		 extensionDirectory = getEasyHelper().getAvailableVersionDirectory(extension);
+   	 } else {
+   		 extensionDirectory = getEasyHelper().getInstallationDirectory(extension);
+   	 }
+   	    	 
+   	 return Paths.get(extensionDirectory, extension.getGroovyMainPath().replace("groovy", "resources"), EASY_BACKOFFICE_CONFIG_DIR);
+    }
+    
     protected boolean hasBackofficeExtension() {
    	 return ExtensionManager.getInstance().getExtensionNames().stream().anyMatch(EASY_BACKOFFICE_CONFIG_DIR::equals);
     }
