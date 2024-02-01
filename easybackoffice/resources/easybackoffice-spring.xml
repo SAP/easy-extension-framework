@@ -41,7 +41,7 @@
     </bean>
 
     <util:list id="easyExtensionBackofficeConfigUninstallTaskProcessors">
-        <ref bean="easyExtensionBackofficeConfigUpdateTaskProcessor"/>
+        <ref bean="easyExtensionBackofficeConfigUninstallTaskProcessor"/>
     </util:list>
     <util:constant id="easyBackofficeConfigUninstallTask"
                    static-field="com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType.BACKOFFICECONFIGUNINSTALL"/>
