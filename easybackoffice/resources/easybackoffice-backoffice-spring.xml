@@ -49,6 +49,8 @@
           scope="singleton" lazy-init="false">
         <property name="cockpitConfigurationService" ref="cockpitConfigurationService"/>
         <property name="backofficeConfigurationUpdateEventListener" ref="backofficeConfigurationUpdateEventListener"/>
+        <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
+        <property name="easyLogger" ref="easyLogger"/>
     </bean>
 
 </beans>

@@ -14,7 +14,7 @@ public class EasyExtensionBackofficeConfigUpdateTaskProcessor extends AbstractEa
 
 
     @Override
-    public void processTask(EasyExtensionTaskModel task) {
+    protected void processTaskForBackoffice(EasyExtensionTaskModel task) {
         initBackofficeConfigUpdate(task, getExtension(task));
     }
 
