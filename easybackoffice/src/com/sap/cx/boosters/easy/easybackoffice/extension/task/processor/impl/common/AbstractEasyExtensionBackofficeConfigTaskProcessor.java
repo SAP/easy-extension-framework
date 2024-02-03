@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.common;
 
+import com.hybris.backoffice.constants.BackofficeConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
@@ -10,9 +11,11 @@ import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpd
 import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventStatus;
 import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
 
-import de.hybris.platform.jalo.extension.ExtensionManager;
+import de.hybris.platform.hac.facade.HacExtensionsFacade;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.EventService;
+
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,17 +30,17 @@ import java.util.stream.Stream;
 public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends AbstractEasyExtensionTaskProcessor {
     private static final Logger LOG = LoggerFactory.getLogger(AbstractEasyExtensionBackofficeConfigTaskProcessor.class);
 
-    private static final String EASY_BACKOFFICE_CONFIG_DIR = "backoffice";
-
     protected EventService eventService;
 
     protected ConfigurationService configurationService;
+    
+    protected HacExtensionsFacade hacExtensionsFacade;
 
     protected abstract void processTaskForBackoffice(EasyExtensionTaskModel task);
     
     @Override
     public void processTask(EasyExtensionTaskModel task) {
-   	 if(hasBackofficeExtension()) {
+   	 if(isBackofficeContextAvailable()) {
    		 processTaskForBackoffice(task);
    	 } else {
    		 getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), "This node has no backoffice extension");
@@ -94,11 +97,14 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
    		 extensionDirectory = getEasyHelper().getInstallationDirectory(extension);
    	 }
    	    	 
-   	 return Paths.get(extensionDirectory, extension.getGroovyMainPath().replace("groovy", "resources"), EASY_BACKOFFICE_CONFIG_DIR);
+   	 return Paths.get(extensionDirectory, extension.getGroovyMainPath().replace("groovy", "resources"), BackofficeConstants.EXTENSIONNAME);
     }
     
-    protected boolean hasBackofficeExtension() {
-   	 return ExtensionManager.getInstance().getExtensionNames().stream().anyMatch(EASY_BACKOFFICE_CONFIG_DIR::equals);
+    protected boolean isBackofficeContextAvailable() {
+   	 return hacExtensionsFacade.getTenantSpecificExtensions().stream()
+				 .filter(extension -> extension.getName().equals(BackofficeConstants.EXTENSIONNAME)).findFirst()
+				 .map(extension -> (Boolean) StringUtils.isNotBlank(hacExtensionsFacade.getWebrootForExtension(extension)))
+				 .orElse(Boolean.valueOf(false));
     }
     
     protected void waitForBackofficeConfigurationEvents(final EasyExtensionTaskModel task, final List<BackofficeConfigurationUpdateEvent> backofficeConfigurationEvents) {
@@ -138,4 +144,8 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
+    
+    public void setHacExtensionsFacade(final HacExtensionsFacade hacExtensionsFacade) {
+       this.hacExtensionsFacade = hacExtensionsFacade;
+   }
 }
