@@ -19,6 +19,7 @@
     <bean id="abstractEasyExtensionBackofficeConfigTaskProcessor" class="com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.common.AbstractEasyExtensionBackofficeConfigTaskProcessor" abstract="true" parent="abstractEasyExtensionTaskProcessor">
         <property name="eventService" ref="eventService"/>
         <property name="configurationService" ref="configurationService"/>
+        <property name="hacExtensionsFacade" ref="hacExtensionsFacade"/>
     </bean>
 
     <bean id="easyExtensionBackofficeConfigUpdateTaskProcessor"
