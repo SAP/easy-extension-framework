@@ -2,17 +2,21 @@ INSERT_UPDATE EasyLocalRepository; code[unique = true]  ; name                 ;
 #% beforeEach: line.put(3, de.hybris.platform.util.Utilities.getPlatformConfig().getExtensionInfo("easycore").getExtensionDirectory().getAbsolutePath() + "/resources/easycore/test/repository/providers/local" + line.get(3))
                                  ; easy-test-repository ; Easy Test Repository ; /localrepository ; /easytestrepository
 
-INSERT_UPDATE EasyExtension; groupId[unique = true]; id[unique = true]; repository(code)[unique = true]; name
-                           ; com.sap.cx.boosters.easy                 ; demo             ; easy-test-repository           ; Demo
+INSERT_UPDATE EasyExtension; groupId[unique = true]   ; id[unique = true]; repository(code)[unique = true]; name
+                           ; com.sap.cx.boosters.easy ; demo             ; easy-test-repository           ; Demo
 
 INSERT_UPDATE Employee; uid[unique = true]
                       ; test-user
 
-INSERT_UPDATE EasyEvent; code[unique = true]; repository(code)     ; extension(id, repository(code)); type(code)        ; start[dateformat = 'yyyy-MM-dd HH:mm:ss']; user(uid) ; masterNodeId; masterNodeType; startup
-                       ; T00001             ; easy-test-repository ; demo:easy-test-repository      ; INSTALL_EXTENSION ; 2023-10-12 14:00:00                      ; test-user ; 0           ; local         ; false
+INSERT_UPDATE EasyEvent; code[unique = true]; repository(code)     ; extension(id, repository(code)); type(code)          ; start[dateformat = 'yyyy-MM-dd HH:mm:ss']; user(uid) ; masterNodeId; masterNodeType; startup
+                       ; T00001             ; easy-test-repository ; demo:easy-test-repository      ; INSTALL_EXTENSION   ; 2023-10-12 14:00:00                      ; test-user ; 0           ; local         ; false
+                       ; T00002             ; easy-test-repository ; demo:easy-test-repository      ; INSTALL_EXTENSION   ; 2023-10-12 14:02:00                      ; test-user ; 0           ; local         ; false
+                       ; T00003             ; easy-test-repository ; demo:easy-test-repository      ; REINSTALL_EXTENSION ; 2023-10-12 14:04:00                      ; test-user ; 0           ; local         ; false
 
 INSERT_UPDATE EasyLocalEvent; code[unique = true]; globalEvent(code); start[dateformat = 'yyyy-MM-dd HH:mm:ss']; nodeId; nodeType
                             ; T00001-0           ; T00001           ; 2023-10-12 14:00:00                      ; 0     ; local
+                            ; T00002-0           ; T00002           ; 2023-10-12 14:02:00                      ; 0     ; local
+                            ; T00003-0           ; T00003           ; 2023-10-12 14:04:00                      ; 0     ; local
 
 INSERT_UPDATE EasyExtensionTask; localEvent(code)[unique = true]; type(code)[unique = true]
                                ; T00001-0                       ; EXTENSIONCOPY
@@ -21,3 +25,15 @@ INSERT_UPDATE EasyExtensionTask; localEvent(code)[unique = true]; type(code)[uni
                                ; T00001-0                       ; IMPEXIMPORT
                                ; T00001-0                       ; INITSCRIPT
                                ; T00001-0                       ; VERSIONUPDATE
+
+                               ; T00002-0                       ; EXTENSIONCOPY
+                               ; T00002-0                       ; LOADPROPERTIES
+                               ; T00002-0                       ; LOADBEANS
+                               ; T00002-0                       ; IMPEXIMPORT
+                               ; T00002-0                       ; INITSCRIPT
+                               ; T00002-0                       ; VERSIONUPDATE
+
+                               ; T00003-0                       ; LOADPROPERTIES
+                               ; T00003-0                       ; LOADBEANS
+                               ; T00003-0                       ; INITSCRIPT
+                               ; T00003-0                       ; VERSIONUPDATE
