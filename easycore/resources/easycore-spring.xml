@@ -755,8 +755,8 @@
         </entry>
         <entry key="#{T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).VERSIONUPDATE}">
             <util:list>
-                <ref bean="easyExtensionVersionUpdateTaskProcessor"/>
                 <ref bean="easyExtensionPriorityUpdateTaskProcessor"/>
+                <ref bean="easyExtensionVersionUpdateTaskProcessor"/>
                 <ref bean="easyExtensionCacheTaskProcessor"/>
             </util:list>
         </entry>
