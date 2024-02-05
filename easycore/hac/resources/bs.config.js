@@ -18,7 +18,9 @@ const A_DEMO_EXTENSION = {
     thumbnail: 'https://picsum.photos/200',
     description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
     lastEventStatus: "FAILED",
-    progressPercentage: "100"
+    progressPercentage: "100",
+    tags: [ 'super', 'demo' ],
+    authors: [ 'John Doe', 'Jane Doe' ]
 };
 
 const A_EASY_REST_EXTENSION = {
