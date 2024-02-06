@@ -1,0 +1,2 @@
+INSERT_UPDATE EasyRest; Name[unique = true]; Path; Method(code); 
+; InterceptorTest1; /service1/{path1}/test; GET;  
