@@ -64,7 +64,7 @@ export default class EasyInstallWizard extends LitElement {
   }
 
   #renderThumbnail() {
-    if (undefined != this.extension && undefined != this.extension.thumbnail) {
+    if (this.extension?.thumbnail) {
       return html` <div>
         <img width="320" height="240" alt="Easy Extension Image" src=${this.extension.thumbnail} />
       </div>`;
@@ -73,28 +73,32 @@ export default class EasyInstallWizard extends LitElement {
   }
 
   #renderTags() {
-    if (undefined != this.extension && undefined != this.extension.tags) {
-      return html` <div>${this.extension.tags.map((tag) => html`<ui5-badge color-scheme="10">${tag}</ui5-badge>`)}</div>`;
+    if (this.extension?.tags) {
+      return html`<div>${this.extension.tags.map((tag) => this.#renderTag(tag))}</div>`;
     }
     return html``;
   }
 
+  #renderTag(tag) {
+    return html`<ui5-badge color-scheme="10">${tag}</ui5-badge>`;
+  }
+
   #renderVersion() {
-    if (undefined != this.extension && undefined != this.extension.version) {
-      return html` <div style="padding-top: 5px;"><b>Version:</b> ${this.extension.version?.available}@${this.extension.revision?.available}</div>`;
+    if (this.extension?.version) {
+      return html`<div style="padding-top: 5px;"><b>Version:</b> ${this.extension.version?.available}@${this.extension.revision?.available}</div>`;
     }
     return html``;
   }
 
   #renderAuthors() {
-    if (undefined != this.extension && undefined != this.extension.authors) {
+    if (this.extension?.authors) {
       return html` <div style="padding-top: 5px;"><b>Author(s):</b> ${this.extension.authors?.join(', ')}</div>`;
     }
     return html``;
   }
 
   #renderDescription() {
-    if (undefined != this.extension && undefined != this.extension.description) {
+    if (this.extension?.description) {
       return html` <div style="padding-top: 15px;">
         <div>
           <b>Description:</b>

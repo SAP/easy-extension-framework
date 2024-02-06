@@ -3,6 +3,7 @@
  */
 
 import { html, LitElement, render } from 'lit';
+import '@ui5/webcomponents/dist/Input.js';
 import '@ui5/webcomponents/dist/Table';
 import '@ui5/webcomponents/dist/TableColumn';
 import '@ui5/webcomponents/dist/TableRow';
@@ -55,6 +56,7 @@ export default class RepoExt extends LitElement {
       extensions: { type: Array },
       repoCode: { type: String },
       busy: { type: Boolean },
+      filterValue: { type: String },
     };
   }
 
@@ -63,6 +65,7 @@ export default class RepoExt extends LitElement {
     this.extensions = [];
     this.repoCode = '';
     this.busy = false;
+    this.filterValue = '';
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -282,9 +285,10 @@ export default class RepoExt extends LitElement {
 
   render() {
     return html`
+      <ui5-input placeholder="Search an extension..." @change=${this.filterValueChanged}></ui5-input>
       <ui5-table class="ext-table" no-data-text="No Data" growing="Scroll" sticky-column-header>
         ${this.renderTableHeader()}
-        ${this.extensions.map(
+        ${this.extensions.filter(this.filterExtensions, this).map(
           (ext) => html` <ui5-table-row ui5-table-row>
             <ui5-table-cell>${this.renderThumbnail(ext)}</ui5-table-cell>
             <ui5-table-cell>${this.renderName(ext)}</ui5-table-cell>
@@ -621,6 +625,26 @@ export default class RepoExt extends LitElement {
         </ui5-tabcontainer>
       </ui5-tab>
     `;
+  }
+
+  filterExtensions(extension) {
+    let includeExtension = true;
+    if (this.filterValue != null && this.filterValue.length > 3) {
+      includeExtension = false;
+      if (
+        extension.name?.toLowerCase().includes(this.filterValue) ||
+        extension.description?.toLowerCase().includes(this.filterValue) ||
+        extension.tags?.some((tag) => tag.toLowerCase().includes(this.filterValue)) ||
+        extension.authors?.some((tag) => tag.toLowerCase().includes(this.filterValue))
+      ) {
+        includeExtension = true;
+      }
+    }
+    return includeExtension;
+  }
+
+  filterValueChanged(newFilterValue) {
+    this.filterValue = newFilterValue.target.value.toLowerCase();
   }
 }
 
