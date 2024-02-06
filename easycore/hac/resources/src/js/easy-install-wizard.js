@@ -17,32 +17,37 @@ export default class EasyInstallWizard extends LitElement {
     return this;
   }
 
+  static get properties() {
+    return {
+      extension: { type: Object },
+      installUrl: { type: String },
+      installMethod: { type: Object },
+    };
+  }
+
+  constructor() {
+    super();
+    this.extensions = undefined;
+    this.installUrl = undefined;
+    this.installMethod = undefined;
+  }
+
   render() {
     return html`
       <ui5-dialog header-heading="Wizard" id="easy-install-dialog">
         <ui5-wizard content-layout="SingleStep" id="easy-install-wizard">
-          <ui5-wizard-step icon="hint" title-text="Description" selected>  
-            <div class="container">
-              <div class="row">
-                <img id="easy-install-extensionimage" width="400" height="400" alt="Easy Extension Image" />
-              </div>
-              <div class="row">
-                <ui5-badge color-scheme="10">Tag 1</ui5-badge>
-                <ui5-badge color-scheme="10">Tag 2</ui5-badge>
-                <ui5-badge color-scheme="10">Tag 3</ui5-badge>
-              </div>
-              <div class="row">
-                <ui5-title id="easy-install-extensiontitle"></ui5-title>
-              </div>
-              <div class="row" id="easy-install-extensionversion"></div>               
-              <div class="row"><b>Author</b></div>
-              <div class="row">Author Name</div>
-              <div class="row"><b>Description</b></div>
-              <div class="row" id="easy-install-extensiondescription"></div>              
-            </div>
+          <ui5-wizard-step icon="hint" title-text="Description" selected>
+            ${this.#renderThumbnail()}
+            ${this.#renderTags()}
+            <div style="padding-top: 10px;"><ui5-title>${this.extension?.name}</ui5-title></div>
+            ${this.#renderVersion()}
+            ${this.#renderAuthors()}
+            ${this.#renderDescription()}
           </ui5-wizard-step>
           <ui5-wizard-step icon="save" title-text="Configuration" disabled>
-            <ui5-textarea id="easy-install-extensionconfiguration" placeholder="Enter Configuration" growing></ui5-textarea>
+            <ui5-textarea id="easy-install-extensionconfiguration" placeholder="Enter Configuration" growing
+              value="${this.extension?.installConfiguration != null ? JSON.stringify(this.extension.installConfiguration, null, '\t') : ''}">
+            </ui5-textarea>
           </ui5-wizard-step>
         </ui5-wizard>
         <ui5-bar id="footer" slot="footer" design="Footer">
@@ -50,37 +55,65 @@ export default class EasyInstallWizard extends LitElement {
           <ui5-button id="easy-install-nextbutton" design="Emphasized" slot="endContent" @click=${this.next.bind(this)}>Next</ui5-button>
           <ui5-button id="easy-install-installbutton" design="Emphasized" slot="endContent" @click=${this.install.bind(this)}>Install</ui5-button>
           <ui5-button id="id="easy-install-cancelbutton" design="Transparent" slot="endContent" @click=${this.close}>Cancel</ui5-button>
-          <button id="easy-install-installbuttoninternal" style="display:none;">Internal Install</button>
+          <button id="easy-install-installbuttoninternal" style="display:none;" data-url="${this.installUrl}" @click="${
+      this.installMethod
+    }">Internal Install</button>
         </ui5-bar>
       </ui5-dialog>
     `;
   }
 
+  #renderThumbnail() {
+    if (undefined != this.extension && undefined != this.extension.thumbnail) {
+      return html` <div>
+        <img width="320" height="240" alt="Easy Extension Image" src=${this.extension.thumbnail} />
+      </div>`;
+    }
+    return html``;
+  }
+
+  #renderTags() {
+    if (undefined != this.extension && undefined != this.extension.tags) {
+      return html` <div>${this.extension.tags.map((tag) => html`<ui5-badge color-scheme="10">${tag}</ui5-badge>`)}</div>`;
+    }
+    return html``;
+  }
+
+  #renderVersion() {
+    if (undefined != this.extension && undefined != this.extension.version) {
+      return html` <div style="padding-top: 5px;"><b>Version:</b> ${this.extension.version?.available}@${this.extension.revision?.available}</div>`;
+    }
+    return html``;
+  }
+
+  #renderAuthors() {
+    if (undefined != this.extension && undefined != this.extension.authors) {
+      return html` <div style="padding-top: 5px;"><b>Author(s):</b> ${this.extension.authors?.join(', ')}</div>`;
+    }
+    return html``;
+  }
+
+  #renderDescription() {
+    if (undefined != this.extension && undefined != this.extension.description) {
+      return html` <div style="padding-top: 15px;">
+        <div>
+          <b>Description:</b>
+          <div>
+            <div>${this.extension.description}</div>
+          </div>
+        </div>
+      </div>`;
+    }
+    return html``;
+  }
+
   open(event) {
     const eventDetail = event.detail;
-    const extensionId = this.#fetchExtensionId(eventDetail.actionUrl);
-    const extensionDetails = this.#fetchExtensionDetails(extensionId, eventDetail.extensions);
+    this.extension = this.#fetchExtension(eventDetail);
+    this.installUrl = eventDetail.actionUrl;
+    this.installMethod = eventDetail.action.bind(eventDetail.bind);
 
-    if (extensionDetails != null) {
-      const imageTag = document.getElementById('easy-install-extensionimage');
-      imageTag.src = extensionDetails.thumbnail;
-
-      const extensionTitle = document.getElementById('easy-install-extensiontitle');
-      extensionTitle.innerText = extensionDetails.name;
-
-      const extensionVersion = document.getElementById('easy-install-extensionversion');
-      extensionVersion.innerText = 'Version: ' + extensionDetails.version.available + '@' + extensionDetails.revision.available;
-
-      const extensionDescription = document.getElementById('easy-install-extensiondescription');
-      extensionDescription.innerText = extensionDetails.description;
-
-      const extensionConfiguration = document.getElementById('easy-install-extensionconfiguration');
-      extensionConfiguration.value = JSON.stringify(extensionDetails.installConfiguration, null, '\t');
-
-      const internalInstallButton = document.getElementById('easy-install-installbuttoninternal');
-      internalInstallButton.dataset.url = eventDetail.actionUrl;
-      internalInstallButton.onclick = eventDetail.action.bind(eventDetail.bind);
-
+    if (this.extension != null) {
       const wizard = document.getElementById('easy-install-wizard');
       this.#displayStep(wizard, 0);
 
@@ -142,15 +175,15 @@ export default class EasyInstallWizard extends LitElement {
     super.disconnectedCallback();
   }
 
-  #fetchExtensionId(extensionInstallUrl) {
-    const match = extensionInstallUrl.match(/\/extension\/([^/]+)/);
-    return match ? match[1] : null;
-  }
+  #fetchExtension(eventDetail) {
+    const match = eventDetail.actionUrl.match(/\/extension\/([^/]+)/);
+    if (match) {
+      const extensionId = match[1];
 
-  #fetchExtensionDetails(extensionId, extensions) {
-    for (const extension of extensions) {
-      if (extension.id === extensionId) {
-        return extension;
+      for (const extension of eventDetail.extensions) {
+        if (extension.id === extensionId) {
+          return extension;
+        }
       }
     }
 
