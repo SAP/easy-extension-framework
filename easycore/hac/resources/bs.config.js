@@ -493,7 +493,9 @@ const DF_RECENTLY_VIEWED_PRODUCTS_EXTENSION = {
         configTwo: false,
         configThree: "value",
         configFour: [1, 2, 3]
-    }
+    },
+    tags: [ 'Marketing', 'Upsell', 'Crosssell' ],
+    authors: [ 'John Doe', 'Jayne Doe' ]
 };
 
 const REPO_DF_EXTENSIONS = [
