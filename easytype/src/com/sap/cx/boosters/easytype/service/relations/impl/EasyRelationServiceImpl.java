@@ -4,28 +4,21 @@
 
 package com.sap.cx.boosters.easytype.service.relations.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.exception.EasySystemException;
-import com.sap.cx.boosters.easytype.collections.data.Collection;
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
+import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
 import com.sap.cx.boosters.easytype.relations.data.ElementType;
 import com.sap.cx.boosters.easytype.relations.data.Relation;
-import com.sap.cx.boosters.easytype.service.EasyTypeService;
+import com.sap.cx.boosters.easytype.service.AbstractEasyTypeService;
+import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.enums.RelationEndCardinalityEnum;
-import de.hybris.platform.core.model.link.LinkModel;
-import de.hybris.platform.core.model.type.CollectionTypeModel;
-import de.hybris.platform.core.model.type.RelationDescriptorModel;
+import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.core.model.type.RelationMetaTypeModel;
-import de.hybris.platform.jalo.link.Link;
+import de.hybris.platform.jalo.type.RelationDescriptor;
+import de.hybris.platform.jalo.type.TypeManager;
+import de.hybris.platform.servicelayer.exceptions.SystemException;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
-import de.hybris.platform.servicelayer.model.ModelService;
-import de.hybris.platform.servicelayer.search.FlexibleSearchService;
-import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.commons.lang.BooleanUtils;
-import org.apache.commons.lang.StringUtils;
-import org.json.simple.JSONArray;
+import org.apache.ddlutils.model.Column;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,7 +26,9 @@ import javax.validation.ValidationException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class EasyRelationServiceImpl implements EasyTypeService<Relation, RelationMetaTypeModel> {
+import static de.hybris.platform.jalo.type.AttributeDescriptor.*;
+
+public class EasyRelationServiceImpl extends AbstractEasyTypeService<Relation, RelationMetaTypeModel> {
 
     private static final String MANY = "many";
 
@@ -41,19 +36,20 @@ public class EasyRelationServiceImpl implements EasyTypeService<Relation, Relati
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyRelationServiceImpl.class);
 
-    private ModelService modelService;
-
-    private TypeService typeService;
-
-    private EasyTypeService<Collection, CollectionTypeModel> easyCollectionService;
-
     @Override
     public RelationMetaTypeModel createOrUpdate(Relation relation) {
         // Validate definition
         // Throw error, if there is no deployment table for m:n relation
+        if (null == relation.getSourceElement() || null == relation.getTargetElement()) {
+            throw new ValidationException(String.format("[%s] must have source and target elements defined. Failed to create this relation", relation.getCode()));
+        }
         String sourceCardinality = relation.getSourceElement().getCardinality();
         String targetCardinality = relation.getTargetElement().getCardinality();
-        if (MANY.equals(sourceCardinality) && MANY.equals(targetCardinality)) {
+        if (null == sourceCardinality || null == targetCardinality) {
+            throw new ValidationException(String.format("[%s] must have source and target cardinalities defined. Failed to create this relation", relation.getCode()));
+        }
+
+        if (MANY.equals(sourceCardinality) && MANY.equals(targetCardinality) && null == relation.getDeployment()) {
             throw new ValidationException(String.format("[%s] must have a deployment table defined. Failed to create this relation", relation.getCode()));
         }
         // Throw error, if source and target both have cardinality one
@@ -63,104 +59,128 @@ public class EasyRelationServiceImpl implements EasyTypeService<Relation, Relati
 
         // Create RelationMetaType (All cases)
         return createRelationMetaType(relation);
-        // Create Relation Feature Types (Collections) - All cases where cardinality is many
+    }
 
-        // Create Table (for m:n relations only)
 
-        // Create column(s)
-        // 1. For m:n relation: qualifier, sourcepk, targetpk,sequencenumber,rsequencenumber,aclts,propts in relation table
-        // 2. For m:1: create column in table of source type's table with name p_(lowercase of target's qualifier)
-        // 3. For 1:n: create column in table of target type's table with name p_(lowercase of source's qualifier)
+    private void createTable(Relation relation) {
+        if (MANY.equals(relation.getSourceElement().getCardinality()) && MANY.equals(relation.getTargetElement().getCardinality())) {
+            relation.setSuperType("de.hybris.platform.persistence.link.Link");
+            this.createDeployment(relation);
+        } else {
+            LOG.debug("No table creation required for 1:n or m:1 relations");
+        }
+
     }
 
     private RelationMetaTypeModel createRelationMetaType(Relation relation) {
-        RelationMetaTypeModel relationMetaTypeToReturn;
+        RelationMetaTypeModel relationMetaType;
         try {
-            relationMetaTypeToReturn = (RelationMetaTypeModel) typeService.getTypeForCode(relation.getCode());
+            relationMetaType = (RelationMetaTypeModel) typeService.getTypeForCode(relation.getCode());
             LOG.info("A relation with code '{}' already exists, ignoring creation...", relation.getCode());
         } catch (UnknownIdentifierException exception) {
-            LOG.info("No existing Item type found with code '{}', creating new ...", relation.getCode());
-            RelationMetaTypeModel relationMetaType = modelService.create(RelationMetaTypeModel.class);
-            relationMetaType.setCode(relation.getCode());
-            relationMetaType.setName(relation.getCode());
-            relationMetaType.setDescription(relation.getCode());
-            relationMetaType.setAutocreate(false);
-            relationMetaType.setJaloonly(false);
-            relationMetaType.setSuperType(typeService.getComposedTypeForCode(LinkModel._TYPECODE));
-            relationMetaType.setExtensionName(EasytypeConstants.EXTENSIONNAME);
-            relationMetaType.setLocalized(relation.isLocalized());
-            relationMetaType.setJaloclass(Link.class);
-            relationMetaType.setSingleton(false);
+            try {
+                LOG.info("No existing Item type found with code '{}', creating new ...", relation.getCode());
+                // Create ydeployments entry (for m:n relations only)
+                // Create Table (for m:n relations only)
 
-            relationMetaType.setSourceType(typeService.getComposedTypeForCode(relation.getSourceElement().getType()));
-            relationMetaType.setSourceTypeCardinality(RelationEndCardinalityEnum.valueOf(relation.getSourceElement().getCardinality()));
-            relationMetaType.setSourceNavigable(BooleanUtils.isNotFalse(relation.getSourceElement().getNavigable()));
+                this.createTable(relation);
 
-            // Create Relation Descriptor for Source
-            if (BooleanUtils.isNotFalse(relation.getTargetElement().getNavigable())) {
-                relationMetaType.setSourceAttribute(createRelationDescriptor(relation, true));
-                relationMetaType.setSourceTypeRole(relation.getSourceElement().getQualifier());
+                var typeManager = TypeManager.getInstance();
+                String sourceElementTypeCode = relation.getSourceElement().getType();
+                String targetElementTypeCode = relation.getTargetElement().getType();
+
+                String sourceQualifier = relation.getSourceElement().getQualifier();
+                String targetQualifier = relation.getTargetElement().getQualifier();
+
+                int sourceModifiers = getModifiersValue(relation.getSourceElement());
+                int targetModifiers = getModifiersValue(relation.getTargetElement());
+
+                // Create Source Relation Descriptor
+                RelationDescriptor sourceDescriptor = typeManager.createRelationAttribute(null, relation.getCode(), typeManager.getComposedType(targetElementTypeCode), sourceQualifier, typeManager.getComposedType(sourceElementTypeCode), sourceModifiers, relation.isLocalized());
+                // Create Target Relation Descriptor
+                RelationDescriptor targetDescriptor = typeManager.createRelationAttribute(null, relation.getCode(), typeManager.getComposedType(sourceElementTypeCode), targetQualifier, typeManager.getComposedType(targetElementTypeCode), targetModifiers, relation.isLocalized());
+                // Create Relation
+                typeManager.createRelationType(relation.getCode(), relation.isLocalized(), sourceDescriptor, targetDescriptor);
+
+                relationMetaType = (RelationMetaTypeModel) typeService.getTypeForCode(relation.getCode());
+                relationMetaType.setExtensionName(EasytypeConstants.EXTENSIONNAME);
+                relationMetaType.setAutocreate(true);
+                relationMetaType.setGenerate(true);
+
+                modelService.save(relationMetaType);
+                modelService.refresh(relationMetaType);
+                updateTablesForRelation(relationMetaType);
+                updatePersistenceInfo(relation);
+                easyTypePersistenceService.clearComposedType(relation.getCode());
+                LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(relation.getCode()));
+                easyTypePersistenceService.clearComposedType(sourceElementTypeCode);
+                LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(sourceElementTypeCode));
+                easyTypesRegistry.registerEasyType(sourceElementTypeCode);
+                easyTypePersistenceService.clearComposedType(targetElementTypeCode);
+                LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(targetElementTypeCode));
+                easyTypesRegistry.registerEasyType(targetElementTypeCode);
+            } catch (Exception ex) {
+                throw new SystemException(ex);
             }
+        }
+        return relationMetaType;
+    }
 
-            relationMetaType.setTargetType(typeService.getComposedTypeForCode(relation.getTargetElement().getType()));
-            relationMetaType.setTargetTypeCardinality(RelationEndCardinalityEnum.valueOf(relation.getTargetElement().getCardinality()));
-            relationMetaType.setTargetNavigable(BooleanUtils.isNotFalse(relation.getTargetElement().getNavigable()));
+    private void updateTablesForRelation(RelationMetaTypeModel relation) {
+        AttributeDescriptorModel attribute = null;
 
-            // Create Relation Descriptor for Target
-            if (BooleanUtils.isNotFalse(relation.getSourceElement().getNavigable())) {
-                relationMetaType.setTargetAttribute(createRelationDescriptor(relation, false));
-                relationMetaType.setTargetTypeRole(relation.getTargetElement().getQualifier());
+        if (relation.getSourceTypeCardinality() == RelationEndCardinalityEnum.ONE) {
+            attribute = relation.getSourceAttribute();
+        }
+
+        if (relation.getTargetTypeCardinality() == RelationEndCardinalityEnum.ONE) {
+            attribute = relation.getTargetAttribute();
+        }
+
+        if (attribute != null) {
+            List<Column> columns = new ArrayList<>();
+            List<Column> localizedColumns = new ArrayList<>();
+            addColumnForAttribute(attribute, columns, localizedColumns);
+            addColumns(attribute.getEnclosingType().getCode(), columns, localizedColumns);
+        }
+    }
+
+    private int getModifiersValue(ElementType element) {
+        int modifiers = READ_FLAG + WRITE_FLAG + OPTIONAL_FLAG + SEARCH_FLAG + REMOVE_FLAG;
+        ModifiersType elementModifiers = element.getModifiers();
+        if (elementModifiers != null) {
+            if (BooleanUtils.isFalse(elementModifiers.getRead())) {
+                modifiers -= READ_FLAG;
             }
-            relationMetaTypeToReturn = relationMetaType;
+            if (BooleanUtils.isFalse(elementModifiers.getWrite())) {
+                modifiers -= WRITE_FLAG;
+            }
+            if (BooleanUtils.isTrue(elementModifiers.getInitial())) {
+                modifiers += INITIAL_FLAG;
+            }
+            if (BooleanUtils.isTrue(elementModifiers.getPartof())) {
+                modifiers += PARTOF_FLAG;
+            }
+            if (BooleanUtils.isFalse(elementModifiers.getOptional())) {
+                modifiers -= OPTIONAL_FLAG;
+            }
+            if (BooleanUtils.isFalse(elementModifiers.getSearch())) {
+                modifiers -= SEARCH_FLAG;
+            }
+            if (BooleanUtils.isFalse(elementModifiers.getRemovable())) {
+                modifiers -= REMOVE_FLAG;
+            }
+            if (BooleanUtils.isTrue(elementModifiers.getUnique())) {
+                modifiers += REMOVE_FLAG;
+            }
+            if (BooleanUtils.isTrue(elementModifiers.getEncrypted())) {
+                modifiers += ENCRYPTED_FLAG;
+            }
+            if ("one".equals(element.getCardinality())) {
+                modifiers += PROPERTY_FLAG;
+            }
         }
-        return relationMetaTypeToReturn;
+        return modifiers;
     }
 
-    private RelationDescriptorModel createRelationDescriptor(Relation relation, boolean forSource) {
-
-        RelationDescriptorModel descriptor = modelService.create(RelationDescriptorModel.class);
-        ElementType element;
-        if (forSource) {
-            element = relation.getTargetElement();
-        } else {
-            element = relation.getSourceElement();
-        }
-        descriptor.setOwner(typeService.getComposedTypeForCode(element.getType()));
-        descriptor.setAutocreate(true);
-        descriptor.setExtensionName(EasytypeConstants.EXTENSIONNAME);
-        descriptor.setName(element.getQualifier());
-
-        if("many".equals(element.getCardinality())) {
-            Collection relationFeatureTypeDefinition = new Collection();
-            String collectionCode = String.format("%s%sColl", relation.getCode(), element.getQualifier());
-            relationFeatureTypeDefinition.setCode(collectionCode);
-            relationFeatureTypeDefinition.setElementType(element.getType());
-            relationFeatureTypeDefinition.setTypeOfCollection(element.getCollectiontype());
-            easyCollectionService.createOrUpdate(relationFeatureTypeDefinition);
-            descriptor.setAttributeType(typeService.getTypeForCode(collectionCode));
-        }else{
-            descriptor.setAttributeType(typeService.getTypeForCode(element.getType()));
-            descriptor.setDatabaseColumn(String.format("p_%s", StringUtils.lowerCase(element.getQualifier())));
-        }
-        modelService.save(descriptor);
-
-
-        // 1. Cardinality one: Define Persistence Class: de.hybris.platform.util.ItemPropertyValue, and Database Column name: p_(lower case of qualifier)
-        // 2. Cardinality many: No Persistence class and no database column name
-        return null;
-    }
-
-
-    public void setModelService(ModelService modelService) {
-        this.modelService = modelService;
-    }
-
-
-    public void setTypeService(TypeService typeService) {
-        this.typeService = typeService;
-    }
-
-    public void setEasyCollectionService(EasyTypeService<Collection, CollectionTypeModel> easyCollectionService) {
-        this.easyCollectionService = easyCollectionService;
-    }
 }

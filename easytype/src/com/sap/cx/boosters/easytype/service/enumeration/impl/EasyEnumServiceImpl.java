@@ -15,6 +15,7 @@ import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,9 +45,10 @@ public class EasyEnumServiceImpl implements EasyTypeService<EnumType, Enumeratio
             LOG.debug("No existing enumeration found with code '{}', creating new ...", enumTypeCode);
             EnumerationMetaTypeModel enumerationTypeToCreate = modelService.create(EnumerationMetaTypeModel.class);
             enumerationTypeToCreate.setCode(enumTypeCode);
-            enumTypeDefinition.getName().forEach(config -> enumerationTypeToCreate.setName(config.getValue(),
-                    commonI18NService.getLocaleForIsoCode(config.getLang())));
-
+            if (CollectionUtils.isNotEmpty(enumTypeDefinition.getName())) {
+                enumTypeDefinition.getName().forEach(config -> enumerationTypeToCreate.setName(config.getValue(),
+                        commonI18NService.getLocaleForIsoCode(config.getLang())));
+            }
             enumerationTypeToCreate.setCatalogItemType(false);
             enumerationTypeToCreate.setGenerate(true);
             enumerationTypeToCreate.setAutocreate(true);

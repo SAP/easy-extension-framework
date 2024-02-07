@@ -5,6 +5,16 @@
 
 <beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
 
+    <bean class="com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType">
+        <import type="com.sap.cx.boosters.easytype.persistence.data.DeploymentType"/>
+        <import type="com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig"/>
+        <property name="code" type="String"/>
+        <property name="name" type="java.util.Set&lt;LocalizedConfig>"/>
+        <property name="description" type="java.util.Set&lt;LocalizedConfig>"/>
+        <property name="superType" type="String"/>
+        <property name="deployment" type="DeploymentType"/>
+    </bean>
+
     <bean class="com.sap.cx.boosters.easytype.persistence.data.DeploymentType">
         <property name="table" type="String"/>
         <property name="typecode" type="int"/>
@@ -36,12 +46,10 @@
         <property name="modifiers" type="ModifiersType"/>
     </bean>
 
-    <bean class="com.sap.cx.boosters.easytype.relations.data.Relation">
-        <import type="com.sap.cx.boosters.easytype.persistence.data.DeploymentType"/>
+    <bean class="com.sap.cx.boosters.easytype.relations.data.Relation"
+          extends="com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType">
         <import type="com.sap.cx.boosters.easytype.relations.data.ElementType"/>
-        <property name="code" type="String"/>
         <property name="localized" type="boolean"/>
-        <property name="deployment" type="DeploymentType"/>
         <property name="sourceElement" type="ElementType"/>
         <property name="targetElement" type="ElementType"/>
     </bean>
@@ -49,24 +57,24 @@
     <bean class="com.sap.cx.boosters.easytype.collections.data.Collection">
         <import type="com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig"/>
         <property name="code" type="String"/>
-        <property name="elementType" type="String"/>
-        <property name="typeOfCollection" type="String"/>
         <property name="name" type="java.util.Set&lt;LocalizedConfig>"/>
         <property name="description" type="java.util.Set&lt;LocalizedConfig>"/>
+        <property name="elementType" type="String"/>
+        <property name="typeOfCollection" type="String"/>
     </bean>
 
     <bean class="com.sap.cx.boosters.easytype.map.data.MapType">
         <import type="com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig"/>
         <property name="code" type="String"/>
-        <property name="argumentType" type="String"/>
-        <property name="returntype" type="String"/>
         <property name="name" type="java.util.Set&lt;LocalizedConfig>"/>
         <property name="description" type="java.util.Set&lt;LocalizedConfig>"/>
+        <property name="argumentType" type="String"/>
+        <property name="returntype" type="String"/>
     </bean>
 
     <bean class="com.sap.cx.boosters.easytype.enums.data.EnumType">
-        <import type="com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig"/>
         <import type="com.sap.cx.boosters.easytype.enums.data.EnumValueType"/>
+        <import type="com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig"/>
         <property name="code" type="String"/>
         <property name="name" type="java.util.Set&lt;LocalizedConfig>"/>
         <property name="description" type="java.util.Set&lt;LocalizedConfig>"/>
@@ -84,19 +92,13 @@
         <property name="value" type="String"/>
     </bean>
 
-    <bean class="com.sap.cx.boosters.easytype.items.data.ItemType">
-        <import type="com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig"/>
-        <import type="com.sap.cx.boosters.easytype.persistence.data.DeploymentType"/>
+    <bean class="com.sap.cx.boosters.easytype.items.data.ItemType"
+          extends="com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType">
         <import type="com.sap.cx.boosters.easytype.persistence.data.AttributeType"/>
-        <property name="code" type="String"/>
-        <property name="name" type="java.util.Set&lt;LocalizedConfig>"/>
-        <property name="description" type="java.util.Set&lt;LocalizedConfig>"/>
         <property name="autocreate" type="java.lang.Boolean"/>
         <property name="generate" type="java.lang.Boolean"/>
-        <property name="superType" type="String"/>
-        <property name="deployment" type="DeploymentType"/>
         <property name="attributes" type="java.util.Set&lt;AttributeType>"/>
-
+        <property name="modelClassName" type="java.lang.String" />
     </bean>
 
     <bean class="com.sap.cx.boosters.easytype.persistence.data.PersistenceType">
@@ -115,6 +117,8 @@
         <property name="description" type="java.util.Set&lt;LocalizedConfig>"/>
         <property name="persistence" type="PersistenceType"/>
         <property name="modifiers" type="ModifiersType"/>
+        <property name="typeClass" type="java.lang.String"/>
+        <property name="typeClassArguments" type="java.util.Set&lt;String>"/>
     </bean>
 
 </beans>

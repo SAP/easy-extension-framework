@@ -13,6 +13,7 @@ import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,12 +39,14 @@ public class EasyCollectionServiceImpl implements EasyTypeService<Collection, Co
             LOG.debug("No existing collection found with code '{}', creating new ...", collection.getCode());
             CollectionTypeModel collectionType = modelService.create(CollectionTypeModel.class);
             collectionType.setCode(collection.getCode());
-            collection.getName().forEach(config -> {
-                collectionType.setName(config.getValue(),
-                        commonI18NService.getLocaleForIsoCode(config.getLang()));
-                collectionType.setDescription(config.getValue(),
-                        commonI18NService.getLocaleForIsoCode(config.getLang()));
-            });
+            if (CollectionUtils.isNotEmpty(collection.getName())) {
+                collection.getName().forEach(config -> {
+                    collectionType.setName(config.getValue(),
+                            commonI18NService.getLocaleForIsoCode(config.getLang()));
+                    collectionType.setDescription(config.getValue(),
+                            commonI18NService.getLocaleForIsoCode(config.getLang()));
+                });
+            }
 
             collectionType.setElementType(typeService.getTypeForCode(collection.getElementType()));
 

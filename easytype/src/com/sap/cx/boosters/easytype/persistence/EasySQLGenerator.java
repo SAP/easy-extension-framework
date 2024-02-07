@@ -26,6 +26,8 @@ public interface EasySQLGenerator {
      */
     String generateDDLForType(String tableName, String deploymentTypeCode, String superType, String propsTableName);
 
+    String generateDDLForRelation(String tableName, String deploymentTypeCode);
+
     /**
      * Generate y deployments insert sql string.
      *

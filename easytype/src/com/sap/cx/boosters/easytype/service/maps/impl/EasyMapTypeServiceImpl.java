@@ -12,6 +12,7 @@ import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,12 +37,14 @@ public class EasyMapTypeServiceImpl implements EasyTypeService<MapType, MapTypeM
             LOG.debug("No existing map type found with code '{}', creating new ...", mapTypeCode);
             MapTypeModel mapType = modelService.create(MapTypeModel.class);
             mapType.setCode(mapTypeCode);
-            definition.getName().forEach(config -> {
-                mapType.setName(config.getValue(),
-                        commonI18NService.getLocaleForIsoCode(config.getLang()));
-                mapType.setDescription(config.getValue(),
-                        commonI18NService.getLocaleForIsoCode(config.getLang()));
-            });
+            if (CollectionUtils.isNotEmpty(definition.getName())) {
+                definition.getName().forEach(config -> {
+                    mapType.setName(config.getValue(),
+                            commonI18NService.getLocaleForIsoCode(config.getLang()));
+                    mapType.setDescription(config.getValue(),
+                            commonI18NService.getLocaleForIsoCode(config.getLang()));
+                });
+            }
 
             mapType.setArgumentType(typeService.getTypeForCode(definition.getArgumentType()));
             mapType.setReturntype(typeService.getTypeForCode(definition.getReturntype()));
