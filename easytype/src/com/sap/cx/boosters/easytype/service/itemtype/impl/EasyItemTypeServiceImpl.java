@@ -4,14 +4,9 @@
 
 package com.sap.cx.boosters.easytype.service.itemtype.impl;
 
-import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
-import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
-import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
-import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
-import com.sap.cx.boosters.easytype.persistence.impl.EasySQLGeneratorImpl;
-import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
-import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
-import com.sap.cx.boosters.easytype.service.EasyTypeService;
+import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.DEPLOYMENT;
+import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.GENERIC_ITEM;
+
 import de.hybris.bootstrap.annotations.Accessor;
 import de.hybris.bootstrap.codegenerator.ClassWriter;
 import de.hybris.bootstrap.typesystem.YAttributeDescriptor;
@@ -19,19 +14,27 @@ import de.hybris.bootstrap.typesystem.dto.AttributeDTO;
 import de.hybris.bootstrap.typesystem.dto.AttributeModifierDTO;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.model.ItemModel;
-import de.hybris.platform.core.model.type.*;
+import de.hybris.platform.core.model.type.AttributeDescriptorModel;
+import de.hybris.platform.core.model.type.ComposedTypeModel;
+import de.hybris.platform.core.model.type.DescriptorModel;
+import de.hybris.platform.core.model.type.TypeManagerManagedModel;
+import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.AbstractItemModel;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
-import javassist.*;
-import javassist.bytecode.AnnotationsAttribute;
-import javassist.bytecode.MethodInfo;
-import javassist.bytecode.annotation.Annotation;
-import javassist.bytecode.annotation.EnumMemberValue;
-import javassist.bytecode.annotation.StringMemberValue;
+
+import java.io.StringReader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.ddlutils.model.Column;
@@ -40,13 +43,25 @@ import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.StringReader;
-import java.util.*;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
+import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
+import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
+import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
+import com.sap.cx.boosters.easytype.persistence.impl.EasySQLGeneratorImpl;
+import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
+import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import com.sap.cx.boosters.easytype.service.EasyTypeService;
 
-import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.DEPLOYMENT;
-import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.GENERIC_ITEM;
+import javassist.CannotCompileException;
+import javassist.CtClass;
+import javassist.CtField;
+import javassist.CtNewMethod;
+import javassist.NotFoundException;
+import javassist.bytecode.AnnotationsAttribute;
+import javassist.bytecode.MethodInfo;
+import javassist.bytecode.annotation.Annotation;
+import javassist.bytecode.annotation.EnumMemberValue;
+import javassist.bytecode.annotation.StringMemberValue;
 
 /**
  * The composedTypeCode Easy item composedTypeCode service.
@@ -71,7 +86,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
     private EasySQLGenerator easySQLGenerator;
 
-    private Map<String, Class<? extends AbstractItemModel>> initialModels = new HashMap<>();
+    private final Map<String, Class<? extends AbstractItemModel>> initialModels = new HashMap<>();
 
     Class<? extends AbstractItemModel> getInitialClassModel(String type) {
         return initialModels.computeIfAbsent(type,key -> easyTypesRegistry.getModelClass(key));
@@ -152,7 +167,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             itemType.setCatalogItemType(false);
             itemType.setExtensionName(EasytypeConstants.EXTENSIONNAME);
 
-            final Integer deploymentTypeCode = getDeploymentTypeCode(itemTypeCode, itemTypeJSON);
+            final Short deploymentTypeCode = getDeploymentTypeCode(itemTypeCode, itemTypeJSON);
 
             if (GENERIC_ITEM.equals(superTypeCode)) {
                 createDeployment(itemTypeJSON, deploymentTypeCode.toString());
@@ -184,12 +199,12 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
     }
 
-    protected Integer getDeploymentTypeCode(String itemTypeCode, JSONObject itemTypeJSON) {
-        final Integer deploymentTypeCode;
+    protected Short getDeploymentTypeCode(String itemTypeCode, JSONObject itemTypeJSON) {
+        final Short deploymentTypeCode;
         if (itemTypeJSON.containsKey(DEPLOYMENT)) {
             final JSONObject deploymentJSON = (JSONObject) itemTypeJSON.get(DEPLOYMENT);
             if (deploymentJSON.containsKey(EasytypeConstants.TYPECODE)) {
-                deploymentTypeCode = Integer.valueOf(deploymentJSON.get(EasytypeConstants.TYPECODE).toString());
+                deploymentTypeCode = Short.valueOf(deploymentJSON.get(EasytypeConstants.TYPECODE).toString());
             } else {
                 deploymentTypeCode = easyTypePersistenceService.getDeploymentTypeCode(itemTypeCode);
             }

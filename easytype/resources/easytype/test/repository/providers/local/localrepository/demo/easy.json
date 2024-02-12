@@ -24,9 +24,6 @@
     "demo"
   ],
   "requires": {
-    "easy": [
-      "com.sap.cx.boosters.easy:helloworld:0.0.1"
-    ],
     "commerce": [
       "easycore"
     ]

@@ -15,7 +15,7 @@ public interface EasyTypePersistenceService {
      * @param typeCode       the type code
      * @param deploymentTypeCode the deployment type code.
      */
-    void updatePersistenceInfo(String typeCode, Integer deploymentTypeCode);
+    void updatePersistenceInfo(String typeCode, Short deploymentTypeCode);
 
     /**
      * Clear composed type.
@@ -25,7 +25,7 @@ public interface EasyTypePersistenceService {
     void clearComposedType(String typeCode);
 
     /**
-     * @param typeCode
+     * @param typeCode item type code
      * @return the itemJNDIName for an easy type code
      */
     String getItemJNDIName(String typeCode);
@@ -35,5 +35,5 @@ public interface EasyTypePersistenceService {
      * @return the deployment type code for typeCode if already deployed or the next available deployment
      * type code
      */
-    Integer getDeploymentTypeCode(String typeCode);
+    short getDeploymentTypeCode(String typeCode);
 }
