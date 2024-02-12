@@ -179,6 +179,7 @@
         <property name="modelService" ref="modelService"/>
         <property name="configurationService" ref="configurationService"/>
         <property name="easyTypeInstallationDAO" ref="easyTypeInstallationDAO"/>
+        <property name="tenant" ref="tenantFactory"/>
     </bean>
 
     <alias name="easyPersistenceUtilImpl" alias="easyPersistenceUtil"/>

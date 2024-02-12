@@ -98,12 +98,12 @@ public final class EasytypeConstants extends GeneratedEasytypeConstants {
     /**
      * The constant DEPLOYMENT_TYPECODE_OFFSET.
      */
-    public static final String DEPLOYMENT_TYPECODE_OFFSET = "easytype.deploymentTypeCode.offset";
+    public static final String DEPLOYMENT_TYPECODE_MIN = "easytype.deploymentTypeCode.min";
 
     /**
      * The constant DEPLOYMENT_TYPECODE_INCREMENT.
      */
-    public static final String DEPLOYMENT_TYPECODE_INCREMENT = "easytype.deploymentTypeCode.increment";
+    public static final String DEPLOYMENT_TYPECODE_MAX = "easytype.deploymentTypeCode.max";
 
     private EasytypeConstants() {
         //empty to avoid instantiating this constant class
