@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.validator.EasyExtensionManifestValidator;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.config.ConfigUtil;
 import de.hybris.platform.core.Registry;
@@ -86,6 +87,9 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public String getInstallationDirectory(EasyExtensionModel extension) {
+        if (extension.getRepository() instanceof EasyLocalRepositoryModel localRepository) {
+            return Path.of(localRepository.getSourceLocation(), extension.getPath()).toString();
+        }
         return Path.of(getBaseDataDirectory(), getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
                 sanitize(extension.getRepository().getCode()),
                 getExtensionPath(extension, getInstallationRevision(extension))).toString();
@@ -106,6 +110,9 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public String getAvailableVersionDirectory(EasyExtensionModel extension) {
+        if (extension.getRepository() instanceof EasyLocalRepositoryModel localRepository) {
+            return Path.of(localRepository.getSourceLocation(), extension.getPath()).toString();
+        }
         return Path.of(getBaseDataDirectory(), getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
                 sanitize(extension.getRepository().getCode()), getExtensionPath(extension, extension.getRevision().get(ExtensionVersionType.AVAILABLE))).toString();
     }
@@ -128,6 +135,9 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public String getRepositoryDirectory(EasyExtensionModel extension) {
+        if (extension.getRepository() instanceof EasyLocalRepositoryModel localRepository) {
+            return localRepository.getSourceLocation();
+        }
         EasyRepositoryModel repository = extension.getRepository();
         return Path.of(getRepositoryBaseDirectory(), repository.getLocation(), extension.getPath()).toString();
     }
@@ -164,7 +174,9 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public List<EasyExtension> parseEasyExtensions(final EasyRepositoryModel repository) throws EasyCoreException {
-        try (Stream<Path> paths = Files.list(Path.of(getRepositoryBaseDirectory(), repository.getLocation()))) {
+
+        Path repositoryLocation = repository instanceof EasyLocalRepositoryModel localRepository? Path.of(localRepository.getSourceLocation()) : Path.of(getRepositoryBaseDirectory(), repository.getLocation());
+        try (Stream<Path> paths = Files.list(repositoryLocation)) {
             List<File> easyJSONList = paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).toList();
             List<EasyExtension> easyExtensions = new ArrayList<>();
             for (File file : easyJSONList) {
@@ -251,13 +263,15 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     private void traverseDirectory(String path, MessageDigest md) throws IOException {
         File file = new File(path);
-        if (file.isDirectory()) {
-            for (File subFile : Objects.requireNonNull(file.listFiles())) {
-                traverseDirectory(subFile.getAbsolutePath(), md);
-            }
-        } else {
-            try (InputStream is = new FileInputStream(file)) {
-                md.update(is.readAllBytes());
+        if(!file.isHidden()) {
+            if (file.isDirectory()) {
+                for (File subFile : Objects.requireNonNull(file.listFiles())) {
+                    traverseDirectory(subFile.getAbsolutePath(), md);
+                }
+            } else {
+                try (InputStream is = new FileInputStream(file)) {
+                    md.update(is.readAllBytes());
+                }
             }
         }
     }

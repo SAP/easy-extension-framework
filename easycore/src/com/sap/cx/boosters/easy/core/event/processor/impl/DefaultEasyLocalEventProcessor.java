@@ -41,24 +41,26 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
      */
     @Override
     public void process(EasyLocalEventModel event) throws EasyCoreException {
-        this.validateEvent(event);
-        if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
-            easyRepositoryService.updateRepository(event.getGlobalEvent().getRepository(), event, true);
-        } else if (List.of(EasyEventTypeEnum.INSTALL_EXTENSION, EasyEventTypeEnum.REINSTALL_EXTENSION,
-                EasyEventTypeEnum.UNINSTALL_EXTENSION).contains(event.getGlobalEvent().getType())) {
-            try {
+        try {
+            this.validateEvent(event);
+            if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+                easyRepositoryService.updateRepository(event.getGlobalEvent().getRepository(), event, true);
+            } else if (List.of(EasyEventTypeEnum.INSTALL_EXTENSION, EasyEventTypeEnum.REINSTALL_EXTENSION,
+                    EasyEventTypeEnum.UNINSTALL_EXTENSION).contains(event.getGlobalEvent().getType())) {
+
                 easyExtensionTaskScheduler.schedule(event);
                 modelService.refresh(event);
                 Collection<EasyExtensionTaskModel> tasks = event.getTasks();
                 if (CollectionUtils.isNotEmpty(tasks)) {
                     tasks.forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
                 }
-            } catch (Exception exception) {
-                throw new EasyCoreException("Failed to process local event.", exception);
+
+            } else {
+                LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
+                throw new UnsupportedOperationException("Unknown event");
             }
-        } else {
-            LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
-            throw new UnsupportedOperationException("Unknown event");
+        } catch (Exception exception) {
+            throw new EasyCoreException("Failed to process local event.", exception);
         }
     }
 
