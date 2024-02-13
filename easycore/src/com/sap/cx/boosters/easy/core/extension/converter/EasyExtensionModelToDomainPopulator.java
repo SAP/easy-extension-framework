@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
@@ -27,7 +28,7 @@ import java.util.Map;
 public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtensionModel, EasyExtension> {
 
 	 private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionModelToDomainPopulator.class);
-	
+
     private EasyEventService easyEventService;
 
     @Override
@@ -49,7 +50,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
                 .withGroovyMainPath(source.getGroovyMainPath()).withGroovyTestPath(source.getGroovyTestPath())
                 .withInit(source.getInit()).withPath(source.getPath()).withRepoCode(source.getRepository().getCode())
                 .withOrphaned(BooleanUtils.isTrue(source.getOrphaned())).withDocumentation(source.getDocumentation())
-                .withVendor(source.getVendor());
+                .withVendor(source.getVendor()).withLocalRepo(source.getRepository() instanceof EasyLocalRepositoryModel);
         populateRequires(source, prototype);
         populateTags(source, prototype);
         populateAuthors(source, prototype);
@@ -94,7 +95,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
           }
        }
    }
-    
+
     public void setEasyEventService(EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
     }

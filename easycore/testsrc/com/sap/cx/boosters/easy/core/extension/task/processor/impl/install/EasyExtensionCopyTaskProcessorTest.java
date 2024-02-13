@@ -5,6 +5,7 @@ import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.helper.impl.DefaultEasyCoreHelper;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
@@ -48,15 +49,21 @@ public class EasyExtensionCopyTaskProcessorTest extends ServicelayerTransactiona
     @Resource
     private EasyCoreHelper easyCoreHelper;
 
+    @Resource
+    private DefaultEasyCoreHelper easyConfigurationHelper;
+
     @Before
     public void setUp() throws Exception {
         importCsv("/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest-cleanup.impex", "utf-8");
         importCsv("/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest.impex", "utf-8");
+        easyConfigurationHelper.setEasyRepositoryCheckHashEnabled(false);
         easyInstaller.updateRepository("easy-test-repository", false);
+        easyConfigurationHelper.setEasyRepositoryCheckHashEnabled(true);
     }
 
     @Test
-    public void processTask() {
+    public void processTask() throws Exception{
+        importCsv("/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest-event.impex", "utf-8");
         EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00001-0");
         Collection<EasyExtensionTaskModel> tasks = event.getTasks();
         EasyExtensionTaskModel task = tasks.iterator().next();
@@ -68,7 +75,8 @@ public class EasyExtensionCopyTaskProcessorTest extends ServicelayerTransactiona
     }
 
     @Test
-    public void processTaskExtensionNotAvailableInRepositoryDirectory() {
+    public void processTaskExtensionNotAvailableInRepositoryDirectory() throws Exception{
+        importCsv("/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest-event.impex", "utf-8");
         EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00001-0");
         File repositoryDirectory = Path.of(easyCoreHelper.getRepositoryDirectory(event.getGlobalEvent().getExtension())).toFile();
         if (repositoryDirectory.exists()) {

@@ -30,7 +30,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
     private static final String REPO_BRANCH = "main";
 
     @Resource
-    private EasyRepositoryProvider easyGitRepositoryProvider;
+    private EasyRepositoryProvider<EasyGitRepositoryModel> easyGitRepositoryProvider;
 
     @Resource
     private ModelService modelService;
@@ -101,7 +101,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        easyGitRepositoryProvider.repositoryExists(repositories.get(0));
+        easyGitRepositoryProvider.repositoryExists((EasyGitRepositoryModel) repositories.get(0));
     }
 
     @Test
@@ -112,7 +112,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertEquals(1, repositories.size());
         EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
-        assertNotNull(easyGitRepositoryProvider.getRepositoryVersion(gitRepository.getLocation()));
+        assertNotNull(easyGitRepositoryProvider.getRepositoryVersion(gitRepository));
     }
 
     @Test

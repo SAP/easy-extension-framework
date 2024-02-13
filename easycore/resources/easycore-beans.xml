@@ -169,6 +169,10 @@
 			<description>Code of the repository this extension belongs to.</description>
 			<annotations>@JsonProperty(value="repoCode")</annotations>
 		</property>
+		<property name="localRepo" type="boolean" equals="true">
+			<description>Flag to identify if the repository is a local repo.</description>
+			<annotations>@JsonProperty(value="localRepo")</annotations>
+		</property>
 		<property name="orphaned" type="boolean" equals="true">
 			<description>Indicates if the easy extension is orphaned (No more exists in the repository).</description>
 			<annotations>@JsonProperty(value="orphaned")</annotations>
@@ -208,7 +212,7 @@
 		<property name="installConfiguration" type="Object" equals="true">
 			<description>Configuration that is needed during install of easy extension</description>
 			<annotations>@JsonProperty(value="installConfiguration", index=18)</annotations>
-		</property>		
+		</property>
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">

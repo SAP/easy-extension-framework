@@ -32,7 +32,7 @@ import static org.junit.Assert.*;
 public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
 
     @Resource
-    private EasyRepositoryProvider easyLocalRepositoryProvider;
+    private EasyRepositoryProvider<EasyLocalRepositoryModel> easyLocalRepositoryProvider;
 
     @Resource
     private ModelService modelService;
@@ -88,7 +88,7 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        easyLocalRepositoryProvider.repositoryExists(repositories.get(0));
+        easyLocalRepositoryProvider.repositoryExists((EasyLocalRepositoryModel) repositories.get(0));
     }
 
     @Test
@@ -99,7 +99,7 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
         assertEquals(1, repositories.size());
         EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.get(0);
         easyLocalRepositoryProvider.getLatestFromRepository(localRepository);
-        assertNotNull(easyLocalRepositoryProvider.getRepositoryVersion(localRepository.getLocation()));
+        assertNotNull(easyLocalRepositoryProvider.getRepositoryVersion(localRepository));
     }
 
     @Test
@@ -111,7 +111,7 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
         assertEquals(1, repositories.size());
         EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.get(0);
         easyLocalRepositoryProvider.getLatestFromRepository(localRepository);
-        assertNotEquals(version, easyLocalRepositoryProvider.getRepositoryVersion(localRepository.getLocation()));
+        assertNotEquals(version, easyLocalRepositoryProvider.getRepositoryVersion(localRepository));
     }
 
     @After
