@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyRepositoryCannotRemoveDirecto
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryWhenInstalledExtensionsInterceptorException;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.InterceptorException;
@@ -47,13 +48,15 @@ public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRe
      * @throws InterceptorException if deletion fails
      */
     private void processPreRemoveTasks(EasyRepositoryModel repository) throws InterceptorException {
-        try {
-            FileSystemUtils.deleteRecursively(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(),
-                    repository.getLocation()));
-            FileSystemUtils.deleteRecursively(Path.of(easyConfigurationHelper.getInstalledBaseEasyDirectory().getAbsolutePath(),
-                    EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getLocation()));
-        } catch (IOException e) {
-            throw new EasyRepositoryCannotRemoveDirectoryInterceptorException("Unable to delete from file system");
+        if (!(repository instanceof EasyLocalRepositoryModel)) {
+            try {
+                FileSystemUtils.deleteRecursively(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(),
+                        repository.getLocation()));
+                FileSystemUtils.deleteRecursively(Path.of(easyConfigurationHelper.getInstalledBaseEasyDirectory().getAbsolutePath(),
+                        EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getLocation()));
+            } catch (IOException e) {
+                throw new EasyRepositoryCannotRemoveDirectoryInterceptorException("Unable to delete from file system");
+            }
         }
     }
 
