@@ -27,7 +27,13 @@ import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/BusyIndicator';
 import '@ui5/webcomponents/dist/ProgressIndicator';
 
-const DESIGN_BY_STATUS = { CREATED: 'Default', SUCCESS: 'Positive', RUNNING: 'Information', WARNING: 'Attention', FAILED: 'Negative' };
+const DESIGN_BY_STATUS = {
+  CREATED: 'Default',
+  SUCCESS: 'Positive',
+  RUNNING: 'Information',
+  WARNING: 'Attention',
+  FAILED: 'Negative',
+};
 const PROGRESS_STYLE_BY_STATUS = { SUCCESS: 'Success', WARNING: 'Warning', RUNNING: 'Information', FAILED: 'Error' };
 const TASK_NAME_MAPPING = {
   GENERIC: 'Generic',
@@ -186,19 +192,19 @@ export default class RepoExt extends LitElement {
   }
 
   renderVersion(ext) {
-    return html` <ui5-label>${ext.installed ? ext.version.installed + '@' + ext.revision.installed : '-'}</ui5-label> `;
+    return html` <ui5-label> ${ext.localRepo ? 'Local' : ext.installed ? ext.version.installed + '@' + ext.revision.installed : '-'} </ui5-label> `;
   }
 
   renderInstallButton(ext) {
     return html`
       <ui5-button
-        icon="add"
+        icon="${ext.installed ? 'synchronize' : 'add'}"
         style="margin-right: 10px;"
         class="easy-buttons-margin"
-        tooltip="Install version ${ext.version.available}@${ext.revision.available}"
-        @click=${this.openInstallDialog}
+        tooltip="${ext.installed && ext.localRepo ? 'Reload latest' : `Install version ${ext.version.available}@${ext.revision.available}`}"
+        @click=${ext.installed ? this.performAction : this.openInstallDialog}
         accessible-name-ref="lblInstall"
-        .disabled=${ext.orphaned || ext.revision.installed === ext.revision.available}
+        .disabled=${ext.orphaned || (!ext.localRepo && ext.revision.installed === ext.revision.available)}
         design="${ext.installed ? 'Emphasized' : 'Positive'}"
         data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
         data-install-configuration="${ext.installConfiguration}"
@@ -244,7 +250,7 @@ export default class RepoExt extends LitElement {
   renderActions(ext) {
     return html`
       <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
-        ${this.renderInstallButton(ext)} ${this.renderReInstallButton(ext)} ${this.renderUnInstallButton(ext)}
+        ${this.renderInstallButton(ext)} ${ext.localRepo ? '' : this.renderReInstallButton(ext)} ${this.renderUnInstallButton(ext)}
       </ui5-busy-indicator>
     `;
   }
@@ -618,8 +624,8 @@ export default class RepoExt extends LitElement {
                   additional-text="${null == clusterLogsByNode.taskLogs[task].duration ? '' : clusterLogsByNode.taskLogs[task].duration}"
                   text="${TASK_NAME_MAPPING[task]}"
                   design="${DESIGN_BY_STATUS[clusterLogsByNode.taskLogs[task].status]}"
-                  >${this.renderLogs(clusterLogsByNode.taskLogs[task].logs)}</ui5-tab
-                >
+                  >${this.renderLogs(clusterLogsByNode.taskLogs[task].logs)}
+                </ui5-tab>
               `
           )}
         </ui5-tabcontainer>
@@ -630,15 +636,11 @@ export default class RepoExt extends LitElement {
   filterExtensions(extension) {
     let includeExtension = true;
     if (this.filterValue != null && this.filterValue.length > 3) {
-      includeExtension = false;
-      if (
-        extension.name?.toLowerCase().includes(this.filterValue) ||
-        extension.description?.toLowerCase().includes(this.filterValue) ||
-        extension.tags?.some((tag) => tag.toLowerCase().includes(this.filterValue)) ||
-        extension.authors?.some((tag) => tag.toLowerCase().includes(this.filterValue))
-      ) {
-        includeExtension = true;
-      }
+
+      includeExtension = extension.name?.toLowerCase().includes(this.filterValue) ||
+          extension.description?.toLowerCase().includes(this.filterValue) ||
+          extension.tags?.some((tag) => tag.toLowerCase().includes(this.filterValue)) ||
+          extension.authors?.some((tag) => tag.toLowerCase().includes(this.filterValue));
     }
     return includeExtension;
   }

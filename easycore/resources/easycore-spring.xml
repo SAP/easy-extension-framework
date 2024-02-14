@@ -156,9 +156,7 @@
     </bean>
 
     <bean id="easyLocalRepositoryProvider"
-          class="com.sap.cx.boosters.easy.core.repository.provider.impl.LocalRepositoryProvider">
-        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
-    </bean>
+          class="com.sap.cx.boosters.easy.core.repository.provider.impl.LocalRepositoryProvider"/>
 
     <bean depends-on="repositoryProviders" parent="mapMergeDirective">
         <property name="key">
@@ -591,6 +589,7 @@
           abstract="true">
         <property name="modelService" ref="modelService"/>
         <property name="configurationService" ref="configurationService"/>
+        <property name="applicableForLocalRepository" value="true" />
     </bean>
 
     <bean id="easyCopyExtensionTaskConfigurer" parent="abstractEasyExtensionTaskConfigurer">
@@ -600,6 +599,7 @@
         <property name="applicableForInstallation" value="true"/>
         <property name="applicableForReInstallation" value="false"/>
         <property name="applicableForUnInstallation" value="false"/>
+        <property name="applicableForLocalRepository" value="false"/>
         <property name="applicableNodeTypes">
             <list>
                 <value>integration</value>
@@ -664,6 +664,7 @@
         <property name="applicableForInstallation" value="true"/>
         <property name="applicableForReInstallation" value="true"/>
         <property name="applicableForUnInstallation" value="true"/>
+        <property name="applicableForLocalRepository" value="false"/>
     </bean>
 
     <bean id="easyVersionUpdateExtensionTaskConfigurer" parent="abstractEasyExtensionTaskConfigurer">

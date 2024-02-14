@@ -49,7 +49,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     /**
      * The repository providers mapping for each supported easy repository type
      */
-    private Map<String, EasyRepositoryProvider> repositoryProviders;
+    private Map<String, EasyRepositoryProvider<EasyRepositoryModel>> repositoryProviders;
 
     /**
      * The instance of {@link EasyHelper}
@@ -172,11 +172,11 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     }
 
     @Override
-    public EasyRepositoryProvider getRepositoryProvider(String type) {
+    public EasyRepositoryProvider<EasyRepositoryModel> getRepositoryProvider(String type) {
         LOG.debug("Retrieving repository provider for repository type '{}' ...", type);
         if (repositoryProviders.containsKey(type)) {
-            EasyRepositoryProvider provider = repositoryProviders.get(type);
-            LOG.debug("Repository provider for repository type '{}' is ...", provider);
+            EasyRepositoryProvider<EasyRepositoryModel> provider = repositoryProviders.get(type);
+            LOG.debug("Repository provider for repository type '{}' is {}", type, provider);
             return provider;
         } else {
             throw new UnsupportedOperationException(String.format("Repository type '%s' not supported.", type));
@@ -187,7 +187,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
     public String getRepositoryVersion(EasyRepositoryModel repository) {
         LOG.debug("Retrieving revision for repository '{}' ...", repository.getCode());
         var provider = getRepositoryProvider(repository.getItemtype());
-        var revision = provider.getRepositoryVersion(repository.getLocation());
+        var revision = provider.getRepositoryVersion(repository);
         LOG.debug("Revision for repository '{}' is '{}' ...", repository.getCode(), revision);
         return revision;
     }
@@ -212,7 +212,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
      *
      * @param repositoryProviders the repository providers
      */
-    public void setRepositoryProviders(Map<String, EasyRepositoryProvider> repositoryProviders) {
+    public void setRepositoryProviders(Map<String, EasyRepositoryProvider<EasyRepositoryModel>> repositoryProviders) {
         this.repositoryProviders = repositoryProviders;
     }
 
