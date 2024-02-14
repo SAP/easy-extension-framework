@@ -2,7 +2,6 @@ package com.sap.cx.boosters.easy.core.repository.provider.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
@@ -21,7 +20,6 @@ import org.junit.Test;
 
 import javax.annotation.Resource;
 import java.io.File;
-import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -39,9 +37,6 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
 
     @Resource
     private GenericDao<EasyRepositoryModel> repositoryGenericDao;
-
-    @Resource
-    private EasyCoreHelper easyCoreHelper;
 
     @Before
     public void setup() {
@@ -67,8 +62,7 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
 
         easyLocalRepositoryProvider.getLatestFromRepository(localRepository);
 
-        Path repositoryPath = Path.of(easyCoreHelper.getRepositoryBaseDirectory(), easyCoreHelper.sanitize("local-test-repository"));
-        assertTrue(repositoryPath.toFile().exists());
+        assertNotNull(localRepository.getExtensions());
     }
 
     private static String getLocalTestRepoPath() {
@@ -104,14 +98,15 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
 
     @Test
     public void getRepositoryVersion_AfterModification() throws EasyCoreException {
-        String version = String.valueOf(Path.of(getLocalTestRepoPath()).toFile().lastModified());
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "local-test-repository"));
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
         EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.get(0);
+        String version = easyLocalRepositoryProvider.getRepositoryVersion(localRepository);
         easyLocalRepositoryProvider.getLatestFromRepository(localRepository);
-        assertNotEquals(version, easyLocalRepositoryProvider.getRepositoryVersion(localRepository));
+        // should always be same version as it refers to the same source
+        assertEquals(version, easyLocalRepositoryProvider.getRepositoryVersion(localRepository));
     }
 
     @After
