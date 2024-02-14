@@ -85,5 +85,19 @@ public class EasyRestValidateInterceptorTest extends ServicelayerTransactionalTe
 		
 		// then
 		assertTrue("EasyRestValidateInterceptor failed", saveFailedByInterceptor);
-	}	
+	}
+	
+	@Test
+	public void testModification() {
+		// given
+		final EasyRestModel easyRestModel = flexibleSearchService.<EasyRestModel>search("SELECT {pk} FROM {EasyRest} WHERE {name} = 'InterceptorTest1'").getResult().get(0);
+		easyRestModel.setCacheTTL(10);
+		
+		// when
+		modelService.save(easyRestModel);
+		
+		// then
+		final int count = flexibleSearchService.search("SELECT {pk} FROM {EasyRest} WHERE {name} = 'InterceptorTest1' AND {cacheTTL} = 10").getCount();
+		assertEquals(1, count);
+	}
 }

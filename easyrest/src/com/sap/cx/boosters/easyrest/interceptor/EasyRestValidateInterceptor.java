@@ -47,13 +47,25 @@ public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRest
             throw new InterceptorException("Webhook secret is not supported without SSL.");
         }
         
+        checkForDuplicatePaths(easyRestModel, ctx);
+    }
+    
+    private void checkForDuplicatePaths(final EasyRestModel easyRestModel, final InterceptorContext ctx) throws InterceptorException {
+        final boolean isNewModel = ctx.isNew(easyRestModel);
         final String sanitizedPath = easyRestModel.getPath().replaceAll("[{}]", "");
         final Map<EasyRestPathMethod, Map<String, String>> existingEasyRestsByPath = easyRestService.getEasyRestsByPath(sanitizedPath);
+        
         for(final EasyRestPathMethod easyRestMatchingMethod :  existingEasyRestsByPath.keySet()) {
-        	if(easyRestModel.getMethod().equals(easyRestMatchingMethod.getMethod())) {
-        		throw new InterceptorException("Path and HTTPMethod is already in use");
-        	}
-        }
-    }
+        	if(isNewModel) {
+            	if(easyRestModel.getMethod().equals(easyRestMatchingMethod.getMethod())) {
+            		throw new InterceptorException("Path and HTTPMethod is already in use");
+            	}	
+        	} else {
 
+            	if(!easyRestModel.getPk().equals(easyRestMatchingMethod.getPk()) && easyRestModel.getMethod().equals(easyRestMatchingMethod.getMethod())) {
+            		throw new InterceptorException("Path and HTTPMethod is already in use");
+            	}            	
+        	}
+        }    	
+    }
 }
