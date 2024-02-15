@@ -3,33 +3,18 @@ package com.sap.cx.boosters.easytype.persistence;
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.bootstrap.ddl.DDLGeneratorUtils;
-import de.hybris.bootstrap.ddl.model.YRecord;
-import de.hybris.platform.core.Registry;
-import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
-import org.apache.commons.beanutils.DynaBean;
-import org.apache.commons.lang3.BooleanUtils;
-import org.apache.ddlutils.dynabean.SqlDynaBean;
 import org.apache.ddlutils.model.Column;
-import org.apache.ddlutils.model.Database;
-import org.apache.ddlutils.model.Table;
-import org.apache.ddlutils.platform.SqlBuilder;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.annotation.Resource;
-import java.io.IOException;
-import java.io.StringWriter;
-import java.io.Writer;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.TABLE_NAME;
-import static org.hibernate.validator.internal.util.Contracts.assertNotEmpty;
 import static org.junit.Assert.assertNotNull;
 
 /**
@@ -44,19 +29,9 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
 
     private static final String TABLENAME = "TableName";
 
-    private static final String PROPSTABLENAME = "PropsTableName";
-
     private static final String NAME = "Name";
 
-    private static final String PACKAGENAME = "PackageName";
-
-    private static final String SUPERNAME = "SuperName";
-
     private static final String EXTENSIONNAME = "ExtensionName";
-
-    private static final String MODIFIERS = "Modifiers";
-
-    private static final String TYPESYSTEMNAME = "TypeSystemName";
 
     private static final String AUDITTABLENAME = "AuditTableName";
 
@@ -106,7 +81,7 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
         var tables = Arrays.stream(database.getTables()).toList();
         LOG.info("####################################");
         LOG.info("Table List:");
-        tables.forEach(t -> System.out.println(t.getName()));
+        tables.forEach(t -> LOG.info(t.getName()));
         LOG.info("####################################");
         assertNotNull(tables);
     }

@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.extension.task.configurer.EasyExtensionTask
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskConfigurationException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.lang.BooleanUtils;
@@ -30,6 +31,8 @@ public class DefaultEasyExtensionTaskConfigurer implements EasyExtensionTaskConf
 
     private boolean applicableForUnInstallation;
 
+    private boolean applicableForLocalRepository;
+
     protected ConfigurationService configurationService;
 
     /**
@@ -42,6 +45,10 @@ public class DefaultEasyExtensionTaskConfigurer implements EasyExtensionTaskConf
     public EasyExtensionTaskModel configure(EasyLocalEventModel event) throws EasyExtensionTaskConfigurationException {
         if (!isEnabled()) {
             throw new EasyExtensionTaskConfigurationException("task not enabled.");
+        }
+
+        if (BooleanUtils.isFalse(applicableForLocalRepository) && event.getGlobalEvent().getRepository() instanceof EasyLocalRepositoryModel) {
+            throw new EasyExtensionTaskConfigurationException("task not applicable for local repository.");
         }
 
         if (BooleanUtils.isTrue(event.getGlobalEvent().getStartup()) && !applicableForStartup) {
@@ -112,5 +119,9 @@ public class DefaultEasyExtensionTaskConfigurer implements EasyExtensionTaskConf
 
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
+    }
+
+    public void setApplicableForLocalRepository(boolean applicableForLocalRepository) {
+        this.applicableForLocalRepository = applicableForLocalRepository;
     }
 }

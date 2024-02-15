@@ -5,8 +5,10 @@ import com.sap.cx.boosters.easy.core.event.validation.impl.EasyRepositoryHashVal
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
+import com.sap.cx.boosters.easy.core.repository.provider.impl.EasyGitRepositoryProvider;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import org.junit.Before;
@@ -70,11 +72,11 @@ public class EasyRepositoryEventValidatorTest {
         EasyExtensionModel extension = mock(EasyExtensionModel.class);
         doReturn(extension).when(event).getExtension();
         doReturn(true).when(easyCoreHelper).easyEnabled();
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        EasyGitRepositoryModel repository = mock(EasyGitRepositoryModel.class);
         doReturn(repository).when(event).getRepository();
-        doReturn(EasyRepositoryModel._TYPECODE).when(repository).getItemtype();
-        EasyRepositoryProvider provider = mock(EasyRepositoryProvider.class);
-        doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyRepositoryModel._TYPECODE);
+        doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
+        EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
+        doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
         doReturn(false).when(provider).isRepositoryHashValid(repository);
 
         validator.validate(event);
@@ -84,7 +86,7 @@ public class EasyRepositoryEventValidatorTest {
     public void validate() {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(true).when(easyCoreHelper).easyEnabled();
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        EasyGitRepositoryModel repository = mock(EasyGitRepositoryModel.class);
         doReturn(repository).when(event).getRepository();
         doReturn("/test-repository").when(repository).getLocation();
         doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(event).getType();
@@ -92,9 +94,9 @@ public class EasyRepositoryEventValidatorTest {
         EasyExtensionModel extension = mock(EasyExtensionModel.class);
         doReturn(extension).when(event).getExtension();
 
-        doReturn(EasyRepositoryModel._TYPECODE).when(repository).getItemtype();
-        EasyRepositoryProvider provider = mock(EasyRepositoryProvider.class);
-        doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyRepositoryModel._TYPECODE);
+        doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
+        EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
+        doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
         doReturn(true).when(provider).isRepositoryHashValid(repository);
 
         validator.validate(event);

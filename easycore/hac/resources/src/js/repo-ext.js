@@ -3,6 +3,7 @@
  */
 
 import { html, LitElement, render } from 'lit';
+import '@ui5/webcomponents/dist/Input.js';
 import '@ui5/webcomponents/dist/Table';
 import '@ui5/webcomponents/dist/TableColumn';
 import '@ui5/webcomponents/dist/TableRow';
@@ -26,7 +27,13 @@ import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/BusyIndicator';
 import '@ui5/webcomponents/dist/ProgressIndicator';
 
-const DESIGN_BY_STATUS = { CREATED: 'Default', SUCCESS: 'Positive', RUNNING: 'Information', WARNING: 'Attention', FAILED: 'Negative' };
+const DESIGN_BY_STATUS = {
+  CREATED: 'Default',
+  SUCCESS: 'Positive',
+  RUNNING: 'Information',
+  WARNING: 'Attention',
+  FAILED: 'Negative',
+};
 const PROGRESS_STYLE_BY_STATUS = { SUCCESS: 'Success', WARNING: 'Warning', RUNNING: 'Information', FAILED: 'Error' };
 const TASK_NAME_MAPPING = {
   GENERIC: 'Generic',
@@ -55,6 +62,7 @@ export default class RepoExt extends LitElement {
       extensions: { type: Array },
       repoCode: { type: String },
       busy: { type: Boolean },
+      filterValue: { type: String },
     };
   }
 
@@ -63,6 +71,7 @@ export default class RepoExt extends LitElement {
     this.extensions = [];
     this.repoCode = '';
     this.busy = false;
+    this.filterValue = '';
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -183,19 +192,19 @@ export default class RepoExt extends LitElement {
   }
 
   renderVersion(ext) {
-    return html` <ui5-label>${ext.installed ? ext.version.installed + '@' + ext.revision.installed : '-'}</ui5-label> `;
+    return html` <ui5-label> ${ext.localRepo ? 'Local' : ext.installed ? ext.version.installed + '@' + ext.revision.installed : '-'} </ui5-label> `;
   }
 
   renderInstallButton(ext) {
     return html`
       <ui5-button
-        icon="add"
+        icon="${ext.installed ? 'synchronize' : 'add'}"
         style="margin-right: 10px;"
         class="easy-buttons-margin"
-        tooltip="Install version ${ext.version.available}@${ext.revision.available}"
-        @click=${this.openInstallDialog}
+        tooltip="${ext.installed && ext.localRepo ? 'Reload latest' : `Install version ${ext.version.available}@${ext.revision.available}`}"
+        @click=${ext.installed ? this.performAction : this.openInstallDialog}
         accessible-name-ref="lblInstall"
-        .disabled=${ext.orphaned || ext.revision.installed === ext.revision.available}
+        .disabled=${ext.orphaned || (!ext.localRepo && ext.revision.installed === ext.revision.available)}
         design="${ext.installed ? 'Emphasized' : 'Positive'}"
         data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
         data-install-configuration="${ext.installConfiguration}"
@@ -241,7 +250,7 @@ export default class RepoExt extends LitElement {
   renderActions(ext) {
     return html`
       <ui5-busy-indicator id="busy-container" .active=${this.busy} size="Large">
-        ${this.renderInstallButton(ext)} ${this.renderReInstallButton(ext)} ${this.renderUnInstallButton(ext)}
+        ${this.renderInstallButton(ext)} ${ext.localRepo ? '' : this.renderReInstallButton(ext)} ${this.renderUnInstallButton(ext)}
       </ui5-busy-indicator>
     `;
   }
@@ -282,9 +291,10 @@ export default class RepoExt extends LitElement {
 
   render() {
     return html`
+      <ui5-input placeholder="Search an extension..." @change=${this.filterValueChanged}></ui5-input>
       <ui5-table class="ext-table" no-data-text="No Data" growing="Scroll" sticky-column-header>
         ${this.renderTableHeader()}
-        ${this.extensions.map(
+        ${this.extensions.filter(this.filterExtensions, this).map(
           (ext) => html` <ui5-table-row ui5-table-row>
             <ui5-table-cell>${this.renderThumbnail(ext)}</ui5-table-cell>
             <ui5-table-cell>${this.renderName(ext)}</ui5-table-cell>
@@ -614,13 +624,29 @@ export default class RepoExt extends LitElement {
                   additional-text="${null == clusterLogsByNode.taskLogs[task].duration ? '' : clusterLogsByNode.taskLogs[task].duration}"
                   text="${TASK_NAME_MAPPING[task]}"
                   design="${DESIGN_BY_STATUS[clusterLogsByNode.taskLogs[task].status]}"
-                  >${this.renderLogs(clusterLogsByNode.taskLogs[task].logs)}</ui5-tab
-                >
+                  >${this.renderLogs(clusterLogsByNode.taskLogs[task].logs)}
+                </ui5-tab>
               `
           )}
         </ui5-tabcontainer>
       </ui5-tab>
     `;
+  }
+
+  filterExtensions(extension) {
+    let includeExtension = true;
+    if (this.filterValue != null && this.filterValue.length > 3) {
+      includeExtension =
+        extension.name?.toLowerCase().includes(this.filterValue) ||
+        extension.description?.toLowerCase().includes(this.filterValue) ||
+        extension.tags?.some((tag) => tag.toLowerCase().includes(this.filterValue)) ||
+        extension.authors?.some((tag) => tag.toLowerCase().includes(this.filterValue));
+    }
+    return includeExtension;
+  }
+
+  filterValueChanged(newFilterValue) {
+    this.filterValue = newFilterValue.target.value.toLowerCase();
   }
 }
 
