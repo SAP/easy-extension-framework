@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Paths;
 import java.security.InvalidKeyException;
-import java.util.Objects;
 
 public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronizer {
 
@@ -40,15 +39,29 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
 
     private static void uploadDirectory(CloudBlobContainer container, String directory, String baseDirectory) throws IOException, StorageException, URISyntaxException {
         File dir = new File(directory);
-        for (File file : Objects.requireNonNull(dir.listFiles())) {
-            if (file.isDirectory()) {
-                uploadDirectory(container, file.getAbsolutePath(), baseDirectory);
-            } else {
-                CloudBlockBlob blob = container.getBlockBlobReference(file.getAbsolutePath().substring(baseDirectory.length() + 1));
-                if (!blob.exists()) {
-                    blob.upload(new FileInputStream(file), file.length());
+        File[] filesInDirectory = dir.listFiles();
+        if (null != filesInDirectory) {
+            for (File file : filesInDirectory) {
+                if (file.isDirectory()) {
+                    uploadDirectory(container, file.getAbsolutePath(), baseDirectory);
+                } else {
+                    CloudBlockBlob blob = container.getBlockBlobReference(file.getAbsolutePath().substring(baseDirectory.length() + 1));
+                    if (!blob.exists()) {
+                        blob.upload(new FileInputStream(file), file.length());
+                    }
                 }
             }
+        }
+    }
+
+    @Override
+    public void cleanUpEasyBlobContainer(){
+        try {
+            CloudBlobContainer container = getCloudBlobContainer();
+            boolean status = container.deleteIfExists();
+            LOG.info("Deleted the easy container from Azure blob storage? {}", status);
+        } catch (URISyntaxException | InvalidKeyException | StorageException e) {
+            LOG.error("Synchronization to Azure blob storage failed for easy extensions...", e);
         }
     }
 
@@ -72,12 +85,14 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
             if (blobItem instanceof CloudBlobDirectory directory) {
                 String newPrefix = directory.getPrefix();
                 if (!file.exists()) {
-                    file.mkdirs();
+                    boolean directoriesCreated = file.mkdirs();
+                    LOG.debug("Created directories?. {}", directoriesCreated);
                 }
                 synchronizeFromBlob(container, newPrefix, targetPath);
             } else {
                 CloudBlockBlob blob = container.getBlockBlobReference(relativePath);
-                file.getParentFile().mkdirs();
+                boolean directoriesCreated = file.getParentFile().mkdirs();
+                LOG.debug("Created directories?. {}", directoriesCreated);
                 FileOutputStream stream = new FileOutputStream(file);
                 blob.download(stream);
                 stream.close();

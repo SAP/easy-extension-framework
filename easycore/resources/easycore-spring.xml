@@ -13,7 +13,10 @@
            http://www.springframework.org/schema/task
            http://www.springframework.org/schema/task/spring-task.xsd">
 
-    <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup"/>
+    <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup">
+        <property name="easyAzureBlobStorageSynchronizer" ref="easyAzureBlobStorageSynchronizer"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+    </bean>
 
     <alias name="defaultEasyGitService" alias="easyGitService"/>
     <bean id="defaultEasyGitService"
@@ -308,11 +311,12 @@
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionLoadBeansTaskProcessor"
           parent="abstractEasyExtensionGroovyTaskProcessor">
         <property name="easyExtensionService" ref="easyExtensionService"/>
-        <property name="easyClassesRegistry" ref="easyClassesRegistry" />
+        <property name="easyClassesRegistry" ref="easyClassesRegistry"/>
     </bean>
 
-    <alias name="defaultEasyClassesRegistry" alias="easyClassesRegistry" />
-    <bean id="defaultEasyClassesRegistry" class="com.sap.cx.boosters.easy.core.registry.impl.DefaultEasyClassesRegistry"/>
+    <alias name="defaultEasyClassesRegistry" alias="easyClassesRegistry"/>
+    <bean id="defaultEasyClassesRegistry"
+          class="com.sap.cx.boosters.easy.core.registry.impl.DefaultEasyClassesRegistry"/>
 
     <bean id="easyExtensionImpExImportTaskProcessor"
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.common.EasyExtensionImpExImportTaskProcessor"
@@ -490,7 +494,7 @@
         <property name="easyLocalEventService" ref="easyLocalEventService"/>
         <property name="modelService" ref="modelService"/>
         <property name="easyLogger" ref="easyLogger"/>
-        <property name="easyEventService" ref="easyEventService" />
+        <property name="easyEventService" ref="easyEventService"/>
         <property name="sessionService" ref="sessionService"/>
     </bean>
 
@@ -500,7 +504,7 @@
         <property name="easyEventConfigurer" ref="easyEventConfigurer"/>
         <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
         <property name="easyExtensionService" ref="easyExtensionService"/>
-        <property name="clusterService" ref="clusterService" />
+        <property name="clusterService" ref="clusterService"/>
     </bean>
 
 
@@ -589,7 +593,7 @@
           abstract="true">
         <property name="modelService" ref="modelService"/>
         <property name="configurationService" ref="configurationService"/>
-        <property name="applicableForLocalRepository" value="true" />
+        <property name="applicableForLocalRepository" value="true"/>
     </bean>
 
     <bean id="easyCopyExtensionTaskConfigurer" parent="abstractEasyExtensionTaskConfigurer">
