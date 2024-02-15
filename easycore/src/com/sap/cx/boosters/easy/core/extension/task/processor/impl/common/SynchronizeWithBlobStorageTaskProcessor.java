@@ -11,8 +11,10 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 
+/**
+ * The type Synchronize with blob storage task processor.
+ */
 public class SynchronizeWithBlobStorageTaskProcessor extends AbstractEasyExtensionTaskProcessor {
-
 
     private ConfigurationService configurationService;
 
@@ -37,15 +39,30 @@ public class SynchronizeWithBlobStorageTaskProcessor extends AbstractEasyExtensi
         return Path.of(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY), EasyCoreConstants.BASE_INSTALLATION_DIR).toFile();
     }
 
+    /**
+     * Sets configuration service.
+     *
+     * @param configurationService the configuration service
+     */
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 
+    /**
+     * Sets easy cloud storage synchronizer.
+     *
+     * @param easyCloudStorageSynchronizer the easy cloud storage synchronizer
+     */
     public void setEasyCloudStorageSynchronizer(CloudStorageSynchronizer easyCloudStorageSynchronizer) {
         this.easyCloudStorageSynchronizer = easyCloudStorageSynchronizer;
     }
 
 
+    /**
+     * Sets forward sync node types.
+     *
+     * @param forwardSyncNodeTypes the forward sync node types
+     */
     public void setForwardSyncNodeTypes(List<String> forwardSyncNodeTypes) {
         this.forwardSyncNodeTypes = forwardSyncNodeTypes;
     }

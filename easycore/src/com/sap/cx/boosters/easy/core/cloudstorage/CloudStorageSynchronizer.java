@@ -6,6 +6,8 @@ public interface CloudStorageSynchronizer {
 
     void synchronizeToBlobStorage(File source);
 
+    void cleanUpEasyBlobContainer();
+
     void synchronizeFromBlobStorage(File target);
 
 }
