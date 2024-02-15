@@ -48,7 +48,7 @@ public interface EasyRepositoryService {
      * @param type the type
      * @return the repository provider
      */
-    EasyRepositoryProvider getRepositoryProvider(String type);
+    EasyRepositoryProvider<EasyRepositoryModel> getRepositoryProvider(String type);
 
     /**
      * Gets repository version.

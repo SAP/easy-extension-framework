@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * The implementation of {@link EasyRepositoryProvider} for a git repository
  */
-public class EasyGitRepositoryProvider implements EasyRepositoryProvider, InitializingBean {
+public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGitRepositoryModel>, InitializingBean {
     /**
      * The logger constant for {@link EasyGitRepositoryProvider}
      */
@@ -63,40 +63,37 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider, Initia
     private EasyConfigurationHelper easyConfigurationHelper;
 
     @Override
-    public <T> void getLatestFromRepository(T repository) throws EasyCoreException {
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
-        LOG.debug("Getting latest for git repository '{}' remote.", gitRepository.getCode());
-        EasyCoreConstants.GIT_STATUS result = easyGitService.pullRepo(gitRepository);
+    public void getLatestFromRepository(EasyGitRepositoryModel repository) throws EasyCoreException {
+        LOG.debug("Getting latest for git repository '{}' remote.", repository.getCode());
+        EasyCoreConstants.GIT_STATUS result = easyGitService.pullRepo(repository);
         if (!EasyCoreConstants.GIT_STATUS.DONE.equals(result)) {
             throw new EasyCoreException("Cannot update easy repository to latest from git repository.");
         }
         LOG.debug("Git Repository '{}' is successfully updated with latest version from remote.",
-                gitRepository.getCode());
+                repository.getCode());
     }
 
     @Override
-    public <T> void repositoryExists(T repository) throws EasyCoreException {
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
-        LOG.debug("Validating git repository '{}'", gitRepository.getCode());
-        final EasyCoreConstants.GIT_STATUS result = easyGitService.validate(gitRepository.getUrl(), gitRepository.getBranch(), gitRepository.getLogin(),
-                gitRepository.getSecret());
+    public void repositoryExists(EasyGitRepositoryModel repository) throws EasyCoreException {
+        LOG.debug("Validating git repository '{}'", repository.getCode());
+        final EasyCoreConstants.GIT_STATUS result = easyGitService.validate(repository.getUrl(), repository.getBranch(), repository.getLogin(),
+                repository.getSecret());
         if (!EasyCoreConstants.GIT_STATUS.DONE.equals(result)) {
             throw new EasyCoreException("Git repository validation failed.");
         }
-        LOG.debug("Git Repository '{}' is a valid repository.", gitRepository.getCode());
+        LOG.debug("Git Repository '{}' is a valid repository.", repository.getCode());
     }
 
     @Override
-    public String getRepositoryVersion(String location) {
-        return easyGitService.getCommitId(location);
+    public String getRepositoryVersion(EasyGitRepositoryModel repository) {
+        return easyGitService.getCommitId(repository.getLocation());
     }
 
     @Override
-    public <T> String calculateRepositoryHash(T repository) throws EasyCoreException {
+    public String calculateRepositoryHash(EasyGitRepositoryModel repository) throws EasyCoreException {
         if (easyConfigurationHelper.isEasyRepositoryCheckHashEnabled()) {
-            EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
             try {
-                return getHashForGitRepositoryModel(gitRepository);
+                return getHashForGitRepositoryModel(repository);
             } catch (NoSuchAlgorithmException exception) {
                 throw new EasyCoreException("Error occurred while calculating has for repository", exception);
             }
@@ -126,10 +123,9 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider, Initia
     }
 
     @Override
-    public <T> boolean isRepositoryHashValid(T repository) {
+    public boolean isRepositoryHashValid(EasyGitRepositoryModel repository) {
         if (easyConfigurationHelper.isEasyRepositoryCheckHashEnabled()) {
-            EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repository;
-            String key = String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, gitRepository.getCode());
+            String key = String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, repository.getCode());
             if (CONFIGURED_REPOSITORY_HASHES.containsKey(key)) {
                 try {
                     String calculatedRepositoryHash = this.calculateRepositoryHash(repository);

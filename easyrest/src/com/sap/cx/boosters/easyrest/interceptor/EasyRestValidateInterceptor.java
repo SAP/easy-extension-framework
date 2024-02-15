@@ -6,11 +6,14 @@ package com.sap.cx.boosters.easyrest.interceptor;
 
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+import com.sap.cx.boosters.easyrest.service.EasyRestPathMethod;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.InterceptorException;
 import de.hybris.platform.servicelayer.interceptor.ValidateInterceptor;
 import org.apache.commons.lang3.StringUtils;
+
+import java.util.Map;
 
 import javax.annotation.Resource;
 
@@ -43,6 +46,26 @@ public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRest
         if(StringUtils.isNotBlank(easyRestModel.getSecret()) && !easyRestModel.isSSL()) {
             throw new InterceptorException("Webhook secret is not supported without SSL.");
         }
+        
+        checkForDuplicatePaths(easyRestModel, ctx);
     }
+    
+    private void checkForDuplicatePaths(final EasyRestModel easyRestModel, final InterceptorContext ctx) throws InterceptorException {
+        final boolean isNewModel = ctx.isNew(easyRestModel);
+        final String sanitizedPath = easyRestModel.getPath().replaceAll("[{}]", "");
+        final Map<EasyRestPathMethod, Map<String, String>> existingEasyRestsByPath = easyRestService.getEasyRestsByPath(sanitizedPath);
+        
+        for(final EasyRestPathMethod easyRestMatchingMethod :  existingEasyRestsByPath.keySet()) {
+        	if(isNewModel) {
+            	if(easyRestModel.getMethod().equals(easyRestMatchingMethod.getMethod())) {
+            		throw new InterceptorException("Path and HTTPMethod is already in use");
+            	}	
+        	} else {
 
+            	if(!easyRestModel.getPk().equals(easyRestMatchingMethod.getPk()) && easyRestModel.getMethod().equals(easyRestMatchingMethod.getMethod())) {
+            		throw new InterceptorException("Path and HTTPMethod is already in use");
+            	}            	
+        	}
+        }    	
+    }
 }
