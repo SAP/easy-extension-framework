@@ -636,11 +636,11 @@ export default class RepoExt extends LitElement {
   filterExtensions(extension) {
     let includeExtension = true;
     if (this.filterValue != null && this.filterValue.length > 3) {
-
-      includeExtension = extension.name?.toLowerCase().includes(this.filterValue) ||
-          extension.description?.toLowerCase().includes(this.filterValue) ||
-          extension.tags?.some((tag) => tag.toLowerCase().includes(this.filterValue)) ||
-          extension.authors?.some((tag) => tag.toLowerCase().includes(this.filterValue));
+      includeExtension =
+        extension.name?.toLowerCase().includes(this.filterValue) ||
+        extension.description?.toLowerCase().includes(this.filterValue) ||
+        extension.tags?.some((tag) => tag.toLowerCase().includes(this.filterValue)) ||
+        extension.authors?.some((tag) => tag.toLowerCase().includes(this.filterValue));
     }
     return includeExtension;
   }
