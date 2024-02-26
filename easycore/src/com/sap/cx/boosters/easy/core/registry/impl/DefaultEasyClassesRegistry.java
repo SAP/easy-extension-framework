@@ -5,7 +5,6 @@ import de.hybris.platform.core.Registry;
 import groovy.lang.GroovyClassLoader;
 import javassist.ClassPool;
 import javassist.LoaderClassPath;
-import org.codehaus.groovy.control.BytecodeProcessor;
 import org.codehaus.groovy.control.CompilerConfiguration;
 import org.codehaus.groovy.control.customizers.ASTTransformationCustomizer;
 import org.codehaus.groovy.control.customizers.ImportCustomizer;
@@ -19,13 +18,6 @@ public class DefaultEasyClassesRegistry implements EasyClassesRegistry {
     private GroovyClassLoader classLoader;
 
     private ClassPool classPool;
-
-    // private ClassPool classPool = new ClassPool() {
-    //     @Override
-    //     public ClassLoader getClassLoader() {
-    //         return GroovyClassLoader.this.classLoader;
-    //     }
-    // };
 
     @Override
     public GroovyClassLoader getGroovyClassLoader() {
@@ -48,22 +40,10 @@ public class DefaultEasyClassesRegistry implements EasyClassesRegistry {
         final EasyGroovyClassLoader groovyClassLoader = new EasyGroovyClassLoader(Registry.class.getClassLoader(), compilerConfig);
         this.classLoader = groovyClassLoader;
 
-        // REVIEWME also see the note on memory usage of ClassPool
-        // ClassLoader currentContextClassLoader = null;
-
-        // try {
-
-        // currentContextClassLoader = Thread.currentThread().getContextClassLoader();
-        // Thread.currentThread().setContextClassLoader(this.classLoader);
-
-        // this.classPool = ClassPool.getDefault();
+        // REVIEWME see the note on memory usage of ClassPool
 
         this.classPool = new ClassPool();
         this.classPool.insertClassPath(new LoaderClassPath(groovyClassLoader));
-
-        // } finally {
-        //     if (currentContextClassLoader != null) Thread.currentThread().setContextClassLoader(currentContextClassLoader);
-        // }
 
     }
 
