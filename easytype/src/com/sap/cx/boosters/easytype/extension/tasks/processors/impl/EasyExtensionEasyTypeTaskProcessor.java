@@ -29,8 +29,6 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
 
     private CacheRegion typesystemCacheRegion;
 
-    private boolean checkEasyTypesFile = true;
-
     @Override
     public void processTask(EasyExtensionTaskModel task) {
 
@@ -41,7 +39,7 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
         // src/main/groovy -> src/main/resources
         final var easyTypesJSONPath = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EasyTypeSystemServiceImpl.EASY_TYPE_JSON_FILENAME);
 
-        if (!checkEasyTypesFile || (checkEasyTypesFile && Files.exists(easyTypesJSONPath))) {
+        if (Files.exists(easyTypesJSONPath)) {
 
             try {
 

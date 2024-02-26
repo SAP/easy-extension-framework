@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easy.core.registry.impl;
 
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import groovy.lang.GroovyClassLoader;
 import org.codehaus.groovy.control.BytecodeProcessor;
 import org.codehaus.groovy.control.CompilerConfiguration;
@@ -58,12 +59,15 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
             this.byteCode = byteCode;
         }
 
+        @Override
         public void connect() throws IOException {}
 
+        @Override
         public InputStream getInputStream() throws IOException {
             return new ByteArrayInputStream(byteCode);
         }
 
+        @Override
         public int getContentLength() {
             return byteCode.length;
         }
@@ -95,7 +99,7 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
             try {
                 return new URL(null, "file:/GroovyLoaderClassPath/" + toResourceName(name), new BytecodeURLStreamHandler(bytes));
             } catch (MalformedURLException e) {
-                throw new RuntimeException(e);
+                throw new EasySystemException(e.getMessage(),e);
             }
 
         }
