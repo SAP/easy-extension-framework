@@ -200,7 +200,7 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 		if (typeCode2JndiMappings.containsKey(deploymentTypeCode))
 		{
 			throw new IllegalStateException(
-					String.format("Computed easy deployment type '%s' is already used by %", deploymentTypeCode,
+					String.format("Computed easy deployment type '%d' is already used by '%s'", deploymentTypeCode,
 							typeCode2JndiMappings.get(deploymentTypeCode)));
 		}
 	}
@@ -218,12 +218,12 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 
 	protected short getDeploymentTypeCodeMax()
 	{
-		return configurationService.getConfiguration().getShort(EasytypeConstants.DEPLOYMENT_TYPECODE_MAX, (short) 1);
+		return configurationService.getConfiguration().getShort(EasytypeConstants.DEPLOYMENT_TYPECODE_MAX, (short) 15000);
 	}
 
 	protected short getDeploymentTypeCodeMin()
 	{
-		return configurationService.getConfiguration().getShort(EasytypeConstants.DEPLOYMENT_TYPECODE_MIN, (short) 1000);
+		return configurationService.getConfiguration().getShort(EasytypeConstants.DEPLOYMENT_TYPECODE_MIN, (short) 14000);
 	}
 
 	@Override

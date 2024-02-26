@@ -5,8 +5,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTest;
 import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.util.Config;
 
@@ -14,6 +14,8 @@ import javax.annotation.Resource;
 
 import java.io.StringReader;
 
+import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
@@ -34,9 +36,35 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 	@Resource
 	private EasyPersistenceUtil easyPersistenceUtil;
 
-	private static final String getDeploymentTableName()
+	@Resource
+	private ConfigurationService configurationService;
+
+	private short originalDeploymentTypeCodeMin;
+
+	private short originalDeploymentTypeCodeMax;
+
+	private static String getDeploymentTableName()
 	{
 		return Config.getString("db.tableprefix", "") + "ydeployments";
+	}
+
+	@Before
+	public void setUp()
+	{
+		// This is required as some integration tests create easy types with the pre-configured min and max type code
+		originalDeploymentTypeCodeMin = configurationService.getConfiguration()
+				.getShort(EasytypeConstants.DEPLOYMENT_TYPECODE_MIN, (short) 14000);
+		originalDeploymentTypeCodeMax = configurationService.getConfiguration().getShort(EasytypeConstants.DEPLOYMENT_TYPECODE_MAX, (short) 15000);
+		configurationService.getConfiguration().setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MIN, "30000");
+		configurationService.getConfiguration().setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MAX, "31000");
+	}
+
+	public void tearDown()
+	{
+		configurationService.getConfiguration()
+				.setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MIN, Short.valueOf(originalDeploymentTypeCodeMin));
+		configurationService.getConfiguration()
+				.setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MAX, Short.valueOf(originalDeploymentTypeCodeMax));
 	}
 
 	@Test
