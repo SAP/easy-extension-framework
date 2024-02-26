@@ -12,7 +12,6 @@ import de.hybris.bootstrap.ddl.jdbc.JdbcType;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.commons.beanutils.DynaBean;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.TextStringBuilder;
@@ -223,13 +222,18 @@ public class EasySQLGeneratorImpl implements EasySQLGenerator {
         var database = easyPersistenceUtil.getPlatform().readModelFromDatabase(null);
         LOG.debug("db model read in {} ms",System.currentTimeMillis()-t0);
 
-        var table = Arrays.stream(database.getTables()).filter(it -> itemTableName.equalsIgnoreCase(it.getName())).findAny().get();
-        var lpTable = Arrays.stream(database.getTables()).filter(it -> lpTableName.equalsIgnoreCase(it.getName())).findAny().get();
+        var table = Arrays.stream(database.getTables()).filter(it -> itemTableName.equalsIgnoreCase(it.getName())).findAny();
+        var lpTable = Arrays.stream(database.getTables()).filter(it -> lpTableName.equalsIgnoreCase(it.getName())).findAny();
 
-        oldDatabase.addTable(table);
-        oldDatabase.addTable(lpTable);
-        newDatabase.addTable(buildNewTable(table, columns));
-        newDatabase.addTable(buildNewTable(lpTable, localizedColumns));
+        if (table.isPresent()) {
+            oldDatabase.addTable(table.get());
+            newDatabase.addTable(buildNewTable(table.get(), columns));
+        }
+
+        if (lpTable.isPresent()) {
+            oldDatabase.addTable(lpTable.get());
+            newDatabase.addTable(buildNewTable(lpTable.get(), localizedColumns));
+        }
 
         var sqlBuilder = easyPersistenceUtil.getPlatform().getSqlBuilder();
 

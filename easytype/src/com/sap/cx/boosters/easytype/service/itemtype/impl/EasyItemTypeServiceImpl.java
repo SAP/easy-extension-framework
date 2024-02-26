@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easytype.service.itemtype.impl;
 
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
@@ -390,7 +389,7 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
         // REVIEWME just first 5 fields are used now
         // this completely contains what you can configure in items.xml
-        var attributeDescriptor = new AttributeDTO(
+        return new AttributeDTO(
                 extensionName,
                 enclosingType,
                 qualifier,
@@ -410,8 +409,6 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
                 null,
                 false,
                 null);
-
-        return attributeDescriptor;
 
     }
 
@@ -445,29 +442,11 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         var classPool = easyTypesRegistry.getEasyClassesRegistry().getClassPool();
         var registeredModel = easyTypesRegistry.getModelClass(composedTypeCode);
         var registeredModelCtClass = classPool.get(registeredModel.getName());
-        var initialClassName = getInitialClassModel(composedTypeCode).getName();
 
         // REVIEWME: here we are addin an onheritance level for each modification of the model
         // logic can be changed to always restart from base classa and re-adding from scratch
 
         var newModelCtClass = classPool.makeClass(String.format("%s_%d",getInitialClassModel(composedTypeCode).getName(),System.currentTimeMillis()), registeredModelCtClass);
-
-        // var newModelCtClass = classPool.makeClass(String.format("%s_%d",getInitialClassModel(composedTypeCode).getName(),System.currentTimeMillis()), registeredModelCtClass);
-        // var newModelCtClass = classPool.makeClass(String.format("%s_%d",getInitialClassModel(composedTypeCode).getName(),System.currentTimeMillis()), classPool.get(initialClassName));
-        //
-        // if (!initialClassName.equals(registeredModelCtClass.getName()) && initialClassName.equals(registeredModelCtClass.getSuperclass().getName())) {
-        //
-        //     // restarting from initial class name
-        //     // re-reading attributes from typeService
-        //
-        //     typeService.getComposedTypeForCode(composedTypeCode).getDeclaredattributedescriptors()
-        //             .forEach(it -> attributes.add(0,attributeDescriptorConverter(composedTypeCode,it)));
-        //
-        // } else if (!initialClassName.equals(registeredModelCtClass.getName()) && !initialClassName.equals(registeredModelCtClass.getSuperclass().getName())) {
-        //
-        //     throw new EasyExtensionTaskProcessingException("Unexpected Hierarchy for class " + registeredModel.getName());
-        //
-        // }
 
         // REVIEWME generate constructors (not strictly required)
 
@@ -475,7 +454,9 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
         for (AttributeDTO attribute : attributes) {
             var added = addAttribute(newModelCtClass, attribute);
-            if (modified == false && added == true) modified = true;
+            if (!modified && added) {
+                modified = true;
+            }
         }
 
         if (modified) {

@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easytype.service.types.impl;
 
-import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
@@ -13,8 +12,6 @@ import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.FileReader;
 import java.io.IOException;
@@ -25,8 +22,6 @@ import java.nio.file.Paths;
  * The type Easy type service.
  */
 public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
-
-    private static final Logger LOG = LoggerFactory.getLogger(EasyTypeSystemServiceImpl.class);
 
     public static final String EASY_TYPE_JSON_FILENAME = "easytypes.json";
 
@@ -78,18 +73,10 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
                 }
 
             } catch (IOException | ParseException e) {
-                // LOG.error(e.getMessage(), e);
                 throw new EasyExtensionTaskProcessingException(e.getMessage(),e);
             }
 
-        } else {
-             // LOG.info("No easy type configured for easy extension '{}' and repository '{}'. Skipping..", extension.getId(), repository.getCode());
-             // getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("No easy type configured for easy extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));
         }
-
-        // TODO load types definitions from annotated classes
-
-        final var modelsDir = Paths.get(extensionDirectory, "gensrc/main/groovy");
 
     }
 

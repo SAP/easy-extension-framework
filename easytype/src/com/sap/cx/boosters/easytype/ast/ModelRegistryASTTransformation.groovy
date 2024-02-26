@@ -20,14 +20,10 @@ import org.codehaus.groovy.transform.GroovyASTTransformation
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
-// REVIEWME: this you might want to apply locally to the ScriptEngine
 @GroovyASTTransformation(phase = CompilePhase.SEMANTIC_ANALYSIS)
 class ModelRegistryASTTransformation implements ASTTransformation, CompilationUnitAware {
 
-    // REVIEWME: review logging, not sure log4j logs during standalon compilation
-    private static final Logger LOG = LoggerFactory.getLogger(ModelRegistryASTTransformation.class)
-
-    static final String CSN = ModelRegistryASTTransformation.simpleName
+    private static final Logger LOG = LoggerFactory.getLogger(ModelRegistryASTTransformation)
 
     private CompilationUnit compilationUnit
 
@@ -35,12 +31,10 @@ class ModelRegistryASTTransformation implements ASTTransformation, CompilationUn
 
     ModelRegistryASTTransformation() {
         if (Registry.isCurrentTenantStarted()) {
-            LOG.debug("initialization of {} [RUNTIME COMPILATION]%n", ModelRegistryASTTransformation.class)
-            System.out.printf("initialization of %s [RUNTIME COMPILATION]%n", CSN)
-            this.easyTypesRegistry = (EasyTypesRegistry)Registry.getCoreApplicationContext().getBean("easyTypesRegistry")
+            LOG.debug('initialization of {} [RUNTIME COMPILATION]%n', ModelRegistryASTTransformation)
+            this.easyTypesRegistry = (EasyTypesRegistry)Registry.getCoreApplicationContext().getBean('easyTypesRegistry')
         } else {
-            LOG.debug("no tenant started, ast transformation for {} are switched off", ModelRegistryASTTransformation.simpleName)
-            System.out.printf("initialization of %s [STANDALONE COMPILATION]%n", CSN)
+            LOG.debug('no tenant started, ast transformation for {} are switched off', ModelRegistryASTTransformation.simpleName)
         }
     }
 
@@ -50,21 +44,19 @@ class ModelRegistryASTTransformation implements ASTTransformation, CompilationUn
         if (!Registry.isCurrentTenantStarted()) {
             return
         } else if (Registry.isCurrentTenantStarted() && easyTypesRegistry == null) {
-            this.easyTypesRegistry = (EasyTypesRegistry)Registry.getCoreApplicationContext().getBean("easyTypesRegistry")
+            this.easyTypesRegistry = (EasyTypesRegistry)Registry.getCoreApplicationContext().getBean('easyTypesRegistry')
         }
 
         // reference to the classloader
         final GroovyClassLoader classLoader = compilationUnit != null ? compilationUnit.getTransformLoader() : sourceUnit.getClassLoader()
-        LOG.debug("nodes: {}, source: {}, classLoader: {}",astNodes, sourceUnit, classLoader)
-        System.out.printf("%s nodes: %s, source: %s, classLoader: %s%n", ModelASTTransformation.simpleName, astNodes, sourceUnit, classLoader)
+        LOG.debug('nodes: {}, source: {}, classLoader: {}',astNodes, sourceUnit, classLoader)
 
         def annotationNode = (AnnotationNode)astNodes[0]
         def classNode = (ClassNode)astNodes[1]
 
-        LOG.debug("classNode: {}, annotationNode: {}",classNode, annotationNode)
-        System.out.printf("%s classNode: %s annotationNode: %s%n", CSN, classNode, annotationNode)
+        LOG.debug('classNode: {}, annotationNode: {}',classNode, annotationNode)
 
-        def code = getAnnotation(annotationNode,"code")
+        def code = getAnnotation(annotationNode,'code')
 
         if (isModel(classNode)) {
             if (code != null) {
@@ -83,10 +75,14 @@ class ModelRegistryASTTransformation implements ASTTransformation, CompilationUn
     }
 
     protected isModel(ClassNode classNode) {
-        if (isEnum(classNode)) return true
+        if (isEnum(classNode)) {
+            return true
+        }
         var c = classNode
         while (c != null) {
-            if (ItemModel.name == c.name) return true
+            if (ItemModel.name == c.name) {
+                return true
+            }
             c = c.superClass
         }
         return false
