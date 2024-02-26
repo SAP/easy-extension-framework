@@ -9,7 +9,6 @@ import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.servicelayer.model.AbstractItemModel;
 
 import java.util.Map;
-import java.util.Set;
 
 /**
  * The interface Easy types registry.

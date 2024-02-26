@@ -5,7 +5,6 @@ import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyE
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
-import org.codehaus.groovy.control.SourceUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -71,7 +70,7 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
             } catch (MultipleCompilationErrorsException exception) {
                 throw new EasyExtensionTaskProcessingException("Failed to compile Groovy class(es).", exception);
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                throw new EasyExtensionTaskProcessingException(e.getMessage(),e);
             }
 
         } else {

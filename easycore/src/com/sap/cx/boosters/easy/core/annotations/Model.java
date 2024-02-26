@@ -7,8 +7,6 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-// REVIEWME this is supposed to be in easytypes extension
-
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @GroovyASTTransformationClass("com.sap.cx.boosters.easytype.ast.ModelRegistryASTTransformation")
