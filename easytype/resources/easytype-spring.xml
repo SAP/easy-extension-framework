@@ -166,11 +166,20 @@
         <property name="value" ref="easyExtensionLoadModelClassesTaskProcessors"/>
     </bean>
 
+    <alias name="easyTypeInstallationDAOImpl" alias="easyTypeInstallationDAO"/>
+    <bean id="easyTypeInstallationDAOImpl" class="com.sap.cx.boosters.easytype.persistence.dao.impl.EasyTypeInstallationDAOImpl">
+        <constructor-arg ref="flexibleSearchService"/>
+    </bean>
+
     <alias name="easyTypePersistenceServiceImpl" alias="easyTypePersistenceService"/>
     <bean id="easyTypePersistenceServiceImpl"
           class="com.sap.cx.boosters.easytype.persistence.impl.EasyTypePersistenceServiceImpl">
         <property name="typeService" ref="typeService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="configurationService" ref="configurationService"/>
+        <property name="easyTypeInstallationDAO" ref="easyTypeInstallationDAO"/>
+        <property name="tenant" ref="tenantFactory"/>
     </bean>
 
     <alias name="easyPersistenceUtilImpl" alias="easyPersistenceUtil"/>

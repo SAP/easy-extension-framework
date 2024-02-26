@@ -12,8 +12,7 @@
       "generate": "true",
       "superType": "GenericItem",
       "deployment": {
-        "table": "demos",
-        "typecode": "29000"
+        "table": "demos"
       },
       "attributes": [
         {
