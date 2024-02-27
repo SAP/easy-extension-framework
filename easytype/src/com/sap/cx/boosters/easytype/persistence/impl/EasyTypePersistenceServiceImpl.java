@@ -25,7 +25,6 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Required;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import com.sap.cx.boosters.easytype.model.EasyTypeInstallationModel;
@@ -240,8 +239,8 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 	public static void makeAccessible(Field field)
 	{
 		if ((!Modifier.isPublic(field.getModifiers()) || !Modifier.isPublic(field.getDeclaringClass().getModifiers())
-				|| Modifier.isFinal(field.getModifiers())) && !field.isAccessible())
-		{ //NOSONAR
+				|| Modifier.isFinal(field.getModifiers())) && !field.isAccessible()) //NOSONAR
+		{
 			field.setAccessible(true); //NOSONAR
 		}
 
@@ -290,7 +289,6 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 	 *
 	 * @param tenant tenant
 	 */
-	@Required
 	public void setTenant(final Tenant tenant)
 	{
 		this.tenant = tenant;
