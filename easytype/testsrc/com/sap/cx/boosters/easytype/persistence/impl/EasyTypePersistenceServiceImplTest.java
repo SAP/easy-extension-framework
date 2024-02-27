@@ -1,7 +1,6 @@
 package com.sap.cx.boosters.easytype.persistence.impl;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 
 import de.hybris.bootstrap.annotations.IntegrationTest;
@@ -16,7 +15,6 @@ import java.io.StringReader;
 
 import org.junit.After;
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
@@ -64,9 +62,9 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 	public void tearDown()
 	{
 		configurationService.getConfiguration()
-				.setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MIN, Short.valueOf(originalDeploymentTypeCodeMin));
+				.setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MIN, String.valueOf(originalDeploymentTypeCodeMin));
 		configurationService.getConfiguration()
-				.setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MAX, Short.valueOf(originalDeploymentTypeCodeMax));
+				.setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MAX, String.valueOf(originalDeploymentTypeCodeMax));
 	}
 
 	@Test
