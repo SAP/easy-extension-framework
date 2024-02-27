@@ -80,7 +80,6 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 		easyPersistenceUtil.getDBScriptExecutor().executeDml(new StringReader(insertStmt));
 
 		final short deploymentTypeCode = easyTypePersistenceService.getDeploymentTypeCode("CustomEasyType");
-		assertNotNull(deploymentTypeCode);
 		assertEquals(expectedDeploymentTypeCode, deploymentTypeCode);
 	}
 
@@ -89,7 +88,6 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 	{
 		final short deploymentTypeCode = easyTypePersistenceService.getDeploymentTypeCode("CustomEasyType");
 
-		assertNotNull(deploymentTypeCode);
 		assertEquals(easyTypePersistenceService.getDeploymentTypeCodeMin(), deploymentTypeCode);
 	}
 
@@ -103,7 +101,6 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 
 		final short deploymentTypeCode = easyTypePersistenceService.getDeploymentTypeCode("CustomEasyType");
 
-		assertNotNull(deploymentTypeCode);
 		assertEquals(lastDeployedTypeCode + 1, deploymentTypeCode);
 	}
 
