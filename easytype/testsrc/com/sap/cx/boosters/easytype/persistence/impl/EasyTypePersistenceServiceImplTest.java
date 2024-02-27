@@ -14,6 +14,7 @@ import javax.annotation.Resource;
 
 import java.io.StringReader;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -59,6 +60,7 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 		configurationService.getConfiguration().setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MAX, "31000");
 	}
 
+	@After
 	public void tearDown()
 	{
 		configurationService.getConfiguration()
