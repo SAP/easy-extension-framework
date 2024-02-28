@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
-import com.sap.cx.boosters.easytype.service.types.impl.EasyTypeSystemServiceImpl;
+import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.EASY_TYPE_JSON_FILENAME;
 
 /**
  * The type Easy type init task.
@@ -37,7 +37,7 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
         LOG.info("Executing easy type update task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
 
         // src/main/groovy -> src/main/resources
-        final var easyTypesJSONPath = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EasyTypeSystemServiceImpl.EASY_TYPE_JSON_FILENAME);
+        final var easyTypesJSONPath = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EASY_TYPE_JSON_FILENAME);
 
         if (Files.exists(easyTypesJSONPath)) {
 
