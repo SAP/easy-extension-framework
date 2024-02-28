@@ -4,6 +4,11 @@
 
 package com.sap.cx.boosters.easytype.service.types;
 
+import com.sap.cx.boosters.easytype.persistence.data.EasyTypeDefinition;
+
+import java.io.IOException;
+import java.nio.file.Path;
+
 /**
  * The interface Easy type service.
  */
@@ -16,4 +21,5 @@ public interface EasyTypeSystemService {
      */
     void createOrUpdateEasyTypes(String location);
 
+    EasyTypeDefinition getDefinition(Path pathToEasyTypesConfig) throws IOException;
 }
