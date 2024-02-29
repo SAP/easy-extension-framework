@@ -45,7 +45,7 @@ public final class EasytypeConstants extends GeneratedEasytypeConstants {
      */
     public static final String DEPLOYMENT_TYPECODE_MAX = "easytype.deploymentTypeCode.max";
 
-    public static final String EASY_TYPE_JSON_FILENAME = "getDefinition_ItemType.json";
+    public static final String EASY_TYPE_JSON_FILENAME = "easytypes.json";
 
     private EasytypeConstants() {
         //empty to avoid instantiating this constant class

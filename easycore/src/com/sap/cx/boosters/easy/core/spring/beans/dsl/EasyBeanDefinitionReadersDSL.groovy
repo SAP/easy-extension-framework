@@ -6,11 +6,9 @@ import de.hybris.platform.core.Registry
 import org.springframework.context.ConfigurableApplicationContext
 
 /**
- * Just a wrapper for easyBeanDefinitionReaderService to expose static metods to be used for the DSL
+ * Just a wrapper for easyBeanDefinitionReaderService to expose static methods to be used for the DSL
  */
 class EasyBeanDefinitionReadersDSL {
-
-    // private static final LoadBeansService LOADBEANSSERVICE = Registry.getCoreApplicationContext().getBean('loadBeansService')
 
     /**
      * Reads beans definition to add to spring core context
@@ -23,7 +21,6 @@ class EasyBeanDefinitionReadersDSL {
         closure.resolveStrategy = Closure.DELEGATE_FIRST
         closure.call()
         bdrWrapper.reader.finalizeDeferredProperties()
-        // buildBeanDefinitionReader((ConfigurableApplicationContext) Registry.applicationContext).beans(closure)
     }
 
     /**
@@ -38,11 +35,6 @@ class EasyBeanDefinitionReadersDSL {
         closure.resolveStrategy = Closure.DELEGATE_FIRST
         closure.call()
         bdrWrapper.reader.finalizeDeferredProperties()
-        // buildBeanDefinitionReader((ConfigurableApplicationContext) LOADBEANSSERVICE.getWebApplicationContext(context)).beans(closure)
     }
-
-    // static private GroovyBeanDefinitionReader buildBeanDefinitionReader(ConfigurableApplicationContext context) {
-    //     new EasyBeanDefinitionReader((DefaultListableBeanFactory) context.getBeanFactory(), LOADBEANSSERVICE)
-    // }
 
 }

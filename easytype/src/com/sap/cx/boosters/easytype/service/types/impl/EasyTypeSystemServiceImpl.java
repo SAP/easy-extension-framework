@@ -22,9 +22,6 @@ import de.hybris.platform.core.model.type.RelationMetaTypeModel;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-
-import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.EASY_TYPE_JSON_FILENAME;
 
 /**
  * The type Easy type service.
@@ -43,9 +40,7 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
 
     @Override
-    public void createOrUpdateEasyTypes(String extensionDirectory) {
-
-        final var easyTypesJSONPath = Paths.get(extensionDirectory, "src/main/resources", EASY_TYPE_JSON_FILENAME);
+    public void createOrUpdateEasyTypes(Path easyTypesJSONPath) {
 
 
         try {
@@ -62,7 +57,7 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
     }
 
     @Override
-    public EasyTypeDefinition getDefinition(Path pathToEasyTypesConfig) throws IOException{
+    public EasyTypeDefinition getDefinition(Path pathToEasyTypesConfig) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(pathToEasyTypesConfig.toFile(), EasyTypeDefinition.class);
     }
