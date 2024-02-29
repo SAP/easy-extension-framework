@@ -2,15 +2,19 @@ package com.sap.cx.boosters.easy.core.spring.beans.dsl
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException
 import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
+import com.sap.cx.boosters.easy.core.startup.EasyStartupLoader
 import de.hybris.platform.core.Registry
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.context.ConfigurableApplicationContext
+import org.springframework.web.context.WebApplicationContext
 
 /**
  * Just a wrapper for easyBeanDefinitionReaderService to expose static metods to be used for the DSL
  */
 class EasyBeanDefinitionReadersDSL {
 
-    // private static final LoadBeansService LOADBEANSSERVICE = Registry.getCoreApplicationContext().getBean('loadBeansService')
+    private static final Logger LOG = LoggerFactory.getLogger(EasyBeanDefinitionReadersDSL)
 
     /**
      * Reads beans definition to add to spring core context
@@ -23,7 +27,6 @@ class EasyBeanDefinitionReadersDSL {
         closure.resolveStrategy = Closure.DELEGATE_FIRST
         closure.call()
         bdrWrapper.reader.finalizeDeferredProperties()
-        // buildBeanDefinitionReader((ConfigurableApplicationContext) Registry.applicationContext).beans(closure)
     }
 
     /**
@@ -33,16 +36,16 @@ class EasyBeanDefinitionReadersDSL {
      */
     static void easyWebBeans(String context, @DelegatesTo(BeanDefinitionReaderDSL) Closure closure) throws EasyCoreException {
         def loadBeansService = Registry.coreApplicationContext.getBean('loadBeansService') as LoadBeansService
-        def bdrWrapper = new BeanDefinitionReaderDSL(loadBeansService.getWebApplicationContext(context) as ConfigurableApplicationContext)
-        closure.delegate = bdrWrapper
-        closure.resolveStrategy = Closure.DELEGATE_FIRST
-        closure.call()
-        bdrWrapper.reader.finalizeDeferredProperties()
-        // buildBeanDefinitionReader((ConfigurableApplicationContext) LOADBEANSSERVICE.getWebApplicationContext(context)).beans(closure)
+        def contexts = loadBeansService.getSpringWebContexts()
+        if (contexts && contexts.containsKey(context)) {
+            def bdrWrapper = new BeanDefinitionReaderDSL(contexts.get(context) as ConfigurableApplicationContext)
+            closure.delegate = bdrWrapper
+            closure.resolveStrategy = Closure.DELEGATE_FIRST
+            closure.call()
+            bdrWrapper.reader.finalizeDeferredProperties()
+        } else {
+            LOG.warn("skipping easyWebBeans execution for context {}",context)
+        }
     }
-
-    // static private GroovyBeanDefinitionReader buildBeanDefinitionReader(ConfigurableApplicationContext context) {
-    //     new EasyBeanDefinitionReader((DefaultListableBeanFactory) context.getBeanFactory(), LOADBEANSSERVICE)
-    // }
 
 }
