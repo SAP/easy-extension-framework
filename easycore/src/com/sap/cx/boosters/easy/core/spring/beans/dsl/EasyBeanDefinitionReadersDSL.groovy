@@ -42,7 +42,7 @@ class EasyBeanDefinitionReadersDSL {
             closure.call()
             bdrWrapper.reader.finalizeDeferredProperties()
         } else {
-            LOG.warn("skipping easyWebBeans execution for context {}",context)
+            LOG.warn('skipping easyWebBeans execution for context {}',context)
         }
     }
 
