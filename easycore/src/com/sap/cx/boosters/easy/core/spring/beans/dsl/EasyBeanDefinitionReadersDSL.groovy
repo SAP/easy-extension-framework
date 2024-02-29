@@ -2,12 +2,10 @@ package com.sap.cx.boosters.easy.core.spring.beans.dsl
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException
 import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
-import com.sap.cx.boosters.easy.core.startup.EasyStartupLoader
 import de.hybris.platform.core.Registry
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.context.ConfigurableApplicationContext
-import org.springframework.web.context.WebApplicationContext
 
 /**
  * Just a wrapper for easyBeanDefinitionReaderService to expose static metods to be used for the DSL
