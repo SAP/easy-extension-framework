@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
-import com.sap.cx.boosters.easytype.service.types.impl.EasyTypeSystemServiceImpl;
+import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.EASY_TYPE_JSON_FILENAME;
 
 /**
  * The type Easy type init task.
@@ -37,7 +37,7 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
         LOG.info("Executing easy type update task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
 
         // src/main/groovy -> src/main/resources
-        final var easyTypesJSONPath = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EasyTypeSystemServiceImpl.EASY_TYPE_JSON_FILENAME);
+        final var easyTypesJSONPath = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EASY_TYPE_JSON_FILENAME);
 
         if (Files.exists(easyTypesJSONPath)) {
 
@@ -46,7 +46,7 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
                 LOG.info("Easy type(s) is/are configured for easy extension '{}' and repository '{}'. Processing..", extension.getId(), repository.getCode());
                 getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Easy type(s) is/are configured for easy extension '%s' of repository '%s'. Processing..", extension.getId(), repository.getCode()));
 
-                easyTypeSystemService.createOrUpdateEasyTypes(getExtensionDirectory(task));
+                easyTypeSystemService.createOrUpdateEasyTypes(easyTypesJSONPath);
 
                 LOG.info("Processed easy type(s) for easy extension '{}' and repository '{}'. ", extension.getId(), repository.getCode());
                 getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Processed easy type(s) for easy extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));

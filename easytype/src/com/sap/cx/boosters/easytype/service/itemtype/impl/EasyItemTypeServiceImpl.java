@@ -4,81 +4,51 @@
 
 package com.sap.cx.boosters.easytype.service.itemtype.impl;
 
-import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.DEPLOYMENT;
-import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.GENERIC_ITEM;
-
+import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
+import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
+import com.sap.cx.boosters.easytype.items.data.ItemType;
+import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
+import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
+import com.sap.cx.boosters.easytype.persistence.data.AttributeType;
+import com.sap.cx.boosters.easytype.persistence.data.DeploymentType;
+import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
+import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
+import com.sap.cx.boosters.easytype.service.AbstractEasyTypeService;
 import de.hybris.bootstrap.annotations.Accessor;
 import de.hybris.bootstrap.codegenerator.ClassWriter;
-import de.hybris.bootstrap.typesystem.YAttributeDescriptor;
-import de.hybris.bootstrap.typesystem.dto.AttributeDTO;
-import de.hybris.bootstrap.typesystem.dto.AttributeModifierDTO;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
-import de.hybris.platform.core.model.type.DescriptorModel;
-import de.hybris.platform.core.model.type.TypeManagerManagedModel;
-import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
-import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.AbstractItemModel;
-import de.hybris.platform.servicelayer.model.ModelService;
-import de.hybris.platform.servicelayer.type.TypeService;
-
-import java.io.StringReader;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
-import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang3.BooleanUtils;
-import org.apache.ddlutils.model.Column;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
-import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
-import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
-import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
-import com.sap.cx.boosters.easytype.persistence.impl.EasySQLGeneratorImpl;
-import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
-import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
-import com.sap.cx.boosters.easytype.service.EasyTypeService;
-
-import javassist.CannotCompileException;
-import javassist.CtClass;
-import javassist.CtField;
-import javassist.CtNewMethod;
-import javassist.NotFoundException;
+import javassist.*;
 import javassist.bytecode.AnnotationsAttribute;
 import javassist.bytecode.MethodInfo;
 import javassist.bytecode.annotation.Annotation;
 import javassist.bytecode.annotation.EnumMemberValue;
 import javassist.bytecode.annotation.StringMemberValue;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.BooleanUtils;
+import org.apache.ddlutils.model.Column;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.StringReader;
+import java.util.*;
+
+import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.GENERIC_ITEM;
 
 /**
  * The composedTypeCode Easy item composedTypeCode service.
  */
-public class EasyItemTypeServiceImpl implements EasyTypeService {
+public class EasyItemTypeServiceImpl extends AbstractEasyTypeService<ItemType, ComposedTypeModel> {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyItemTypeServiceImpl.class);
 
     public static final String LOCALIZED_TYPE_PREFIX = "localized:";
-
-    private ModelService modelService;
-
-    private TypeService typeService;
-
-    private CommonI18NService commonI18NService;
-
-    private EasyTypesRegistry easyTypesRegistry;
 
     private EasyTypePersistenceService easyTypePersistenceService;
 
@@ -89,94 +59,52 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
     private final Map<String, Class<? extends AbstractItemModel>> initialModels = new HashMap<>();
 
     Class<? extends AbstractItemModel> getInitialClassModel(String type) {
-        return initialModels.computeIfAbsent(type,key -> easyTypesRegistry.getModelClass(key));
-    }
-
-    void assignNames(TypeManagerManagedModel model, JSONArray names) {
-
-        names.forEach(nameObject -> {
-            JSONObject nameJSONObject = (JSONObject) nameObject;
-            model.setName(nameJSONObject.get(EasytypeConstants.VALUE).toString(), commonI18NService.getLocaleForIsoCode(nameJSONObject.get(EasytypeConstants.LANG).toString()));
-            if (model instanceof TypeModel) {
-                ((TypeModel)model).setDescription(nameJSONObject.get(EasytypeConstants.VALUE).toString(), commonI18NService.getLocaleForIsoCode(nameJSONObject.get(EasytypeConstants.LANG).toString()));
-            } else if (model instanceof AttributeDescriptorModel) {
-                ((AttributeDescriptorModel)model).setDescription(nameJSONObject.get(EasytypeConstants.VALUE).toString(), commonI18NService.getLocaleForIsoCode(nameJSONObject.get(EasytypeConstants.LANG).toString()));
-            }
-        });
-
+        return initialModels.computeIfAbsent(type, key -> easyTypesRegistry.getModelClass(key));
     }
 
     @Override
-    public void createOrUpdate(Object object) {
-        final JSONObject itemTypeJSON = (JSONObject) object;
+    public ComposedTypeModel createOrUpdate(ItemType type) {
 
-        final String itemTypeCode = itemTypeJSON.get(TypeModel.CODE).toString();
-
+        final String itemTypeCode = type.getCode();
+        ComposedTypeModel itemType;
         try {
 
             // NOTE: I don't know here if it's install or re-install event
 
-            final ComposedTypeModel typeModel = typeService.getComposedTypeForCode(itemTypeCode);
+            itemType = typeService.getComposedTypeForCode(itemTypeCode);
 
-            LOG.info("An Item composedTypeCode with code '{}' already exists, ignoring creation...", itemTypeCode);
-
-            final Class<? extends AbstractItemModel> initialModelClass = getInitialClassModel(itemTypeCode);
-            LOG.info("type: {} initialModelClass: {}",itemTypeCode,initialModelClass != null ? initialModelClass.getName() : "-");
-
-            if (initialModelClass == null || initialModelClass == ItemModel.class) {
-
-                // easy types
-                easyTypesRegistry.registerEasyType(itemTypeCode);
-
-            } else {
-
-                // OOTB types
-                JSONArray attributesJSONArray = (JSONArray) itemTypeJSON.get("attributes");
-
-                // NOTE: I don't have easy extensionName here, not strictly required
-                final Stream<AttributeDTO> stream = attributesJSONArray.stream().map(it -> this.parseAttributeDescriptor("", itemTypeCode, (JSONObject) it));
-                final List<AttributeDTO> attributes = stream.collect(Collectors.toList());
-
-                updateEasyTypeRegistry(typeModel.getCode(), attributes);
-
-                // cascading on subTypes
-                for (final ComposedTypeModel subType : typeModel.getAllSubTypes()) {
-                    updateEasyTypeRegistry(subType.getCode(), attributes);
-                }
-
-            }
+            updateExistingItemType(type, itemTypeCode, itemType);
 
         } catch (UnknownIdentifierException exception) {
 
             LOG.info("No existing Item composedTypeCode found with code '{}', creating new ...", itemTypeCode);
-            final ComposedTypeModel itemType = modelService.create(ComposedTypeModel.class);
+            itemType = modelService.create(ComposedTypeModel.class);
             itemType.setCode(itemTypeCode);
 
-            assignNames(itemType, (JSONArray)itemTypeJSON.get(TypeManagerManagedModel.NAME));
+            updateNameAndDescription(type, itemType, type.getCode());
 
-            itemType.setAutocreate(getModifierValue(itemTypeJSON.get(TypeManagerManagedModel.AUTOCREATE), false));
-            itemType.setGenerate(getModifierValue(itemTypeJSON.get(TypeManagerManagedModel.GENERATE), false));
+            itemType.setAutocreate(BooleanUtils.isTrue(type.getAutocreate()));
+            itemType.setGenerate(BooleanUtils.isTrue(type.getGenerate()));
 
-            final Object superTypeProperty = itemTypeJSON.get(ComposedTypeModel.SUPERTYPE);
             String superTypeCode = GENERIC_ITEM;
-            if (null != superTypeProperty) {
-                superTypeCode = superTypeProperty.toString();
+            if (null != type.getSuperType()) {
+                superTypeCode = type.getSuperType();
             }
             itemType.setSuperType(typeService.getComposedTypeForCode(superTypeCode));
             itemType.setSingleton(false);
             itemType.setCatalogItemType(false);
             itemType.setExtensionName(EasytypeConstants.EXTENSIONNAME);
 
-            final Short deploymentTypeCode = getDeploymentTypeCode(itemTypeCode, itemTypeJSON);
+            final Short deploymentTypeCode = getDeploymentTypeCode(type);
 
             if (GENERIC_ITEM.equals(superTypeCode)) {
-                createDeployment(itemTypeJSON, deploymentTypeCode.toString());
+                createDeployment(type, deploymentTypeCode.toString());
             }
 
             modelService.save(itemType);
 
             if (GENERIC_ITEM.equals(superTypeCode)) {
-                associateTypeCodeAndTable(itemTypeJSON, deploymentTypeCode.toString());
+                associateTypeCodeAndTable(type, deploymentTypeCode.toString());
             }
 
             if (deploymentTypeCode != null) {
@@ -188,25 +116,51 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             LOG.info("Item composedTypeCode '{}'  created...", itemTypeCode);
 
         } catch (NotFoundException | CannotCompileException e) {
-            throw new EasyExtensionTaskProcessingException(e.getMessage(),e);
+            throw new EasyExtensionTaskProcessingException(e.getMessage(), e);
         }
 
         LOG.debug("Creating attribute descriptors for item composedTypeCode '{}' ...", itemTypeCode);
-        createAttributes(itemTypeCode, itemTypeJSON);
+        createAttributes(type);
         easyTypePersistenceService.clearComposedType(itemTypeCode);
         LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(itemTypeCode));
         LOG.debug("Non existing attribute descriptors (if any) for composedTypeCode '{}' created ...", itemTypeCode);
 
+        return itemType;
     }
 
-    protected Short getDeploymentTypeCode(String itemTypeCode, JSONObject itemTypeJSON) {
-        final Short deploymentTypeCode;
-        if (itemTypeJSON.containsKey(DEPLOYMENT)) {
-            final JSONObject deploymentJSON = (JSONObject) itemTypeJSON.get(DEPLOYMENT);
-            if (deploymentJSON.containsKey(EasytypeConstants.TYPECODE)) {
-                deploymentTypeCode = Short.valueOf(deploymentJSON.get(EasytypeConstants.TYPECODE).toString());
+    private void updateExistingItemType(ItemType type, String itemTypeCode, ComposedTypeModel itemType) throws NotFoundException, CannotCompileException {
+        LOG.info("An Item composedTypeCode with code '{}' already exists, ignoring creation...", itemTypeCode);
+
+        final Class<? extends AbstractItemModel> initialModelClass = getInitialClassModel(itemTypeCode);
+        LOG.info("type: {} initialModelClass: {}", itemTypeCode, initialModelClass != null ? initialModelClass.getName() : "-");
+
+        if (initialModelClass == null || initialModelClass == ItemModel.class) {
+
+            // easy types
+            easyTypesRegistry.registerEasyType(itemTypeCode);
+
+        } else {
+
+            // NOTE: I don't have easy extensionName here, not strictly required
+
+            updateEasyTypeRegistry(itemType.getCode(), type.getAttributes());
+
+            // cascading on subTypes
+            for (final ComposedTypeModel subType : itemType.getAllSubTypes()) {
+                updateEasyTypeRegistry(subType.getCode(), type.getAttributes());
+            }
+
+        }
+    }
+
+    protected Short getDeploymentTypeCode(ItemType type) {
+        Short deploymentTypeCode;
+        final DeploymentType deployment = type.getDeployment();
+        if (null != deployment) {
+            if (deployment.getTypecode() == null) {
+                deploymentTypeCode = easyTypePersistenceService.getDeploymentTypeCode(type.getCode());
             } else {
-                deploymentTypeCode = easyTypePersistenceService.getDeploymentTypeCode(itemTypeCode);
+                deploymentTypeCode = deployment.getTypecode().shortValue();
             }
         } else {
             deploymentTypeCode = null;
@@ -214,8 +168,8 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         return deploymentTypeCode;
     }
 
-    protected void associateTypeCodeAndTable(JSONObject itemTypeJSON, String deploymentTypeCode) {
-        final String composedTypeUpdateSQL = prepareComposedTypeUpdateSQL(itemTypeJSON, deploymentTypeCode);
+    protected void associateTypeCodeAndTable(ItemType type, String deploymentTypeCode) {
+        final String composedTypeUpdateSQL = prepareComposedTypeUpdateSQL(type, deploymentTypeCode);
         if (null != composedTypeUpdateSQL) {
             LOG.debug("Associating JNDIName and typecode to composed composedTypeCode...");
             easyPersistenceUtil.getDBScriptExecutor().executeDml(new StringReader(composedTypeUpdateSQL));
@@ -223,9 +177,9 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         }
     }
 
-    protected String prepareComposedTypeUpdateSQL(JSONObject itemTypeJSON, String deploymentTypeCode) {
+    protected String prepareComposedTypeUpdateSQL(ItemType type, String deploymentTypeCode) {
         final Map<String, String> valuesMap = new HashMap<>();
-        final String itemTypeCode = itemTypeJSON.get(TypeModel.CODE).toString();
+        final String itemTypeCode = type.getCode();
         valuesMap.put("ItemJNDIName", easyTypePersistenceService.getItemJNDIName(itemTypeCode));
         valuesMap.put("ItemTypeCode", deploymentTypeCode);
         valuesMap.put("InternalCode", itemTypeCode);
@@ -233,14 +187,14 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         return easySQLGenerator.generateComposedTypeUpdateSQL(valuesMap);
     }
 
-    protected void createAttributes(String itemTypeCode, JSONObject itemTypeJSON) {
-        final JSONArray attributesJSONArray = (JSONArray) itemTypeJSON.get("attributes");
-        if (null != attributesJSONArray) {
+    protected void createAttributes(ItemType type) {
+        if (CollectionUtils.isNotEmpty(type.getAttributes())) {
             final List<Column> columns = new ArrayList<>();
             final List<Column> localizedColumns = new ArrayList<>();
-            attributesJSONArray.forEach(object -> this.createAttribute(itemTypeCode, object, columns, localizedColumns));
+            type.getAttributes().forEach(attribute -> this.createAttribute(type.getCode(), attribute, columns, localizedColumns));
             if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
-                final String alterTableSQL = prepareDDLForAttribute(itemTypeCode, columns, localizedColumns);
+                final String alterTableSQL = prepareDDLForAttribute(type.getCode(), columns, localizedColumns);
+                LOG.debug("Alter table SQL for adding columns is: {}", alterTableSQL);
                 if (StringUtils.isNotEmpty(alterTableSQL)) {
                     LOG.debug("Adding columns to table...");
                     easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
@@ -250,10 +204,9 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         }
     }
 
-    protected void createAttribute(String itemTypeCode, Object attributeObject, List<Column> columns, List<Column> localizedColumns) {
-        final JSONObject attributeJSON = (JSONObject) attributeObject;
+    protected void createAttribute(String itemTypeCode, AttributeType attribute, List<Column> columns, List<Column> localizedColumns) {
 
-        final String qualifier = attributeJSON.get(DescriptorModel.QUALIFIER).toString();
+        final String qualifier = attribute.getQualifier();
 
         try {
 
@@ -266,40 +219,24 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             attributeDescriptor.setQualifier(qualifier);
             attributeDescriptor.setEnclosingType(typeService.getComposedTypeForCode(itemTypeCode));
             attributeDescriptor.setExtensionName(EasytypeConstants.EXTENSIONNAME);
-            attributeDescriptor.setAttributeType(typeService.getTypeForCode(attributeJSON.get(EasytypeConstants.TYPE).toString()));
+            attributeDescriptor.setAttributeType(typeService.getTypeForCode(attribute.getType()));
 
-            assignNames(attributeDescriptor, (JSONArray)attributeJSON.get(TypeManagerManagedModel.NAME));
+            updateNameAndDescription(attribute, attributeDescriptor, attribute.getQualifier());
 
-            JSONObject persistenceJSON = (JSONObject) attributeJSON.get("persistence");
 
             final String persistenceType;
 
-            if (null != persistenceJSON) {
-                persistenceType = persistenceJSON.get("type").toString();
-                if (EasytypeConstants.PERSISTENCE_TYPE_PROPERTY.equals(persistenceType)) {
-                    attributeDescriptor.setProperty(true);
-                    Object column = persistenceJSON.get("column");
-                    if (null != column) {
-                        attributeDescriptor.setDatabaseColumn(column.toString());
-                    }
-                } else if (EasytypeConstants.PERSISTENCE_TYPE_DYNAMIC.equals(persistenceType)) {
-                    attributeDescriptor.setProperty(false);
-                    attributeDescriptor.setAttributeHandler(persistenceJSON.get(AttributeDescriptorModel.ATTRIBUTEHANDLER).toString());
-                }
-            } else {
-                persistenceType = EasytypeConstants.PERSISTENCE_TYPE_PROPERTY;
-                attributeDescriptor.setProperty(true);
-            }
+            persistenceType = setPersistenceInfoForAttribute(itemTypeCode, attribute, attributeDescriptor);
 
-            final JSONObject modifiersJSON = (JSONObject) attributeJSON.get("modifiers");
-            attributeDescriptor.setUnique(getModifierValue(modifiersJSON.get(AttributeDescriptorModel.UNIQUE), false));
-            attributeDescriptor.setInitial(getModifierValue(modifiersJSON.get(AttributeDescriptorModel.INITIAL), false));
-            attributeDescriptor.setOptional(getModifierValue(modifiersJSON.get(AttributeDescriptorModel.OPTIONAL), true));
-            attributeDescriptor.setWritable(getModifierValue(modifiersJSON.get("write"), true));
-            attributeDescriptor.setPartOf(getModifierValue(modifiersJSON.get("partof"), false));
-            attributeDescriptor.setEncrypted(getModifierValue(modifiersJSON.get(AttributeDescriptorModel.ENCRYPTED), false));
-            attributeDescriptor.setAutocreate(true);
-            attributeDescriptor.setGenerate(true);
+            ModifiersType modifiers = attribute.getModifiers();
+            attributeDescriptor.setUnique(BooleanUtils.isTrue(modifiers.getUnique()));
+            attributeDescriptor.setInitial(BooleanUtils.isTrue(modifiers.getInitial()));
+            attributeDescriptor.setOptional(BooleanUtils.isNotFalse(modifiers.getOptional()));
+            attributeDescriptor.setWritable(BooleanUtils.isNotFalse(modifiers.getWrite()));
+            attributeDescriptor.setPartOf(BooleanUtils.isTrue(modifiers.getPartof()));
+            attributeDescriptor.setEncrypted(BooleanUtils.isTrue(modifiers.getEncrypted()));
+            attributeDescriptor.setAutocreate(BooleanUtils.isNotFalse(modifiers.getWrite()));
+            attributeDescriptor.setGenerate(BooleanUtils.isNotFalse(modifiers.getWrite()));
 
             modelService.save(attributeDescriptor);
             if (EasytypeConstants.PERSISTENCE_TYPE_PROPERTY.equals(persistenceType)) {
@@ -312,16 +249,31 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
     }
 
-    protected boolean getModifierValue(Object object, boolean defaultValue) {
-        if (null == object) {
-            return defaultValue;
+    private String setPersistenceInfoForAttribute(String itemTypeCode, AttributeType attribute, AttributeDescriptorModel attributeDescriptor) {
+        final String persistenceType;
+        if (null == attribute.getPersistence()) {
+            persistenceType = EasytypeConstants.PERSISTENCE_TYPE_PROPERTY;
+            attributeDescriptor.setProperty(true);
         } else {
-            return Boolean.parseBoolean(object.toString());
+            persistenceType = attribute.getPersistence().getType();
+            if (EasytypeConstants.PERSISTENCE_TYPE_PROPERTY.equals(persistenceType)) {
+                attributeDescriptor.setProperty(true);
+                String column = attribute.getPersistence().getColumn();
+                if (null != column) {
+                    attributeDescriptor.setDatabaseColumn(column);
+                }
+            } else if (EasytypeConstants.PERSISTENCE_TYPE_DYNAMIC.equals(persistenceType)) {
+                attributeDescriptor.setProperty(false);
+                attributeDescriptor.setAttributeHandler(attribute.getPersistence().getAttributeHandler());
+            } else {
+                throw new UnsupportedOperationException(String.format("Attribute [%s.%s] should either be a persistent property or a dynamic attribute.", itemTypeCode, attribute.getQualifier()));
+            }
         }
+        return persistenceType;
     }
 
     protected void addColumnForAttribute(AttributeDescriptorModel attributeDescriptor, List<Column> columns,
-                                       List<Column> localizedColumns) {
+                                         List<Column> localizedColumns) {
         final String databaseColumnName = attributeDescriptor.getDatabaseColumn() == null ? attributeDescriptor.getProposedDatabaseColumn() : attributeDescriptor.getDatabaseColumn();
         if (BooleanUtils.isTrue(attributeDescriptor.getLocalized())) {
             localizedColumns.add(easyPersistenceUtil.createColumn(databaseColumnName,
@@ -343,14 +295,14 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
     }
 
 
-    protected void createDeployment(JSONObject itemTypeJSON, String deploymentTypeCode) {
-        final String yDeploymentSQL = prepareYDeploymentSQL(itemTypeJSON, deploymentTypeCode);
+    protected void createDeployment(ItemType type, String deploymentTypeCode) {
+        final String yDeploymentSQL = prepareYDeploymentSQL(type, deploymentTypeCode);
         if (null != yDeploymentSQL) {
             LOG.debug("Adding ydeployments entry...");
             easyPersistenceUtil.getDBScriptExecutor().executeDml(new StringReader(yDeploymentSQL));
             LOG.debug("ydeployments entry added.");
         }
-        final String tablesDDLSQL = prepareDDLForItemType(itemTypeJSON, deploymentTypeCode);
+        final String tablesDDLSQL = prepareDDLForItemType(type, deploymentTypeCode);
         if (null != tablesDDLSQL) {
             LOG.debug("Creating deployment Tables using ddl: {}", tablesDDLSQL);
             easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(tablesDDLSQL));
@@ -359,102 +311,28 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
 
     }
 
-    protected String prepareDDLForItemType(JSONObject itemTypeJSON, String deploymentTypeCode) {
-        final JSONObject deploymentJSON = (JSONObject) itemTypeJSON.get(DEPLOYMENT);
-
-        final String tableProperty = deploymentJSON.get(EasytypeConstants.TABLE).toString();
-        final Object propsTableProperty = deploymentJSON.get(EasytypeConstants.PROPS_TABLE);
-        final Object superTypeProperty = itemTypeJSON.get(ComposedTypeModel.SUPERTYPE);
-
-        return easySQLGenerator.generateDDLForType(tableProperty, deploymentTypeCode, superTypeProperty == null ?
+    protected String prepareDDLForItemType(ItemType type, String deploymentTypeCode) {
+        DeploymentType deployment = type.getDeployment();
+        return easySQLGenerator.generateDDLForType(deployment.getTable(), deploymentTypeCode, type.getSuperType() == null ?
                 GENERIC_ITEM :
-                superTypeProperty.toString(), propsTableProperty == null ? null : propsTableProperty.toString());
+                type.getSuperType(), deployment.getPropertytable() == null ? null : deployment.getPropertytable());
 
     }
 
-    protected String prepareYDeploymentSQL(JSONObject itemTypeJSON, String deploymentTypeCode) {
-        final JSONObject deploymentJSON = (JSONObject) itemTypeJSON.get(DEPLOYMENT);
+    protected String prepareYDeploymentSQL(ItemType type, String deploymentTypeCode) {
 
         final Map<String, String> valuesMap = new HashMap<>();
-        final String tableName = deploymentJSON.get(EasytypeConstants.TABLE).toString();
-        valuesMap.put(EasySQLGeneratorImpl.TABLENAME, tableName);
-        valuesMap.put(EasySQLGeneratorImpl.TYPECODE, deploymentTypeCode);
-        valuesMap.put(EasySQLGeneratorImpl.NAME, String.format("%s_%s", EasytypeConstants.EXTENSIONNAME,
-                itemTypeJSON.get(TypeModel.CODE).toString()));
-        valuesMap.put(EasySQLGeneratorImpl.PROPSTABLENAME, Objects.requireNonNullElse(deploymentJSON.get("propstable"), "props").toString());
+        final String tableName = type.getDeployment().getTable();
+        valuesMap.put(EasySQLGenerator.TABLENAME, tableName);
+        valuesMap.put(EasySQLGenerator.TYPECODE, deploymentTypeCode);
+        valuesMap.put(EasySQLGenerator.NAME, String.format("%s_%s", EasytypeConstants.EXTENSIONNAME,
+                type.getCode()));
+        valuesMap.put(EasySQLGenerator.PROPSTABLENAME, Objects.requireNonNullElse(type.getDeployment().getPropertytable(), "props"));
 
         return easySQLGenerator.generateYDeploymentsInsertSQL(valuesMap);
     }
 
-    protected AttributeDTO parseAttributeDescriptor(String extensionName, String enclosingType, JSONObject attributeJSON) {
-
-        // when items.xml is parsed objects in de.hybris.bootstrap.typesystem.dto.* are created
-        // for AttributeDescriptors:
-        //   - de.hybris.bootstrap.typesystem.dto.AttributeDTO
-        //   - de.hybris.bootstrap.typesystem.dto.AttributeModifierDTO
-        // then a de.hybris.bootstrap.typesystem.YAttributeDescriptor is created
-
-        String qualifier = (String)attributeJSON.get(DescriptorModel.QUALIFIER);
-        String type = attributeJSON.get(EasytypeConstants.TYPE_CLASS) != null ? (String)attributeJSON.get(EasytypeConstants.TYPE_CLASS) : (String)attributeJSON.get(EasytypeConstants.TYPE);
-
-        JSONObject modifiersJSON = (JSONObject) attributeJSON.get("modifiers");
-        // NOTE: ModifiersTagListener is not public
-        // de.hybris.bootstrap.typesystem.xml.ModifiersTagListener.DEFAULT_MODIFIERS
-        int modifiers = YAttributeDescriptor.READ_FLAG + YAttributeDescriptor.WRITE_FLAG + YAttributeDescriptor.OPTIONAL_FLAG + YAttributeDescriptor.SEARCH_FLAG + YAttributeDescriptor.REMOVE_FLAG;
-        if (getModifierValue(modifiersJSON.get("read"), true)) modifiers = modifiers | YAttributeDescriptor.READ_FLAG;
-        if (getModifierValue(modifiersJSON.get("write"), true)) modifiers = modifiers | YAttributeDescriptor.WRITE_FLAG;
-
-        // REVIEWME just first 5 fields are used now
-        // this completely contains what you can configure in items.xml
-        return new AttributeDTO(
-                extensionName,
-                enclosingType,
-                qualifier,
-                type,
-                new AttributeModifierDTO(modifiers),
-                false,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                true,
-                true,
-                null,
-                false,
-                null);
-
-    }
-
-    protected AttributeDTO attributeDescriptorConverter(String composedTypeCode, AttributeDescriptorModel attributeDescriptorModel) {
-
-        return new AttributeDTO(
-                "",
-                composedTypeCode,
-                attributeDescriptorModel.getQualifier(),
-                attributeDescriptorModel.getAttributeType().getCode(),
-                new AttributeModifierDTO(attributeDescriptorModel.getModifiers()),
-                false,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                true,
-                true,
-                null,
-                false,
-                null);
-
-    }
-
-    protected void updateEasyTypeRegistry(String composedTypeCode, List<AttributeDTO> attributes) throws NotFoundException, CannotCompileException {
+    protected void updateEasyTypeRegistry(String composedTypeCode, Set<AttributeType> attributes) throws NotFoundException, CannotCompileException {
 
         var classPool = easyTypesRegistry.getEasyClassesRegistry().getClassPool();
         var registeredModel = easyTypesRegistry.getModelClass(composedTypeCode);
@@ -463,13 +341,13 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         // REVIEWME: here we are addin an onheritance level for each modification of the model
         // logic can be changed to always restart from base classa and re-adding from scratch
 
-        var newModelCtClass = classPool.makeClass(String.format("%s_%d",getInitialClassModel(composedTypeCode).getName(),System.currentTimeMillis()), registeredModelCtClass);
+        var newModelCtClass = classPool.makeClass(String.format("%s_%d", getInitialClassModel(composedTypeCode).getName(), System.currentTimeMillis()), registeredModelCtClass);
 
         // REVIEWME generate constructors (not strictly required)
 
         boolean modified = false;
 
-        for (AttributeDTO attribute : attributes) {
+        for (AttributeType attribute : attributes) {
             var added = addAttribute(newModelCtClass, attribute);
             if (!modified && added) {
                 modified = true;
@@ -477,18 +355,18 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         }
 
         if (modified) {
-            LOG.info("updating model class for type {} to {}",composedTypeCode,newModelCtClass.getName());
+            LOG.info("updating model class for type {} to {}", composedTypeCode, newModelCtClass.getName());
             Class<? extends ItemModel> clazz = (Class<? extends ItemModel>) newModelCtClass.toClass(easyTypesRegistry.getEasyClassesRegistry().getGroovyClassLoader(), null);
 
-            easyTypesRegistry.registerEasyType(composedTypeCode,clazz);
+            easyTypesRegistry.registerEasyType(composedTypeCode, clazz);
         }
 
     }
 
-    protected boolean addAttribute(CtClass modelCtClass, AttributeDTO attributeDescriptor) throws CannotCompileException {
+    protected boolean addAttribute(CtClass modelCtClass, AttributeType attribute) throws CannotCompileException {
 
         // field name
-        var attributeFieldName = attributeDescriptor.getQualifier().toUpperCase();
+        var attributeFieldName = attribute.getQualifier().toUpperCase();
 
         // REVIEWME just checking if the field exists, so I'm supposing attributes are always added not modified
         // for example we are not considering a scenario where an attribute non localized is changed in localized
@@ -498,15 +376,15 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
             modelCtClass.getField(attributeFieldName);
             return false;
         } catch (NotFoundException e) {
-            LOG.debug("adding attribute {} to {}",attributeDescriptor,modelCtClass);
+            LOG.debug("adding attribute {} to {}", attribute, modelCtClass);
         }
 
-        var attributeFieldSource = String.format("public static final String %s = \"%s\";",attributeFieldName,attributeDescriptor.getQualifier());
+        var attributeFieldSource = String.format("public static final String %s = \"%s\";", attributeFieldName, attribute.getQualifier());
         var attributeField = CtField.make(attributeFieldSource, modelCtClass);
         modelCtClass.addField(attributeField);
 
-        var isLocalized = attributeDescriptor.getType().startsWith(LOCALIZED_TYPE_PREFIX);
-        var attributeType = isLocalized ? attributeDescriptor.getType().substring(LOCALIZED_TYPE_PREFIX.length()) : attributeDescriptor.getType();
+        var isLocalized = attribute.getType().startsWith(LOCALIZED_TYPE_PREFIX);
+        var attributeType = isLocalized ? attribute.getType().substring(LOCALIZED_TYPE_PREFIX.length()) : attribute.getType();
 
         // REVIEWME shall we check here for duplicated methods?
 
@@ -514,37 +392,30 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         try {
             easyTypesRegistry.getEasyClassesRegistry().getGroovyClassLoader().loadClass(attributeType);
         } catch (ClassNotFoundException e) {
-            throw new CannotCompileException(e.getMessage(),e);
+            throw new CannotCompileException(e.getMessage(), e);
         }
 
-        // getter
+        if (BooleanUtils.isNotFalse(attribute.getModifiers().getRead())) {
 
-        // NOTE isReadable is available on de.hybris.bootstrap.typesystem.YAttributeDescriptor
-        if ((attributeDescriptor.getModifiers().asInt() & YAttributeDescriptor.READ_FLAG) == YAttributeDescriptor.READ_FLAG) {
-
-            // NOTE
-            // from json I'm always supposed to get the FQN also for Atomic Types: java.lang.String, java.lang.Boolean, ....
-            // primitive types boolean, int, ... seems not supported in easytype.json
-
-            var getterMethodName = (Boolean.class.getName().equals(attributeType) ? "is" : "get") + ClassWriter.firstLetterUpperCase(attributeDescriptor.getQualifier());
+            var getterMethodName = (Boolean.class.getName().equals(attributeType) ? "is" : "get") + ClassWriter.firstLetterUpperCase(attribute.getQualifier());
 
             if (isLocalized) {
 
                 var getterSourceLoc = String.format("public %s %s(java.util.Locale loc){ return (%s) getPersistenceContext().getLocalizedValue(%s, loc); }", attributeType, getterMethodName, attributeType, attributeFieldName);
                 var getterMethodLoc = CtNewMethod.make(getterSourceLoc, modelCtClass);
-                addAccessorAnnotation(getterMethodLoc.getMethodInfo(), attributeDescriptor.getQualifier(), Accessor.Type.GETTER);
+                addAccessorAnnotation(getterMethodLoc.getMethodInfo(), attribute.getQualifier(), Accessor.Type.GETTER);
                 modelCtClass.addMethod(getterMethodLoc);
 
                 var getterSource = String.format("public %s %s(){ return (%s) %s(null); }", attributeType, getterMethodName, attributeType, getterMethodName);
                 var getterMethod = CtNewMethod.make(getterSource, modelCtClass);
-                addAccessorAnnotation(getterMethod.getMethodInfo(), attributeDescriptor.getQualifier(), Accessor.Type.GETTER);
+                addAccessorAnnotation(getterMethod.getMethodInfo(), attribute.getQualifier(), Accessor.Type.GETTER);
                 modelCtClass.addMethod(getterMethod);
 
             } else {
 
                 var getterSource = String.format("public %s %s(){ return (%s) getPersistenceContext().getPropertyValue(%s); }", attributeType, getterMethodName, attributeType, attributeFieldName);
                 var getterMethod = CtNewMethod.make(getterSource, modelCtClass);
-                addAccessorAnnotation(getterMethod.getMethodInfo(), attributeDescriptor.getQualifier(), Accessor.Type.GETTER);
+                addAccessorAnnotation(getterMethod.getMethodInfo(), attribute.getQualifier(), Accessor.Type.GETTER);
                 modelCtClass.addMethod(getterMethod);
 
             }
@@ -552,28 +423,27 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         }
 
         // setter
-        // NOTE isWritable is available on de.hybris.bootstrap.typesystem.YAttributeDescriptor
-        if ((attributeDescriptor.getModifiers().asInt() & YAttributeDescriptor.WRITE_FLAG) == YAttributeDescriptor.WRITE_FLAG) {
+        if (BooleanUtils.isNotFalse(attribute.getModifiers().getWrite())) {
 
-            var setterMethodName = "set" + ClassWriter.firstLetterUpperCase(attributeDescriptor.getQualifier());
+            var setterMethodName = "set" + ClassWriter.firstLetterUpperCase(attribute.getQualifier());
 
             if (isLocalized) {
 
                 var setterSourceLoc = String.format("public void %s(%s value, java.util.Locale loc) { getPersistenceContext().setLocalizedValue(%s, loc, value); }", setterMethodName, attributeType, attributeFieldName);
                 var setterMethodLoc = CtNewMethod.make(setterSourceLoc, modelCtClass);
-                addAccessorAnnotation(setterMethodLoc.getMethodInfo(), attributeDescriptor.getQualifier(), Accessor.Type.SETTER);
+                addAccessorAnnotation(setterMethodLoc.getMethodInfo(), attribute.getQualifier(), Accessor.Type.SETTER);
                 modelCtClass.addMethod(setterMethodLoc);
 
                 var setterSource = String.format("public void %s(%s value) { %s(value, null); }", setterMethodName, attributeType, setterMethodName);
                 var setterMethod = CtNewMethod.make(setterSource, modelCtClass);
-                addAccessorAnnotation(setterMethod.getMethodInfo(), attributeDescriptor.getQualifier(), Accessor.Type.SETTER);
+                addAccessorAnnotation(setterMethod.getMethodInfo(), attribute.getQualifier(), Accessor.Type.SETTER);
                 modelCtClass.addMethod(setterMethod);
 
             } else {
 
                 var setterSource = String.format("public void %s(%s value) { getPersistenceContext().setPropertyValue(%s, value); }", setterMethodName, attributeType, attributeFieldName);
                 var setterMethod = CtNewMethod.make(setterSource, modelCtClass);
-                addAccessorAnnotation(setterMethod.getMethodInfo(), attributeDescriptor.getQualifier(), Accessor.Type.SETTER);
+                addAccessorAnnotation(setterMethod.getMethodInfo(), attribute.getQualifier(), Accessor.Type.SETTER);
                 modelCtClass.addMethod(setterMethod);
 
             }
@@ -597,42 +467,6 @@ public class EasyItemTypeServiceImpl implements EasyTypeService {
         annotationsAttribute.setAnnotation(annotation);
         methodInfo.addAttribute(annotationsAttribute);
 
-    }
-
-    /**
-     * Sets model service.
-     *
-     * @param modelService the model service
-     */
-    public void setModelService(ModelService modelService) {
-        this.modelService = modelService;
-    }
-
-    /**
-     * Sets composedTypeCode service.
-     *
-     * @param typeService the composedTypeCode service
-     */
-    public void setTypeService(TypeService typeService) {
-        this.typeService = typeService;
-    }
-
-    /**
-     * Sets common i 18 n service.
-     *
-     * @param commonI18NService the common i 18 n service
-     */
-    public void setCommonI18NService(CommonI18NService commonI18NService) {
-        this.commonI18NService = commonI18NService;
-    }
-
-    /**
-     * Sets easy types registry.
-     *
-     * @param easyTypesRegistry the easy types registry
-     */
-    public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
-        this.easyTypesRegistry = easyTypesRegistry;
     }
 
     /**

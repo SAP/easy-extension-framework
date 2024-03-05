@@ -10,44 +10,40 @@
            http://www.springframework.org/schema/util
            http://www.springframework.org/schema/util/spring-util.xsd">
 
-    <alias name="easyEnumServiceImpl" alias="easyEnumService"/>
-    <bean id="easyEnumServiceImpl" class="com.sap.cx.boosters.easytype.service.enumeration.impl.EasyEnumServiceImpl">
+    <bean id="abstractEasyTypeService" class="com.sap.cx.boosters.easytype.service.AbstractEasyTypeService"
+          abstract="true">
         <property name="commonI18NService" ref="commonI18NService"/>
         <property name="modelService" ref="modelService"/>
         <property name="typeService" ref="typeService"/>
         <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
     </bean>
+
+    <alias name="easyEnumServiceImpl" alias="easyEnumService"/>
+    <bean id="easyEnumServiceImpl" class="com.sap.cx.boosters.easytype.service.enumeration.impl.EasyEnumServiceImpl"
+          parent="abstractEasyTypeService"/>
 
     <alias name="easyCollectionServiceImpl" alias="easyCollectionService"/>
     <bean id="easyCollectionServiceImpl"
-          class="com.sap.cx.boosters.easytype.service.collection.impl.EasyCollectionServiceImpl">
-        <property name="commonI18NService" ref="commonI18NService"/>
-        <property name="modelService" ref="modelService"/>
-        <property name="typeService" ref="typeService"/>
-    </bean>
+          class="com.sap.cx.boosters.easytype.service.collection.impl.EasyCollectionServiceImpl"
+          parent="abstractEasyTypeService"/>
 
     <alias name="easyItemTypeServiceImpl" alias="easyItemTypeService"/>
     <bean id="easyItemTypeServiceImpl"
-          class="com.sap.cx.boosters.easytype.service.itemtype.impl.EasyItemTypeServiceImpl">
-        <property name="commonI18NService" ref="commonI18NService"/>
-        <property name="modelService" ref="modelService"/>
-        <property name="typeService" ref="typeService"/>
-        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
+          class="com.sap.cx.boosters.easytype.service.itemtype.impl.EasyItemTypeServiceImpl"
+          parent="abstractEasyTypeService">
         <property name="easyTypePersistenceService" ref="easyTypePersistenceService"/>
         <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
         <property name="easySQLGenerator" ref="easySQLGenerator"/>
     </bean>
 
     <alias name="easyMapTypeServiceImpl" alias="easyMapTypeService"/>
-    <bean id="easyMapTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.maps.impl.EasyMapTypeServiceImpl">
-        <property name="typeService" ref="typeService"/>
-        <property name="modelService" ref="modelService"/>
-        <property name="commonI18NService" ref="commonI18NService"/>
-    </bean>
+    <bean id="easyMapTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.maps.impl.EasyMapTypeServiceImpl"
+          parent="abstractEasyTypeService"/>
 
     <alias name="easyRelationServiceImpl" alias="easyRelationService"/>
     <bean id="easyRelationServiceImpl"
-          class="com.sap.cx.boosters.easytype.service.relations.impl.EasyRelationServiceImpl"/>
+          class="com.sap.cx.boosters.easytype.service.relations.impl.EasyRelationServiceImpl"
+          parent="abstractEasyTypeService"/>
 
     <alias name="easyTypeSystemServiceImpl" alias="easyTypeSystemService"/>
     <bean id="easyTypeSystemServiceImpl"
@@ -167,7 +163,8 @@
     </bean>
 
     <alias name="easyTypeInstallationDAOImpl" alias="easyTypeInstallationDAO"/>
-    <bean id="easyTypeInstallationDAOImpl" class="com.sap.cx.boosters.easytype.persistence.dao.impl.EasyTypeInstallationDAOImpl">
+    <bean id="easyTypeInstallationDAOImpl"
+          class="com.sap.cx.boosters.easytype.persistence.dao.impl.EasyTypeInstallationDAOImpl">
         <constructor-arg ref="flexibleSearchService"/>
     </bean>
 

@@ -45,71 +45,71 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
      * Test generate create table sql with basic attributes.
      */
     @Test
-    public void testGenerateCreateTableSQLWithBasicAttributes(){
-        String sqlStatement = easySQLGenerator.generateDDLForType("testTable", "24000","GenericItem", "testTableProps");
-
-        LOG.info("####################################");
-        LOG.info("DDL Statement is : {}", sqlStatement);
-        LOG.info("####################################");
+    public void testGenerateCreateTableSQLWithBasicAttributes() {
+        String sqlStatement = easySQLGenerator.generateDDLForType("testTable", "24000", "GenericItem", "testTableProps");
         assertNotNull(sqlStatement);
+
+        LOG.debug("####################################");
+        LOG.debug("DDL Statement is : {}", sqlStatement);
+        LOG.debug("####################################");
     }
 
     /**
      * Test generate composed type update sql.
      */
     @Test
-    public void testGenerateComposedTypeUpdateSQL(){
+    public void testGenerateComposedTypeUpdateSQL() {
         Map<String, String> valuesMap = new HashMap<>();
         valuesMap.put("ItemJNDIName", EasytypeConstants.DEFAULT_PERSISTENCE_PACKAGE);
         valuesMap.put("ItemTypeCode", String.format("%s_%s", EasytypeConstants.EXTENSIONNAME,
                 "TestItem"));
         valuesMap.put("InternalCode", "24000");
 
-        String sqlStatement =  easySQLGenerator.generateComposedTypeUpdateSQL(valuesMap);
-        LOG.info("####################################");
-        LOG.info("ComposedTypes Update SQL Statement is : {}", sqlStatement);
-        LOG.info("####################################");
+        String sqlStatement = easySQLGenerator.generateComposedTypeUpdateSQL(valuesMap);
         assertNotNull(sqlStatement);
+        LOG.debug("####################################");
+        LOG.debug("ComposedTypes Update SQL Statement is : {}", sqlStatement);
+        LOG.debug("####################################");
     }
 
     /**
      * Test generate ddl for attribute.
      */
     @Test
-    public void testExtractMetadata(){
+    public void testExtractMetadata() {
         var database = easyPersistenceUtil.getPlatform().readModelFromDatabase(null);
         var tables = Arrays.stream(database.getTables()).toList();
-        LOG.info("####################################");
-        LOG.info("Table List:");
-        tables.forEach(t -> LOG.info(t.getName()));
-        LOG.info("####################################");
         assertNotNull(tables);
+        LOG.debug("####################################");
+        LOG.debug("Table List:");
+        tables.forEach(t -> LOG.debug(t.getName()));
+        LOG.debug("####################################");
     }
 
     /**
      * Test generate ddl for attribute.
      */
     @Test
-    public void testGenerateDDLForAttribute(){
+    public void testGenerateDDLForAttribute() {
 
         Column column = easyPersistenceUtil.createColumn("testColumn",
                 easyPersistenceUtil.getColumnTypeForPersistenceType("HYBRIS.PK"), true, false);
         Column localizedColumn = easyPersistenceUtil.createColumn("testLocalizedColumn",
                 easyPersistenceUtil.getColumnTypeForPersistenceType("HYBRIS.PK"), true, false);
 
-        String sqlStatement =  easySQLGenerator.generateDDLForAttribute("junit_products", "junit_productslp",
+        String sqlStatement = easySQLGenerator.generateDDLForAttribute("junit_products", "junit_productslp",
                 Collections.singletonList(column), Collections.singletonList(localizedColumn));
-        LOG.info("####################################");
-        LOG.info("Alter Table DDL SQL Statement is : {}", sqlStatement);
-        LOG.info("####################################");
         assertNotNull(sqlStatement);
+        LOG.debug("####################################");
+        LOG.debug("Alter Table DDL SQL Statement is : {}", sqlStatement);
+        LOG.debug("####################################");
     }
 
     /**
      * Test insert y deployment.
      */
     @Test
-    public void testInsertYDeployment(){
+    public void testInsertYDeployment() {
 
         Map<String, String> valuesMap = new HashMap<>();
 
@@ -120,10 +120,9 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
         valuesMap.put(AUDITTABLENAME, "testitems24000sn");
 
         String sqlStatement = easySQLGenerator.generateYDeploymentsInsertSQL(valuesMap);
-
-        LOG.info("####################################");
-        LOG.info("ydeployments insert SQL Statement is : {}", sqlStatement);
-        LOG.info("####################################");
         assertNotNull(sqlStatement);
+        LOG.debug("####################################");
+        LOG.debug("ydeployments insert SQL Statement is : {}", sqlStatement);
+        LOG.debug("####################################");
     }
 }

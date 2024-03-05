@@ -1,13 +1,10 @@
 package com.sap.cx.boosters.easytype.extension.tasks.processors.impl;
 
-import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
-import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
-import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
@@ -19,12 +16,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.annotation.Resource;
-import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertTrue;
 
 @IntegrationTest
 public class EasyExtensionLoadProductModelClassesTaskProcessorTest extends ServicelayerTransactionalTest {
@@ -54,7 +50,6 @@ public class EasyExtensionLoadProductModelClassesTaskProcessorTest extends Servi
     }
 
 
-
     @After
     public void tearDown() throws Exception {
         importCsv("/easytype/test/extension/task/processors/install/productupdate/easyextensioneasytypetaskprocessortest-cleanup.impex", "utf-8");
@@ -70,7 +65,7 @@ public class EasyExtensionLoadProductModelClassesTaskProcessorTest extends Servi
     }
 
     @Test
-    public void processTask() throws Exception {
+    public void processTask() {
 
         processEvent("T00011-0");
         processEvent("T00012-0");
@@ -79,16 +74,14 @@ public class EasyExtensionLoadProductModelClassesTaskProcessorTest extends Servi
         var fields = Arrays.stream(clazz.getFields()).toList();
         var methods = Arrays.stream(clazz.getMethods()).toList();
 
-        LOG.info("model class: {}",clazz.getName());
-        // fields.forEach(it -> LOG.info(it.getName()));
-        // methods.forEach(it -> LOG.info(it.getName()));
+        LOG.info("model class: {}", clazz.getName());
 
-        assertTrue(fields.stream().filter(it -> it.getName().equals("MARKETINGCATEGORY")).findAny().isPresent());
-        assertTrue(fields.stream().filter(it -> it.getName().equals("TECHNICALCATEGORY")).findAny().isPresent());
-        assertTrue(methods.stream().filter(it -> it.getName().equals("getMarketingCategory")).findAny().isPresent());
-        assertTrue(methods.stream().filter(it -> it.getName().equals("setMarketingCategory")).findAny().isPresent());
-        assertTrue(methods.stream().filter(it -> it.getName().equals("getTechnicalCategory")).findAny().isPresent());
-        assertTrue(methods.stream().filter(it -> it.getName().equals("setTechnicalCategory")).findAny().isPresent());
+        assertTrue(fields.stream().anyMatch(it -> it.getName().equals("MARKETINGCATEGORY")));
+        assertTrue(fields.stream().anyMatch(it -> it.getName().equals("TECHNICALCATEGORY")));
+        assertTrue(methods.stream().anyMatch(it -> it.getName().equals("getMarketingCategory")));
+        assertTrue(methods.stream().anyMatch(it -> it.getName().equals("setMarketingCategory")));
+        assertTrue(methods.stream().anyMatch(it -> it.getName().equals("getTechnicalCategory")));
+        assertTrue(methods.stream().anyMatch(it -> it.getName().equals("setTechnicalCategory")));
 
     }
 }
