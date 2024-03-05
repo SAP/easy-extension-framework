@@ -18,6 +18,7 @@ import org.mockito.Mock;
 
 import javax.validation.ValidationException;
 
+import static org.junit.Assert.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.mockito.MockitoAnnotations.openMocks;
@@ -40,19 +41,19 @@ public class EasyRepositoryEventValidatorTest {
         openMocks(this).close();
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void validateNullEvent() {
-        validator.validate(null);
+        assertThrows(IllegalArgumentException.class, () -> validator.validate(null));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validateEasyDisabled() {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(false).when(easyCoreHelper).easyEnabled();
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = UnsupportedOperationException.class)
+    @Test
     public void validateUnsupportedRepositoryType() {
         EasyEventModel event = mock(EasyEventModel.class);
         EasyExtensionModel extension = mock(EasyExtensionModel.class);
@@ -63,10 +64,10 @@ public class EasyRepositoryEventValidatorTest {
         doReturn("UnknownRepositoryType").when(repository).getItemtype();
         doThrow(UnsupportedOperationException.class).when(easyRepositoryService).getRepositoryProvider("UnknownRepositoryType");
 
-        validator.validate(event);
+        assertThrows(UnsupportedOperationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validateInvalidRepositoryHash() {
         EasyEventModel event = mock(EasyEventModel.class);
         EasyExtensionModel extension = mock(EasyExtensionModel.class);
@@ -79,7 +80,7 @@ public class EasyRepositoryEventValidatorTest {
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
         doReturn(false).when(provider).isRepositoryHashValid(repository);
 
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
     @Test
