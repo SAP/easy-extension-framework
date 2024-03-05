@@ -5,7 +5,6 @@ import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
-import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.core.model.user.UserModel;
@@ -23,8 +22,7 @@ import javax.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.*;
 
 @IntegrationTest
 public class EasyExtensionImpExImportTaskProcessorTest extends ServicelayerTransactionalTest {
@@ -57,7 +55,7 @@ public class EasyExtensionImpExImportTaskProcessorTest extends ServicelayerTrans
         importCsv("/easycore/test/extension/task/processors/uninstall/impeximport/easyextensionimpeximporttaskprocessortest-cleanup.impex", "utf-8");
     }
 
-    @Test(expected = UnknownIdentifierException.class)
+    @Test
     public void processTask() {
         UserModel testUser = userService.getUserForUID("easyImpExImportTaskTestUser");
         assertNotNull(testUser);
@@ -66,15 +64,11 @@ public class EasyExtensionImpExImportTaskProcessorTest extends ServicelayerTrans
         event.getTasks().forEach(modelService::refresh);
         event.getTasks().forEach(task -> LOG.info(task.getLogs()));
         var lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
-        validateTask(lastTask);
-
-        userService.getUserForUID("easyImpExImportTaskTestUser");
-    }
-
-    private static void validateTask(EasyExtensionTaskModel lastTask) {
         assertNotNull(lastTask);
         assertEquals(EasyExtensionTaskType.IMPEXIMPORT, lastTask.getType());
         assertNotNull(lastTask.getEndTime());
         assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus());
+        assertThrows(UnknownIdentifierException.class, () -> userService.getUserForUID("easyImpExImportTaskTestUser"));
     }
+
 }
