@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.Objects;
 
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 
 @UnitTest
 public class EasyExtensionManifestValidatorTest {
@@ -29,17 +30,19 @@ public class EasyExtensionManifestValidatorTest {
         validator.validate(Path.of(filePath.getFile()));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validateMissingId() {
         URL filePath = Objects.requireNonNull(getClass().getResource("/easycore/test/extension/validator/invalid-id"));
         assertNotNull(filePath);
-        validator.validate(Path.of(filePath.getFile()));
+        var path = Path.of(filePath.getFile());
+        assertThrows(ValidationException.class, () -> validator.validate(path));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validateMissingGroupId() {
         URL filePath = Objects.requireNonNull(getClass().getResource("/easycore/test/extension/validator/invalid-groupid"));
         assertNotNull(filePath);
-        validator.validate(Path.of(filePath.getFile()));
+        var path = Path.of(filePath.getFile());
+        assertThrows(ValidationException.class, () -> validator.validate(path));
     }
 }

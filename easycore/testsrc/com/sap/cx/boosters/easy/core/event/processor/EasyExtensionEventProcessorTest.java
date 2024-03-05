@@ -14,6 +14,7 @@ import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.*;
 import static org.mockito.MockitoAnnotations.openMocks;
 
@@ -44,9 +45,9 @@ public class EasyExtensionEventProcessorTest {
         openMocks(this).close();
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void processNullEvent() {
-        easyExtensionEventProcessor.process(null);
+        assertThrows(IllegalArgumentException.class, () -> easyExtensionEventProcessor.process(null));
     }
 
     @Test
