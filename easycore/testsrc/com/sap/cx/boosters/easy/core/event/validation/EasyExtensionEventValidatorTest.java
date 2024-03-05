@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.*;
 import static org.mockito.MockitoAnnotations.openMocks;
 
@@ -80,19 +81,19 @@ public class EasyExtensionEventValidatorTest {
         openMocks(this).close();
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void validateNullEvent() {
-        validator.validate(null);
+        assertThrows(IllegalArgumentException.class, () -> validator.validate(null));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validateEasyDisabled() {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(false).when(easyCoreHelper).easyEnabled();
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = UnsupportedOperationException.class)
+    @Test
     public void validateUnsupportedRepositoryType() {
         EasyEventModel event = mock(EasyEventModel.class);
         EasyExtensionModel extension = mock(EasyExtensionModel.class);
@@ -103,10 +104,10 @@ public class EasyExtensionEventValidatorTest {
         doReturn("UnknownRepositoryType").when(repository).getItemtype();
         doThrow(UnsupportedOperationException.class).when(easyRepositoryService).getRepositoryProvider("UnknownRepositoryType");
 
-        validator.validate(event);
+        assertThrows(UnsupportedOperationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validateInvalidRepositoryHash() {
         EasyEventModel event = mock(EasyEventModel.class);
         EasyExtensionModel extension = mock(EasyExtensionModel.class);
@@ -119,10 +120,10 @@ public class EasyExtensionEventValidatorTest {
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
         doReturn(false).when(provider).isRepositoryHashValid(repository);
 
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validateRepositoryNotCheckedOutForInstallation() throws IOException {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(true).when(easyCoreHelper).easyEnabled();
@@ -141,10 +142,10 @@ public class EasyExtensionEventValidatorTest {
         File repositoryDirectory = this.getDirectory(repository.getLocation());
         LOG.info("Deleted repository directory if exists? {}", Files.deleteIfExists(repositoryDirectory.toPath()));
 
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validateIncompatibleEasyVersionForInstallation() throws IOException {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(true).when(easyCoreHelper).easyEnabled();
@@ -168,10 +169,10 @@ public class EasyExtensionEventValidatorTest {
 
         doReturn(false).when(easyCoreHelper).isSupportedEasyVersion(any());
 
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validatePrerequisitesForInstallation_DependentEasyExtensionNotInstalledFull() throws IOException {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(true).when(easyCoreHelper).easyEnabled();
@@ -198,10 +199,10 @@ public class EasyExtensionEventValidatorTest {
 
         doReturn(Collections.emptyList()).when(easyExtensionGenericDao).find(anyMap());
 
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validatePrerequisitesForInstallation_DependentEasyExtensionNotInstalled() throws IOException {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(true).when(easyCoreHelper).easyEnabled();
@@ -228,10 +229,10 @@ public class EasyExtensionEventValidatorTest {
 
         doReturn(Collections.emptyList()).when(easyExtensionGenericDao).find(anyMap());
 
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validatePrerequisitesForUnInstallation_DependencyInstalled() {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(true).when(easyCoreHelper).easyEnabled();
@@ -257,10 +258,10 @@ public class EasyExtensionEventValidatorTest {
 
         doReturn(List.of(dependent)).when(easyExtensionGenericDao).find(Map.of(EasyExtensionModel.INSTALLED, Boolean.TRUE));
 
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validatePrerequisitesForInstallation_DependentCommerceExtensionNotInstalled() throws IOException {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(true).when(easyCoreHelper).easyEnabled();
@@ -285,10 +286,10 @@ public class EasyExtensionEventValidatorTest {
         doReturn(true).when(easyCoreHelper).isSupportedEasyVersion(any());
         doReturn(Map.of(ExtensionDependencyType.COMMERCE, Set.of("someextension"))).when(extension).getRequires();
 
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validateHashForReInstallation() throws Exception {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(true).when(easyCoreHelper).easyEnabled();
@@ -326,10 +327,10 @@ public class EasyExtensionEventValidatorTest {
         doReturn(true).when(easyCoreHelper).isEasyExtensionCheckHashEnabled();
         doReturn("j9u8yh8ug87g8h7t8tiyh8").when(easyCoreHelper).getHashForDirectory(easyExtensionInstallationDirectoryPath);
         doReturn(Map.of(ExtensionVersionType.INSTALLED, "hy7f6r56df5rf6yr")).when(extension).getHash();
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test(expected = ValidationException.class)
+    @Test
     public void validateHashForUnInstallation() throws Exception {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(true).when(easyCoreHelper).easyEnabled();
@@ -367,7 +368,7 @@ public class EasyExtensionEventValidatorTest {
         doReturn(true).when(easyCoreHelper).isEasyExtensionCheckHashEnabled();
         doReturn("j9u8yh8ug87g8h7t8tiyh8").when(easyCoreHelper).getHashForDirectory(easyExtensionInstallationDirectoryPath);
         doReturn(Map.of(ExtensionVersionType.INSTALLED, "hy7f6r56df5rf6yr")).when(extension).getHash();
-        validator.validate(event);
+        assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
     private File getDirectory(String location) {

@@ -15,6 +15,7 @@ import org.junit.Test;
 import javax.annotation.Resource;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 @IntegrationTest
 public class EasyExtensionSynchronizeWithBlobStorageConfigurerIntegrationTest extends ServicelayerTransactionalTest {
@@ -30,23 +31,23 @@ public class EasyExtensionSynchronizeWithBlobStorageConfigurerIntegrationTest ex
         configurationService.getConfiguration().setProperty(EasyCoreConstants.MEDIA_DEFAULT_STORAGE_STRATEGY, "localFileMediaStorageStrategy");
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForStartup() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForStartup() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setNodeType("local");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, true));
 
-        easySynchronizeWithBlobStorageExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easySynchronizeWithBlobStorageExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForReinstall() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForReinstall() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setNodeType("local");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, false));
-        easySynchronizeWithBlobStorageExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easySynchronizeWithBlobStorageExtensionTaskConfigurer.configure(localEvent));
     }
 
     @Test
@@ -58,12 +59,12 @@ public class EasyExtensionSynchronizeWithBlobStorageConfigurerIntegrationTest ex
         assertEquals(EasyExtensionTaskType.SYNCHRONIZEWITHBLOBSTORAGE, easySynchronizeWithBlobStorageExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForUninstall() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForUninstall() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.UNINSTALL_EXTENSION, false));
-        easySynchronizeWithBlobStorageExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easySynchronizeWithBlobStorageExtensionTaskConfigurer.configure(localEvent));
     }
 
     @Test
@@ -75,13 +76,13 @@ public class EasyExtensionSynchronizeWithBlobStorageConfigurerIntegrationTest ex
         assertEquals(EasyExtensionTaskType.SYNCHRONIZEWITHBLOBSTORAGE, easySynchronizeWithBlobStorageExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForInstall() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForInstall() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setNodeType("local");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
-        easySynchronizeWithBlobStorageExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easySynchronizeWithBlobStorageExtensionTaskConfigurer.configure(localEvent));
     }
 
     @Test

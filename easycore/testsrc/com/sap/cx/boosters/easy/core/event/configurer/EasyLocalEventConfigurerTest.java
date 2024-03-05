@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.MockitoAnnotations.openMocks;
@@ -40,27 +41,27 @@ public class EasyLocalEventConfigurerTest {
         doReturn("testUser").when(user).getUid();
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void configureNullEvent() {
-        easyLocalEventConfigurer.configure(null);
+        assertThrows(IllegalArgumentException.class, () -> easyLocalEventConfigurer.configure(null));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void configureNullEventLocalEventHasNoGlobalEvent() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        easyLocalEventConfigurer.configure(localEvent);
+        assertThrows(IllegalArgumentException.class, () -> easyLocalEventConfigurer.configure(localEvent));
     }
 
-    @Test(expected = UnsupportedOperationException.class)
+    @Test
     public void configureGlobalEventHasNoEventTypeAssigned() {
         EasyEventModel globalEvent = mock(EasyEventModel.class);
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setGlobalEvent(globalEvent);
         doReturn("backgroundProcessing").when(globalEvent).getMasterNodeType();
-        easyLocalEventConfigurer.configure(localEvent);
+        assertThrows(UnsupportedOperationException.class, () -> easyLocalEventConfigurer.configure(localEvent));
     }
 
-    @Test(expected = UnsupportedOperationException.class)
+    @Test
     public void configureForUnknownEventType() {
         EasyEventModel globalEvent = mock(EasyEventModel.class);
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
@@ -72,7 +73,7 @@ public class EasyLocalEventConfigurerTest {
 
         doReturn(false).when(clusterService).isClusteringEnabled();
 
-        easyLocalEventConfigurer.configure(localEvent);
+        assertThrows(UnsupportedOperationException.class, () -> easyLocalEventConfigurer.configure(localEvent));
 
     }
 

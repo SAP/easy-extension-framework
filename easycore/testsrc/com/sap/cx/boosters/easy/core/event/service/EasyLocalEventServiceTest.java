@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import java.util.Date;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.*;
 import static org.mockito.MockitoAnnotations.openMocks;
 
@@ -36,34 +37,34 @@ public class EasyLocalEventServiceTest {
         openMocks(this).close();
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void createEventNullGlobalEvent() {
-        easyLocalEventService.createEvent(null);
+        assertThrows(IllegalArgumentException.class, () -> easyLocalEventService.createEvent(null));
     }
 
-    @Test(expected = ModelCreationException.class)
+    @Test
     public void createEventModelCreationError() {
         EasyEventModel globalEvent = mock(EasyEventModel.class);
         doThrow(ModelCreationException.class).when(modelService).create(EasyLocalEventModel.class);
-        easyLocalEventService.createEvent(globalEvent);
+        assertThrows(ModelCreationException.class, () -> easyLocalEventService.createEvent(globalEvent));
     }
 
-    @Test(expected = UnsupportedOperationException.class)
+    @Test
     public void createEventConfigurationUnsupportedOperation() {
         EasyEventModel globalEvent = mock(EasyEventModel.class);
         EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
         doReturn(localEvent).when(modelService).create(EasyLocalEventModel.class);
         doThrow(UnsupportedOperationException.class).when(easyLocalEventConfigurer).configure(localEvent);
-        easyLocalEventService.createEvent(globalEvent);
+        assertThrows(UnsupportedOperationException.class, () -> easyLocalEventService.createEvent(globalEvent));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void createEventConfigurationIllegalArgument() {
         EasyEventModel globalEvent = mock(EasyEventModel.class);
         EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
         doReturn(localEvent).when(modelService).create(EasyLocalEventModel.class);
         doThrow(IllegalArgumentException.class).when(easyLocalEventConfigurer).configure(localEvent);
-        easyLocalEventService.createEvent(globalEvent);
+        assertThrows(IllegalArgumentException.class, () -> easyLocalEventService.createEvent(globalEvent));
     }
 
     @Test

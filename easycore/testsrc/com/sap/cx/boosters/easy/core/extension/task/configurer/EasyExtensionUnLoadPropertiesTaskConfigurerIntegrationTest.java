@@ -12,6 +12,7 @@ import org.junit.Test;
 import javax.annotation.Resource;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 @IntegrationTest
 public class EasyExtensionUnLoadPropertiesTaskConfigurerIntegrationTest extends ServicelayerTransactionalTest {
@@ -19,20 +20,20 @@ public class EasyExtensionUnLoadPropertiesTaskConfigurerIntegrationTest extends 
     @Resource
     private EasyExtensionTaskConfigurer easyUnloadPropertiesExtensionTaskConfigurer;
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForStartup() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForStartup() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, true));
-        easyUnloadPropertiesExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyUnloadPropertiesExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForReinstall() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForReinstall() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, false));
-        easyUnloadPropertiesExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyUnloadPropertiesExtensionTaskConfigurer.configure(localEvent));
     }
 
     @Test

@@ -13,6 +13,7 @@ import org.junit.Test;
 import javax.annotation.Resource;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 @IntegrationTest
 public class EasyExtensionImpExImportConfigurerIntegrationTest extends ServicelayerTransactionalTest {
@@ -23,27 +24,27 @@ public class EasyExtensionImpExImportConfigurerIntegrationTest extends Servicela
     @Resource
     private ConfigurationService configurationService;
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForStartup() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = getLocalEvent("T00001-0", "local",EasyEventTypeEnum.REINSTALL_EXTENSION, true);
-        easyImpExImportExtensionTaskConfigurer.configure(localEvent);
+    @Test
+    public void configureForStartup() {
+        EasyLocalEventModel localEvent = getLocalEvent("T00001-0", "local", EasyEventTypeEnum.REINSTALL_EXTENSION, true);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyImpExImportExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForReinstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = getLocalEvent("T00001-0", "local",EasyEventTypeEnum.REINSTALL_EXTENSION, false);
-        easyImpExImportExtensionTaskConfigurer.configure(localEvent);
+    @Test
+    public void configureForReinstall() {
+        EasyLocalEventModel localEvent = getLocalEvent("T00001-0", "local", EasyEventTypeEnum.REINSTALL_EXTENSION, false);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyImpExImportExtensionTaskConfigurer.configure(localEvent));
     }
 
     @Test
     public void configureForUninstallOnLocalNode() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = getLocalEvent("T00001-0", "local",EasyEventTypeEnum.UNINSTALL_EXTENSION, false);
+        EasyLocalEventModel localEvent = getLocalEvent("T00001-0", "local", EasyEventTypeEnum.UNINSTALL_EXTENSION, false);
         assertEquals(EasyExtensionTaskType.IMPEXIMPORT, easyImpExImportExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
     @Test
     public void configureForInstallOnLocalNode() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = getLocalEvent("T00001-0", "local",EasyEventTypeEnum.INSTALL_EXTENSION, false);
+        EasyLocalEventModel localEvent = getLocalEvent("T00001-0", "local", EasyEventTypeEnum.INSTALL_EXTENSION, false);
         assertEquals(EasyExtensionTaskType.IMPEXIMPORT, easyImpExImportExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
@@ -63,40 +64,40 @@ public class EasyExtensionImpExImportConfigurerIntegrationTest extends Servicela
         assertEquals(EasyExtensionTaskType.IMPEXIMPORT, easyImpExImportExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForInstallOnBackoffice() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForInstallOnBackoffice() {
         EasyLocalEventModel localEvent = getLocalEvent("T00001-1", "backoffice", EasyEventTypeEnum.INSTALL_EXTENSION, false);
-        easyImpExImportExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyImpExImportExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForUnInstallOnBackoffice() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForUnInstallOnBackoffice() {
         EasyLocalEventModel localEvent = getLocalEvent("T00001-1", "backoffice", EasyEventTypeEnum.UNINSTALL_EXTENSION, false);
-        easyImpExImportExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyImpExImportExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForApi() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForApi() {
         EasyLocalEventModel localEvent = getLocalEvent("T00001-0", "api", EasyEventTypeEnum.INSTALL_EXTENSION, false);
-        easyImpExImportExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyImpExImportExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForUninstallOnApi() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForUninstallOnApi() {
         EasyLocalEventModel localEvent = getLocalEvent("T00001-0", "api", EasyEventTypeEnum.UNINSTALL_EXTENSION, false);
-        easyImpExImportExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyImpExImportExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForAccStorefront() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForAccStorefront() {
         EasyLocalEventModel localEvent = getLocalEvent("T00001-2", "accstorefront", EasyEventTypeEnum.INSTALL_EXTENSION, false);
-        easyImpExImportExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyImpExImportExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForUninstallOnAccStorefront() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForUninstallOnAccStorefront() {
         EasyLocalEventModel localEvent = getLocalEvent("T00001-2", "accstorefront", EasyEventTypeEnum.UNINSTALL_EXTENSION, false);
-        easyImpExImportExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyImpExImportExtensionTaskConfigurer.configure(localEvent));
     }
 
     private EasyLocalEventModel getLocalEvent(String code, String type, EasyEventTypeEnum eventType, boolean startup) {
