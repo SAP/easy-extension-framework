@@ -16,7 +16,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 
-import java.security.NoSuchAlgorithmException;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
@@ -88,17 +87,13 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
     @Override
     public String calculateRepositoryHash(EasyGitRepositoryModel repository) throws EasyCoreException {
         if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
-            try {
-                return getHashForGitRepositoryModel(repository);
-            } catch (NoSuchAlgorithmException exception) {
-                throw new EasyCoreException("Error occurred while calculating has for repository", exception);
-            }
+            return getHashForGitRepositoryModel(repository);
         } else {
             return null;
         }
     }
 
-    private String getHashForGitRepositoryModel(EasyGitRepositoryModel model) throws NoSuchAlgorithmException {
+    private String getHashForGitRepositoryModel(EasyGitRepositoryModel model) {
 
         StringBuilder content = new StringBuilder();
         updateContent(content, model.getCode());
