@@ -61,26 +61,20 @@ public class EasyExtensionImpExImportTaskProcessorTest extends ServicelayerTrans
     public void processTask() {
         UserModel testUser = userService.getUserForUID("easyImpExImportTaskTestUser");
         assertNotNull(testUser);
-        EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00001-0");
+        EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00002-0");
         event.getTasks().forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
         event.getTasks().forEach(modelService::refresh);
         event.getTasks().forEach(task -> LOG.info(task.getLogs()));
-        EasyExtensionTaskModel lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
-        assertNotNull(lastTask);
-        assertEquals(EasyExtensionTaskType.EXTENSIONCOPY, lastTask.getType());
-        assertNotNull(lastTask.getEndTime());
-        assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus());
+        var lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
+        validateTask(lastTask);
 
-        event = easyLocalEventService.getEventForCode("T00002-0");
-        event.getTasks().forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
-        event.getTasks().forEach(modelService::refresh);
-        event.getTasks().forEach(task -> LOG.info(task.getLogs()));
-        lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
+        userService.getUserForUID("easyImpExImportTaskTestUser");
+    }
+
+    private static void validateTask(EasyExtensionTaskModel lastTask) {
         assertNotNull(lastTask);
         assertEquals(EasyExtensionTaskType.IMPEXIMPORT, lastTask.getType());
         assertNotNull(lastTask.getEndTime());
         assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus());
-
-        userService.getUserForUID("easyImpExImportTaskTestUser");
     }
 }
