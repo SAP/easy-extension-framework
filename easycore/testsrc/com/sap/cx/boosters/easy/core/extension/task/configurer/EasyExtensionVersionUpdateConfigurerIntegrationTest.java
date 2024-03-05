@@ -13,6 +13,7 @@ import org.junit.Test;
 import javax.annotation.Resource;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 @IntegrationTest
 public class EasyExtensionVersionUpdateConfigurerIntegrationTest extends ServicelayerTransactionalTest {
@@ -23,23 +24,23 @@ public class EasyExtensionVersionUpdateConfigurerIntegrationTest extends Service
     @Resource
     private ConfigurationService configurationService;
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForStartup() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForStartup() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setNodeType("local");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, true));
 
-        easyVersionUpdateExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyVersionUpdateExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForReinstall() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForReinstall() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setNodeType("local");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, false));
-        easyVersionUpdateExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyVersionUpdateExtensionTaskConfigurer.configure(localEvent));
     }
 
     @Test
@@ -78,58 +79,58 @@ public class EasyExtensionVersionUpdateConfigurerIntegrationTest extends Service
         assertEquals(EasyExtensionTaskType.VERSIONUPDATE, easyVersionUpdateExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForInstallOnBackoffice() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForInstallOnBackoffice() {
         configureForBackoffice(EasyEventTypeEnum.INSTALL_EXTENSION);
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForUnInstallOnBackoffice() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForUnInstallOnBackoffice() {
         configureForBackoffice(EasyEventTypeEnum.UNINSTALL_EXTENSION);
     }
 
-    private void configureForBackoffice(EasyEventTypeEnum eventType) throws EasyExtensionTaskConfigurationException {
+    private void configureForBackoffice(EasyEventTypeEnum eventType) {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-1");
         localEvent.setNodeType("backoffice");
         localEvent.setGlobalEvent(getGlobalEventByType(eventType, false));
-        easyVersionUpdateExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyVersionUpdateExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForApi() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForApi() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setNodeType("api");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
-        easyVersionUpdateExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyVersionUpdateExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForUninstallOnApi() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForUninstallOnApi() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setNodeType("api");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.UNINSTALL_EXTENSION, false));
-        easyVersionUpdateExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyVersionUpdateExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForAccStorefront() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForAccStorefront() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-2");
         localEvent.setNodeType("accstorefront");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
-        easyVersionUpdateExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyVersionUpdateExtensionTaskConfigurer.configure(localEvent));
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForUninstallOnAccStorefront() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForUninstallOnAccStorefront() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-2");
         localEvent.setNodeType("accstorefront");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.UNINSTALL_EXTENSION, false));
-        easyVersionUpdateExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyVersionUpdateExtensionTaskConfigurer.configure(localEvent));
     }
 
     private EasyEventModel getGlobalEventByType(EasyEventTypeEnum type, boolean startup) {

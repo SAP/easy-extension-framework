@@ -24,6 +24,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.Assert.assertThrows;
 import static org.mockito.Mockito.*;
 import static org.mockito.MockitoAnnotations.openMocks;
 
@@ -55,7 +56,7 @@ public class EasyEventConfigurerTest {
     private static PingBroadcastHandler handler;
 
     @BeforeClass
-    public static void setupBeforeClass(){
+    public static void setupBeforeClass() {
         try (MockedStatic<PingBroadcastHandler> broadcastHandlerStaticMock = mockStatic(PingBroadcastHandler.class)) {
             broadcastHandlerStaticMock.when(PingBroadcastHandler::getInstance).thenReturn(handler);
         }
@@ -68,23 +69,23 @@ public class EasyEventConfigurerTest {
         openMocks(this).close();
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void configureForUpdateRepository_NullEvent() {
-        easyEventConfigurer.configure(null);
+        assertThrows(IllegalArgumentException.class, () -> easyEventConfigurer.configure(null));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void configure_EventWithoutEventType() {
         EasyEventModel event = mock(EasyEventModel.class);
-        easyEventConfigurer.configure(event);
+        assertThrows(IllegalArgumentException.class, () -> easyEventConfigurer.configure(event));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void configure_EventWithoutRepository() {
         EasyEventModel event = mock(EasyEventModel.class);
         doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(event).getType();
 
-        easyEventConfigurer.configure(event);
+        assertThrows(IllegalArgumentException.class, () -> easyEventConfigurer.configure(event));
     }
 
     @Test

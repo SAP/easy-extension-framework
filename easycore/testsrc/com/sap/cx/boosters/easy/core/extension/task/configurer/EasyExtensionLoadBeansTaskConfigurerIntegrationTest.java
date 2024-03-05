@@ -12,6 +12,7 @@ import org.junit.Test;
 import javax.annotation.Resource;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 @IntegrationTest
 public class EasyExtensionLoadBeansTaskConfigurerIntegrationTest extends ServicelayerTransactionalTest {
@@ -35,13 +36,13 @@ public class EasyExtensionLoadBeansTaskConfigurerIntegrationTest extends Service
         assertEquals(EasyExtensionTaskType.LOADBEANS, easyLoadBeansExtensionTaskConfigurer.configure(localEvent).getType());
     }
 
-    @Test(expected = EasyExtensionTaskConfigurationException.class)
-    public void configureForUninstall() throws EasyExtensionTaskConfigurationException {
+    @Test
+    public void configureForUninstall() {
         EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode("T00001-0");
         localEvent.setNodeType("local");
         localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.UNINSTALL_EXTENSION, false));
-        easyLoadBeansExtensionTaskConfigurer.configure(localEvent);
+        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyLoadBeansExtensionTaskConfigurer.configure(localEvent));
     }
 
     @Test

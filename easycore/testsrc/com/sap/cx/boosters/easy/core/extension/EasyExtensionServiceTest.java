@@ -91,98 +91,98 @@ public class EasyExtensionServiceTest {
         when(easyCoreHelper.isEasyExtensionCheckHashEnabled()).thenReturn(true);
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void getExtensionByRepositoryCodeNullAndExtensionIdNull() {
-        easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(null, null);
+        assertThrows(IllegalArgumentException.class, () -> easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(null, null));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void getExtensionForRepositoryCodeNullAndExtensionIdNull() {
-        easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(null, null);
+        assertThrows(IllegalArgumentException.class, () -> easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(null, null));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void getExtensionByRepositoryCodeAndExtensionIdNull() {
-        easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", null);
+        assertThrows(IllegalArgumentException.class, () -> easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", null));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void getExtensionForRepositoryCodeAndExtensionIdNull() {
-        easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("test-repository", null);
+        assertThrows(IllegalArgumentException.class, () -> easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("test-repository", null));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void getExtensionByRepositoryCodeNullAndExtensionId() {
-        easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(null, "demo");
+        assertThrows(IllegalArgumentException.class, () -> easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(null, "demo"));
     }
 
-    @Test(expected = IllegalArgumentException.class)
+    @Test
     public void getExtensionForRepositoryCodeNullAndExtensionId() {
-        easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(null, "demo");
+        assertThrows(IllegalArgumentException.class, () -> easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(null, "demo"));
     }
 
-    @Test(expected = AmbiguousIdentifierException.class)
+    @Test
     public void getExtensionByRepositoryCodeAndExtensionIdMultipleRepositories() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Arrays.asList(repository, repository));
-        easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test");
+        assertThrows(AmbiguousIdentifierException.class, () -> easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test"));
     }
 
-    @Test(expected = AmbiguousIdentifierException.class)
+    @Test
     public void getExtensionForRepositoryCodeAndExtensionIdMultipleRepositories() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Arrays.asList(repository, repository));
-        easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("test-repository", "test");
+        assertThrows(AmbiguousIdentifierException.class, () -> easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("test-repository", "test"));
     }
 
-    @Test(expected = UnknownIdentifierException.class)
+    @Test
     public void getExtensionByRepositoryCodeAndExtensionIdNoRepositories() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Collections.emptyList());
-        easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test");
+        assertThrows(UnknownIdentifierException.class, () -> easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test"));
     }
 
-    @Test(expected = UnknownIdentifierException.class)
+    @Test
     public void getExtensionForRepositoryCodeAndExtensionIdNoRepositories() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Collections.emptyList());
-        easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("test-repository", "test");
+        assertThrows(UnknownIdentifierException.class, () -> easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("test-repository", "test"));
     }
 
-    @Test(expected = UnknownIdentifierException.class)
+    @Test
     public void getExtensionByRepositoryCodeAndExtensionIdNoExtension() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Collections.singletonList(repository));
         Map<String, Object> params = new HashMap<>();
         params.put(EasyExtensionModel.REPOSITORY, repository);
         params.put(EasyExtensionModel.ID, "test");
         when(easyExtensionGenericDao.find(params)).thenReturn(Collections.emptyList());
-        easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test");
+        assertThrows(UnknownIdentifierException.class, () -> easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test"));
     }
 
-    @Test(expected = UnknownIdentifierException.class)
+    @Test
     public void getExtensionForRepositoryCodeAndExtensionIdNoExtension() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Collections.singletonList(repository));
         Map<String, Object> params = new HashMap<>();
         params.put(EasyExtensionModel.REPOSITORY, repository);
         params.put(EasyExtensionModel.ID, "test");
         when(easyExtensionGenericDao.find(params)).thenReturn(Collections.emptyList());
-        easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("test-repository", "test");
+        assertThrows(UnknownIdentifierException.class, () -> easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("test-repository", "test"));
     }
 
-    @Test(expected = AmbiguousIdentifierException.class)
+    @Test
     public void getExtensionByRepositoryCodeAndExtensionIdMultipleExtensions() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Collections.singletonList(repository));
         Map<String, Object> params = new HashMap<>();
         params.put(EasyExtensionModel.REPOSITORY, repository);
         params.put(EasyExtensionModel.ID, "test");
         when(easyExtensionGenericDao.find(params)).thenReturn(Arrays.asList(extensionModel, extensionModel));
-        easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test");
+        assertThrows(AmbiguousIdentifierException.class, () -> easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("test-repository", "test"));
     }
 
-    @Test(expected = AmbiguousIdentifierException.class)
+    @Test
     public void getExtensionForRepositoryCodeAndExtensionIdMultipleExtensions() {
         when(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, "test-repository"))).thenReturn(Collections.singletonList(repository));
         Map<String, Object> params = new HashMap<>();
         params.put(EasyExtensionModel.REPOSITORY, repository);
         params.put(EasyExtensionModel.ID, "test");
         when(easyExtensionGenericDao.find(params)).thenReturn(Arrays.asList(extensionModel, extensionModel));
-        easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("test-repository", "test");
+        assertThrows(AmbiguousIdentifierException.class, () -> easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("test-repository", "test"));
     }
 
     @Test

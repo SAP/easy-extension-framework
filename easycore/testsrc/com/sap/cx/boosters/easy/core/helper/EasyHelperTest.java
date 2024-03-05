@@ -190,10 +190,10 @@ public class EasyHelperTest extends ServicelayerBaseTest {
         assertEquals("demo", extension.getId());
     }
 
-    @Test(expected = IOException.class)
-    public void parseEasyExtensionDemoError() throws IOException {
+    @Test
+    public void parseEasyExtensionDemoError() {
         File extensionDirectory = Path.of(getLocalTestRepoPath(), "demoerror").toFile();
-        easyHelper.parseEasyExtension(extensionDirectory);
+        assertThrows(IOException.class, () -> easyHelper.parseEasyExtension(extensionDirectory));
     }
 
     @Test
