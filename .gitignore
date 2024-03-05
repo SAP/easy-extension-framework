@@ -6,9 +6,9 @@
 *.springBeans
 *.springBeans.new
 *.project
-.idea
 hybris4intellij.properties
 eclipsebin*
+
 
 #Hybris Installer Related
 installer/*
@@ -33,6 +33,7 @@ extensioninfo.xsd
 **dist/
 lib
 # IDE
+*.iml
 .idea
 .classpath.bak
 .springBeans
