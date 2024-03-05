@@ -1,0 +1,21 @@
+{
+  "collectiontypes": [
+    {
+      "code": "SetOfProducts",
+      "name": [
+        {
+          "lang": "en",
+          "value": "Set of products"
+        }
+      ],
+      "description": [
+        {
+          "lang": "en",
+          "value": "The collection containing a set of products"
+        }
+      ],
+      "typeOfCollection": "set",
+      "elementType": "Product"
+    }
+  ]
+}

@@ -4,16 +4,14 @@
 
 package com.sap.cx.boosters.easytype.service;
 
+import com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType;
+import de.hybris.platform.core.model.type.TypeModel;
+
 /**
  * The interface Easy type service.
  */
-public interface EasyTypeService {
+public interface EasyTypeService<T extends AbstractEasyType, M extends TypeModel> {
 
-    /**
-     * Create or update.
-     *
-     * @param object the object
-     */
-    void createOrUpdate(Object object);
+    M createOrUpdate(T type);
 
 }

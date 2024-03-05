@@ -198,7 +198,7 @@ export default class RepoExt extends LitElement {
   renderInstallButton(ext) {
     return html`
       <ui5-button
-        icon="${ext.installed ? 'synchronize' : 'add'}"
+        icon="${ext.installed && ext.localRepo ? 'synchronize' : 'add'}"
         style="margin-right: 10px;"
         class="easy-buttons-margin"
         tooltip="${ext.installed && ext.localRepo ? 'Reload latest' : `Install version ${ext.version.available}@${ext.revision.available}`}"

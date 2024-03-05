@@ -7,19 +7,15 @@ package com.sap.cx.boosters.easy.core.repository.provider.impl;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.git.EasyGitService;
-import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import org.apache.commons.codec.digest.MessageDigestAlgorithms;
 import org.apache.commons.lang3.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
-import org.springframework.util.DigestUtils;
 
-import java.nio.charset.Charset;
-import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Iterator;
 import java.util.Map;
@@ -60,7 +56,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
      */
     private ConfigurationService configurationService;
 
-    private EasyConfigurationHelper easyConfigurationHelper;
+    private EasyCoreHelper easyCoreHelper;
 
     @Override
     public void getLatestFromRepository(EasyGitRepositoryModel repository) throws EasyCoreException {
@@ -91,7 +87,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
 
     @Override
     public String calculateRepositoryHash(EasyGitRepositoryModel repository) throws EasyCoreException {
-        if (easyConfigurationHelper.isEasyRepositoryCheckHashEnabled()) {
+        if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
             try {
                 return getHashForGitRepositoryModel(repository);
             } catch (NoSuchAlgorithmException exception) {
@@ -103,28 +99,28 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
     }
 
     private String getHashForGitRepositoryModel(EasyGitRepositoryModel model) throws NoSuchAlgorithmException {
-        MessageDigest md = MessageDigest.getInstance(MessageDigestAlgorithms.SHA_256);
 
-        updateMessageDigestForString(md, model.getCode());
-        updateMessageDigestForString(md, model.getName());
-        updateMessageDigestForString(md, model.getUrl());
-        updateMessageDigestForString(md, model.getBranch());
-        updateMessageDigestForString(md, model.getLogin());
-        updateMessageDigestForString(md, model.getSecret());
-        updateMessageDigestForString(md, BooleanUtils.toStringTrueFalse(model.getValidated()));
+        StringBuilder content = new StringBuilder();
+        updateContent(content, model.getCode());
+        updateContent(content, model.getName());
+        updateContent(content, model.getUrl());
+        updateContent(content, model.getBranch());
+        updateContent(content, model.getLogin());
+        updateContent(content, model.getSecret());
+        updateContent(content, BooleanUtils.toStringTrueFalse(model.getValidated()));
 
-        return DigestUtils.md5DigestAsHex(md.digest());
+        return easyCoreHelper.getHashForContent(content.toString());
     }
 
-    private void updateMessageDigestForString(MessageDigest md, String value) {
+    private void updateContent(StringBuilder content, String value) {
         if (null != value) {
-            md.update(value.getBytes(Charset.defaultCharset()));
+            content.append(value);
         }
     }
 
     @Override
     public boolean isRepositoryHashValid(EasyGitRepositoryModel repository) {
-        if (easyConfigurationHelper.isEasyRepositoryCheckHashEnabled()) {
+        if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
             String key = String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, repository.getCode());
             if (CONFIGURED_REPOSITORY_HASHES.containsKey(key)) {
                 try {
@@ -155,8 +151,8 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
         this.configurationService = configurationService;
     }
 
-    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
-        this.easyConfigurationHelper = easyConfigurationHelper;
+    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+        this.easyCoreHelper = easyCoreHelper;
     }
 
     @Override

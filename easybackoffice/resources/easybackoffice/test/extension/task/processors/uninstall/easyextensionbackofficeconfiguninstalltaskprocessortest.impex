@@ -17,7 +17,6 @@ INSERT_UPDATE EasyLocalEvent; code[unique = true]; globalEvent(code); start[date
                             ; T00002-0           ; T00002           ; 2023-10-12 14:00:00                      ; 0     ; local
 
 INSERT_UPDATE EasyExtensionTask; localEvent(code)[unique = true]; type(code)[unique = true]
-                               ; T00001-0                       ; EXTENSIONCOPY
                                ; T00001-0                       ; VERSIONUPDATE
                                ; T00001-0                       ; BACKOFFICECONFIGUPDATE
 

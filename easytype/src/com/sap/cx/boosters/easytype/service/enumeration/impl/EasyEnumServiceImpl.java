@@ -4,54 +4,37 @@
 
 package com.sap.cx.boosters.easytype.service.enumeration.impl;
 
-import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
-import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import com.sap.cx.boosters.easytype.enums.data.EnumType;
+import com.sap.cx.boosters.easytype.enums.data.EnumValueType;
+import com.sap.cx.boosters.easytype.service.AbstractEasyTypeService;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
 import de.hybris.platform.core.model.enumeration.EnumerationValueModel;
-import de.hybris.platform.core.model.type.TypeManagerManagedModel;
-import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
-import de.hybris.platform.servicelayer.i18n.CommonI18NService;
-import de.hybris.platform.servicelayer.model.ModelService;
-import de.hybris.platform.servicelayer.type.TypeService;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * The type Easy enum service.
  */
-public class EasyEnumServiceImpl implements EasyTypeService {
+public class EasyEnumServiceImpl extends AbstractEasyTypeService<EnumType, EnumerationMetaTypeModel> {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyEnumServiceImpl.class);
 
-    private ModelService modelService;
-
-    private TypeService typeService;
-
-    private CommonI18NService commonI18NService;
-
-    private EasyTypesRegistry easyTypesRegistry;
-
     @Override
-    public void createOrUpdate(Object object) {
-        JSONObject enumType = (JSONObject) object;
-        String enumTypeCode = enumType.get(TypeModel.CODE).toString();
+    public EnumerationMetaTypeModel createOrUpdate(EnumType type) {
+        EnumerationMetaTypeModel enumerationType;
+        String enumTypeCode = type.getCode();
         try {
-            typeService.getEnumerationTypeForCode(enumTypeCode);
+            enumerationType = typeService.getEnumerationTypeForCode(enumTypeCode);
             LOG.info("An enumeration with code '{}' already exists, ignoring creation...", enumTypeCode);
         } catch (UnknownIdentifierException exception) {
             LOG.debug("No existing enumeration found with code '{}', creating new ...", enumTypeCode);
-            EnumerationMetaTypeModel enumerationType = modelService.create(EnumerationMetaTypeModel.class);
+            enumerationType = modelService.create(EnumerationMetaTypeModel.class);
             enumerationType.setCode(enumTypeCode);
-            JSONArray names = (JSONArray) enumType.get(TypeManagerManagedModel.NAME);
-            names.forEach(nameObject -> {
-                JSONObject name = (JSONObject) nameObject;
-                enumerationType.setName(name.get(EasytypeConstants.VALUE).toString(),
-                        commonI18NService.getLocaleForIsoCode(name.get(EasytypeConstants.LANG).toString()));
-            });
+
+            updateNameAndDescription(type, enumerationType, type.getCode());
 
             enumerationType.setCatalogItemType(false);
             enumerationType.setGenerate(true);
@@ -65,17 +48,20 @@ public class EasyEnumServiceImpl implements EasyTypeService {
         }
 
         // Create enum values for enumeration
-        LOG.debug("Creating enum values for enumeration '{}' ...", enumTypeCode);
-        JSONArray enumValues = (JSONArray) enumType.get("values");
-        enumValues.forEach(enumValue -> createEnumValue(enumTypeCode, enumValue));
-        LOG.debug("Non existing enum values (if any) for enumeration '{}' created ...", enumTypeCode);
+
+        if (CollectionUtils.isNotEmpty(type.getValues())) {
+            LOG.debug("Creating enum values for enumeration '{}' ...", enumTypeCode);
+            type.getValues().forEach(enumValue -> createEnumValue(enumTypeCode, enumValue));
+            LOG.debug("Non existing enum values (if any) for enumeration '{}' created ...", enumTypeCode);
+        }
 
         easyTypesRegistry.registerEasyType(enumTypeCode);
+        return enumerationType;
     }
 
-    private void createEnumValue(String enumTypeCode, Object object) {
-        JSONObject enumValueJSON = (JSONObject) object;
-        String enumValueCode = enumValueJSON.get(EnumerationValueModel.CODE).toString();
+    private void createEnumValue(String enumTypeCode, EnumValueType enumValue) {
+        EnumerationValueModel enumerationValue;
+        String enumValueCode = enumValue.getCode();
         try {
             typeService.getEnumerationValue(enumTypeCode, enumValueCode);
             LOG.info("An enumeration value with code '{}' already exists for type '{}', ignoring creation...",
@@ -83,15 +69,13 @@ public class EasyEnumServiceImpl implements EasyTypeService {
         } catch (UnknownIdentifierException exception) {
             LOG.debug("No existing enumeration value with code '{}' found for type '{}', creating new ...",
                     enumValueCode, enumTypeCode);
-            EnumerationValueModel enumerationValue = modelService.create(enumTypeCode);
+            enumerationValue = modelService.create(enumTypeCode);
             enumerationValue.setCode(enumValueCode);
             enumerationValue.setCodeLowerCase(enumValueCode.toLowerCase());
-            JSONArray names = (JSONArray) enumValueJSON.get(TypeManagerManagedModel.NAME);
-            names.forEach(nameObject -> {
-                JSONObject name = (JSONObject) nameObject;
-                enumerationValue.setName(name.get(EasytypeConstants.VALUE).toString(),
-                        commonI18NService.getLocaleForIsoCode(name.get(EasytypeConstants.LANG).toString()));
-            });
+
+            enumValue.getName().forEach(nameConfig ->
+                    enumerationValue.setName(nameConfig.getValue(),
+                            commonI18NService.getLocaleForIsoCode(nameConfig.getLang())));
 
             enumerationValue.setExtensionName(EasytypeConstants.EXTENSIONNAME);
 
@@ -100,39 +84,4 @@ public class EasyEnumServiceImpl implements EasyTypeService {
         }
     }
 
-    /**
-     * Sets model service.
-     *
-     * @param modelService the model service
-     */
-    public void setModelService(ModelService modelService) {
-        this.modelService = modelService;
-    }
-
-    /**
-     * Sets type service.
-     *
-     * @param typeService the type service
-     */
-    public void setTypeService(TypeService typeService) {
-        this.typeService = typeService;
-    }
-
-    /**
-     * Sets common i 18 n service.
-     *
-     * @param commonI18NService the common i 18 n service
-     */
-    public void setCommonI18NService(CommonI18NService commonI18NService) {
-        this.commonI18NService = commonI18NService;
-    }
-
-    /**
-     * Sets easy types registry.
-     *
-     * @param easyTypesRegistry the easy types registry
-     */
-    public void setEasyTypesRegistry(EasyTypesRegistry easyTypesRegistry) {
-        this.easyTypesRegistry = easyTypesRegistry;
-    }
 }

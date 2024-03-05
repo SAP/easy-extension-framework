@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.validator.EasyExtensionManifestValidator;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -18,24 +19,22 @@ import de.hybris.bootstrap.config.ConfigUtil;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Utilities;
-import org.apache.commons.codec.digest.MessageDigestAlgorithms;
 import org.apache.commons.lang.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.util.DigestUtils;
 
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 import javax.validation.ValidationException;
 import javax.validation.constraints.NotBlank;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.spec.InvalidKeySpecException;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -58,7 +57,8 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.*;
 public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyCoreHelper.class);
-    public static final String MASTER = "master";
+
+    private static final String MASTER = "master";
 
     private ConfigurationService configurationService;
 
@@ -69,6 +69,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     private boolean easyExtensionCheckHashEnabled;
 
     private EasyExtensionManifestValidator easyExtensionManifestValidator;
+
+    private String easyCheckHashSalt;
 
     @Override
     public String formatVersion(String repositoryVersion, String extensionVersion) {
@@ -90,12 +92,12 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         if (extension.getRepository() instanceof EasyLocalRepositoryModel localRepository) {
             return Path.of(localRepository.getSourceLocation(), extension.getPath()).toString();
         }
-        return Path.of(getBaseDataDirectory(), getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
+        return Path.of(this.getBaseDataDirectory(), this.getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
                 sanitize(extension.getRepository().getCode()),
-                getExtensionPath(extension, getInstallationRevision(extension))).toString();
+                this.getExtensionPath(extension, this.getInstallationRevision(extension))).toString();
     }
 
-    private static String getBaseInstallationDir() {
+    private String getBaseInstallationDir() {
         String tenantId = Registry.getCurrentTenant().getTenantID();
         if (tenantId.equals(MASTER)) {
             return EasyCoreConstants.BASE_INSTALLATION_DIR;
@@ -113,8 +115,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         if (extension.getRepository() instanceof EasyLocalRepositoryModel localRepository) {
             return Path.of(localRepository.getSourceLocation(), extension.getPath()).toString();
         }
-        return Path.of(getBaseDataDirectory(), getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                sanitize(extension.getRepository().getCode()), getExtensionPath(extension, extension.getRevision().get(ExtensionVersionType.AVAILABLE))).toString();
+        return Path.of(this.getBaseDataDirectory(), this.getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
+                sanitize(extension.getRepository().getCode()), this.getExtensionPath(extension, extension.getRevision().get(ExtensionVersionType.AVAILABLE))).toString();
     }
 
     private String getAvailableRevision(Object object) {
@@ -139,7 +141,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             return localRepository.getSourceLocation();
         }
         EasyRepositoryModel repository = extension.getRepository();
-        return Path.of(getRepositoryBaseDirectory(), repository.getLocation(), extension.getPath()).toString();
+        return Path.of(this.getRepositoryBaseDirectory(), repository.getLocation(), extension.getPath()).toString();
     }
 
     /**
@@ -175,7 +177,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public List<EasyExtension> parseEasyExtensions(final EasyRepositoryModel repository) throws EasyCoreException {
 
-        Path repositoryLocation = repository instanceof EasyLocalRepositoryModel localRepository? Path.of(localRepository.getSourceLocation()) : Path.of(getRepositoryBaseDirectory(), repository.getLocation());
+        Path repositoryLocation = repository instanceof EasyLocalRepositoryModel localRepository ? Path.of(localRepository.getSourceLocation()) : Path.of(getRepositoryBaseDirectory(), repository.getLocation());
         try (Stream<Path> paths = Files.list(repositoryLocation)) {
             List<File> easyJSONList = paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).toList();
             List<EasyExtension> easyExtensions = new ArrayList<>();
@@ -206,8 +208,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public boolean isSupportedEasyVersion(Object easyVersion) {
-        if (configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
-            String[] supportedEasyVersions = configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
+        if (this.configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
+            String[] supportedEasyVersions = this.configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
                     ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion()).split(",");
             return List.of(supportedEasyVersions).contains(this.getAvailableRevision(easyVersion));
         } else {
@@ -217,12 +219,12 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public File getInstalledBaseEasyDirectory() {
-        return Path.of(configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY), getBaseInstallationDir()).toFile();
+        return Path.of(this.configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY), getBaseInstallationDir()).toFile();
     }
 
     @Override
     public boolean isAzureBlobMediaStorageStrategyUsed() {
-        String defaultMediaStorageStrategy = configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
+        String defaultMediaStorageStrategy = this.configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
         return StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY);
     }
 
@@ -233,7 +235,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
      */
     @Override
     public boolean easyEnabled() {
-        return configurationService.getConfiguration().getBoolean(EASY_ENABLED, true);
+        return this.configurationService.getConfiguration().getBoolean(EASY_ENABLED, true);
     }
 
     private String getInstallationRevision(EasyExtensionModel extension) {
@@ -254,31 +256,65 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getHashForDirectory(String path) throws IOException, NoSuchAlgorithmException {
-        MessageDigest md = MessageDigest.getInstance(MessageDigestAlgorithms.SHA_256);
-        traverseDirectory(path, md);
-        byte[] hashBytes = md.digest();
-        return DigestUtils.md5DigestAsHex(hashBytes);
-    }
-
-    private void traverseDirectory(String path, MessageDigest md) throws IOException {
-        File file = new File(path);
-        if(!file.isHidden()) {
-            if (file.isDirectory()) {
-                for (File subFile : Objects.requireNonNull(file.listFiles())) {
-                    traverseDirectory(subFile.getAbsolutePath(), md);
-                }
-            } else {
-                try (InputStream is = new FileInputStream(file)) {
-                    md.update(is.readAllBytes());
-                }
-            }
+    public String getHashForDirectory(String path) {
+        try {
+            return this.getHashForContent(this.readAllFiles(path));
+        } catch (IOException exception) {
+            throw new EasySystemException("Failed to generate hash for directory", exception);
         }
     }
 
     @Override
+    public String getHashForContent(String content) {
+        try {
+            PBEKeySpec spec = new PBEKeySpec(content.toCharArray(), this.easyCheckHashSalt.getBytes(), 10000, 128);
+            SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            byte[] hashBytes = skf.generateSecret(spec).getEncoded();
+            return this.bytesToHex(hashBytes);
+        } catch (NoSuchAlgorithmException | InvalidKeySpecException exception) {
+            throw new EasySystemException("Failed to generate hash for content", exception);
+        }
+    }
+
+    private String readAllFiles(String directoryPath) throws IOException {
+        StringBuilder content = new StringBuilder();
+        this.traverseDirectory(directoryPath, content);
+        return content.toString();
+    }
+
+    private void traverseDirectory(String path, StringBuilder content) throws IOException {
+        File file = new File(path);
+        if (!file.isHidden()) {
+            if (file.isDirectory()) {
+                for (File subFile : Objects.requireNonNull(file.listFiles())) {
+                    this.traverseDirectory(subFile.getAbsolutePath(), content);
+                }
+            } else {
+                this.processFile(file, content);
+            }
+        }
+    }
+
+    private void processFile(File file, StringBuilder content) throws IOException {
+        try (BufferedReader reader = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                content.append(line);
+            }
+        }
+    }
+
+    private String bytesToHex(byte[] bytes) {
+        StringBuilder result = new StringBuilder();
+        for (byte b : bytes) {
+            result.append(String.format("%02X", b));
+        }
+        return result.toString();
+    }
+
+    @Override
     public boolean isDeployedOnModelT() {
-        return Registry.getCurrentTenant().getTenantSpecificExtensionNames().contains(ccv2ExtensionIdentifier);
+        return Registry.getCurrentTenant().getTenantSpecificExtensionNames().contains(this.ccv2ExtensionIdentifier);
     }
 
     /**
@@ -300,12 +336,12 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public boolean isEasyRepositoryCheckHashEnabled() {
-        return easyRepositoryCheckHashEnabled;
+        return this.easyRepositoryCheckHashEnabled;
     }
 
     @Override
     public boolean isEasyExtensionCheckHashEnabled() {
-        return easyExtensionCheckHashEnabled;
+        return this.easyExtensionCheckHashEnabled;
     }
 
     @Override
@@ -329,5 +365,9 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     public void setEasyExtensionManifestValidator(EasyExtensionManifestValidator easyExtensionManifestValidator) {
         this.easyExtensionManifestValidator = easyExtensionManifestValidator;
+    }
+
+    public void setEasyCheckHashSalt(String easyCheckHashSalt) {
+        this.easyCheckHashSalt = easyCheckHashSalt;
     }
 }
