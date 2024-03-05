@@ -7,6 +7,12 @@ import com.sap.cx.boosters.easy.core.cloudstorage.CloudStorageSynchronizer;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import de.hybris.platform.core.initialization.SystemSetup;
+import de.hybris.platform.impex.jalo.ImpExManager;
+import de.hybris.platform.util.Utilities;
+
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.nio.file.Path;
 
 /**
  * The system setup implementation for easy core extension
@@ -36,6 +42,17 @@ public class EasyCoreSystemSetup {
         }
     }
 
+    /**
+     * Create essential data.
+     */
+    @SystemSetup(process = SystemSetup.Process.INIT)
+    public void setupLocalRepository() throws FileNotFoundException {
+        Path localRepositoryImpexPath = Path.of(Utilities.getPlatformConfig().getSystemConfig().getConfigDir().getAbsolutePath(), "local-repository.impex");
+        if (localRepositoryImpexPath.toFile().exists()) {
+            ImpExManager.getInstance().importData(new FileInputStream(localRepositoryImpexPath.toFile()), "UTF-8", false);
+        }
+    }
+
     public void setEasyAzureBlobStorageSynchronizer(CloudStorageSynchronizer easyAzureBlobStorageSynchronizer) {
         this.easyAzureBlobStorageSynchronizer = easyAzureBlobStorageSynchronizer;
     }
@@ -43,4 +60,5 @@ public class EasyCoreSystemSetup {
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
+
 }

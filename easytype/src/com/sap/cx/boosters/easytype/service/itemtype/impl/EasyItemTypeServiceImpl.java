@@ -12,7 +12,6 @@ import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
 import com.sap.cx.boosters.easytype.persistence.data.AttributeType;
 import com.sap.cx.boosters.easytype.persistence.data.DeploymentType;
 import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
-import com.sap.cx.boosters.easytype.persistence.impl.EasySQLGeneratorImpl;
 import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import com.sap.cx.boosters.easytype.service.AbstractEasyTypeService;
 import de.hybris.bootstrap.annotations.Accessor;
@@ -195,6 +194,7 @@ public class EasyItemTypeServiceImpl extends AbstractEasyTypeService<ItemType, C
             type.getAttributes().forEach(attribute -> this.createAttribute(type.getCode(), attribute, columns, localizedColumns));
             if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
                 final String alterTableSQL = prepareDDLForAttribute(type.getCode(), columns, localizedColumns);
+                LOG.debug("Alter table SQL for adding columns is: {}", alterTableSQL);
                 if (StringUtils.isNotEmpty(alterTableSQL)) {
                     LOG.debug("Adding columns to table...");
                     easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
@@ -323,11 +323,11 @@ public class EasyItemTypeServiceImpl extends AbstractEasyTypeService<ItemType, C
 
         final Map<String, String> valuesMap = new HashMap<>();
         final String tableName = type.getDeployment().getTable();
-        valuesMap.put(EasySQLGeneratorImpl.TABLENAME, tableName);
-        valuesMap.put(EasySQLGeneratorImpl.TYPECODE, deploymentTypeCode);
-        valuesMap.put(EasySQLGeneratorImpl.NAME, String.format("%s_%s", EasytypeConstants.EXTENSIONNAME,
+        valuesMap.put(EasySQLGenerator.TABLENAME, tableName);
+        valuesMap.put(EasySQLGenerator.TYPECODE, deploymentTypeCode);
+        valuesMap.put(EasySQLGenerator.NAME, String.format("%s_%s", EasytypeConstants.EXTENSIONNAME,
                 type.getCode()));
-        valuesMap.put(EasySQLGeneratorImpl.PROPSTABLENAME, Objects.requireNonNullElse(type.getDeployment().getPropertytable(), "props"));
+        valuesMap.put(EasySQLGenerator.PROPSTABLENAME, Objects.requireNonNullElse(type.getDeployment().getPropertytable(), "props"));
 
         return easySQLGenerator.generateYDeploymentsInsertSQL(valuesMap);
     }
