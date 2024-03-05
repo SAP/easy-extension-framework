@@ -20,8 +20,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
-import java.security.NoSuchAlgorithmException;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
@@ -76,21 +74,17 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         setVersion(source, prototype);
         setEasyVersion(source, prototype);
         setRevision(source, prototype);
-        setHash(source, prototype);
+        setHash(prototype);
         setInstallConfiguration(source, prototype);
     }
 
-    private void setHash(EasyExtension source, EasyExtensionModel prototype) {
+    private void setHash(EasyExtensionModel prototype) {
         if (null == prototype.getHash() || prototype.getHash().isEmpty()) {
             prototype.setHash(new EnumMap<>(ExtensionVersionType.class));
         } else {
             prototype.setHash(new EnumMap<>(prototype.getHash()));
         }
-        try {
-            prototype.getHash().put(ExtensionVersionType.AVAILABLE, easyCoreHelper.getHashForDirectory(easyCoreHelper.getRepositoryDirectory(prototype)));
-        } catch (IOException | NoSuchAlgorithmException exception) {
-            LOG.error("Couldn't calculate repository version hash for easy extension '{}'", source.getId(), exception);
-        }
+        prototype.getHash().put(ExtensionVersionType.AVAILABLE, easyCoreHelper.getHashForDirectory(easyCoreHelper.getRepositoryDirectory(prototype)));
     }
 
     private void setVersion(EasyExtension source, EasyExtensionModel prototype) {
@@ -148,16 +142,16 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
     }
 
     private void setInstallConfiguration(final EasyExtension source, final EasyExtensionModel prototype) {
-       if(null != source.getInstallConfiguration()) {
-          final ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
-          try {
-         	 prototype.setInstallConfiguration(ow.writeValueAsString(source.getInstallConfiguration()));
-          } catch (final JsonProcessingException e){
-         	 LOG.error("Couldn't convert install configuration into json '{}'", source.getId(), e);
-          }
-   	 }
+        if (null != source.getInstallConfiguration()) {
+            final ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+            try {
+                prototype.setInstallConfiguration(ow.writeValueAsString(source.getInstallConfiguration()));
+            } catch (final JsonProcessingException e) {
+                LOG.error("Couldn't convert install configuration into json '{}'", source.getId(), e);
+            }
+        }
     }
-    
+
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
