@@ -18,9 +18,7 @@ INSERT_UPDATE EasyLocalEvent; code[unique = true]; globalEvent(code); start[date
                             ; T00012-0           ; T00012           ; 2023-10-12 14:01:00                      ; 0     ; local
 
 INSERT_UPDATE EasyExtensionTask; localEvent(code)[unique = true]; type(code)[unique = true]
-                               ; T00011-0                       ; EXTENSIONCOPY
                                ; T00011-0                       ; LOADMODELCLASSES
                                ; T00011-0                       ; EASYTYPE
-                               ; T00012-0                       ; EXTENSIONCOPY
                                ; T00012-0                       ; LOADMODELCLASSES
                                ; T00012-0                       ; EASYTYPE

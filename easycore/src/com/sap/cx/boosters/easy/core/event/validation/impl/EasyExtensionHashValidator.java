@@ -9,9 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.validation.ValidationException;
-import java.io.IOException;
 import java.nio.file.Path;
-import java.security.NoSuchAlgorithmException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -38,16 +36,12 @@ public class EasyExtensionHashValidator extends EasyExtensionPrerequisitesValida
         if (!Path.of(extensionDirectoryPath).toFile().exists()) {
             throw new ValidationException("Easy extension '" + extension.getId() + "' is not found. Cannot proceed with action!");
         }
-        try {
-            String calculatedInstalledVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
+        String calculatedInstalledVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
 
-            Map<ExtensionVersionType, String> hash = extension.getHash();
-            String storedInstalledVersionHash = (hash == null) ? null : hash.get(ExtensionVersionType.INSTALLED);
-            if (!Objects.equals(storedInstalledVersionHash, calculatedInstalledVersionHash)) {
-                throw new ValidationException("Invalid extension state. It seems unauthorised modification has been done to the extension files at file system.");
-            }
-        } catch (IOException | NoSuchAlgorithmException exception) {
-            throw new ValidationException("Unable to calculate hash for extension directory.");
+        Map<ExtensionVersionType, String> hash = extension.getHash();
+        String storedInstalledVersionHash = (hash == null) ? null : hash.get(ExtensionVersionType.INSTALLED);
+        if (!Objects.equals(storedInstalledVersionHash, calculatedInstalledVersionHash)) {
+            throw new ValidationException("Invalid extension state. It seems unauthorised modification has been done to the extension files at file system.");
         }
     }
 

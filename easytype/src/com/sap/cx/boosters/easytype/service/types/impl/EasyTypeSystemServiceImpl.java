@@ -24,6 +24,8 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.Objects;
 
 /**
  * The type Easy type service.
@@ -50,11 +52,11 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
         try {
             EasyTypeDefinition definition = getDefinition(easyTypesJSONPath);
 
-            definition.getEnumtypes().forEach(easyEnumService::createOrUpdate);
-            definition.getCollectiontypes().forEach(easyCollectionService::createOrUpdate);
-            definition.getMaptypes().forEach(easyMapTypeService::createOrUpdate);
-            definition.getItemtypes().forEach(easyItemTypeService::createOrUpdate);
-            definition.getRelations().forEach(easyRelationsService::createOrUpdate);
+            Objects.requireNonNullElse(definition.getEnumtypes(), Collections.<EnumType>emptySet()).forEach(easyEnumService::createOrUpdate);
+            Objects.requireNonNullElse(definition.getCollectiontypes(), Collections.<Collection>emptySet()).forEach(easyCollectionService::createOrUpdate);
+            Objects.requireNonNullElse(definition.getMaptypes(), Collections.<MapType>emptySet()).forEach(easyMapTypeService::createOrUpdate);
+            Objects.requireNonNullElse(definition.getItemtypes(), Collections.<ItemType>emptySet()).forEach(easyItemTypeService::createOrUpdate);
+            Objects.requireNonNullElse(definition.getRelations(), Collections.<Relation>emptySet()).forEach(easyRelationsService::createOrUpdate);
         } catch (IOException e) {
             throw new EasySystemException("Error occurred while processing easy types.", e);
         }
