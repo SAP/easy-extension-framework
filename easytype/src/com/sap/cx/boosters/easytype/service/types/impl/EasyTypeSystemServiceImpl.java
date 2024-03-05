@@ -19,6 +19,8 @@ import de.hybris.platform.core.model.type.CollectionTypeModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.core.model.type.MapTypeModel;
 import de.hybris.platform.core.model.type.RelationMetaTypeModel;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -27,6 +29,8 @@ import java.nio.file.Path;
  * The type Easy type service.
  */
 public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EasyTypeSystemServiceImpl.class);
 
     private EasyTypeService<EnumType, EnumerationMetaTypeModel> easyEnumService;
 
@@ -58,6 +62,7 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
     @Override
     public EasyTypeDefinition getDefinition(Path pathToEasyTypesConfig) throws IOException {
+        LOG.debug("Serializing the easy type definitions ...");
         ObjectMapper mapper = new ObjectMapper();
         return mapper.readValue(pathToEasyTypesConfig.toFile(), EasyTypeDefinition.class);
     }

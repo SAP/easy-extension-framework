@@ -85,6 +85,8 @@
                   value="#{configurationService.configuration.getBoolean('easy.checkhash.repository.enabled', true)}"/>
         <property name="easyExtensionCheckHashEnabled"
                   value="#{configurationService.configuration.getBoolean('easy.checkhash.extension.enabled', true)}"/>
+        <property name="easyCheckHashSalt"
+                  value="#{configurationService.configuration.getString('easy.checkhash.salt')}"/>
         <property name="easyExtensionManifestValidator" ref="easyExtensionManifestValidator"/>
     </bean>
 
@@ -155,7 +157,7 @@
           class="com.sap.cx.boosters.easy.core.repository.provider.impl.EasyGitRepositoryProvider">
         <property name="easyGitService" ref="easyGitService"/>
         <property name="configurationService" ref="configurationService"/>
-        <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
     <bean id="easyLocalRepositoryProvider"

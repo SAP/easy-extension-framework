@@ -21,6 +21,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import javax.validation.ValidationException;
 import java.util.Collections;
 import java.util.List;
 
@@ -146,8 +147,11 @@ public class EasyRepositoryController {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
+        } catch (ValidationException exception) {
+            LOG.error("Repository validation failed!", exception);
+            return ResponseEntity.internalServerError().body("Repository validation failed!");
         } catch (Exception exception) {
-            LOG.error("Error occurred while updating repository!!", exception);
+            LOG.error("Error occurred while updating repository!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
         }
         return ResponseEntity.ok("Repository updated successfully. Event Id: " + eventId);
@@ -180,10 +184,10 @@ public class EasyRepositoryController {
      */
     @PostMapping("repository/{repoCode}/extension/{id}/install")
     @ResponseBody
-    public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id, @RequestBody(required=false) final String requestBody) {
+    public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id, @RequestBody(required = false) final String requestBody) {
         String eventId;
         try {
-      	  	LOG.info("Request body: {}", requestBody);
+            LOG.info("Request body: {}", requestBody);
             eventId = easyInstaller.install(repoCode, id, true);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension installation!!", exception);
@@ -194,6 +198,9 @@ public class EasyRepositoryController {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
+        } catch (ValidationException exception) {
+            LOG.error("Extension validation failed!", exception);
+            return ResponseEntity.internalServerError().body("Extension validation failed!");
         } catch (Exception exception) {
             LOG.error("Error occurred while extension installation!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
@@ -223,6 +230,9 @@ public class EasyRepositoryController {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
+        } catch (ValidationException exception) {
+            LOG.error("Extension validation failed!", exception);
+            return ResponseEntity.internalServerError().body("Extension validation failed!");
         } catch (Exception exception) {
             LOG.error("Error occurred while extension re-installation!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
@@ -253,6 +263,9 @@ public class EasyRepositoryController {
                 message = String.format(MESSAGE_FORMAT, exception.getMessage(), exception.getEventId());
             }
             return ResponseEntity.internalServerError().body(message);
+        } catch (ValidationException exception) {
+            LOG.error("Extension validation failed!", exception);
+            return ResponseEntity.internalServerError().body("Extension validation failed!");
         } catch (Exception exception) {
             LOG.error("Error occurred while extension uninstallation!!", exception);
             return ResponseEntity.internalServerError().body(exception.getMessage());
