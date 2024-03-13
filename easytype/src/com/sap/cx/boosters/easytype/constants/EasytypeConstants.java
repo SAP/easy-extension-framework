@@ -18,9 +18,21 @@ public final class EasytypeConstants extends GeneratedEasytypeConstants {
     public static final String GENERIC_ITEM_PERSISTENCE_CLASS = "de.hybris.platform.persistence.GenericItem";
 
     /**
+     * The constant LINK_PERSISTENCE_CLASS.
+     */
+    public static final String LINK_PERSISTENCE_CLASS = "de.hybris.platform.persistence.link.Link";
+
+
+    /**
      * The constant DEFAULT_PERSISTENCE_PACKAGE.
      */
     public static final String DEFAULT_PERSISTENCE_PACKAGE = "de.hybris.platform.persistence";
+
+
+    /**
+     * The constant LINK_PERSISTENCE_PACKAGE.
+     */
+    public static final String LINK_PERSISTENCE_PACKAGE = "de.hybris.platform.persistence.link";
 
     /**
      * The constant TABLE_NAME.

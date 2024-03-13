@@ -92,9 +92,10 @@ public interface EasySQLGenerator {
      * @param deploymentTypeCode the deployment type code
      * @param superType          the super type
      * @param propsTableName     the props table name
+     * @param createLpTable      should the lp table be created
      * @return the string
      */
-    String generateDDLForType(String tableName, String deploymentTypeCode, String superType, String propsTableName);
+    String generateDDLForType(String tableName, String deploymentTypeCode, String superType, String propsTableName, boolean createLpTable);
 
     /**
      * Generate y deployments insert sql string.
@@ -110,7 +111,7 @@ public interface EasySQLGenerator {
      * @param valuesMap the values map
      * @return the string
      */
-    String generateComposedTypeUpdateSQL(Map<String, String> valuesMap);
+    String generateTypeUpdateSQL(Map<String, String> valuesMap);
 
     /**
      * Generate ddl for attribute string.

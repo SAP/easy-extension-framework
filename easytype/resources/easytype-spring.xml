@@ -18,6 +18,15 @@
         <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
     </bean>
 
+    <bean id="abstractPersistentEasyTypeService"
+          class="com.sap.cx.boosters.easytype.service.AbstractPersistentEasyTypeService"
+          parent="abstractEasyTypeService"
+          abstract="true">
+        <property name="easySQLGenerator" ref="easySQLGenerator"/>
+        <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
+        <property name="easyTypePersistenceService" ref="easyTypePersistenceService"/>
+    </bean>
+
     <alias name="easyEnumServiceImpl" alias="easyEnumService"/>
     <bean id="easyEnumServiceImpl" class="com.sap.cx.boosters.easytype.service.enumeration.impl.EasyEnumServiceImpl"
           parent="abstractEasyTypeService"/>
@@ -30,11 +39,7 @@
     <alias name="easyItemTypeServiceImpl" alias="easyItemTypeService"/>
     <bean id="easyItemTypeServiceImpl"
           class="com.sap.cx.boosters.easytype.service.itemtype.impl.EasyItemTypeServiceImpl"
-          parent="abstractEasyTypeService">
-        <property name="easyTypePersistenceService" ref="easyTypePersistenceService"/>
-        <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
-        <property name="easySQLGenerator" ref="easySQLGenerator"/>
-    </bean>
+          parent="abstractPersistentEasyTypeService"/>
 
     <alias name="easyMapTypeServiceImpl" alias="easyMapTypeService"/>
     <bean id="easyMapTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.maps.impl.EasyMapTypeServiceImpl"
@@ -43,7 +48,7 @@
     <alias name="easyRelationServiceImpl" alias="easyRelationService"/>
     <bean id="easyRelationServiceImpl"
           class="com.sap.cx.boosters.easytype.service.relations.impl.EasyRelationServiceImpl"
-          parent="abstractEasyTypeService"/>
+          parent="abstractPersistentEasyTypeService"/>
 
     <alias name="easyTypeSystemServiceImpl" alias="easyTypeSystemService"/>
     <bean id="easyTypeSystemServiceImpl"
@@ -205,6 +210,23 @@
         <value>OwnerPkString</value>
         <value>PK</value>
         <value>sealed</value>
+        <value>aCLTS</value>
+        <value>propTS</value>
+    </util:list>
+
+    <util:list id="relationColumns" list-class="java.util.LinkedList" value-type="java.lang.String">
+        <value>hjmpTS</value>
+        <value>createdTS</value>
+        <value>modifiedTS</value>
+        <value>TypePkString</value>
+        <value>OwnerPkString</value>
+        <value>PK</value>
+        <value>sealed</value>
+        <value>languagepk</value>
+        <value>Qualifier</value>
+        <value>SourcePK</value>
+        <value>SequenceNumber</value>
+        <value>RSequenceNumber</value>
         <value>aCLTS</value>
         <value>propTS</value>
     </util:list>
