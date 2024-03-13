@@ -63,7 +63,7 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
         try {
             service.createOrUpdate(type);
         } catch (EasyCoreException exception) {
-            //TODO - Add to retry queue and process after all other types
+            // Possible Improvement - Introduce a retry queue with a limited number of retries and process after all other types
             LOG.error(String.format("Failed to process easy type '%s'", type.getCode()), exception);
         }
     }

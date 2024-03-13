@@ -1,18 +1,12 @@
 package com.sap.cx.boosters.easytype.service;
 
-import com.sap.cx.boosters.easytype.persistence.data.AbstractBaseEasyType;
 import com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType;
-import com.sap.cx.boosters.easytype.persistence.data.AbstractPersistentEasyType;
-import com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
-import de.hybris.platform.core.model.type.TypeManagerManagedModel;
 import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.commons.collections4.CollectionUtils;
-
-import java.util.Set;
 
 public abstract class AbstractEasyTypeService<T extends AbstractEasyType, M extends TypeModel> implements EasyTypeService<T, M> {
 
