@@ -13,6 +13,7 @@ import de.hybris.platform.servicelayer.ServicelayerTest;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
+import de.hybris.platform.servicelayer.user.UserService;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -37,10 +38,14 @@ public class EasyRelationServiceImplTest extends ServicelayerTest {
 
     private Relation relation;
 
+    @Resource
+    private UserService userService;
+
     @Before
     public void setUp() throws Exception {
         createCoreData();
         relation = null;
+        userService.setCurrentUser(userService.getAdminUser());
     }
 
     @Test
@@ -51,7 +56,7 @@ public class EasyRelationServiceImplTest extends ServicelayerTest {
         relation.setLocalized(false);
         var config = new LocalizedConfig();
         config.setLang("en");
-        config.setLang("Customer Product Relation");
+        config.setValue("Customer Product Relation");
         relation.setName(Set.of(config));
 
         var sourceElement = new ElementType();
@@ -79,7 +84,7 @@ public class EasyRelationServiceImplTest extends ServicelayerTest {
         relation.setLocalized(false);
         var config = new LocalizedConfig();
         config.setLang("en");
-        config.setLang("Customer Product Relation");
+        config.setValue("Customer Product Relation");
         relation.setName(Set.of(config));
         DeploymentType deployment = new DeploymentType();
         deployment.setTypecode(29015);
@@ -111,7 +116,7 @@ public class EasyRelationServiceImplTest extends ServicelayerTest {
         relation.setLocalized(false);
         var config = new LocalizedConfig();
         config.setLang("en");
-        config.setLang("Customer Base Site Relation");
+        config.setValue("Customer Base Site Relation");
         relation.setName(Set.of(config));
 
         var sourceElement = new ElementType();
