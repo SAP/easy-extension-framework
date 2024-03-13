@@ -41,15 +41,29 @@
         <property name="encrypted" type="Boolean"/>
     </bean>
 
-    <bean class="com.sap.cx.boosters.easytype.relations.data.ElementType">
+    <bean class="com.sap.cx.boosters.easytype.persistence.data.PersistenceType">
+        <property name="type" type="String"/>
+        <property name="column" type="String"/>
+        <property name="attributeHandler" type="String"/>
+    </bean>
+
+    <bean class="com.sap.cx.boosters.easytype.persistence.data.AttributeType" extends="com.sap.cx.boosters.easytype.persistence.data.AbstractBaseEasyType">
+        <import type="com.sap.cx.boosters.easytype.persistence.data.PersistenceType"/>
+        <import type="com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig"/>
         <import type="com.sap.cx.boosters.easytype.persistence.data.ModifiersType"/>
-        <import type="java.lang.Boolean"/>
         <property name="qualifier" type="String"/>
         <property name="type" type="String"/>
+        <property name="persistence" type="PersistenceType"/>
+        <property name="modifiers" type="ModifiersType"/>
+        <property name="typeClass" type="java.lang.String"/>
+        <property name="typeClassArguments" type="java.util.Set&lt;String>"/>
+    </bean>
+
+    <bean class="com.sap.cx.boosters.easytype.relations.data.ElementType" extends="com.sap.cx.boosters.easytype.persistence.data.AttributeType">
+        <import type="java.lang.Boolean"/>
         <property name="cardinality" type="String"/>
         <property name="navigable" type="Boolean"/>
         <property name="collectiontype" type="String"/>
-        <property name="modifiers" type="ModifiersType"/>
     </bean>
 
     <bean class="com.sap.cx.boosters.easytype.relations.data.Relation"
@@ -94,24 +108,6 @@
         <property name="attributes" type="java.util.Set&lt;AttributeType>"/>
         <property name="modelClassName" type="java.lang.String"/>
         <property name="superTypeModelClass" type="java.lang.String"/>
-    </bean>
-
-    <bean class="com.sap.cx.boosters.easytype.persistence.data.PersistenceType">
-        <property name="type" type="String"/>
-        <property name="column" type="String"/>
-        <property name="attributeHandler" type="String"/>
-    </bean>
-
-    <bean class="com.sap.cx.boosters.easytype.persistence.data.AttributeType" extends="com.sap.cx.boosters.easytype.persistence.data.AbstractBaseEasyType">
-        <import type="com.sap.cx.boosters.easytype.persistence.data.PersistenceType"/>
-        <import type="com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig"/>
-        <import type="com.sap.cx.boosters.easytype.persistence.data.ModifiersType"/>
-        <property name="qualifier" type="String"/>
-        <property name="type" type="String"/>
-        <property name="persistence" type="PersistenceType"/>
-        <property name="modifiers" type="ModifiersType"/>
-        <property name="typeClass" type="java.lang.String"/>
-        <property name="typeClassArguments" type="java.util.Set&lt;String>"/>
     </bean>
 
     <bean class="com.sap.cx.boosters.easytype.persistence.data.EasyTypeDefinition">

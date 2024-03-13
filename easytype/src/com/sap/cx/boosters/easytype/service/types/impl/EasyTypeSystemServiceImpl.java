@@ -5,20 +5,19 @@
 package com.sap.cx.boosters.easytype.service.types.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easytype.collections.data.Collection;
 import com.sap.cx.boosters.easytype.enums.data.EnumType;
 import com.sap.cx.boosters.easytype.items.data.ItemType;
 import com.sap.cx.boosters.easytype.map.data.MapType;
+import com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType;
 import com.sap.cx.boosters.easytype.persistence.data.EasyTypeDefinition;
 import com.sap.cx.boosters.easytype.relations.data.Relation;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
-import de.hybris.platform.core.model.type.CollectionTypeModel;
-import de.hybris.platform.core.model.type.ComposedTypeModel;
-import de.hybris.platform.core.model.type.MapTypeModel;
-import de.hybris.platform.core.model.type.RelationMetaTypeModel;
+import de.hybris.platform.core.model.type.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,18 +46,25 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
     @Override
     public void createOrUpdateEasyTypes(Path easyTypesJSONPath) {
-
-
         try {
             EasyTypeDefinition definition = getDefinition(easyTypesJSONPath);
 
-            Objects.requireNonNullElse(definition.getEnumtypes(), Collections.<EnumType>emptySet()).forEach(easyEnumService::createOrUpdate);
-            Objects.requireNonNullElse(definition.getCollectiontypes(), Collections.<Collection>emptySet()).forEach(easyCollectionService::createOrUpdate);
-            Objects.requireNonNullElse(definition.getMaptypes(), Collections.<MapType>emptySet()).forEach(easyMapTypeService::createOrUpdate);
-            Objects.requireNonNullElse(definition.getItemtypes(), Collections.<ItemType>emptySet()).forEach(easyItemTypeService::createOrUpdate);
-            Objects.requireNonNullElse(definition.getRelations(), Collections.<Relation>emptySet()).forEach(easyRelationsService::createOrUpdate);
+            Objects.requireNonNullElse(definition.getEnumtypes(), Collections.<EnumType>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyEnumService));
+            Objects.requireNonNullElse(definition.getCollectiontypes(), Collections.<Collection>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyCollectionService));
+            Objects.requireNonNullElse(definition.getMaptypes(), Collections.<MapType>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyMapTypeService));
+            Objects.requireNonNullElse(definition.getItemtypes(), Collections.<ItemType>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyItemTypeService));
+            Objects.requireNonNullElse(definition.getRelations(), Collections.<Relation>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyRelationsService));
         } catch (IOException e) {
             throw new EasySystemException("Error occurred while processing easy types.", e);
+        }
+    }
+
+    private <T extends AbstractEasyType, M extends TypeModel> void processCreateOrUpdate(T type, EasyTypeService<T, M> service) {
+        try {
+            service.createOrUpdate(type);
+        } catch (EasyCoreException exception) {
+            //TODO - Add to retry queue and process after all other types
+            LOG.error(String.format("Failed to process easy type '%s'", type.getCode()), exception);
         }
     }
 
