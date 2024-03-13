@@ -48,27 +48,27 @@ public class DefaultEasyExtensionTaskConfigurer implements EasyExtensionTaskConf
         }
 
         if (BooleanUtils.isFalse(applicableForLocalRepository) && event.getGlobalEvent().getRepository() instanceof EasyLocalRepositoryModel) {
-            throw new EasyExtensionTaskConfigurationException("task not applicable for local repository.");
+            throw new EasyExtensionTaskConfigurationException(String.format("task '%s' is not applicable for local repository.", taskType.getCode()));
         }
 
         if (BooleanUtils.isTrue(event.getGlobalEvent().getStartup()) && !applicableForStartup) {
-            throw new EasyExtensionTaskConfigurationException("task not applicable for startup.");
+            throw new EasyExtensionTaskConfigurationException(String.format("task '%s' is not applicable for startup.", taskType.getCode()));
         }
 
         if (event.getGlobalEvent().getType() == EasyEventTypeEnum.REINSTALL_EXTENSION && !applicableForReInstallation) {
-            throw new EasyExtensionTaskConfigurationException("task not applicable for re-installation.");
+            throw new EasyExtensionTaskConfigurationException(String.format("task '%s' is not applicable for re-installation.", taskType.getCode()));
         }
 
         if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION && !applicableForUnInstallation) {
-            throw new EasyExtensionTaskConfigurationException("task not applicable for uninstallation.");
+            throw new EasyExtensionTaskConfigurationException(String.format("task '%s' is not applicable for uninstallation.", taskType.getCode()));
         }
 
         if (event.getGlobalEvent().getType() == EasyEventTypeEnum.INSTALL_EXTENSION && !applicableForInstallation) {
-            throw new EasyExtensionTaskConfigurationException("task not applicable for uninstallation.");
+            throw new EasyExtensionTaskConfigurationException(String.format("task '%s' is not applicable for uninstallation.", taskType.getCode()));
         }
 
         if (null != applicableNodeTypes && !applicableNodeTypes.contains(event.getNodeType())) {
-            throw new EasyExtensionTaskConfigurationException(String.format("task not applicable for node type '%s'", event.getNodeType()));
+            throw new EasyExtensionTaskConfigurationException(String.format("task '%s' is not applicable for node type '%s'", taskType.getCode(), event.getNodeType()));
         }
 
         return this.createTask(event);

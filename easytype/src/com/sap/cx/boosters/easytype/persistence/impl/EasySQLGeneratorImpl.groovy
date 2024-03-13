@@ -45,12 +45,14 @@ class EasySQLGeneratorImpl implements EasySQLGenerator {
 
     @Override
     synchronized String generateDDLForType(String tableName, String deploymentTypeCode, String superType,
-                                           String propsTableName) {
+                                               String propsTableName, boolean createLpTable) {
         Database database = new Database()
 
         addItemTable(database, tableName, superType)
 
-        addLpTable(database, tableName, superType)
+        if(createLpTable){
+            addLpTable(database, tableName, superType)
+        }
 
         if (null != propsTableName) {
             addPropsTable(database, propsTableName)
@@ -113,8 +115,8 @@ class EasySQLGeneratorImpl implements EasySQLGenerator {
         dynaBean.set(TABLENAME, valuesMap.get(TABLENAME))
         dynaBean.set(PROPSTABLENAME, valuesMap.getOrDefault(PROPSTABLENAME, "props"))
         dynaBean.set(NAME, valuesMap.get(NAME))
-        dynaBean.set(PACKAGENAME, EasytypeConstants.DEFAULT_PERSISTENCE_PACKAGE)
-        dynaBean.set(SUPERNAME, EasytypeConstants.GENERIC_ITEM_PERSISTENCE_CLASS)
+        dynaBean.set(PACKAGENAME, valuesMap.get(PACKAGENAME))
+        dynaBean.set(SUPERNAME, valuesMap.get(SUPERNAME))
         dynaBean.set(EXTENSIONNAME, EasytypeConstants.EXTENSIONNAME)
         dynaBean.set(MODIFIERS, 2)
         dynaBean.set(TYPESYSTEMNAME, easyPersistenceUtil.getDatabaseSettings().getTypeSystemName())
@@ -129,7 +131,7 @@ class EasySQLGeneratorImpl implements EasySQLGenerator {
     }
 
     @Override
-    String generateComposedTypeUpdateSQL(Map<String, String> valuesMap) {
+    String generateTypeUpdateSQL(Map<String, String> valuesMap) {
 
         Database database = new Database()
 
@@ -220,10 +222,11 @@ class EasySQLGeneratorImpl implements EasySQLGenerator {
     }
 
     private static void updateDatabase(Database database, String itemTableName, List<Column> columns) {
+
+        Table table = new Table()
+        table.setName(itemTableName)
+        database.addTable(table)
         if (CollectionUtils.isNotEmpty(columns)) {
-            Table table = new Table()
-            table.setName(itemTableName)
-            database.addTable(table)
             table.addColumns(columns)
         }
     }

@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easytype.service;
 
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType;
 import de.hybris.platform.core.model.type.TypeModel;
 
@@ -12,6 +13,6 @@ import de.hybris.platform.core.model.type.TypeModel;
  */
 public interface EasyTypeService<T extends AbstractEasyType, M extends TypeModel> {
 
-    M createOrUpdate(T type);
+    M createOrUpdate(T type) throws EasyCoreException;
 
 }

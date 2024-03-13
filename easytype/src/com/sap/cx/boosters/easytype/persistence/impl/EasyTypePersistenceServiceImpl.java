@@ -144,6 +144,12 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 	}
 
 	@Override
+	public String getRelationJNDIName(String typeCode)
+	{
+		return String.format("%s.%s_%s", EasytypeConstants.LINK_PERSISTENCE_PACKAGE, EasytypeConstants.EXTENSIONNAME, typeCode);
+	}
+
+	@Override
 	public short getDeploymentTypeCode(String easyTypeCode)
 	{
 		final LoadDeploymentInfoResult loadDeploymentInfoResult = getLoadDeploymentInfoResult();

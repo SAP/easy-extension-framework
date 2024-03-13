@@ -30,6 +30,8 @@ public interface EasyTypePersistenceService {
      */
     String getItemJNDIName(String typeCode);
 
+    String getRelationJNDIName(String typeCode);
+
     /**
      * @param typeCode item type code
      * @return the deployment type code for typeCode if already deployed or the next available deployment

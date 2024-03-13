@@ -44,8 +44,7 @@ public class DefaultEasyExtensionTaskScheduler implements EasyExtensionTaskSched
                     tasks.add(task);
                 }
             } catch (EasyExtensionTaskConfigurationException exception) {
-                LOG.debug("Task is not applicable for the event. Ignoring..");
-                LOG.debug(exception.getMessage(), exception);
+                LOG.debug(exception.getMessage());
             }
         }
         event.setTasks(tasks);
