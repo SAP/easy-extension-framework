@@ -46,7 +46,7 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
      */
     @Test
     public void testGenerateCreateTableSQLWithBasicAttributes() {
-        String sqlStatement = easySQLGenerator.generateDDLForType("testTable", "24000", "GenericItem", "testTableProps");
+        String sqlStatement = easySQLGenerator.generateDDLForType("testTable", "24000", "GenericItem", "testTableProps", true);
         assertNotNull(sqlStatement);
 
         LOG.debug("####################################");
@@ -65,7 +65,7 @@ public class EasySQLGeneratorIntegrationTest extends ServicelayerBaseTest {
                 "TestItem"));
         valuesMap.put("InternalCode", "24000");
 
-        String sqlStatement = easySQLGenerator.generateComposedTypeUpdateSQL(valuesMap);
+        String sqlStatement = easySQLGenerator.generateTypeUpdateSQL(valuesMap);
         assertNotNull(sqlStatement);
         LOG.debug("####################################");
         LOG.debug("ComposedTypes Update SQL Statement is : {}", sqlStatement);

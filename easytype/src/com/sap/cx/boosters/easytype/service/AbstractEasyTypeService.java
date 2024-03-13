@@ -2,6 +2,7 @@ package com.sap.cx.boosters.easytype.service;
 
 import com.sap.cx.boosters.easytype.persistence.data.AbstractBaseEasyType;
 import com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType;
+import com.sap.cx.boosters.easytype.persistence.data.AbstractPersistentEasyType;
 import com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.model.type.TypeManagerManagedModel;
@@ -23,22 +24,12 @@ public abstract class AbstractEasyTypeService<T extends AbstractEasyType, M exte
 
     protected EasyTypesRegistry easyTypesRegistry;
 
-    protected <C extends TypeManagerManagedModel> void updateNameAndDescription(AbstractBaseEasyType type, C model, String defaultName) {
+    protected void updateNameAndDescription(T type, M model, String defaultName) {
         if (CollectionUtils.isEmpty(type.getName())) {
             model.setName(defaultName);
         } else {
-            assignLocalizedProperty(model, TypeManagerManagedModel.NAME, type.getName());
+            type.getName().forEach(it -> model.setName(it.getValue(), commonI18NService.getLocaleForIsoCode(it.getLang())));
         }
-
-        if (CollectionUtils.isEmpty(type.getDescription())) {
-            assignLocalizedProperty(model, TypeModel.DESCRIPTION, type.getName());
-        } else {
-            assignLocalizedProperty(model, TypeModel.DESCRIPTION, type.getDescription());
-        }
-    }
-
-    <C extends TypeManagerManagedModel> void assignLocalizedProperty(C model, String property, Set<LocalizedConfig> nameConfigs) {
-        nameConfigs.forEach(nameConfig -> model.setProperty(property, commonI18NService.getLocaleForIsoCode(nameConfig.getLang()), nameConfig.getValue()));
     }
 
     /**
