@@ -273,11 +273,11 @@ public class EasyRepositoryController {
         return ResponseEntity.ok("Extension uninstallation request submitted. Event Id: " + eventId);
     }
 
-    @GetMapping("repository/{repoCode}/extension/{id}/logs")
+    @GetMapping({"repository/{repoCode}/extension/{id}/latest-event", "repository/{repoCode}/extension/{id}/logs"})
     @ResponseBody
-    public ResponseEntity<EasyEventLogData> getLogs(@PathVariable final String repoCode,
+    public ResponseEntity<EasyEventLogData> getLatestEventDetails(@PathVariable final String repoCode,
                                                     @PathVariable final String id) {
-        EasyEventLogData eventData = easyLogger.getLatestLogs(repoCode, id);
+        EasyEventLogData eventData = easyLogger.getLatestEventDetails(repoCode, id);
         if (null == eventData) {
             return ResponseEntity.notFound().build();
         }
