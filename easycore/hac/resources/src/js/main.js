@@ -6,4 +6,5 @@
 import './easy-hac';
 import './repo-tabs';
 import './repo-ext';
+import './easy-event-details';
 import './easy-install-wizard';
