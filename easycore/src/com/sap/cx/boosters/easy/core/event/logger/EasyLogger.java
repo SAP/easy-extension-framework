@@ -20,6 +20,6 @@ public interface EasyLogger {
 
     EasyEventLogData getLogsForEvent(String eventId);
 
-    EasyEventLogData getLatestLogs(String repositoryCode, String extensionId);
+    EasyEventLogData getLatestEventDetails(String repositoryCode, String extensionId);
 
 }

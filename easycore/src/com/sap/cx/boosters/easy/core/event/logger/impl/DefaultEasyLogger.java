@@ -106,7 +106,7 @@ public class DefaultEasyLogger implements EasyLogger {
     }
 
     @Override
-    public EasyEventLogData getLatestLogs(String repositoryCode, String extensionId) {
+    public EasyEventLogData getLatestEventDetails(String repositoryCode, String extensionId) {
         EasyEventModel event = easyEventService.getLatestEvent(repositoryCode, extensionId);
         if (null == event) {
             return null;
@@ -114,7 +114,7 @@ public class DefaultEasyLogger implements EasyLogger {
             return eventLogDataConverter.convert(event);
         }
     }
-    
+
     public void setEventService(EventService eventService) {
         this.eventService = eventService;
     }

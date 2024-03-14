@@ -1113,7 +1113,7 @@ module.exports = {
             },
         },
         {
-            route: '/hac/easyhac/repository/a/extension/helloworld/logs',
+            route: '/hac/easyhac/repository/a/extension/helloworld/latest-event',
             handle: function (req, res) {
                 res.write(JSON.stringify(EXTLOGS[0]));
                 res.end();
