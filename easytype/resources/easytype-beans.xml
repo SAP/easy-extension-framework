@@ -24,7 +24,7 @@
     <bean class="com.sap.cx.boosters.easytype.persistence.data.DeploymentType">
         <property name="table" type="String"/>
         <property name="typecode" type="java.lang.Integer"/>
-        <property name="propertytable" type="String"/>
+        <property name="propstable" type="String"/>
     </bean>
 
     <bean class="com.sap.cx.boosters.easytype.persistence.data.ModifiersType">
@@ -111,11 +111,23 @@
     </bean>
 
     <bean class="com.sap.cx.boosters.easytype.persistence.data.EasyTypeDefinition">
-        <property name="collectiontypes" type="java.util.Set&lt;com.sap.cx.boosters.easytype.collections.data.Collection>"/>
-        <property name="enumtypes" type="java.util.Set&lt;com.sap.cx.boosters.easytype.enums.data.EnumType>"/>
-        <property name="maptypes" type="java.util.Set&lt;com.sap.cx.boosters.easytype.map.data.MapType>"/>
-        <property name="relations" type="java.util.Set&lt;com.sap.cx.boosters.easytype.relations.data.Relation>"/>
-        <property name="itemtypes" type="java.util.Set&lt;com.sap.cx.boosters.easytype.items.data.ItemType>"/>
+        <import type="com.fasterxml.jackson.databind.annotation.JsonDeserialize"/>
+        <import type="java.util.LinkedHashSet"/>
+        <property name="collectiontypes" type="java.util.Set&lt;com.sap.cx.boosters.easytype.collections.data.Collection>">
+            <annotations>	@JsonDeserialize(as=LinkedHashSet.class)</annotations>
+        </property>
+        <property name="enumtypes" type="java.util.Set&lt;com.sap.cx.boosters.easytype.enums.data.EnumType>">
+            <annotations>	@JsonDeserialize(as=LinkedHashSet.class)</annotations>
+        </property>
+        <property name="maptypes" type="java.util.Set&lt;com.sap.cx.boosters.easytype.map.data.MapType>">
+            <annotations>	@JsonDeserialize(as=LinkedHashSet.class)</annotations>
+        </property>
+        <property name="relations" type="java.util.Set&lt;com.sap.cx.boosters.easytype.relations.data.Relation>">
+            <annotations>	@JsonDeserialize(as=LinkedHashSet.class)</annotations>
+        </property>
+        <property name="itemtypes" type="java.util.Set&lt;com.sap.cx.boosters.easytype.items.data.ItemType>">
+            <annotations>	@JsonDeserialize(as=LinkedHashSet.class)</annotations>
+        </property>
     </bean>
 
 </beans>

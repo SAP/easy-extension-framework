@@ -14,10 +14,10 @@ import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
-import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventStatus;
 import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
 import com.sap.cx.boosters.easy.easybackoffice.labels.EasyResourcesLabelLocator;
 import com.sap.cx.boosters.easy.easybackoffice.services.BackofficeConfigUpdateService;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -29,9 +29,6 @@ import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamException;
-
-import de.hybris.platform.servicelayer.internal.dao.GenericDao;
-
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -57,9 +54,9 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     private CockpitConfigurationService cockpitConfigurationService;
 
     private AbstractBackofficeEventListener<BackofficeConfigurationUpdateEvent> backofficeConfigurationUpdateEventListener;
-    
+
     private GenericDao<EasyLocalEventModel> easyLocalEventGenericDao;
-    
+
     private EasyLogger easyLogger;
 
     @Override
@@ -71,7 +68,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
         try {
             return parseConfigFromXml(configString);
         } catch (JAXBException | XMLStreamException exception) {
-      	  	throw new IllegalArgumentException("Couldn't parse the configuration", exception);
+            throw new IllegalArgumentException("Couldn't parse the configuration", exception);
         }
     }
 
@@ -178,7 +175,9 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     }
 
     protected void listenEvent(BackofficeConfigurationUpdateEvent event) {
-
+        final EasyLocalEventModel easyLocalEvent = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, event.getEasyLocalEventId())).get(0);
+        final EasyExtensionTaskType taskType = event.getEventType() == BackofficeConfigurationEventType.RESET
+                ? EasyExtensionTaskType.BACKOFFICECONFIGUNINSTALL : EasyExtensionTaskType.BACKOFFICECONFIGUPDATE;
         try {
             if (event.getEventType() == BackofficeConfigurationEventType.UPDATE) {
                 String configurationPath = event.getConfigurationPath();
@@ -194,13 +193,9 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
             } else {
                 throw new UnsupportedOperationException("Unknown event type: " + event.getEventType());
             }
-            event.setStatus(BackofficeConfigurationEventStatus.SUCCESSFUL);
+
         } catch (final Exception e) {
-      	  final EasyLocalEventModel easyLocalEvent = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, event.getEasyLocalEventId())).get(0);
-      	  final EasyExtensionTaskType taskType = event.getEventType() == BackofficeConfigurationEventType.RESET 
-      			  ? EasyExtensionTaskType.BACKOFFICECONFIGUNINSTALL : EasyExtensionTaskType.BACKOFFICECONFIGUPDATE;
-      	  easyLogger.logError(easyLocalEvent, taskType, e); 
-      	  event.setStatus(BackofficeConfigurationEventStatus.FAILED);
+            easyLogger.logError(easyLocalEvent, taskType, e);
         }
     }
 
@@ -239,14 +234,14 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     }
 
     public void setEasyLocalEventGenericDao(final GenericDao<EasyLocalEventModel> easyLocalEventGenericDao) {
-   	 this.easyLocalEventGenericDao = easyLocalEventGenericDao;
+        this.easyLocalEventGenericDao = easyLocalEventGenericDao;
     }
 
     public void setEasyLogger(final EasyLogger easyLogger) {
-   	 this.easyLogger = easyLogger;
+        this.easyLogger = easyLogger;
     }
 
-	@Override
+    @Override
     public void afterPropertiesSet() {
         LOG.debug("Registering callback for backoffice configuration update ... ");
         this.backofficeConfigurationUpdateEventListener.registerCallback(this::listenEvent);

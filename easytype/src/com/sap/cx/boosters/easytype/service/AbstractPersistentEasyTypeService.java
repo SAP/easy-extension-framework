@@ -309,7 +309,7 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
         valuesMap.put(EasySQLGenerator.NAME, String.format("%s_%s", EasytypeConstants.EXTENSIONNAME,
                 type.getCode()));
 
-        valuesMap.put(EasySQLGenerator.PROPSTABLENAME, Objects.requireNonNullElse(type.getDeployment().getPropertytable(), "props"));
+        valuesMap.put(EasySQLGenerator.PROPSTABLENAME, Objects.requireNonNullElse(type.getDeployment().getPropstable(), "props"));
         this.updatePackageAndSuperName(valuesMap);
         return easySQLGenerator.generateYDeploymentsInsertSQL(valuesMap);
     }

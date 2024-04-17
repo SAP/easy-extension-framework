@@ -200,7 +200,7 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
         DeploymentType deployment = type.getDeployment();
         return easySQLGenerator.generateDDLForType(deployment.getTable(), deploymentTypeCode, type.getSuperType() == null ?
                 GENERIC_ITEM :
-                type.getSuperType(), deployment.getPropertytable(), true);
+                type.getSuperType(), deployment.getPropstable(), true);
 
     }
 
