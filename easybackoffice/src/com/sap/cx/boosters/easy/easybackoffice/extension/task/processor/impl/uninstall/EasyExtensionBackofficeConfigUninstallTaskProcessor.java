@@ -9,13 +9,11 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
-import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventStatus;
 import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
 import com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.common.AbstractEasyExtensionBackofficeConfigTaskProcessor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Arrays;
 import java.util.Objects;
 
 /**
@@ -37,11 +35,10 @@ public class EasyExtensionBackofficeConfigUninstallTaskProcessor extends Abstrac
         var configResetEvent = new BackofficeConfigurationUpdateEvent();
         configResetEvent.setEventType(BackofficeConfigurationEventType.RESET);
         configResetEvent.setEasyLocalEventId(task.getLocalEvent().getCode());
-        configResetEvent.setStatus(BackofficeConfigurationEventStatus.RUNNING);
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), "Publishing backoffice reset event.");
         eventService.publishEvent(configResetEvent);
-        waitForBackofficeConfigurationEvents(task, Arrays.asList(configResetEvent));
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), "Backoffice reset event is completed.");
+        getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), "Updating backoffice configurations for installed easy extensions.");
 
         // Update Configurations for all other installed extensions
         for (EasyExtensionModel ext : easyExtensionService.getInstalledExtensions()) {
@@ -49,6 +46,8 @@ public class EasyExtensionBackofficeConfigUninstallTaskProcessor extends Abstrac
                 this.initBackofficeConfigUpdate(task, ext);
             }
         }
+        getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), "Updated backoffice configurations for installed easy extensions.");
+
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executed backoffice configuration uninstallation task for extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
         LOG.info("Executed backoffice configuration uninstallation task for extension '{}' and repository '{}'", extension.getId(), repository.getCode());
     }
