@@ -103,7 +103,7 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
         final Class<? extends AbstractItemModel> initialModelClass = getInitialClassModel(itemTypeCode);
         logger.info("type: {} initialModelClass: {}", itemTypeCode, initialModelClass != null ? initialModelClass.getName() : "-");
 
-        if (initialModelClass == null || initialModelClass == ItemModel.class) {
+        if (itemType.getExtensionName().equals("easytype") || initialModelClass == null || initialModelClass == ItemModel.class) {
 
             // easy types
             easyTypesRegistry.registerEasyType(itemTypeCode);
