@@ -105,6 +105,8 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
             EasyExtensionModel model = pair.getRight();
             EasyExtension domain = pair.getLeft();
 
+            LOG.info("updateRepository - " + domain.getName() + " : " + domain.getConfigurationSchema());
+
             if (null == model) {
                 model = modelService.create(EasyExtensionModel.class);
             }

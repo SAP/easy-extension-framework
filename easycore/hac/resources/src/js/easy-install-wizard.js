@@ -11,6 +11,7 @@ import '@ui5/webcomponents-fiori/dist/Bar.js';
 import '@ui5/webcomponents-fiori/dist/Wizard.js';
 import '@ui5/webcomponents-icons/dist/hint';
 import '@ui5/webcomponents-icons/dist/save';
+import { JSONEditor } from '@json-editor/json-editor';
 
 export default class EasyInstallWizard extends LitElement {
   createRenderRoot() {
@@ -34,20 +35,24 @@ export default class EasyInstallWizard extends LitElement {
 
   render() {
     return html`
-      <ui5-dialog header-heading="Wizard" id="easy-install-dialog">
+      <ui5-dialog header-heading="Wizard" id="easy-install-dialog" style="height: 50%; width:50%">
         <ui5-wizard content-layout="SingleStep" id="easy-install-wizard">
           <ui5-wizard-step icon="hint" title-text="Description" selected>
+            <div class="container">
             ${this.#renderThumbnail()}
             ${this.#renderTags()}
             <div style="padding-top: 10px;"><ui5-title>${this.extension?.name}</ui5-title></div>
             ${this.#renderVersion()}
             ${this.#renderAuthors()}
             ${this.#renderDescription()}
+            </div>
           </ui5-wizard-step>
           <ui5-wizard-step icon="save" title-text="Configuration" disabled>
-            <ui5-textarea id="easy-install-extensionconfiguration" placeholder="Enter Configuration" growing
-              value="${this.extension?.installConfiguration != null ? JSON.stringify(this.extension.installConfiguration, null, '\t') : ''}">
-            </ui5-textarea>
+            <div class="container">
+              <div class="row">
+                <div id='editor_holder'></div>
+              </div>
+            </div>
           </ui5-wizard-step>
         </ui5-wizard>
         <ui5-bar id="footer" slot="footer" design="Footer">
@@ -117,6 +122,37 @@ export default class EasyInstallWizard extends LitElement {
     this.installUrl = eventDetail.actionUrl;
     this.installMethod = eventDetail.action.bind(eventDetail.bind);
 
+      // Clean up existing editor if it exists
+      if (this.editor) {
+        this.editor.destroy();
+      }
+      //Create the editor with the schema definition
+      var configurationSchema = { schema: extensionDetails.configurationSchema };
+
+      JSONEditor.defaults.options.disable_edit_json = true;
+      JSONEditor.defaults.options.disable_collapse = true;
+      JSONEditor.defaults.options.disable_title = true;
+      JSONEditor.defaults.options.disable_properties = true;
+      JSONEditor.defaults.options.theme = 'bootstrap5';
+      JSONEditor.defaults.options.table_border = true;
+
+      this.editor = new JSONEditor(document.getElementById('editor_holder'), configurationSchema);
+
+      const currentValue = extensionDetails.configuration;
+
+      this.editor.on('ready', () => {
+        const defaultValue = this.editor.getValue();
+        const mergedValue = {
+          ...defaultValue,
+          ...currentValue,
+        };
+        this.editor.setValue(mergedValue);
+      });
+
+      const internalInstallButton = document.getElementById('easy-install-installbuttoninternal');
+      internalInstallButton.dataset.url = eventDetail.actionUrl;
+      internalInstallButton.onclick = eventDetail.action.bind(eventDetail.bind);
+
     if (this.extension != null) {
       const wizard = document.getElementById('easy-install-wizard');
       this.#displayStep(wizard, 0);
@@ -162,8 +198,13 @@ export default class EasyInstallWizard extends LitElement {
 
   install() {
     const internalInstallButton = document.getElementById('easy-install-installbuttoninternal');
-    const extensionConfiguration = document.getElementById('easy-install-extensionconfiguration');
-    internalInstallButton.dataset.configuration = extensionConfiguration.value;
+    const configuration = this.editor.getValue();
+    internalInstallButton.dataset.configuration = JSON.stringify(configuration, null, '\t');
+
+    document.dispatchEvent(
+        new CustomEvent('easy-refresh-extension', {config: false, bubbles: true, composed: internalInstallButton.dataset.configuration})
+    );
+
 
     internalInstallButton.click();
 
