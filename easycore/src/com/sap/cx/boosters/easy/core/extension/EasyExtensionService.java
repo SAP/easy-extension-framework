@@ -4,9 +4,11 @@
 package com.sap.cx.boosters.easy.core.extension;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -37,4 +39,14 @@ public interface EasyExtensionService {
      * @return list of already installed extensions
      */
     List<EasyExtensionModel> getInstalledExtensions();
+
+    /**
+     * Save the extension configuration
+     *
+     * @param extension  the extension model
+     * @param configuration the configuration of the extension
+     * @return void
+     */
+    void saveExtensionConfiguration(EasyExtensionModel extension, Map configuration) throws EasyCoreException;
+
 }

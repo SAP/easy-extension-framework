@@ -135,17 +135,14 @@
 			<description>Name of the easy extension.</description>
 			<annotations>@JsonProperty(value="name", required=true, index=6)</annotations>
 		</property>
-
 		<property name="thumbnail" type="String" equals="true">
 			<description>Thumbnail of the easy extension.</description>
 			<annotations>@JsonProperty(value="thumbnail", index=7)</annotations>
 		</property>
-
 		<property name="installed" type="boolean" equals="true">
 			<description>indicates if the extension is installed.</description>
 			<annotations>@JsonProperty(value="installed", index=8)</annotations>
 		</property>
-
 		<property name="description" type="String" equals="true">
 			<description>Description of the easy extension.</description>
 			<annotations>@JsonProperty(value="description", index=9)</annotations>
@@ -209,10 +206,14 @@
 			<description>Indicates the last installed revision of the extension.</description>
 			<annotations>@JsonProperty(value="lastInstalledRevision", index=17)</annotations>
 		</property>
-		<property name="installConfiguration" type="Object" equals="true">
-			<description>Configuration that is needed during install of easy extension</description>
-			<annotations>@JsonProperty(value="installConfiguration", index=18)</annotations>
+		<property name="configurationSchema" type="Map" equals="true">
+			<description>Configuration schema that is needed during install of the extension</description>
+			<annotations>@JsonProperty(value="configurationSchema", index=18)</annotations>
 		</property>
+		<property name="configuration" type="Map" equals="true">
+			<description>Configuration of the extension</description>
+			<annotations>@JsonProperty(value="installConfiguration", index=19)</annotations>
+		</property>		
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">
