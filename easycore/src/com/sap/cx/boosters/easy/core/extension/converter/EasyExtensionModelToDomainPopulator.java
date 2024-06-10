@@ -14,6 +14,7 @@ import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 
+import groovy.text.GStringTemplateEngine;
 import groovy.text.SimpleTemplateEngine;
 import groovy.lang.Writable;
 import java.io.StringWriter;
@@ -98,6 +99,8 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         String configurationSchema = source.getConfigurationSchema();
         if (StringUtils.isNotEmpty(configurationSchema)) {
             try {
+                configurationSchema = configurationSchema.replace("\"${", "${").replace("}\"", "}");
+
                 Map<String, Object> binding = easyConfigurationSchemaService.getVariables();
                 Template template = new SimpleTemplateEngine().createTemplate(configurationSchema);
                 Writable writable = template.make(binding);
@@ -116,7 +119,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
                 LOG.error("Cannot convert '{}'", source.getId(), e);
                 //We should not throw an error to be able to recover
             }
-            
+
             final ObjectMapper mapper = new ObjectMapper();
             try {
                 prototype.withConfigurationSchema(mapper.readValue(configurationSchema, Map.class));
@@ -141,4 +144,5 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
     }
 
     public void setEasyConfigurationSchemaService(EasyConfigurationSchemaService easyConfigurationSchemaService) { this.easyConfigurationSchemaService = easyConfigurationSchemaService; }
+
 }

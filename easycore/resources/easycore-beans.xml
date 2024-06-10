@@ -103,7 +103,7 @@
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.data.EasyExtension" template="resources/templates/beans/domain-template.vm">
-		<description>The domain definitions of an easy extension.</description>
+		<description>The domain definition of an easy extension.</description>
 		<import type="java.util.Set"/>
 		<import type="java.util.Map"/>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
@@ -217,7 +217,7 @@
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">
-		<description>The definitions of an easy event log.</description>
+		<description>The definition of an easy event log.</description>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
 		<property name="localEventId" type="String">
@@ -255,7 +255,7 @@
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData">
-		<description>The definitions of an easy event log.</description>
+		<description>The definition of an easy task log.</description>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
 		<property name="status" type="String">
@@ -281,7 +281,7 @@
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyEventLogData">
-		<description>The definitions of an easy event log.</description>
+		<description>The definition of an easy event log.</description>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
 		<import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties" />
@@ -341,6 +341,17 @@
 		<property name="progressPercentage" type="int">
 			<description>Progress Percentage.</description>
 			<annotations>@JsonProperty(value="progressPercentage", index=14)</annotations>
+		</property>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.data.EasyInstallerWizardData">
+		<description>The definition of an easy installer wizard data.</description>
+		<import type="java.util.Map"/>
+		<import type="com.fasterxml.jackson.databind.annotation.JsonDeserialize"/>
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<import type="com.fasterxml.jackson.annotation.JsonRawValue"/>
+		<property name="configurationSchema" type="Map">
+			<annotations>@JsonProperty(value="configurationSchema", index=1)</annotations>
 		</property>
 	</bean>
 

@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.validator.EasyExtensionManifestValidator;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.installer.EasyInstallerWizardService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -184,6 +185,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             for (File file : easyJSONList) {
                 this.easyExtensionManifestValidator.validate(file.toPath());
                 var extension = this.parseEasyExtension(file);
+
                 if (null != extension) {
                     easyExtensions.add(extension);
                 }
@@ -370,4 +372,5 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     public void setEasyCheckHashSalt(String easyCheckHashSalt) {
         this.easyCheckHashSalt = easyCheckHashSalt;
     }
+
 }

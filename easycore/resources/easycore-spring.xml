@@ -149,6 +149,7 @@
         <property name="repositoryModelToDomainConverter" ref="repositoryModelToDomainConverter"/>
         <property name="easyExtensionDomainToModelConverter" ref="easyExtensionDomainToModelConverter"/>
         <property name="easyLogger" ref="easyLogger"/>
+        <property name="easyInstallerWizardService" ref="easyInstallerWizardService"/>
     </bean>
 
     <alias name="defaultRepositoryProviders" alias="repositoryProviders"/>
@@ -797,11 +798,18 @@
         <property name="easyConfigurationSchemaProviders" ref="easyConfigurationSchemaProviders"/>
     </bean>
 
-    <bean id="catalogEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.CatalogEasyConfigurationSchemaProvider"/>
+    <bean id="catalogEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.CatalogEasyConfigurationSchemaProvider">
+        <property name="catalogVersionService" ref="catalogVersionService"/>
+    </bean>
 
     <util:list id="easyConfigurationSchemaProviders" list-class="java.util.LinkedList"
                value-type="com.sap.cx.boosters.easy.core.configuration.provider.EasyConfigurationSchemaProvider">
         <ref bean="catalogEasyConfigurationSchemaProvider"/>
     </util:list>
+
+    <alias name="defaultEasyInstallerWizardService" alias="easyInstallerWizardService"/>
+    <bean id="defaultEasyInstallerWizardService" class="com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstallerWizardService">
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+    </bean>
 
 </beans>
