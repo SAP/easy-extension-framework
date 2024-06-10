@@ -143,7 +143,6 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
     }
 
     private void setConfigurationSchema(final EasyExtension source, final EasyExtensionModel prototype) {
-    LOG.info(source.getName() + " setConfigurationSchema: " + source.getConfigurationSchema());
        if(null != source.getConfigurationSchema()) {
           final ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
           try {
