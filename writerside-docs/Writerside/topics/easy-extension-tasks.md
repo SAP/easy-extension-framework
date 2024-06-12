@@ -40,11 +40,11 @@ The processor `SynchronizeWithBlobStorageTaskProcessor` is responsible for perfo
 
 ### Version Update
 The Version Update task performs the following actions:
-    - updates the installed version on installation for Easy Extension. The processor `EasyExtensionVersionUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to update the installed version of the Easy Extension.
-    - updates the installed revision on installation for Easy Extension. The processor `EasyExtensionVersionUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to update the installed revision of the Easy Extension.
-    - marks the Easy Extension as not installed after uninstallation. The processor `EasyExtensionVersionUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to mark the extension as `Not Installed`.
-    - Updates the priority of the Easy Extension to ensure the Easy Extension loads in the correct order with dependencies. The processor `EasyExtensionPriorityUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to update the Easy Extension priority.
-    - Clears the `entityCache` and `queryCache` regions from region cache. The processor `EasyExtensionCacheTaskProcessor` is responsible for performing the execution for Version Update Task to clear the cache.
+  - updates the installed `version` on installation for Easy Extension. The processor `EasyExtensionVersionUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to update the installed version of the Easy Extension.
+  - updates the installed `revision` on installation for Easy Extension. The processor `EasyExtensionVersionUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to update the installed revision of the Easy Extension.
+  - marks the Easy Extension as `not installed` after uninstallation. The processor `EasyExtensionVersionUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to mark the extension as `Not Installed`.
+  - Updates the priority of the Easy Extension to ensure the Easy Extension loads in the correct order with dependencies. The processor `EasyExtensionPriorityUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to update the Easy Extension priority.
+  - Clears the `entityCache` and `queryCache` regions from region cache. The processor `EasyExtensionCacheTaskProcessor` is responsible for performing the execution for Version Update Task to clear the cache.
 
 ### Update Backoffice Configuration
 The Update Backoffice Configuration task merges the backoffice configuration defined in the Easy Extension during installation. The processor `EasyExtensionBackofficeConfigUpdateTaskProcessor` is responsible for performing the execution for Update Backoffice Configuration Task.
