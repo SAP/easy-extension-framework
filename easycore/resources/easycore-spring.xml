@@ -812,7 +812,7 @@
     </bean>
 
     <util:list id="easyConfigurationSchemaProviders" list-class="java.util.LinkedList"
-               value-type="com.sap.cx.boosters.easy.core.configuration.provider.EasyConfigurationSchemaProvider">
+               value-type="com.sap.cx.boosters.easy.core.configuration.provider.EasyConfigurationSchemaProvider" >
         <ref bean="catalogEasyConfigurationSchemaProvider"/>
         <ref bean="classificationCatalogEasyConfigurationSchemaProvider"/>
         <ref bean="contentCatalogEasyConfigurationSchemaProvider"/>

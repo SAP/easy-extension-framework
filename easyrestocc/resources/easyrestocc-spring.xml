@@ -6,12 +6,13 @@
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:aop="http://www.springframework.org/schema/aop"
        xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:util="http://www.springframework.org/schema/util"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
            http://www.springframework.org/schema/beans/spring-beans.xsd
            http://www.springframework.org/schema/aop
            http://www.springframework.org/schema/aop/spring-aop.xsd
            http://www.springframework.org/schema/context
-           http://www.springframework.org/schema/context/spring-context.xsd">
+           http://www.springframework.org/schema/context/spring-context.xsd http://www.springframework.org/schema/util https://www.springframework.org/schema/util/spring-util.xsd">
 
     <context:annotation-config/>
     <context:component-scan base-package="com.sap.cx.boosters.easyrest.occ"/>
@@ -39,5 +40,34 @@
 
     <!-- Orika: Mappers -->
     <bean id="groovyExtendedClassMapper" class="com.sap.cx.boosters.easyrest.occ.mapper.GroovyExtendedClassMapper"/>
+
+    <bean id="BaseStoreEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.BaseStoreEasyConfigurationSchemaProvider">
+        <property name="baseStoreService" ref="baseStoreService"/>
+    </bean>
+
+    <bean id="CurrencyEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.CurrencyEasyConfigurationSchemaProvider">
+        <property name="commerceCommonI18NService" ref="commerceCommonI18NService"/>
+    </bean>
+
+    <bean id="LanguageEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.LanguageEasyConfigurationSchemaProvider">
+        <property name="commerceCommonI18NService" ref="commerceCommonI18NService"/>
+    </bean>
+
+    <bean id="WebsiteEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.WebsiteEasyConfigurationSchemaProvider">
+        <property name="cmsSiteService" ref="cmsSiteService"/>
+    </bean>
+
+    <util:list id="easyConfigurationSchemaProviders" list-class="java.util.LinkedList"
+               value-type="com.sap.cx.boosters.easy.core.configuration.provider.EasyConfigurationSchemaProvider" >
+        <ref bean="catalogEasyConfigurationSchemaProvider"/>
+        <ref bean="classificationCatalogEasyConfigurationSchemaProvider"/>
+        <ref bean="contentCatalogEasyConfigurationSchemaProvider"/>
+        <ref bean="unitEasyConfigurationSchemaProvider"/>
+        <ref bean="BaseStoreEasyConfigurationSchemaProvider"/>
+        <ref bean="CurrencyEasyConfigurationSchemaProvider"/>
+        <ref bean="LanguageEasyConfigurationSchemaProvider"/>
+        <ref bean="WebsiteEasyConfigurationSchemaProvider"/>
+    </util:list>
+
 
 </beans>
