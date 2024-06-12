@@ -101,14 +101,14 @@ You can do that by adding to `local.properties`.
 hac.tomcat60.context.reloadable=true
 ```
 
-[1]: https://sap.github.io/ui5-webcomponents/playground/components
+[1]: https://sap.github.io/ui5-webcomponents/
 [2]: https://help.sap.com/docs/SAP_COMMERCE/d0224eca81e249cb821f2cdf45a82ace/7854961470a64894af76b8f424c302af.html?locale=en-US&q=yhacext
 [3]: https://help.sap.com/docs/SAP_COMMERCE/5c9ea0c629214e42b727bf08800d8dfa/df4994dfb4464ede8ffe61366c9cff5b.html?locale=en-US
 [4]: https://github.com/web-padawan/awesome-lit#design-systems
 [5]: https://github.com/web-padawan/awesome-lit#component-libraries
 [6]: https://github.com/web-padawan/awesome-lit
 [7]: docs/developer_guide.md
-[8]: https://sap.github.io/ui5-webcomponents/playground/getting-started
+[8]: https://sap.github.io/ui5-webcomponents/docs/getting-started/
 [9]: https://www.webcomponents.org/introduction
 [10]: https://docs.npmjs.com/downloading-and-installing-node-js-and-npm
 [11]: https://code.visualstudio.com
