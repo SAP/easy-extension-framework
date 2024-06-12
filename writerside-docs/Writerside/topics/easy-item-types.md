@@ -1,4 +1,4 @@
-# Easy Item Type
+# Easy Item Types
 
 ## Defining an easy item type
 An easy item type definition can be created in `easytypes.json` manifest file. The manifest allows to define the following for an easy item type:
@@ -315,41 +315,7 @@ Alternatively, The definition for the model class for an easy item type can be c
     }
 ```
 
-### Example definition of `Groovy` model class extending model class of an existing item type in easy item type ***`OR`*** adding attributes to an existing item type using easy item type
-```Groovy
-    package com.sap.cx.boosters.easy.extension.easytype.model
-
-    import de.hybris.bootstrap.annotations.Accessor
-    import de.hybris.platform.core.model.user.CustomerModel
-    import de.hybris.platform.servicelayer.model.ItemModelContext
-
-    class ExtendedCustomerModel extends CustomerModel{
-        static final String TESTATTRIBUTE = "testAttribute";
-
-        ExtendedCustomerModel(){
-            super()
-        }
-
-        ExtendedCustomerModel(final ItemModelContext ctx)
-        {
-            super(ctx)
-        }
-
-
-        @Accessor(qualifier = TESTATTRIBUTE, type = Accessor.Type.GETTER)
-        String getTestAttribute()
-        {
-            return getPersistenceContext().getPropertyValue(TESTATTRIBUTE);
-        }
-
-        @Accessor(qualifier = TESTATTRIBUTE, type = Accessor.Type.SETTER)
-        void setTestAttribute(final String value)
-        {
-            getPersistenceContext().setPropertyValue(TESTATTRIBUTE, value);
-        }
-
-    }   
-```
+> Alternatively, you can use the [Easy Gradle Plugin](easy-gradle-plugin.md) to generate the model class.
 
 ## Implementing the Attribute Handler for a dynamic attribute defined in easy item
 When defining the easy item type with a dynamic attribute, the dynamic attribute requires a spring bean registered for the attribute handler. The attribute handler in an easy type can be implemented in four steps as:
@@ -553,6 +519,8 @@ When defining the easy item type with a dynamic attribute, the dynamic attribute
         }
     ```
 
+> Alternatively, you can use the [Easy Gradle Plugin](easy-gradle-plugin.md) to generate the model class.
+
 3. Implement the attribute handler
 
     ```Groovy
@@ -596,16 +564,6 @@ When defining the easy item type with a dynamic attribute, the dynamic attribute
 ### Example of the easy item type to model class mapping (New Easy Item Type)
 ```Generic
     easytype.EasyItem.modelClass=com.sap.cx.boosters.easy.extension.easytype.model.EasyItemModel
-```
-
-### Example of the easy item type to model class mapping (Extended Item Type using Easy Item Type)
-```Generic
-    easytype.ExtendedCustomer.modelClass=com.sap.cx.boosters.easy.extension.easytype.model.ExtendedCustomerModel
-```
-
-### Example of the item type to model class mapping (Addition of an attribute to an existing type using Easy Item Type)
-```Generic
-    easytype.Customer.modelClass=com.sap.cx.boosters.easy.extension.easytype.model.ExtendedCustomerModel
 ```
 
 ## Using easy item type in `Groovy` classes
