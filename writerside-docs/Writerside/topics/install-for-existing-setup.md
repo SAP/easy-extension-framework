@@ -9,6 +9,7 @@ The steps to install Easy Extension Framework on top of an existing SAP CCommerc
         - `easycore`
         - `easytype`
         - `easyrest`
+        - `easyrestocc`
         - `easybackoffice`
 2. In `HYBRIS_CONFIG_DIR`
     - add the following extensions to `localextensions.xml`

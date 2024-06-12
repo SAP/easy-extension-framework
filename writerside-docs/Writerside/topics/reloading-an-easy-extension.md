@@ -1,0 +1,3 @@
+# Reloading an Easy Extension
+
+Start typing here...
