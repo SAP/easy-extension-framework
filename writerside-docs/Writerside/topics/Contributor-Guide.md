@@ -1,3 +1,2 @@
 # Contributor Guide
 
-Start typing here...
