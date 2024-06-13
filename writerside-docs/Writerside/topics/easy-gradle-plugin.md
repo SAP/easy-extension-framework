@@ -67,7 +67,7 @@ In this example, we will create an easy local repository `easy-sample-repo` that
 
 ## Generate an Easy Extension
 In this example, we will generate an easy extension `helloworld` in local repository `easy-sample-repo`:
-- Run the command `./gradlew easy-ext-gen -PeasyExtensionId=helloworld`
+- Run the command `./gradlew easy-ext-gen -PeasyExtensionId=helloworld --noninteractive`
   ```
   > Task :easy-ext-gen
   Generating new easy extension in current directory
