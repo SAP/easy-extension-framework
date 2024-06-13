@@ -1,10 +1,14 @@
 # Easy Installation Wizard
 
-In `easy-installer-wizard.json`, you indicate the configuration of the schema for the wizard.
+In `easy-installer-wizard.json`, you indicate the configuration of the wizard that is generated automatically.
 
 ## Configuration Schema
 
-Below is an example.
+In the wizard definition file, there is one entry called `configurationSchema` to define the schema of the configuration.
+
+The configuration schema should respect the [JSON schema specifications](https://json-schema.org/specification) v3 or v4.
+
+Below is an example of `easy-installer-wizard.json`.
 
 ```json
 {
@@ -24,11 +28,25 @@ Below is an example.
         "type": "integer",
         "default": "52000",
         "description": "Timeout in ms"
+      },
+      "envType": {
+        "type": "string",
+        "enum": ["DEV", "STG", "PRD"],
+        "options": {
+          "enum_titles": ["Development", "Stage", "Production"]
+        },
+        "description": "This is your target environment"
       }
     }
   }
 }
 ```
+
+We use the library [JSON Editor](https://github.com/json-editor/json-editor) to automatically generate the wizard `Configuration` tab based on the configuration schema.
+
+Below is the outcome of wizard Configuration tab based on th example above.
+
+  <img  alt="HAC Installation Wizard" src="hac_installation_wizard.png"/>
 
 ## Predefined providers
 
