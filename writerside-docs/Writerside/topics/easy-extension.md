@@ -20,19 +20,20 @@ The difference between the SAP Commerce Cloud Extension and an Easy Extension ca
 
 
 ## Contents of an Easy Extension
-An Easy Extension is a folder/directory structure (similar to an eclipse project / intellij idea module) that can contain:
+An Easy Extension is a folder/directory structure that contains:
+- A manifest definition defining meta information for the Easy Extension (`easy.json`) - ***Mandatory***
 - Groovy based generated source code classes (inside `gensrc/main/groovy`) - ***Optional***
 - Groovy based main source code classes (inside `src/main/groovy`) - ***Optional***
   - Groovy based bean definition & declaration script (`EasyBeans.groovy`) - ***Optional***
   - Groovy based script to execute after installation of the easy extension (`Init.groovy`) - ***Optional***
 - Groovy based main resources (inside `src/main/resources`) - ***Mandatory***
-  - A properties file to set some properties in SAP Commerce Cloud  (`easy.properties`) - ***Optional***
+  - An Installation Wizard (`easy-installer-wizard.json`) - ***Optional***
+  - A properties file to set some properties in SAP Commerce Cloud (`easy.properties`) - ***Optional***
   - A type definitions descriptor to define the SAP Commerce Cloud types (`easytypes.json`) - ***Optional***
   - ImpEx scripts to execute during installation / uninstallation of the Easy Extension (inside `impex`) - ***Optional***
   - Backoffice configurations & localization (inside `backoffice`) - ***Optional***
 - Groovy based test source code classes (inside `src/test/groovy`) - ***Optional***
 - Groovy based test resources (inside `src/test/groovy`) - ***Optional***
-- A manifest definition defining meta information for the Easy Extension (`easy.json`) - ***Mandatory***
 
 ## Structure of an Easy Extension
 The structure of an Easy Extension looks as:
@@ -81,6 +82,10 @@ Below is an example of an Easy Extension Manifest (`easy.json`):
     ]
 }
 ```
+
+### Easy installation wizard
+In `easy-installer-wizard.json`, you indicate the configuration of the schema for the wizard.
+Please refer to [Easy Installation Wizard](easy-installation-wizard.md) documentation.
 
 ### Easy properties
 In `easy.properties`, you indicate the SAP Commerce Cloud properties you want to configure. Once these properties are defined, they are available in the platform as any other properties called by **ConfigurationService**.

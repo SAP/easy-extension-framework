@@ -1,4 +1,4 @@
-# Easy Rest
+# Easy REST
 
 Easy REST extension enables developers to create REST API endpoints or incoming webhooks at runtime from the back-office without build and deployment.
 
