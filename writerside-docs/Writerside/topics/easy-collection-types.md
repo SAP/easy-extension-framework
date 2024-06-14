@@ -114,6 +114,8 @@ _For example:_ The model class definition below defined the getter and setter fo
     }   
 ```
 
+> Alternatively, you can use the [Easy Gradle Plugin](easy-gradle-plugin.md) to generate the model class.
+
 ## Limitations with Easy Collection Types
 While the Easy collection types can be defined at runtime, following points must be of the consideration while creating the Easy collection types:
 - Modification or Removal a collection type is not supported in *Easy Extension Framework*

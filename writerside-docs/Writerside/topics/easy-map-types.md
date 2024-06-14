@@ -271,6 +271,9 @@ _For example:_ The model class definition below defined the getter and setter fo
     }  
 ```
 
+> Alternatively, you can use the [Easy Gradle Plugin](easy-gradle-plugin.md) to generate the model class.
+
+
 ## Limitations with Easy Map Types
 While the easy map types can be defined at runtime, following points must be of the consideration while creating the Easy map types:
 - Modification or Removal a map type is not supported in *Easy Extension Framework*

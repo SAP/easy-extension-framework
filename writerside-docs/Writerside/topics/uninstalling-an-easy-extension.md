@@ -1,0 +1,3 @@
+# Uninstalling an Easy Extension
+
+Start typing here...

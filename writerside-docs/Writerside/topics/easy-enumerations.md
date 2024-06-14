@@ -283,6 +283,8 @@ class EasyUsageEnum implements HybrisEnumValue
 }
 ```
 
+> Alternatively, you can use the [Easy Gradle Plugin](easy-gradle-plugin.md) to generate the model class.
+
 ## Defining the model class for an item having an attribute of easy enumeration type
 While defining the model class of an easy item type that has an attribute of type easy enumeration type, must ensure to define the gettter and setter of the attribute with return/argument type as then enum class for the easy enumeration type.
 
@@ -387,6 +389,8 @@ _For example:_ The model class definition below defined the getter and setter fo
         }
     }  
 ```
+> Alternatively, you can use the [Easy Gradle Plugin](easy-gradle-plugin.md) to generate the model class.
+
 
 ## Define the property to map the enum class with an easy enumeration type
 

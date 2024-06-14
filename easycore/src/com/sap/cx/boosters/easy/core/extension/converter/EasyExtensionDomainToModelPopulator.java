@@ -144,7 +144,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     private void setConfigurationSchema(final EasyExtension source, final EasyExtensionModel prototype) {
        if(null != source.getConfigurationSchema()) {
-          final ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+          final ObjectWriter ow = new ObjectMapper().writerWithDefaultPrettyPrinter();
           try {
          	 prototype.setConfigurationSchema(ow.writeValueAsString(source.getConfigurationSchema()));
           } catch (final JsonProcessingException e){
@@ -155,7 +155,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     private void setInstallConfiguration(final EasyExtension source, final EasyExtensionModel prototype) {
         if (null != source.getConfiguration()) {
-            final ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+            final ObjectWriter ow = new ObjectMapper().writerWithDefaultPrettyPrinter();
             try {
                 prototype.setConfiguration(ow.writeValueAsString(source.getConfiguration()));
             } catch (final JsonProcessingException e) {
