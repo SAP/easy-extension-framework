@@ -108,6 +108,7 @@
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
         <property name="easyLogger" ref="easyLogger"/>
         <property name="modelService" ref="modelService"/>
+        <property name="easyConfigurationService" ref="easyConfigurationService"/>
     </bean>
 
     <bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">
@@ -801,10 +802,22 @@
     <bean id="catalogEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.CatalogEasyConfigurationSchemaProvider">
         <property name="catalogVersionService" ref="catalogVersionService"/>
     </bean>
+    <bean id="classificationCatalogEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.ClassificationCatalogEasyConfigurationSchemaProvider">
+        <property name="catalogVersionService" ref="catalogVersionService"/>
+    </bean>
+    <bean id="contentCatalogEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.ContentCatalogEasyConfigurationSchemaProvider">
+        <property name="catalogVersionService" ref="catalogVersionService"/>
+    </bean>
+    <bean id="unitEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.UnitEasyConfigurationSchemaProvider">
+        <property name="unitService" ref="unitService"/>
+    </bean>
 
     <util:list id="easyConfigurationSchemaProviders" list-class="java.util.LinkedList"
-               value-type="com.sap.cx.boosters.easy.core.configuration.provider.EasyConfigurationSchemaProvider">
+               value-type="com.sap.cx.boosters.easy.core.configuration.provider.EasyConfigurationSchemaProvider" >
         <ref bean="catalogEasyConfigurationSchemaProvider"/>
+        <ref bean="classificationCatalogEasyConfigurationSchemaProvider"/>
+        <ref bean="contentCatalogEasyConfigurationSchemaProvider"/>
+        <ref bean="unitEasyConfigurationSchemaProvider"/>
     </util:list>
 
     <alias name="defaultEasyInstallerWizardService" alias="easyInstallerWizardService"/>

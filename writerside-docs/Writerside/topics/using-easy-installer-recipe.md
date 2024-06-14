@@ -18,6 +18,7 @@ In `HYBRIS_BIN_DIR` directory:
     - `easycore`
     - `easytype`
     - `easyrest`
+    - `easyrestocc`
     - `easybackoffice`
 
 ### Step 4: Build and Initialize the Recipe
