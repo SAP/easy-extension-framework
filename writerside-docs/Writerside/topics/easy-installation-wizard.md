@@ -130,3 +130,24 @@ Below is an example on how to use these providers.
   }
 }
 ```
+
+## Easy Configuration Service
+
+The service `easyConfigurationService` gives access to Easy configuration.
+
+Below is an example.
+
+```Groovy
+Map<String, Object> easyConfiguration = easyConfigurationService.getConfiguration();
+println "BaseURL: " + easyConfiguration.baseURL;
+```
+
+## Easy Configuration in ImpEx files
+
+Easy configuration key/value pairs are automatically injected into Easy ImpEx headers wih this format `$easy-config.<key>`.
+
+They can be used in ImpEx files as below.
+```
+INSERT_UPDATE APIEndpoint    ;code[unique = true];apiBaseUrl;apiKey
+;default;$easy-config.baseURL;$easy-config.apiKey
+```
