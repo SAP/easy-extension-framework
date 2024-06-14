@@ -3,7 +3,10 @@
  */
 package com.sap.cx.boosters.easy.core.extension.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.extension.dao.EasyExtensionDao;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -11,6 +14,7 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.internal.dao.SortParameters;
+import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.apache.commons.collections.CollectionUtils;
 import org.slf4j.Logger;
@@ -57,6 +61,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      */
     private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
 
+    private ModelService modelService;
+
     @Override
     public EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repoCode, String extensionId) {
         validateParameterNotNullStandardMessage(REPO_CODE, repoCode);
@@ -93,6 +99,21 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
         return extensions;
     }
+    @Override
+    public void saveExtensionConfiguration(EasyExtensionModel extension, Map configuration) throws EasyCoreException {
+        if (configuration!=null) {
+            ObjectMapper objectMapper = new ObjectMapper();
+            String jsonConfiguration;
+            try {
+                jsonConfiguration = objectMapper.writeValueAsString(configuration);
+            } catch (JsonProcessingException e) {
+                throw new EasyCoreException("Invalid JSON configuration");
+            }
+
+            extension.setConfiguration(jsonConfiguration);
+            modelService.save(extension);
+        }
+    }
 
     /**
      * Sets easy extension dao.
@@ -128,6 +149,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      */
     public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
+    }
+
+    public void setModelService(ModelService modelService) {
+        this.modelService = modelService;
     }
 
 }

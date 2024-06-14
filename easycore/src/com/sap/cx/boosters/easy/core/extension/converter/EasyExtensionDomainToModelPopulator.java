@@ -74,8 +74,9 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         setVersion(source, prototype);
         setEasyVersion(source, prototype);
         setRevision(source, prototype);
-        setHash(prototype);
+        setConfigurationSchema(source, prototype);
         setInstallConfiguration(source, prototype);
+        setHash(prototype);
     }
 
     private void setHash(EasyExtensionModel prototype) {
@@ -141,11 +142,22 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
     }
 
+    private void setConfigurationSchema(final EasyExtension source, final EasyExtensionModel prototype) {
+       if(null != source.getConfigurationSchema()) {
+          final ObjectWriter ow = new ObjectMapper().writerWithDefaultPrettyPrinter();
+          try {
+         	 prototype.setConfigurationSchema(ow.writeValueAsString(source.getConfigurationSchema()));
+          } catch (final JsonProcessingException e){
+         	 LOG.error("Couldn't convert install configuration into json '{}'", source.getId(), e);
+          }
+   	 }
+    }
+
     private void setInstallConfiguration(final EasyExtension source, final EasyExtensionModel prototype) {
-        if (null != source.getInstallConfiguration()) {
-            final ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+        if (null != source.getConfiguration()) {
+            final ObjectWriter ow = new ObjectMapper().writerWithDefaultPrettyPrinter();
             try {
-                prototype.setInstallConfiguration(ow.writeValueAsString(source.getInstallConfiguration()));
+                prototype.setConfiguration(ow.writeValueAsString(source.getConfiguration()));
             } catch (final JsonProcessingException e) {
                 LOG.error("Couldn't convert install configuration into json '{}'", source.getId(), e);
             }

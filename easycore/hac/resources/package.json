@@ -27,6 +27,7 @@
     "watch": "run-p serve watch:*"
   },
   "dependencies": {
+    "@json-editor/json-editor": "^2.14.0",
     "@ui5/webcomponents": "^1.18.0",
     "@ui5/webcomponents-base": "^1.18.0",
     "@ui5/webcomponents-fiori": "^1.18.0",

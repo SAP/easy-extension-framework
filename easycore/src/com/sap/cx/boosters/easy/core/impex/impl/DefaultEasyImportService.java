@@ -3,6 +3,7 @@
  */
 package com.sap.cx.boosters.easy.core.impex.impl;
 
+import com.sap.cx.boosters.easy.core.configuration.service.EasyConfigurationService;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
@@ -24,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -55,13 +57,20 @@ public class DefaultEasyImportService implements EasyImportService {
 
     private ModelService modelService;
 
+    private EasyConfigurationService easyConfigurationService;
+
     @Override
     public void importImpexFile(final EasyExtensionTaskModel task, File file, final boolean legacyMode) {
         try (final InputStream stream = new FileInputStream(file)) {
             LOG.info("Importing [{}]...", file.getPath());
             easyLogger.logMessage(task.getLocalEvent(), task.getType(), String.format("Starting impex import for '%s'", file.getName()));
-            String extensionHeader = String.format("$extensionPath=file://%s %s", getExtensionDirectory(task), System.lineSeparator());
-            InputStream headerInputStream = new ByteArrayInputStream(extensionHeader.getBytes(StandardCharsets.UTF_8));
+            StringBuilder extensionHeader = new StringBuilder();
+            extensionHeader.append(String.format("$extensionPath=file://%s %s", getExtensionDirectory(task), System.lineSeparator()));
+            extensionHeader.append(getEasyConfigurationHeader()).append(System.lineSeparator());
+
+            LOG.debug("extensionHeader: " + extensionHeader.toString());
+
+            InputStream headerInputStream = new ByteArrayInputStream(extensionHeader.toString().getBytes(StandardCharsets.UTF_8));
             SequenceInputStream sequenceInputStream = new SequenceInputStream(headerInputStream, stream);
 
             final var importConfig = new ImportConfig();
@@ -92,6 +101,17 @@ public class DefaultEasyImportService implements EasyImportService {
             }
             LOG.error("Import failed for [{}]...", file.getPath(), exception);
         }
+    }
+
+    private String getEasyConfigurationHeader() {
+        StringBuilder extensionHeader = new StringBuilder();
+
+        Map<String, Object> configurations = easyConfigurationService.getConfiguration();
+        configurations.entrySet().stream().forEach( configuration -> {
+            extensionHeader.append(String.format("$easy-config.%s=%s %s", configuration.getKey(), configuration.getValue().toString(), System.lineSeparator()));
+        });
+
+        return extensionHeader.toString();
     }
 
     private String getExtensionDirectory(EasyExtensionTaskModel task) {
@@ -186,5 +206,9 @@ public class DefaultEasyImportService implements EasyImportService {
 
     public void setModelService(ModelService modelService) {
         this.modelService = modelService;
+    }
+
+    public void setEasyConfigurationService(EasyConfigurationService easyConfigurationService) {
+        this.easyConfigurationService = easyConfigurationService;
     }
 }

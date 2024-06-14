@@ -103,7 +103,7 @@
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.data.EasyExtension" template="resources/templates/beans/domain-template.vm">
-		<description>The domain definitions of an easy extension.</description>
+		<description>The domain definition of an easy extension.</description>
 		<import type="java.util.Set"/>
 		<import type="java.util.Map"/>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
@@ -135,17 +135,14 @@
 			<description>Name of the easy extension.</description>
 			<annotations>@JsonProperty(value="name", required=true, index=6)</annotations>
 		</property>
-
 		<property name="thumbnail" type="String" equals="true">
 			<description>Thumbnail of the easy extension.</description>
 			<annotations>@JsonProperty(value="thumbnail", index=7)</annotations>
 		</property>
-
 		<property name="installed" type="boolean" equals="true">
 			<description>indicates if the extension is installed.</description>
 			<annotations>@JsonProperty(value="installed", index=8)</annotations>
 		</property>
-
 		<property name="description" type="String" equals="true">
 			<description>Description of the easy extension.</description>
 			<annotations>@JsonProperty(value="description", index=9)</annotations>
@@ -209,14 +206,18 @@
 			<description>Indicates the last installed revision of the extension.</description>
 			<annotations>@JsonProperty(value="lastInstalledRevision", index=17)</annotations>
 		</property>
-		<property name="installConfiguration" type="Object" equals="true">
-			<description>Configuration that is needed during install of easy extension</description>
-			<annotations>@JsonProperty(value="installConfiguration", index=18)</annotations>
+		<property name="configurationSchema" type="Map" equals="true">
+			<description>Configuration schema that is needed during install of the extension</description>
+			<annotations>@JsonProperty(value="configurationSchema", index=18)</annotations>
 		</property>
+		<property name="configuration" type="Map" equals="true">
+			<description>Configuration of the extension</description>
+			<annotations>@JsonProperty(value="installConfiguration", index=19)</annotations>
+		</property>		
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">
-		<description>The definitions of an easy event log.</description>
+		<description>The definition of an easy event log.</description>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
 		<property name="localEventId" type="String">
@@ -254,7 +255,7 @@
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData">
-		<description>The definitions of an easy event log.</description>
+		<description>The definition of an easy task log.</description>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
 		<property name="status" type="String">
@@ -280,7 +281,7 @@
 	</bean>
 
 	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyEventLogData">
-		<description>The definitions of an easy event log.</description>
+		<description>The definition of an easy event log.</description>
 		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
 		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
 		<import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties" />
@@ -340,6 +341,17 @@
 		<property name="progressPercentage" type="int">
 			<description>Progress Percentage.</description>
 			<annotations>@JsonProperty(value="progressPercentage", index=14)</annotations>
+		</property>
+	</bean>
+
+	<bean class="com.sap.cx.boosters.easy.core.data.EasyInstallerWizardData">
+		<description>The definition of an easy installer wizard data.</description>
+		<import type="java.util.Map"/>
+		<import type="com.fasterxml.jackson.databind.annotation.JsonDeserialize"/>
+		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+		<import type="com.fasterxml.jackson.annotation.JsonRawValue"/>
+		<property name="configurationSchema" type="Map">
+			<annotations>@JsonProperty(value="configurationSchema", index=1)</annotations>
 		</property>
 	</bean>
 

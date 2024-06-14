@@ -28,6 +28,7 @@ Are you facing issues with this release? Please report the issue at [GitHub Issu
 | [260](https://github.com/SAP/easy-extension-framework/issues/260) | Support to inject dependencies in the implementation classes using `@Resource` annotation         |
 | [261](https://github.com/SAP/easy-extension-framework/issues/261) | Simplify the Easy Extension Structure                                                             |
 | [274](https://github.com/SAP/easy-extension-framework/issues/274) | Generate the deployment table code automatically if not explicitly specified                      |
+| [265](https://github.com/SAP/easy-extension-framework/issues/265) | Add Easy Installation Wizard                                                                      |
 
 ## Fixed Issues
 | Issue ID                                                          | Summary                                                                                   |

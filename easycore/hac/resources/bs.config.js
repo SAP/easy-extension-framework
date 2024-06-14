@@ -13,15 +13,12 @@ const A_DEMO_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: false,
     thumbnail: 'https://picsum.photos/200',
     description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
     lastEventStatus: "FAILED",
-    progressPercentage: "100",
-    tags: [ 'super', 'demo' ],
-    authors: [ 'John Doe', 'Jane Doe' ]
+    progressPercentage: "100"
 };
 
 const A_EASY_REST_EXTENSION = {
@@ -34,7 +31,6 @@ const A_EASY_REST_EXTENSION = {
         available: 'n5jin4nini'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: false,
     orphaned: false,
     thumbnail: 'https://picsum.photos/200',
@@ -53,7 +49,6 @@ const A_FLEXIBLE_SEARCH_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: false,
     thumbnail: 'https://picsum.photos/200',
@@ -74,7 +69,6 @@ const A_HELLOWORLD_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -95,7 +89,6 @@ const A_Test1_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -116,7 +109,6 @@ const A_Test2_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -137,7 +129,6 @@ const A_Test3_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -158,7 +149,6 @@ const A_Test4_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -179,7 +169,6 @@ const A_Test5_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -200,7 +189,6 @@ const A_Test6_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -221,7 +209,6 @@ const A_Test7_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -242,7 +229,6 @@ const A_Test8_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -263,7 +249,6 @@ const A_Test9_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -284,7 +269,6 @@ const A_Test10_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -305,7 +289,6 @@ const A_Test11_EXTENSION = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -326,7 +309,6 @@ const A_HELLOWORLD_EXTENSION_RUNNING = {
         installed: 'j89hne3h78'
     },
     repoCode: 'a',
-    localRepo: true,
     installed: true,
     orphaned: true,
     thumbnail: 'https://picsum.photos/200',
@@ -509,9 +491,7 @@ const DF_RECENTLY_VIEWED_PRODUCTS_EXTENSION = {
         configTwo: false,
         configThree: "value",
         configFour: [1, 2, 3]
-    },
-    tags: [ 'Marketing', 'Upsell', 'Crosssell' ],
-    authors: [ 'John Doe', 'Jayne Doe' ]
+    }
 };
 
 const REPO_DF_EXTENSIONS = [
@@ -1113,7 +1093,7 @@ module.exports = {
             },
         },
         {
-            route: '/hac/easyhac/repository/a/extension/helloworld/latest-event',
+            route: '/hac/easyhac/repository/a/extension/helloworld/logs',
             handle: function (req, res) {
                 res.write(JSON.stringify(EXTLOGS[0]));
                 res.end();
