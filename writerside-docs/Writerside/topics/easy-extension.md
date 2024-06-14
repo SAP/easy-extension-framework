@@ -20,7 +20,7 @@ The difference between the SAP Commerce Cloud Extension and an Easy Extension ca
 
 
 ## Contents of an Easy Extension
-An Easy Extension is a folder/directory structure that contains:
+An Easy Extension is a folder/directory structure (similar to an eclipse project / intellij idea module) that can contain:
 - A manifest definition defining meta information for the Easy Extension (`easy.json`) - ***Mandatory***
 - Groovy based generated source code classes (inside `gensrc/main/groovy`) - ***Optional***
 - Groovy based main source code classes (inside `src/main/groovy`) - ***Optional***
@@ -29,6 +29,7 @@ An Easy Extension is a folder/directory structure that contains:
 - Groovy based main resources (inside `src/main/resources`) - ***Mandatory***
   - An Installation Wizard (`easy-installer-wizard.json`) - ***Optional***
   - A properties file to set some properties in SAP Commerce Cloud (`easy.properties`) - ***Optional***
+  - A properties file to set some properties in SAP Commerce Cloud  (`easy.properties`) - ***Optional***
   - A type definitions descriptor to define the SAP Commerce Cloud types (`easytypes.json`) - ***Optional***
   - ImpEx scripts to execute during installation / uninstallation of the Easy Extension (inside `impex`) - ***Optional***
   - Backoffice configurations & localization (inside `backoffice`) - ***Optional***
