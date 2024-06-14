@@ -45,8 +45,8 @@
                     <toc-element topic="uninstallation-tasks.md"/>
                 </toc-element>
             </toc-element>
-            <toc-element topic="easy-installation-wizard.md"/>
             <toc-element topic="easy-installer.md">
+                <toc-element topic="easy-installation-wizard.md"/>
             </toc-element>
             <toc-element topic="easy-events.md">
                 <toc-element topic="type-of-easy-events.md"/>
@@ -68,6 +68,7 @@
         <toc-element topic="contributing.md"/>
         <toc-element topic="code-of-conduct.md"/>
         <toc-element topic="how-to-document.md"/>
+        <toc-element topic="code-of-conduct.md"/>
         <toc-element topic="hac-development.md"/>
         <toc-element topic="repository-provider.md">
             <toc-element topic="adding-support-for-additional-repository-types.md"/>
