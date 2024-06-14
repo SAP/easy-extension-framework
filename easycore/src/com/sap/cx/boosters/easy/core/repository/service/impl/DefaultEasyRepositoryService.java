@@ -4,6 +4,8 @@
 
 package com.sap.cx.boosters.easy.core.repository.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
@@ -12,6 +14,7 @@ import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyHelper;
+import com.sap.cx.boosters.easy.core.installer.EasyInstallerWizardService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -40,6 +43,8 @@ import java.util.stream.Collectors;
 public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyRepositoryService.class);
+
+    private EasyInstallerWizardService easyInstallerWizardService;
 
     /**
      * The instance of {@link GenericDao} for {@link EasyRepositoryModel}
@@ -110,8 +115,18 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
             }
             domain.setRepoCode(repo.getCode());
             domain.setRevision(Map.of(EasyCoreConstants.AVAILABLE, repositoryVersion));
-            LOG.info("Convert extension '{}' ...", domain.getId());
             easyExtensionDomainToModelConverter.convert(domain, model);
+
+            try {
+                Map configurationSchema = easyInstallerWizardService.getConfigurationSchema(model);
+                ObjectMapper objectMapper = new ObjectMapper();
+                model.setConfigurationSchema(objectMapper.writeValueAsString(configurationSchema));
+            } catch (EasyCoreException e) {
+                throw new RuntimeException(e);
+            } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+            }
+
             return model;
         }).collect(Collectors.toSet());
 
@@ -258,5 +273,9 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     public void setEasyLogger(EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
+    }
+
+    public void setEasyInstallerWizardService(EasyInstallerWizardService easyInstallerWizardService) {
+        this.easyInstallerWizardService = easyInstallerWizardService;
     }
 }

@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
+import groovy.json.JsonSlurper;
 import org.apache.commons.collections.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +24,9 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.validation.ValidationException;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -184,11 +187,26 @@ public class EasyRepositoryController {
      */
     @PostMapping("repository/{repoCode}/extension/{id}/install")
     @ResponseBody
-    public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id, @RequestBody(required = false) final String requestBody) {
+    public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id, @RequestBody(required=false) final String sConfiguration) {
         String eventId;
         try {
-            LOG.info("Request body: {}", requestBody);
-            eventId = easyInstaller.install(repoCode, id, true);
+      	  	LOG.info("Request body: {}", sConfiguration);
+
+            Map<String, Object> configuration = null;
+
+            if (sConfiguration != null && !sConfiguration.isEmpty()) {
+                JsonSlurper jsonSlurper = new JsonSlurper();
+
+                try {
+                    configuration = (Map) jsonSlurper.parseText(sConfiguration);
+                } catch(Exception e)
+                {
+                    LOG.error("Error occurred while parsing JSON configuration", e);
+                    throw new EasyCoreException("Invalid JSON configuration");
+                }
+            }
+
+            eventId = easyInstaller.install(repoCode, id, configuration,true);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension installation!!", exception);
             String message;
