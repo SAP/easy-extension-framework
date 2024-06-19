@@ -16,26 +16,29 @@ public class DefaultEasyConfigurationService implements EasyConfigurationService
 
     private EasyExtensionService easyExtensionService;
 
-    Map<String, Object> configuration = new HashMap<>();
-
     /**
      * Gets all configuration configured for all Easy Extensions.
      *
      * @return Map that is a merge of all JSON configuration parameters
      */
     public Map<String, Object> getConfiguration() {
+        Map<String, Object> configuration = new HashMap<>();
         List<EasyExtensionModel> extensions = easyExtensionService.getInstalledExtensions();
-        extensions.forEach(easyExtension -> mergeConfiguration(easyExtension));
+        extensions.forEach(extension -> configuration.putAll(getConfigurationForExtension(extension)));
         return configuration;
     }
 
-    private void mergeConfiguration(EasyExtensionModel easyExtension) {
-        String sConfiguration = easyExtension.getConfiguration();
+    @Override
+    public Map<String, Object> getConfigurationForExtension(EasyExtensionModel extension) {
+        Map<String, Object> configuration = new HashMap<>();
+
+        String sConfiguration = extension.getConfiguration();
         if (sConfiguration != null && !sConfiguration.isEmpty()) {
             JsonSlurper jsonSlurper = new JsonSlurper();
-            Map<String, Object> extensionConfiguration = (Map) jsonSlurper.parseText(sConfiguration);
-            configuration.putAll(extensionConfiguration);
+            configuration = (Map) jsonSlurper.parseText(sConfiguration);
         }
+
+        return configuration;
     }
 
     public EasyExtensionService getEasyExtensionService() {

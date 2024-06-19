@@ -190,7 +190,7 @@ public class EasyRepositoryController {
     public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id, @RequestBody(required=false) final String sConfiguration) {
         String eventId;
         try {
-      	  	LOG.info("Request body: {}", sConfiguration);
+      	  	LOG.debug("Install extension - repoCode: {} - id: {} - body:{}", repoCode, id, sConfiguration);
 
             Map<String, Object> configuration = null;
 
