@@ -73,34 +73,28 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String install(String repositoryCode, String extensionId, Map configuration) throws EasyCoreException {
-
-        EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
-        easyExtensionService.saveExtensionConfiguration(extension, configuration);
-
-        LOG.info("Submitting install extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
-        EasyEventModel event = easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION);
-        easyEventProcessor.process(event);
-        String eventId = event.getCode();
-        LOG.info("Submitted install extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, eventId);
-        return eventId;
+        return install(repositoryCode, extensionId, configuration, true);
     }
 
     @Override
     public String install(String repositoryCode, String extensionId, Map configuration, boolean async) throws EasyCoreException {
         String eventId;
+
+        EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        LOG.debug("extension {} - configuration {}", extension.getId(), extension.getInstalled(), configuration);
+        easyExtensionService.saveExtensionConfiguration(extension, configuration);
+
+        EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION);
+
+        LOG.debug("Submitting install extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
         if (async) {
-            eventId = this.install(repositoryCode, extensionId, configuration);
+            easyEventProcessor.process(easyEvent);
+            LOG.debug("Submitted install extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, easyEvent.getCode());
         } else {
-
-            EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
-            easyExtensionService.saveExtensionConfiguration(extension, configuration);
-
-            EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION);
-            eventId = easyEvent.getCode();
-
             easyEventProcessor.processSynchronously(easyEvent);
         }
-        return eventId;
+
+        return easyEvent.getCode();
     }
 
     @Override
