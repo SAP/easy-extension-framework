@@ -9,7 +9,9 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.impex.EasyImportService;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.impex.jalo.ImpExException;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.impex.ImportConfig;
@@ -63,10 +65,12 @@ public class DefaultEasyImportService implements EasyImportService {
     public void importImpexFile(final EasyExtensionTaskModel task, File file, final boolean legacyMode) {
         try (final InputStream stream = new FileInputStream(file)) {
             LOG.info("Importing [{}]...", file.getPath());
-            easyLogger.logMessage(task.getLocalEvent(), task.getType(), String.format("Starting impex import for '%s'", file.getName()));
+
+            EasyLocalEventModel localEvent = task.getLocalEvent();
+            easyLogger.logMessage(localEvent, task.getType(), String.format("Starting impex import for '%s'", file.getName()));
             StringBuilder extensionHeader = new StringBuilder();
             extensionHeader.append(String.format("$extensionPath=file://%s %s", getExtensionDirectory(task), System.lineSeparator()));
-            extensionHeader.append(getEasyConfigurationHeader()).append(System.lineSeparator());
+            extensionHeader.append(getEasyConfigurationHeader(localEvent.getGlobalEvent().getExtension())).append(System.lineSeparator());
 
             LOG.debug("extensionHeader: " + extensionHeader.toString());
 
@@ -103,10 +107,10 @@ public class DefaultEasyImportService implements EasyImportService {
         }
     }
 
-    private String getEasyConfigurationHeader() {
+    private String getEasyConfigurationHeader(EasyExtensionModel extension) {
         StringBuilder extensionHeader = new StringBuilder();
 
-        Map<String, Object> configurations = easyConfigurationService.getConfiguration();
+        Map<String, Object> configurations = easyConfigurationService.getConfigurationForExtension(extension);
         configurations.entrySet().stream().forEach( configuration -> {
             extensionHeader.append(String.format("$easy-config.%s=%s %s", configuration.getKey(), configuration.getValue().toString(), System.lineSeparator()));
         });
