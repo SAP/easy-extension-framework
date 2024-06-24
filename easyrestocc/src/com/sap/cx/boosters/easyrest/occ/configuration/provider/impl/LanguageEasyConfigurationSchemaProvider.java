@@ -6,21 +6,21 @@ import de.hybris.platform.core.model.c2l.LanguageModel;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class LanguageEasyConfigurationSchemaProvider implements EasyConfigurationSchemaProvider {
     CommerceCommonI18NService commerceCommonI18NService;
+
     public Map<String, String> getVariables() {
-        Map<String, String> variables = new HashMap<String, String>();
+        Map<String, String> variables = new HashMap<>();
 
         Collection<LanguageModel> languages = commerceCommonI18NService.getAllLanguages();
 
-        StringBuffer languageIsocodes = new StringBuffer();
-        StringBuffer languageNames = new StringBuffer();
+        StringBuilder languageIsocodes = new StringBuilder();
+        StringBuilder languageNames = new StringBuilder();
 
-        languages.stream().forEach( language -> {
-            if (languageIsocodes.length() > 0) {
+        languages.forEach(language -> {
+            if (!languageIsocodes.isEmpty()) {
                 languageIsocodes.append(",");
                 languageNames.append(",");
             }

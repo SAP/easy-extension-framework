@@ -11,6 +11,6 @@ import java.util.Map;
 
 public interface EasyInstallerWizardService {
 
-    Map getConfigurationSchema(EasyExtensionModel extension) throws EasyCoreException;
+    Map<String, Object> getConfigurationSchema(EasyExtensionModel extension) throws EasyCoreException;
 
 }

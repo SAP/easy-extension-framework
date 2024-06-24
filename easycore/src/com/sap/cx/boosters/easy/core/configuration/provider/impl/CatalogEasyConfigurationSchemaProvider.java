@@ -6,33 +6,46 @@ import de.hybris.platform.catalog.model.CatalogVersionModel;
 import de.hybris.platform.catalog.model.classification.ClassificationSystemModel;
 import de.hybris.platform.cms2.model.contents.ContentCatalogModel;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 public class CatalogEasyConfigurationSchemaProvider implements EasyConfigurationSchemaProvider {
-    CatalogVersionService catalogVersionService;
+
+    private CatalogVersionService catalogVersionService;
+
+    @Override
     public Map<String, String> getVariables() {
-        Map<String, String> variables = new HashMap<String, String>();
 
         Collection<CatalogVersionModel> catalogVersions = catalogVersionService.getAllCatalogVersionsOfType(CatalogVersionModel.class);
 
-        StringBuffer catalogIds = new StringBuffer();
-        StringBuffer catalogNames = new StringBuffer();
+        StringBuilder catalogIds = new StringBuilder();
+        StringBuilder catalogNames = new StringBuilder();
 
-        catalogVersions.stream()
-                .filter(catalogVersion -> !(catalogVersion.getCatalog() instanceof ClassificationSystemModel) && !(catalogVersion.getCatalog() instanceof ContentCatalogModel))
-                .forEach( catalogVersion -> {
-                    if (catalogIds.length() > 0) {
-                        catalogIds.append(",");
-                        catalogNames.append(",");
-                    }
+        this.filterCatalogVersions(catalogVersions).forEach(catalogVersion -> {
+            if (!catalogIds.isEmpty()) {
+                catalogIds.append(",");
+                catalogNames.append(",");
+            }
 
-                    catalogIds.append("\"").append(catalogVersion.getCatalog().getId()).append("-").append(catalogVersion.getVersion()).append("\"");
-                    catalogNames.append("\"").append(catalogVersion.getCatalog().getName()).append("-").append(catalogVersion.getVersion()).append( "\"");
+            catalogIds.append("\"").append(catalogVersion.getCatalog().getId()).append("-").append(catalogVersion.getVersion()).append("\"");
+            catalogNames.append("\"").append(catalogVersion.getCatalog().getName()).append("-").append(catalogVersion.getVersion()).append("\"");
         });
 
-        variables.put("catalogIds", catalogIds.toString());
-        variables.put("catalogNames", catalogNames.toString());
+        return this.getCatalogVariables(catalogIds.toString(), catalogNames.toString());
+    }
+
+    protected Map<String, String> getCatalogVariables(String catalogIds, String catalogNames) {
+        Map<String, String> variables = new HashMap<>();
+
+        variables.put("catalogIds", catalogIds);
+        variables.put("catalogNames", catalogNames);
+
         return variables;
+    }
+
+    protected Collection<CatalogVersionModel> filterCatalogVersions(Collection<CatalogVersionModel> catalogVersions) {
+        return catalogVersions.stream().filter(catalogVersion -> !(catalogVersion.getCatalog() instanceof ClassificationSystemModel) && !(catalogVersion.getCatalog() instanceof ContentCatalogModel)).toList();
     }
 
     public void setCatalogVersionService(CatalogVersionService catalogVersionService) {

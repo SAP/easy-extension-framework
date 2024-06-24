@@ -10,16 +10,17 @@ import java.util.Map;
 
 public class CurrencyEasyConfigurationSchemaProvider implements EasyConfigurationSchemaProvider {
     CommerceCommonI18NService commerceCommonI18NService;
+
     public Map<String, String> getVariables() {
-        Map<String, String> variables = new HashMap<String, String>();
+        Map<String, String> variables = new HashMap<>();
 
         List<CurrencyModel> currencies = commerceCommonI18NService.getAllCurrencies();
 
-        StringBuffer currencyIsocodes = new StringBuffer();
-        StringBuffer currencyNames = new StringBuffer();
+        StringBuilder currencyIsocodes = new StringBuilder();
+        StringBuilder currencyNames = new StringBuilder();
 
-        currencies.stream().forEach( currency -> {
-            if (currencyIsocodes.length() > 0) {
+        currencies.forEach(currency -> {
+            if (!currencyIsocodes.isEmpty()) {
                 currencyIsocodes.append(",");
                 currencyNames.append(",");
             }

@@ -5,21 +5,22 @@ import de.hybris.platform.store.BaseStoreModel;
 import de.hybris.platform.store.services.BaseStoreService;
 
 import java.util.HashMap;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 
 public class BaseStoreEasyConfigurationSchemaProvider implements EasyConfigurationSchemaProvider {
     BaseStoreService baseStoreService;
+
     public Map<String, String> getVariables() {
-        Map<String, String> variables = new HashMap<String, String>();
+        Map<String, String> variables = new HashMap<>();
 
         List<BaseStoreModel> allBaseStores = baseStoreService.getAllBaseStores();
 
-        StringBuffer baseStoreUids = new StringBuffer();
-        StringBuffer baseStoreNames = new StringBuffer();
+        StringBuilder baseStoreUids = new StringBuilder();
+        StringBuilder baseStoreNames = new StringBuilder();
 
-        allBaseStores.stream().forEach( baseStore -> {
-            if (baseStoreUids.length() > 0) {
+        allBaseStores.forEach(baseStore -> {
+            if (!baseStoreUids.isEmpty()) {
                 baseStoreUids.append(",");
                 baseStoreNames.append(",");
             }

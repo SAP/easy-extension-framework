@@ -13,20 +13,18 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
-
-import groovy.text.GStringTemplateEngine;
-import groovy.text.SimpleTemplateEngine;
 import groovy.lang.Writable;
-import java.io.StringWriter;
-
+import groovy.text.SimpleTemplateEngine;
 import groovy.text.Template;
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.apache.commons.lang3.BooleanUtils;
 
 import java.io.IOException;
+import java.io.StringWriter;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 
@@ -35,7 +33,7 @@ import java.util.Map;
  */
 public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtensionModel, EasyExtension> {
 
-	 private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionModelToDomainPopulator.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionModelToDomainPopulator.class);
 
     private EasyEventService easyEventService;
     private EasyConfigurationSchemaService easyConfigurationSchemaService;
@@ -109,13 +107,10 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
                 StringWriter stringWriter = new StringWriter();
                 writable.writeTo(stringWriter);
                 configurationSchema = stringWriter.toString();
-            } catch (ClassNotFoundException e) {
-                LOG.error("Cannot convert '{}'", source.getId(), e);
-                //We should not throw an error to be able to recover
             } catch (groovy.lang.MissingPropertyException e) {
                 LOG.error("Missing property '{}'", source.getId(), e);
                 //We should not throw an error to be able to recover
-            } catch (IOException e) {
+            } catch (ClassNotFoundException | IOException e) {
                 LOG.error("Cannot convert '{}'", source.getId(), e);
                 //We should not throw an error to be able to recover
             }
@@ -128,21 +123,25 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
             }
         }
     }
+
     private void populateConfiguration(final EasyExtensionModel source, final EasyExtension prototype) {
-       if (StringUtils.isNotEmpty(source.getConfiguration())) {
-      	 final ObjectMapper mapper = new ObjectMapper();
-          try {
-            prototype.withConfiguration(mapper.readValue(source.getConfiguration(), Map.class));
-	       } catch (final JsonProcessingException e){
-            LOG.error("Couldn't convert install configuration json into Map '{}'", source.getId(), e);
-          }
-       }
-   }
+        if (StringUtils.isNotEmpty(source.getConfiguration())) {
+            final ObjectMapper mapper = new ObjectMapper();
+            try {
+                prototype.withConfiguration(mapper.readValue(source.getConfiguration(), mapper.getTypeFactory()
+                        .constructParametricType(LinkedHashMap.class, String.class, Object.class)));
+            } catch (final JsonProcessingException e) {
+                LOG.error("Couldn't convert install configuration json into Map '{}'", source.getId(), e);
+            }
+        }
+    }
 
     public void setEasyEventService(EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
     }
 
-    public void setEasyConfigurationSchemaService(EasyConfigurationSchemaService easyConfigurationSchemaService) { this.easyConfigurationSchemaService = easyConfigurationSchemaService; }
+    public void setEasyConfigurationSchemaService(EasyConfigurationSchemaService easyConfigurationSchemaService) {
+        this.easyConfigurationSchemaService = easyConfigurationSchemaService;
+    }
 
 }

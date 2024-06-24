@@ -4,8 +4,6 @@
 
 package com.sap.cx.boosters.easy.core.installer.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
@@ -72,16 +70,15 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public String install(String repositoryCode, String extensionId, Map configuration) throws EasyCoreException {
+    public String install(String repositoryCode, String extensionId, Map<String, Object> configuration) throws EasyCoreException {
         return install(repositoryCode, extensionId, configuration, true);
     }
 
     @Override
-    public String install(String repositoryCode, String extensionId, Map configuration, boolean async) throws EasyCoreException {
-        String eventId;
+    public String install(String repositoryCode, String extensionId, Map<String, Object> configuration, boolean async) throws EasyCoreException {
 
         EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
-        LOG.debug("extension {} - configuration {}", extension.getId(), extension.getInstalled(), configuration);
+        LOG.debug("extension {} - installed? {} - configuration {}", extension.getId(), extension.getInstalled(), configuration);
         easyExtensionService.saveExtensionConfiguration(extension, configuration);
 
         EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION);
@@ -98,7 +95,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public String reinstall(String repositoryCode, String extensionId) throws EasyCoreException {
+    public String reinstall(String repositoryCode, String extensionId) {
         LOG.info("Submitting reinstall extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
         EasyEventModel event = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.REINSTALL_EXTENSION);
         easyEventProcessor.process(event);
@@ -108,7 +105,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public String reinstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException {
+    public String reinstall(String repositoryCode, String extensionId, boolean async) {
         String eventId;
         if (async) {
             eventId = this.reinstall(repositoryCode, extensionId);
