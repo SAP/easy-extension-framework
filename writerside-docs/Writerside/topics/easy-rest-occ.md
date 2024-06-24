@@ -236,4 +236,5 @@ specify it is an Easy REST OCC service.
 </code-block>
 
 After installing the Easy extension you should be able to test the endpoint in the Swagger UI :
+
 ![swagger-ui-occ-cart.png](swagger-ui-occ-cart.png)
