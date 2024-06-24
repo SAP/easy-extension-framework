@@ -16,6 +16,12 @@ public interface EasyConfigurationService {
      */
     Map<String, Object> getConfiguration();
 
+    /**
+     * Gets the configurations for an easy extension
+     *
+     * @param extension the easy extension
+     * @return Map that contains easy extension's JSON configuration parameters
+     */
     Map<String, Object> getConfigurationForExtension(EasyExtensionModel extension);
 
 }

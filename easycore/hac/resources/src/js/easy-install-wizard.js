@@ -39,18 +39,15 @@ export default class EasyInstallWizard extends LitElement {
         <ui5-wizard content-layout="SingleStep" id="easy-install-wizard">
           <ui5-wizard-step icon="hint" title-text="Description" selected>
             <div class="container">
-            ${this.#renderThumbnail()}
-            ${this.#renderTags()}
-            <div style="padding-top: 10px;"><ui5-title>${this.extension?.name}</ui5-title></div>
-            ${this.#renderVersion()}
-            ${this.#renderAuthors()}
-            ${this.#renderDescription()}
+              ${this.#renderThumbnail()} ${this.#renderTags()}
+              <div style="padding-top: 10px;"><ui5-title>${this.extension?.name}</ui5-title></div>
+              ${this.#renderVersion()} ${this.#renderAuthors()} ${this.#renderDescription()}
             </div>
           </ui5-wizard-step>
           <ui5-wizard-step icon="save" title-text="Configuration" disabled>
             <div class="container">
               <div class="row">
-                <div id='editor_holder'></div>
+                <div id="editor_holder"></div>
               </div>
             </div>
           </ui5-wizard-step>
@@ -59,10 +56,10 @@ export default class EasyInstallWizard extends LitElement {
           <ui5-button id="easy-install-previousbutton" design="Emphasized" slot="endContent" @click=${this.back.bind(this)}>Back</ui5-button>
           <ui5-button id="easy-install-nextbutton" design="Emphasized" slot="endContent" @click=${this.next.bind(this)}>Next</ui5-button>
           <ui5-button id="easy-install-installbutton" design="Emphasized" slot="endContent" @click=${this.install.bind(this)}>Install</ui5-button>
-          <ui5-button id="id="easy-install-cancelbutton" design="Transparent" slot="endContent" @click=${this.close}>Cancel</ui5-button>
-          <button id="easy-install-installbuttoninternal" style="display:none;" data-url="${this.installUrl}" @click="${
-      this.installMethod
-    }">Internal Install</button>
+          <ui5-button id="easy-install-cancelbutton" design="Transparent" slot="endContent" @click=${this.close}>Cancel</ui5-button>
+          <button id="easy-install-installbuttoninternal" style="display:none;" data-url="${this.installUrl}" @click="${this.installMethod}">
+            Internal Install
+          </button>
         </ui5-bar>
       </ui5-dialog>
     `;
@@ -71,7 +68,7 @@ export default class EasyInstallWizard extends LitElement {
   #renderThumbnail() {
     if (this.extension?.thumbnail) {
       return html` <div>
-        <img width="320" height="240" alt="Easy Extension Image" src=${this.extension.thumbnail} />
+        <img width="240" height="180" alt="Easy Extension Image" src=${this.extension.thumbnail} />
       </div>`;
     }
     return html``;
@@ -122,36 +119,36 @@ export default class EasyInstallWizard extends LitElement {
     this.installUrl = eventDetail.actionUrl;
     this.installMethod = eventDetail.action.bind(eventDetail.bind);
 
-      // Clean up existing editor if it exists
-      if (this.editor) {
-        this.editor.destroy();
-      }
-      //Create the editor with the schema definition
-      var configurationSchema = { schema: extensionDetails.configurationSchema };
+    // Clean up existing editor if it exists
+    if (this.editor) {
+      this.editor.destroy();
+    }
+    //Create the editor with the schema definition
+    var configurationSchema = { schema: this.extension.configurationSchema };
 
-      JSONEditor.defaults.options.disable_edit_json = true;
-      JSONEditor.defaults.options.disable_collapse = true;
-      JSONEditor.defaults.options.disable_title = true;
-      JSONEditor.defaults.options.disable_properties = true;
-      JSONEditor.defaults.options.theme = 'bootstrap5';
-      JSONEditor.defaults.options.table_border = true;
+    JSONEditor.defaults.options.disable_edit_json = true;
+    JSONEditor.defaults.options.disable_collapse = true;
+    JSONEditor.defaults.options.disable_title = true;
+    JSONEditor.defaults.options.disable_properties = true;
+    JSONEditor.defaults.options.theme = 'bootstrap5';
+    JSONEditor.defaults.options.table_border = true;
 
-      this.editor = new JSONEditor(document.getElementById('editor_holder'), configurationSchema);
+    this.editor = new JSONEditor(document.getElementById('editor_holder'), configurationSchema);
 
-      const currentValue = extensionDetails.configuration;
+    const currentValue = this.extension.configuration;
 
-      this.editor.on('ready', () => {
-        const defaultValue = this.editor.getValue();
-        const mergedValue = {
-          ...defaultValue,
-          ...currentValue,
-        };
-        this.editor.setValue(mergedValue);
-      });
+    this.editor.on('ready', () => {
+      const defaultValue = this.editor.getValue();
+      const mergedValue = {
+        ...defaultValue,
+        ...currentValue,
+      };
+      this.editor.setValue(mergedValue);
+    });
 
-      const internalInstallButton = document.getElementById('easy-install-installbuttoninternal');
-      internalInstallButton.dataset.url = eventDetail.actionUrl;
-      internalInstallButton.onclick = eventDetail.action.bind(eventDetail.bind);
+    const internalInstallButton = document.getElementById('easy-install-installbuttoninternal');
+    internalInstallButton.dataset.url = eventDetail.actionUrl;
+    internalInstallButton.onclick = eventDetail.action.bind(eventDetail.bind);
 
     if (this.extension != null) {
       const wizard = document.getElementById('easy-install-wizard');
@@ -172,7 +169,7 @@ export default class EasyInstallWizard extends LitElement {
   #displayStep(wizard, index) {
     const steps = Array.from(wizard.children);
     for (let i = 0; i < steps.length; i++) {
-      if (i == index) {
+      if (i === index) {
         steps[i].selected = true;
         steps[i].disabled = false;
       } else {
@@ -201,10 +198,7 @@ export default class EasyInstallWizard extends LitElement {
     const configuration = this.editor.getValue();
     internalInstallButton.dataset.configuration = JSON.stringify(configuration, null, '\t');
 
-    document.dispatchEvent(
-        new CustomEvent('easy-refresh-extension', {config: false, bubbles: true, composed: internalInstallButton.dataset.configuration})
-    );
-
+    document.dispatchEvent(new CustomEvent('easy-refresh-extension', { config: false, bubbles: true, composed: internalInstallButton.dataset.configuration }));
 
     internalInstallButton.click();
 

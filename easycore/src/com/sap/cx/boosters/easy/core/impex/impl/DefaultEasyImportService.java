@@ -72,7 +72,7 @@ public class DefaultEasyImportService implements EasyImportService {
             extensionHeader.append(String.format("$extensionPath=file://%s %s", getExtensionDirectory(task), System.lineSeparator()));
             extensionHeader.append(getEasyConfigurationHeader(localEvent.getGlobalEvent().getExtension())).append(System.lineSeparator());
 
-            LOG.debug("extensionHeader: " + extensionHeader.toString());
+            LOG.debug("extensionHeader: {}", extensionHeader);
 
             InputStream headerInputStream = new ByteArrayInputStream(extensionHeader.toString().getBytes(StandardCharsets.UTF_8));
             SequenceInputStream sequenceInputStream = new SequenceInputStream(headerInputStream, stream);
@@ -111,9 +111,7 @@ public class DefaultEasyImportService implements EasyImportService {
         StringBuilder extensionHeader = new StringBuilder();
 
         Map<String, Object> configurations = easyConfigurationService.getConfigurationForExtension(extension);
-        configurations.entrySet().stream().forEach( configuration -> {
-            extensionHeader.append(String.format("$easy-config.%s=%s %s", configuration.getKey(), configuration.getValue().toString(), System.lineSeparator()));
-        });
+        configurations.forEach((key, value) -> extensionHeader.append(String.format("$easy-config.%s=%s %s", key, value.toString(), System.lineSeparator())));
 
         return extensionHeader.toString();
     }

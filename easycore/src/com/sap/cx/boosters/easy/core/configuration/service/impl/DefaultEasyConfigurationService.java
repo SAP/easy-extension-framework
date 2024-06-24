@@ -3,16 +3,19 @@
  */
 package com.sap.cx.boosters.easy.core.configuration.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.configuration.service.EasyConfigurationService;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
-import groovy.json.JsonSlurper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class DefaultEasyConfigurationService implements EasyConfigurationService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyConfigurationService.class);
 
     private EasyExtensionService easyExtensionService;
 
@@ -24,21 +27,39 @@ public class DefaultEasyConfigurationService implements EasyConfigurationService
     public Map<String, Object> getConfiguration() {
         Map<String, Object> configuration = new HashMap<>();
         List<EasyExtensionModel> extensions = easyExtensionService.getInstalledExtensions();
-        extensions.forEach(extension -> configuration.putAll(getConfigurationForExtension(extension)));
+        extensions.forEach(easyExtension -> mergeConfiguration(configuration, easyExtension));
         return configuration;
     }
 
+    /**
+     * Gets the configurations for an easy extension
+     *
+     * @param extension the easy extension
+     * @return Map that contains easy extension's JSON configuration parameters
+     */
     @Override
     public Map<String, Object> getConfigurationForExtension(EasyExtensionModel extension) {
-        Map<String, Object> configuration = new HashMap<>();
-
-        String sConfiguration = extension.getConfiguration();
-        if (sConfiguration != null && !sConfiguration.isEmpty()) {
-            JsonSlurper jsonSlurper = new JsonSlurper();
-            configuration = (Map) jsonSlurper.parseText(sConfiguration);
+        ObjectMapper mapper = new ObjectMapper();
+        Map<String, Object> configurations;
+        try {
+            String extensionConfig = extension.getConfiguration();
+            if (null == extensionConfig) {
+                configurations = Collections.emptyMap();
+            } else {
+                configurations = mapper.readValue(extensionConfig, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, String.class, Object.class));
+            }
+        } catch (JsonProcessingException exception) {
+            LOG.debug("Failed to read configurations.");
+            configurations = Collections.emptyMap();
         }
+        return configurations;
+    }
 
-        return configuration;
+    private void mergeConfiguration(Map<String, Object> configuration, EasyExtensionModel easyExtension) {
+        String sConfiguration = easyExtension.getConfiguration();
+        if (sConfiguration != null && !sConfiguration.isEmpty()) {
+            configuration.putAll(this.getConfigurationForExtension(easyExtension));
+        }
     }
 
     public EasyExtensionService getEasyExtensionService() {
