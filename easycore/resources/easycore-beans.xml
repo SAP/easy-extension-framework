@@ -5,354 +5,359 @@
 
 <beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="beans.xsd">
 
-	<bean class="com.sap.cx.boosters.easycore.data.EasyEventData">
+    <bean class="com.sap.cx.boosters.easycore.data.EasyEventData">
 
-		<import type="javax.xml.bind.annotation.XmlRootElement"/>
-		<import type="javax.xml.bind.annotation.XmlAttribute"/>
-		<import type="java.util.Collection"/>
-		<import type="java.util.Date"/>
-		<annotations>@XmlRootElement</annotations>
+        <import type="javax.xml.bind.annotation.XmlRootElement"/>
+        <import type="javax.xml.bind.annotation.XmlAttribute"/>
+        <import type="java.util.Collection"/>
+        <import type="java.util.Date"/>
+        <annotations>@XmlRootElement</annotations>
 
-		<property name="status" type="String" equals="true">
-			<annotations>	@XmlAttribute</annotations>
-		</property>
+        <property name="status" type="String" equals="true">
+            <annotations>@XmlAttribute</annotations>
+        </property>
 
-		<property name="extensionName" type="String" equals="true">
-			<annotations>	@XmlAttribute</annotations>
-		</property>
+        <property name="extensionName" type="String" equals="true">
+            <annotations>@XmlAttribute</annotations>
+        </property>
 
-		<property name="start" type="Date" equals="true">
-			<annotations>	@XmlAttribute</annotations>
-		</property>
+        <property name="start" type="Date" equals="true">
+            <annotations>@XmlAttribute</annotations>
+        </property>
 
-		<property name="end" type="Date" equals="true">
-			<annotations>	@XmlAttribute</annotations>
-		</property>
+        <property name="end" type="Date" equals="true">
+            <annotations>@XmlAttribute</annotations>
+        </property>
 
-		<property name="message" type="String" equals="true">
-			<annotations>	@XmlAttribute</annotations>
-		</property>
+        <property name="message" type="String" equals="true">
+            <annotations>@XmlAttribute</annotations>
+        </property>
 
-	</bean>
+    </bean>
 
-	<enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType">
-		<value>START</value>
-		<value>UPDATE</value>
-		<value>END</value>
-	</enum>
+    <enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogType">
+        <value>START</value>
+        <value>UPDATE</value>
+        <value>END</value>
+    </enum>
 
-	<enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext">
-		<value>REPOSITORY</value>
-		<value>EXTENSION</value>
-	</enum>
+    <enum class="com.sap.cx.boosters.easycore.eventlogs.enums.EasyEventLogContext">
+        <value>REPOSITORY</value>
+        <value>EXTENSION</value>
+    </enum>
 
-	<bean class="com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage">
-		<property name="globalEventId" type="String" equals="true">
-			<description>Identifier of an easy extension event (global to cluster)</description>
-		</property>
-		<property name="localEventId" type="String" equals="true">
-			<description>Identifier of an easy extension event (at cluster node)</description>
-		</property>
-		<property name="contextIdentifier" type="String" equals="true"/>
-		<property name="message" type="String" equals="true">
-			<description>The event message (JSON)</description>
-		</property>
-		<property name="error" type="java.lang.Throwable" equals="true">
-			<description>Exception trace if an error occurs.</description>
-		</property>
-	</bean>
+    <bean class="com.sap.cx.boosters.easycore.eventlogs.data.EventLogMessage">
+        <property name="globalEventId" type="String" equals="true">
+            <description>Identifier of an easy extension event (global to cluster)</description>
+        </property>
+        <property name="localEventId" type="String" equals="true">
+            <description>Identifier of an easy extension event (at cluster node)</description>
+        </property>
+        <property name="contextIdentifier" type="String" equals="true"/>
+        <property name="message" type="String" equals="true">
+            <description>The event message (JSON)</description>
+        </property>
+        <property name="error" type="java.lang.Throwable" equals="true">
+            <description>Exception trace if an error occurs.</description>
+        </property>
+    </bean>
 
-	<enum class="com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult">
-		<value>SUCCESS</value>
-		<value>WARNING</value>
-		<value>ERROR</value>
-	</enum>
+    <enum class="com.sap.cx.boosters.easycore.tasks.EasyExtensionTaskResult">
+        <value>SUCCESS</value>
+        <value>WARNING</value>
+        <value>ERROR</value>
+    </enum>
 
-	<enum class="com.sap.cx.boosters.easy.core.enums.EasyEventType">
-		<value>UPDATE_REPOSITORY</value>
-		<value>INSTALL_EXTENSION</value>
-		<value>UNINSTALL_EXTENSION</value>
-	</enum>
+    <enum class="com.sap.cx.boosters.easy.core.enums.EasyEventType">
+        <value>UPDATE_REPOSITORY</value>
+        <value>INSTALL_EXTENSION</value>
+        <value>UNINSTALL_EXTENSION</value>
+    </enum>
 
-	<bean class="com.sap.cx.boosters.easy.core.data.EasyRepository" template="resources/templates/beans/domain-template.vm">
-		<description>The domain definition of an easy repository.</description>
-		<property name="code" type="String" equals="true">
-			<description>Identifier of an easy extension repository.</description>
-		</property>
-		<property name="name" type="String" equals="true">
-			<description>Name of an easy extension repository.</description>
-		</property>
-		<property name="validated" type="boolean" equals="true">
-			<description>Indicates if the repository configurations are valid.</description>
-		</property>
-		<property name="location" type="String" equals="true">
-			<description>Relative location of the repository on server.</description>
-		</property>
-		<property name="extensions" type="java.util.List&lt;com.sap.cx.boosters.easy.core.data.EasyExtension>" equals="true">
-			<description>Easy extensions belonging to this repository.</description>
-		</property>
-		<property name="url" type="String" equals="true">
-			<description>URL of the easy extension repository.</description>
-		</property>
-		<property name="branch" type="String" equals="true">
-			<description>Branch of the git repository.</description>
-		</property>
-		<property name="login" type="String" equals="true">
-			<description>Login id of the easy extension repository.</description>
-		</property>
-	</bean>
+    <bean class="com.sap.cx.boosters.easy.core.data.EasyRepository"
+          template="resources/templates/beans/domain-template.vm">
+        <description>The domain definition of an easy repository.</description>
+        <property name="code" type="String" equals="true">
+            <description>Identifier of an easy extension repository.</description>
+        </property>
+        <property name="name" type="String" equals="true">
+            <description>Name of an easy extension repository.</description>
+        </property>
+        <property name="validated" type="boolean" equals="true">
+            <description>Indicates if the repository configurations are valid.</description>
+        </property>
+        <property name="location" type="String" equals="true">
+            <description>Relative location of the repository on server.</description>
+        </property>
+        <property name="extensions" type="java.util.List&lt;com.sap.cx.boosters.easy.core.data.EasyExtension>"
+                  equals="true">
+            <description>Easy extensions belonging to this repository.</description>
+        </property>
+        <property name="url" type="String" equals="true">
+            <description>URL of the easy extension repository.</description>
+        </property>
+        <property name="branch" type="String" equals="true">
+            <description>Branch of the git repository.</description>
+        </property>
+        <property name="login" type="String" equals="true">
+            <description>Login id of the easy extension repository.</description>
+        </property>
+    </bean>
 
-	<bean class="com.sap.cx.boosters.easy.core.data.EasyExtension" template="resources/templates/beans/domain-template.vm">
-		<description>The domain definition of an easy extension.</description>
-		<import type="java.util.Set"/>
-		<import type="java.util.Map"/>
-		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
-		<import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties" />
-		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
-		<import type="com.fasterxml.jackson.annotation.JsonCreator"/>
-		<annotations>@JsonIgnoreProperties(ignoreUnknown = true)</annotations>
-		<property name="groupId" type="String" equals="true">
-			<description>Group identifier of an easy extension.</description>
-			<annotations>@JsonProperty(value="groupId", required=true, index=1)</annotations>
-		</property>
-		<property name="id" type="String" equals="true">
-			<description>Identifier of an easy extension.</description>
-			<annotations>@JsonProperty(value="id", required=true, index=2)</annotations>
-		</property>
-		<property name="version" type="Object" equals="true">
-			<description>The version for the extension.</description>
-			<annotations>@JsonProperty(value="version", required=true, index=3)</annotations>
-		</property>
-		<property name="easyVersion" type="Object" equals="true">
-			<description>The easy version the extension built on.</description>
-			<annotations>@JsonProperty(value="easyVersion", required=true, index=4)</annotations>
-		</property>
-		<property name="revision" type="Object" equals="true">
-			<description>The easy version the extension built on.</description>
-			<annotations>@JsonProperty(value="revision", index=5)</annotations>
-		</property>
-		<property name="name" type="String" equals="true">
-			<description>Name of the easy extension.</description>
-			<annotations>@JsonProperty(value="name", required=true, index=6)</annotations>
-		</property>
-		<property name="thumbnail" type="String" equals="true">
-			<description>Thumbnail of the easy extension.</description>
-			<annotations>@JsonProperty(value="thumbnail", index=7)</annotations>
-		</property>
-		<property name="installed" type="boolean" equals="true">
-			<description>indicates if the extension is installed.</description>
-			<annotations>@JsonProperty(value="installed", index=8)</annotations>
-		</property>
-		<property name="description" type="String" equals="true">
-			<description>Description of the easy extension.</description>
-			<annotations>@JsonProperty(value="description", index=9)</annotations>
-		</property>
-		<property name="path" type="String" equals="true">
-			<description>Relative path of the easy extension at server.</description>
-		</property>
-		<property name="init" type="String" equals="true">
-			<description>Name of init script</description>
-			<annotations>@JsonProperty(value="init")</annotations>
-		</property>
-		<property name="groovyMainPath" type="String" equals="true">
-			<description>Path of groovy main source.</description>
-			<annotations>@JsonProperty(value="groovy_main_path")</annotations>
-		</property>
-		<property name="groovyTestPath" type="String" equals="true">
-			<description>Path of groovy test source.</description>
-			<annotations>@JsonProperty(value="groovy_test_path")</annotations>
-		</property>
-		<property name="repoCode" type="String" equals="true">
-			<description>Code of the repository this extension belongs to.</description>
-			<annotations>@JsonProperty(value="repoCode")</annotations>
-		</property>
-		<property name="localRepo" type="boolean" equals="true">
-			<description>Flag to identify if the repository is a local repo.</description>
-			<annotations>@JsonProperty(value="localRepo")</annotations>
-		</property>
-		<property name="orphaned" type="boolean" equals="true">
-			<description>Indicates if the easy extension is orphaned (No more exists in the repository).</description>
-			<annotations>@JsonProperty(value="orphaned")</annotations>
-		</property>
-		<property name="authors" type="Set&lt;String>" equals="true">
-			<description>Authors of the easy extension.</description>
-			<annotations>@JsonProperty(value="authors", index=10)</annotations>
-		</property>
-		<property name="vendor" type="String" equals="true">
-			<description>Vendor of the easy extension.</description>
-			<annotations>@JsonProperty(value="vendor", index=11)</annotations>
-		</property>
-		<property name="tags" type="Set&lt;String>" equals="true">
-			<description>Tags for the easy extension.</description>
-			<annotations>@JsonProperty(value="tags", index=12)</annotations>
-		</property>
-		<property name="requires" type="Map&lt;String, Set&lt;String>>" equals="true">
-			<description>Prerequisites for the easy extension installation.</description>
-			<annotations>@JsonProperty(value="requires", index=13)</annotations>
-		</property>
-		<property name="documentation" type="String" equals="true">
-			<description>URL of the documentation for this easy extension.</description>
-			<annotations>@JsonProperty(value="documentation", index=14)</annotations>
-		</property>
-		<property name="lastEventStatus" type="String" equals="true">
-			<description>Indicates status of last event.</description>
-			<annotations>@JsonProperty(value="lastEventStatus", index=15)</annotations>
-		</property>
-		<property name="progressPercentage" type="int" equals="true">
-			<description>Indicates the progress of last event.</description>
-			<annotations>@JsonProperty(value="progressPercentage", index=16)</annotations>
-		</property>
-		<property name="lastInstalledRevision" type="String" equals="true">
-			<description>Indicates the last installed revision of the extension.</description>
-			<annotations>@JsonProperty(value="lastInstalledRevision", index=17)</annotations>
-		</property>
-		<property name="configurationSchema" type="Map" equals="true">
-			<description>Configuration schema that is needed during install of the extension</description>
-			<annotations>@JsonProperty(value="configurationSchema", index=18)</annotations>
-		</property>
-		<property name="configuration" type="Map" equals="true">
-			<description>Configuration of the extension</description>
-			<annotations>@JsonProperty(value="installConfiguration", index=19)</annotations>
-		</property>		
-	</bean>
+    <bean class="com.sap.cx.boosters.easy.core.data.EasyExtension"
+          template="resources/templates/beans/domain-template.vm">
+        <description>The domain definition of an easy extension.</description>
+        <import type="java.util.Set"/>
+        <import type="java.util.Map"/>
+        <import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+        <import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties"/>
+        <import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+        <import type="com.fasterxml.jackson.annotation.JsonCreator"/>
+        <annotations>@JsonIgnoreProperties(ignoreUnknown = true)</annotations>
+        <property name="groupId" type="String" equals="true">
+            <description>Group identifier of an easy extension.</description>
+            <annotations>@JsonProperty(value="groupId", required=true, index=1)</annotations>
+        </property>
+        <property name="id" type="String" equals="true">
+            <description>Identifier of an easy extension.</description>
+            <annotations>@JsonProperty(value="id", required=true, index=2)</annotations>
+        </property>
+        <property name="version" type="Object" equals="true">
+            <description>The version for the extension.</description>
+            <annotations>@JsonProperty(value="version", required=true, index=3)</annotations>
+        </property>
+        <property name="easyVersion" type="Object" equals="true">
+            <description>The easy version the extension built on.</description>
+            <annotations>@JsonProperty(value="easyVersion", required=true, index=4)</annotations>
+        </property>
+        <property name="revision" type="Object" equals="true">
+            <description>The easy version the extension built on.</description>
+            <annotations>@JsonProperty(value="revision", index=5)</annotations>
+        </property>
+        <property name="name" type="String" equals="true">
+            <description>Name of the easy extension.</description>
+            <annotations>@JsonProperty(value="name", required=true, index=6)</annotations>
+        </property>
+        <property name="thumbnail" type="String" equals="true">
+            <description>Thumbnail of the easy extension.</description>
+            <annotations>@JsonProperty(value="thumbnail", index=7)</annotations>
+        </property>
+        <property name="installed" type="boolean" equals="true">
+            <description>indicates if the extension is installed.</description>
+            <annotations>@JsonProperty(value="installed", index=8)</annotations>
+        </property>
+        <property name="description" type="String" equals="true">
+            <description>Description of the easy extension.</description>
+            <annotations>@JsonProperty(value="description", index=9)</annotations>
+        </property>
+        <property name="path" type="String" equals="true">
+            <description>Relative path of the easy extension at server.</description>
+        </property>
+        <property name="init" type="String" equals="true">
+            <description>Name of init script</description>
+            <annotations>@JsonProperty(value="init")</annotations>
+        </property>
+        <property name="groovyMainPath" type="String" equals="true">
+            <description>Path of groovy main source.</description>
+            <annotations>@JsonProperty(value="groovy_main_path")</annotations>
+        </property>
+        <property name="groovyTestPath" type="String" equals="true">
+            <description>Path of groovy test source.</description>
+            <annotations>@JsonProperty(value="groovy_test_path")</annotations>
+        </property>
+        <property name="repoCode" type="String" equals="true">
+            <description>Code of the repository this extension belongs to.</description>
+            <annotations>@JsonProperty(value="repoCode")</annotations>
+        </property>
+        <property name="localRepo" type="boolean" equals="true">
+            <description>Flag to identify if the repository is a local repo.</description>
+            <annotations>@JsonProperty(value="localRepo")</annotations>
+        </property>
+        <property name="orphaned" type="boolean" equals="true">
+            <description>Indicates if the easy extension is orphaned (No more exists in the repository).</description>
+            <annotations>@JsonProperty(value="orphaned")</annotations>
+        </property>
+        <property name="authors" type="Set&lt;String>" equals="true">
+            <description>Authors of the easy extension.</description>
+            <annotations>@JsonProperty(value="authors", index=10)</annotations>
+        </property>
+        <property name="vendor" type="String" equals="true">
+            <description>Vendor of the easy extension.</description>
+            <annotations>@JsonProperty(value="vendor", index=11)</annotations>
+        </property>
+        <property name="tags" type="Set&lt;String>" equals="true">
+            <description>Tags for the easy extension.</description>
+            <annotations>@JsonProperty(value="tags", index=12)</annotations>
+        </property>
+        <property name="requires" type="Map&lt;String, Set&lt;String>>" equals="true">
+            <description>Prerequisites for the easy extension installation.</description>
+            <annotations>@JsonProperty(value="requires", index=13)</annotations>
+        </property>
+        <property name="documentation" type="String" equals="true">
+            <description>URL of the documentation for this easy extension.</description>
+            <annotations>@JsonProperty(value="documentation", index=14)</annotations>
+        </property>
+        <property name="lastEventStatus" type="String" equals="true">
+            <description>Indicates status of last event.</description>
+            <annotations>@JsonProperty(value="lastEventStatus", index=15)</annotations>
+        </property>
+        <property name="progressPercentage" type="int" equals="true">
+            <description>Indicates the progress of last event.</description>
+            <annotations>@JsonProperty(value="progressPercentage", index=16)</annotations>
+        </property>
+        <property name="lastInstalledRevision" type="String" equals="true">
+            <description>Indicates the last installed revision of the extension.</description>
+            <annotations>@JsonProperty(value="lastInstalledRevision", index=17)</annotations>
+        </property>
+        <property name="configurationSchema" type="Map" equals="true">
+            <description>Configuration schema that is needed during install of the extension</description>
+            <annotations>@JsonProperty(value="configurationSchema", index=18)</annotations>
+        </property>
+        <property name="configuration" type="Map&lt;String, Object>" equals="true">
+            <description>Configuration of the extension</description>
+            <annotations>@JsonProperty(value="installConfiguration", index=19)</annotations>
+        </property>
+    </bean>
 
-	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">
-		<description>The definition of an easy event log.</description>
-		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
-		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
-		<property name="localEventId" type="String">
-			<description>Local event identifier at a node.</description>
-			<annotations>@JsonProperty(value="localEventId", index=1)</annotations>
-		</property>
-		<property name="status" type="String">
-			<description>Status of the event.</description>
-			<annotations>@JsonProperty(value="status", index=2)</annotations>
-		</property>
-		<property name="nodeId" type="String">
-			<description>Node id of the node where this event was executed.</description>
-			<annotations>@JsonProperty(value="nodeId", index=3)</annotations>
-		</property>
-		<property name="nodeType" type="String">
-			<description>Type of the node</description>
-			<annotations>@JsonProperty(value="nodeType", index=4)</annotations>
-		</property>
-		<property name="nodeName" type="String">
-			<description>Name of the node</description>
-			<annotations>@JsonProperty(value="nodeName", index=5)</annotations>
-		</property>
-		<property name="startedAt" type="String">
-			<description>Start time of the event.</description>
-			<annotations>@JsonProperty(value="startedAt", index=6)</annotations>
-		</property>
-		<property name="finishedAt" type="String">
-			<description>End time of the event.</description>
-			<annotations>@JsonProperty(value="finishedAt", index=7)</annotations>
-		</property>
-		<property name="logs" type="java.util.Map&lt;com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType, com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData>">
-			<description>logs of the event.</description>
-			<annotations>@JsonProperty(value="taskLogs", index=8)</annotations>
-		</property>
-	</bean>
+    <bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">
+        <description>The definition of an easy event log.</description>
+        <import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+        <import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+        <property name="localEventId" type="String">
+            <description>Local event identifier at a node.</description>
+            <annotations>@JsonProperty(value="localEventId", index=1)</annotations>
+        </property>
+        <property name="status" type="String">
+            <description>Status of the event.</description>
+            <annotations>@JsonProperty(value="status", index=2)</annotations>
+        </property>
+        <property name="nodeId" type="String">
+            <description>Node id of the node where this event was executed.</description>
+            <annotations>@JsonProperty(value="nodeId", index=3)</annotations>
+        </property>
+        <property name="nodeType" type="String">
+            <description>Type of the node</description>
+            <annotations>@JsonProperty(value="nodeType", index=4)</annotations>
+        </property>
+        <property name="nodeName" type="String">
+            <description>Name of the node</description>
+            <annotations>@JsonProperty(value="nodeName", index=5)</annotations>
+        </property>
+        <property name="startedAt" type="String">
+            <description>Start time of the event.</description>
+            <annotations>@JsonProperty(value="startedAt", index=6)</annotations>
+        </property>
+        <property name="finishedAt" type="String">
+            <description>End time of the event.</description>
+            <annotations>@JsonProperty(value="finishedAt", index=7)</annotations>
+        </property>
+        <property name="logs"
+                  type="java.util.Map&lt;com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType, com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData>">
+            <description>logs of the event.</description>
+            <annotations>@JsonProperty(value="taskLogs", index=8)</annotations>
+        </property>
+    </bean>
 
-	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData">
-		<description>The definition of an easy task log.</description>
-		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
-		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
-		<property name="status" type="String">
-			<description>Status of the task.</description>
-			<annotations>@JsonProperty(value="status", index=1)</annotations>
-		</property>
-		<property name="startedAt" type="String">
-			<description>Status of the task.</description>
-			<annotations>@JsonProperty(value="startedAt", index=2)</annotations>
-		</property>
-		<property name="finishedAt" type="String">
-			<description>Status of the task.</description>
-			<annotations>@JsonProperty(value="finishedAt", index=3)</annotations>
-		</property>
-		<property name="duration" type="String">
-			<description>Status of the task.</description>
-			<annotations>@JsonProperty(value="duration", index=4)</annotations>
-		</property>
-		<property name="logs" type="java.util.List&lt;String>">
-			<description>Logs of the task.</description>
-			<annotations>@JsonProperty(value="logs", index=5)</annotations>
-		</property>
-	</bean>
+    <bean class="com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData">
+        <description>The definition of an easy task log.</description>
+        <import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+        <import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+        <property name="status" type="String">
+            <description>Status of the task.</description>
+            <annotations>@JsonProperty(value="status", index=1)</annotations>
+        </property>
+        <property name="startedAt" type="String">
+            <description>Status of the task.</description>
+            <annotations>@JsonProperty(value="startedAt", index=2)</annotations>
+        </property>
+        <property name="finishedAt" type="String">
+            <description>Status of the task.</description>
+            <annotations>@JsonProperty(value="finishedAt", index=3)</annotations>
+        </property>
+        <property name="duration" type="String">
+            <description>Status of the task.</description>
+            <annotations>@JsonProperty(value="duration", index=4)</annotations>
+        </property>
+        <property name="logs" type="java.util.List&lt;String>">
+            <description>Logs of the task.</description>
+            <annotations>@JsonProperty(value="logs", index=5)</annotations>
+        </property>
+    </bean>
 
-	<bean class="com.sap.cx.boosters.easy.core.event.log.EasyEventLogData">
-		<description>The definition of an easy event log.</description>
-		<import type="com.fasterxml.jackson.annotation.JsonInclude"/>
-		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
-		<import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties" />
-		<annotations>@JsonIgnoreProperties(ignoreUnknown = true)</annotations>
-		<property name="eventId" type="String">
-			<description>unique identifier of the event.</description>
-			<annotations>@JsonProperty(value="eventId", index=1)</annotations>
-		</property>
-		<property name="type" type="String">
-			<description>Type of the event.</description>
-			<annotations>@JsonProperty(value="type", index=2)</annotations>
-		</property>
-		<property name="extensionId" type="String">
-			<description>Extension id for the event.</description>
-			<annotations>@JsonProperty(value="extensionId", index=3)</annotations>
-		</property>
-		<property name="extensionVersion" type="String">
-			<description>Extension version.</description>
-			<annotations>@JsonProperty(value="extensionVersion", index=4)</annotations>
-		</property>
-		<property name="repository" type="String">
-			<description>Repository Code for the event.</description>
-			<annotations>@JsonProperty(value="repository", index=5)</annotations>
-		</property>
-		<property name="repositoryRevision" type="String">
-			<description>Repository revision.</description>
-			<annotations>@JsonProperty(value="repositoryRevision", index=6)</annotations>
-		</property>
-		<property name="status" type="String">
-			<description>Status of the event.</description>
-			<annotations>@JsonProperty(value="status", index=7)</annotations>
-		</property>
-		<property name="startedAt" type="String">
-			<description>Time when the event processing was started.</description>
-			<annotations>@JsonProperty(value="startedAt", index=8)</annotations>
-		</property>
-		<property name="finishedAt" type="String">
-			<description>Time when the event processing was finished.</description>
-			<annotations>@JsonProperty(value="finishedAt", index=9)</annotations>
-		</property>
-		<property name="userId" type="String">
-			<description>User Id of the user who initiated this event.</description>
-			<annotations>@JsonProperty(value="userId", index=10)</annotations>
-		</property>
-		<property name="masterNodeId" type="String">
-			<description>The node where the event was initiated.</description>
-			<annotations>@JsonProperty(value="masterNodeId", index=11)</annotations>
-		</property>
-		<property name="masterNodeType" type="String">
-			<description>The node where the event was initiated.</description>
-			<annotations>@JsonProperty(value="masterNodeType", index=12)</annotations>
-		</property>
-		<property name="clusterLogData" type="java.util.Map&lt;String, java.util.List&lt;com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData>>">
-			<description>Cluster Log data.</description>
-			<annotations>@JsonProperty(value="clusterLogData", index=13)</annotations>
-		</property>
-		<property name="progressPercentage" type="int">
-			<description>Progress Percentage.</description>
-			<annotations>@JsonProperty(value="progressPercentage", index=14)</annotations>
-		</property>
-	</bean>
+    <bean class="com.sap.cx.boosters.easy.core.event.log.EasyEventLogData">
+        <description>The definition of an easy event log.</description>
+        <import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+        <import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+        <import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties"/>
+        <annotations>@JsonIgnoreProperties(ignoreUnknown = true)</annotations>
+        <property name="eventId" type="String">
+            <description>unique identifier of the event.</description>
+            <annotations>@JsonProperty(value="eventId", index=1)</annotations>
+        </property>
+        <property name="type" type="String">
+            <description>Type of the event.</description>
+            <annotations>@JsonProperty(value="type", index=2)</annotations>
+        </property>
+        <property name="extensionId" type="String">
+            <description>Extension id for the event.</description>
+            <annotations>@JsonProperty(value="extensionId", index=3)</annotations>
+        </property>
+        <property name="extensionVersion" type="String">
+            <description>Extension version.</description>
+            <annotations>@JsonProperty(value="extensionVersion", index=4)</annotations>
+        </property>
+        <property name="repository" type="String">
+            <description>Repository Code for the event.</description>
+            <annotations>@JsonProperty(value="repository", index=5)</annotations>
+        </property>
+        <property name="repositoryRevision" type="String">
+            <description>Repository revision.</description>
+            <annotations>@JsonProperty(value="repositoryRevision", index=6)</annotations>
+        </property>
+        <property name="status" type="String">
+            <description>Status of the event.</description>
+            <annotations>@JsonProperty(value="status", index=7)</annotations>
+        </property>
+        <property name="startedAt" type="String">
+            <description>Time when the event processing was started.</description>
+            <annotations>@JsonProperty(value="startedAt", index=8)</annotations>
+        </property>
+        <property name="finishedAt" type="String">
+            <description>Time when the event processing was finished.</description>
+            <annotations>@JsonProperty(value="finishedAt", index=9)</annotations>
+        </property>
+        <property name="userId" type="String">
+            <description>User Id of the user who initiated this event.</description>
+            <annotations>@JsonProperty(value="userId", index=10)</annotations>
+        </property>
+        <property name="masterNodeId" type="String">
+            <description>The node where the event was initiated.</description>
+            <annotations>@JsonProperty(value="masterNodeId", index=11)</annotations>
+        </property>
+        <property name="masterNodeType" type="String">
+            <description>The node where the event was initiated.</description>
+            <annotations>@JsonProperty(value="masterNodeType", index=12)</annotations>
+        </property>
+        <property name="clusterLogData"
+                  type="java.util.Map&lt;String, java.util.List&lt;com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData>>">
+            <description>Cluster Log data.</description>
+            <annotations>@JsonProperty(value="clusterLogData", index=13)</annotations>
+        </property>
+        <property name="progressPercentage" type="int">
+            <description>Progress Percentage.</description>
+            <annotations>@JsonProperty(value="progressPercentage", index=14)</annotations>
+        </property>
+    </bean>
 
-	<bean class="com.sap.cx.boosters.easy.core.data.EasyInstallerWizardData">
-		<description>The definition of an easy installer wizard data.</description>
-		<import type="java.util.Map"/>
-		<import type="com.fasterxml.jackson.databind.annotation.JsonDeserialize"/>
-		<import type="com.fasterxml.jackson.annotation.JsonProperty"/>
-		<import type="com.fasterxml.jackson.annotation.JsonRawValue"/>
-		<property name="configurationSchema" type="Map">
-			<annotations>@JsonProperty(value="configurationSchema", index=1)</annotations>
-		</property>
-	</bean>
+    <bean class="com.sap.cx.boosters.easy.core.data.EasyInstallerWizardData">
+        <description>The definition of an easy installer wizard data.</description>
+        <import type="java.util.Map"/>
+        <import type="com.fasterxml.jackson.databind.annotation.JsonDeserialize"/>
+        <import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+        <import type="com.fasterxml.jackson.annotation.JsonRawValue"/>
+        <property name="configurationSchema" type="Map&lt;String, Object>">
+            <annotations>@JsonProperty(value="configurationSchema", index=1)</annotations>
+        </property>
+    </bean>
 
 </beans>

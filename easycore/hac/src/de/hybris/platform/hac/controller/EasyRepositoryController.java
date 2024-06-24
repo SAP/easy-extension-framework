@@ -3,6 +3,7 @@
  */
 package de.hybris.platform.hac.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
@@ -12,7 +13,6 @@ import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
-import groovy.json.JsonSlurper;
 import org.apache.commons.collections.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.validation.ValidationException;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -187,26 +187,12 @@ public class EasyRepositoryController {
      */
     @PostMapping("repository/{repoCode}/extension/{id}/install")
     @ResponseBody
-    public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id, @RequestBody(required=false) final String sConfiguration) {
+    public ResponseEntity<String> installExtension(@PathVariable final String repoCode, @PathVariable final String id, @RequestBody(required = false) final String sConfiguration) {
         String eventId;
         try {
-      	  	LOG.debug("Install extension - repoCode: {} - id: {} - body:{}", repoCode, id, sConfiguration);
+            LOG.debug("Install extension - repoCode: {} - id: {} - body:{}", repoCode, id, sConfiguration);
 
-            Map<String, Object> configuration = null;
-
-            if (sConfiguration != null && !sConfiguration.isEmpty()) {
-                JsonSlurper jsonSlurper = new JsonSlurper();
-
-                try {
-                    configuration = (Map) jsonSlurper.parseText(sConfiguration);
-                } catch(Exception e)
-                {
-                    LOG.error("Error occurred while parsing JSON configuration", e);
-                    throw new EasyCoreException("Invalid JSON configuration");
-                }
-            }
-
-            eventId = easyInstaller.install(repoCode, id, configuration,true);
+            eventId = easyInstaller.install(repoCode, id, getInstallConfiguration(sConfiguration), true);
         } catch (EasyCoreException exception) {
             LOG.error("Error occurred while extension installation!!", exception);
             String message;
@@ -224,6 +210,22 @@ public class EasyRepositoryController {
             return ResponseEntity.internalServerError().body(exception.getMessage());
         }
         return ResponseEntity.ok("Extension installation request submitted. Event Id: " + eventId);
+    }
+
+    private static Map<String, Object> getInstallConfiguration(String sConfiguration) throws EasyCoreException {
+        Map<String, Object> configuration = null;
+
+        if (sConfiguration != null && !sConfiguration.isEmpty()) {
+            ObjectMapper mapper = new ObjectMapper();
+
+            try {
+                configuration = mapper.readValue(sConfiguration, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, String.class, Object.class));
+            } catch (Exception e) {
+                LOG.error("Error occurred while parsing JSON configuration", e);
+                throw new EasyCoreException("Invalid JSON configuration");
+            }
+        }
+        return configuration;
     }
 
     /**
@@ -294,7 +296,7 @@ public class EasyRepositoryController {
     @GetMapping({"repository/{repoCode}/extension/{id}/latest-event", "repository/{repoCode}/extension/{id}/logs"})
     @ResponseBody
     public ResponseEntity<EasyEventLogData> getLatestEventDetails(@PathVariable final String repoCode,
-                                                    @PathVariable final String id) {
+                                                                  @PathVariable final String id) {
         EasyEventLogData eventData = easyLogger.getLatestEventDetails(repoCode, id);
         if (null == eventData) {
             return ResponseEntity.notFound().build();

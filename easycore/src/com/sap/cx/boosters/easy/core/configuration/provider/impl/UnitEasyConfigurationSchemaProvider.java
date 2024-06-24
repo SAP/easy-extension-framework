@@ -4,20 +4,25 @@ import com.sap.cx.boosters.easy.core.configuration.provider.EasyConfigurationSch
 import de.hybris.platform.core.model.product.UnitModel;
 import de.hybris.platform.product.UnitService;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
 
 public class UnitEasyConfigurationSchemaProvider implements EasyConfigurationSchemaProvider {
-    UnitService unitService;
+
+    private UnitService unitService;
+
+    @Override
     public Map<String, String> getVariables() {
-        Map<String, String> variables = new HashMap<String, String>();
+        Map<String, String> variables = new HashMap<>();
 
         Set<UnitModel> units = unitService.getAllUnits();
 
-        StringBuffer unitCodes = new StringBuffer();
-        StringBuffer unitNames = new StringBuffer();
+        StringBuilder unitCodes = new StringBuilder();
+        StringBuilder unitNames = new StringBuilder();
 
-        units.stream().forEach( unit -> {
-            if (unitCodes.length() > 0) {
+        units.forEach(unit -> {
+            if (!unitCodes.isEmpty()) {
                 unitCodes.append(",");
                 unitNames.append(",");
             }

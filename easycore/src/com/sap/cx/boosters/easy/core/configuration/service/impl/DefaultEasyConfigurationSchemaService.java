@@ -15,7 +15,7 @@ public class DefaultEasyConfigurationSchemaService implements EasyConfigurationS
     private List<EasyConfigurationSchemaProvider> easyConfigurationSchemaProviders;
     public Map<String, Object> getVariables() {
 
-        Map<String, Object> variables = new HashMap<String, Object>();
+        Map<String, Object> variables = new HashMap<>();
 
         for (EasyConfigurationSchemaProvider configurationSchemaProvider : easyConfigurationSchemaProviders) {
             variables.putAll(configurationSchemaProvider.getVariables());

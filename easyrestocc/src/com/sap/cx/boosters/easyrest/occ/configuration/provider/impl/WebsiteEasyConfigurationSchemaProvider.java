@@ -12,15 +12,15 @@ public class WebsiteEasyConfigurationSchemaProvider implements EasyConfiguration
     private CMSSiteService cmsSiteService;
 
     public Map<String, String> getVariables() {
-        Map<String, String> variables = new HashMap<String, String>();
+        Map<String, String> variables = new HashMap<>();
 
         Collection<CMSSiteModel> catalogVersions = cmsSiteService.getSites();
 
-        StringBuffer websiteUids = new StringBuffer();
-        StringBuffer websiteNames = new StringBuffer();
+        StringBuilder websiteUids = new StringBuilder();
+        StringBuilder websiteNames = new StringBuilder();
 
-        catalogVersions.stream().forEach( cmsSite -> {
-            if (websiteUids.length() > 0) {
+        catalogVersions.forEach(cmsSite -> {
+            if (!websiteUids.isEmpty()) {
                 websiteUids.append(",");
                 websiteNames.append(",");
             }

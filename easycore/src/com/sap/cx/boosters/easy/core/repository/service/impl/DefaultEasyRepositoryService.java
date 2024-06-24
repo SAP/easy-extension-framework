@@ -13,6 +13,7 @@ import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.helper.EasyHelper;
 import com.sap.cx.boosters.easy.core.installer.EasyInstallerWizardService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -44,6 +45,9 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyRepositoryService.class);
 
+    /**
+     * The instance of {@link EasyInstallerWizardService}
+     */
     private EasyInstallerWizardService easyInstallerWizardService;
 
     /**
@@ -115,16 +119,16 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
             }
             domain.setRepoCode(repo.getCode());
             domain.setRevision(Map.of(EasyCoreConstants.AVAILABLE, repositoryVersion));
-            easyExtensionDomainToModelConverter.convert(domain, model);
+            this.getEasyExtensionDomainToModelConverter().convert(domain, model);
 
             try {
-                Map configurationSchema = easyInstallerWizardService.getConfigurationSchema(model);
+                Map<String, Object> configurationSchema = this.getEasyInstallerWizardService().getConfigurationSchema(model);
                 ObjectMapper objectMapper = new ObjectMapper();
                 model.setConfigurationSchema(objectMapper.writeValueAsString(configurationSchema));
-            } catch (EasyCoreException e) {
-                throw new RuntimeException(e);
-            } catch (JsonProcessingException e) {
-                throw new RuntimeException(e);
+            } catch (EasyCoreException exception) {
+                throw new EasySystemException(String.format("failed to retrieve configuration schema for easy extension '%s'", model.getId()), exception);
+            } catch (JsonProcessingException exception) {
+                LOG.error("Error converting configuration schema to JSON", exception);
             }
 
             return model;
@@ -134,6 +138,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
         // cleanup deleted extensions
         cleanup(repo, exList);
+        LOG.debug("Updating extensions details for repository '{}' to the latest...", repo.getCode());
     }
 
     private void cleanup(EasyRepositoryModel repo, List<EasyExtension> exList) {
@@ -142,7 +147,6 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         List<EasyExtensionModel> missingExtensions = repo.getExtensions().stream().filter(ext -> !updatedEasyExtensionIds.contains(ext.getId())).toList();
         missingExtensions.stream().filter(ext -> BooleanUtils.isTrue(ext.getInstalled())).map(this::markOrphaned).forEach(modelService::save);
         missingExtensions.stream().filter(ext -> BooleanUtils.isNotTrue(ext.getInstalled())).forEach(modelService::remove);
-        LOG.debug("Updating extensions details for repository '{}' to the latest...", repo.getCode());
     }
 
     private EasyExtensionModel markOrphaned(EasyExtensionModel ext) {
@@ -277,5 +281,13 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     public void setEasyInstallerWizardService(EasyInstallerWizardService easyInstallerWizardService) {
         this.easyInstallerWizardService = easyInstallerWizardService;
+    }
+
+    public EasyInstallerWizardService getEasyInstallerWizardService() {
+        return easyInstallerWizardService;
+    }
+
+    public Converter<EasyExtension, EasyExtensionModel> getEasyExtensionDomainToModelConverter() {
+        return easyExtensionDomainToModelConverter;
     }
 }
