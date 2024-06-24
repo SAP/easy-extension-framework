@@ -77,8 +77,7 @@ export default class RepoExt extends LitElement {
       }
     }, 5000);
 
-    document.addEventListener('easy-refresh-extension', e => this.refreshExtension(e));
-
+    document.addEventListener('easy-refresh-extension', (e) => this.refreshExtension(e));
   }
 
   refreshExtension(e) {
@@ -182,14 +181,14 @@ export default class RepoExt extends LitElement {
   renderInstallButton(ext) {
     return html`
       <ui5-button
-        icon="${ext.installed && ext.localRepo ? 'synchronize' : 'add'}"
+        icon="${ext.installed === true && ext.localRepo ? 'synchronize' : 'add'}"
         style="margin-right: 10px;"
         class="easy-buttons-margin"
-        tooltip="${ext.installed && ext.localRepo ? 'Reload latest' : `Install version ${ext.version.available}@${ext.revision.available}`}"
-        @click=${ext.installed ? this.performAction : this.openInstallDialog}
+        tooltip="${ext.installed === true && ext.localRepo ? 'Update latest' : `Install version ${ext.version.available}@${ext.revision.available}`}"
+        @click=${ext.installed === true ? this.performAction : this.openInstallDialog}
         accessible-name-ref="lblInstall"
-        .disabled=${ext.orphaned || (!ext.localRepo && ext.revision.installed === ext.revision.available)}
-        design="${ext.installed ? 'Emphasized' : 'Positive'}"
+        .disabled=${ext.orphaned === true || (!ext.localRepo && ext.revision.installed === ext.revision.available)}
+        design="${ext.installed === true ? 'Emphasized' : 'Positive'}"
         data-url="/easyhac/repository/${this.repoCode}/extension/${ext.id}/install"
         data-configuration-schema="${ext.configurationSchema}"
       >
@@ -203,7 +202,7 @@ export default class RepoExt extends LitElement {
         icon="synchronize"
         style="margin-right: 10px;"
         class="easy-buttons-margin"
-        tooltip="Reinstall"
+        tooltip="Update"
         .disabled=${!ext.installed}
         @click=${this.performAction}
         accessible-name-ref="lblRedeploy"

@@ -13,10 +13,9 @@ import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler;
 import groovy.json.JsonSlurper;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
 import javax.servlet.http.Part;
@@ -26,7 +25,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 
-@Controller
+@RestController
 public class EasyRestController {
 
     @Resource
@@ -40,7 +39,6 @@ public class EasyRestController {
 
     @CrossOrigin
     @RequestMapping(value = "/**")
-    @ResponseBody
     public Object process() {
 
         final EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
