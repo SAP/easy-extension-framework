@@ -27,6 +27,13 @@ jobs:
         name: Build Documentation
         runs-on: ubuntu-latest
         steps:
+        - name: Build documentation for released versions and main branch
+          id: loop
+          run: |
+            for branch in v0.2 v0.3 main
+            do
+              echo "Mendax Current number: $branch"
+            done
         - name: Checkout v0.3 branch
           uses: actions/checkout@v3
           with:
