@@ -1,0 +1,54 @@
+package de.hybris.platform.hac.controller;
+
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+
+/**
+ * The controller implementation responsible for:
+ * <ul>
+ *     <li>retrieving the details of an easy extension</li>
+ * </ul>
+ */
+@RestController
+@RequestMapping(value = "/easyhac/extensions")
+public class EasyExtensionController {
+
+    /**
+     * The logger for {@link EasyExtensionController}
+     */
+    private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionController.class);
+
+    /**
+     * The instance of {@link EasyExtensionService}
+     */
+    @Resource
+    private EasyExtensionService easyExtensionService;
+
+
+    /**
+     * retrieves the easy extensions details.
+     *
+     * @param code the code of repository
+     * @param id   the id of easy extension
+     * @return easy extension
+     */
+    @GetMapping(value = "/{id}/repository/{code}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<EasyExtension> getExtensions(@PathVariable final String id, @PathVariable final String code) {
+        LOG.debug("Retrieving details for extension [{}:{}]...", code, id);
+        EasyExtension extension = easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(code, id);
+        if (null == extension) {
+            LOG.debug("Extension [{}:{}]: not found", code, id);
+            ResponseEntity.notFound().build();
+        }
+        LOG.debug("Retrieved details for extension [{}:{}]: {}", code, id, extension);
+        return ResponseEntity.ok(extension);
+    }
+}

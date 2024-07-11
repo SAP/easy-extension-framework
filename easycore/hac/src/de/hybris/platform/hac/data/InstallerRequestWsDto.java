@@ -1,0 +1,56 @@
+package de.hybris.platform.hac.data;
+
+import com.sap.cx.boosters.easy.core.enums.EasyEventType;
+
+public class InstallerRequestWsDto {
+
+    private EasyEventType eventType;
+
+    private String repository;
+
+    private String extension;
+
+    private String configuration;
+
+    public String getRepository() {
+        return repository;
+    }
+
+    public void setRepository(String repository) {
+        this.repository = repository;
+    }
+
+    public String getExtension() {
+        return extension;
+    }
+
+    public void setExtension(String extension) {
+        this.extension = extension;
+    }
+
+    public String getConfiguration() {
+        return configuration;
+    }
+
+    public void setConfiguration(String configuration) {
+        this.configuration = configuration;
+    }
+
+    public EasyEventType getEventType() {
+        return eventType;
+    }
+
+    public void setEventType(EasyEventType eventType) {
+        this.eventType = eventType;
+    }
+
+    @Override
+    public String toString() {
+        return "InstallerRequestWsDto{" +
+                "eventType=" + eventType +
+                ", repository='" + repository + '\'' +
+                (null != extension ? ", extension='" + extension + '\'' : "") +
+                (null != configuration ? ", configuration='" + configuration + '\'' : "") +
+                '}';
+    }
+}
