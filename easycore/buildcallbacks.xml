@@ -3,7 +3,7 @@
   ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
   -->
 <project name="easycore_buildcallbacks">
-    	
+
     <macrodef name="extension_compile_hac">
         <attribute name="extname" />
         <sequential>
@@ -84,7 +84,7 @@
                                 <fileset dir="${ext.@{extname}.path}/hac/resources/" includes="static/**"/>
                             </copy>
 
-                            <jar destfile="${platformhome}/ext/hac/web/webroot/WEB-INF/lib/@{extname}_hac.jar" basedir="${ext.@{extname}.path}/hac/classes" />
+                            <jar destfile="${platformhome}/ext/hac/web/webroot/WEB-INF/lib/@{extname}_hac.jar" basedir="${ext.@{extname}.path}/hac/classes" zip64Mode="always"/>
 
                             <callback extname="@{extname}" target="after_compile_hac" />
                         </then>
@@ -93,7 +93,7 @@
             </if>
         </sequential>
     </macrodef>
-	
+
 	<macrodef name="exec-node">
 		<attribute name="module" description="The name of the NodeJS module to execute" />
 	    <attribute name="failonerror" default="true" description="Fail if the exit code is not 0" />
@@ -109,11 +109,11 @@
 			</exec>
 		</sequential>
 	</macrodef>
-	
+
     <macrodef name="easycore_before_build">
 		<sequential>
 			<register_sass_extension extensionname="easycore"/>
 			<register_sass_extension extensionname="easycore" resources="resources" destination=""/>
 		</sequential>
-	</macrodef>	
+	</macrodef>
 </project>
