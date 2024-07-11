@@ -39,7 +39,7 @@ jobs:
             artifact: ${{ env.ARTIFACT }}
             docker-version: ${{ env.DOCKER_VERSION }}
 
-        - name: Move v0.2 artifact to documentation directory
+        - name: Move v0.3 artifact to documentation directory
           run: |
             ls -ltr
             sudo chown -R runner:docker /home/runner/work/easy-extension-framework
