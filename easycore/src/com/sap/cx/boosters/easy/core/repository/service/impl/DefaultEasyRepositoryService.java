@@ -26,6 +26,7 @@ import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -123,8 +124,10 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
             try {
                 Map<String, Object> configurationSchema = this.getEasyInstallerWizardService().getConfigurationSchema(model);
-                ObjectMapper objectMapper = new ObjectMapper();
-                model.setConfigurationSchema(objectMapper.writeValueAsString(configurationSchema));
+                if (MapUtils.isNotEmpty(configurationSchema)) {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    model.setConfigurationSchema(objectMapper.writeValueAsString(configurationSchema));
+                }
             } catch (EasyCoreException exception) {
                 throw new EasySystemException(String.format("failed to retrieve configuration schema for easy extension '%s'", model.getId()), exception);
             } catch (JsonProcessingException exception) {
