@@ -190,6 +190,8 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                 registerLabelLocator(event);
             } else if (event.getEventType() == BackofficeConfigurationEventType.RESET) {
                 cockpitConfigurationService.resetToDefaults();
+            } else if (event.getEventType() == BackofficeConfigurationEventType.LOAD_LABELS) {
+                registerLabelLocator(event);
             } else {
                 throw new UnsupportedOperationException("Unknown event type: " + event.getEventType());
             }
