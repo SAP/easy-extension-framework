@@ -56,9 +56,9 @@
           parent="abstractEasyExtensionTaskConfigurer">
         <property name="taskType"
                   value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).BACKOFFICECONFIGUPDATE }"/>
-        <property name="applicableForStartup" value="false"/>
+        <property name="applicableForStartup" value="true"/>
         <property name="applicableForInstallation" value="true"/>
-        <property name="applicableForReInstallation" value="false"/>
+        <property name="applicableForReInstallation" value="true"/>
         <property name="applicableForUnInstallation" value="false"/>
         <property name="configurationService" ref="configurationService" />
     </bean>
