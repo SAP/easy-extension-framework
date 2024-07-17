@@ -56,7 +56,7 @@ const A_EASY_REST_EXTENSION = {
     installed: false,
     orphaned: false,
     thumbnail: 'https://picsum.photos/200',
-    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..',
+    description: 'Neque porro quisquam est qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit..'
 };
 
 const A_FLEXIBLE_SEARCH_EXTENSION = {

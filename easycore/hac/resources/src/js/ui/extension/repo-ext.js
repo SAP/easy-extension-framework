@@ -356,7 +356,6 @@ class RepoExt extends LitElement {
     openInstallDialog(event) {
         const button = event.target;
         const configurationSchema = button.getAttribute('data-configuration-schema');
-
         if (configurationSchema) {
             const eventType = button.getAttribute('data-eventType');
             const extensionId = button.getAttribute('data-extensionId');
