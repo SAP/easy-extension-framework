@@ -1,6 +1,6 @@
 package com.sap.cx.boosters.easy.core.configuration.provider.impl;
 
-import de.hybris.platform.catalog.model.CatalogVersionModel;
+import de.hybris.platform.catalog.model.CatalogModel;
 import de.hybris.platform.cms2.model.contents.ContentCatalogModel;
 
 import java.util.Collection;
@@ -20,7 +20,7 @@ public class ContentCatalogEasyConfigurationSchemaProvider extends CatalogEasyCo
     }
 
     @Override
-    protected Collection<CatalogVersionModel> filterCatalogVersions(Collection<CatalogVersionModel> catalogVersions) {
-        return catalogVersions.stream().filter(catalogVersion -> catalogVersion.getCatalog() instanceof ContentCatalogModel).toList();
+    protected Collection<CatalogModel> filterCatalogs(Collection<CatalogModel> catalogs) {
+        return catalogs.stream().filter(ContentCatalogModel.class::isInstance).toList();
     }
 }
