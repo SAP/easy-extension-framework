@@ -1,5 +1,12 @@
 package com.sap.cx.boosters.easy.core.event.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.networknt.schema.JsonSchema;
+import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.SpecVersion;
+import com.networknt.schema.ValidationMessage;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.configurer.EasyEventConfigurer;
@@ -15,15 +22,17 @@ import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.Collection;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.*;
 
 public class DefaultEasyEventService implements EasyEventService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyEventService.class);
 
     private ModelService modelService;
 
@@ -120,7 +129,40 @@ public class DefaultEasyEventService implements EasyEventService {
     public EasyEventModel createEvent(EasyExtensionModel extension, EasyEventTypeEnum type) {
         validateParameterNotNull(extension, "extension can not be null");
         validateParameterNotNull(type, "event type can not be null");
+        if (type == EasyEventTypeEnum.INSTALL_EXTENSION) {
+            this.validateConfiguration(extension);
+        }
         return this.createEvent(extension.getRepository(), extension, type, false);
+    }
+
+    private void validateConfiguration(EasyExtensionModel extension) {
+        if (StringUtils.isNotEmpty(extension.getConfigurationSchema())) {
+            if (StringUtils.isEmpty(extension.getConfiguration())) {
+                throw new IllegalArgumentException("Install configurations are required for this extension");
+            } else {
+                try {
+                    var mapper = new ObjectMapper();
+                    JsonNode schemaNode = mapper.readTree(extension.getConfigurationSchema());
+
+                    JsonSchemaFactory schemaFactory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
+
+                    JsonSchema schema = schemaFactory.getSchema(schemaNode);
+
+                    JsonNode configNode = mapper.readTree(extension.getConfiguration());
+
+                    Set<ValidationMessage> validationResult = schema.validate(configNode);
+
+                    if (!validationResult.isEmpty()) {
+                        validationResult.stream().map(msg -> String.format("[Validation Error]: %s", msg)).forEach(LOG::error);
+                        throw new IllegalArgumentException("Invalid install configuration. ");
+                    }
+
+                } catch (JsonProcessingException e) {
+                    throw new IllegalArgumentException("Failed to validate install configurations.", e);
+                }
+            }
+        }
+
     }
 
     private EasyEventModel createStartupEvent(EasyExtensionModel extension) {

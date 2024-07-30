@@ -35,6 +35,8 @@ public interface EasyInstaller {
      */
     String updateRepository(String code, boolean async) throws EasyCoreException;
 
+    String install(String repositoryCode, String extensionId) throws EasyCoreException;
+
     /**
      * Installs an easy extension.
      *

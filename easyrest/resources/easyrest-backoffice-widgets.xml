@@ -3,31 +3,80 @@
  Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved
 -->
 <widgets xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widgets.xsd">
+         xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widgets.xsd">
 
-	<widget-extension widgetId="hmc2list">
-		<widget id="easyRestImpexViewerModal"
-				widgetDefinitionId="com.sap.cx.boosters.easyrest.impexviewer"
-				slotId="cockpitWidgetChildrenInvisible" template="true"
-				title="EasyRest Metadata">
-			<instance-settings socketEventRoutingMode="LAST_USED">
-				<create onInit="false" reuseExisting="true">
-					<all-incoming-events/>
-				</create>
-				<close/>
-				<select onInit="false">
-					<all-incoming-events/>
-				</select>
-			</instance-settings>
-			<virtual-sockets/>
-		</widget>
-	</widget-extension>
+    <widget-extension widgetId="hmc2list">
+        <widget id="easyRestImpexViewerModal"
+                widgetDefinitionId="com.sap.cx.boosters.easyrest.impexviewer"
+                slotId="cockpitWidgetChildrenInvisible" template="true"
+                title="EasyRest Metadata">
+            <instance-settings>
+                <create>
+                    <all-incoming-events/>
+                </create>
+                <close/>
+                <select>
+                    <all-incoming-events/>
+                </select>
+            </instance-settings>
+            <virtual-sockets/>
+        </widget>
 
-	<widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.export" outputId="data"
-					   targetWidgetId="easyRestImpexViewerModal" inputId="showModal" />
+        <widget id="easyRestApiKeyViewer"
+                widgetDefinitionId="com.sap.cx.boosters.easyrest.widgets.api.key.viewer"
+                slotId="cockpitWidgetChildrenInvisible" template="true"
+                title="API Keys">
+            <instance-settings>
+                <create>
+                    <all-incoming-events/>
+                </create>
+                <close>
+                    <all-outgoing-events/>
+                </close>
+                <select>
+                    <all-incoming-events/>
+                </select>
+            </instance-settings>
+            <virtual-sockets/>
+        </widget>
+        <widget id="easyRestApiKeyGenerator"
+                widgetDefinitionId="com.sap.cx.boosters.easyrest.widgets.api.key.generator"
+                slotId="cockpitWidgetChildrenInvisible" template="true"
+                title="Generate API Key">
+            <instance-settings>
+                <create>
+                    <all-incoming-events/>
+                </create>
+                <close>
+                    <all-outgoing-events/>
+                </close>
+                <select>
+                    <all-incoming-events/>
+                </select>
+            </instance-settings>
+            <virtual-sockets/>
+        </widget>
+    </widget-extension>
 
-	<widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.secretgen" outputId="objectSaved"
-					   targetWidgetId="editorArea" inputId="reset"/>
-	<widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.secretgen" outputId="objectSaved"
-					   targetWidgetId="editorArea" inputId="inputObject" />
+    <widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.export" outputId="data"
+                       targetWidgetId="easyRestImpexViewerModal" inputId="showModal"/>
+
+    <widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.secretgen" outputId="objectSaved"
+                       targetWidgetId="editorArea" inputId="reset"/>
+
+    <widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.secretgen" outputId="objectSaved"
+                       targetWidgetId="editorArea" inputId="inputObject"/>
+
+    <widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.api.keys.view" outputId="clientDetails"
+                       targetWidgetId="easyRestApiKeyViewer" inputId="showApiKeys"/>
+
+    <widget-connection sourceWidgetId="STUB_com.sap.cx.boosters.easyrest.actions.api.keys.generate" outputId="clientDetails"
+                       targetWidgetId="easyRestApiKeyGenerator" inputId="generateKey"/>
+
+    <widget-connection sourceWidgetId="easyRestApiKeyViewer" outputId="generateKey"
+                       targetWidgetId="easyRestApiKeyGenerator" inputId="generateKey"/>
+
+    <widget-connection sourceWidgetId="easyRestApiKeyGenerator" outputId="clientDetails"
+                       targetWidgetId="easyRestApiKeyViewer" inputId="showApiKeys"/>
+
 </widgets>

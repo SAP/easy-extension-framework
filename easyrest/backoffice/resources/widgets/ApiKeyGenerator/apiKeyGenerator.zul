@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<widget xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://www.zkoss.org/2005/zul"
+        xsi:schemaLocation="http://www.zkoss.org/2005/zul http://www.hybris.com/schema/cockpitng/zul/zul.xsd"
+        height="100%">
+
+    <style src="${wr}/apiKeyGeneratorStyles.css"/>
+
+    <div sclass="easyrest-api-client-keys">
+        <div id="keyTypeRadioGroupContainer" sclass="container">
+            <radiogroup id="apiKeyType">
+                <radio id="primaryApiKeyRadio" checked="true" label="${labels.easy.api.key.client.primary.key}"
+                       value="primary" selected="true"/>
+                <radio id="secondaryApiKeyRadio" value="secondary" label="${labels.easy.api.key.client.secondary.key}" />
+            </radiogroup>
+        </div>
+        <div sclass="container">
+            <label id="lblApiKeyExpiry" sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.label.expiry}"/>
+            <intbox id="txtExpiryValue" value="0" visible="false"/>
+            <combobox id="lstExpiryUnit">
+                <comboitem id="itemNoExpiry" label="${labels.easy.api.key.client.expiry.none}" value="0" />
+                <comboitem id="itemDays" label="${labels.easy.api.key.client.expiry.unit.days}" value="1"/>
+                <comboitem id="itemWeeks" label="${labels.easy.api.key.client.expiry.unit.weeks}" value="2"/>
+                <comboitem id="itemMonths" label="${labels.easy.api.key.client.expiry.unit.months}" value="3"/>
+                <comboitem id="itemYears" label="${labels.easy.api.key.client.expiry.unit.years}" value="4"/>
+            </combobox>
+        </div>
+        <div sclass="container">
+            <label sclass="easyrest-api-client-key-warning" value="${labels.easy.api.key.client.label.warning}"/>
+        </div>
+    </div>
+    <div sclass="generate-api-key">
+        <button id="btnGenerate" sclass="y-btn-primary"> ${labels.easy.api.key.generate.button.label} </button>
+    </div>
+</widget>
