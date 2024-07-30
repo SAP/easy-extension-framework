@@ -69,7 +69,7 @@ public class EasyRestController {
         ctx.setParametersValues(parameters);
         ctx.setPathParameters(pathParameters);
 
-        if (body != null && easyrest.getFormat() == RequestDataFormat.JSON) {
+        if (StringUtils.isNotEmpty(body) && easyrest.getFormat() == RequestDataFormat.JSON) {
             var jsonSlurper = new JsonSlurper();
             ctx.setBody(jsonSlurper.parseText(body));
         }

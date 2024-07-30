@@ -13,8 +13,8 @@ public class EasyRestResponse implements Serializable {
 
     private Integer code;
 
-    private String body;
-    
+    private transient Object body;
+
     private Map<String, String> headers;
 
     private transient InputStream stream;
@@ -27,14 +27,14 @@ public class EasyRestResponse implements Serializable {
         this.code = code;
     }
 
-    public String getBody() {
+    public Object getBody() {
         return body;
     }
 
-    public void setBody(String body) {
+    public void setBody(Object body) {
         this.body = body;
     }
-    
+
     public Map<String, String> getHeaders() {
         return headers;
     }

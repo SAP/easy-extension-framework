@@ -44,15 +44,15 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
     	{
     		throw new BadCredentialsException(NOT_VALID);
     	}
-    	
-        final String userId = jwt.getClaims().get("uid");  
+
+        final String userId = jwt.getClaims().get("uid");
         final List<SimpleGrantedAuthority> authList = new ArrayList<>();
 
         //set session user
         final UserModel currentUserModel = getUserService().getUserForUID(userId);
         getUserService().setCurrentUser(currentUserModel);
 
-        if (!getUserService().isAdmin(currentUserModel) && currentUserModel instanceof EmployeeModel) {      	            
+        if (!getUserService().isAdmin(currentUserModel) && currentUserModel instanceof EmployeeModel) {
             authList.add(new SimpleGrantedAuthority(ROLE_EMPLOYEEGROUP));
         }
 
@@ -61,7 +61,7 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
         successfulAuthentication.setDetails(authentication.getDetails());
         return successfulAuthentication;
     }
-    
+
     @Override
     public boolean supports(Class<?> authentication) {
         return (JwtAuthenticationToken.class.isAssignableFrom(authentication));

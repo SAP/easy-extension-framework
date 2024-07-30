@@ -112,6 +112,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
 
             extension.setConfiguration(jsonConfiguration);
             modelService.save(extension);
+            modelService.refresh(extension);
         }
     }
 
