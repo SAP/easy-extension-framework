@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<widget xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://www.zkoss.org/2005/zul"
+        xsi:schemaLocation="http://www.zkoss.org/2005/zul http://www.hybris.com/schema/cockpitng/zul/zul.xsd"
+        height="100%">
+
+    <style src="${wr}/apiKeyViewerStyles.css"/>
+
+    <div sclass="easyrest-api-client-keys">
+        <div id="keyTypeRadioGroupContainer" sclass="container">
+            <radiogroup id="apiKeyType">
+                <radio id="primaryApiKeyRadio" checked="true" label="${labels.easy.api.key.client.primary.key}"
+                       value="primary" selected="true"/>
+                <radio id="secondaryApiKeyRadio" value="secondary" label="${labels.easy.api.key.client.secondary.key}" />
+            </radiogroup>
+        </div>
+        <div id="primaryKeyContainer">
+            <div sclass="container">
+                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.key}"/>
+                <textbox type="password" id="primaryKey" sclass="easyrest-api-client-keys-primary" readonly="true"/>
+                <button sclass="easyrest-api-client-key-copy-button" id="primaryKeyToggleViewButton"
+                        image="${wr}/images/eye-regular.svg" tooltip="${labels.easy.api.key.client.button.view.toggle.tooltip.show}"/>
+                <button sclass="easyrest-api-client-key-copy-button" id="primaryKeyCopyButton"
+                        image="${wr}/images/copy-regular.svg" tooltip="${labels.easy.api.key.client.button.view.copy.tooltip}"/>
+            </div>
+            <div sclass="container">
+                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.expiry.date}"/>
+                <label id="primaryApiKeyExpiryDateLabel" sclass="easyrest-api-client-keys-expiry-date"/>
+            </div>
+        </div>
+        <div id="secondaryKeyContainer" visible="false">
+            <div sclass="container">
+                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.key}"/>
+                <textbox type="password" id="secondaryKey" sclass="easyrest-api-client-keys-secondary" readonly="true"/>
+                <button sclass="easyrest-api-client-key-copy-button" id="secondaryKeyToggleViewButton"
+                        image="${wr}/images/eye-regular.svg" tooltip="${labels.easy.api.key.client.button.view.toggle.tooltip.show}"/>
+                <button sclass="easyrest-api-client-key-copy-button" id="secondaryKeyCopyButton"
+                        image="${wr}/images/copy-regular.svg" tooltip="${labels.easy.api.key.client.button.view.copy.tooltip}"/>
+            </div>
+            <div sclass="container">
+                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.expiry.date}"/>
+                <label id="secondaryApiKeyExpiryDateLabel" sclass="easyrest-api-client-keys-expiry-date"/>
+            </div>
+        </div>
+        <div id="keyNotAvailable" visible="false">
+            <div sclass="container">
+                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.notavailable}"/>
+            </div>
+        </div>
+    </div>
+    <div sclass="generate-api-key">
+        <button id="generateApiKeyButton" sclass="y-btn-primary"> ${labels.easy.api.key.generate.button.label} </button>
+    </div>
+</widget>

@@ -6,250 +6,334 @@
 	ATTENTION: This is just an example file. You have to edit it according to your needs.
 -->
 
-<items 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-			xsi:noNamespaceSchemaLocation="items.xsd">
+<items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="items.xsd">
 
-	<enumtypes>
-		<enumtype code="HTTPMethods" autocreate="true" generate="true" dynamic="false" >
-			<description>HTTP Methods supported by the easyrests booster</description>
-			<value code="GET" />
-			<value code="POST" />
-			<value code="PUT" />
-			<value code="PATCH" />
-			<value code="DELETE" />
-		</enumtype>
-		<enumtype code="RequestDataFormat" autocreate="true" generate="true" dynamic="false" >
-			<description>Format of the request.
-				JSON (application/json), XML (application/xml), FORM (application/x-www-form-urlencoded), MULTIPART (multipart/form-data)</description>
-			<value code="NONE" />
-			<value code="JSON" />
-			<value code="XML" />
-			<value code="FORM" />
-			<value code="MULTIPART" />
-		</enumtype>
-		<enumtype code="ResponseContentType" autocreate="true" generate="true" dynamic="false" >
-			<description>Format of the response.
-				TEXT (text/plain), XML (application/xml), JSON (application/json), HTML (text/html), STREAM (application/octet-stream)</description>
-			<value code="TEXT" />
-			<value code="JSON" />
-			<value code="XML" />
-			<value code="HTML" />
-			<value code="STREAM" />
-		</enumtype>				
-		<enumtype code="AuthenticationMethod" autocreate="true" generate="true" dynamic="false" >
-			<description></description>
-			<value code="NONE" />
-			<value code="OAuth" />
-			<value code="Basic_Auth" />
-			<value code="JWT" />
-		</enumtype>
-		<enumtype code="CacheControl" autocreate="true" generate="true" dynamic="false" >
-			<description>Some of the supported Cache-Control directives.</description>
-			<value code="PRIVATE" />
-			<value code="PUBLIC" />
-			<value code="NO_STORE" />
-			<value code="NO_CACHE" />
-		</enumtype>
-		<enumtype code="EndpointType" autocreate="true" generate="true" dynamic="false" >
-			<description>Easy Rest endpoint type used to filter endpoint per web app</description>
-			<value code="EASY_REST" />
-		</enumtype>
-	</enumtypes>
+    <enumtypes>
+        <enumtype code="HTTPMethods" autocreate="true" generate="true" dynamic="false">
+            <description>HTTP Methods supported by the easyrests booster</description>
+            <value code="GET"/>
+            <value code="POST"/>
+            <value code="PUT"/>
+            <value code="PATCH"/>
+            <value code="DELETE"/>
+        </enumtype>
+        <enumtype code="RequestDataFormat" autocreate="true" generate="true" dynamic="false">
+            <description>Format of the request.
+                JSON (application/json), XML (application/xml), FORM (application/x-www-form-urlencoded), MULTIPART
+                (multipart/form-data)
+            </description>
+            <value code="NONE"/>
+            <value code="JSON"/>
+            <value code="XML"/>
+            <value code="FORM"/>
+            <value code="MULTIPART"/>
+        </enumtype>
+        <enumtype code="ResponseContentType" autocreate="true" generate="true" dynamic="false">
+            <description>Format of the response.
+                TEXT (text/plain), XML (application/xml), JSON (application/json), HTML (text/html), STREAM
+                (application/octet-stream)
+            </description>
+            <value code="TEXT"/>
+            <value code="JSON"/>
+            <value code="XML"/>
+            <value code="HTML"/>
+            <value code="STREAM"/>
+        </enumtype>
+        <enumtype code="AuthenticationMethod" autocreate="true" generate="true" dynamic="false">
+            <description></description>
+            <value code="NONE"/>
+            <value code="OAuth"/>
+            <value code="Basic_Auth"/>
+            <value code="JWT"/>
+            <value code="API_KEY"/>
+        </enumtype>
+        <enumtype code="CacheControl" autocreate="true" generate="true" dynamic="false">
+            <description>Some of the supported Cache-Control directives.</description>
+            <value code="PRIVATE"/>
+            <value code="PUBLIC"/>
+            <value code="NO_STORE"/>
+            <value code="NO_CACHE"/>
+        </enumtype>
+        <enumtype code="EndpointType" autocreate="true" generate="true" dynamic="false">
+            <description>Easy Rest endpoint type used to filter endpoint per web app</description>
+            <value code="EASY_REST"/>
+        </enumtype>
+    </enumtypes>
 
-	<relations>
-		<relation generate="true" localized="false" code="EasyRestGroup2EasyRest" autocreate="true">
-			<sourceElement type="EasyRestGroup" qualifier="easyRestGroup" cardinality="one"/>
-			<targetElement type="EasyRest" qualifier="easyRestServices" cardinality="many"/>
-		</relation>
+    <relations>
+        <relation localized="false" code="EasyRestGroup2EasyRest" autocreate="true">
+            <sourceElement type="EasyRestGroup" qualifier="easyRestGroup" cardinality="one"/>
+            <targetElement type="EasyRest" qualifier="easyRestServices" cardinality="many"/>
+        </relation>
 
-		<relation code="EasyRestGroupAllowedAuthorities" localized="false">
-			<deployment table="easyauthorities" typecode="21002"/>
-			<sourceElement type="EasyRestGroup" navigable="false" cardinality="many"/>
-			<targetElement type="UserGroup" qualifier="allowedAuthorities" cardinality="many" collectiontype="set"/>
+        <relation code="EasyRestGroupAllowedAuthorities" localized="false">
+            <deployment table="easyauthorities" typecode="21002"/>
+            <sourceElement type="EasyRestGroup" navigable="false" cardinality="many"/>
+            <targetElement type="UserGroup" qualifier="allowedAuthorities" cardinality="many" collectiontype="set"/>
+        </relation>
+
+		<relation code="EasyRestGroupApiClientRel" localized="false">
+			<deployment table="easygroupapiclientrel" typecode="21004"/>
+			<sourceElement type="EasyRestGroup" qualifier="easyRestGroups" cardinality="many" collectiontype="set"/>
+			<targetElement type="EasyRestApiClient" qualifier="apiClients" cardinality="many" collectiontype="set"/>
 		</relation>
 	</relations>
 
-	<itemtypes>
-		<itemtype code="EasyRest" autocreate="true" generate="true" >
-			<description>EasyRest configuration</description>
-			<deployment table="EasyRest" typecode="21000"/>
-				<attributes>
-					<attribute type="java.lang.String" qualifier="Name">
-						<description>Name of the Easy REST service. Should be unique.</description>
-						<modifiers read="true" write="true" search="true" optional="false" initial="true" unique="true" />
-						<persistence type="property" />
-					</attribute>
-					<attribute type="java.lang.String" qualifier="Path">
-						<description>Path to build the publicly accessible URL (endpoint) that the easyrest provider can 
-							send HTTP requests to: https://xxxx/easyrest/[path] Should be unique and well-formed
-						</description>
-						<modifiers read="true" write="true" search="true" optional="false" initial="true" unique="false" />
-						<persistence type="property" />
-					</attribute>
-					<attribute type="boolean" qualifier="SSL">
-						<description>Whether this entry requires SSL</description>
-						<modifiers read="true" write="true" search="true" optional="false" />
-						<defaultvalue>java.lang.Boolean.TRUE</defaultvalue>
-						<persistence type="property" />
-					</attribute>
-					<attribute type="boolean" qualifier="CSRF">
-						<description>Whether this entry requires CSRF validation</description>
-						<modifiers read="true" write="true" search="true" optional="false" />
-						<defaultvalue>java.lang.Boolean.FALSE</defaultvalue>
-						<persistence type="property" />
-					</attribute>
-					<attribute type="HTTPMethods" qualifier="Method">
-						<description>The HTTP Method to be used for this easyrest</description>
-						<modifiers read="true" write="true" search="true" optional="false" />
-						<defaultvalue>em().getEnumerationValue("HTTPMethod", "GET")</defaultvalue>
-						<persistence type="property" />
-					</attribute>
-					<attribute type="RequestDataFormat" qualifier="Format">
-						<description>Request data format. Can be NONE, JSON for 'application/json', XML for 'application/xml', FORM for 'application/x-www-form-urlencoded'</description>
-						<modifiers read="true" write="true" search="true" optional="false" />
-						<defaultvalue>em().getEnumerationValue("RequestDataFormat", "NONE")</defaultvalue>
-						<persistence type="property" />
-					</attribute>
-				    <attribute type="java.lang.String" qualifier="FormatText">
-				        <description>Request data format in full text (application/json, application/xml or application/x-www-form-urlencoded</description>
-				        <modifiers read="true" write="false" search="true" optional="true"/>
-				        <persistence type="dynamic" attributeHandler="easyRestRequestDataFormatTextHandler"/>
-				    </attribute>					
-					<attribute type="ResponseContentType" qualifier="ContentType">
-						<description>Content type of the response. TEXT (text/plain), JSON (application/json), XML (application/xml) or HTML (text/html)</description>
-						<modifiers read="true" write="true" search="false" optional="true" />
-						<defaultvalue>em().getEnumerationValue("ResponseContentType", "TEXT")</defaultvalue>
-						<persistence type="property" />
-					</attribute>
-				    <attribute type="java.lang.String" qualifier="ContentTypeText">
-				        <description>Response content-type in full text format (text/plain, application/json, application/xml or text/html)</description>
-				        <modifiers read="true" write="false" search="false" optional="true"/>
-				        <persistence type="dynamic" attributeHandler="easyRestResponseContentTypeTextHandler"/>
-				    </attribute>										
-					<attribute type="AuthenticationMethod" qualifier="AuthenticationMethod">
-						<description>Authentication Method. None, OAuth, Basic Auth, JWT</description>
-						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>em().getEnumerationValue("AuthenticationMethod", "NONE")</defaultvalue>
-						<persistence type="property" />
-					</attribute>
-					<attribute type="java.lang.String" qualifier="Secret">
-						<description>This is an optional free text field where you can put the secret or token of the easyrest provider.
-							It is recommended you store the secret here rather than directly in the Grovvy script so you do not share the
-							secret in non-production environment.</description>
-						<modifiers read="true" write="true" search="false" optional="true" />
-						<persistence type="property" />
-					</attribute>
-					<attribute type="java.lang.String" qualifier="SpringBean">
-						<description>Name of the Spring bean service</description>
-						<modifiers read="true" write="true" search="false" optional="true" />
-						<persistence type="property" />
-					</attribute>
-					<attribute type="java.lang.String" qualifier="Script">
-						<description>The Groovy script that processes the easyrest request</description>
-						<modifiers read="true" write="true" search="false" optional="true" />
-						<defaultvalue>"response.'responseCode' = 200;\nresponse.'body' = 'OK';\nreturn response"</defaultvalue>
-						<persistence type="property">
-							<columntype>
-								<value>HYBRIS.LONG_STRING</value>
-							</columntype>
-						</persistence>
-					</attribute>					
-					<attribute type="CacheControl" qualifier="CacheControl">
-						<description>HTTP Cache-Control configuration for this EasyRest service</description>
-						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>em().getEnumerationValue("CacheControl", "NO_CACHE")</defaultvalue>
-						<persistence type="property"/>
-					</attribute>
-					<attribute type="java.lang.Integer" qualifier="CacheControlMaxAge">
-						<description>HTTP Cache-Control max-age configuration for this EasyRest service</description>
-						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>0</defaultvalue>
-						<persistence type="property"/>
-					</attribute>
-					<attribute type="java.lang.String" qualifier="CacheControlConfiguration">
-						<persistence type="dynamic" attributeHandler="easyRestResponseCacheControlConfigurationHandler"/>
-						<modifiers read="true" write="false" search="false"/>
-					</attribute>
-					<attribute type="java.lang.Integer" qualifier="CacheTTL">
-						<description>Cache TTL for EasyRest service script execution result</description>
-						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>-1</defaultvalue>
-						<persistence type="property"/>
-					</attribute>
-					<attribute type="java.lang.String" qualifier="SwaggerSummary">
-						<description></description>
-						<modifiers read="true" write="true" search="false" optional="true" />
-						<persistence type="property" />
-					</attribute>
-					<attribute type="java.lang.String" qualifier="SwaggerDescription">
-						<description></description>
-						<modifiers read="true" write="true" search="false" optional="true" />
-						<persistence type="property" />
-					</attribute>								
-					<attribute type="java.lang.String" qualifier="SwaggerParameters">
-						<description>JSON representing Swagger Parameters</description>
-						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>""</defaultvalue>
-						<persistence type="property">
-							<columntype>
-								<value>HYBRIS.LONG_STRING</value>
-							</columntype>
-						</persistence>
-					</attribute>
-					<attribute type="java.lang.String" qualifier="SwaggerRequestBody">
-						<description>JSON representing Swagger Request Schema</description>
-						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>""</defaultvalue>
-						<persistence type="property">
-							<columntype>
-								<value>HYBRIS.LONG_STRING</value>
-							</columntype>
-						</persistence>
-					</attribute>										
-					<attribute type="java.lang.String" qualifier="SwaggerResponses">
-						<description>JSON representing Swagger Response</description>
-						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>""</defaultvalue>
-						<persistence type="property">
-							<columntype>
-								<value>HYBRIS.LONG_STRING</value>
-							</columntype>
-						</persistence>
-					</attribute>
-					<attribute type="EndpointType" qualifier="Type">
-						<description>Endpoint type for this EasyRest service</description>
-						<modifiers read="true" write="true" search="true" optional="true" />
-						<defaultvalue>em().getEnumerationValue("EndpointType", "EASY_REST")</defaultvalue>
-						<persistence type="property"/>
-					</attribute>
-				</attributes>
-				<indexes>
-					<index name="nameIDX" unique="true">
-						<key attribute="name"/>
-						<key attribute="path"/>
-					</index>
-					<index name="namePathIDX">
-	                    <key attribute="name"/>
-	                    <key attribute="path"/>
-	                </index>                
-            	</indexes>
-		</itemtype>
-		
-		<itemtype code="EasyRestGroup" autocreate="true" generate="true">
-			<description>EasyRest configuration groups</description>
-			<deployment table="EasyRestGroup" typecode="21001"/>
-			<attributes>
-				<attribute qualifier="Name" type="java.lang.String">
-					<description>Name of the Easy REST group. Should be unique.</description>
-					<modifiers read="true" write="true" search="true" optional="false" initial="true" unique="true"/>
+    <itemtypes>
+        <itemtype code="EasyRest" autocreate="true" generate="true">
+            <description>EasyRest configuration</description>
+            <deployment table="EasyRest" typecode="21000"/>
+            <attributes>
+                <attribute type="java.lang.String" qualifier="Name">
+                    <description>Name of the Easy REST service. Should be unique.</description>
+                    <modifiers read="true" write="true" search="true" optional="false" initial="true" unique="true"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="Path">
+                    <description>Path to build the publicly accessible URL (endpoint) that the easyrest provider can
+                        send HTTP requests to: https://xxxx/easyrest/[path] Should be unique and well-formed
+                    </description>
+                    <modifiers read="true" write="true" search="true" optional="false" initial="true" unique="false"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="boolean" qualifier="SSL">
+                    <description>Whether this entry requires SSL</description>
+                    <modifiers read="true" write="true" search="true" optional="false"/>
+                    <defaultvalue>java.lang.Boolean.TRUE</defaultvalue>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="boolean" qualifier="CSRF">
+                    <description>Whether this entry requires CSRF validation</description>
+                    <modifiers read="true" write="true" search="true" optional="false"/>
+                    <defaultvalue>java.lang.Boolean.FALSE</defaultvalue>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="HTTPMethods" qualifier="Method">
+                    <description>The HTTP Method to be used for this easyrest</description>
+                    <modifiers read="true" write="true" search="true" optional="false"/>
+                    <defaultvalue>em().getEnumerationValue("HTTPMethod", "GET")</defaultvalue>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="RequestDataFormat" qualifier="Format">
+                    <description>Request data format. Can be NONE, JSON for 'application/json', XML for
+                        'application/xml', FORM for 'application/x-www-form-urlencoded'
+                    </description>
+                    <modifiers read="true" write="true" search="true" optional="false"/>
+                    <defaultvalue>em().getEnumerationValue("RequestDataFormat", "NONE")</defaultvalue>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="FormatText">
+                    <description>Request data format in full text (application/json, application/xml or
+                        application/x-www-form-urlencoded
+                    </description>
+                    <modifiers read="true" write="false" search="true" optional="true"/>
+                    <persistence type="dynamic" attributeHandler="easyRestRequestDataFormatTextHandler"/>
+                </attribute>
+                <attribute type="ResponseContentType" qualifier="ContentType">
+                    <description>Content type of the response. TEXT (text/plain), JSON (application/json), XML
+                        (application/xml) or HTML (text/html)
+                    </description>
+                    <modifiers read="true" write="true" search="false" optional="true"/>
+                    <defaultvalue>em().getEnumerationValue("ResponseContentType", "TEXT")</defaultvalue>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="ContentTypeText">
+                    <description>Response content-type in full text format (text/plain, application/json,
+                        application/xml or text/html)
+                    </description>
+                    <modifiers read="true" write="false" search="false" optional="true"/>
+                    <persistence type="dynamic" attributeHandler="easyRestResponseContentTypeTextHandler"/>
+                </attribute>
+                <attribute type="AuthenticationMethod" qualifier="AuthenticationMethod">
+                    <description>Authentication Method. None, OAuth, Basic Auth, JWT</description>
+                    <modifiers read="true" write="true" search="true" optional="true"/>
+                    <defaultvalue>em().getEnumerationValue("AuthenticationMethod", "NONE")</defaultvalue>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="Secret">
+                    <description>This is an optional free text field where you can put the secret or token of the
+                        easyrest provider.
+                        It is recommended you store the secret here rather than directly in the Grovvy script so you do
+                        not share the
+                        secret in non-production environment.
+                    </description>
+                    <modifiers read="true" write="true" search="false" optional="true"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="SpringBean">
+                    <description>Name of the Spring bean service</description>
+                    <modifiers read="true" write="true" search="false" optional="true"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="Script">
+                    <description>The Groovy script that processes the easyrest request</description>
+                    <modifiers read="true" write="true" search="false" optional="true"/>
+                    <defaultvalue>"response.'responseCode' = 200;\nresponse.'body' = 'OK';\nreturn response"
+                    </defaultvalue>
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>
+                <attribute type="CacheControl" qualifier="CacheControl">
+                    <description>HTTP Cache-Control configuration for this EasyRest service</description>
+                    <modifiers read="true" write="true" search="true" optional="true"/>
+                    <defaultvalue>em().getEnumerationValue("CacheControl", "NO_CACHE")</defaultvalue>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.Integer" qualifier="CacheControlMaxAge">
+                    <description>HTTP Cache-Control max-age configuration for this EasyRest service</description>
+                    <modifiers read="true" write="true" search="true" optional="true"/>
+                    <defaultvalue>0</defaultvalue>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="CacheControlConfiguration">
+                    <persistence type="dynamic" attributeHandler="easyRestResponseCacheControlConfigurationHandler"/>
+                    <modifiers read="true" write="false" search="false"/>
+                </attribute>
+                <attribute type="java.lang.Integer" qualifier="CacheTTL">
+                    <description>Cache TTL for EasyRest service script execution result</description>
+                    <modifiers read="true" write="true" search="true" optional="true"/>
+                    <defaultvalue>-1</defaultvalue>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="SwaggerSummary">
+                    <description></description>
+                    <modifiers read="true" write="true" search="false" optional="true"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="SwaggerDescription">
+                    <description></description>
+                    <modifiers read="true" write="true" search="false" optional="true"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="SwaggerParameters">
+                    <description>JSON representing Swagger Parameters</description>
+                    <modifiers read="true" write="true" search="true" optional="true"/>
+                    <defaultvalue>""</defaultvalue>
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="SwaggerRequestBody">
+                    <description>JSON representing Swagger Request Schema</description>
+                    <modifiers read="true" write="true" search="true" optional="true"/>
+                    <defaultvalue>""</defaultvalue>
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>
+                <attribute type="java.lang.String" qualifier="SwaggerResponses">
+                    <description>JSON representing Swagger Response</description>
+                    <modifiers read="true" write="true" search="true" optional="true"/>
+                    <defaultvalue>""</defaultvalue>
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>
+                <attribute type="EndpointType" qualifier="Type">
+                    <description>Endpoint type for this EasyRest service</description>
+                    <modifiers read="true" write="true" search="true" optional="true"/>
+                    <defaultvalue>em().getEnumerationValue("EndpointType", "EASY_REST")</defaultvalue>
+                    <persistence type="property"/>
+                </attribute>
+            </attributes>
+            <indexes>
+                <index name="nameIDX" unique="true">
+                    <key attribute="name"/>
+                    <key attribute="path"/>
+                </index>
+                <index name="namePathIDX">
+                    <key attribute="name"/>
+                    <key attribute="path"/>
+                </index>
+            </indexes>
+        </itemtype>
+
+        <itemtype code="EasyRestGroup" autocreate="true" generate="true">
+            <description>EasyRest configuration groups</description>
+            <deployment table="EasyRestGroup" typecode="21001"/>
+            <attributes>
+                <attribute qualifier="Name" type="java.lang.String">
+                    <description>Name of the Easy REST group. Should be unique.</description>
+                    <modifiers read="true" write="true" search="true" optional="false" initial="true" unique="true"/>
+                    <persistence type="property"/>
+                </attribute>
+            </attributes>
+            <indexes>
+                <index name="nameIDX" unique="true">
+                    <key attribute="Name"/>
+                </index>
+            </indexes>
+        </itemtype>
+
+        <itemtype code="EasyRestApiClient">
+            <description>Easy Rest API Clients</description>
+            <deployment table="easyrestapiclients" typecode="21003"/>
+            <attributes>
+                <attribute qualifier="id" type="java.lang.String">
+                    <description>The client id</description>
+                    <modifiers optional="false" unique="true" initial="true" write="false"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="description" type="localized:java.lang.String">
+                    <description>The client description</description>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="primaryKey" type="java.lang.String">
+                    <description>Primary API key</description>
+                    <modifiers encrypted="true"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="secondaryKey" type="java.lang.String">
+                    <description>Secondary API key</description>
+                    <modifiers encrypted="true"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="default" type="java.lang.Boolean">
+                    <description>Indicates if the api client is default.</description>
+                    <modifiers optional="false"/>
+                    <persistence type="property"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
+				<attribute qualifier="active" type="java.lang.Boolean">
+					<description>Indicates if the api client is active.</description>
+					<modifiers optional="false" unique="true"/>
+					<persistence type="property"/>
+					<defaultvalue>Boolean.FALSE</defaultvalue>
+				</attribute>
+				<attribute qualifier="primaryKeyExpiry" type="java.util.Date">
+					<description>The expiry date for the primary api key</description>
+					<modifiers optional="true"/>
 					<persistence type="property"/>
 				</attribute>
+                <attribute qualifier="secondaryKeyExpiry" type="java.util.Date">
+                    <description>The expiry date for the secondary api key</description>
+                    <modifiers optional="true"/>
+                    <persistence type="property"/>
+                </attribute>
+                <attribute qualifier="user" type="User">
+                    <description>The identified user from API Key</description>
+                    <modifiers optional="true"/>
+                    <persistence type="property"/>
+                </attribute>
 			</attributes>
-			<indexes>
-				<index name="nameIDX" unique="true">
-					<key attribute="Name"/>
-				</index>
-			</indexes>
-		</itemtype>
-	</itemtypes>
+            <indexes>
+                <index name="idx_id_active" unique="true">
+                    <key attribute="id"/>
+                    <key attribute="active"/>
+                </index>
+            </indexes>
+        </itemtype>
+
+
+    </itemtypes>
 </items>
