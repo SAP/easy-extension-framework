@@ -62,7 +62,7 @@ class RepoTabs extends LitElement {
             console.debug('Retrieved configured repositories.');
         }).catch((error) => {
             console.error('Error occurred while retrieving configured repositories.', error);
-            hac.global.error(error);
+            hac.global.error(error.response.message);
         });
     }
 
@@ -87,7 +87,7 @@ class RepoTabs extends LitElement {
             this.getRepositories();
         }).catch((error) => {
             this.validated = false;
-            hac.global.error(error);
+            hac.global.error(error.response.message);
             console.error(`Error occurred while updating repository '${repositoryCode}' from remote.`, error);
         }).finally(() => {
             this.busy = false;

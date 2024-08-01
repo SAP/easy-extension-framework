@@ -7,14 +7,15 @@ export class EasyHacApiService {
       if (response.ok) {
         return response.json();
       }
-      return {
-        message: response.json() || response.status,
-      };
-    }).catch((error) => {
-      console.error('Error:', error);
-      return {
-        message: error.message,
-      };
+
+      return response.json().then((errorBody) => {
+        const error = new Error('Network response was not ok');
+        error.response = errorBody;
+        error.status = response.status;
+        throw error;
+      });
+
+
     });
   }
 
@@ -27,14 +28,12 @@ export class EasyHacApiService {
         if (response.ok) {
           return response.json() || [];
         }
-        return {
-          message: response.json() || response.status,
-        };
-      }).catch((error) => {
-        console.error('Error:', error);
-        return {
-          message: error.message,
-        };
+        return response.json().then((errorBody) => {
+          const error = new Error('Network response was not ok');
+          error.response = errorBody;
+          error.status = response.status;
+          throw error;
+        });
       });
   }
 
@@ -47,14 +46,12 @@ export class EasyHacApiService {
       if (response.ok) {
         return response.json() || [];
       }
-      return {
-        message: response.json() || response.status,
-      };
-    }).catch((error) => {
-      console.error('Error:', error);
-      return {
-        message: error.message,
-      };
+      return response.json().then((errorBody) => {
+        const error = new Error('Network response was not ok');
+        error.response = errorBody;
+        error.status = response.status;
+        throw error;
+      });
     });
   }
 }

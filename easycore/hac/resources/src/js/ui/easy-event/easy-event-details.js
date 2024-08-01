@@ -49,23 +49,22 @@ class EasyEventDetails extends LitElement {
   async renderEventDetails(detailsElement, repo, ext) {
     let headerText;
     let eventState;
-    try {
-      const ctx = EasyEventDetails.getContext();
-      const header = EasyEventDetails.getHeader();
-      const data = await this.easyEventService.getEventDetails(repo, ext, ctx, header);
+    const ctx = EasyEventDetails.getContext();
+    const header = EasyEventDetails.getHeader();
+    this.easyEventService.getEventDetails(repo, ext, ctx, header).then((data) => {
       render(this.#getDialogHtml(data), detailsElement);
       headerText = `Logs for latest event ('${data.eventId}') on Easy extension '${data.extensionId}'`;
       eventState = 'Information';
-    } catch (error) {
+    }).catch((error) => {
       render(html`
         <div>${error}</div>`, detailsElement);
       headerText = 'Error';
       eventState = 'Error';
-    } finally {
+    }).finally(() => {
       const dialog = EasyEventDetails.getEventDetailsDialog();
       dialog.setAttribute('header-text', headerText);
       dialog.setAttribute('state', eventState);
-    }
+    });
   }
 
   #getDialogHtml(eventLogJSONData) {
