@@ -6,8 +6,8 @@ export default class EasyEventService {
     this.easyHacApiService = new EasyHacApiService();
   }
 
-  async getEventDetails(repository, extension, context, headers) {
+  getEventDetails(repository, extension, context, headers) {
     const url = `${context}/easyhac/event/latest/extension/${extension}/repository/${repository}`;
-    return await this.easyHacApiService.get(url, headers);
+    return this.easyHacApiService.get(url, headers);
   }
 }

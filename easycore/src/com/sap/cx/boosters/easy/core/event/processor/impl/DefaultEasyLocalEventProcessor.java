@@ -41,8 +41,9 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
      */
     @Override
     public void process(EasyLocalEventModel event) throws EasyCoreException {
+
+        this.validateEvent(event);
         try {
-            this.validateEvent(event);
             if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
                 easyRepositoryService.updateRepository(event.getGlobalEvent().getRepository(), event, true);
             } else if (List.of(EasyEventTypeEnum.INSTALL_EXTENSION, EasyEventTypeEnum.REINSTALL_EXTENSION,
