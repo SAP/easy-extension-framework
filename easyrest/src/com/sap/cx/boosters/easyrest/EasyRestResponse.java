@@ -8,12 +8,13 @@ import java.io.InputStream;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class EasyRestResponse implements Serializable {
 
     private Integer code;
 
-    private transient Object body;
+    private final AtomicReference<Object> body = new AtomicReference<>();
 
     private Map<String, String> headers;
 
@@ -28,11 +29,11 @@ public class EasyRestResponse implements Serializable {
     }
 
     public Object getBody() {
-        return body;
+        return body.get();
     }
 
     public void setBody(Object body) {
-        this.body = body;
+        this.body.set(body);
     }
 
     public Map<String, String> getHeaders() {
@@ -54,7 +55,7 @@ public class EasyRestResponse implements Serializable {
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         map.put("headers", headers);
-        map.put("body", body);
+        map.put("body", body.get());
         map.put("responseCode", code);
         map.put("stream", stream);
         return map;
@@ -64,7 +65,7 @@ public class EasyRestResponse implements Serializable {
     public String toString() {
         return "EasyRestResponse{" +
                 "code=" + code +
-                ", body='" + body + '\'' +
+                ", body='" + body.get() + '\'' +
                 '}';
     }
 }
