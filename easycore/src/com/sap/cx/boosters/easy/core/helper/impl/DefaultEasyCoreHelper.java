@@ -12,7 +12,6 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.validator.EasyExtensionManifestValidator;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
-import com.sap.cx.boosters.easy.core.installer.EasyInstallerWizardService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
