@@ -46,6 +46,8 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
     private static final String EASY_API_KEY_CLIENT_EXPIRY_EXPIRED = "easy.api.key.client.expiry.expired";
     private static final String EASY_VIEW_API_KEYS_WIDGET_TITLE = "easy.view.api.keys.widget.title";
     private static final String EASY_API_KEY_CLIENT_MESSAGE_COPY = "easy.api.key.client.message.copy";
+    private static final String EASY_API_KEY_GENERATE_BUTTON_LABEL = "easy.api.key.generate.button.label";
+    private static final String EASY_API_KEY_REGENERATE_BUTTON_LABEL = "easy.api.key.regenerate.button.label";
 
     @Wire
     private Textbox primaryKey;
@@ -64,6 +66,9 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
 
     @Wire
     private Button secondaryKeyToggleViewButton;
+
+    @Wire
+    private Button generateApiKeyButton;
 
     @Wire
     private Div primaryKeyContainer;
@@ -109,6 +114,26 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
             this.primaryApiKeyExpiryDateLabel.setValue(this.getApiKeyExpiredLabel());
         } else {
             this.primaryApiKeyExpiryDateLabel.setValue(this.client.getPrimaryKeyExpiry().toString());
+        }
+
+        this.setGenerateButtonLabel();
+    }
+
+    private void setGenerateButtonLabel() {
+        if (this.primaryKeyContainer.isVisible()) {
+            if (StringUtils.isEmpty(this.client.getPrimaryKey()) ||
+                    (null != this.client.getPrimaryKeyExpiry() && this.client.getPrimaryKeyExpiry().before(new Date()))) {
+                this.generateApiKeyButton.setLabel(this.getLabel(EASY_API_KEY_GENERATE_BUTTON_LABEL));
+            } else {
+                this.generateApiKeyButton.setLabel(this.getLabel(EASY_API_KEY_REGENERATE_BUTTON_LABEL));
+            }
+        } else {
+            if (StringUtils.isEmpty(this.client.getSecondaryKey()) ||
+                    (null != this.client.getSecondaryKeyExpiry() && this.client.getSecondaryKeyExpiry().before(new Date()))) {
+                this.generateApiKeyButton.setLabel(this.getLabel(EASY_API_KEY_GENERATE_BUTTON_LABEL));
+            } else {
+                this.generateApiKeyButton.setLabel(this.getLabel(EASY_API_KEY_REGENERATE_BUTTON_LABEL));
+            }
         }
     }
 
@@ -189,6 +214,7 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
             this.secondaryKey.setType(PASSWORD);
             this.secondaryKeyToggleViewButton.setImage(StringUtils.replace(this.secondaryKeyToggleViewButton.getImage(), EYE_SLASH_REGULAR, EYE_REGULAR));
         }
+        this.setGenerateButtonLabel();
     }
 
     @ViewEvent(componentID = SECONDARY_KEY_RADIO, eventName = Events.ON_CHECK)
@@ -202,6 +228,7 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
             this.primaryKey.setType(PASSWORD);
             this.primaryKeyToggleViewButton.setImage(StringUtils.replace(this.primaryKeyToggleViewButton.getImage(), EYE_SLASH_REGULAR, EYE_REGULAR));
         }
+        this.setGenerateButtonLabel();
     }
 
 

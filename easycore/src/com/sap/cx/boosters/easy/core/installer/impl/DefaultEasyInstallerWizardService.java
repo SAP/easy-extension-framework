@@ -24,7 +24,7 @@ public class DefaultEasyInstallerWizardService implements EasyInstallerWizardSer
     private EasyCoreHelper easyCoreHelper;
 
     public Map<String, Object> getConfigurationSchema(EasyExtensionModel extension) throws EasyCoreException {
-        String extensionDirectory = easyCoreHelper.getInstallationDirectory(extension);
+        String extensionDirectory = easyCoreHelper.getRepositoryDirectory(extension);
         String groovyResourcePath = extension.getGroovyMainPath().replace("groovy", "resources");
 
         Path pathToEasyInstallerWizard = Paths.get(extensionDirectory, groovyResourcePath, EASY_INSTALLER_WIZARD_JSON_FILENAME);
