@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easytype.persistence.data.*;
 import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import de.hybris.bootstrap.annotations.Accessor;
 import de.hybris.bootstrap.codegenerator.ClassWriter;
+import de.hybris.bootstrap.ddl.jdbc.JdbcType;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
@@ -74,7 +75,7 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
         if (CollectionUtils.isEmpty(attribute.getDescription())) {
             attributeDescriptor.setDescription(attributeDescriptor.getName());
         } else {
-            attribute.getName().forEach(it -> attributeDescriptor.setDescription(it.getValue(), commonI18NService.getLocaleForIsoCode(it.getLang())));
+            attribute.getDescription().forEach(it -> attributeDescriptor.setDescription(it.getValue(), commonI18NService.getLocaleForIsoCode(it.getLang())));
         }
     }
 
@@ -316,20 +317,25 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
     protected abstract void updatePackageAndSuperName(Map<String, String> valuesMap);
 
-    protected void addColumnForAttribute(AttributeDescriptorModel attributeDescriptor, List<Column> columns,
+    protected void addColumnForAttribute(AttributeDescriptorModel attributeDescriptor, String columnType, List<Column> columns,
                                          List<Column> localizedColumns) {
         String databaseColumnName = attributeDescriptor.getDatabaseColumn() == null ? attributeDescriptor.getProposedDatabaseColumn() : attributeDescriptor.getDatabaseColumn();
         if (StringUtils.isEmpty(databaseColumnName)) {
             databaseColumnName = String.format("p_%s", attributeDescriptor.getQualifier());
         }
+        var column = easyPersistenceUtil.createColumn(databaseColumnName, this.getJdbcColumnTypeForAttribute(attributeDescriptor.getAttributeType(), columnType), true, false);
         if (BooleanUtils.isTrue(attributeDescriptor.getLocalized())) {
-            localizedColumns.add(easyPersistenceUtil.createColumn(databaseColumnName,
-                    easyPersistenceUtil.getColumnTypeForAttributeType(attributeDescriptor.getAttributeType()), true,
-                    false));
+            localizedColumns.add(column);
         } else {
-            columns.add(easyPersistenceUtil.createColumn(databaseColumnName,
-                    easyPersistenceUtil.getColumnTypeForAttributeType(attributeDescriptor.getAttributeType()), true,
-                    false));
+            columns.add(column);
+        }
+    }
+
+    private JdbcType getJdbcColumnTypeForAttribute(TypeModel attributeType, String columnType) {
+        if (StringUtils.isEmpty(columnType)) {
+            return easyPersistenceUtil.getColumnTypeForAttributeType(attributeType);
+        } else {
+            return easyPersistenceUtil.getColumnTypeForPersistenceType(columnType);
         }
     }
 

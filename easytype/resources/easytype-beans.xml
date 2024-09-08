@@ -44,6 +44,7 @@
     <bean class="com.sap.cx.boosters.easytype.persistence.data.PersistenceType">
         <property name="type" type="String"/>
         <property name="column" type="String"/>
+        <property name="columnType" type="String"/>
         <property name="attributeHandler" type="String"/>
     </bean>
 
