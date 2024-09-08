@@ -155,9 +155,13 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
             attributeDescriptor.setAutocreate(BooleanUtils.isNotFalse(modifiers.getWrite()));
             attributeDescriptor.setGenerate(BooleanUtils.isNotFalse(modifiers.getWrite()));
 
+            if(StringUtils.isNotEmpty(attribute.getPersistence().getColumn())){
+                attributeDescriptor.setDatabaseColumn(attribute.getPersistence().getColumn());
+            }
+
             modelService.save(attributeDescriptor);
             if (EasytypeConstants.PERSISTENCE_TYPE_PROPERTY.equals(persistenceType)) {
-                addColumnForAttribute(attributeDescriptor, columns, localizedColumns);
+                addColumnForAttribute(attributeDescriptor, attribute.getPersistence().getColumnType(), columns, localizedColumns);
             }
 
             LOG.info("Attribute with qualifier '{}' created for item composedTypeCode '{}'...", qualifier, itemTypeCode);
