@@ -68,7 +68,7 @@
     </toc-element>
     <toc-element topic="contributor-guide.md">
         <toc-element topic="contributing.md"/>
-        <toc-element topic="code-of-conduct.md"/>
+        <toc-element topic="contributing-using-generative-ai.md"/>
         <toc-element topic="how-to-document.md"/>
         <toc-element topic="code-of-conduct.md"/>
         <toc-element topic="hac-development.md"/>
