@@ -4,9 +4,21 @@
   -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:c="http://www.springframework.org/schema/c"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-           http://www.springframework.org/schema/beans/spring-beans.xsd">
+           http://www.springframework.org/schema/beans/spring-beans.xsd" default-lazy-init="true">
 
     <bean id="easyStartupLoadingStatusHolder" class="com.sap.cx.boosters.easy.core.startup.EasyStartupLoadingStatusHolder"/>
+
+    <alias name="easyCacheRegionsHolder" alias="cacheRegionsHolder" />
+    <bean name="easyCacheRegionsHolder" class="com.sap.cx.boosters.easy.core.regioncache.EasyAutoLoadedCacheRegionsHolder" c:staticRegions-ref="cacheRegionsList" parent="autoLoadedCacheRegionHolder"/>
+
+    <alias name="easyCacheConfiguration" alias="cacheConfiguration"/>
+    <bean id="easyCacheConfiguration" class="com.sap.cx.boosters.easy.core.regioncache.EasyCacheConfiguration" lazy-init="true" parent="defaultCacheConfiguration">
+        <constructor-arg name="cacheRegionsHolder" ref="cacheRegionsHolder"/>
+        <constructor-arg name="invalidationFilters" ref="cacheInvalidationFilterList" />
+        <constructor-arg name="resolvers" ref="cacheRegionResolverList"/>
+    </bean>
+
 
 </beans>

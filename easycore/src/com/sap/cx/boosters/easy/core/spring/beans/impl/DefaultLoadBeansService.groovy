@@ -159,8 +159,9 @@ class DefaultLoadBeansService implements LoadBeansService {
         if (!cache.containsKey(alias)) {
             //For the bean itself
             def dependentBeansProperties = getDependentBeansProperties(beanFactory, beanName)
-
-            cache.put(alias, dependentBeansProperties)
+            if (!dependentBeansProperties.isEmpty()) {
+                cache.put(alias, dependentBeansProperties)
+            }
         }
     }
 
@@ -197,6 +198,7 @@ class DefaultLoadBeansService implements LoadBeansService {
         injectBeanToDependentBeansProperty(beanFactory, alias, bean)
     }
 
+    @Override
     void injectBeanToDependentBeansProperty(DefaultListableBeanFactory beanFactory, String alias, Object bean) {
         def dependentBeansProperties = getCache(beanFactory).get(alias)
 
@@ -316,15 +318,15 @@ class DefaultLoadBeansService implements LoadBeansService {
     @Override
     Map<String, WebApplicationContext> getSpringWebContexts() {
 
-        var springWebContextMap = [:] as Map<String,WebApplicationContext>
+        var springWebContextMap = [:] as Map<String, WebApplicationContext>
         webApplicationContexts.values().forEach(context -> {
-            springWebContextMap.put(context.applicationName,context)
-            context.servletContext.attributeNames.each{ attributeName ->
+            springWebContextMap.put(context.applicationName, context)
+            context.servletContext.attributeNames.each { attributeName ->
                 if (attributeName.startsWith(FrameworkServlet.SERVLET_CONTEXT_PREFIX)) {
                     var value = context.getServletContext().getAttribute(attributeName)
                     if (value instanceof WebApplicationContext) {
                         var key = "${context.applicationName}/${attributeName.drop(DispatcherServlet.WEB_APPLICATION_CONTEXT_ATTRIBUTE.length())}".toString()
-                        springWebContextMap.put(key,value)
+                        springWebContextMap.put(key, value)
                     }
                 }
             }
