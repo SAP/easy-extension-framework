@@ -16,6 +16,8 @@ interface LoadBeansService {
 
     void injectBeanToDependentBeansProperty(DefaultListableBeanFactory beanFactory, String alias)
 
+    void injectBeanToDependentBeansProperty(DefaultListableBeanFactory beanFactory, String alias, Object bean)
+
     Map<ClassLoader, WebApplicationContext> getWebApplicationContexts()
 
     WebApplicationContext getWebApplicationContext(String name)
