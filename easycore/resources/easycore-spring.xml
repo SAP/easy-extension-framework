@@ -830,4 +830,7 @@
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
+    <alias name="defaultEasyAoPRegistrar" alias="easyAoPRegistrar" />
+    <bean id="defaultEasyAoPRegistrar" class="com.sap.cx.boosters.easy.core.aop.impl.DefaultEasyAoPRegistrar"/>
+
 </beans>
