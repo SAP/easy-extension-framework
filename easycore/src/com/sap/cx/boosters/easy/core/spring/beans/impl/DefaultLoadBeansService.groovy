@@ -2,6 +2,7 @@ package com.sap.cx.boosters.easy.core.spring.beans.impl
 
 import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.BeanIsAbstractException
 import org.springframework.beans.factory.NoSuchBeanDefinitionException
 import org.springframework.beans.factory.config.BeanDefinitionHolder
 import org.springframework.beans.factory.config.RuntimeBeanReference
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.support.DefaultListableBeanFactory
 import org.springframework.beans.factory.support.ManagedList
 import org.springframework.beans.factory.support.ManagedMap
 import org.springframework.util.ReflectionUtils
+import org.springframework.web.context.ContextLoader
 import org.springframework.web.context.WebApplicationContext
 import org.springframework.web.servlet.DispatcherServlet
 import org.springframework.web.servlet.FrameworkServlet
@@ -174,8 +176,12 @@ class DefaultLoadBeansService implements LoadBeansService {
     void backupBeanValue(DefaultListableBeanFactory beanFactory, String beanName) {
         //TODO We should have a tree to manage versioning and rollback to previous version
         if (!backupBeans.containsKey(beanName)) {
-            def bean = beanFactory.getBean(beanName)
-            backupBeans.put(beanName, bean)
+            try {
+                def bean = beanFactory.getBean(beanName)
+                backupBeans.put(beanName, bean)
+            } catch (BeanIsAbstractException ignored) {
+                // Ignore backup for abstract bean as those are just the templates and not instantiated beans
+            }
         }
     }
 
@@ -194,8 +200,12 @@ class DefaultLoadBeansService implements LoadBeansService {
 
     @Override
     void injectBeanToDependentBeansProperty(DefaultListableBeanFactory beanFactory, String alias) {
-        def bean = beanFactory.getBean(alias)
-        injectBeanToDependentBeansProperty(beanFactory, alias, bean)
+        try {
+            def bean = beanFactory.getBean(alias)
+            injectBeanToDependentBeansProperty(beanFactory, alias, bean)
+        } catch (BeanIsAbstractException ignored) {
+            // Ignore injection for abstract bean as those are just the templates and not instantiated beans
+        }
     }
 
     @Override
@@ -296,7 +306,7 @@ class DefaultLoadBeansService implements LoadBeansService {
      */
     @Override
     Map<ClassLoader, WebApplicationContext> getWebApplicationContexts() {
-        org.springframework.web.context.ContextLoader.currentContextPerThread
+        ContextLoader.currentContextPerThread
     }
 
     /**

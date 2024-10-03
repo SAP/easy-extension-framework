@@ -15,6 +15,20 @@ class EasyBeanDefinitionReadersDSL {
     private static final Logger LOG = LoggerFactory.getLogger(EasyBeanDefinitionReadersDSL)
 
     /**
+     * Reads beans definition to add to spring global context
+     *
+     * @param closure the closure
+     */
+    static void easyGlobalBeans(@DelegatesTo(BeanDefinitionReaderDSL) Closure closure) {
+        def context = Registry.singletonGlobalApplicationContext as ConfigurableApplicationContext
+        def bdrWrapper = new BeanDefinitionReaderDSL(context)
+        closure.delegate = bdrWrapper
+        closure.resolveStrategy = Closure.DELEGATE_FIRST
+        closure.call()
+        bdrWrapper.reader.finalizeDeferredProperties()
+    }
+
+    /**
      * Reads beans definition to add to spring core context
      *
      * @param closure the closure
