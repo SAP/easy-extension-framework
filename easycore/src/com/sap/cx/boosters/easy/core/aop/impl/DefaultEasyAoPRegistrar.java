@@ -22,8 +22,7 @@ public class DefaultEasyAoPRegistrar implements EasyAoPRegistrar {
         AspectJExpressionPointcut pointcut = new AspectJExpressionPointcut();
         pointcut.setExpression(expression);
         PointcutAdvisor advisor = new DefaultPointcutAdvisor(pointcut, advice);
-
-        proxyFactory.addAdvisor(advisor);
+        proxyFactory.addAdvisor(0, advisor);
 
         var proxyBean = proxyFactory.getProxy();
 
