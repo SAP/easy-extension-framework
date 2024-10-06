@@ -20,5 +20,11 @@
         <constructor-arg name="resolvers" ref="cacheRegionResolverList"/>
     </bean>
 
+    <bean id="easyCacheRegionProvider" class="com.sap.cx.boosters.easy.core.regioncache.EasyCacheRegionProvider" lazy-init="true" parent="defaultCacheRegionProvider">
+        <constructor-arg name="cacheRegionsHolder" ref="cacheRegionsHolder" />
+    </bean>
+
+    <alias alias="cacheRegionProvider" name="easyCacheRegionProvider" />
+    <alias alias="CacheRegionProvider" name="easyCacheRegionProvider" />
 
 </beans>
