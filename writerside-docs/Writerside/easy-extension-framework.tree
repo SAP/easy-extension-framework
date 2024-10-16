@@ -53,6 +53,7 @@
                 <toc-element topic="validation-of-easy-event.md"/>
             </toc-element>
             <toc-element topic="easy-cron-job.md"/>
+            <toc-element topic="easy-aop.md"/>
         </toc-element>
         <toc-element topic="easy-rest.md">
             <toc-element topic="easy-rest-occ.md"/>
