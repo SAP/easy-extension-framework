@@ -16,7 +16,7 @@
            http://www.springframework.org/schema/task
            http://www.springframework.org/schema/task/spring-task.xsd">
 
-    <aop:aspectj-autoproxy proxy-target-class="true"/>
+    <aop:aspectj-autoproxy/>
 
     <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup">
         <property name="easyAzureBlobStorageSynchronizer" ref="easyAzureBlobStorageSynchronizer"/>
@@ -830,7 +830,15 @@
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
-    <alias name="defaultEasyAoPRegistrar" alias="easyAoPRegistrar" />
-    <bean id="defaultEasyAoPRegistrar" class="com.sap.cx.boosters.easy.core.aop.impl.DefaultEasyAoPRegistrar"/>
+    <alias name="defaultEasyAdvice" alias="easyAdvice"/>
+    <bean id="defaultEasyAdvice" class="com.sap.cx.boosters.easy.core.aop.advice.impl.DefaultEasyAdvice"/>
+
+    <bean id="easyDynamicMatcherPointcut" class="com.sap.cx.boosters.easy.core.aop.advisor.EasyDynamicMatcherPointcut">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
+    <aop:config>
+        <aop:advisor pointcut-ref="easyDynamicMatcherPointcut" advice-ref="easyAdvice"/>
+    </aop:config>
 
 </beans>
