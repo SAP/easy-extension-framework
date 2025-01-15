@@ -3,8 +3,12 @@ package com.sap.cx.boosters.easy.core.spring.beans.dsl
 import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
 import com.sap.cx.boosters.easy.core.spring.beans.reader.impl.EasyBeanDefinitionReader
 import de.hybris.platform.core.Registry
+import de.hybris.platform.servicelayer.config.ConfigurationService
+import de.hybris.platform.servicelayer.session.SessionService
+import de.hybris.platform.util.Config
 import groovy.transform.stc.ClosureParams
 import groovy.transform.stc.SimpleType
+import org.apache.commons.lang3.StringUtils
 import org.springframework.beans.factory.config.ConfigurableBeanFactory
 import org.springframework.beans.factory.config.RuntimeBeanReference
 import org.springframework.beans.factory.groovy.GroovyBeanDefinitionReader
@@ -30,14 +34,23 @@ class BeanDefinitionReaderDSL {
 
     BeanDefinitionRegistry registry
 
-    BeanDefinitionReaderDSL(ConfigurableApplicationContext context) {
+    SessionService sessionService
+
+    ConfigurationService configurationService
+
+    boolean webContext
+
+    BeanDefinitionReaderDSL(ConfigurableApplicationContext context, boolean webContext=false) {
         this.context = context
         this.beanFactory = context.beanFactory
         this.reader = new EasyBeanDefinitionReader(
-                (DefaultListableBeanFactory) context.getBeanFactory(),
-                (LoadBeansService)Registry.getCoreApplicationContext().getBean('loadBeansService')
+                context.getBeanFactory() as DefaultListableBeanFactory,
+                context.getBean('loadBeansService') as LoadBeansService
         )
+        this.sessionService = context.getBean('sessionService') as SessionService
+        this.configurationService = context.getBean('configurationService') as ConfigurationService
         this.registry = reader.registry
+        this.webContext = webContext
     }
 
     GroovyBeanDefinitionReader beans(Closure<?> closure) {
@@ -45,7 +58,7 @@ class BeanDefinitionReaderDSL {
     }
 
     RuntimeBeanReference ref(String beanName) {
-        reader.invokeMethod('ref',beanName)
+        reader.invokeMethod('ref', beanName)
     }
 
     // new bean definitions
@@ -72,7 +85,7 @@ class BeanDefinitionReaderDSL {
             args << beanDefinition
         }
         // reader.invokeBeanDefiningMethod(name,args.toArray())
-        reader.invokeMethod('invokeBeanDefiningMethod',args.toArray())
+        reader.invokeMethod('invokeBeanDefiningMethod', args.toArray())
     }
 
     GroovyBeanDefinitionWrapper bean(String name, String beanClassName, @ClosureParams(value = SimpleType, options = 'com.sap.cx.boosters.easy.core.spring.beans.dsl.GroovyBeanDefinitionWrapperDSL') Closure beanDefinition = null) {
@@ -83,13 +96,28 @@ class BeanDefinitionReaderDSL {
             args << beanDefinition
         }
         // reader.invokeBeanDefiningMethod(name,args.toArray())
-        reader.invokeMethod('invokeBeanDefiningMethod',args.toArray())
+        reader.invokeMethod('invokeBeanDefiningMethod', args.toArray())
     }
 
     // org.springframework.core.AliasRegistry
 
     void registerAlias(String name, String alias) {
         reader.registerAlias(name, alias)
+
+        def extensionId = sessionService.getAttribute('extensionId')
+        def includedWebContextsForExtensionString = configurationService.getConfiguration().getString("easy.core.beans.inject.${extensionId}.applicationcontext.include.list", configurationService.getConfiguration().getString('easy.core.beans.inject.default.applicationcontext.include.list'))
+        if(StringUtils.isNotEmpty(includedWebContextsForExtensionString)){
+            def includedWebContextsForExtensions = includedWebContextsForExtensionString.split(',')
+            def loadBeansService = ((EasyBeanDefinitionReader)reader).loadBeansService
+            includedWebContextsForExtensions.each {
+                def webAppCtx = loadBeansService.getWebApplicationContext(it) as ConfigurableApplicationContext
+                def webBeanDefReader = new EasyBeanDefinitionReader(
+                        webAppCtx.getBeanFactory() as DefaultListableBeanFactory,
+                        loadBeansService
+                )
+                webBeanDefReader.registerAlias(name, alias)
+            }
+        }
     }
 
     void removeAlias(String alias) {
@@ -113,7 +141,7 @@ class BeanDefinitionReaderDSL {
     }
 
     def methodMissing(String name, def args) {
-        return reader.invokeMethod(name,args)
+        return reader.invokeMethod(name, args)
     }
 
 }

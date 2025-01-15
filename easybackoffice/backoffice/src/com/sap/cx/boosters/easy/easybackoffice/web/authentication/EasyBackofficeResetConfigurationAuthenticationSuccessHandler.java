@@ -69,8 +69,6 @@ public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extend
     /**
      * Gets user claims.
      *
-     * @param employeeModel the employee model
-     *
      * @return the user claims
      */
 	 protected Map<String, String> getUserClaims()
