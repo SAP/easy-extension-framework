@@ -305,6 +305,7 @@
         <property name="easyLogger" ref="easyLogger"/>
         <property name="progressWeightage" value="1"/>
         <property name="modelService" ref="modelService"/>
+        <property name="sessionService" ref="sessionService" />
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTaskProcessor"
