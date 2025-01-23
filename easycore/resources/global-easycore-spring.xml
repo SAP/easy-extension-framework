@@ -27,4 +27,13 @@
     <alias alias="cacheRegionProvider" name="easyCacheRegionProvider" />
     <alias alias="CacheRegionProvider" name="easyCacheRegionProvider" />
 
+    <alias name="defaultLoadBeansService" alias="loadBeansService"/>
+    <bean id="defaultLoadBeansService" class="com.sap.cx.boosters.easy.core.spring.beans.impl.DefaultLoadBeansService"/>
+
+    <alias name="defaultEasyBeanDefinitionReaderFactory" alias="easyBeanDefinitionReaderFactory"/>
+    <bean id="defaultEasyBeanDefinitionReaderFactory"
+          class="com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DefaultEasyBeanDefinitionReaderFactory">
+        <property name="loadBeansService" ref="loadBeansService"/>
+    </bean>
+
 </beans>
