@@ -2,10 +2,7 @@ package com.sap.cx.boosters.easy.core.spring.beans.dsl
 
 import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
 import com.sap.cx.boosters.easy.core.spring.beans.reader.impl.EasyBeanDefinitionReader
-import de.hybris.platform.core.Registry
 import de.hybris.platform.servicelayer.config.ConfigurationService
-import de.hybris.platform.servicelayer.session.SessionService
-import de.hybris.platform.util.Config
 import groovy.transform.stc.ClosureParams
 import groovy.transform.stc.SimpleType
 import org.apache.commons.lang3.StringUtils
@@ -34,21 +31,15 @@ class BeanDefinitionReaderDSL {
 
     BeanDefinitionRegistry registry
 
-    SessionService sessionService
-
-    ConfigurationService configurationService
-
     boolean webContext
 
-    BeanDefinitionReaderDSL(ConfigurableApplicationContext context, boolean webContext=false) {
+    BeanDefinitionReaderDSL(ConfigurableApplicationContext context, boolean webContext = false) {
         this.context = context
         this.beanFactory = context.beanFactory
         this.reader = new EasyBeanDefinitionReader(
                 context.getBeanFactory() as DefaultListableBeanFactory,
                 context.getBean('loadBeansService') as LoadBeansService
         )
-        this.sessionService = context.getBean('sessionService') as SessionService
-        this.configurationService = context.getBean('configurationService') as ConfigurationService
         this.registry = reader.registry
         this.webContext = webContext
     }
@@ -104,11 +95,12 @@ class BeanDefinitionReaderDSL {
     void registerAlias(String name, String alias) {
         reader.registerAlias(name, alias)
 
-        def extensionId = sessionService.getAttribute('extensionId')
+        def extensionId = context.getBean('sessionService').getAttribute('extensionId')
+        def configurationService = context.getBean('configurationService') as ConfigurationService
         def includedWebContextsForExtensionString = configurationService.getConfiguration().getString("easy.core.beans.inject.${extensionId}.applicationcontext.include.list", configurationService.getConfiguration().getString('easy.core.beans.inject.default.applicationcontext.include.list'))
-        if(StringUtils.isNotEmpty(includedWebContextsForExtensionString)){
+        if (StringUtils.isNotEmpty(includedWebContextsForExtensionString)) {
             def includedWebContextsForExtensions = includedWebContextsForExtensionString.split(',')
-            def loadBeansService = ((EasyBeanDefinitionReader)reader).loadBeansService
+            def loadBeansService = ((EasyBeanDefinitionReader) reader).loadBeansService
             includedWebContextsForExtensions.each {
                 def webAppCtx = loadBeansService.getWebApplicationContext(it) as ConfigurableApplicationContext
                 def webBeanDefReader = new EasyBeanDefinitionReader(
