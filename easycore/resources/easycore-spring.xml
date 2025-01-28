@@ -798,8 +798,6 @@
 
     <bean id="catalogEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.CatalogEasyConfigurationSchemaProvider">
         <property name="catalogService" ref="catalogService"/>
-        <property name="userService" ref="userService"/>
-        <property name="sessionService" ref="sessionService" />
     </bean>
     <bean id="classificationCatalogEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.ClassificationCatalogEasyConfigurationSchemaProvider" parent="catalogEasyConfigurationSchemaProvider"/>
 
