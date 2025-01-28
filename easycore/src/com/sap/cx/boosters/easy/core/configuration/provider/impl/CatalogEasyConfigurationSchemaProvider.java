@@ -17,20 +17,10 @@ public class CatalogEasyConfigurationSchemaProvider implements EasyConfiguration
 
     private CatalogService catalogService;
 
-    private SessionService sessionService;
-
-    private UserService userService;
-
     @Override
     public Map<String, String> getVariables() {
 
-        Collection<CatalogModel> catalogs = sessionService.executeInLocalView(new SessionExecutionBody() {
-            @Override
-            public Object execute() {
-
-                return catalogService.getAllCatalogsOfType(CatalogModel.class);
-            }
-        }, userService.getAdminUser());
+        Collection<CatalogModel> catalogs = catalogService.getAllCatalogsOfType(CatalogModel.class);
 
         StringBuilder catalogIds = new StringBuilder();
         StringBuilder catalogNames = new StringBuilder();
@@ -63,13 +53,5 @@ public class CatalogEasyConfigurationSchemaProvider implements EasyConfiguration
 
     public void setCatalogService(CatalogService catalogService) {
         this.catalogService = catalogService;
-    }
-
-    public void setUserService(UserService userService) {
-        this.userService = userService;
-    }
-
-    public void setSessionService(SessionService sessionService) {
-        this.sessionService = sessionService;
     }
 }
