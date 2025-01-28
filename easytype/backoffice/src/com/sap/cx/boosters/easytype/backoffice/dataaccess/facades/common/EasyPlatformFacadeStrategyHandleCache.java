@@ -13,7 +13,7 @@ public class EasyPlatformFacadeStrategyHandleCache extends PlatformFacadeStrateg
 
     @Override
     public synchronized boolean canHandle(String typeCode) {
-        if (easyTypesRegistry.getEasyTypes().containsValue(typeCode)) {
+        if (null != typeCode && easyTypesRegistry.getEasyTypes().containsValue(typeCode)) {
             return true;
         } else {
             return super.canHandle(typeCode);
