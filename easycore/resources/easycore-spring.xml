@@ -372,7 +372,7 @@
         <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
         <property name="forwardSyncNodeTypes">
             <util:list value-type="java.lang.String">
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </util:list>
         </property>
@@ -609,7 +609,7 @@
         <property name="applicableForLocalRepository" value="false"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </list>
         </property>
@@ -650,7 +650,7 @@
         <property name="applicableForUnInstallation" value="true"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </list>
         </property>
@@ -683,7 +683,7 @@
         <property name="applicableForUnInstallation" value="true"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </list>
         </property>
