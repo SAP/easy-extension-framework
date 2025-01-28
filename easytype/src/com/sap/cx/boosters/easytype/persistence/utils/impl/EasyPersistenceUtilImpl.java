@@ -180,7 +180,6 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
 
     @Override
     public JdbcType getColumnTypeForPersistenceType(String persistenceType) {
-
         return getJdbcProvider().getMapping(persistenceType);
     }
 
@@ -334,9 +333,9 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
         } else if (attributeType instanceof CollectionTypeModel) {
             persistenceType = HYBRIS_COMMA_SEPARATED_PKS;
         } else if (attributeType instanceof MapTypeModel mapType) {
-            if(StringUtils.equals(mapType.getArgumentType().getCode(), LanguageModel._TYPECODE)){
+            if (StringUtils.equals(mapType.getArgumentType().getCode(), LanguageModel._TYPECODE)) {
                 return getPersistenceTypeForAttribute(((MapTypeModel) attributeType).getReturntype());
-            }else{
+            } else {
                 persistenceType = JAVA_IO_SERIALIZABLE;
             }
         } else {

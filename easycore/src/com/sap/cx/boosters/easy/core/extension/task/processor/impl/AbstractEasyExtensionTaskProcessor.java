@@ -13,6 +13,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.servicelayer.model.ModelService;
+import de.hybris.platform.servicelayer.session.SessionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,6 +37,8 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
 
     private ModelService modelService;
 
+    private SessionService sessionService;
+
     private int progressWeightage = 1;
 
     private Logger getLogger() {
@@ -48,13 +51,15 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
         validateParameterNotNull(task.getType(), "task type can not be null");
         validateParameterNotNull(task.getLocalEvent(), "task event can not be null");
         validateParameterNotNull(task.getLocalEvent().getGlobalEvent(), "task global event can not be null");
-        validateParameterNotNull(task.getLocalEvent().getGlobalEvent().getExtension(), "task extension can not be null");
+        var extensionId = task.getLocalEvent().getGlobalEvent().getExtension();
+        validateParameterNotNull(extensionId, "task extension can not be null");
         task.setStartTime(new Date());
         EasyEventStatusType status = EasyEventStatusType.RUNNING;
         task.setStatus(status);
         getModelService().save(task);
         getEasyLogger().logStart(task.getLocalEvent(), task.getType());
         try {
+            sessionService.setAttribute("extensionId", extensionId);
             getModelService().refresh(task);
             this.processTask(task);
             status = EasyEventStatusType.SUCCESS;
@@ -63,6 +68,7 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
             getEasyLogger().logError(task.getLocalEvent(), task.getType(), exception);
             status = EasyEventStatusType.FAILED;
         } finally {
+            sessionService.removeAttribute("extensionId");
             getEasyLogger().logEnd(task.getLocalEvent(), task.getType());
             getModelService().refresh(task);
             status = task.getStatus() == EasyEventStatusType.WARNING ? EasyEventStatusType.WARNING : status;
@@ -140,4 +146,7 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
         this.modelService = modelService;
     }
 
+    public void setSessionService(SessionService sessionService) {
+        this.sessionService = sessionService;
+    }
 }

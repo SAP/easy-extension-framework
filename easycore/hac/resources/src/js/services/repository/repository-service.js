@@ -7,7 +7,7 @@ export default class RepositoryService {
 
   async getRepositories(context, headers) {
     const url = `${context}/easyhac/repositories/list`;
-    return await this.easyHacApiService.get(url, headers);
+    return this.easyHacApiService.get(url, headers);
   }
 
   updateRepository(repositoryCode, context, headers) {

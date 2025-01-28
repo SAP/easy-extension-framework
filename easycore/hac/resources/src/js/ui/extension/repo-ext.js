@@ -105,7 +105,7 @@ class RepoExt extends LitElement {
             console.debug(this.extensions);
         }).catch((error) => {
             console.error(`Error occurred while retrieving extensions for repository '${this.repoCode}'.`, error);
-            hac.global.error(error);
+            hac.global.error(error.response.message);
         }).finally(() => {
             if (this.busy && !this.hasExtensionsWithRunningEvents()) {
                 hac.global.notify('Event processed. Please refer to logs for more details.');
@@ -331,7 +331,7 @@ class RepoExt extends LitElement {
             console.debug(`Perform action triggered for event type: ${eventType}`);
         }).catch((error) => {
             console.log(error);
-            hac.global.error(error);
+            hac.global.error(error.response.message);
         }).finally(() => {
             this.getExtensions();
             this.busy = false;
@@ -356,7 +356,6 @@ class RepoExt extends LitElement {
     openInstallDialog(event) {
         const button = event.target;
         const configurationSchema = button.getAttribute('data-configuration-schema');
-
         if (configurationSchema) {
             const eventType = button.getAttribute('data-eventType');
             const extensionId = button.getAttribute('data-extensionId');

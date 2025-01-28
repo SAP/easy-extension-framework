@@ -3,6 +3,8 @@ package com.sap.cx.boosters.easy.core.spring.beans.dsl
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException
 import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
 import de.hybris.platform.core.Registry
+import de.hybris.platform.util.Config
+import org.apache.commons.lang3.StringUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.context.ConfigurableApplicationContext
@@ -15,12 +17,26 @@ class EasyBeanDefinitionReadersDSL {
     private static final Logger LOG = LoggerFactory.getLogger(EasyBeanDefinitionReadersDSL)
 
     /**
+     * Reads beans definition to add to spring global context
+     *
+     * @param closure the closure
+     */
+    static void easyGlobalBeans(@DelegatesTo(BeanDefinitionReaderDSL) Closure closure) {
+        def context = Registry.singletonGlobalApplicationContext as ConfigurableApplicationContext
+        def bdrWrapper = new BeanDefinitionReaderDSL(context, false)
+        closure.delegate = bdrWrapper
+        closure.resolveStrategy = Closure.DELEGATE_FIRST
+        closure.call()
+        bdrWrapper.reader.finalizeDeferredProperties()
+    }
+
+    /**
      * Reads beans definition to add to spring core context
      *
      * @param closure the closure
      */
     static void easyCoreBeans(@DelegatesTo(BeanDefinitionReaderDSL) Closure closure) {
-        def bdrWrapper = new BeanDefinitionReaderDSL(Registry.applicationContext as ConfigurableApplicationContext)
+        def bdrWrapper = new BeanDefinitionReaderDSL(Registry.applicationContext as ConfigurableApplicationContext, false)
         closure.delegate = bdrWrapper
         closure.resolveStrategy = Closure.DELEGATE_FIRST
         closure.call()
@@ -36,7 +52,7 @@ class EasyBeanDefinitionReadersDSL {
         def loadBeansService = Registry.coreApplicationContext.getBean('loadBeansService') as LoadBeansService
         def contexts = loadBeansService.getSpringWebContexts()
         if (contexts && contexts.containsKey(context)) {
-            def bdrWrapper = new BeanDefinitionReaderDSL(contexts.get(context) as ConfigurableApplicationContext)
+            def bdrWrapper = new BeanDefinitionReaderDSL(contexts.get(context) as ConfigurableApplicationContext, true)
             closure.delegate = bdrWrapper
             closure.resolveStrategy = Closure.DELEGATE_FIRST
             closure.call()

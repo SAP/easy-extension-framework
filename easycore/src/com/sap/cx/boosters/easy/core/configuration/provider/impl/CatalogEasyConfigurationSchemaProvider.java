@@ -5,6 +5,9 @@ import de.hybris.platform.catalog.CatalogService;
 import de.hybris.platform.catalog.model.CatalogModel;
 import de.hybris.platform.catalog.model.classification.ClassificationSystemModel;
 import de.hybris.platform.cms2.model.contents.ContentCatalogModel;
+import de.hybris.platform.servicelayer.session.SessionExecutionBody;
+import de.hybris.platform.servicelayer.session.SessionService;
+import de.hybris.platform.servicelayer.user.UserService;
 
 import java.util.Collection;
 import java.util.HashMap;

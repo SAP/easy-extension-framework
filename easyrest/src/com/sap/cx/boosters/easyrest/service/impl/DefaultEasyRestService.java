@@ -203,7 +203,7 @@ public class DefaultEasyRestService implements EasyRestService {
 
         var easyRestResponse = new EasyRestResponse();
         easyRestResponse.setResponseCode((Integer) response.get(RESPONSE_CODE));
-        easyRestResponse.setBody((String) response.get("body"));
+        easyRestResponse.setBody(response.get("body"));
         easyRestResponse.setHeaders((Map<String, String>) response.get("headers"));
         easyRestResponse.setStream((InputStream) response.get("stream"));
 

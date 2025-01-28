@@ -56,9 +56,9 @@
           parent="abstractEasyExtensionTaskConfigurer">
         <property name="taskType"
                   value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).BACKOFFICECONFIGUPDATE }"/>
-        <property name="applicableForStartup" value="false"/>
+        <property name="applicableForStartup" value="true"/>
         <property name="applicableForInstallation" value="true"/>
-        <property name="applicableForReInstallation" value="false"/>
+        <property name="applicableForReInstallation" value="true"/>
         <property name="applicableForUnInstallation" value="false"/>
         <property name="configurationService" ref="configurationService" />
     </bean>
@@ -82,6 +82,10 @@
     <bean depends-on="easyExtensionUnInstallationTaskConfigurers" parent="listMergeDirective">
         <property name="add" ref="easyBackofficeConfigUninstallExtensionTaskConfigurer"/>
         <property name="beforeBeanNames" ref="beforeBeansForBackofficeUninstallTask"/>
+    </bean>
+
+    <bean depends-on="easyExtensionReInstallationTaskConfigurers" parent="listMergeDirective">
+        <property name="add" ref="easyBackofficeConfigUpdateExtensionTaskConfigurer"/>
     </bean>
 
     <alias name="defaultEasyBackofficeService" alias="easyBackofficeService"/>

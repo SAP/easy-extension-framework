@@ -182,6 +182,7 @@
         <property name="configurationService" ref="configurationService"/>
         <property name="easyTypeInstallationDAO" ref="easyTypeInstallationDAO"/>
         <property name="tenant" ref="tenantFactory"/>
+        <property name="eventService" ref="eventService"/>
     </bean>
 
     <alias name="easyPersistenceUtilImpl" alias="easyPersistenceUtil"/>
@@ -230,5 +231,11 @@
         <value>aCLTS</value>
         <value>propTS</value>
     </util:list>
+
+    <bean id="easyClearComposedTypeEventListener"
+          class="com.sap.cx.boosters.easytype.event.listener.EasyClearComposedTypeEventListener"
+          parent="abstractEventListener">
+        <property name="typeService" ref="typeService"/>
+    </bean>
 
 </beans>

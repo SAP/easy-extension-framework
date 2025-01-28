@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easytype.persistence.impl;
 
 import static org.springframework.util.ReflectionUtils.findField;
 
+import com.sap.cx.boosters.easytype.event.EasyClearComposedTypeEvent;
 import de.hybris.platform.core.ItemDeployment;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
@@ -15,6 +16,7 @@ import de.hybris.platform.persistence.property.internal.LoadDeploymentInfoResult
 import de.hybris.platform.persistence.property.loader.BatchTypeInfoMapLoader;
 import de.hybris.platform.regioncache.region.CacheRegion;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
 
@@ -49,6 +51,8 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 	private ConfigurationService configurationService;
 
 	private EasyTypeInstallationDAO easyTypeInstallationDAO;
+
+	private EventService eventService;
 
 	private Tenant tenant;
 
@@ -235,6 +239,10 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 	public void clearComposedType(String typeCode)
 	{
 		Registry.getPersistenceManager().clearComposedType(typeService.getTypeForCode(typeCode).getPk(), typeCode);
+		var event = new EasyClearComposedTypeEvent();
+		event.setLocalNodeOnly(false);
+		event.setTypeCode(typeCode);
+		this.eventService.publishEvent(event);
 	}
 
 	/**
@@ -318,5 +326,9 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 	public void setConfigurationService(ConfigurationService configurationService)
 	{
 		this.configurationService = configurationService;
+	}
+
+	public void setEventService(EventService eventService) {
+		this.eventService = eventService;
 	}
 }

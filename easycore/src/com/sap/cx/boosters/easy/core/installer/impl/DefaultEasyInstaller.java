@@ -13,6 +13,7 @@ import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import org.apache.commons.collections4.MapUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -70,6 +71,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
+    public String install(String repositoryCode, String extensionId) throws EasyCoreException {
+        return install(repositoryCode, extensionId, null, true);
+    }
+
+    @Override
     public String install(String repositoryCode, String extensionId, Map<String, Object> configuration) throws EasyCoreException {
         return install(repositoryCode, extensionId, configuration, true);
     }
@@ -79,8 +85,10 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
         EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
         LOG.debug("extension {} - installed? {} - configuration {}", extension.getId(), extension.getInstalled(), configuration);
-        easyExtensionService.saveExtensionConfiguration(extension, configuration);
 
+        if(MapUtils.isNotEmpty(configuration)) {
+            easyExtensionService.saveExtensionConfiguration(extension, configuration);
+        }
         EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION);
 
         LOG.debug("Submitting install extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);

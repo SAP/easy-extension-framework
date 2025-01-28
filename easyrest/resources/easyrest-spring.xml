@@ -18,14 +18,14 @@
 	<context:annotation-config/>
 
 	<context:component-scan base-package="com.sap.cx.boosters.easyrest" scope-resolver="de.hybris.platform.spring.IgnoreTenantScopeMetadataResolver" />
-	
+
 	<bean id="easyRestExecutionCacheManager" class="com.sap.cx.boosters.easyrest.cache.EasyRestExecutionCacheManager"/>
 
     <bean id="easyRestService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestService"/>
 
     <bean id="easyRestServiceScriptController" class="com.sap.cx.boosters.easyrest.controller.impl.EasyRestServiceScriptController">
     </bean>
-    
+
 	<bean id="easyRestRequestDataFormatTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestRequestDataFormatTextHandler"/>
 	<bean id="easyRestResponseContentTypeTextHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestResponseContentTypeTextHandler"/>
 	<bean id="easyRestResponseCacheControlConfigurationHandler" class="com.sap.cx.boosters.easyrest.attributehandlers.EasyRestResponseCacheControlConfigurationHandler"/>
@@ -34,11 +34,11 @@
 		<property name="interceptor" ref="easyRestValidateInterceptor"/>
 		<property name="typeCode" value="EasyRest"/>
 	</bean>
-					
+
 	<bean id="easyRestValidateInterceptor" class="com.sap.cx.boosters.easyrest.interceptor.EasyRestValidateInterceptor"/>
-	
+
 	<bean id="easyRestAfterSaveListener" class="com.sap.cx.boosters.easyrest.event.EasyRestAfterSaveListener" />
-	
+
 	<bean id="easyRestRequestToClearCacheEventListener" class="com.sap.cx.boosters.easyrest.event.EasyRestRequestToClearCacheEventListener" parent="abstractEventListener">
 		<property name="cacheRegionProvider" ref="cacheRegionProvider" />
 	</bean>
@@ -54,6 +54,16 @@
 	<bean id="defaultEasyRestServiceFilter" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestServiceContextPathFilter">
 		<constructor-arg value="${easyrest.webroot}"/>
 		<constructor-arg value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST}"/>
+	</bean>
+
+	<alias name="defaultEasyApiClientDao" alias="easyApiClientDao" />
+	<bean id="defaultEasyApiClientDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+		<constructor-arg value="#{ T(com.sap.cx.boosters.easyrest.model.EasyRestApiClientModel)._TYPECODE }"/>
+	</bean>
+
+	<alias name="defaultEasyApiKeyService" alias="easyApiKeyService" />
+	<bean id="defaultEasyApiKeyService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyApiKeyService">
+		<property name="userService" ref="userService" />
 	</bean>
 
 </beans>

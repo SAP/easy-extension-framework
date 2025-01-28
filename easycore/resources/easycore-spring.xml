@@ -4,14 +4,19 @@
   -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:aop="http://www.springframework.org/schema/aop"
        xmlns:util="http://www.springframework.org/schema/util"
        xmlns:task="http://www.springframework.org/schema/task"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
            http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/aop
+           http://www.springframework.org/schema/aop/spring-aop.xsd
 		   http://www.springframework.org/schema/util
            http://www.springframework.org/schema/util/spring-util.xsd
            http://www.springframework.org/schema/task
            http://www.springframework.org/schema/task/spring-task.xsd">
+
+    <aop:aspectj-autoproxy/>
 
     <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup">
         <property name="easyAzureBlobStorageSynchronizer" ref="easyAzureBlobStorageSynchronizer"/>
@@ -300,6 +305,7 @@
         <property name="easyLogger" ref="easyLogger"/>
         <property name="progressWeightage" value="1"/>
         <property name="modelService" ref="modelService"/>
+        <property name="sessionService" ref="sessionService" />
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTaskProcessor"
@@ -366,7 +372,7 @@
         <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
         <property name="forwardSyncNodeTypes">
             <util:list value-type="java.lang.String">
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </util:list>
         </property>
@@ -440,15 +446,6 @@
     <bean id="retentionItemsProviderFactory"
           class="com.sap.cx.boosters.easy.core.event.logger.maintenance.provider.EasyRetentionItemsProviderFactory">
         <property name="flexibleSearchService" ref="flexibleSearchService"/>
-    </bean>
-
-    <alias name="defaultLoadBeansService" alias="loadBeansService"/>
-    <bean id="defaultLoadBeansService" class="com.sap.cx.boosters.easy.core.spring.beans.impl.DefaultLoadBeansService"/>
-
-    <alias name="defaultEasyBeanDefinitionReaderFactory" alias="easyBeanDefinitionReaderFactory"/>
-    <bean id="defaultEasyBeanDefinitionReaderFactory"
-          class="com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DefaultEasyBeanDefinitionReaderFactory">
-        <property name="loadBeansService" ref="loadBeansService"/>
     </bean>
 
     <bean id="easyEventApplicableTasksHandler"
@@ -612,7 +609,7 @@
         <property name="applicableForLocalRepository" value="false"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </list>
         </property>
@@ -653,7 +650,7 @@
         <property name="applicableForUnInstallation" value="true"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </list>
         </property>
@@ -686,7 +683,7 @@
         <property name="applicableForUnInstallation" value="true"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </list>
         </property>
@@ -822,5 +819,16 @@
     <bean id="defaultEasyInstallerWizardService" class="com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstallerWizardService">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
+
+    <alias name="defaultEasyAdvice" alias="easyAdvice"/>
+    <bean id="defaultEasyAdvice" class="com.sap.cx.boosters.easy.core.aop.advice.impl.DefaultEasyAdvice"/>
+
+    <bean id="easyDynamicMatcherPointcut" class="com.sap.cx.boosters.easy.core.aop.advisor.EasyDynamicMatcherPointcut">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
+    <aop:config>
+        <aop:advisor pointcut-ref="easyDynamicMatcherPointcut" advice-ref="easyAdvice"/>
+    </aop:config>
 
 </beans>

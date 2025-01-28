@@ -20,15 +20,35 @@ env:
     # Replace HI with the ID of the instance in capital letters
     ARTIFACT: webHelpEASY-EXTENSION-FRAMEWORK2-all.zip
     # Writerside docker image version
-    DOCKER_VERSION: 232.10275
+    DOCKER_VERSION: 241.15989
 
 jobs:
     build:
         name: Build Documentation
         runs-on: ubuntu-latest
         steps:
+
+        - name: Checkout v0.3 branch
+          uses: actions/checkout@v4
+          with:
+            ref: v0.3
+
+        - name: Build Writerside docs using Docker for v0.3 branch
+          uses: JetBrains/writerside-github-action@v4
+          with:
+            instance: ${{ env.INSTANCE }}
+            artifact: ${{ env.ARTIFACT }}
+            docker-version: ${{ env.DOCKER_VERSION }}
+
+        - name: Move v0.3 artifact to documentation directory
+          run: |
+            ls -ltr
+            sudo chown -R runner:docker /home/runner/work/easy-extension-framework
+            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d /home/runner/work/easy-extension-framework/documentation/
+            rm -rf artifacts
+        
         - name: Checkout v0.2 branch
-          uses: actions/checkout@v3
+          uses: actions/checkout@v4
           with:
             ref: v0.2
 
@@ -43,12 +63,12 @@ jobs:
           run: |
             ls -ltr
             sudo chown -R runner:docker /home/runner/work/easy-extension-framework
-            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d /home/runner/work/easy-extension-framework/documentation/
+            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d /home/runner/work/easy-extension-framework/documentation/v0.2/
             rm -rf artifacts
 
 
         - name: Checkout main branch
-          uses: actions/checkout@v3
+          uses: actions/checkout@v4
           with:
             ref: main
             
@@ -70,11 +90,10 @@ jobs:
             zip -r documentation.zip /home/runner/work/easy-extension-framework/documentation
 
         - name: Upload documentation
-          uses: actions/upload-artifact@v3
+          uses: actions/upload-artifact@v4
           with:
             name: docs
-            path: |
-              documentation.zip
+            path: documentation.zip
             retention-days: 7
 
     deploy:
@@ -86,7 +105,7 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Download documentation
-              uses: actions/download-artifact@v3
+              uses: actions/download-artifact@v4
               with:
                 name: docs
 
@@ -97,13 +116,13 @@ jobs:
                 ls -ltr
 
             - name: Setup Pages
-              uses: actions/configure-pages@v2
+              uses: actions/configure-pages@v4.0.0
 
             - name: Upload artifact
-              uses: actions/upload-pages-artifact@v1
+              uses: actions/upload-pages-artifact@v3.0.1
               with:
                 path: dir/home/runner/work/easy-extension-framework/documentation
 
             - name: Deploy to GitHub Pages
               id: deployment
-              uses: actions/deploy-pages@v1
+              uses: actions/deploy-pages@v4.0.4
