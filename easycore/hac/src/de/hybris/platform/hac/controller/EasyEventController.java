@@ -4,6 +4,7 @@ import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,7 +32,7 @@ public class EasyEventController {
     @Resource
     private EasyLogger easyLogger;
 
-    @GetMapping({"/{code}"})
+    @GetMapping(path = {"/{code}"}, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<EasyEventLogData> getEventLogs(@PathVariable final String code) {
         LOG.debug("Retrieving the logs for event {}", code);
@@ -44,7 +45,7 @@ public class EasyEventController {
         return ResponseEntity.ok(eventData);
     }
 
-    @GetMapping({"/latest/extension/{id}/repository/{repoCode}"})
+    @GetMapping(path = {"/latest/extension/{id}/repository/{repoCode}"}, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<EasyEventLogData> getLatestEventDetailsForExtension(@PathVariable final String repoCode, @PathVariable final String id) {
         LOG.debug("Retrieving the logs of latest event for extension [{}:{}]", repoCode, id);
