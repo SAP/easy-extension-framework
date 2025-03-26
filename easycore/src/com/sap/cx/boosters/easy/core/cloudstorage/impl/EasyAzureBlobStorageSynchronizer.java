@@ -1,11 +1,12 @@
 package com.sap.cx.boosters.easy.core.cloudstorage.impl;
 
-import com.microsoft.azure.storage.CloudStorageAccount;
-import com.microsoft.azure.storage.StorageException;
-import com.microsoft.azure.storage.blob.*;
+import com.azure.storage.blob.BlobClient;
+import com.azure.storage.blob.BlobContainerClient;
+import com.azure.storage.blob.BlobServiceClient;
+import com.azure.storage.blob.BlobServiceClientBuilder;
+import com.azure.storage.blob.models.BlobItem;
 import com.sap.cx.boosters.easy.core.cloudstorage.CloudStorageSynchronizer;
 import de.hybris.platform.core.Registry;
-import de.hybris.platform.media.exceptions.MediaStoreException;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -17,7 +18,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Paths;
-import java.security.InvalidKeyException;
 
 public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronizer {
 
@@ -28,26 +28,27 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
     @Override
     public void synchronizeToBlobStorage(File source) {
         try {
-            CloudBlobContainer container = getCloudBlobContainer();
+            var containerClient = getContainerClient();
 
-            uploadDirectory(container, source.getAbsolutePath(), source.getAbsolutePath());
+            uploadDirectory(containerClient, source.getAbsolutePath(), source.getAbsolutePath());
 
-        } catch (IOException | URISyntaxException | InvalidKeyException | StorageException e) {
+        } catch (IOException | URISyntaxException e) {
             LOG.error("Synchronization to Azure blob storage failed for easy extensions...", e);
         }
     }
 
-    private static void uploadDirectory(CloudBlobContainer container, String directory, String baseDirectory) throws IOException, StorageException, URISyntaxException {
-        File dir = new File(directory);
-        File[] filesInDirectory = dir.listFiles();
-        if (null != filesInDirectory) {
+    private static void uploadDirectory(BlobContainerClient containerClient, String directory, String baseDirectory) throws IOException, URISyntaxException {
+        File[] filesInDirectory = new File(directory).listFiles();
+        if (filesInDirectory != null) {
             for (File file : filesInDirectory) {
                 if (file.isDirectory()) {
-                    uploadDirectory(container, file.getAbsolutePath(), baseDirectory);
+                    uploadDirectory(containerClient, file.getAbsolutePath(), baseDirectory);
                 } else {
-                    CloudBlockBlob blob = container.getBlockBlobReference(file.getAbsolutePath().substring(baseDirectory.length() + 1));
-                    if (!blob.exists()) {
-                        blob.upload(new FileInputStream(file), file.length());
+                    BlobClient blobClient = containerClient.getBlobClient(file.getAbsolutePath().substring(baseDirectory.length() + 1));
+                    if (!blobClient.exists()) {
+                        try (FileInputStream fis = new FileInputStream(file)) {
+                            blobClient.upload(fis, file.length());
+                        }
                     }
                 }
             }
@@ -55,81 +56,48 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
     }
 
     @Override
-    public void cleanUpEasyBlobContainer(){
-        try {
-            CloudBlobContainer container = getCloudBlobContainer();
-            boolean status = container.deleteIfExists();
-            LOG.info("Deleted the easy container from Azure blob storage? {}", status);
-        } catch (URISyntaxException | InvalidKeyException | StorageException e) {
-            LOG.error("Synchronization to Azure blob storage failed for easy extensions...", e);
-        }
+    public void cleanUpEasyBlobContainer() {
+        var container = getContainerClient();
+        boolean status = container.deleteIfExists();
+        LOG.info("Deleted the easy container from Azure blob storage? {}", status);
     }
 
     @Override
     public void synchronizeFromBlobStorage(File target) {
         try {
-            CloudBlobContainer container = getCloudBlobContainer();
+            var containerClient = getContainerClient();
 
-            synchronizeFromBlob(container, StringUtils.EMPTY, target.getAbsolutePath());
+            synchronizeFromBlob(containerClient, StringUtils.EMPTY, target.getAbsolutePath());
 
-        } catch (IOException | URISyntaxException | InvalidKeyException | StorageException e) {
+        } catch (Exception e) {
             LOG.error("Synchronization failed from Azure blob storage for easy extensions...", e);
         }
     }
 
-    private void synchronizeFromBlob(CloudBlobContainer container, String prefix, String targetPath) throws URISyntaxException, StorageException, IOException {
-        for (ListBlobItem blobItem : container.listBlobs(prefix)) {
-            String blobItemPath = blobItem.getUri().getPath();
-            String relativePath = blobItemPath.substring(blobItemPath.indexOf(container.getName()) + container.getName().length() + 1);
+    private void synchronizeFromBlob(BlobContainerClient container, String prefix, String targetPath) throws IOException {
+        for (BlobItem blobItem : container.listBlobsByHierarchy(prefix)) {
+            String relativePath = blobItem.getName().substring(container.getBlobContainerName().length() + 1);
             File file = Paths.get(targetPath, relativePath).toFile();
-            if (blobItem instanceof CloudBlobDirectory directory) {
-                String newPrefix = directory.getPrefix();
+            if (blobItem.isPrefix()) {
                 if (!file.exists()) {
-                    boolean directoriesCreated = file.mkdirs();
-                    LOG.debug("Created directories?. {}", directoriesCreated);
+                    LOG.debug("Created sub-directories?. {}", file.mkdirs());
                 }
-                synchronizeFromBlob(container, newPrefix, targetPath);
+                synchronizeFromBlob(container, blobItem.getName(), targetPath);
             } else {
-                CloudBlockBlob blob = container.getBlockBlobReference(relativePath);
-                boolean directoriesCreated = file.getParentFile().mkdirs();
-                LOG.debug("Created directories?. {}", directoriesCreated);
-                FileOutputStream stream = new FileOutputStream(file);
-                blob.download(stream);
-                stream.close();
+                BlobClient blobClient = container.getBlobClient(relativePath);
+                LOG.debug("Created directories?. {}", file.getParentFile().mkdirs());
+                try (FileOutputStream stream = new FileOutputStream(file)) {
+                    blobClient.downloadStream(stream);
+                }
             }
         }
     }
 
-    private CloudBlobContainer getCloudBlobContainer() throws URISyntaxException, InvalidKeyException, StorageException {
-        CloudStorageAccount account = CloudStorageAccount.parse(this.getConnectionString());
-        CloudBlobClient blobClient = account.createCloudBlobClient();
-
-        return createContainerIfNecessaryAndGet(blobClient, this.computeContainerAddress());
-    }
-
-    private CloudBlobContainer createContainerIfNecessaryAndGet(final CloudBlobClient blobClient,
-                                                                final String containerName)
-            throws StorageException {
-
-        final CloudBlobContainer container = getContainerReferenceByName(blobClient, containerName);
-        if (container.exists()) {
-            LoggerFactory.getLogger(this.getClass())
-                    .debug("Container '{}' exists already. No need to create it.", containerName);
-        } else {
-            LoggerFactory.getLogger(this.getClass()).info("Creating container '{}'.", containerName);
-            container.create();
-        }
-        return container;
-    }
-
-    private CloudBlobContainer getContainerReferenceByName(final CloudBlobClient blobClient, final String containerName)
-            throws StorageException {
-
-        try {
-            return blobClient.getContainerReference(containerName);
-        } catch (final URISyntaxException e) {
-            throw new MediaStoreException("Container name '" + containerName + "' is invalid.", e);
-        }
+    private BlobContainerClient getContainerClient() {
+        BlobServiceClient blobServiceClient = new BlobServiceClientBuilder().connectionString(getConnectionString()).buildClient();
+        BlobContainerClient containerClient = blobServiceClient.getBlobContainerClient(computeContainerAddress());
+        containerClient.createIfNotExists();
+        return containerClient;
     }
 
     public String computeContainerAddress() {
