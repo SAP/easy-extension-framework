@@ -7,14 +7,11 @@ import de.hybris.platform.regioncache.RegionRegistryAllocationStrategy;
 import de.hybris.platform.regioncache.region.CacheRegion;
 import de.hybris.platform.regioncache.region.RegionType;
 import de.hybris.platform.regioncache.region.impl.DefaultCacheRegionProvider;
-import org.apache.log4j.Logger;
 
 import javax.annotation.Resource;
 import java.util.*;
 
 public class EasyCacheRegionProvider extends DefaultCacheRegionProvider {
-
-    private static final Logger LOGGER = Logger.getLogger(DefaultCacheRegionProvider.class);
 
     private RegionRegistryAllocationStrategy regionRegistryAllocationStrategy;
 
@@ -30,82 +27,80 @@ public class EasyCacheRegionProvider extends DefaultCacheRegionProvider {
     }
 
     public void reloadCacheRegions() {
-        {
-            Collection<CacheRegion> cacheRegions = cacheRegionsHolder.getRegions();
-            if (cacheRegions == null || cacheRegions.isEmpty()) {
-                LOGGER.warn("No region definition found creating default region");
-                cacheRegions = createDefaultRegion();
-            }
+        Collection<CacheRegion> cacheRegions = Optional.ofNullable(cacheRegionsHolder.getRegions())
+                .orElseGet(this::createDefaultRegion);
 
-            final List<CacheRegion> allRegions_ = new ArrayList<>(5);
-            final Map<String, List<CacheRegion>> regionsSingletonCollections_ = new HashMap<>();
-            final Map<String, CacheRegion> manualRegions_ = new HashMap<>();
-            final List<CacheRegion> regularRegions_ = new ArrayList<>(5);
-            final Map<String, CacheRegion> allTypeRegions_ = new HashMap<>();
-            final List<CacheRegion> queryTypeRegions_ = new ArrayList<>(5);
+        final List<CacheRegion> reloadableRegions = new ArrayList<>(5);
+        final Map<String, List<CacheRegion>> reloadableRegionsSingletonCollections = new HashMap<>();
+        final Map<String, CacheRegion> reloadableManualRegions = new HashMap<>();
+        final List<CacheRegion> reloadableRegularRegions = new ArrayList<>(5);
+        final Map<String, CacheRegion> reloadableAllTypeRegions = new HashMap<>();
+        final List<CacheRegion> reloadableQueryTypeRegions = new ArrayList<>(5);
+        final Map<String, List<CacheRegion>> reloadableRegionTypes = new HashMap<>();
 
-            Map<String, List<CacheRegion>> regionsTypes_ = new HashMap<>();
+        for (final CacheRegion cacheRegion : cacheRegions) {
+            validateCacheRegion(cacheRegion);
+            reloadableRegions.add(cacheRegion);
+            reloadableRegionsSingletonCollections.put(cacheRegion.getName(), Collections.singletonList(cacheRegion));
+            categorizeCacheRegion(cacheRegion, reloadableManualRegions, reloadableRegularRegions, reloadableQueryTypeRegions);
+            categorizeCacheRegionTypes(cacheRegion, reloadableAllTypeRegions, reloadableRegionTypes);
+        }
 
-            for (final CacheRegion cacheRegion : cacheRegions) {
-                if (cacheRegion == null) {
-                    throw new IllegalArgumentException("NULL region found in configuration.");
-                }
+        validateAllTypeRegions(reloadableAllTypeRegions);
 
-                allRegions_.add(cacheRegion);
-                regionsSingletonCollections_.put(cacheRegion.getName(), Collections.singletonList(cacheRegion));
+        allRegions = ImmutableList.copyOf(reloadableRegions);
+        regionsSingletonCollections = ImmutableMap.copyOf(reloadableRegionsSingletonCollections);
+        manualRegions = ImmutableMap.copyOf(reloadableManualRegions);
+        regularRegions = ImmutableList.copyOf(reloadableRegularRegions);
+        allTypeRegion = reloadableAllTypeRegions.isEmpty() ? null : reloadableAllTypeRegions.values().iterator().next();
+        regionsTypes = ImmutableMap.copyOf(reloadableRegionTypes);
+        queryTypeRegions = ImmutableList.copyOf(reloadableQueryTypeRegions);
+    }
 
-                // manual / regular (non-manual)
-                if (isManualRegion(cacheRegion)) {
-                    manualRegions_.put(cacheRegion.getName(), cacheRegion);
-                } else {
-                    regularRegions_.add(cacheRegion);
-
-                    if (regionRegistryAllocationStrategy.isRegionRequiresRegistry(cacheRegion)) {
-                        queryTypeRegions_.add(cacheRegion);
-                    }
-                }
-
-                // types
-                final String[] types = cacheRegion.getHandledTypes();
-                if (types != null) {
-                    for (final String type : types) {
-                        if (type != null && !type.isEmpty()) {
-                            if (RegionType.ALL_TYPES.value().equals(type)) {
-                                allTypeRegions_.put(cacheRegion.getName(), cacheRegion);
-                            } else {
-                                List<CacheRegion> regionMap = regionsTypes_.computeIfAbsent(type, k -> new ArrayList<>(5));
-                                regionMap.add(cacheRegion);
-                            }
-                        }
-                    }
-                }
-            }
-
-            // securing regionsTypes map
-            {
-                final Map<String, List<CacheRegion>> regionsTypesTmp_ = new HashMap<>();
-                final Set<Map.Entry<String, List<CacheRegion>>> entrySet = regionsTypes_.entrySet();
-                for (final Map.Entry<String, List<CacheRegion>> entry : entrySet) {
-                    regionsTypesTmp_.put(entry.getKey(), entry.getValue());
-                }
-                regionsTypes_ = regionsTypesTmp_;
-            }
-
-            if (allTypeRegions_.size() > 1) {
-                throw new IllegalArgumentException("Configuration error expected at most one ALL_TYPES region. Found "
-                        + allTypeRegions_.size());
-            }
-
-            allRegions = ImmutableList.copyOf(allRegions_);
-            regionsSingletonCollections = ImmutableMap.copyOf(regionsSingletonCollections_);
-            manualRegions = ImmutableMap.copyOf(manualRegions_);
-            regularRegions = ImmutableList.copyOf(regularRegions_);
-            allTypeRegion = allTypeRegions_.isEmpty() ? null : allTypeRegions_.values().iterator().next();
-            regionsTypes = regionsTypes_; // we do not expose regionsTypes
-            queryTypeRegions = ImmutableList.copyOf(queryTypeRegions_);
+    private void validateCacheRegion(CacheRegion cacheRegion) {
+        if (cacheRegion == null) {
+            throw new IllegalArgumentException("NULL region found in configuration.");
         }
     }
 
+    private void categorizeCacheRegion(CacheRegion cacheRegion, Map<String, CacheRegion> reloadableManualRegions,
+                                       List<CacheRegion> reloadableRegularRegions, List<CacheRegion> reloadableQueryTypeRegions) {
+        if (isManualRegion(cacheRegion)) {
+            reloadableManualRegions.put(cacheRegion.getName(), cacheRegion);
+        } else {
+            reloadableRegularRegions.add(cacheRegion);
+            if (regionRegistryAllocationStrategy.isRegionRequiresRegistry(cacheRegion)) {
+                reloadableQueryTypeRegions.add(cacheRegion);
+            }
+        }
+    }
+
+    private void categorizeCacheRegionTypes(CacheRegion cacheRegion, Map<String, CacheRegion> reloadableAllTypeRegions,
+                                            Map<String, List<CacheRegion>> reloadableRegionTypes) {
+        final String[] types = cacheRegion.getHandledTypes();
+        if (types != null) {
+            for (final String type : types) {
+                if (type != null && !type.isEmpty()) {
+                    if (RegionType.ALL_TYPES.value().equals(type)) {
+                        reloadableAllTypeRegions.put(cacheRegion.getName(), cacheRegion);
+                    } else {
+                        reloadableRegionTypes
+                                .computeIfAbsent(type, k -> new ArrayList<>(5))
+                                .add(cacheRegion);
+                    }
+                }
+            }
+        }
+    }
+
+    private void validateAllTypeRegions(Map<String, CacheRegion> reloadableAllTypeRegions) {
+        if (reloadableAllTypeRegions.size() > 1) {
+            throw new IllegalArgumentException("Configuration error expected at most one ALL_TYPES region. Found "
+                    + reloadableAllTypeRegions.size());
+        }
+    }
+
+    @Override
     @Resource(name = "regionRegistryAllocationStrategy")
     public void setRegionRegistryAllocationStrategy(final RegionRegistryAllocationStrategy regionRegistryAllocationStrategy) {
         super.setRegionRegistryAllocationStrategy(regionRegistryAllocationStrategy);

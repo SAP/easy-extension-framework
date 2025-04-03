@@ -3,8 +3,6 @@ package com.sap.cx.boosters.easy.core.spring.beans.dsl
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException
 import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
 import de.hybris.platform.core.Registry
-import de.hybris.platform.util.Config
-import org.apache.commons.lang3.StringUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.context.ConfigurableApplicationContext

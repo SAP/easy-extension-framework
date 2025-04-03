@@ -820,15 +820,4 @@
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
     </bean>
 
-    <alias name="defaultEasyAdvice" alias="easyAdvice"/>
-    <bean id="defaultEasyAdvice" class="com.sap.cx.boosters.easy.core.aop.advice.impl.DefaultEasyAdvice"/>
-
-    <bean id="easyDynamicMatcherPointcut" class="com.sap.cx.boosters.easy.core.aop.advisor.EasyDynamicMatcherPointcut">
-        <property name="configurationService" ref="configurationService"/>
-    </bean>
-
-    <aop:config>
-        <aop:advisor pointcut-ref="easyDynamicMatcherPointcut" advice-ref="easyAdvice"/>
-    </aop:config>
-
 </beans>
