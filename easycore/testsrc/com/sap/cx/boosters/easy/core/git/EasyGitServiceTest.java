@@ -34,7 +34,7 @@ public class EasyGitServiceTest extends ServicelayerTransactionalTest {
     private EasyGitRepositoryModel repository;
 
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         repository = new EasyGitRepositoryModel();
         repository.setCode("test-easy-extension-samples");
         repository.setName("Samples");

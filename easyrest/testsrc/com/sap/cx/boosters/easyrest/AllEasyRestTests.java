@@ -1,7 +1,6 @@
 package com.sap.cx.boosters.easyrest;
 
 import com.sap.cx.boosters.easyrest.service.impl.EasyRestServiceTest;
-import com.sap.cx.boosters.easyrest.util.EasyRestImpexGeneratorTest;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
