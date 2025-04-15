@@ -8,6 +8,7 @@ import com.azure.storage.blob.models.BlobItem;
 import com.sap.cx.boosters.easy.core.cloudstorage.CloudStorageSynchronizer;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,7 +46,7 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
                     uploadDirectory(containerClient, file.getAbsolutePath(), baseDirectory);
                 } else {
                     BlobClient blobClient = containerClient.getBlobClient(file.getAbsolutePath().substring(baseDirectory.length() + 1));
-                    if (!blobClient.exists()) {
+                    if (BooleanUtils.isFalse(blobClient.exists())) {
                         try (FileInputStream fis = new FileInputStream(file)) {
                             blobClient.upload(fis, file.length());
                         }
@@ -78,7 +79,7 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
         for (BlobItem blobItem : container.listBlobsByHierarchy(prefix)) {
             String relativePath = blobItem.getName().substring(container.getBlobContainerName().length() + 1);
             File file = Paths.get(targetPath, relativePath).toFile();
-            if (blobItem.isPrefix()) {
+            if (BooleanUtils.isTrue(blobItem.isPrefix())) {
                 if (!file.exists()) {
                     LOG.debug("Created sub-directories?. {}", file.mkdirs());
                 }
