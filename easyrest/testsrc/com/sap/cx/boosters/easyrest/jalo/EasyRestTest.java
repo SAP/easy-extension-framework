@@ -3,16 +3,14 @@
  */
 package com.sap.cx.boosters.easyrest.jalo;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertTrue;
-
 import de.hybris.platform.testframework.HybrisJUnit4TransactionalTest;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 /**

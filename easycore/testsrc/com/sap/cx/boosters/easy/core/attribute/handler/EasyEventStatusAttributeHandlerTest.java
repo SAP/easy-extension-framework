@@ -29,7 +29,7 @@ public class EasyEventStatusAttributeHandlerTest {
     }
 
     @Test
-    public void get() throws Exception {
+    public void get() {
         EasyEventModel event = mock(EasyEventModel.class);
         EasyLocalEventModel event1 = mock(EasyLocalEventModel.class);
         EasyLocalEventModel event2 = mock(EasyLocalEventModel.class);
