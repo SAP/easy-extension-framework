@@ -3,6 +3,7 @@ package com.sap.cx.boosters.easy.core.spring.beans.dsl
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException
 import com.sap.cx.boosters.easy.core.spring.beans.LoadBeansService
 import de.hybris.platform.core.Registry
+import de.hybris.platform.util.Config
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.context.ConfigurableApplicationContext
@@ -39,6 +40,25 @@ class EasyBeanDefinitionReadersDSL {
         closure.resolveStrategy = Closure.DELEGATE_FIRST
         closure.call()
         bdrWrapper.reader.finalizeDeferredProperties()
+
+        def loadBeansService = Registry.coreApplicationContext.getBean('loadBeansService') as LoadBeansService
+        def contexts = loadBeansService.getSpringWebContexts()
+        def configuredContextsString = Config.getParameter('easy.core.beans.inject.default.applicationcontext.include.list')
+        def configuredContexts = configuredContextsString.split(',').collect { it.trim() }.findAll { it }
+        contexts.each {
+            if (configuredContexts.contains(it.key)) {
+                try {
+
+                    LOG.info("Registering beans for web context: {}", it.key)
+                    bdrWrapper = new BeanDefinitionReaderDSL(it.value as ConfigurableApplicationContext, true)
+                    closure.delegate = bdrWrapper
+                    closure.call()
+                    bdrWrapper.reader.finalizeDeferredProperties()
+                } catch (Exception ex) {
+                    LOG.error("Error registering beans for web context: ${it.key}", ex)
+                }
+            }
+        }
     }
 
     /**
@@ -56,7 +76,7 @@ class EasyBeanDefinitionReadersDSL {
             closure.call()
             bdrWrapper.reader.finalizeDeferredProperties()
         } else {
-            LOG.warn('skipping easyWebBeans execution for context {}',context)
+            LOG.warn('skipping easyWebBeans execution for context {}', context)
         }
     }
 
