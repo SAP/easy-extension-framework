@@ -95,7 +95,7 @@ public class EasyBackofficeLogoutSuccessHandler extends SimpleUrlLogoutSuccessHa
 					}
 					catch (final IllegalAccessException e)
 					{
-						LOG.error("LogoutSuccessHandler overwrite is failed - illegall access", e);
+						LOG.error("LogoutSuccessHandler overwrite is failed - illegal access", e);
 					}
 		});
 	}

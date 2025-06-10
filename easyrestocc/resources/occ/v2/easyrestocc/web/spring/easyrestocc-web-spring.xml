@@ -52,4 +52,9 @@
         </property>
     </bean>
 
+    <alias alias="fieldSetBuilder" name="easyFieldSetBuilder"/>
+    <bean id="easyFieldSetBuilder" class="com.sap.cx.boosters.easyrest.occ.mapping.impl.EasyFieldSetBuilder" parent="defaultFieldSetBuilder">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
 </beans>
