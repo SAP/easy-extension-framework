@@ -241,7 +241,7 @@ class DefaultLoadBeansService implements LoadBeansService {
                     }
                 })
             } else if (propertyType == "map") {
-                def field = dependentBeanInstance.class.getDeclaredField(propertyName)
+                def field = ReflectionUtils.findField(dependentBeanInstance.class, propertyName)
                 field.accessible = true
                 def map = field.get(dependentBeanInstance) as Map
                 LOG.debug("{} - map: {} - class: {}", alias, map, map.class)
