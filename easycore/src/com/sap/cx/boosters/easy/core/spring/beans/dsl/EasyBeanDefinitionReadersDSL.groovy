@@ -27,6 +27,16 @@ class EasyBeanDefinitionReadersDSL {
         closure.resolveStrategy = Closure.DELEGATE_FIRST
         closure.call()
         bdrWrapper.reader.finalizeDeferredProperties()
+
+        // Registering global beans to core context
+        easyCoreBeans {closure}
+
+        // Register the core beans to configured web contexts
+        def configuredContextsString = Config.getParameter('easy.core.beans.inject.default.applicationcontext.include.list')
+        def configuredContexts = configuredContextsString.split(',').collect { it.trim() }.findAll { it }
+        configuredContexts.each {
+            easyWebBeans(it, closure)
+        }
     }
 
     /**
@@ -41,23 +51,11 @@ class EasyBeanDefinitionReadersDSL {
         closure.call()
         bdrWrapper.reader.finalizeDeferredProperties()
 
-        def loadBeansService = Registry.coreApplicationContext.getBean('loadBeansService') as LoadBeansService
-        def contexts = loadBeansService.getSpringWebContexts()
+        // Register the core beans to configured web contexts
         def configuredContextsString = Config.getParameter('easy.core.beans.inject.default.applicationcontext.include.list')
         def configuredContexts = configuredContextsString.split(',').collect { it.trim() }.findAll { it }
-        contexts.each {
-            if (configuredContexts.contains(it.key)) {
-                try {
-
-                    LOG.info("Registering beans for web context: {}", it.key)
-                    bdrWrapper = new BeanDefinitionReaderDSL(it.value as ConfigurableApplicationContext, true)
-                    closure.delegate = bdrWrapper
-                    closure.call()
-                    bdrWrapper.reader.finalizeDeferredProperties()
-                } catch (Exception ex) {
-                    LOG.error("Error registering beans for web context: ${it.key}", ex)
-                }
-            }
+        configuredContexts.each {
+            easyWebBeans(it, closure)
         }
     }
 
@@ -68,15 +66,15 @@ class EasyBeanDefinitionReadersDSL {
      */
     static void easyWebBeans(String context, @DelegatesTo(BeanDefinitionReaderDSL) Closure closure) throws EasyCoreException {
         def loadBeansService = Registry.coreApplicationContext.getBean('loadBeansService') as LoadBeansService
-        def contexts = loadBeansService.getSpringWebContexts()
-        if (contexts && contexts.containsKey(context)) {
-            def bdrWrapper = new BeanDefinitionReaderDSL(contexts.get(context) as ConfigurableApplicationContext, true)
+        def webContext = loadBeansService.getWebApplicationContext(context)
+        if (null != webContext) {
+            def bdrWrapper = new BeanDefinitionReaderDSL(webContext as ConfigurableApplicationContext, true)
             closure.delegate = bdrWrapper
             closure.resolveStrategy = Closure.DELEGATE_FIRST
             closure.call()
             bdrWrapper.reader.finalizeDeferredProperties()
         } else {
-            LOG.warn('skipping easyWebBeans execution for context {}', context)
+            LOG.warn("Web context '{}' not found. Skipping...", context)
         }
     }
 

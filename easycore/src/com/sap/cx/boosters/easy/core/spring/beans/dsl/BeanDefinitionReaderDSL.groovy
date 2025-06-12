@@ -103,11 +103,13 @@ class BeanDefinitionReaderDSL {
             def loadBeansService = ((EasyBeanDefinitionReader) reader).loadBeansService
             includedWebContextsForExtensions.each {
                 def webAppCtx = loadBeansService.getWebApplicationContext(it) as ConfigurableApplicationContext
-                def webBeanDefReader = new EasyBeanDefinitionReader(
-                        webAppCtx.getBeanFactory() as DefaultListableBeanFactory,
-                        loadBeansService
-                )
-                webBeanDefReader.registerAlias(name, alias)
+                if(null!= webAppCtx) {
+                    def webBeanDefReader = new EasyBeanDefinitionReader(
+                            webAppCtx.getBeanFactory() as DefaultListableBeanFactory,
+                            loadBeansService
+                    )
+                    webBeanDefReader.registerAlias(name, alias)
+                }
             }
         }
     }
