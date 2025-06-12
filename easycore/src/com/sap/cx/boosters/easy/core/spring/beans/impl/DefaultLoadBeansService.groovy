@@ -321,7 +321,7 @@ class DefaultLoadBeansService implements LoadBeansService {
         if (webContext) {
             return webContext
         } else {
-            throw new NoSuchElementException("No context $name found")
+            return null
         }
     }
 
