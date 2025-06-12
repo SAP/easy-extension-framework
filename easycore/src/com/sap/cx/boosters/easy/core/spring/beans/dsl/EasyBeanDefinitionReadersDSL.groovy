@@ -31,12 +31,6 @@ class EasyBeanDefinitionReadersDSL {
         // Registering global beans to core context
         easyCoreBeans {closure}
 
-        // Register the core beans to configured web contexts
-        def configuredContextsString = Config.getParameter('easy.core.beans.inject.default.applicationcontext.include.list')
-        def configuredContexts = configuredContextsString.split(',').collect { it.trim() }.findAll { it }
-        configuredContexts.each {
-            easyWebBeans(it, closure)
-        }
     }
 
     /**
