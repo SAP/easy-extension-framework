@@ -17,7 +17,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.net.URISyntaxException;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 
 public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronizer {
@@ -33,20 +33,27 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
 
             uploadDirectory(containerClient, source.getAbsolutePath(), source.getAbsolutePath());
 
-        } catch (IOException | URISyntaxException e) {
+        } catch (IOException e) {
             LOG.error("Synchronization to Azure blob storage failed for easy extensions...", e);
         }
     }
 
-    private static void uploadDirectory(BlobContainerClient containerClient, String directory, String baseDirectory) throws IOException, URISyntaxException {
+    private static void uploadDirectory(BlobContainerClient containerClient, String directory, String baseDirectory) throws IOException {
         File[] filesInDirectory = new File(directory).listFiles();
+
         if (filesInDirectory != null) {
             for (File file : filesInDirectory) {
                 if (file.isDirectory()) {
                     uploadDirectory(containerClient, file.getAbsolutePath(), baseDirectory);
                 } else {
-                    BlobClient blobClient = containerClient.getBlobClient(file.getAbsolutePath().substring(baseDirectory.length() + 1));
-                    if (BooleanUtils.isFalse(blobClient.exists())) {
+                    // Get a relative path of the file
+                    Path basePath = Paths.get(baseDirectory).toAbsolutePath().normalize();
+                    Path filePath = file.toPath().toAbsolutePath().normalize();
+                    String relativeBlobPath = basePath.relativize(filePath).toString().replace(File.separatorChar, '/');
+
+                    BlobClient blobClient = containerClient.getBlobClient(relativeBlobPath);
+
+                    if (!blobClient.exists()) {
                         try (FileInputStream fis = new FileInputStream(file)) {
                             blobClient.upload(fis, file.length());
                         }
@@ -60,6 +67,9 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
     public void cleanUpEasyBlobContainer() {
         var container = getContainerClient();
         boolean status = container.deleteIfExists();
+        container.listBlobs().forEach(blob -> {
+
+        });
         LOG.info("Deleted the easy container from Azure blob storage? {}", status);
     }
 
@@ -77,19 +87,27 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
 
     private void synchronizeFromBlob(BlobContainerClient container, String prefix, String targetPath) throws IOException {
         for (BlobItem blobItem : container.listBlobsByHierarchy(prefix)) {
-            String relativePath = blobItem.getName().substring(container.getBlobContainerName().length() + 1);
+            String relativePath = blobItem.getName();
             File file = Paths.get(targetPath, relativePath).toFile();
+
             if (BooleanUtils.isTrue(blobItem.isPrefix())) {
                 if (!file.exists()) {
-                    LOG.debug("Created sub-directories?. {}", file.mkdirs());
+                    LOG.debug("Created sub-directories? {}", file.mkdirs());
                 }
                 synchronizeFromBlob(container, blobItem.getName(), targetPath);
             } else {
                 BlobClient blobClient = container.getBlobClient(relativePath);
-                LOG.debug("Created directories?. {}", file.getParentFile().mkdirs());
+
+                // Ensure parent directory exists
+                if (!file.getParentFile().exists()) {
+                    LOG.debug("Created directories? {}", file.getParentFile().mkdirs());
+                }
+
                 try (FileOutputStream stream = new FileOutputStream(file)) {
                     blobClient.downloadStream(stream);
                 }
+
+                LOG.debug("Downloaded: {}", relativePath);
             }
         }
     }
