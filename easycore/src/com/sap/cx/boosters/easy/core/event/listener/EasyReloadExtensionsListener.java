@@ -5,14 +5,13 @@ import com.sap.cx.boosters.easy.core.event.EasyStartupEvent;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
-import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import de.hybris.platform.servicelayer.user.UserService;
+import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.List;
 
 public class EasyReloadExtensionsListener extends AbstractEventListener<EasyStartupEvent> {
 
@@ -35,13 +34,15 @@ public class EasyReloadExtensionsListener extends AbstractEventListener<EasyStar
     protected void onEvent(EasyStartupEvent easyStartupEvent) {
         LOG.info("Reloading installed easy extensions on startup.");
         userService.setCurrentUser(userService.getAdminUser());
-        if (easyConfigurationHelper.isAzureBlobMediaStorageStrategyUsed()) {
-            easyCloudStorageSynchronizer.synchronizeFromBlobStorage(easyConfigurationHelper.getInstalledBaseEasyDirectory());
+        try {
+            if (easyConfigurationHelper.isAzureBlobMediaStorageStrategyUsed()) {
+                easyCloudStorageSynchronizer.synchronizeFromBlobStorage(easyConfigurationHelper.getInstalledBaseEasyDirectory());
+            }
+            easyEventService.createStartupEvents(easyExtensionService.getInstalledExtensions()).forEach(easyEventProcessor::processSynchronously);
+            LOG.info("Installed easy extensions reload complete on startup.");
+        } catch (MultipleCompilationErrorsException exception) {
+            throw new EasyExtensionTaskProcessingException("Groovy compilation error occurred", exception);
         }
-        List<EasyEventModel> events = easyEventService.createStartupEvents(easyExtensionService.getInstalledExtensions());
-        events.forEach(easyEventProcessor::processSynchronously);
-        LOG.info("Installed easy extensions reload complete on startup.");
-
     }
 
     public void setUserService(UserService userService) {
