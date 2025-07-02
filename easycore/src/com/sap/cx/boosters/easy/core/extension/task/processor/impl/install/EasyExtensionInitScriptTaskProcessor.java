@@ -22,6 +22,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The implementation of {@link EasyExtensionTaskProcessor} to execute the init
@@ -33,6 +35,8 @@ public class EasyExtensionInitScriptTaskProcessor extends AbstractEasyExtensionG
      * The logger constant for {@link EasyExtensionInitScriptTaskProcessor}
      */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionInitScriptTaskProcessor.class);
+
+    private final Map<String, GroovyScriptEngine> groovyScriptEngineCache = new ConcurrentHashMap<>();
 
     @Override
     public void processTask(EasyExtensionTaskModel task) {
@@ -56,8 +60,18 @@ public class EasyExtensionInitScriptTaskProcessor extends AbstractEasyExtensionG
             LOG.debug("Initializing Easy Extension {} ...", extension.getName());
             final var start = Instant.now();
             try {
-                var engine = new GroovyScriptEngine(this.getGroovySrcExtensionPath(extension, getEventType(task)));
 
+                String extensionPath = this.getGroovySrcExtensionPath(extension, getEventType(task));
+                GroovyScriptEngine engine;
+                if(groovyScriptEngineCache.containsKey(extension.getId())) {
+                    engine = groovyScriptEngineCache.get(extension.getId());
+                    LOG.info("EasyExtensionInitScriptTaskProcessor - Reusing GroovyScriptEngine for path: {}", extensionPath);
+                }
+                else {
+                    engine = new GroovyScriptEngine(extensionPath);
+                    groovyScriptEngineCache.put(extension.getId(), engine);
+                    LOG.info("EasyExtensionInitScriptTaskProcessor - Creating GroovyScriptEngine for path: {}", extensionPath);
+                }
                 final var binding = new Binding();
                 binding.setVariable("spring", Registry.getApplicationContext());
 
