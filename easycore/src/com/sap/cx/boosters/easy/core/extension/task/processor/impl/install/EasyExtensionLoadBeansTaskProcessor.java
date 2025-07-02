@@ -141,13 +141,13 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
         // Check if GroovyScriptEngine already exists for the path
             try {
                 GroovyScriptEngine engine;
-                if(groovyScriptEngineCache.containsKey(extensionPath)) {
-                    engine = groovyScriptEngineCache.get(extensionPath);
+                if(groovyScriptEngineCache.containsKey(extension.getId())) {
+                    engine = groovyScriptEngineCache.get(extension.getId());
                     LOG.info("EasyExtensionLoadBeansTaskProcessor - Reusing GroovyScriptEngine for path: {}", extensionPath);
                 }
                 else {
                     engine = new GroovyScriptEngine(extensionPath, easyClassesRegistry.getGroovyClassLoader());
-                    groovyScriptEngineCache.put(extensionPath, engine);
+                    groovyScriptEngineCache.put(extension.getId(), engine);
                     LOG.info("EasyExtensionLoadBeansTaskProcessor - Creating GroovyScriptEngine for path: {}", extensionPath);
                 }
 

@@ -63,13 +63,13 @@ public class EasyExtensionInitScriptTaskProcessor extends AbstractEasyExtensionG
 
                 String extensionPath = this.getGroovySrcExtensionPath(extension, getEventType(task));
                 GroovyScriptEngine engine;
-                if(groovyScriptEngineCache.containsKey(extensionPath)) {
-                    engine = groovyScriptEngineCache.get(extensionPath);
+                if(groovyScriptEngineCache.containsKey(extension.getId())) {
+                    engine = groovyScriptEngineCache.get(extension.getId());
                     LOG.info("EasyExtensionInitScriptTaskProcessor - Reusing GroovyScriptEngine for path: {}", extensionPath);
                 }
                 else {
                     engine = new GroovyScriptEngine(extensionPath);
-                    groovyScriptEngineCache.put(extensionPath, engine);
+                    groovyScriptEngineCache.put(extension.getId(), engine);
                     LOG.info("EasyExtensionInitScriptTaskProcessor - Creating GroovyScriptEngine for path: {}", extensionPath);
                 }
                 final var binding = new Binding();
