@@ -51,7 +51,7 @@ To ensure this flexibility does not impact performance, response time testing is
 
 #### Test Scenario
 
-- A 1-hour performance test was conducted for OCC APIs, both with and without the alternatecurrency extension.
+- A 1-hour OCC APIs performance test, with and without the alternatecurrency extension was conducted which include browsing, cart and checkout scenarios. 
 
 ### Test Results
 
@@ -62,6 +62,17 @@ To ensure this flexibility does not impact performance, response time testing is
 #### Request Throughput with Easy
 
 ![Request Throughput with Easy](requestThroughputWithEasy.png)
+
+#### Performance Metrics Comparison
+
+| Metric           | With Easy Extension | Without Easy Extension |
+|------------------|-------------------:|----------------------:|
+| #Samples         | 267,582            | 267,483               |
+| Average (ms)     | 47.38              | 49.98                 |
+| 90th pct (ms)    | 95.00              | 129.00                |
+| 95th pct (ms)    | 183.00             | 223.00                |
+| 99th pct (ms)    | 630.96             | 648.97                |
+| Transactions/s   | 74.29              | 74.08                 |
 
 ### Conclusion
 
