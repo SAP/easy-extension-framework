@@ -1,6 +1,6 @@
 # Easy Extension
 
-An Easy Extension is an encapsulated piece of software code that extends SAP Commerce Cloud functionality by either modifying existing features, or introducing new features. With an Easy Extension, you link up in one place all the functionality that covers a certain field of use.
+An Easy Extension is an encapsulated piece of software code that extends SAP Commerce Cloud functionality by either modifying existing features or introducing new features. With an Easy Extension, you link up in one place all the functionality that covers a certain field of use.
 
 ## How is an Easy Extension different from the Regular SAP Commerce Cloud Extensions?
 The difference between the SAP Commerce Cloud Extension and an Easy Extension can be understood from the following table:
@@ -20,21 +20,21 @@ The difference between the SAP Commerce Cloud Extension and an Easy Extension ca
 
 
 ## Contents of an Easy Extension
-An Easy Extension is a folder/directory structure (similar to an eclipse project / intellij idea module) that can contain:
-- A manifest definition defining meta information for the Easy Extension (`easy.json`) - ***Mandatory***
-- Groovy based generated source code classes (inside `gensrc/main/groovy`) - ***Optional***
-- Groovy based main source code classes (inside `src/main/groovy`) - ***Optional***
-  - Groovy based bean definition & declaration script (`EasyBeans.groovy`) - ***Optional***
-  - Groovy based script to execute after installation of the easy extension (`Init.groovy`) - ***Optional***
-- Groovy based main resources (inside `src/main/resources`) - ***Mandatory***
-  - An Installation Wizard (`easy-installer-wizard.json`) - ***Optional***
-  - A properties file to set some properties in SAP Commerce Cloud (`easy.properties`) - ***Optional***
-  - A properties file to set some properties in SAP Commerce Cloud  (`easy.properties`) - ***Optional***
-  - A type definitions descriptor to define the SAP Commerce Cloud types (`easytypes.json`) - ***Optional***
-  - ImpEx scripts to execute during installation / uninstallation of the Easy Extension (inside `impex`) - ***Optional***
-  - Backoffice configurations & localization (inside `backoffice`) - ***Optional***
-- Groovy based test source code classes (inside `src/test/groovy`) - ***Optional***
-- Groovy based test resources (inside `src/test/groovy`) - ***Optional***
+An Easy Extension is a folder/directory structure (similar to an eclipse project / IntelliJ IDEA module) that can contain:
+- A manifest definition defining meta-information for the Easy Extension (`easy.json`) — ***Mandatory***
+- Groovy based generated source code classes (inside `gensrc/main/groovy`) — ***Optional***
+- Groovy based main source code classes (inside `src/main/groovy`) — ***Optional***
+  - Groovy based bean definition and declaration script (`EasyBeans.groovy`) — ***Optional***
+  - Groovy-based script to execute after installation of the easy extension (`Init.groovy`) — ***Optional***
+- Groovy based main resources (inside `src/main/resources`) — ***Mandatory***
+  - An Installation Wizard (`easy-installer-wizard.json`) — ***Optional***
+  - A properties file to set some properties in SAP Commerce Cloud (`easy.properties`) — ***Optional***
+  - A properties file to set some properties in SAP Commerce Cloud (`easy.properties`) — ***Optional***
+  - A type definitions descriptor to define the SAP Commerce Cloud types (`easytypes.json`) — ***Optional***
+  - ImpEx scripts to execute during installation / uninstallation of the Easy Extension (inside `impex`) — ***Optional***
+  - Backoffice configurations & localization (inside `backoffice`) — ***Optional***
+- Groovy based test source code classes (inside `src/test/groovy`) — ***Optional***
+- Groovy based test resources (inside `src/test/groovy`) — ***Optional***
 
 ## Structure of an Easy Extension
 The structure of an Easy Extension looks as:
@@ -99,7 +99,7 @@ The resources directories (`src/main/resources` and `src/test/resources`) are wh
 
 
 ### Easy beans
-In `EasyBeans.groovy`, you indicate the ***Easy beans*** you want to configure. Once these Easy beans are defined, they are available in SAP Commerce Cloud platform as  any other Spring beans.
+In `EasyBeans.groovy`, you indicate the ***Easy beans*** you want to configure. Once these `Easy beans` are defined, they are available in SAP Commerce Cloud platform as any other Spring beans.
 
 In the example below, we create `greeterService` and override `priceService`.
 
@@ -125,8 +125,8 @@ logger.debug "${extension.id} - Registered spring beans."
 
 ### Easy ImpEx
 An Easy Extension Framework importing of ImpEx scripts while installing or uninstalling an easy Extension. Following directories designate for the installation and uninstallation purposes
-- `src/main/resources/impex/install` directory contains the ImpEx files those are imported with installation of an *Easy extension*.
-- `src/main/resources/impex/uninstall` directory contains the ImpEx files those are imported with uninstallation of an *Easy extension*.
+- `src/main/resources/impex/install` directory contains the ImpEx files that are imported with installation of an *Easy extension*.
+- `src/main/resources/impex/uninstall` directory contains the ImpEx files that are imported with uninstallation of an *Easy extension*.
 
 ### Easy Init script
 The *Easy Init script* is executed at the deployment of the extension. By default, the name of the script is **Init.groovy** and it is expected at the root of Groovy main folder. The name can be changed in the *Easy extension definition file*. This file is optional and not mandatory to include in an easy extension.
