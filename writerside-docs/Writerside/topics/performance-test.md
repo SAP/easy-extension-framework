@@ -57,22 +57,29 @@ To ensure this flexibility does not impact performance, response time testing is
 
 #### Request Throughput without Easy
 
-![Request Throughput without Easy](requestThroughputWithoutEasy.png)
+![Request Throughput without Easy]![alt text](requestThroughputWithoutEasy.png)
+
+#### 95th Percentile Response Time without Easy
+
+![95th Percentile Response Time without Easy]![alt text](responseTimeWithoutEasy.png)
 
 #### Request Throughput with Easy
 
-![Request Throughput with Easy](requestThroughputWithEasy.png)
+![Request Throughput with Easy]![alt text](requestThroughputWithEasy.png)
+
+#### 95th Percentile Response Time with Easy
+
+![95th Percentile Response Time with Easy]![alt text](responseTimeWithEasy.png)
 
 #### Performance Metrics Comparison
 
 | Metric           | With Easy Extension | Without Easy Extension |
 |------------------|-------------------:|----------------------:|
-| #Samples         | 267,582            | 267,483               |
-| Average (ms)     | 47.38              | 49.98                 |
-| 90th pct (ms)    | 95.00              | 129.00                |
-| 95th pct (ms)    | 183.00             | 223.00                |
-| 99th pct (ms)    | 630.96             | 648.97                |
-| Transactions/s   | 74.29              | 74.08                 |
+| #Samples         | 269396            | 268260               |
+| Average (ms)     | 39.87              | 45.50                 |
+| 90th pct (ms)    | 73.00             | 85.00                |
+| 95th pct (ms)    | 160.00             | 170.00                |
+| Transactions/s   | 74.74              | 74.32                 |
 
 ### Conclusion
 
