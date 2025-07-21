@@ -14,13 +14,12 @@ When developing new features with the Easy framework, it is common to make multi
 - The extension adds a price conversion service for fetching crypto prices, a Populator for DTO data, and a DataMapper for API responses.
 - To measure memory impact, 1,000 DTOs are created and loaded via `EasyBeans.groovy` within the extension.
 
-
 #### Test Scenario and Scripts
 
 - The test was executed over a 2-hour period, with extension install and uninstall operations triggered every 10 seconds.
 - JVM memory logs were collected throughout these operations to monitor and validate Metaspace usage.
-- Custom scripts used for collecting JVM logs, easy extension installation and to analyze logs. Custom scripts are available in private Git Repository - https://github.tools.sap/cx-boosters/easy-extensions/tree/main/metaspace-test/resource/scripts
-- All testing were performed in a local development environment.
+- Custom scripts used for collecting JVM logs, easy extension installation and to analyze logs. Custom scripts are available in private Git Repository - ([Scripts](https://github.tools.sap/cx-boosters/easy-extensions/tree/main/metaspace-test/resource/scripts))
+- Testing was performed in a local development environment.
 
 ### Test Results
 
