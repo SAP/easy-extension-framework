@@ -1,6 +1,6 @@
 # Performacne Testing
 
-Comprehensive performance testing is performed on Easy Extensions to assess their impact on JVM memory usage and application response times. These tests ensure that integrating Easy Extensions does not introduce memory inefficiencies or degrade system responsiveness.
+Comprehensive performance testing has been performed on Easy Extensions to assess their impact on JVM memory usage and application response times. These tests ensure that integrating Easy Extensions does not introduce memory inefficiencies or degrade system responsiveness.
 
 ## JVM Memory Test
 
@@ -10,13 +10,17 @@ When developing new features with the Easy framework, it is common to make multi
 
 #### Easy Extension Configuration
 
-- A large Easy extension loading over 1,000 beans/DTOs was used: [metaspace-test extension](https://github.tools.sap/cx-boosters/easy-extensions/tree/metasapce-test/metaspace-test).
+- A large Easy extension, available in private Git Repository ([metaspace-test extension](https://github.tools.sap/cx-boosters/easy-extensions/tree/main/metaspace-test)), was used for this test. This extension loads over 1,000 beans and DTOs to simulate a complex extension scenario. 
 - The extension adds a price conversion service for fetching crypto prices, a Populator for DTO data, and a DataMapper for API responses.
 - To measure memory impact, 1,000 DTOs are created and loaded via `EasyBeans.groovy` within the extension.
 
-#### Test Scenario
 
-- The test ran for 2 hours, with install and uninstall operations executed every 10 seconds.
+#### Test Scenario and Scripts
+
+- The test was executed over a 2-hour period, with extension install and uninstall operations triggered every 10 seconds.
+- JVM memory logs were collected throughout these operations to monitor and validate Metaspace usage.
+- Custom scripts used for collecting JVM logs, easy extension installation and to analyze logs. Custom scripts are available in private Git Repository - https://github.tools.sap/cx-boosters/easy-extensions/tree/main/metaspace-test/resource/scripts
+- All testing were performed in a local development environment.
 
 ### Test Results
 
@@ -49,9 +53,10 @@ To ensure this flexibility does not impact performance, response time testing is
 - The [alternatecurrency extension](https://github.com/SAP-samples/easy-extension-samples/tree/main/alternatecurrencyprice) was used for performance testing.
 - This extension introduces a new price service, DTO, and data mapper to extend the Product API with crypto prices.
 
-#### Test Scenario
+#### Test Scenario and Scripts
 
 - A 1-hour OCC APIs performance test, with and without the alternatecurrency extension was conducted which include browsing, cart and checkout scenarios. 
+- JMeter scripts for OCC APIs were used for performance testing to simulate Browsing, Cart and Checkout scenarios. 
 
 ### Test Results
 
@@ -63,6 +68,10 @@ To ensure this flexibility does not impact performance, response time testing is
 
 ![95th Percentile Response Time without Easy]![alt text](responseTimeWithoutEasy.png)
 
+#### Product API - 95th Percentile Response Time without Easy
+
+![alt text](productAPIResponseTimeWithoutEasy.png)
+
 #### Request Throughput with Easy
 
 ![Request Throughput with Easy]![alt text](requestThroughputWithEasy.png)
@@ -70,6 +79,9 @@ To ensure this flexibility does not impact performance, response time testing is
 #### 95th Percentile Response Time with Easy
 
 ![95th Percentile Response Time with Easy]![alt text](responseTimeWithEasy.png)
+
+#### Product API - 95th Percentile Response Time with Easy
+![alt text](productAPIResponseTimeWithEasy.png)
 
 #### Performance Metrics Comparison
 
