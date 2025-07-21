@@ -62,26 +62,28 @@ To ensure this flexibility does not impact performance, response time testing is
 
 #### Request Throughput without Easy
 
-![Request Throughput without Easy]![alt text](requestThroughputWithoutEasy.png)
+![Request Throughput without Easy](requestThroughputWithoutEasy.png)
+
+![Metaspace Classes Count]
 
 #### 95th Percentile Response Time without Easy
 
-![95th Percentile Response Time without Easy]![alt text](responseTimeWithoutEasy.png)
+![95th Percentile Response Time without Easy](responseTimeWithoutEasy.png)
 
 #### Product API - 95th Percentile Response Time without Easy
 
-![alt text](productAPIResponseTimeWithoutEasy.png)
+![Product API - 95th Percentile Response Time without Easy](productAPIResponseTimeWithoutEasy.png)
 
 #### Request Throughput with Easy
 
-![Request Throughput with Easy]![alt text](requestThroughputWithEasy.png)
+![Request Throughput with Easy](requestThroughputWithEasy.png)
 
 #### 95th Percentile Response Time with Easy
 
-![95th Percentile Response Time with Easy]![alt text](responseTimeWithEasy.png)
+![95th Percentile Response Time with Easy](responseTimeWithEasy.png)
 
 #### Product API - 95th Percentile Response Time with Easy
-![alt text](productAPIResponseTimeWithEasy.png)
+![Product API - 95th Percentile Response Time with Easy](productAPIResponseTimeWithEasy.png)
 
 #### Performance Metrics Comparison
 
