@@ -64,7 +64,6 @@ To ensure this flexibility does not impact performance, response time testing is
 
 ![Request Throughput without Easy](requestThroughputWithoutEasy.png)
 
-![Metaspace Classes Count]
 
 #### 95th Percentile Response Time without Easy
 
