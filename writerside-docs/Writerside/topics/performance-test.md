@@ -1,4 +1,4 @@
-# Performance Testing
+# Performacne Testing
 
 Comprehensive performance testing has been performed on Easy Extensions to assess their impact on JVM memory usage and application response times. These tests ensure that integrating Easy Extensions does not introduce memory inefficiencies or degrade system responsiveness.
 
@@ -14,26 +14,26 @@ When developing new features with the Easy framework, it is common to make multi
 - The extension adds a price conversion service for fetching crypto prices, a Populator for DTO data, and a DataMapper for API responses.
 - To measure memory impact, 1,000 DTOs are created and loaded via `EasyBeans.groovy` within the extension.
 
-#### JVM Memory Test Scenario and Scripts
+#### Test Scenario and Scripts for JVM Memory Test
 
 - The test was executed over a 2-hour period, with extension install and uninstall operations triggered every 10 seconds.
 - JVM memory logs were collected throughout these operations to monitor and validate Metaspace usage.
 - Custom scripts used for collecting JVM logs, easy extension installation and to analyze logs. Custom scripts are available in private Git Repository - ([Scripts](https://github.tools.sap/cx-boosters/easy-extensions/tree/main/metaspace-test/resource/scripts))
 - Testing was performed in a local development environment.
 
-### JVM Memory Test Results
+### Test Results for JVM Memory Test
 
 #### Metaspace Classes Count
 
-<img src='metaspaceClassesCount.png' alt='Metaspace Classes Count' />
+<img src="metaspaceClassesCount.png" alt="Metaspace Classes Count"/>
 
 #### Metaspace Class Loaders
 
-<img src='metaspaceClassLoadersCount.png' alt='Metaspace Class Loaders' />
+<img src="metaspaceClassLoadersCount.png" alt="Metaspace Class Loaders"/>
 
 #### Metaspace Memory Usage
 
-<img src='metaspaceMemoryUsage.png' alt='Metaspace Memory Usage' />
+<img alt="Metaspace Memory Usage" src="metaspaceMemoryUsage.png"/>
 
 ### JVM Memory Test Conclusion
 
@@ -49,7 +49,7 @@ To ensure this flexibility does not impact performance, response time testing is
 
 #### Easy Extension Configuration
 
-- The [`alternatecurrency` easy extension](https://github.com/SAP-samples/easy-extension-samples/tree/main/alternatecurrencyprice) was used for performance testing.
+- The [`alternatecurrency` extension](https://github.com/SAP-samples/easy-extension-samples/tree/main/alternatecurrencyprice) was used for performance testing.
 - This extension introduces a new price service, DTO, and data mapper to extend the Product API with crypto prices.
 
 #### Test Scenario and Scripts
@@ -61,11 +61,27 @@ To ensure this flexibility does not impact performance, response time testing is
 
 #### Request Throughput without Easy
 
-<img src='requestThroughputWithoutEasy.png' alt='Request Throughput without Easy' />
+<img alt="Request Throughput without Easy" src="requestThroughputWithoutEasy.png"/>
+
+
+#### 95th Percentile Response Time without Easy
+
+<img alt="95th Percentile Response Time without Easy" src="responseTimeWithoutEasy.png"/>
+
+#### Product API—95th Percentile Response Time without Easy
+
+<img alt="Product API—95th Percentile Response Time without Easy" src="productAPIResponseTimeWithoutEasy.png"/>
 
 #### Request Throughput with Easy
 
-<img src='requestThroughputWithEasy.png' alt='Request Throughput with Easy' />
+<img alt="Request Throughput with Easy" src="requestThroughputWithEasy.png"/>
+
+#### 95th Percentile Response Time with Easy
+
+<img alt="95th Percentile Response Time with Easy" src="responseTimeWithEasy.png"/>
+
+#### Product API—95th Percentile Response Time with Easy
+<img alt="Product API—95th Percentile Response Time with Easy" src="productAPIResponseTimeWithEasy.png"/>
 
 #### Performance Metrics Comparison
 
@@ -79,4 +95,4 @@ To ensure this flexibility does not impact performance, response time testing is
 
 ### Conclusion
 
-The results show that similar throughput is achieved in both scenarios, with and without easy extensions, confirming that the framework does not introduce significant performance overhead.
+The results show that similar throughput is achieved in both scenarios, with and without easy-extensions, confirming that the framework does not introduce significant performance overhead.
