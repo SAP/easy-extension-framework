@@ -131,28 +131,26 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      * @param extension the easy extension
      * @param eventType the event type
      * @return the groovy scripting engine
-     * @throws IOException       if unable to read extension files
-     * @throws ScriptException   if there are errors in groovy classes
-     * @throws ResourceException if there are errors while loading groovy script
      */
-    private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) throws IOException, ScriptException, ResourceException {
+    private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) {
 
         String extensionPath = getGroovySrcExtensionPath(extension, eventType);
         // Check if GroovyScriptEngine already exists for the path
             try {
                 GroovyScriptEngine engine;
-                if(groovyScriptEngineCache.containsKey(extension.getId())) {
-                    engine = groovyScriptEngineCache.get(extension.getId());
+                String cacheKey = extension.getId() + "-" + extension.getCurrentPhase();
+                if(groovyScriptEngineCache.containsKey(cacheKey)) {
+                    engine = groovyScriptEngineCache.get(cacheKey);
                     LOG.info("EasyExtensionLoadBeansTaskProcessor - Reusing GroovyScriptEngine for path: {}", extensionPath);
                 }
                 else {
                     engine = new GroovyScriptEngine(extensionPath, easyClassesRegistry.getGroovyClassLoader());
-                    groovyScriptEngineCache.put(extension.getId(), engine);
+                    groovyScriptEngineCache.put(cacheKey, engine);
                     LOG.info("EasyExtensionLoadBeansTaskProcessor - Creating GroovyScriptEngine for path: {}", extensionPath);
                 }
 
                 GroovyClassLoader groovyClassLoader = easyClassesRegistry.getGroovyClassLoader();
-                Class classes[]  = groovyClassLoader.getLoadedClasses();
+                Class<?>[] classes  = groovyClassLoader.getLoadedClasses();
 
                 Arrays.stream(classes)
                         .forEach(clazz -> LOG.info("Loaded class: {}", clazz.getName()));
@@ -191,7 +189,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
             //   springWeb['/occ']
             //   springWeb['/occ/springmvc-v2']
 
-            // LoadBeansService is a groovy class which is not visible here
+            // LoadBeansService is a groovy class that is not visible here
             var shell = new GroovyShell();
             shell.setVariable("loadBeansService", Registry.getCoreApplicationContext().getBean("loadBeansService"));
             binding.setVariable("springWeb", shell.evaluate("loadBeansService.springWebContexts"));
