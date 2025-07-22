@@ -1,6 +1,6 @@
 # Performance Testing
 
-Comprehensive performance testing is performed on Easy Extensions to assess their impact on JVM memory usage and application response times. These tests ensure that integrating Easy Extensions does not introduce memory inefficiencies or degrade system responsiveness.
+Comprehensive performance testing has been performed on Easy Extensions to assess their impact on JVM memory usage and application response times. These tests ensure that integrating Easy Extensions does not introduce memory inefficiencies or degrade system responsiveness.
 
 ## JVM Memory Test
 
@@ -10,13 +10,16 @@ When developing new features with the Easy framework, it is common to make multi
 
 #### Easy Extension Configuration for JVM Memory Test
 
-- A large Easy extension loading over 1,000 beans/DTOs was used: [metaspace-test extension](https://github.tools.sap/cx-boosters/easy-extensions/tree/metasapce-test/metaspace-test).
+- A large Easy extension, available in private Git Repository ([metaspace-test extension](https://github.tools.sap/cx-boosters/easy-extensions/tree/main/metaspace-test)), was used for this test. This extension loads over 1,000 beans and DTOs to simulate a complex extension scenario.
 - The extension adds a price conversion service for fetching crypto prices, a Populator for DTO data, and a DataMapper for API responses.
 - To measure memory impact, 1,000 DTOs are created and loaded via `EasyBeans.groovy` within the extension.
 
-#### JVM Memory Test Scenario
+#### JVM Memory Test Scenario and Scripts
 
-- The test ran for 2 hours, with install and uninstall operations executed every 10 seconds.
+- The test was executed over a 2-hour period, with extension install and uninstall operations triggered every 10 seconds.
+- JVM memory logs were collected throughout these operations to monitor and validate Metaspace usage.
+- Custom scripts used for collecting JVM logs, easy extension installation and to analyze logs. Custom scripts are available in private Git Repository - ([Scripts](https://github.tools.sap/cx-boosters/easy-extensions/tree/main/metaspace-test/resource/scripts))
+- Testing was performed in a local development environment.
 
 ### JVM Memory Test Results
 
@@ -49,9 +52,10 @@ To ensure this flexibility does not impact performance, response time testing is
 - The [`alternatecurrency` easy extension](https://github.com/SAP-samples/easy-extension-samples/tree/main/alternatecurrencyprice) was used for performance testing.
 - This extension introduces a new price service, DTO, and data mapper to extend the Product API with crypto prices.
 
-#### Test Scenario
+#### Test Scenario and Scripts
 
-- A 1-hour OCC APIs performance test, with and without the `alternatecurrency` extension was conducted which includes browsing, cart and checkout scenarios. 
+- A 1-hour OCC APIs performance test, with and without the `alternatecurrency` extension was conducted which include browsing, cart and checkout scenarios.
+- JMeter scripts for OCC APIs were used for performance testing to simulate Browsing, Cart and Checkout scenarios.
 
 ### Test Results
 
@@ -67,12 +71,11 @@ To ensure this flexibility does not impact performance, response time testing is
 
 | Metric           | With Easy Extension | Without Easy Extension |
 |------------------|---------------------|------------------------|
-| #Samples         | 267,582             | 267,483                |
-| Average (ms)     | 47.38               | 49.98                  |
-| 90th pct (ms)    | 95.00               | 129.00                 |
-| 95th pct (ms)    | 183.00              | 223.00                 |
-| 99th pct (ms)    | 630.96              | 648.97                 |
-| Transactions/s   | 74.29               | 74.08                  |
+| #Samples         | 269396              | 268260                 |
+| Average (ms)     | 39.87               | 45.50                  |
+| 90th pct (ms)    | 73.00               | 85.00                  |
+| 95th pct (ms)    | 160.00              | 170.00                 |
+| Transactions/s   | 74.74               | 74.32                  |
 
 ### Conclusion
 
