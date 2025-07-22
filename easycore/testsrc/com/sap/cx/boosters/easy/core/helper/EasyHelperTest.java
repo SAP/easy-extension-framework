@@ -96,7 +96,7 @@ public class EasyHelperTest extends ServicelayerBaseTest {
     }
 
     @Test
-    public void getInstallationDirectoryExtensionInstalled() {
+    public void getLegacyInstallationDirectoryExtensionInstalled() {
         EasyExtensionModel extension = new EasyExtensionModel();
         EasyRepositoryModel repository = new EasyRepositoryModel();
         repository.setCode("test");
@@ -110,6 +110,36 @@ public class EasyHelperTest extends ServicelayerBaseTest {
     }
 
     @Test
+    public void getInstallationDirectoryExtensionInstalled() {
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("test");
+        repository.setLocation("/test");
+        extension.setRepository(repository);
+        extension.setInstalled(true);
+        extension.setRevision(Map.of(ExtensionVersionType.INSTALLED, "4387hvr834"));
+        extension.setPath("/demo");
+        extension.setCurrentPhase("flip");
+        String installationDirectory = easyHelper.getInstallationDirectory(extension);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "flip", "demo").toString(), installationDirectory);
+    }
+
+    @Test
+    public void getInstallationDirectoryExtensionInstalledSameRevision() {
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("test");
+        repository.setLocation("/test");
+        extension.setRepository(repository);
+        extension.setInstalled(true);
+        extension.setRevision(Map.of(ExtensionVersionType.INSTALLED, "4387hvr834", ExtensionVersionType.AVAILABLE, "4387hvr834"));
+        extension.setPath("/demo");
+        extension.setCurrentPhase("flip");
+        String installationDirectory = easyHelper.getInstallationDirectory(extension);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "flip", "demo").toString(), installationDirectory);
+    }
+
+    @Test
     public void getInstallationDirectoryExtensionNotInstalled() {
         EasyExtensionModel extension = new EasyExtensionModel();
         EasyRepositoryModel repository = new EasyRepositoryModel();
@@ -119,11 +149,11 @@ public class EasyHelperTest extends ServicelayerBaseTest {
         extension.setRevision(Map.of(ExtensionVersionType.AVAILABLE, "4387hvr834"));
         extension.setPath("/demo");
         String installationDirectory = easyHelper.getInstallationDirectory(extension);
-        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "4387hvr834", "demo").toString(), installationDirectory);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "flip", "demo").toString(), installationDirectory);
     }
 
     @Test
-    public void getAvailableVersionDirectory() {
+    public void getAvailableVersionDirectoryNoCurrentPhaseExtensionNotInstalled() {
         EasyExtensionModel extension = new EasyExtensionModel();
         EasyRepositoryModel repository = new EasyRepositoryModel();
         repository.setCode("test");
@@ -131,7 +161,74 @@ public class EasyHelperTest extends ServicelayerBaseTest {
         extension.setRevision(Map.of(ExtensionVersionType.AVAILABLE, "4387hvr834"));
         extension.setPath("/demo");
         String installationDirectory = easyHelper.getAvailableVersionDirectory(extension);
-        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "4387hvr834", "demo").toString(), installationDirectory);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "flip", "demo").toString(), installationDirectory);
+    }
+
+    @Test
+    public void getAvailableVersionDirectoryNoCurrentPhaseExtensionInstalled() {
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("test");
+        extension.setInstalled(true);
+        extension.setRepository(repository);
+        extension.setRevision(Map.of(ExtensionVersionType.AVAILABLE, "4387hvr834", ExtensionVersionType.INSTALLED, "4287hvr834"));
+        extension.setPath("/demo");
+        String installationDirectory = easyHelper.getAvailableVersionDirectory(extension);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "flip", "demo").toString(), installationDirectory);
+    }
+
+    @Test
+    public void getAvailableVersionDirectoryCurrentPhaseFlipExtensionNotInstalled() {
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("test");
+        extension.setRepository(repository);
+        extension.setRevision(Map.of(ExtensionVersionType.AVAILABLE, "4387hvr834"));
+        extension.setPath("/demo");
+        String installationDirectory = easyHelper.getAvailableVersionDirectory(extension);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "flip", "demo").toString(), installationDirectory);
+    }
+
+    @Test
+    public void getAvailableVersionDirectoryCurrentPhaseFlipExtensionInstalled() {
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("test");
+        extension.setRepository(repository);
+        extension.setInstalled(true);
+        extension.setRevision(Map.of(ExtensionVersionType.AVAILABLE, "4387hvr834", ExtensionVersionType.INSTALLED, "4287hvr834"));
+        extension.setPath("/demo");
+        extension.setCurrentPhase("flip");
+        String installationDirectory = easyHelper.getAvailableVersionDirectory(extension);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "flop", "demo").toString(), installationDirectory);
+    }
+
+    @Test
+    public void getAvailableVersionDirectoryCurrentPhaseFlopExtensionInstalled() {
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("test");
+        extension.setRepository(repository);
+        extension.setInstalled(true);
+        extension.setRevision(Map.of(ExtensionVersionType.AVAILABLE, "4387hvr834", ExtensionVersionType.INSTALLED, "4287hvr834"));
+        extension.setPath("/demo");
+        extension.setCurrentPhase("flop");
+        String installationDirectory = easyHelper.getAvailableVersionDirectory(extension);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "flip", "demo").toString(), installationDirectory);
+    }
+
+    @Test
+    public void getAvailableVersionDirectoryCurrentPhaseFlopExtensionInstalledWithSameRevision() {
+        EasyExtensionModel extension = new EasyExtensionModel();
+        EasyRepositoryModel repository = new EasyRepositoryModel();
+        repository.setCode("test");
+        extension.setRepository(repository);
+        extension.setInstalled(true);
+        extension.setRevision(Map.of(ExtensionVersionType.AVAILABLE, "4387hvr834", ExtensionVersionType.INSTALLED, "4387hvr834"));
+        extension.setPath("/demo");
+        extension.setCurrentPhase("flop");
+        String installationDirectory = easyHelper.getAvailableVersionDirectory(extension);
+        assertEquals(Path.of(Utilities.getPlatformConfig().getSystemConfig().getDataDir().getPath(), JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getCode(), "flop", "demo").toString(), installationDirectory);
     }
 
     @Test

@@ -9,7 +9,6 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,7 +50,7 @@ public class SynchronizeWithBlobStorageTaskProcessor extends AbstractEasyExtensi
                 LOG.info("Synchronizing from blob storage for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
                 easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
             }
-        } catch (MultipleCompilationErrorsException exception) {
+        } catch (Exception exception) {
             throw new EasyExtensionTaskProcessingException("Blob storage synchronization failed..", exception);
         }
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executed synchronize with blob storage task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
