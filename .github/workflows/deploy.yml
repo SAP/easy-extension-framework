@@ -15,7 +15,7 @@ permissions:
 env:
   INSTANCE: Writerside/easy-extension-framework
   ARTIFACT: webHelpEASY-EXTENSION-FRAMEWORK2-all.zip
-  DOCKER_VERSION: 241.15989
+  DOCKER_VERSION: 243.22562
   LATEST_VERSION: v0.4  # Update this when a new version is released
 
 jobs:
