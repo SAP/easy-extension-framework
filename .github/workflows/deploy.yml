@@ -16,92 +16,66 @@ env:
   INSTANCE: Writerside/easy-extension-framework
   ARTIFACT: webHelpEASY-EXTENSION-FRAMEWORK2-all.zip
   DOCKER_VERSION: 243.22562
-  LATEST_VERSION: v0.4  # Update this when a new version is released
+  LATEST_VERSION: v0.4  # ✅ Set the latest version here
 
 jobs:
   build:
-    name: Build documentation
+    name: Build Documentation
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        branch: [main, v0.2, v0.3, v0.4]  # Add/remove versions here
-
     steps:
-      - name: Checkout ${{ matrix.branch }}
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ matrix.branch }}
-
-      - name: Build Writerside docs using Docker for ${{ matrix.branch }}
-        uses: JetBrains/writerside-github-action@v4
-        with:
-          instance: ${{ env.INSTANCE }}
-          artifact: ${{ env.ARTIFACT }}
-          docker-version: ${{ env.DOCKER_VERSION }}
-
-      - name: Move ${{ matrix.branch }} artifact to documentation directory
+      - name: Set up variables
+        id: vars
         run: |
-          mkdir -p /home/runner/work/easy-extension-framework/documentation
-          sudo chown -R runner:docker artifacts
+          echo "BRANCHES=main v0.2 v0.3 v0.4" >> $GITHUB_ENV
 
-          if [ "${{ matrix.branch }}" = "${{ env.LATEST_VERSION }}" ]; then
-            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d /home/runner/work/easy-extension-framework/documentation
-          else
-            mkdir -p /home/runner/work/easy-extension-framework/documentation/${{ matrix.branch }}
-            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d /home/runner/work/easy-extension-framework/documentation/${{ matrix.branch }}
-          fi
+      - name: Prepare documentation folder
+        run: mkdir -p /home/runner/work/easy-extension-framework/documentation
 
-          rm -rf artifacts
-
-      - name: Upload ${{ matrix.branch }} documentation
-        uses: actions/upload-artifact@v4
-        with:
-          name: docs-${{ matrix.branch }}
-          path: |
-            /home/runner/work/easy-extension-framework/documentation/${{ matrix.branch }}
-            /home/runner/work/easy-extension-framework/documentation/*  # Root in case of latest
-          retention-days: 7
-
-  package:
-    name: Package all docs
-    runs-on: ubuntu-latest
-    needs: build
-
-    steps:
-      - name: Download all documentation artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: downloaded-docs
-
-      - name: Organize and zip documentation
+      - name: Loop through branches
+        shell: bash
         run: |
-          mkdir documentation
-          for dir in downloaded-docs/docs-*; do
-            name=$(basename "$dir" | sed 's/docs-//')
-            if [ "$name" = "${{ env.LATEST_VERSION }}" ]; then
-              cp -r "$dir"/* documentation/
+          for BRANCH in $BRANCHES; do
+            echo "🔁 Checking out $BRANCH"
+            rm -rf easy-extension-framework || true
+            git clone --depth=1 --branch=$BRANCH https://github.com/${{ github.repository }}.git easy-extension-framework
+            cd easy-extension-framework
+
+            echo "📦 Building docs for $BRANCH"
+            docker run --rm -v $PWD:/data \
+              jetbrains/writerside:${{ env.DOCKER_VERSION }} \
+              writerside build --instance ${{ env.INSTANCE }} --artifact ${{ env.ARTIFACT }}
+
+            echo "📁 Unzipping artifact for $BRANCH"
+            TARGET_DIR="/home/runner/work/easy-extension-framework/documentation"
+            if [[ "$BRANCH" == "${{ env.LATEST_VERSION }}" ]]; then
+              unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d $TARGET_DIR/
             else
-              mkdir -p documentation/"$name"
-              cp -r "$dir"/* documentation/"$name"/
+              mkdir -p $TARGET_DIR/$BRANCH
+              unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d $TARGET_DIR/$BRANCH/
             fi
-          done
-          zip -r documentation.zip documentation
 
-      - name: Upload documentation package
+            rm -rf artifacts
+            cd ..
+          done
+
+      - name: Package documentation
+        run: |
+          zip -r documentation.zip /home/runner/work/easy-extension-framework/documentation
+
+      - name: Upload documentation
         uses: actions/upload-artifact@v4
         with:
           name: docs
           path: documentation.zip
+          retention-days: 7
 
   deploy:
     name: Deploy to GitHub Pages
-    needs: package
-    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
+    needs: build
+    runs-on: ubuntu-latest
     steps:
       - name: Download documentation
         uses: actions/download-artifact@v4
@@ -111,16 +85,17 @@ jobs:
       - name: Unzip documentation
         run: |
           unzip -O UTF-8 -qq documentation.zip -d dir
-          ls -ltr dir
+          cd dir
+          ls -ltr
 
       - name: Setup Pages
-        uses: actions/configure-pages@v4.0.0
+        uses: actions/configure-pages@v4
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3.0.1
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: dir/documentation
+          path: dir/home/runner/work/easy-extension-framework/documentation
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4.0.4
+        uses: actions/deploy-pages@v4
