@@ -61,6 +61,7 @@ jobs:
           path: |
             /home/runner/work/easy-extension-framework/documentation/${{ matrix.branch }}
             /home/runner/work/easy-extension-framework/documentation/*  # Root in case of latest
+          retention-days: 7
 
   package:
     name: Package all docs
