@@ -2,7 +2,7 @@
 
 For security reasons, SAP Commerce Cloud comes with no default password for the Administrator user. You can set an initial admin password on the command line when installing using a recipe.
 
-You can set the initial administrator password on the command line during build or initialization of a recipe, without having to edit the build.gradle file, by adding the following to both the install and initialize steps of the recipe:
+You can set the initial administrator password on the command line during build or initialization of a recipe, without having to edit the build.gradle file, by adding the following to both the `install` and `initialize` steps of the recipe:
 
 ```Shell
     -A initAdminPassword=[password]

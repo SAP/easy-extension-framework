@@ -1,9 +1,11 @@
 # Developer Guide
 
-This documentation discusses various tools and process to use for a developer in the implementation of either the easy extension framework or of the easy extensions.
+Welcome to the Developer Guide. This documentation provides comprehensive instructions and best practices for developers working with the Easy Extension Framework and its extensions.
 
-This includes the following guides:
+## Contents
 
-* [The Easy Gradle Plugin](easy-gradle-plugin.md)
-* [IDE Setup Guides](ide-setup.md)
-* [Remote Debugging in IDEs](remote-debugging.md)
+- [](easy-gradle-plugin.md): Learn how to integrate and use the Easy Gradle Plugin in your projects.
+- [IDE Setup Guides](ide-setup.md): Step-by-step instructions for configuring your development environment.
+- [Remote Debugging in IDEs](remote-debugging.md): Guidelines for setting up and using remote debugging features in popular IDEs.
+
+Refer to each section for detailed information to streamline your development workflow and ensure consistency across the project.
