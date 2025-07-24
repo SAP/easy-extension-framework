@@ -52,6 +52,5 @@ hybris/log
 hybris/roles
 hybris/temp
 docs/_config.yml
-
 writerside-docs/Writerside/writerside.cfg
 .github/workflows/deploy.yml
