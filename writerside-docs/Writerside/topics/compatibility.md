@@ -3,7 +3,7 @@
 This page describes the compatibility information of the current release with the platform and any third party libraries.
 
 ## SAP Commerce Cloud
-This release is compatible with version 2211.0 or higher of SAP Commerce Cloud.
+This release is compatible with version 2211.38 or higher of SAP Commerce Cloud.
 
 ## Third Party Libraries
 This release is compatible with any third party libraries, SAP Commerce Cloud is compatible with. in addition to those, this release is also compatible with the following third party libraries:
@@ -22,4 +22,4 @@ This release is compatible with any third party libraries, SAP Commerce Cloud is
 
 This release may not be compatible with the easy extensions developed on previous releases. If the extension structure is not compatible with current release, the extensions must be migrated to the supported extension structure in this release. For more
 details about the compatible easy extension structure in this release, please refer to
-the [Easy Extension](easy-extension.md) documentation.
+the [](easy-extension.md)documentation.
