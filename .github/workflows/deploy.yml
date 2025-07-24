@@ -85,7 +85,7 @@ jobs:
               cp -r "$dir"/root/* documentation/
             else
               mkdir -p documentation/"$name"
-              cp -r "$dir"/* documentation/"$name"/
+              cp -r "$dir"/"$name"/* documentation/"$name"/
             fi
           done
 
