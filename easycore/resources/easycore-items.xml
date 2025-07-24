@@ -508,11 +508,6 @@
                     <persistence type="property"/>
                 </attribute>
             </attributes>
-            <indexes>
-                <index name="idx_token" unique="true">
-                    <key attribute="token"/>
-                </index>
-            </indexes>
         </itemtype>
         
 		<itemtype code="EasyCronJob" extends="CronJob">
