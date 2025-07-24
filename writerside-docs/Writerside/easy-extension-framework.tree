@@ -4,7 +4,7 @@
 
 <instance-profile id="easy-extension-framework"
                  name="Easy Extension Framework"
-                 start-page="overview.md">
+                 start-page="overview.md" status="release">
 
     <toc-element topic="overview.md"/>
     <toc-element topic="release-information.md">
