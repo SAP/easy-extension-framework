@@ -1,10 +1,10 @@
-# Performacne Testing
+# Performance Testing
 
-Comprehensive performance testing has been performed on Easy Extensions to assess their impact on JVM memory usage and application response times. These tests ensure that integrating Easy Extensions does not introduce memory inefficiencies or degrade system responsiveness.
+Comprehensive performance testing has been performed on Easy Extension Framework to assess the impact on JVM memory usage and application response times. These tests ensure that integrating Easy does not introduce memory inefficiencies or degrade system responsiveness.
 
 ## JVM Memory Test
 
-When developing new features with the Easy framework, it is common to make multiple code changes and repeatedly install or uninstall extensions. This test evaluates the effect of frequent install and uninstall operations on JVM metaspace usage.
+When developing new features with the Easy Extension Framework, it is common to make multiple code changes and repeatedly install or uninstall extensions. This test evaluates the effect of frequent install and uninstall operations on JVM metaspace usage.
 
 ### Test Setup
 
@@ -41,7 +41,7 @@ The results demonstrate that repeated installation and uninstallation of extensi
 
 ## Response Time Validation
 
-A key advantage of the easy-extension-framework is the ability to add new features to out-of-the-box functionality without redeployment. For example, adding a new attribute to the Product API response to display different product prices can be accomplished quickly using the framework.
+A key advantage of Easy Extension Framework is the ability to add new features to out-of-the-box functionality without redeployment. For example, adding a new attribute to the Product API response to display different product prices can be accomplished quickly using the framework.
 
 To ensure this flexibility does not impact performance, response time testing is conducted to measure the effect of extending out-of-the-box features.
 
@@ -63,6 +63,9 @@ To ensure this flexibility does not impact performance, response time testing is
 
 ![Request Throughput without Easy](requestThroughputWithoutEasy.png)
 
+#### API Service CPU Utilization without Easy
+
+(![API Service CPU Utilization without Easy](apiServiceCPUUtilizationWithoutEasy.png))
 
 #### 95th Percentile Response Time without Easy
 
@@ -75,6 +78,10 @@ To ensure this flexibility does not impact performance, response time testing is
 #### Request Throughput with Easy
 
 ![Request Throughput with Easy](requestThroughputWithEasy.png)
+
+#### API Service CPU Utilization with Easy
+
+![API Service CPU Utilization](apiServiceCPUUtilizationWithEasy.png)
 
 #### 95th Percentile Response Time with Easy
 
