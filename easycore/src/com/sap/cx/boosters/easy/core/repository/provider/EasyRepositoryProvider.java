@@ -41,15 +41,13 @@ public interface EasyRepositoryProvider<T extends EasyRepositoryModel> {
      *
      * @param repository the repository
      * @return the repository hash
-     * @throws EasyCoreException the easy core exception
      */
-    String calculateRepositoryHash(T repository) throws EasyCoreException;
+    String calculateRepositoryHash(T repository);
 
     /**
      * Validates repository hash.
      *
      * @param repository the repository
-     * @return true if repository hash is valid
      */
-    boolean isRepositoryHashValid(T repository);
+    void validateRepositoryHash(T repository);
 }
