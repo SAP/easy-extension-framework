@@ -7,8 +7,6 @@ import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.validation.ValidationException;
-
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
 
 public class EasyRepositoryHashValidator extends AbstractEasyEventValidator {
@@ -27,9 +25,8 @@ public class EasyRepositoryHashValidator extends AbstractEasyEventValidator {
         EasyRepositoryModel repository = easyEvent.getRepository();
         if (null != repository) {
             EasyRepositoryProvider<EasyRepositoryModel> repositoryProvider = easyRepositoryService.getRepositoryProvider(repository.getItemtype());
-            if (!repositoryProvider.isRepositoryHashValid(repository)) {
-                throw new ValidationException("The easy repository is inconsistent state. Please fix the repository security before installation.");
-            }
+
+            repositoryProvider.validateRepositoryHash(repository);
         }
         LOG.debug("Validated repository for event '{}' successfully.", easyEvent.getCode());
     }

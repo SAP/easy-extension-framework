@@ -78,7 +78,7 @@ public class EasyRepositoryEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(false).when(provider).isRepositoryHashValid(repository);
+        doThrow(ValidationException.class).when(provider).validateRepositoryHash(repository);
 
         assertThrows(ValidationException.class, () -> validator.validate(event));
     }
@@ -98,7 +98,7 @@ public class EasyRepositoryEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(true).when(provider).isRepositoryHashValid(repository);
+        doNothing().when(provider).validateRepositoryHash(repository);
 
         validator.validate(event);
         verify(easyCoreHelper, never()).isSupportedEasyVersion(any());

@@ -48,8 +48,8 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider<EasyLocal
     }
 
     @Override
-    public boolean isRepositoryHashValid(EasyLocalRepositoryModel repository) {
-        return true;
+    public void validateRepositoryHash(EasyLocalRepositoryModel repository) {
+        LOG.debug("Repository has validation is not applicable for local repository.");
     }
 
 
