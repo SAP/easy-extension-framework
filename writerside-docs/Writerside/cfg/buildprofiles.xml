@@ -12,13 +12,13 @@
     </variables>
     <build-profile instance="easy-extension-framework">
         <variables>
-            <web-root>/easy-extension-framework</web-root>
+            <web-root>/easy-extension-framework/main</web-root>
             <noindex-content>true</noindex-content>
         </variables>
     </build-profile>
 
     <footer>
-        <copyright>2022 - 2024 SAP SE or an SAP affiliate company. All rights reserved.</copyright>
+        <copyright>2022 - 2025 SAP SE or an SAP affiliate company. All rights reserved.</copyright>
         <link href="https://github.com/SAP/easy-extension-framework">Easy Extension Framework Repository</link>
         <link href="https://github.com/SAP-Samples/easy-extension-samples">Easy Extension Samples Repository</link>
         <link href="https://github.com/SAP/easy-extension-framework/issues">GitHub Issues</link>

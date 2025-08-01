@@ -28,10 +28,11 @@ public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyE
             extension.getRevision().remove(ExtensionVersionType.INSTALLED);
             extension.setEasyVersion(new EnumMap<>(extension.getEasyVersion()));
             extension.getEasyVersion().remove(ExtensionVersionType.INSTALLED);
+            extension.setCurrentPhase(null);
             extension.setPriority(-1);
         }
 
-        if (ctx.isModified(extension, EasyExtensionModel.VERSION) && (null != extension.getVersion() && extension.getVersion().containsKey(ExtensionVersionType.INSTALLED))) {
+        if (ctx.isModified(extension, EasyExtensionModel.REVISION) && (null != extension.getRevision() && extension.getRevision().containsKey(ExtensionVersionType.INSTALLED))) {
             extension.setInstalled(Boolean.TRUE);
         }
 
@@ -42,4 +43,5 @@ public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyE
             extension.setLastInstalledRevision(extension.getRevision().get(ExtensionVersionType.INSTALLED));
         }
     }
+
 }
