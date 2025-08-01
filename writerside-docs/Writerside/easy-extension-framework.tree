@@ -2,9 +2,9 @@
 <!DOCTYPE instance-profile
         SYSTEM "https://resources.jetbrains.com/writerside/1.0/product-profile.dtd">
 
-<instance-profile id="easy-extension-framework"
+<instance-profile status="eap" id="easy-extension-framework"
                  name="Easy Extension Framework"
-                 start-page="overview.md" status="release">
+                 start-page="overview.md">
 
     <toc-element topic="overview.md"/>
     <toc-element topic="release-information.md">
