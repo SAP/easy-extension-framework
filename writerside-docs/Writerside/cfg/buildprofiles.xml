@@ -13,7 +13,7 @@
     <build-profile instance="easy-extension-framework">
         <variables>
             <web-root>/easy-extension-framework</web-root>
-            <noindex-content>true</noindex-content>
+            <noindex-content>false</noindex-content>
         </variables>
     </build-profile>
 
