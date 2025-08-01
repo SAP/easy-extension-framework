@@ -24,4 +24,4 @@ This release is compatible with any third party libraries, SAP Commerce Cloud is
 
 This release may not be compatible with the easy extensions developed on previous releases. If the extension structure is not compatible with the current release, the extensions must be migrated to the supported extension structure in this release. For more
 details about the compatible easy extension structure in this release, please refer to
-the [Easy Extension](easy-extension.md) documentation.
+the [](easy-extension.md)documentation.
