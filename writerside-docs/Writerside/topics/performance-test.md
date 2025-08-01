@@ -61,34 +61,41 @@ To ensure this flexibility does not impact performance, response time testing is
 
 #### Request Throughput without Easy
 
-![Request Throughput without Easy](requestThroughputWithoutEasy.png)
+
+<img alt="Request Throughput without Easy" src="requestThroughputWithoutEasy.png"/>
 
 #### API Service CPU Utilization without Easy
 
-(![API Service CPU Utilization without Easy](apiServiceCPUUtilizationWithoutEasy.png))
+<img alt="API Service CPU Utilization without Easy" src="apiServiceCPUUtilizationWithoutEasy.png"/>
+
 
 #### 95th Percentile Response Time without Easy
 
-![95th Percentile Response Time without Easy](responseTimeWithoutEasy.png)
+
+<img alt="95th Percentile Response Time without Easy" src="responseTimeWithoutEasy.png"/>
+
 
 #### Product API - 95th Percentile Response Time without Easy
 
-![Product API - 95th Percentile Response Time without Easy](productAPIResponseTimeWithoutEasy.png)
+
+<img alt="Product API - 95th Percentile Response Time without Easy" src="productAPIResponseTimeWithoutEasy.png"/>
 
 #### Request Throughput with Easy
 
-![Request Throughput with Easy](requestThroughputWithEasy.png)
+
+<img alt="Request Throughput with Easy" src="requestThroughputWithEasy.png"/>
 
 #### API Service CPU Utilization with Easy
 
-![API Service CPU Utilization](apiServiceCPUUtilizationWithEasy.png)
+<img alt="API Service CPU Utilization" src="apiServiceCPUUtilizationWithEasy.png"/>
 
 #### 95th Percentile Response Time with Easy
 
-![95th Percentile Response Time with Easy](responseTimeWithEasy.png)
+<img alt="95th Percentile Response Time with Easy" src="responseTimeWithEasy.png"/>
 
 #### Product API - 95th Percentile Response Time with Easy
-![Product API - 95th Percentile Response Time with Easy](productAPIResponseTimeWithEasy.png)
+
+<img alt="Product API - 95th Percentile Response Time with Easy" src="productAPIResponseTimeWithEasy.png"/>
 
 #### Performance Metrics Comparison
 
@@ -102,4 +109,4 @@ To ensure this flexibility does not impact performance, response time testing is
 
 ### Conclusion
 
-The results show that similar throughput is achieved in both scenarios, with and without easy-extensions, confirming that the framework does not introduce significant performance overhead.
+The results show that similar throughput is achieved in both scenarios, with and without easy extensions, confirming that the framework does not introduce significant performance overhead.
