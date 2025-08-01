@@ -39,7 +39,7 @@ By creating a marketplace, we aim to provide a centralized platform where busine
 This project is open to feature requests/suggestions, bug reports, etc. via [GitHub issues](https://github.com/SAP/easy-extension-framework/issues). Contribution and feedback are encouraged and always welcome. For more information about how to contribute, the project structure, as well as additional contribution information, see our [Contribution Guidelines](contributor-guide.md).
 
 ## Getting Help
-Since this is an open source solution, the support is provided to the developer's community. We encourage you to discuss and participate in other discussions in [Easy Extension Framework Discussion Forum](https://github.com/SAP/easy-extension-framework/discussions).
+Since this is an open source solution, the support is provided to the developer community. We encourage you to discuss and participate in other discussions in [Easy Extension Framework Discussion Forum](https://github.com/SAP/easy-extension-framework/discussions).
 
 ## Code of Conduct
 We as members, contributors, and leaders pledge to make participation in our community a harassment-free experience for everyone. By participating in this project, you agree to abide by its [Code of Conduct](code-of-conduct.md) at all times.

@@ -1,16 +1,17 @@
-# Performacne Testing
+# Performance Testing
 
-Comprehensive performance testing has been performed on Easy Extensions to assess their impact on JVM memory usage and application response times. These tests ensure that integrating Easy Extensions does not introduce memory inefficiencies or degrade system responsiveness.
+Comprehensive performance testing has been performed on Easy Extension Framework to assess the impact on JVM memory usage and application response times. These tests ensure that integrating Easy does not introduce memory inefficiencies or degrade system responsiveness.
 
 ## JVM Memory Test
 
-When developing new features with the Easy framework, it is common to make multiple code changes and repeatedly install or uninstall extensions. This test evaluates the effect of frequent install and uninstall operations on JVM metaspace usage.
+When developing new features with the Easy Extension Framework, it is common to make multiple code changes and repeatedly install or uninstall extensions. This test evaluates the effect of frequent install and uninstall operations on JVM metaspace usage.
 
 ### JVM Memory Test Setup
 
 #### Easy Extension Configuration for JVM Memory Test
 
 - A large Easy extension, available in private Git Repository ([metaspace-test extension](https://github.tools.sap/cx-boosters/easy-extensions/tree/main/metaspace-test)), was used for this test. This extension loads over 1,000 beans and DTOs to simulate a complex extension scenario.
+- A large Easy extension, available in private Git Repository ([metaspace-test extension](https://github.tools.sap/cx-boosters/easy-extensions/tree/main/metaspace-test)), was used for this test. This extension loads over 1,000 beans and DTOs to simulate a complex extension scenario. 
 - The extension adds a price conversion service for fetching crypto prices, a Populator for DTO data, and a DataMapper for API responses.
 - To measure memory impact, 1,000 DTOs are created and loaded via `EasyBeans.groovy` within the extension.
 
@@ -41,7 +42,7 @@ The results demonstrate that repeated installation and uninstallation of extensi
 
 ## Response Time Validation
 
-A key advantage of the easy-extension-framework is the ability to add new features to out-of-the-box functionality without redeployment. For example, adding a new attribute to the Product API response to display different product prices can be accomplished quickly using the framework.
+A key advantage of Easy Extension Framework is the ability to add new features to out-of-the-box functionality without redeployment. For example, adding a new attribute to the Product API response to display different product prices can be accomplished quickly using the framework.
 
 To ensure this flexibility does not impact performance, response time testing is conducted to measure the effect of extending out-of-the-box features.
 
@@ -61,27 +62,41 @@ To ensure this flexibility does not impact performance, response time testing is
 
 #### Request Throughput without Easy
 
+
 <img alt="Request Throughput without Easy" src="requestThroughputWithoutEasy.png"/>
+
+#### API Service CPU Utilization without Easy
+
+<img alt="API Service CPU Utilization without Easy" src="apiServiceCPUUtilizationWithoutEasy.png"/>
 
 
 #### 95th Percentile Response Time without Easy
 
+
 <img alt="95th Percentile Response Time without Easy" src="responseTimeWithoutEasy.png"/>
 
-#### Product API—95th Percentile Response Time without Easy
 
-<img alt="Product API—95th Percentile Response Time without Easy" src="productAPIResponseTimeWithoutEasy.png"/>
+#### Product API - 95th Percentile Response Time without Easy
+
+
+<img alt="Product API - 95th Percentile Response Time without Easy" src="productAPIResponseTimeWithoutEasy.png"/>
 
 #### Request Throughput with Easy
 
+
 <img alt="Request Throughput with Easy" src="requestThroughputWithEasy.png"/>
+
+#### API Service CPU Utilization with Easy
+
+<img alt="API Service CPU Utilization" src="apiServiceCPUUtilizationWithEasy.png"/>
 
 #### 95th Percentile Response Time with Easy
 
 <img alt="95th Percentile Response Time with Easy" src="responseTimeWithEasy.png"/>
 
-#### Product API—95th Percentile Response Time with Easy
-<img alt="Product API—95th Percentile Response Time with Easy" src="productAPIResponseTimeWithEasy.png"/>
+#### Product API - 95th Percentile Response Time with Easy
+
+<img alt="Product API - 95th Percentile Response Time with Easy" src="productAPIResponseTimeWithEasy.png"/>
 
 #### Performance Metrics Comparison
 
@@ -95,4 +110,4 @@ To ensure this flexibility does not impact performance, response time testing is
 
 ### Conclusion
 
-The results show that similar throughput is achieved in both scenarios, with and without easy-extensions, confirming that the framework does not introduce significant performance overhead.
+The results show that similar throughput is achieved in both scenarios, with and without easy extensions, confirming that the framework does not introduce significant performance overhead.
