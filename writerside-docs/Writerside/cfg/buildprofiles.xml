@@ -12,8 +12,8 @@
     </variables>
     <build-profile instance="easy-extension-framework">
         <variables>
-            <web-root>/easy-extension-framework</web-root>
-            <noindex-content>false</noindex-content>
+            <web-root>/easy-extension-framework/main</web-root>
+            <noindex-content>true</noindex-content>
         </variables>
     </build-profile>
 
@@ -23,7 +23,10 @@
         <link href="https://github.com/SAP-Samples/easy-extension-samples">Easy Extension Samples Repository</link>
         <link href="https://github.com/SAP/easy-extension-framework/issues">GitHub Issues</link>
         <link href="https://sap.github.io/easy-extension-framework/contributing.html">Contribution Guidelines</link>
+        <link href="#">Feedback and Support</link>
         <link href="https://sap.github.io/easy-extension-framework/code-of-conduct.html">Code of Conduct</link>
+        <link href="#">Terms and Conditions</link>
+        <link href="#">License</link>
         <link href="https://api.reuse.software/info/github.com/SAP/easy-extension-framework">REUSE tool</link>
     </footer>
 </buildprofiles>
