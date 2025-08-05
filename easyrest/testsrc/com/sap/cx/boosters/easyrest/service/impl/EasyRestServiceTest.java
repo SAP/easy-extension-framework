@@ -525,6 +525,47 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     }
 
+    @Test
+    public void
+    test_cors_fallback() {
+        //Get original cors settings
+        String originalDefault = configurationService.getConfiguration().getString("corsfilter.default.allowedOrigins");
+        String originalEasyRest = configurationService.getConfiguration().getString("corsfilter.easyrest_junit.allowedOrigins");
+        String originalEasyRestGroup = configurationService.getConfiguration().getString("corsfilter.easyrest_junit-test.allowedOrigins");
+        try {
+            //Initial Setup
+            configurationService.getConfiguration().setProperty("corsfilter.default.allowedOrigins","https://origin.default");
+            configurationService.getConfiguration().setProperty("corsfilter.easyrest_junit.allowedOrigins","https://origin.easyRest");
+            configurationService.getConfiguration().setProperty("corsfilter.easyrest_junit-test.allowedOrigins","https://origin.serviceGroup");
+
+            //Blocked with invalid origin
+            given()
+                .header("Origin","https://invalid-origin")
+            .when()
+                .get("https://localhost:9002/easyrest_junit/testGet?firstname={firstname}", "Yannick")
+            .then()
+                .statusCode(403);
+
+            //Allowed with ServiceGroup origin
+            given()
+                    .header("Origin","https://origin.serviceGroup")
+            .when()
+                    .get("https://localhost:9002/easyrest_junit/testGet?firstname={firstname}", "Yannick")
+            .then()
+                    .statusCode(200);
+
+            //Fallback to EasyRest Level
+            configurationService.getConfiguration().setProperty("corsfilter.easyrest_junit-test.allowedOrigins",null);
+
+
+        } finally {
+            //Restore original setting (avoid interferences with other test?)
+            configurationService.getConfiguration().setProperty("corsfilter.default.allowedOrigins",originalDefault);
+            configurationService.getConfiguration().setProperty("corsfilter.easyrest_junit.allowedOrigins",originalEasyRest);
+            configurationService.getConfiguration().setProperty("corsfilter.easyrest_junit-test.allowedOrigins",originalEasyRestGroup);
+        }
+    }
+
 
     private String authenticateWithJwt() {
         Map<String, String> claims = new HashMap<>();
