@@ -26,12 +26,25 @@
 			<list>
 				<ref bean="log4jFilter"/>
                 <ref bean="restSessionFilter" />
-                <ref bean="corsFilter"/>				
+                <ref bean="easyCorsFilter"/>
                 <ref bean="easyRestMediaFilter"/>
                 <ref bean="easyRestRequestValidatorFilter"/>
 			</list>
 		</constructor-arg>
 	</bean>
+
+    <!-- This filter is responsible for the Cors configuration  -->
+    <bean id="defaultEasyCorsConfigurationSource" class="com.sap.cx.boosters.easyrest.cors.DefaultEasyCorsConfigurationSource">
+        <property name="corsConfigurationPropertyDao" ref="corsConfigurationPropertyDao"/>
+        <property name="configPropertiesToCorsConfigurationConverter" ref="configPropertiesToCorsConfigurationConverter"/>
+        <property name="propertiesLoader" ref="hashMapCachedCorsPropertiesLoader"/>
+        <property name="requestHandler" ref="easyRestRequestHandler"/>
+    </bean>
+
+    <bean id="easyCorsFilter" class="org.springframework.web.filter.CorsFilter">
+        <constructor-arg name="configSource" ref="defaultEasyCorsConfigurationSource"/>
+    </bean>
+
 
     <!-- This filter is responsible for all media and secure-media handling -->
     <bean id="easyRestMediaFilter" class="de.hybris.platform.servicelayer.web.WebAppMediaFilter">
