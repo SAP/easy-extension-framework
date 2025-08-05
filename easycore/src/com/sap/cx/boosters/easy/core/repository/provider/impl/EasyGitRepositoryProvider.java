@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 
+import javax.validation.ValidationException;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
@@ -85,7 +86,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
     }
 
     @Override
-    public String calculateRepositoryHash(EasyGitRepositoryModel repository) throws EasyCoreException {
+    public String calculateRepositoryHash(EasyGitRepositoryModel repository) {
         if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
             return getHashForGitRepositoryModel(repository);
         } else {
@@ -103,6 +104,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
         updateContent(content, model.getLogin());
         updateContent(content, model.getSecret());
         updateContent(content, BooleanUtils.toStringTrueFalse(model.getValidated()));
+        updateContent(content, String.valueOf(model.getCreationtime().getTime()));
 
         return easyCoreHelper.getHashForContent(content.toString());
     }
@@ -114,23 +116,23 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
     }
 
     @Override
-    public boolean isRepositoryHashValid(EasyGitRepositoryModel repository) {
+    public void validateRepositoryHash(EasyGitRepositoryModel repository) {
         if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
             String key = String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, repository.getCode());
             if (CONFIGURED_REPOSITORY_HASHES.containsKey(key)) {
-                try {
-                    String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
-                    String configuredRepositoryHash = CONFIGURED_REPOSITORY_HASHES.get(key);
-                    return Objects.equals(calculatedRepositoryHash, configuredRepositoryHash);
-                } catch (EasyCoreException exception) {
-                    LOG.error("Failed to calculate repository hash.", exception);
-                    return false;
+                String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
+                String configuredRepositoryHash = CONFIGURED_REPOSITORY_HASHES.get(key);
+                if (configuredRepositoryHash == null) {
+                    throw new ValidationException(String.format("Checksum hash property of the repository is missing. " +
+                            "Update the property %s in SAP Commerce Cloud Portal.", key));
                 }
-            } else {
-                return false;
+                if (!Objects.equals(calculatedRepositoryHash, configuredRepositoryHash)) {
+                    throw new ValidationException(String.format("Checksum hash property of the repository does not " +
+                            "match the checksum hash attribute of the repository in Backoffice. Update the property " +
+                            "%s in SAP Commerce Cloud Portal.", key));
+                }
             }
         }
-        return true;
     }
 
     /**
