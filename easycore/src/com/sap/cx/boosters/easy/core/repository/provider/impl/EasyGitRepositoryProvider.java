@@ -104,6 +104,7 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
         updateContent(content, model.getLogin());
         updateContent(content, model.getSecret());
         updateContent(content, BooleanUtils.toStringTrueFalse(model.getValidated()));
+        updateContent(content, String.valueOf(model.getCreationtime().getTime()));
 
         return easyCoreHelper.getHashForContent(content.toString());
     }
