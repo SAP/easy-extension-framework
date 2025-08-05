@@ -257,6 +257,24 @@
                         <editorArea:attribute qualifier="documentation" readonly="true"/>
                     </editorArea:section>
                 </editorArea:tab>
+                <editorArea:tab name="easy.tab.configuration">
+                    <editorArea:section name="easy.section.configurationSchema">
+                        <editorArea:attribute qualifier="configurationSchema" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+                            <editorArea:editor-parameter>
+                                <editorArea:name>rows</editorArea:name>
+                                <editorArea:value>40</editorArea:value>
+                            </editorArea:editor-parameter>
+                        </editorArea:attribute>
+                    </editorArea:section>
+                    <editorArea:section name="easy.section.configuration">
+                        <editorArea:attribute qualifier="configuration" editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+                            <editorArea:editor-parameter>
+                                <editorArea:name>rows</editorArea:name>
+                                <editorArea:value>40</editorArea:value>
+                            </editorArea:editor-parameter>
+                        </editorArea:attribute>
+                    </editorArea:section>
+                </editorArea:tab>
                 <editorArea:tab name="easy.tab.events">
                     <editorArea:section name="easy.section.events">
                         <editorArea:attribute qualifier="events"/>

@@ -11,9 +11,13 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import org.apache.commons.collections4.MapUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Map;
 
 /**
  * The default implementation class for {@link EasyInstaller} to perform the following operations:
@@ -68,30 +72,38 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String install(String repositoryCode, String extensionId) throws EasyCoreException {
-        LOG.info("Submitting install extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
-        EasyEventModel event = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.INSTALL_EXTENSION);
-        easyEventProcessor.process(event);
-        String eventId = event.getCode();
-        LOG.info("Submitted install extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, eventId);
-        return eventId;
+        return install(repositoryCode, extensionId, null, true);
     }
 
     @Override
-    public String install(String repositoryCode, String extensionId, boolean async) throws EasyCoreException {
-        String eventId;
-        if (async) {
-            eventId = this.install(repositoryCode, extensionId);
-        } else {
-            EasyEventModel easyEvent = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.INSTALL_EXTENSION);
-            eventId = easyEvent.getCode();
+    public String install(String repositoryCode, String extensionId, Map<String, Object> configuration) throws EasyCoreException {
+        return install(repositoryCode, extensionId, configuration, true);
+    }
 
+    @Override
+    public String install(String repositoryCode, String extensionId, Map<String, Object> configuration, boolean async) throws EasyCoreException {
+
+        EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        LOG.debug("extension {} - installed? {} - configuration {}", extension.getId(), extension.getInstalled(), configuration);
+
+        if(MapUtils.isNotEmpty(configuration)) {
+            easyExtensionService.saveExtensionConfiguration(extension, configuration);
+        }
+        EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION);
+
+        LOG.debug("Submitting install extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
+        if (async) {
+            easyEventProcessor.process(easyEvent);
+            LOG.debug("Submitted install extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, easyEvent.getCode());
+        } else {
             easyEventProcessor.processSynchronously(easyEvent);
         }
-        return eventId;
+
+        return easyEvent.getCode();
     }
 
     @Override
-    public String reinstall(String repositoryCode, String extensionId) throws EasyCoreException {
+    public String reinstall(String repositoryCode, String extensionId) {
         LOG.info("Submitting reinstall extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
         EasyEventModel event = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.REINSTALL_EXTENSION);
         easyEventProcessor.process(event);
@@ -101,7 +113,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public String reinstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException {
+    public String reinstall(String repositoryCode, String extensionId, boolean async) {
         String eventId;
         if (async) {
             eventId = this.reinstall(repositoryCode, extensionId);

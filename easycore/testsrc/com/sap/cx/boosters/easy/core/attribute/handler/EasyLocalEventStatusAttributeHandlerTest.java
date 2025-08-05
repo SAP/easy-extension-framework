@@ -31,7 +31,7 @@ public class EasyLocalEventStatusAttributeHandlerTest {
     }
 
     @Test
-    public void get() throws Exception {
+    public void get() {
         EasyEventModel globalEvent = mock(EasyEventModel.class);
         given(globalEvent.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
         EasyLocalEventModel apiLocalEvent = mock(EasyLocalEventModel.class);

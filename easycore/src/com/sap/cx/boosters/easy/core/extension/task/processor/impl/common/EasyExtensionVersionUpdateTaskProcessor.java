@@ -51,6 +51,7 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
             extension.setRevision(new EnumMap<>(extension.getRevision()));
             extension.getRevision().put(ExtensionVersionType.INSTALLED, extension.getRevision().get(ExtensionVersionType.AVAILABLE));
             updateLastInstalledRevision(extension);
+            extension.setCurrentPhase(getEasyHelper().getPhase(extension, ExtensionVersionType.AVAILABLE));
             extension.setHash(new EnumMap<>(extension.getHash()));
             extension.getHash().put(ExtensionVersionType.INSTALLED, extension.getHash().get(ExtensionVersionType.AVAILABLE));
             getModelService().save(extension);

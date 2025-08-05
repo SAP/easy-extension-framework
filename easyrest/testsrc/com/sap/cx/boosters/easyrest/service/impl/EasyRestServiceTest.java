@@ -3,43 +3,41 @@
  */
 package com.sap.cx.boosters.easyrest.service.impl;
 
-import static io.restassured.RestAssured.given;
-import static io.restassured.RestAssured.when;
-import static junit.framework.TestCase.assertNotNull;
-import static junit.framework.TestCase.fail;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.isEmptyOrNullString;
-import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.startsWith;
+import com.sap.cx.boosters.easy.core.auth.jwt.EasyLoginService;
+import com.sap.cx.boosters.easy.core.auth.jwt.utils.EasyJwt;
+import de.hybris.bootstrap.annotations.IntegrationTest;
+import de.hybris.platform.servicelayer.ServicelayerBaseTest;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import io.restassured.response.Response;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+import org.slf4j.Logger;
+import org.springframework.http.HttpHeaders;
 
+import javax.annotation.Resource;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.Resource;
-
-import com.sap.cx.boosters.easyrest.TestSetupUtils;
-import org.junit.*;
-import org.junit.rules.TemporaryFolder;
-import org.springframework.http.HttpHeaders;
-
-import com.sap.cx.boosters.easy.core.auth.jwt.utils.EasyJwt;
-import com.sap.cx.boosters.easy.core.auth.jwt.EasyLoginService;
-
-import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerBaseTest;
-import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.user.UserService;
-import io.restassured.RestAssured;
-import io.restassured.http.ContentType;
-import io.restassured.response.Response;
+import static io.restassured.RestAssured.given;
+import static io.restassured.RestAssured.when;
+import static junit.framework.TestCase.assertNotNull;
+import static org.awaitility.Awaitility.await;
+import static org.hamcrest.Matchers.*;
 
 @IntegrationTest
 public class EasyRestServiceTest extends ServicelayerBaseTest {
+
+    private static final Logger LOG = org.slf4j.LoggerFactory.getLogger(EasyRestServiceTest.class);
 
     @Resource
     private ConfigurationService configurationService;
@@ -217,7 +215,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .when()
                 .post("https://localhost:9002/authorizationserver_junit/oauth/token")
                 .then()
-                .body("access_token", not(isEmptyOrNullString()))
+                .body("access_token", not(emptyOrNullString()))
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
                 .statusCode(200);
     }
@@ -366,12 +364,12 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     @Test
     public void test_jwt_auth() {
 
-    	when()
+        when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
                 .body(equalTo("{\"message\":\"JWT Token Required\"}"))
                 .statusCode(401);
-        
+
         String jwtToken = authenticateWithJwt();
         assertNotNull(jwtToken);
 
@@ -385,51 +383,53 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     }
 
     @Test
-    public void test_jwt_auth_expired() {       
-        
-    	when()
+    public void test_jwt_auth_expired() {
+
+        // Step 1: Verify no token returns 401
+        when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
                 .body(equalTo("{\"message\":\"JWT Token Required\"}"))
                 .statusCode(401);
 
-        String originalExpiry  = configurationService.getConfiguration().getString("easycore.jwt.token.expiry");
-    	configurationService.getConfiguration().setProperty("easycore.jwt.token.expiry", "1");
-    	String jwtToken = authenticateWithJwt();
-    	configurationService.getConfiguration().setProperty("easycore.jwt.token.expiry", originalExpiry);
-    	try {
-			Thread.sleep(2000); //NOSONAR
-		} catch (InterruptedException e) {
-			fail();
-		}
+        // Step 2: Temporarily set JWT expiry to 1 second
+        String originalExpiry = configurationService.getConfiguration().getString("easycore.jwt.token.expiry");
+        configurationService.getConfiguration().setProperty("easycore.jwt.token.expiry", "1");
+
+        // Step 3: Generate JWT token
+        String jwtToken = authenticateWithJwt();
+        configurationService.getConfiguration().setProperty("easycore.jwt.token.expiry", originalExpiry);
         assertNotNull(jwtToken);
+
+        await()
+                .atMost(10, TimeUnit.SECONDS)
+                .pollInterval(1, TimeUnit.SECONDS)
+                .untilAsserted(() -> given()
+                        .header("Authorization", "Bearer " + jwtToken)
+                        .when()
+                        .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
+                        .then()
+                        .body(equalTo("{\"message\":\"Token expired\"}"))
+                        .statusCode(401));
+    }
+
+    @Test
+    public void test_jwt_logout() {
+
+        String jwtToken = authenticateWithJwt();
+        assertNotNull(jwtToken);
+
+        easyLoginService.addJwtToBlacklist(jwtToken);
 
         given()
                 .header("Authorization", "Bearer " + jwtToken)
                 .when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
                 .then()
-                .body(equalTo("{\"message\":\"Token expired\"}"))
-                .statusCode(401); 
+                .body(equalTo("{\"message\":\"Invalid token\"}"))
+                .statusCode(401);
     }
 
-    @Test
-    public void test_jwt_logout() throws Exception {
-        
-        String jwtToken = authenticateWithJwt();
-        assertNotNull(jwtToken);
-
-        easyLoginService.addJwtToBlacklist(jwtToken);
-        
-        given()
-        .header("Authorization", "Bearer " + jwtToken)
-        .when()
-        .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
-        .then()
-        .body(equalTo("{\"message\":\"Invalid token\"}"))
-        .statusCode(401);   
-    }
-    
     @Test
     public void
     test_no_auth() {
@@ -465,15 +465,18 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
     @Test
     public void
-    test_cache_over_ttl() throws InterruptedException {
-        Response response = when().get("https://localhost:9002/easyrest_junit/testCacheTTL");
-        String body = response.body().asString();
-        TimeUnit.SECONDS.sleep(6); //NOSONAR
-        when()
-                .get("https://localhost:9002/easyrest_junit/testCacheTTL")
-                .then()
-                .body(startsWith("Date:"))
-                .body(not(equalTo(body)));
+    test_cache_over_ttl() {
+        Response initialResponse = when().get("https://localhost:9002/easyrest_junit/testCacheTTL");
+        String initialBody = initialResponse.body().asString();
+
+        await()
+                .atMost(6, TimeUnit.SECONDS)
+                .pollInterval(1, TimeUnit.SECONDS)
+                .untilAsserted(() -> when()
+                        .get("https://localhost:9002/easyrest_junit/testCacheTTL")
+                        .then()
+                        .body(startsWith("Date:"))
+                        .body(not(equalTo(initialBody))));
     }
 
     @Test
@@ -493,8 +496,9 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void test_stream() {
 
         Response response = when().get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001");
-        try {
-            final byte[] fileContent = response.asInputStream().readAllBytes();
+        final byte[] fileContent;
+        try (InputStream inputStream = response.asInputStream()) {
+            fileContent = inputStream.readAllBytes();
             when()
                     .get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001")
                     .then()
@@ -504,7 +508,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                     .header("content-length", String.valueOf(fileContent.length));
 
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.error("Error reading file content", e);
         }
     }
 
@@ -564,11 +568,11 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
 
 
     private String authenticateWithJwt() {
-    	Map<String, String> claims = new HashMap<>();
-    	claims.put("uid", USERNAME);
-    	claims.put("catalogversions", "[100, 200]");
+        Map<String, String> claims = new HashMap<>();
+        claims.put("uid", USERNAME);
+        claims.put("catalogversions", "[100, 200]");
         EasyJwt jwt = easyLoginService.authenticateAndGenerateJwt(USERNAME, PASSWORD, claims);
-    	return jwt.getToken();
+        return jwt.getToken();
     }
 
     private File uploadFile() {
@@ -580,7 +584,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
             fw.write("This is the content of the file");
             fw.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.error("Error creating file", e);
         }
         return file;
     }

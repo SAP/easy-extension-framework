@@ -27,7 +27,7 @@
     <button id="toggleSidebarButton">&gt;</button>
     <div class="marginLeft marginBottom">
         <h2>Repositories</h2>
-        <repo-tabs repoUrl="/easyhac/repositories/list"></repo-tabs>
+        <repo-tabs></repo-tabs>
     </div>
 </div>
 <div class="span-6 last" id="sidebar">

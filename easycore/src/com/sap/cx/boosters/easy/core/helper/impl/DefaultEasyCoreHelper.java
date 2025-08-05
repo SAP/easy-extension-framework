@@ -59,6 +59,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyCoreHelper.class);
 
     private static final String MASTER = "master";
+    public static final String FLOP = "flop";
+    public static final String FLIP = "flip";
 
     private ConfigurationService configurationService;
 
@@ -92,10 +94,39 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         if (extension.getRepository() instanceof EasyLocalRepositoryModel localRepository) {
             return Path.of(localRepository.getSourceLocation(), extension.getPath()).toString();
         }
+
+
         return Path.of(this.getBaseDataDirectory(), this.getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
                 sanitize(extension.getRepository().getCode()),
-                this.getExtensionPath(extension, this.getInstallationRevision(extension))).toString();
+                this.getExtensionPath(extension, this.getPhase(extension, ExtensionVersionType.INSTALLED))).toString();
     }
+
+    @Override
+    public String getPhase(EasyExtensionModel extension, ExtensionVersionType type) {
+        if (BooleanUtils.isTrue(extension.getInstalled())) {
+            // Extension is installed (legacy mode), and the requested path segment is for installed revision
+            if (type == ExtensionVersionType.INSTALLED) {
+                if (StringUtils.isEmpty(extension.getCurrentPhase())) {
+                    return this.getInstallationRevision(extension);
+                } else {
+                    // Non legacy mode
+                    return extension.getCurrentPhase();
+                }
+            }
+        }
+
+        // Available and installed versions are the same
+        if (StringUtils.equals(this.getInstallationRevision(extension), this.getAvailableRevision(extension.getRevision())) && StringUtils.isNotEmpty(extension.getCurrentPhase())) {
+            return extension.getCurrentPhase();
+        }
+        // If the extension is not installed or the requested path segment is for available revision
+        return this.flipPhase(extension.getCurrentPhase());
+    }
+
+    private String flipPhase(String currentPhase) {
+        return (null == currentPhase || FLOP.equals(currentPhase)) ? FLIP : FLOP;
+    }
+
 
     private String getBaseInstallationDir() {
         String tenantId = Registry.getCurrentTenant().getTenantID();
@@ -116,7 +147,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             return Path.of(localRepository.getSourceLocation(), extension.getPath()).toString();
         }
         return Path.of(this.getBaseDataDirectory(), this.getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                sanitize(extension.getRepository().getCode()), this.getExtensionPath(extension, extension.getRevision().get(ExtensionVersionType.AVAILABLE))).toString();
+                sanitize(extension.getRepository().getCode()), this.getExtensionPath(extension, this.getPhase(extension, ExtensionVersionType.AVAILABLE))).toString();
     }
 
     private String getAvailableRevision(Object object) {
@@ -184,6 +215,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             for (File file : easyJSONList) {
                 this.easyExtensionManifestValidator.validate(file.toPath());
                 var extension = this.parseEasyExtension(file);
+
                 if (null != extension) {
                     easyExtensions.add(extension);
                 }
@@ -370,4 +402,5 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     public void setEasyCheckHashSalt(String easyCheckHashSalt) {
         this.easyCheckHashSalt = easyCheckHashSalt;
     }
+
 }

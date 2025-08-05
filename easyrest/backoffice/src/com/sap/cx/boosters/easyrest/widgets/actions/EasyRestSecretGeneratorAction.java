@@ -10,25 +10,27 @@ import com.hybris.cockpitng.actions.CockpitAction;
 import com.hybris.cockpitng.engine.impl.AbstractComponentWidgetAdapterAware;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.text.RandomStringGenerator;
 
 import javax.annotation.Resource;
 
-public class EasyRestSecretGeneratorAction extends AbstractComponentWidgetAdapterAware implements CockpitAction<EasyRestModel, Object>
-{
-	@Resource
-	private ModelService modelService;
+public class EasyRestSecretGeneratorAction extends AbstractComponentWidgetAdapterAware implements CockpitAction<EasyRestModel, Object> {
+    @Resource
+    private ModelService modelService;
 
-	@Override
-	public ActionResult<Object> perform(final ActionContext<EasyRestModel> actionContext)
-	{
-		final EasyRestModel easyRest = actionContext.getData();
-		 easyRest.setSecret(RandomStringUtils.randomAlphanumeric(30));
-		 easyRest.setSSL(true);
-		 modelService.save(easyRest);
+    @Override
+    public ActionResult<Object> perform(final ActionContext<EasyRestModel> actionContext) {
+        final EasyRestModel easyRest = actionContext.getData();
+        RandomStringGenerator generator = new RandomStringGenerator.Builder()
+                .withinRange('0', 'z')
+                .filteredBy(Character::isLetterOrDigit)
+                .get();
+        easyRest.setSecret(generator.generate(30));
+        easyRest.setSSL(true);
+        modelService.save(easyRest);
 
-		this.sendOutput("objectSaved", easyRest);
+        this.sendOutput("objectSaved", easyRest);
 
-		return new ActionResult<>(ActionResult.SUCCESS);
-	}
+        return new ActionResult<>(ActionResult.SUCCESS);
+    }
 }

@@ -13,8 +13,8 @@ import de.hybris.platform.core.initialization.SystemSetup;
 import de.hybris.platform.core.initialization.SystemSetupContext;
 import de.hybris.platform.core.model.security.PrincipalGroupModel;
 import de.hybris.platform.core.model.user.EmployeeModel;
+import de.hybris.platform.core.systemsetup.CoreSystemSetup;
 import de.hybris.platform.impex.systemsetup.ImpExSystemSetup;
-import de.hybris.platform.jalo.CoreBasicDataCreator;
 import de.hybris.platform.oauth2.constants.OAuth2Constants;
 import de.hybris.platform.servicelayer.datasetup.ServiceLayerDataSetup;
 import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
@@ -39,7 +39,7 @@ import static java.util.Map.of;
 
 
 /**
- * Utility class to setup the junit tenant and run an embedded server with HTTP endpoints.
+ * Utility class to set up the junit tenant and run an embedded server with HTTP endpoints.
  */
 public class TestSetupUtils {
     private static final String[] EXTENSIONS_TO_START = new String[]{EasyRestConstants.EXTENSIONNAME,
@@ -62,7 +62,7 @@ public class TestSetupUtils {
 
     private static SystemSetupContext createSystemSetupContext() {
         final Map<String, String[]> params = new HashMap<>();
-        params.put("init", new String[]{"Go" });
+        params.put("init", new String[]{"Go"});
 
         return new SystemSetupContext(params, SystemSetup.Type.ALL, SystemSetup.Process.ALL, EasyRestConstants.EXTENSIONNAME);
     }
@@ -72,9 +72,9 @@ public class TestSetupUtils {
     }
 
     private static void setupCommerce() {
-        setupCommerce((systemsetup, context) -> {
-            systemsetup.createAutoImpexEssentialData(context);
-            systemsetup.createAutoImpexProjectData(context);
+        setupCommerce((systemSetup, context) -> {
+            systemSetup.createAutoImpexEssentialData(context);
+            systemSetup.createAutoImpexProjectData(context);
         });
     }
 
@@ -85,15 +85,15 @@ public class TestSetupUtils {
     }
 
     private static void setupCore() throws Exception {
-        new CoreBasicDataCreator().createEssentialData(Collections.EMPTY_MAP, null);
+        Registry.getApplicationContext().getBean("coreSystemSetup", CoreSystemSetup.class).createEssentialData(null);
         Registry.getApplicationContext().getBean(ServiceLayerDataSetup.class).setup();
         new CatalogManager().createEssentialData(Collections.singletonMap("initmethod", "init"), null);
     }
 
-    private static void createTestUserAndOAuthClient(){
+    private static void createTestUserAndOAuthClient() {
         UserService userService = Registry.getApplicationContext().getBean("userService", UserService.class);
         ModelService modelService = Registry.getApplicationContext().getBean("modelService", ModelService.class);
-        if(!userService.isUserExisting(EasyRestServiceTest.USERNAME)) {
+        if (!userService.isUserExisting(EasyRestServiceTest.USERNAME)) {
             final PrincipalGroupModel adminGroup = userService.getAdminUserGroup();
 
             EmployeeModel employee = modelService.create(EmployeeModel.class);
@@ -110,9 +110,9 @@ public class TestSetupUtils {
 
         try {
             FlexibleSearchService flexibleSearchService = Registry.getApplicationContext().getBean("flexibleSearchService", FlexibleSearchService.class);
-            oAuthClientDetails = flexibleSearchService.getModelByExample(oAuthClientDetails);
-        }catch (ModelNotFoundException ex) {
-            LOG.debug(ex.getMessage(),ex);
+            flexibleSearchService.getModelByExample(oAuthClientDetails);
+        } catch (ModelNotFoundException ex) {
+            LOG.debug(ex.getMessage(), ex);
             oAuthClientDetails.setClientSecret(EasyRestServiceTest.CLIENT_SECRET);
             oAuthClientDetails.setResourceIds(Collections.singleton("hybris"));
             oAuthClientDetails.setScope(Collections.singleton("basic"));

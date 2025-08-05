@@ -41,11 +41,17 @@ public class EasyExtensionCopyTaskProcessor extends AbstractEasyExtensionTaskPro
                 throw new EasySystemException("easy extension is not available in repository directory.");
             }
             File targetDirectory = Path.of(getEasyHelper().getAvailableVersionDirectory(extension)).toFile();
-            if (!targetDirectory.exists()) {
-                boolean directoriesCreated = targetDirectory.mkdirs();
-                LOG.debug("Extension directory {} created.", directoriesCreated ? "is" : "is not");
+            if (targetDirectory.exists()) {
+                LOG.debug("Extension directory {} already exists, deleting it.", targetDirectory.getAbsolutePath());
+                FileUtils.deleteDirectory(targetDirectory);
             }
-            FileUtils.copyDirectory(sourceDirectory, targetDirectory, true);
+            boolean directoriesCreated = targetDirectory.mkdirs();
+            if (directoriesCreated) {
+                LOG.debug("Extension directory is created. Copying extension from {} to {}", sourceDirectory.getAbsolutePath(), targetDirectory.getAbsolutePath());
+                FileUtils.copyDirectory(sourceDirectory, targetDirectory, true);
+            } else {
+                throw new EasySystemException("Could not create directory for easy extension installation to copy the extension files.");
+            }
         } catch (IOException exception) {
             throw new EasySystemException("Could not copy extension for installation.", exception);
         }

@@ -30,7 +30,7 @@ public class EasyLocalEventEndTimeAttributeHandler implements DynamicAttributeHa
             if (model.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
                 return this.getForRepositoryEvent(model);
             } else {
-                return tasks.stream().map(EasyExtensionTaskModel::getEndTime).max(Date::compareTo).orElse(this.getForRepositoryEvent(model));
+                return tasks.stream().map(EasyExtensionTaskModel::getEndTime).filter(Objects::nonNull).max(Date::compareTo).orElse(this.getForRepositoryEvent(model));
             }
         }
         return null;

@@ -16,6 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import javax.annotation.Resource;
+import javax.validation.ValidationException;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
@@ -133,7 +134,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
     }
 
     @Test
-    public void isRepositoryHashValid_HashDisabled() throws EasyCoreException {
+    public void validateRepositoryHashValid_HashDisabled() throws EasyCoreException {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository"));
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
@@ -142,11 +143,11 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
         setCheckHashValidation(false);
-        assertTrue(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
+        easyGitRepositoryProvider.validateRepositoryHash(gitRepository);
     }
 
-    @Test
-    public void isRepositoryHashValid_InvalidHash() throws EasyCoreException {
+    @Test(expected = ValidationException.class)
+    public void validateRepositoryHashValid_InvalidHash() throws EasyCoreException {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository2"));
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
@@ -156,11 +157,11 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
 
         setCheckHashValidation(true);
 
-        assertFalse(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
+        easyGitRepositoryProvider.validateRepositoryHash(gitRepository);
     }
 
     @Test
-    public void isRepositoryHashValid() throws EasyCoreException {
+    public void validateRepositoryHash() throws EasyCoreException {
         List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository"));
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
@@ -170,6 +171,6 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
 
         setCheckHashValidation(true);
 
-        assertTrue(easyGitRepositoryProvider.isRepositoryHashValid(gitRepository));
+        easyGitRepositoryProvider.validateRepositoryHash(gitRepository);
     }
 }

@@ -38,7 +38,7 @@ public class DefaultEasyExtensionTaskScheduler implements EasyExtensionTaskSched
             try {
                 EasyExtensionTaskModel task = configurer.configure(event);
                 if (!StringUtils.equals(event.getNodeType(), event.getGlobalEvent().getMasterNodeType()) && task.getType() == EasyExtensionTaskType.SYNCHRONIZEWITHBLOBSTORAGE) {
-                    // Synchronize from blob storage is first task on non-master nodes
+                    // Synchronize from blob storage is the first task on non-primary nodes
                     tasks.add(0, task);
                 } else {
                     tasks.add(task);

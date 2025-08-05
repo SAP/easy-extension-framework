@@ -1,74 +1,73 @@
-# IntelliJ IDEA
+# IntelliJ IDEA Setup Guide
 
-## Pre-requisites
-Before proceeding, ensure that you have installed SAP Commerce Cloud on your local machine and have cloned the repository containing the Easy extension(s) you wish to develop.
+## Prerequisites
+Before you begin, ensure that SAP Commerce Cloud is installed on your local machine and that you have cloned the repository containing the Easy extension(s) you intend to develop.
 
-## Install and setup SAP Commerce IntelliJ IDEA plugin
+## Install and Configure the SAP Commerce IntelliJ IDEA Plugin
 
-Install [SAP Commerce Developers Toolset IntelliJ IDEA plugin](https://plugins.jetbrains.com/plugin/12867-sap-commerce-developers-toolset/) and Import your SAP Commerce project in IntelliJ.
+Install the [SAP Commerce Developers Toolset IntelliJ IDEA plugin](https://plugins.jetbrains.com/plugin/12867-sap-commerce-developers-toolset/) and import your SAP Commerce project into IntelliJ IDEA.
 
-Please note it also works with the paid forked version [hybris Integration plugin for IntelliJ](https://plugins.jetbrains.com/plugin/7525-hybris-integration).
+> Note: The plugin is also compatible with the paid fork, [Hybris Integration plugin for IntelliJ](https://plugins.jetbrains.com/plugin/7525-hybris-integration).
 
-## Import your Easy extension
+## Import Your Easy Extension
 
-- Go to `File` > `Project Structure`
-- Click on `+ Add` > `Import Module` and browse to your Easy extension folder
-    
-  <img  alt="Import Module in IntelliJ IDEA Project Structure" src="intellij-project-structure-import.png"/>
-    
-  <u><strong>Figure</strong> | Import Module in IntelliJ IDEA Project Structure</u>
+1. Navigate to `File` > `Project Structure`.
+2. Click `+ Add` > `Import Module` and browse to your Easy extension folder.
 
-- Select `Create module from existing source` and click `Next`
+   <img alt="Import Module in IntelliJ IDEA Project Structure" src="intellij-project-structure-import.png"/>
 
-  <img  alt="Create Module from Existing Source" src="intellij-project-structure-import-wizard-1.png"/>
-  
-  <u><strong>Figure</strong> | Create Module from Existing Source</u>
+   <u><strong>Figure</strong> | Import Module in IntelliJ IDEA Project Structure</u>
 
-- Groovy source directory should be automatically detected, click `Next`
+3. Select `Create module from existing source` and click `Next`.
 
-  <img  alt="Imported Module from Existing Source" src="intellij-project-structure-import-wizard-2.png"/>
-    
-  <u><strong>Figure</strong> | Imported Module from Existing Source</u>
+   <img alt="Create Module from Existing Source" src="intellij-project-structure-import-wizard-1.png"/>
 
-- Click `Next`
+   <u><strong>Figure</strong> | Create Module from Existing Source</u>
 
-  <img  alt="Review Detected Libraries" src="intellij-project-structure-import-wizard-3.png"/>
-    
-  <u><strong>Figure</strong> | Review Detected Libraries</u>
+4. Ensure the Groovy source directory is automatically detected, then click `Next`.
 
-- Click `Next`
+   <img alt="Imported Module from Existing Source" src="intellij-project-structure-import-wizard-2.png"/>
 
-  <img  alt="Review Suggested Module Structure" src="intellij-project-structure-import-wizard-4.png"/>
-    
-  <u><strong>Figure</strong> | Review Suggested Module Structure</u>
+   <u><strong>Figure</strong> | Imported Module from Existing Source</u>
 
-- Click `Create`
+5. Click `Next`.
 
-  <img  alt="Detected Frameworks" src="intellij-project-structure-import-wizard-5.png"/>
-    
-  <u><strong>Figure</strong> | Detected Frameworks</u>
+   <img alt="Review Detected Libraries" src="intellij-project-structure-import-wizard-3.png"/>
 
+   <u><strong>Figure</strong> | Review Detected Libraries</u>
 
-## Configure Dependencies for Easy extension
+6. Click `Next`.
 
-- Go to `File` > `Project Structure`
-- Select the Easy extension under `Custom`
-- Click on `+ Add` > `Library...`
-- Select `Platform Bootstrap` and click `Add Selected`
-- Click on `Add` > `Module Dependency...`
+   <img alt="Review Suggested Module Structure" src="intellij-project-structure-import-wizard-4.png"/>
 
-  <img  alt="Module dependencies" src="intellij-project-structure-modules-1.png"/>
-    
-  <u><strong>Figure</strong> | Module dependencies</u>
+   <u><strong>Figure</strong> | Review Suggested Module Structure</u>
 
-- Select all modules and click `OK`
+7. Click `Create`.
 
-  <img  alt="Choose Modules" src="intellij-project-structure-modules-2.png"/>
-    
-  <u><strong>Figure</strong> | Choose Modules</u>
+   <img alt="Detected Frameworks" src="intellij-project-structure-import-wizard-5.png"/>
 
-- Click `OK` and voilà! Your extension is ready for development.
+   <u><strong>Figure</strong> | Detected Frameworks</u>
 
-  <img  alt="Update Module Dependencies" src="intellij-project-structure-modules.png"/>
-    
-  <u><strong>Figure</strong> | Update Module Dependencies</u>
+## Configure Dependencies for the Easy Extension
+
+1. Go to `File` > `Project Structure`.
+2. Select the Easy extension under `Custom`.
+3. Click `+ Add` > `Library...`.
+4. Select `Platform Bootstrap` and click `Add Selected`.
+5. Click `Add` > `Module Dependency...`.
+
+   <img alt="Module dependencies" src="intellij-project-structure-modules-1.png"/>
+
+   <u><strong>Figure</strong> | Module dependencies</u>
+
+6. Select all required modules and click `OK`.
+
+   <img alt="Choose Modules" src="intellij-project-structure-modules-2.png"/>
+
+   <u><strong>Figure</strong> | Choose Modules</u>
+
+7. Click `OK` to complete the setup. Your extension is now ready for development.
+
+   <img alt="Update Module Dependencies" src="intellij-project-structure-modules.png"/>
+
+   <u><strong>Figure</strong> | Update Module Dependencies</u>

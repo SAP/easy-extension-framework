@@ -8,6 +8,7 @@ import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.MapUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,12 +37,19 @@ public class EasyExtensionPrerequisitesValidator extends EasyRepositoryCheckoutS
             EasyExtensionModel extension = easyEvent.getExtension();
             this.validateEasyExtensionsDependencies(extension);
             this.validateCommerceExtensionsDependencies(extension);
+            this.validateInstallConfigurations(extension);
             LOG.debug("Validated easy extension installation prerequisites for event '{}'", easyEvent.getCode());
         } else if (EasyEventTypeEnum.UNINSTALL_EXTENSION == easyEvent.getType()) {
             LOG.debug("Validating easy extension uninstallation prerequisites for event '{}'", easyEvent.getCode());
             EasyExtensionModel extension = easyEvent.getExtension();
             this.validateDependentsInstallation(extension);
             LOG.debug("Validated easy extension uninstallation prerequisites for event '{}'", easyEvent.getCode());
+        }
+    }
+
+    private void validateInstallConfigurations(EasyExtensionModel extension) {
+        if (StringUtils.isNotEmpty(extension.getConfigurationSchema()) && StringUtils.isEmpty(extension.getConfiguration())) {
+            throw new ValidationException("This extension expects install configurations. Can't uninstall it. Please configure the install configurations before installing it.");
         }
     }
 

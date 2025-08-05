@@ -278,10 +278,26 @@
                     <description>Last installed revision for this easy extension (if any)</description>
                     <persistence type="property"/>
                 </attribute>
-                <attribute qualifier="installConfiguration" type="java.lang.String">
-                    <description>Configuration that is needed during install of easy extension</description>
+                <attribute qualifier="configurationSchema" type="java.lang.String">
+                    <description>Configuration schema definition that is needed during install of this easy extension</description>
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>
+                <attribute qualifier="configuration" type="java.lang.String">
+                    <description>Configuration of this easy extension</description>
+                    <persistence type="property">
+                        <columntype>
+                            <value>HYBRIS.LONG_STRING</value>
+                        </columntype>
+                    </persistence>
+                </attribute>
+                <attribute qualifier="currentPhase" type="java.lang.String">
+                    <description>Current directory name to load the extension</description>
                     <persistence type="property"/>
-                </attribute>                
+                </attribute>
             </attributes>
             <indexes>
                 <index name="idx_extofrepo" unique="true">
