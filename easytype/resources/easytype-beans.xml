@@ -44,6 +44,7 @@
     <bean class="com.sap.cx.boosters.easytype.persistence.data.PersistenceType">
         <property name="type" type="String"/>
         <property name="column" type="String"/>
+        <property name="columnType" type="String"/>
         <property name="attributeHandler" type="String"/>
     </bean>
 
@@ -53,6 +54,7 @@
         <import type="com.sap.cx.boosters.easytype.persistence.data.ModifiersType"/>
         <property name="qualifier" type="String"/>
         <property name="type" type="String"/>
+        <property name="redeclare" type="boolean"/>
         <property name="persistence" type="PersistenceType"/>
         <property name="modifiers" type="ModifiersType"/>
         <property name="typeClass" type="java.lang.String"/>

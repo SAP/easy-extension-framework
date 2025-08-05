@@ -14,6 +14,7 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import de.hybris.platform.core.Registry;
 import groovy.lang.Binding;
+import groovy.lang.GroovyClassLoader;
 import groovy.lang.GroovyShell;
 import groovy.lang.MissingPropertyException;
 import groovy.util.GroovyScriptEngine;
@@ -31,6 +32,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
 import static com.sap.cx.boosters.easy.core.registry.impl.DefaultEasyClassesRegistry.DSL_STATIC_IMPORT;
@@ -52,6 +56,8 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     private EasyExtensionService easyExtensionService;
 
     private EasyClassesRegistry easyClassesRegistry;
+
+    private final Map<String, GroovyScriptEngine> groovyScriptEngineCache = new ConcurrentHashMap<>();
 
     /**
      * Simple extension of groovy.lang.Binding to resolve spring beans names and aliases
@@ -107,9 +113,10 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     private void loadBeans(final EasyExtensionTaskModel task) {
         EasyExtensionModel extension = getExtension(task);
         EasyEventTypeEnum eventType = getEventType(task);
-        if (!Files.exists(Path.of(getGroovySrcExtensionPath(extension, eventType), EASY_BEANS_GROOVY))) {
-            LOG.debug("Loading beans for Easy Extension '{}' skipped. File '{}' is missing in directory: {}", extension.getId(), EASY_BEANS_GROOVY, getGroovySrcExtensionPath(extension, eventType));
-            getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Loading beans for Easy Extension '%s' skipped. File '%s' is missing in directory: %s", extension.getId(), EASY_BEANS_GROOVY, getGroovySrcExtensionPath(extension, eventType)));
+        String groovySrcExtensionPath = getGroovySrcExtensionPath(extension, eventType);
+        if (!Files.exists(Path.of(groovySrcExtensionPath, EASY_BEANS_GROOVY))) {
+            LOG.debug("Loading beans for Easy Extension '{}' skipped. File '{}' is missing in directory: {}", extension.getId(), EASY_BEANS_GROOVY, groovySrcExtensionPath);
+            getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Loading beans for Easy Extension '%s' skipped. File '%s' is missing in directory: %s", extension.getId(), EASY_BEANS_GROOVY, groovySrcExtensionPath));
             return;
         }
 
@@ -124,21 +131,39 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      * @param extension the easy extension
      * @param eventType the event type
      * @return the groovy scripting engine
-     * @throws IOException       if unable to read extension files
-     * @throws ScriptException   if there are errors in groovy classes
-     * @throws ResourceException if there are errors while loading groovy script
      */
-    private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) throws IOException, ScriptException, ResourceException {
+    private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) {
 
-        final GroovyScriptEngine engine = new GroovyScriptEngine(getGroovySrcExtensionPath(extension, eventType), easyClassesRegistry.getGroovyClassLoader());
+        String extensionPath = getGroovySrcExtensionPath(extension, eventType);
+        // Check if GroovyScriptEngine already exists for the path
+            try {
+                GroovyScriptEngine engine;
+                String cacheKey = extension.getId() + "-" + extension.getCurrentPhase();
+                if(groovyScriptEngineCache.containsKey(cacheKey)) {
+                    engine = groovyScriptEngineCache.get(cacheKey);
+                    LOG.info("EasyExtensionLoadBeansTaskProcessor - Reusing GroovyScriptEngine for path: {}", extensionPath);
+                }
+                else {
+                    engine = new GroovyScriptEngine(extensionPath, easyClassesRegistry.getGroovyClassLoader());
+                    groovyScriptEngineCache.put(cacheKey, engine);
+                    LOG.info("EasyExtensionLoadBeansTaskProcessor - Creating GroovyScriptEngine for path: {}", extensionPath);
+                }
 
-        var importCustomizer = new ImportCustomizer();
-        importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
-        engine.getConfig().addCompilationCustomizers(importCustomizer);
-        engine.loadScriptByName(EASY_BEANS_GROOVY);
+                GroovyClassLoader groovyClassLoader = easyClassesRegistry.getGroovyClassLoader();
+                Class<?>[] classes  = groovyClassLoader.getLoadedClasses();
 
-        return engine;
+                Arrays.stream(classes)
+                        .forEach(clazz -> LOG.info("Loaded class: {}", clazz.getName()));
 
+
+                var importCustomizer = new ImportCustomizer();
+                importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
+                engine.getConfig().addCompilationCustomizers(importCustomizer);
+                engine.loadScriptByName(EASY_BEANS_GROOVY);
+                return engine;
+            } catch (IOException | ScriptException | ResourceException e) {
+                throw new RuntimeException("Failed to create GroovyScriptEngine for path: " + extensionPath, e);
+            }
     }
 
     /**
@@ -164,7 +189,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
             //   springWeb['/occ']
             //   springWeb['/occ/springmvc-v2']
 
-            // LoadBeansService is a groovy class which is not visible here
+            // LoadBeansService is a groovy class that is not visible here
             var shell = new GroovyShell();
             shell.setVariable("loadBeansService", Registry.getCoreApplicationContext().getBean("loadBeansService"));
             binding.setVariable("springWeb", shell.evaluate("loadBeansService.springWebContexts"));

@@ -3,9 +3,14 @@ package com.sap.cx.boosters.easy.core.extension.task.processor.impl.common;
 import com.sap.cx.boosters.easy.core.cloudstorage.CloudStorageSynchronizer;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.nio.file.Path;
@@ -15,6 +20,8 @@ import java.util.List;
  * The type Synchronize with blob storage task processor.
  */
 public class SynchronizeWithBlobStorageTaskProcessor extends AbstractEasyExtensionTaskProcessor {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SynchronizeWithBlobStorageTaskProcessor.class);
 
     private ConfigurationService configurationService;
 
@@ -27,12 +34,27 @@ public class SynchronizeWithBlobStorageTaskProcessor extends AbstractEasyExtensi
      */
     @Override
     protected void processTask(EasyExtensionTaskModel task) {
+        EasyExtensionModel extension = getExtension(task);
+        EasyRepositoryModel repository = getRepository(task);
+        LOG.info("Executing synchronize with blob storage task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
+        getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing synchronize with blob storage task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
+
         String nodeType = task.getLocalEvent().getNodeType();
-        if (forwardSyncNodeTypes.contains(nodeType) && EasyEventTypeEnum.INSTALL_EXTENSION == getEventType(task)) {
-            easyCloudStorageSynchronizer.synchronizeToBlobStorage(getInstalledBaseEasyDirectory());
-        } else {
-            easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
+        try {
+            if (forwardSyncNodeTypes.contains(nodeType) && EasyEventTypeEnum.INSTALL_EXTENSION == getEventType(task)) {
+                getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Synchronizing to blob storage for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
+                LOG.info("Synchronizing to blob storage for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
+                easyCloudStorageSynchronizer.synchronizeToBlobStorage(getInstalledBaseEasyDirectory());
+            } else {
+                getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Synchronizing from blob storage for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
+                LOG.info("Synchronizing from blob storage for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
+                easyCloudStorageSynchronizer.synchronizeFromBlobStorage(getInstalledBaseEasyDirectory());
+            }
+        } catch (Exception exception) {
+            throw new EasyExtensionTaskProcessingException("Blob storage synchronization failed..", exception);
         }
+        getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executed synchronize with blob storage task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
+        LOG.info("Executed synchronize with blob storage task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
     }
 
     private File getInstalledBaseEasyDirectory() {

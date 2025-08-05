@@ -4,6 +4,8 @@
 
 package com.sap.cx.boosters.easy.core.repository.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
@@ -11,7 +13,9 @@ import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.helper.EasyHelper;
+import com.sap.cx.boosters.easy.core.installer.EasyInstallerWizardService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -22,6 +26,7 @@ import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -40,6 +45,11 @@ import java.util.stream.Collectors;
 public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyRepositoryService.class);
+
+    /**
+     * The instance of {@link EasyInstallerWizardService}
+     */
+    private EasyInstallerWizardService easyInstallerWizardService;
 
     /**
      * The instance of {@link GenericDao} for {@link EasyRepositoryModel}
@@ -110,8 +120,20 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
             }
             domain.setRepoCode(repo.getCode());
             domain.setRevision(Map.of(EasyCoreConstants.AVAILABLE, repositoryVersion));
-            LOG.info("Convert extension '{}' ...", domain.getId());
-            easyExtensionDomainToModelConverter.convert(domain, model);
+            this.getEasyExtensionDomainToModelConverter().convert(domain, model);
+
+            try {
+                Map<String, Object> configurationSchema = this.getEasyInstallerWizardService().getConfigurationSchema(model);
+                if (MapUtils.isNotEmpty(configurationSchema)) {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    model.setConfigurationSchema(objectMapper.writeValueAsString(configurationSchema));
+                }
+            } catch (EasyCoreException exception) {
+                throw new EasySystemException(String.format("failed to retrieve configuration schema for easy extension '%s'", model.getId()), exception);
+            } catch (JsonProcessingException exception) {
+                LOG.error("Error converting configuration schema to JSON", exception);
+            }
+
             return model;
         }).collect(Collectors.toSet());
 
@@ -119,6 +141,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
         // cleanup deleted extensions
         cleanup(repo, exList);
+        LOG.debug("Updating extensions details for repository '{}' to the latest...", repo.getCode());
     }
 
     private void cleanup(EasyRepositoryModel repo, List<EasyExtension> exList) {
@@ -127,7 +150,6 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         List<EasyExtensionModel> missingExtensions = repo.getExtensions().stream().filter(ext -> !updatedEasyExtensionIds.contains(ext.getId())).toList();
         missingExtensions.stream().filter(ext -> BooleanUtils.isTrue(ext.getInstalled())).map(this::markOrphaned).forEach(modelService::save);
         missingExtensions.stream().filter(ext -> BooleanUtils.isNotTrue(ext.getInstalled())).forEach(modelService::remove);
-        LOG.debug("Updating extensions details for repository '{}' to the latest...", repo.getCode());
     }
 
     private EasyExtensionModel markOrphaned(EasyExtensionModel ext) {
@@ -258,5 +280,17 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     public void setEasyLogger(EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
+    }
+
+    public void setEasyInstallerWizardService(EasyInstallerWizardService easyInstallerWizardService) {
+        this.easyInstallerWizardService = easyInstallerWizardService;
+    }
+
+    public EasyInstallerWizardService getEasyInstallerWizardService() {
+        return easyInstallerWizardService;
+    }
+
+    public Converter<EasyExtension, EasyExtensionModel> getEasyExtensionDomainToModelConverter() {
+        return easyExtensionDomainToModelConverter;
     }
 }

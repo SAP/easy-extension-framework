@@ -6,6 +6,8 @@ package com.sap.cx.boosters.easy.core.installer;
 
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 
+import java.util.Map;
+
 /**
  * The installer to provide the following capabilities:
  * <ul>
@@ -33,14 +35,6 @@ public interface EasyInstaller {
      */
     String updateRepository(String code, boolean async) throws EasyCoreException;
 
-    /**
-     * Installs an easy extension.
-     *
-     * @param repositoryCode the repository code
-     * @param extensionId    the extension id
-     * @return the event id
-     * @throws EasyCoreException the easy core exception
-     */
     String install(String repositoryCode, String extensionId) throws EasyCoreException;
 
     /**
@@ -48,11 +42,23 @@ public interface EasyInstaller {
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
+     * @param configuration    the configuration for installation
+     * @return the event id
+     * @throws EasyCoreException the easy core exception
+     */
+    String install(String repositoryCode, String extensionId, Map<String, Object> configuration) throws EasyCoreException;
+
+    /**
+     * Installs an easy extension.
+     *
+     * @param repositoryCode the repository code
+     * @param extensionId    the extension id
+     * @param configuration    the configuration for installation
      * @param async          execute asynchronously
      * @return the event id
      * @throws EasyCoreException the easy core exception
      */
-    String install(String repositoryCode, String extensionId, boolean async) throws EasyCoreException;
+    String install(String repositoryCode, String extensionId, Map<String, Object> configuration, boolean async) throws EasyCoreException;
 
     /**
      * Installs an easy extension.

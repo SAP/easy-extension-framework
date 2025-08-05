@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurat
 import de.hybris.platform.hac.facade.HacExtensionsFacade;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.event.EventService;
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,7 +64,11 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
 
                 var configUpdateEvent = new BackofficeConfigurationUpdateEvent();
                 configUpdateEvent.setConfigurationPath(path.toString());
-                configUpdateEvent.setEventType(BackofficeConfigurationEventType.UPDATE);
+                if(BooleanUtils.isTrue(task.getLocalEvent().getGlobalEvent().getStartup())){
+                    configUpdateEvent.setEventType(BackofficeConfigurationEventType.LOAD_LABELS);
+                }else {
+                    configUpdateEvent.setEventType(BackofficeConfigurationEventType.UPDATE);
+                }
                 configUpdateEvent.setEasyExtensionId(extension.getId());
                 configUpdateEvent.setEasyLocalEventId(task.getLocalEvent().getCode());
                 eventService.publishEvent(configUpdateEvent);

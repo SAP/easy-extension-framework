@@ -3,8 +3,8 @@
  */
 
 /* eslint-disable no-unused-vars */
-import './easy-hac';
-import './repo-tabs';
-import './repo-ext';
-import './easy-event-details';
-import './easy-install-wizard';
+import './ui/easy-tab/easy-hac';
+import './ui/repository/repo-tabs';
+import './ui/extension/repo-ext';
+import './ui/easy-event/easy-event-details';
+import './ui/extension/wizard/easy-install-wizard';

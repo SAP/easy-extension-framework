@@ -52,6 +52,12 @@
     },
     "version": {
       "type": ["object", "string"]
+    },
+    "configurationSchema": {
+      "type": "object"
+    },
+    "configuration": {
+      "type": "object"
     }
   },
   "required": [

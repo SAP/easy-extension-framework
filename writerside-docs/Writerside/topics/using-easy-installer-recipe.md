@@ -1,6 +1,6 @@
 # Using Easy Installer Recipe
 
-The Easy Extension Framework project includes an installer recipe `cx-easy` based on standard `cx` recipe to install the SAP Commerce Cloud with Easy Extension Framework.
+The Easy Extension Framework project includes an installer recipe `cx-easy` based on a standard `cx` recipe to install the SAP Commerce Cloud with Easy Extension Framework.
 
 ## Installation Instructions
 
@@ -18,6 +18,7 @@ In `HYBRIS_BIN_DIR` directory:
     - `easycore`
     - `easytype`
     - `easyrest`
+    - `easyrestocc`
     - `easybackoffice`
 
 ### Step 4: Build and Initialize the Recipe
@@ -43,11 +44,11 @@ In `HYBRIS_BIN_DIR` directory:
    (Startup may take approximately 30 minutes, depending on your system.)
 
 5. Verify that SAP Commerce Cloud is working. To do this, you can:
-    - Display the Admin Console: [https://localhost:9002](https://localhost:9002)
-    - Display Backoffice: [https://localhost:9002/backoffice](https://localhost:9002/backoffice) (can take 15-20 seconds to start the first time)
+    - Display the Admin Console: [](https://localhost:9002)
+    - Display Backoffice: [](https://localhost:9002/backoffice)(can take 15–20 seconds to start the first time)
 
 ### Step 5: Verify Easy Extension Framework Installation
-- Display the Admin Console: [https://localhost:9002](https://localhost:9002) and login using your `admin` user credentials
+- Display the Admin Console: [](https://localhost:9002)and login using your `admin` user credentials
 - Validate if there exists a tab with name `Easy`
 - On Click on `Easy` tab, you should see the following screen:
 

@@ -12,12 +12,10 @@ import com.hybris.cockpitng.core.config.impl.jaxb.hybris.advancedsearch.FieldLis
 import com.hybris.cockpitng.core.config.impl.jaxb.hybris.advancedsearch.FieldType;
 import com.hybris.cockpitng.core.config.impl.jaxb.hybris.simplesearch.Field;
 import com.hybris.cockpitng.core.config.impl.jaxb.hybris.simplesearch.SimpleSearch;
-import com.sap.cx.boosters.easy.easybackoffice.services.BackofficeConfigUpdateService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;
-import org.mockito.MockitoAnnotations;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,6 +26,7 @@ import java.io.StringWriter;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
 public class DefaultBackofficeConfigUpdateServiceUnitTest {
@@ -38,9 +37,9 @@ public class DefaultBackofficeConfigUpdateServiceUnitTest {
     private DefaultBackofficeConfigUpdateService backofficeConfigUpdateService;
 
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
         backofficeConfigUpdateService = new DefaultBackofficeConfigUpdateService();
-        MockitoAnnotations.initMocks(this);
+        openMocks(this).close();
     }
 
     @Test

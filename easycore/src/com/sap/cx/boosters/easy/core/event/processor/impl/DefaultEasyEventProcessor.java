@@ -66,8 +66,8 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
         try {
             easyLocalEventProcessor.process(localEvent);
         } catch (ValidationException exception) {
-            LOG.error("Error occurred while processing event!", exception);
             this.logError(localEvent, EasyExtensionTaskType.VALIDATION, exception);
+            throw exception;
         } catch (Exception exception) {
             LOG.error("Error occurred while processing event!", exception);
             this.logError(localEvent, EasyExtensionTaskType.GENERIC, exception);

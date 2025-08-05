@@ -4,14 +4,19 @@
   -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:aop="http://www.springframework.org/schema/aop"
        xmlns:util="http://www.springframework.org/schema/util"
        xmlns:task="http://www.springframework.org/schema/task"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
            http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/aop
+           http://www.springframework.org/schema/aop/spring-aop.xsd
 		   http://www.springframework.org/schema/util
            http://www.springframework.org/schema/util/spring-util.xsd
            http://www.springframework.org/schema/task
            http://www.springframework.org/schema/task/spring-task.xsd">
+
+    <aop:aspectj-autoproxy/>
 
     <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup">
         <property name="easyAzureBlobStorageSynchronizer" ref="easyAzureBlobStorageSynchronizer"/>
@@ -27,6 +32,7 @@
     <bean id="easyExtensionModelToEntityPopulator"
           class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator">
         <property name="easyEventService" ref="easyEventService"/>
+        <property name="easyConfigurationSchemaService" ref="easyConfigurationSchemaService"/>
     </bean>
 
     <bean id="easyExtensionDomainToModelPopulator"
@@ -96,6 +102,7 @@
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
         <property name="extensionModelToEntityConverter" ref="extensionModelToEntityConverter"/>
         <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
+        <property name="modelService" ref="modelService"/>
     </bean>
 
     <alias name="defaultEasyImportService" alias="easyImportService"/>
@@ -106,6 +113,7 @@
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
         <property name="easyLogger" ref="easyLogger"/>
         <property name="modelService" ref="modelService"/>
+        <property name="easyConfigurationService" ref="easyConfigurationService"/>
     </bean>
 
     <bean id="easycoreHacTabsConfig" class="de.hybris.platform.hac.custom.JsonHacConfiguration">
@@ -147,6 +155,7 @@
         <property name="repositoryModelToDomainConverter" ref="repositoryModelToDomainConverter"/>
         <property name="easyExtensionDomainToModelConverter" ref="easyExtensionDomainToModelConverter"/>
         <property name="easyLogger" ref="easyLogger"/>
+        <property name="easyInstallerWizardService" ref="easyInstallerWizardService"/>
     </bean>
 
     <alias name="defaultRepositoryProviders" alias="repositoryProviders"/>
@@ -296,6 +305,7 @@
         <property name="easyLogger" ref="easyLogger"/>
         <property name="progressWeightage" value="1"/>
         <property name="modelService" ref="modelService"/>
+        <property name="sessionService" ref="sessionService" />
     </bean>
 
     <bean id="easyExtensionLoadPropertiesTaskProcessor"
@@ -362,7 +372,7 @@
         <property name="easyCloudStorageSynchronizer" ref="easyCloudStorageSynchronizer"/>
         <property name="forwardSyncNodeTypes">
             <util:list value-type="java.lang.String">
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </util:list>
         </property>
@@ -436,15 +446,6 @@
     <bean id="retentionItemsProviderFactory"
           class="com.sap.cx.boosters.easy.core.event.logger.maintenance.provider.EasyRetentionItemsProviderFactory">
         <property name="flexibleSearchService" ref="flexibleSearchService"/>
-    </bean>
-
-    <alias name="defaultLoadBeansService" alias="loadBeansService"/>
-    <bean id="defaultLoadBeansService" class="com.sap.cx.boosters.easy.core.spring.beans.impl.DefaultLoadBeansService"/>
-
-    <alias name="defaultEasyBeanDefinitionReaderFactory" alias="easyBeanDefinitionReaderFactory"/>
-    <bean id="defaultEasyBeanDefinitionReaderFactory"
-          class="com.sap.cx.boosters.easy.core.spring.beans.reader.impl.DefaultEasyBeanDefinitionReaderFactory">
-        <property name="loadBeansService" ref="loadBeansService"/>
     </bean>
 
     <bean id="easyEventApplicableTasksHandler"
@@ -608,7 +609,7 @@
         <property name="applicableForLocalRepository" value="false"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </list>
         </property>
@@ -649,7 +650,7 @@
         <property name="applicableForUnInstallation" value="true"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </list>
         </property>
@@ -682,7 +683,7 @@
         <property name="applicableForUnInstallation" value="true"/>
         <property name="applicableNodeTypes">
             <list>
-                <value>integration</value>
+                <value>#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}</value>
                 <value>local</value>
             </list>
         </property>
@@ -784,4 +785,39 @@
 
     <bean id="easyJobPerformable" class="com.sap.cx.boosters.easy.core.cronjob.EasyJobPerformable"
           parent="abstractJobPerformable" abstract="true"/>
+
+    <alias name="defaultEasyConfigurationService" alias="easyConfigurationService"/>
+    <bean id="defaultEasyConfigurationService" class="com.sap.cx.boosters.easy.core.configuration.service.impl.DefaultEasyConfigurationService">
+        <property name="easyExtensionService" ref="easyExtensionService"/>
+    </bean>
+
+    <alias name="defaultEasyConfigurationSchemaService" alias="easyConfigurationSchemaService"/>
+    <bean id="defaultEasyConfigurationSchemaService" class="com.sap.cx.boosters.easy.core.configuration.service.impl.DefaultEasyConfigurationSchemaService">
+        <property name="easyConfigurationSchemaProviders" ref="easyConfigurationSchemaProviders"/>
+    </bean>
+
+    <bean id="catalogEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.CatalogEasyConfigurationSchemaProvider">
+        <property name="catalogService" ref="catalogService"/>
+    </bean>
+    <bean id="classificationCatalogEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.ClassificationCatalogEasyConfigurationSchemaProvider" parent="catalogEasyConfigurationSchemaProvider"/>
+
+    <bean id="contentCatalogEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.ContentCatalogEasyConfigurationSchemaProvider" parent="catalogEasyConfigurationSchemaProvider"/>
+
+    <bean id="unitEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easy.core.configuration.provider.impl.UnitEasyConfigurationSchemaProvider">
+        <property name="unitService" ref="unitService"/>
+    </bean>
+
+    <util:list id="easyConfigurationSchemaProviders" list-class="java.util.LinkedList"
+               value-type="com.sap.cx.boosters.easy.core.configuration.provider.EasyConfigurationSchemaProvider" >
+        <ref bean="catalogEasyConfigurationSchemaProvider"/>
+        <ref bean="classificationCatalogEasyConfigurationSchemaProvider"/>
+        <ref bean="contentCatalogEasyConfigurationSchemaProvider"/>
+        <ref bean="unitEasyConfigurationSchemaProvider"/>
+    </util:list>
+
+    <alias name="defaultEasyInstallerWizardService" alias="easyInstallerWizardService"/>
+    <bean id="defaultEasyInstallerWizardService" class="com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstallerWizardService">
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+    </bean>
+
 </beans>

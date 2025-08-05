@@ -1,109 +1,129 @@
 name: Build documentation
 
 on:
-    push:
-        branches:
-          - main
-# Specify to run a workflow manually from the Actions tab on GitHub
-    workflow_dispatch:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
-# Gives the workflow permissions to clone the repo and create a page deployment
 permissions:
-    id-token: write
-    contents: read
-    packages: write
-    pages: write
+  id-token: write
+  contents: read
+  packages: write
+  pages: write
 
 env:
-    # Name of module and id separated by a slash
-    INSTANCE: Writerside/easy-extension-framework
-    # Replace HI with the ID of the instance in capital letters
-    ARTIFACT: webHelpEASY-EXTENSION-FRAMEWORK2-all.zip
-    # Writerside docker image version
-    DOCKER_VERSION: 232.10275
+  INSTANCE: Writerside/easy-extension-framework
+  ARTIFACT: webHelpEASY-EXTENSION-FRAMEWORK2-all.zip
+  DOCKER_VERSION: 243.22562
+  LATEST_VERSION: v0.4  # Set this to the latest version branch
 
 jobs:
-    build:
-        name: Build Documentation
-        runs-on: ubuntu-latest
-        steps:
-        - name: Checkout v0.2 branch
-          uses: actions/checkout@v3
-          with:
-            ref: v0.2
+  build:
+    name: Build documentation for ${{ matrix.branch }}
+    runs-on: ubuntu-latest
 
-        - name: Build Writerside docs using Docker for v0.2 branch
-          uses: JetBrains/writerside-github-action@v4
-          with:
-            instance: ${{ env.INSTANCE }}
-            artifact: ${{ env.ARTIFACT }}
-            docker-version: ${{ env.DOCKER_VERSION }}
+    strategy:
+      matrix:
+        branch: [main, v0.2, v0.3, v0.4]  # Add/remove branches as needed
 
-        - name: Move v0.2 artifact to documentation directory
-          run: |
-            ls -ltr
-            sudo chown -R runner:docker /home/runner/work/easy-extension-framework
-            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d /home/runner/work/easy-extension-framework/documentation/
-            rm -rf artifacts
+    steps:
+      - name: Checkout ${{ matrix.branch }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
 
+      - name: Build Writerside docs
+        uses: JetBrains/writerside-github-action@v4
+        with:
+          instance: ${{ env.INSTANCE }}
+          artifact: ${{ env.ARTIFACT }}
+          docker-version: ${{ env.DOCKER_VERSION }}
 
-        - name: Checkout main branch
-          uses: actions/checkout@v3
-          with:
-            ref: main
-            
-        - name: Build Writerside docs using Docker for main branch
-          uses: JetBrains/writerside-github-action@v4
-          with:
-            instance: ${{ env.INSTANCE }}
-            artifact: ${{ env.ARTIFACT }}
-            docker-version: ${{ env.DOCKER_VERSION }}
+      - name: Prepare documentation directory
+        run: |
+          DOC_ROOT=/home/runner/work/easy-extension-framework/documentation
+          mkdir -p "$DOC_ROOT"
+          sudo chown -R runner:docker artifacts
 
-        - name: Move main artifact to documentation directory    
-          run: |
-            ls -ltr
-            sudo chown -R runner:docker artifacts
-            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d /home/runner/work/easy-extension-framework/documentation/main/
-            
-        - name: Package documentation
-          run:
-            zip -r documentation.zip /home/runner/work/easy-extension-framework/documentation
+          if [ "${{ matrix.branch }}" = "${{ env.LATEST_VERSION }}" ]; then
+            mkdir -p "$DOC_ROOT/root"
+            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d "$DOC_ROOT/root"
+          else
+            mkdir -p "$DOC_ROOT/${{ matrix.branch }}"
+            unzip -O UTF-8 -qq artifacts/${{ env.ARTIFACT }} -d "$DOC_ROOT/${{ matrix.branch }}"
+          fi
 
-        - name: Upload documentation
-          uses: actions/upload-artifact@v3
-          with:
-            name: docs
-            path: |
-              documentation.zip
-            retention-days: 7
+          rm -rf artifacts
 
-    deploy:
-        environment:
-            name: github-pages
-            url: ${{ steps.deployment.outputs.page_url }}
-        # Requires the build job results
-        needs: build
-        runs-on: ubuntu-latest
-        steps:
-            - name: Download documentation
-              uses: actions/download-artifact@v3
-              with:
-                name: docs
+      - name: Upload documentation part
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-${{ matrix.branch }}
+          path: |
+            /home/runner/work/easy-extension-framework/documentation/${{ matrix.branch }}
+            /home/runner/work/easy-extension-framework/documentation/root
 
-            - name: Unzip documentation
-              run: |
-                unzip -O UTF-8 -qq documentation.zip -d dir
-                cd dir
-                ls -ltr
+  package:
+    name: Package full documentation
+    runs-on: ubuntu-latest
+    needs: build
 
-            - name: Setup Pages
-              uses: actions/configure-pages@v2
+    steps:
+      - name: Download all documentation artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded-docs
 
-            - name: Upload artifact
-              uses: actions/upload-pages-artifact@v1
-              with:
-                path: dir/home/runner/work/easy-extension-framework/documentation
+      - name: Organize all documentation versions
+        run: |
+          mkdir documentation
 
-            - name: Deploy to GitHub Pages
-              id: deployment
-              uses: actions/deploy-pages@v1
+          for dir in downloaded-docs/docs-*; do
+            name=$(basename "$dir" | sed 's/docs-//')
+            if [ "$name" = "${{ env.LATEST_VERSION }}" ]; then
+              cp -r "$dir"/root/* documentation/
+            else
+              mkdir -p documentation/"$name"
+              cp -r "$dir"/"$name"/* documentation/"$name"/
+            fi
+          done
+
+          zip -r documentation.zip documentation
+
+      - name: Upload final documentation bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs
+          path: documentation.zip
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: package
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+  
+    steps:
+      - name: Download documentation
+        uses: actions/download-artifact@v4
+        with:
+          name: docs
+  
+      - name: Unzip for deployment
+        run: |
+          unzip -O UTF-8 -qq documentation.zip -d dir
+          ls -R dir
+  
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v4
+  
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dir/documentation/
+  
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

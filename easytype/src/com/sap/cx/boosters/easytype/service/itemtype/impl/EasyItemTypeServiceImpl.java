@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easytype.persistence.data.AttributeType;
 import com.sap.cx.boosters.easytype.persistence.data.DeploymentType;
 import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
 import com.sap.cx.boosters.easytype.service.AbstractPersistentEasyTypeService;
+import de.hybris.bootstrap.typesystem.dto.AttributeModifierDTO;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
@@ -128,8 +129,13 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
 
         try {
 
-            typeService.getAttributeDescriptor(itemTypeCode, qualifier);
+            var descriptor = typeService.getAttributeDescriptor(itemTypeCode, qualifier);
             LOG.info("An attribute with qualifier '{}' for item composedTypeCode '{}' already exists, ignoring creation...", qualifier, itemTypeCode);
+
+            if (attribute.isRedeclare() && hasChanged(attribute.getModifiers(), new AttributeModifierDTO(descriptor.getModifiers()))) {
+                setModifiers(attribute, descriptor);
+                modelService.save(descriptor);
+            }
 
         } catch (UnknownIdentifierException exception) {
             LOG.debug("No existing attribute with qualifier '{}' for item composedTypeCode '{}' found, creating new...", qualifier, itemTypeCode);
@@ -145,25 +151,37 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
 
             persistenceType = setPersistenceInfoForAttribute(itemTypeCode, attribute, attributeDescriptor);
 
-            ModifiersType modifiers = attribute.getModifiers();
-            attributeDescriptor.setUnique(BooleanUtils.isTrue(modifiers.getUnique()));
-            attributeDescriptor.setInitial(BooleanUtils.isTrue(modifiers.getInitial()));
-            attributeDescriptor.setOptional(BooleanUtils.isNotFalse(modifiers.getOptional()));
-            attributeDescriptor.setWritable(BooleanUtils.isNotFalse(modifiers.getWrite()));
-            attributeDescriptor.setPartOf(BooleanUtils.isTrue(modifiers.getPartof()));
-            attributeDescriptor.setEncrypted(BooleanUtils.isTrue(modifiers.getEncrypted()));
-            attributeDescriptor.setAutocreate(BooleanUtils.isNotFalse(modifiers.getWrite()));
-            attributeDescriptor.setGenerate(BooleanUtils.isNotFalse(modifiers.getWrite()));
+            setModifiers(attribute, attributeDescriptor);
+
+            if (StringUtils.isNotEmpty(attribute.getPersistence().getColumn())) {
+                attributeDescriptor.setDatabaseColumn(attribute.getPersistence().getColumn());
+            }
 
             modelService.save(attributeDescriptor);
             if (EasytypeConstants.PERSISTENCE_TYPE_PROPERTY.equals(persistenceType)) {
-                addColumnForAttribute(attributeDescriptor, columns, localizedColumns);
+                addColumnForAttribute(attributeDescriptor, attribute.getPersistence().getColumnType(), columns, localizedColumns);
             }
 
             LOG.info("Attribute with qualifier '{}' created for item composedTypeCode '{}'...", qualifier, itemTypeCode);
 
         }
 
+    }
+
+    private boolean hasChanged(ModifiersType modifiers, AttributeModifierDTO existingModifiers) {
+        return modifiers.getOptional() != existingModifiers.isOptional() || modifiers.getInitial() != existingModifiers.isInitial() || modifiers.getPartof() != existingModifiers.isPartOf();
+    }
+
+    private static void setModifiers(AttributeType attribute, AttributeDescriptorModel descriptor) {
+        ModifiersType modifiers = attribute.getModifiers();
+        descriptor.setUnique(BooleanUtils.isTrue(modifiers.getUnique()));
+        descriptor.setInitial(BooleanUtils.isTrue(modifiers.getInitial()));
+        descriptor.setOptional(BooleanUtils.isNotFalse(modifiers.getOptional()));
+        descriptor.setWritable(BooleanUtils.isNotFalse(modifiers.getWrite()));
+        descriptor.setPartOf(BooleanUtils.isTrue(modifiers.getPartof()));
+        descriptor.setEncrypted(BooleanUtils.isTrue(modifiers.getEncrypted()));
+        descriptor.setAutocreate(BooleanUtils.isNotFalse(modifiers.getWrite()));
+        descriptor.setGenerate(BooleanUtils.isNotFalse(modifiers.getWrite()));
     }
 
     private String setPersistenceInfoForAttribute(String itemTypeCode, AttributeType attribute, AttributeDescriptorModel attributeDescriptor) {

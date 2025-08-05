@@ -144,7 +144,7 @@ public class EasyRelationServiceImplTest extends ServicelayerTest {
                 }
             }
         } catch (UnknownIdentifierException ignored) {
-
+            // This exception is expected if the relation was not created successfully
         }
     }
 

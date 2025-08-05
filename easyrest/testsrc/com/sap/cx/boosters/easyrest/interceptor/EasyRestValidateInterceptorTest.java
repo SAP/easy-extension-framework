@@ -1,18 +1,7 @@
 package com.sap.cx.boosters.easyrest.interceptor;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.fail;
-
-import javax.annotation.Resource;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-
 import com.sap.cx.boosters.easyrest.enums.HTTPMethods;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.impex.jalo.ImpExException;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
@@ -20,6 +9,14 @@ import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
 import de.hybris.platform.servicelayer.exceptions.ModelSavingException;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+
+import javax.annotation.Resource;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 @IntegrationTest
 public class EasyRestValidateInterceptorTest extends ServicelayerTransactionalTest {

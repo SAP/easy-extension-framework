@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.helper;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -91,5 +92,16 @@ public interface EasyHelper {
      * @return the hash for the directory
      */
     String getHashForDirectory(String path);
+
+
+    /**
+     * Gets the current phase (flip/flop) of the extension based on the provided version type.
+     *
+     * @param extension the easy extension model
+     * @param type      the extension version type
+     * @return the phase of the extension (flip/flop)
+     */
+    String getPhase(EasyExtensionModel extension, ExtensionVersionType type);
+
 
 }
