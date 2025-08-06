@@ -10,7 +10,7 @@
        xsi:noNamespaceSchemaLocation="items.xsd">
 
     <enumtypes>
-        <enumtype code="HTTPMethods" autocreate="true" generate="true" dynamic="false">
+        <enumtype code="HTTPMethods" dynamic="false">
             <description>HTTP Methods supported by the easyrests booster</description>
             <value code="GET"/>
             <value code="POST"/>
@@ -18,7 +18,7 @@
             <value code="PATCH"/>
             <value code="DELETE"/>
         </enumtype>
-        <enumtype code="RequestDataFormat" autocreate="true" generate="true" dynamic="false">
+        <enumtype code="RequestDataFormat" dynamic="false">
             <description>Format of the request.
                 JSON (application/json), XML (application/xml), FORM (application/x-www-form-urlencoded), MULTIPART
                 (multipart/form-data)
@@ -29,7 +29,7 @@
             <value code="FORM"/>
             <value code="MULTIPART"/>
         </enumtype>
-        <enumtype code="ResponseContentType" autocreate="true" generate="true" dynamic="false">
+        <enumtype code="ResponseContentType" dynamic="false">
             <description>Format of the response.
                 TEXT (text/plain), XML (application/xml), JSON (application/json), HTML (text/html), STREAM
                 (application/octet-stream)
@@ -40,29 +40,29 @@
             <value code="HTML"/>
             <value code="STREAM"/>
         </enumtype>
-        <enumtype code="AuthenticationMethod" autocreate="true" generate="true" dynamic="false">
-            <description></description>
+        <enumtype code="AuthenticationMethod" dynamic="false">
+            <description>Authentication methods for Easy Rest</description>
             <value code="NONE"/>
             <value code="OAuth"/>
             <value code="Basic_Auth"/>
             <value code="JWT"/>
             <value code="API_KEY"/>
         </enumtype>
-        <enumtype code="CacheControl" autocreate="true" generate="true" dynamic="false">
+        <enumtype code="CacheControl" dynamic="false">
             <description>Some of the supported Cache-Control directives.</description>
             <value code="PRIVATE"/>
             <value code="PUBLIC"/>
             <value code="NO_STORE"/>
             <value code="NO_CACHE"/>
         </enumtype>
-        <enumtype code="EndpointType" autocreate="true" generate="true" dynamic="false">
+        <enumtype code="EndpointType" dynamic="false">
             <description>Easy Rest endpoint type used to filter endpoint per web app</description>
             <value code="EASY_REST"/>
         </enumtype>
     </enumtypes>
 
     <relations>
-        <relation localized="false" code="EasyRestGroup2EasyRest" autocreate="true">
+        <relation localized="false" code="EasyRestGroup2EasyRest" >
             <sourceElement type="EasyRestGroup" qualifier="easyRestGroup" cardinality="one"/>
             <targetElement type="EasyRest" qualifier="easyRestServices" cardinality="many"/>
         </relation>
@@ -81,7 +81,7 @@
 	</relations>
 
     <itemtypes>
-        <itemtype code="EasyRest" autocreate="true" generate="true">
+        <itemtype code="EasyRest">
             <description>EasyRest configuration</description>
             <deployment table="EasyRest" typecode="21000"/>
             <attributes>
@@ -112,7 +112,7 @@
                 <attribute type="HTTPMethods" qualifier="Method">
                     <description>The HTTP Method to be used for this easyrest</description>
                     <modifiers read="true" write="true" search="true" optional="false"/>
-                    <defaultvalue>em().getEnumerationValue("HTTPMethod", "GET")</defaultvalue>
+                    <defaultvalue>em().getEnumerationValue("HTTPMethods", "GET")</defaultvalue>
                     <persistence type="property"/>
                 </attribute>
                 <attribute type="RequestDataFormat" qualifier="Format">
@@ -200,12 +200,12 @@
                     <persistence type="property"/>
                 </attribute>
                 <attribute type="java.lang.String" qualifier="SwaggerSummary">
-                    <description></description>
+                    <description>The swagger summery for this easy rest.</description>
                     <modifiers read="true" write="true" search="false" optional="true"/>
                     <persistence type="property"/>
                 </attribute>
                 <attribute type="java.lang.String" qualifier="SwaggerDescription">
-                    <description></description>
+                    <description>The swagger description for this easy rest</description>
                     <modifiers read="true" write="true" search="false" optional="true"/>
                     <persistence type="property"/>
                 </attribute>
@@ -258,7 +258,7 @@
             </indexes>
         </itemtype>
 
-        <itemtype code="EasyRestGroup" autocreate="true" generate="true">
+        <itemtype code="EasyRestGroup">
             <description>EasyRest configuration groups</description>
             <deployment table="EasyRestGroup" typecode="21001"/>
             <attributes>
