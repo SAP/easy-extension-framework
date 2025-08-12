@@ -10,19 +10,21 @@ class GroovyExtendedClassMapper implements ExtendedClassMapper {
 
     private static final Logger LOG = LoggerFactory.getLogger(GroovyExtendedClassMapper)
 
+    @Override
     void map(Object source, Object target, MappingContext context ) {
 
-        LOG.debug('mapping {} -> {}',source,target)
+        LOG.info('mapping {} -> {}',source,target)
 
         def sourceProperties = ClassInfo.getClassInfo(source.class)?.modifiedExpando?.expandoProperties
 
         if (sourceProperties) {
 
             sourceProperties.each { mp ->
-                LOG.debug('mapping meta property {}',mp.name)
+                LOG.info('mapping meta property {}',mp.name)
                 if (target.hasProperty(mp.name)) {
                     target[mp.name] = source[mp.name]
                 }
+                LOG.info('Source value {}, target value {}', source[mp.name], )
             }
 
         }
