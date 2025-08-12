@@ -4,15 +4,13 @@
 -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:aop="http://www.springframework.org/schema/aop"
        xmlns:context="http://www.springframework.org/schema/context"
-       xmlns:util="http://www.springframework.org/schema/util"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
            http://www.springframework.org/schema/beans/spring-beans.xsd
-           http://www.springframework.org/schema/aop
-           http://www.springframework.org/schema/aop/spring-aop.xsd
+
+
            http://www.springframework.org/schema/context
-           http://www.springframework.org/schema/context/spring-context.xsd http://www.springframework.org/schema/util https://www.springframework.org/schema/util/spring-util.xsd">
+           http://www.springframework.org/schema/context/spring-context.xsd">
 
     <context:annotation-config/>
     <context:component-scan base-package="com.sap.cx.boosters.easyrest.occ"/>
@@ -28,8 +26,8 @@
     <alias name="defaultEasyRestOccServiceFilter" alias="easyRestOccServiceFilter"/>
     <bean id="defaultEasyRestOccServiceFilter"
           class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestServiceContextPathFilter">
-        <constructor-arg value="${commercewebservices.webroot}"/>
-        <constructor-arg value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST_OCC}"/>
+        <constructor-arg value="#{configurationService.configuration.getProperty('commercewebservices.webroot')}"/>
+        <constructor-arg type="com.sap.cx.boosters.easyrest.enums.EndpointType" value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST_OCC}"/>
     </bean>
 
     <bean id="easyRestOpenApiCustomizer"
@@ -41,33 +39,36 @@
     <!-- Orika: Mappers -->
     <bean id="groovyExtendedClassMapper" class="com.sap.cx.boosters.easyrest.occ.mapper.GroovyExtendedClassMapper"/>
 
-    <bean id="BaseStoreEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.BaseStoreEasyConfigurationSchemaProvider">
+    <bean id="baseStoreEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.BaseStoreEasyConfigurationSchemaProvider">
         <property name="baseStoreService" ref="baseStoreService"/>
     </bean>
 
-    <bean id="CurrencyEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.CurrencyEasyConfigurationSchemaProvider">
+    <bean id="currencyEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.CurrencyEasyConfigurationSchemaProvider">
         <property name="commerceCommonI18NService" ref="commerceCommonI18NService"/>
     </bean>
 
-    <bean id="LanguageEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.LanguageEasyConfigurationSchemaProvider">
+    <bean id="languageEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.LanguageEasyConfigurationSchemaProvider">
         <property name="commerceCommonI18NService" ref="commerceCommonI18NService"/>
     </bean>
 
-    <bean id="WebsiteEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.WebsiteEasyConfigurationSchemaProvider">
+    <bean id="websiteEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.WebsiteEasyConfigurationSchemaProvider">
         <property name="cmsSiteService" ref="cmsSiteService"/>
     </bean>
 
-    <util:list id="easyConfigurationSchemaProviders" list-class="java.util.LinkedList"
-               value-type="com.sap.cx.boosters.easy.core.configuration.provider.EasyConfigurationSchemaProvider" >
-        <ref bean="catalogEasyConfigurationSchemaProvider"/>
-        <ref bean="classificationCatalogEasyConfigurationSchemaProvider"/>
-        <ref bean="contentCatalogEasyConfigurationSchemaProvider"/>
-        <ref bean="unitEasyConfigurationSchemaProvider"/>
-        <ref bean="BaseStoreEasyConfigurationSchemaProvider"/>
-        <ref bean="CurrencyEasyConfigurationSchemaProvider"/>
-        <ref bean="LanguageEasyConfigurationSchemaProvider"/>
-        <ref bean="WebsiteEasyConfigurationSchemaProvider"/>
-    </util:list>
+    <bean depends-on="easyConfigurationSchemaProviders" parent="listMergeDirective">
+        <property name="add" ref="baseStoreEasyConfigurationSchemaProvider"/>
+    </bean>
 
+    <bean depends-on="easyConfigurationSchemaProviders" parent="listMergeDirective">
+        <property name="add" ref="currencyEasyConfigurationSchemaProvider"/>
+    </bean>
+
+    <bean depends-on="easyConfigurationSchemaProviders" parent="listMergeDirective">
+        <property name="add" ref="languageEasyConfigurationSchemaProvider"/>
+    </bean>
+
+    <bean depends-on="easyConfigurationSchemaProviders" parent="listMergeDirective">
+        <property name="add" ref="websiteEasyConfigurationSchemaProvider"/>
+    </bean>
 
 </beans>
