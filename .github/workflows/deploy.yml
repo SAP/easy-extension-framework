@@ -16,7 +16,7 @@ env:
   INSTANCE: Writerside/easy-extension-framework
   ARTIFACT: webHelpEASY-EXTENSION-FRAMEWORK2-all.zip
   DOCKER_VERSION: 243.22562
-  LATEST_VERSION: v0.4  # Set this to the latest version branch
+  LATEST_VERSION: v0.5  # Set this to the latest version branch
 
 jobs:
   build:
@@ -25,7 +25,7 @@ jobs:
 
     strategy:
       matrix:
-        branch: [main, v0.2, v0.3, v0.4]  # Add/remove branches as needed
+        branch: [main, v0.2, v0.3, v0.4, v0.5]  # Add/remove branches as needed
 
     steps:
       - name: Checkout ${{ matrix.branch }}
