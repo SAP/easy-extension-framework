@@ -55,6 +55,7 @@
             <toc-element topic="easy-cron-job.md"/>
         </toc-element>
         <toc-element topic="easy-rest.md">
+            <toc-element topic="Extending-an-Existing-OCC-Service.md"/>
             <toc-element topic="easy-rest-occ.md"/>
         </toc-element>
         <toc-element topic="easy-type.md">

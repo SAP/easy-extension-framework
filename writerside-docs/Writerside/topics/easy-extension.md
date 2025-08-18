@@ -11,7 +11,7 @@ The difference between the SAP Commerce Cloud Extension and an Easy Extension ca
 |-------------------------------------------|----------------------------------|-----------------------------------------------------------|
 | Development Frameworks                    | Java, Spring, Ant                | Groovy, Gradle                                            |
 | Extensibility Type                        | In-App (Compile Time)            | In-App (Runtime)                                          |
-| Configuration                             | Inside `localextensions.xml`     | In an [Easy Repository](easy-repository.md)               |
+| Configuration                             | Inside `localextensions.xml`     | In an [](easy-repository.md)                              |
 | Installation                              | Traditional Build>Package>Deploy | At Runtime                                                |
 | Reload                                    | Restart the Server               | At Runtime                                                |
 | Uninstallation                            | Traditional Build>Package>Deploy | At Runtime                                                |
@@ -86,7 +86,7 @@ Below is an example of an Easy Extension Manifest (`easy.json`):
 
 ### Easy installation wizard
 In `easy-installer-wizard.json`, you indicate the configuration of the schema for the wizard.
-Please refer to [Easy Installation Wizard](easy-installation-wizard.md) documentation.
+Please refer to [](easy-installation-wizard.md) documentation.
 
 ### Easy properties
 In `easy.properties`, you indicate the SAP Commerce Cloud properties you want to configure. Once these properties are defined, they are available in the platform as any other properties called by **ConfigurationService**.
@@ -132,7 +132,7 @@ An Easy Extension Framework importing of ImpEx scripts while installing or unins
 The *Easy Init script* is executed at the deployment of the extension. By default, the name of the script is **Init.groovy** and it is expected at the root of Groovy main folder. The name can be changed in the *Easy extension definition file*. This file is optional and not mandatory to include in an easy extension.
 
 ### Easy Type Definitions
-Please refer to [Easy Type](easy-type.md) documentation. The Easy Type definitions are located at: `src/main/resources/easytypes.json`
+Please refer to [](easy-type.md) documentation. The Easy Type definitions are located at: `src/main/resources/easytypes.json`
 
 ### Easy Backoffice Configurations
-Please refer to [Easy Backoffice](easy-backoffice.md) documentation. The backoffice configurations are located at: `src/main/resources/backoffice`
+Please refer to [](easy-backoffice.md) documentation. The backoffice configurations are located at: `src/main/resources/backoffice`

@@ -174,14 +174,10 @@ An easy item type definition can be created in `easytypes.json` manifest file. T
 ```
 
 ### Example definition of adding attributes to an existing item type using easy item type
+>Note: There is no need to define the model class for the existing item type as it is already defined in the commerce platform. The existing model class will be enhanced by adding new properties to it via using groovy metaclass.
 ```JSON
 {
   "code": "Customer",
-  "autocreate": "true",
-  "generate": "false",
-  "superType": "User",
-  "modelClassName": "EasyCustomerModel",
-  "superTypeModelClass": "de.hybris.platform.core.model.user.CustomerModel",
   "attributes": [
     {
       "qualifier": "testAttribute",
