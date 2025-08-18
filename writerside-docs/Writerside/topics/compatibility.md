@@ -1,11 +1,9 @@
 # Compatibility
 
-> Documentation update is in progress. This page is not final and may change in the future.
-
 This page describes the compatibility information of the current release with the platform and any third party libraries.
 
 ## SAP Commerce Cloud
-This release is compatible with version 2211.38 or higher of SAP Commerce Cloud.
+This release is compatible with version 2211.38 or higher of SAP Commerce Cloud (Compatible with Jdk17). This release is not compatible with an SAP Commerce Cloud version that is compatible with Jdk21.
 
 ## Third Party Libraries
 This release is compatible with any third party libraries, SAP Commerce Cloud is compatible with. In addition to those, this release is also compatible with the following third party libraries:

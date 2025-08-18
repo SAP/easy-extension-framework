@@ -12,9 +12,8 @@
     </variables>
     <build-profile instance="easy-extension-framework">
         <variables>
-            <web-root>/easy-extension-framework/main</web-root>
-            <noindex-content>true</noindex-content>
-        </variables>
+            <web-root>/easy-extension-framework</web-root><noindex-content>false</noindex-content>
+            </variables>
     </build-profile>
 
     <footer>
