@@ -42,8 +42,7 @@ class EasyEventDetails extends LitElement {
   }
 
   close() {
-    EasyEventDetails.getEventDetailsDialog()
-      .close();
+    EasyEventDetails.getEventDetailsDialog().open = false;
   }
 
   async renderEventDetails(detailsElement, repo, ext) {
@@ -314,8 +313,8 @@ class EasyEventDetails extends LitElement {
     const eventDetail = event.detail;
 
     const eventDetailsDialog = EasyEventDetails.getEventDetailsDialog();
-    if (eventDetailsDialog.isOpen()) {
-      eventDetailsDialog.close();
+    if (eventDetailsDialog.open) {
+      eventDetailsDialog.open = false;
     }
     const detailsSection = document.getElementById('event-details-section');
     while (detailsSection.lastElementChild) {
@@ -329,7 +328,7 @@ class EasyEventDetails extends LitElement {
       controls: eventDetailsDialog.id,
     };
 
-    this.renderEventDetails(detailsElement, eventDetail.repoCode, eventDetail.extensionId).then(() => eventDetailsDialog.show());
+    this.renderEventDetails(detailsElement, eventDetail.repoCode, eventDetail.extensionId).then(() => eventDetailsDialog.open=true);
   }
 }
 
