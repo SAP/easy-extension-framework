@@ -1,11 +1,11 @@
 #Ant properties
-#Fri May 24 12:48:50 UTC 2019
-version.api=2211
+#Tue Aug 20 12:00:00 UTC 2025
+version.api=2211-jdk21.0
 vendor=SAP
 group.id=com.sap.cx.boosters.easy
 name=easyrestocc
 description=easyrestocc
-builddate=20250722 1200
-releasedate=20250722 1200
-version=0.4.0
+builddate=20250819 1200
+releasedate=20250819 1200
+version=0.6.0
 module.name=easy-extension-framework

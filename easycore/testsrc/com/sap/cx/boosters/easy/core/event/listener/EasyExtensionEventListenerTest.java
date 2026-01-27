@@ -17,7 +17,7 @@ import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.File;
 import java.util.List;
 import java.util.Map;
@@ -76,7 +76,7 @@ public class EasyExtensionEventListenerTest extends ServicelayerTransactionalTes
         assertNotNull(events);
         assertFalse(events.isEmpty());
         assertEquals(1, events.size());
-        EasyEventModel easyEvent = events.get(0);
+        EasyEventModel easyEvent = events.getFirst();
         assertNotNull(easyEvent);
         return easyEvent;
     }

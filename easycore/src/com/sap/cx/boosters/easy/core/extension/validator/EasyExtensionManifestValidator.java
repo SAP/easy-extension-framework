@@ -1,6 +1,6 @@
 package com.sap.cx.boosters.easy.core.extension.validator;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 import java.nio.file.Path;
 
 public interface EasyExtensionManifestValidator {

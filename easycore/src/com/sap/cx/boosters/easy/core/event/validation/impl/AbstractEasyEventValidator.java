@@ -4,7 +4,7 @@ import com.sap.cx.boosters.easy.core.event.validation.EasyEventValidator;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
 

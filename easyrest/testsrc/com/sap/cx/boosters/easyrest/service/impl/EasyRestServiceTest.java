@@ -18,7 +18,7 @@ import org.junit.rules.TemporaryFolder;
 import org.slf4j.Logger;
 import org.springframework.http.HttpHeaders;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;

@@ -4,7 +4,7 @@
 
 package com.sap.cx.boosters.easyrest.attributehandlers;
 
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MediaType;
 
 import com.sap.cx.boosters.easyrest.enums.ResponseContentType;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
@@ -15,29 +15,19 @@ public class EasyRestResponseContentTypeTextHandler implements DynamicAttributeH
 
 	@Override
 	public String get(EasyRestModel model) {
-		String contentTypeText = null;
+		String contentTypeText;
 		
 		ResponseContentType contentType = model.getContentType();
 		if (contentType == null) {
 			return null;
 		}
-		switch (contentType) {
-        case TEXT:
-        	contentTypeText = MediaType.TEXT_PLAIN;
-            break;		
-        case JSON:
-        	contentTypeText = MediaType.APPLICATION_JSON;
-            break;
-        case XML:
-        	contentTypeText = MediaType.APPLICATION_XML;
-            break;
-        case HTML:
-        	contentTypeText = MediaType.TEXT_HTML;
-            break;
-		case STREAM:
-			contentTypeText = MediaType.APPLICATION_OCTET_STREAM;
-			break;
-		}
+        contentTypeText = switch (contentType) {
+            case TEXT -> MediaType.TEXT_PLAIN;
+            case JSON -> MediaType.APPLICATION_JSON;
+            case XML -> MediaType.APPLICATION_XML;
+            case HTML -> MediaType.TEXT_HTML;
+            case STREAM -> MediaType.APPLICATION_OCTET_STREAM;
+        };
 		
 		return contentTypeText;
 	}

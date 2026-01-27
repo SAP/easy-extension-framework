@@ -18,7 +18,7 @@ import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.File;
 import java.sql.Date;
 import java.util.List;
@@ -69,7 +69,7 @@ public class EasyEventTaskRunnerTest extends ServicelayerTransactionalTest {
         assertNotNull(events);
         assertFalse(events.isEmpty());
         assertEquals(1, events.size());
-        EasyEventModel easyEvent = events.get(0);
+        EasyEventModel easyEvent = events.getFirst();
         assertNotNull(easyEvent);
         easyRepositoryService.updateRepository(easyEvent.getRepository(), null, true);
         TaskModel task = modelService.create(TaskModel.class);
@@ -90,7 +90,7 @@ public class EasyEventTaskRunnerTest extends ServicelayerTransactionalTest {
         assertNotNull(events);
         assertFalse(events.isEmpty());
         assertEquals(1, events.size());
-        EasyEventModel easyEvent = events.get(0);
+        EasyEventModel easyEvent = events.getFirst();
         assertNotNull(easyEvent);
         easyRepositoryService.updateRepository(easyEvent.getRepository(), null, true);
         TaskModel task = modelService.create(TaskModel.class);
@@ -110,7 +110,7 @@ public class EasyEventTaskRunnerTest extends ServicelayerTransactionalTest {
         assertNotNull(events);
         assertFalse(events.isEmpty());
         assertEquals(1, events.size());
-        EasyEventModel easyEvent = events.get(0);
+        EasyEventModel easyEvent = events.getFirst();
         assertNotNull(easyEvent);
 
         TaskModel task = modelService.create(TaskModel.class);

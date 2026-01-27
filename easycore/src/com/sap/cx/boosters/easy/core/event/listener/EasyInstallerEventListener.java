@@ -17,7 +17,7 @@ import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 import java.lang.invoke.MethodHandles;
 
 

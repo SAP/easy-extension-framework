@@ -3,11 +3,11 @@
  */
 
 import {html, LitElement} from 'lit';
-import '@ui5/webcomponents/dist/Badge';
+import '@ui5/webcomponents/dist/Tag';
 import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/TextArea';
 import '@ui5/webcomponents/dist/Title';
-import '@ui5/webcomponents-fiori/dist/Bar.js';
+import '@ui5/webcomponents/dist/Bar.js';
 import '@ui5/webcomponents-fiori/dist/Wizard.js';
 import '@ui5/webcomponents-icons/dist/hint';
 import '@ui5/webcomponents-icons/dist/save';
@@ -99,7 +99,7 @@ class EasyInstallWizard extends LitElement {
 
     #renderTag(tag) {
         return html`
-            <ui5-badge color-scheme="10">${tag}</ui5-badge>`;
+            <ui5-tag color-scheme="10">${tag}</ui5-tag>`;
     }
 
     #renderVersion() {

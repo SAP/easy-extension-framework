@@ -13,12 +13,12 @@ import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.File;
 import java.util.Collections;
 import java.util.List;
@@ -58,7 +58,7 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.get(0);
+        EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.getFirst();
 
         easyLocalRepositoryProvider.getLatestFromRepository(localRepository);
 
@@ -82,7 +82,7 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        easyLocalRepositoryProvider.repositoryExists((EasyLocalRepositoryModel) repositories.get(0));
+        easyLocalRepositoryProvider.repositoryExists((EasyLocalRepositoryModel) repositories.getFirst());
     }
 
     @Test
@@ -91,7 +91,7 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.get(0);
+        EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.getFirst();
         easyLocalRepositoryProvider.getLatestFromRepository(localRepository);
         assertNotNull(easyLocalRepositoryProvider.getRepositoryVersion(localRepository));
     }
@@ -102,7 +102,7 @@ public class LocalRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.get(0);
+        EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.getFirst();
         String version = easyLocalRepositoryProvider.getRepositoryVersion(localRepository);
         easyLocalRepositoryProvider.getLatestFromRepository(localRepository);
         // should always be same version as it refers to the same source

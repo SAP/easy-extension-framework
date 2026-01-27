@@ -8,7 +8,7 @@ import de.hybris.platform.regioncache.region.CacheRegion;
 import de.hybris.platform.regioncache.region.RegionType;
 import de.hybris.platform.regioncache.region.impl.DefaultCacheRegionProvider;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.*;
 
 public class EasyCacheRegionProvider extends DefaultCacheRegionProvider {

@@ -27,7 +27,7 @@ import javassist.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 import java.util.*;
 
 public class EasyRelationServiceImpl extends AbstractPersistentEasyTypeService<Relation, RelationMetaTypeModel> {

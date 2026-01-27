@@ -19,9 +19,9 @@ public final class EasyRestImpexGenerator {
     private static final String SEPARATOR = "; ";
     private static final String NEWLINE = "\n";
     private static final String DOUBLE_QUOTES = "\"";
-    private static final String HEADER_EASYRESTGROUP = "INSERT_UPDATE EasyRestGroup; Name[unique=true]; allowedAuthorities(uid);\n";
-    private static final String HEADER_EASYREST = "INSERT_UPDATE EasyRest; Name[unique = true]; Path; SSL; CSRF; Method(code); Format(code); ContentType(code); AuthenticationMethod(code); Secret; SpringBean; Script; CacheControl(code); CacheControlMaxAge; CacheTTL; SwaggerSummary; SwaggerParameters; SwaggerRequestBody; SwaggerResponses;\n";
-    private static final String HEADER_EASYRESTREL = "UPDATE EasyRest; Name[unique=true]; easyRestGroup(Name);\n";
+    private static final String HEADER_EASY_REST_GROUP = "INSERT_UPDATE EasyRestGroup; Name[unique=true]; allowedAuthorities(uid);\n";
+    private static final String HEADER_EASY_REST = "INSERT_UPDATE EasyRest; Name[unique = true]; Path; SSL; CSRF; Method(code); Format(code); ContentType(code); AuthenticationMethod(code); Secret; SpringBean; Script; CacheControl(code); CacheControlMaxAge; CacheTTL; SwaggerSummary; SwaggerParameters; SwaggerRequestBody; SwaggerResponses;\n";
+    private static final String HEADER_EASY_REST_REL = "UPDATE EasyRest; Name[unique=true]; easyRestGroup(Name);\n";
 
     private EasyRestImpexGenerator() {
     }
@@ -41,8 +41,11 @@ public final class EasyRestImpexGenerator {
         return impexContent.toString();
     }
 
-    private static <T> Collection<T> extractData(final Collection<Object> data, final Class<T> clazz) {
-        return data.stream().filter(object -> object.getClass() == clazz).map(object -> (T) object).collect(Collectors.toSet());
+    private static <T> Collection<T> extractData(Collection<?> data, Class<T> clazz) {
+        return data.stream()
+                .filter(clazz::isInstance)
+                .map(clazz::cast)
+                .collect(Collectors.toSet());
     }
 
     private static Collection<EasyRestModel> fetchEasyRests(final Collection<EasyRestGroupModel> easyRestGroups) {
@@ -56,7 +59,7 @@ public final class EasyRestImpexGenerator {
         }
 
         final var impexContent = new StringBuilder();
-        impexContent.append(HEADER_EASYRESTGROUP);
+        impexContent.append(HEADER_EASY_REST_GROUP);
         for (EasyRestGroupModel easyRestGroup : easyRestGroups) {
             impexContent.append(SEPARATOR).append(easyRestGroup.getName()).append(SEPARATOR);
             if (easyRestGroup.getAllowedAuthorities() != null) {
@@ -76,12 +79,12 @@ public final class EasyRestImpexGenerator {
         }
 
         final var impexContent = new StringBuilder();
-        impexContent.append(HEADER_EASYREST);
+        impexContent.append(HEADER_EASY_REST);
         for (EasyRestModel easyRest : easyRests) {
             impexContent.append(SEPARATOR).append(easyRest.getName()).append(SEPARATOR);
             impexContent.append(sanitize(easyRest.getPath())).append(SEPARATOR);
-            impexContent.append(easyRest.isSSL()).append(SEPARATOR);
-            impexContent.append(easyRest.isCSRF()).append(SEPARATOR);
+            impexContent.append(easyRest.isSsl()).append(SEPARATOR);
+            impexContent.append(easyRest.isCsrf()).append(SEPARATOR);
             impexContent.append(getSanitizedValueForEnum(easyRest.getMethod())).append(SEPARATOR);
             impexContent.append(getSanitizedValueForEnum(easyRest.getFormat())).append(SEPARATOR);
             impexContent.append(getSanitizedValueForEnum(easyRest.getContentType())).append(SEPARATOR);
@@ -108,7 +111,7 @@ public final class EasyRestImpexGenerator {
 
     private static String generateEasyRestRelImpex(final Collection<EasyRestModel> easyRests) {
         final var impexContent = new StringBuilder();
-        impexContent.append(HEADER_EASYRESTREL);
+        impexContent.append(HEADER_EASY_REST_REL);
         for (EasyRestModel easyRest : easyRests) {
             impexContent.append(SEPARATOR).append(easyRest.getName()).append(SEPARATOR);
             impexContent.append(easyRest.getEasyRestGroup().getName()).append(SEPARATOR).append(NEWLINE);

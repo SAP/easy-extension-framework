@@ -36,7 +36,7 @@ public class EasyRestRequestToClearCacheEventListener extends AbstractEventListe
     public void onEvent(final EasyRestRequestToClearCacheEvent event)
 	{		
     	LOG.debug("Clear easyRestPathCacheRegion");    	
-		var easyRestPathCacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
+		var easyRestPathCacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").getFirst();
 		easyRestPathCacheRegion.clearCache();
 	
 		final var pk = event.getPk();

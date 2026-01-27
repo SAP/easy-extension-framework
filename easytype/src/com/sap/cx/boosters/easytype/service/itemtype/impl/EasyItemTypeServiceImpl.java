@@ -20,7 +20,7 @@ import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import javassist.CannotCompileException;
 import javassist.NotFoundException;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.ddlutils.model.Column;
 import org.slf4j.Logger;

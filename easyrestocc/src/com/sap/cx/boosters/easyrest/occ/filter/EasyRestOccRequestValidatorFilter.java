@@ -10,18 +10,19 @@ import com.sap.cx.boosters.easyrest.security.EasyRestCSRFTokenValidator;
 import com.sap.cx.boosters.easyrest.service.EasyRestPathMethod;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
-import org.apache.commons.lang.BooleanUtils;
+import org.apache.commons.lang3.BooleanUtils;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.ws.rs.core.MediaType;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.MediaType;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Map;
@@ -35,7 +36,7 @@ public class EasyRestOccRequestValidatorFilter extends OncePerRequestFilter {
     private EasyRestRequestHandler requestHandler;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest httpServletRequest, @NonNull HttpServletResponse httpServletResponse, @NonNull FilterChain filterChain) throws ServletException, IOException {
         if (httpServletRequest.getPathInfo().matches(".*/easy/.*")) {
             if (!checkServiceFound(httpServletResponse)) {
                 return;
@@ -92,7 +93,7 @@ public class EasyRestOccRequestValidatorFilter extends OncePerRequestFilter {
         LOG.debug("CSRF token validation returned with {}", isCSRFTokenValidForRequest);
 
         final EasyRestModel easyrest = requestHandler.getEasyRest();
-        if (easyrest.isCSRF() && BooleanUtils.isFalse(isCSRFTokenValidForRequest)) {
+        if (easyrest.isCsrf() && BooleanUtils.isFalse(isCSRFTokenValidForRequest)) {
             LOG.debug("Checking CSRF token for this request at {}", easyrest.getName());
             sendError(httpServletResponse, HttpStatus.FORBIDDEN.value(), "Invalid CSRF token");
             return false;
@@ -103,7 +104,7 @@ public class EasyRestOccRequestValidatorFilter extends OncePerRequestFilter {
     private boolean checkSecure(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws IOException {
         final EasyRestModel easyrest = requestHandler.getEasyRest();
 
-        if (easyrest.isSSL() && !httpServletRequest.isSecure()) {
+        if (easyrest.isSsl() && !httpServletRequest.isSecure()) {
             LOG.debug("Should be secured");
             sendError(httpServletResponse, HttpStatus.BAD_REQUEST.value(), "Should be secured");
             return false;

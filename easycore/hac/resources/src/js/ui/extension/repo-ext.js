@@ -5,13 +5,13 @@
 import {html, LitElement} from 'lit';
 import '@ui5/webcomponents/dist/Input.js';
 import '@ui5/webcomponents/dist/Table';
-import '@ui5/webcomponents/dist/TableColumn';
-import '@ui5/webcomponents/dist/TableRow';
-import '@ui5/webcomponents/dist/TableCell';
+import "@ui5/webcomponents/dist/TableHeaderRow.js";
+import "@ui5/webcomponents/dist/TableHeaderCell.js";
+import "@ui5/webcomponents/dist/TableGrowing.js";
 import '@ui5/webcomponents/dist/Avatar';
 import '@ui5/webcomponents/dist/Icon';
 import '@ui5/webcomponents/dist/Label';
-import '@ui5/webcomponents/dist/Badge';
+import '@ui5/webcomponents/dist/Tag';
 import '@ui5/webcomponents-icons/dist/AllIcons';
 import '@ui5/webcomponents-icons/dist/hint';
 import '@ui5/webcomponents-icons/dist/add';
@@ -120,33 +120,34 @@ class RepoExt extends LitElement {
 
     renderTableHeader() {
         return html`
-            <ui5-table-column slot="columns" style="width: 5rem">
-                <span style="line-height: 1.4rem">Thumbnail</span>
-            </ui5-table-column>
+            <ui5-table-header-row slot="headerRow">
+                <ui5-table-header-cell width="100px" importance="-3" popin-hidden>
+                    <span>Thumbnail</span>
+                </ui5-table-header-cell>
 
-            <ui5-table-column slot="columns" min-width="375" popin-text="Name" demand-popin="">
-                <span style="line-height: 1.4rem">Name</span>
-            </ui5-table-column>
+                <ui5-table-header-cell width="150px">
+                    <span>Name</span>
+                </ui5-table-header-cell>
 
-            <ui5-table-column slot="columns" style="max-width: 500px;" min-width="350" popin-text="Descri§ption"
-                              demand-popin="">
-                <span style="line-height: 1.4rem">Description</span>
-            </ui5-table-column>
+                <ui5-table-header-cell min-width="300px" importance="-4" popin-hidden>
+                    <span>Description</span>
+                </ui5-table-header-cell>
 
-            <ui5-table-column slot="columns" style="width: 250px;" popin-text="Version" demand-popin="">
-                <span style="line-height: 1.4rem">Installed Version</span>
-            </ui5-table-column>
+                <ui5-table-header-cell width="120px" importance="-2" popin-hidden> 
+                    <span>Installed Version</span>
+                </ui5-table-header-cell>
 
-            <ui5-table-column slot="columns" style="width: 165px;" popin-text="Actions" demand-popin="">
-                <span style="line-height: 1.4rem">Actions</span>
-            </ui5-table-column>
+                <ui5-table-header-cell width="120px"  importance="-1" popin-hidden>
+                    <span>Actions</span>
+                </ui5-table-header-cell>
 
-            <ui5-table-column slot="columns" style="width: 100px;">
-                <span style="line-height: 1.4rem">Status</span>
-            </ui5-table-column>
-            <ui5-table-column slot="columns" style="width: 1rem">
-                <span style="line-height: 1.4rem"></span>
-            </ui5-table-column>
+                <ui5-table-header-cell width="60px">
+                    <span>Status</span>
+                </ui5-table-header-cell>
+                <ui5-table-header-cell width="60px" importance="-5" popin-hidden>
+                    <span></span>
+                </ui5-table-header-cell>
+            </ui5-table-header-row>
         `;
     }
 
@@ -162,7 +163,7 @@ class RepoExt extends LitElement {
         return html`
             <ui5-label>${ext.name}</ui5-label>
             ${ext.orphaned ? html`
-                <ui5-badge color-scheme="1">Orphaned</ui5-badge>` : ''}
+                <ui5-tag  design="Critical">Orphaned</ui5-tag>` : ''}
         `;
     }
 
@@ -297,11 +298,11 @@ class RepoExt extends LitElement {
     render() {
         return html`
             <ui5-input placeholder="Search an extension..." @change=${this.filterValueChanged}></ui5-input>
-            <ui5-table class="ext-table" no-data-text="No Data" growing="Scroll" sticky-column-header>
+            <ui5-table class="ext-table" no-data-text="No Data" overflow-mode="Popin" growing="Scroll" sticky>
                 ${this.renderTableHeader()}
                 ${this.extensions.filter(this.filterExtensions, this).map(
                         (ext) => html`
-                            <ui5-table-row ui5-table-row>
+                            <ui5-table-row>
                                 <ui5-table-cell>${this.renderThumbnail(ext)}</ui5-table-cell>
                                 <ui5-table-cell>${this.renderName(ext)}</ui5-table-cell>
                                 <ui5-table-cell>${this.renderDescription(ext)}</ui5-table-cell>

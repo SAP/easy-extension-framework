@@ -16,13 +16,13 @@ import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.util.Utilities;
-import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -269,14 +269,14 @@ public class EasyHelperTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.get(0);
+        EasyLocalRepositoryModel localRepository = (EasyLocalRepositoryModel) repositories.getFirst();
         var provider = easyRepositoryService.getRepositoryProvider(localRepository.getItemtype());
         provider.getLatestFromRepository(localRepository);
         List<EasyExtension> extensions = easyHelper.parseEasyExtensions(localRepository);
         assertNotNull(extensions);
         assertFalse(extensions.isEmpty());
         assertEquals(1, extensions.size());
-        assertEquals("demo", extensions.get(0).getId());
+        assertEquals("demo", extensions.getFirst().getId());
     }
 
     @Test

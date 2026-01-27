@@ -16,7 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.springframework.util.FileSystemUtils;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.nio.file.Path;
 
 import static org.junit.Assert.assertEquals;

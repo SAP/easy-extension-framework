@@ -17,7 +17,7 @@ import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Map;
@@ -83,7 +83,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
     private EasyEventModel getEvent(String eventId) {
         List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, eventId));
         ServicesUtil.validateIfSingleResult(events, String.format("No easy event found with id '%s'.", eventId), String.format("More than one events found with id '%s'.", eventId));
-        return events.get(0);
+        return events.getFirst();
     }
 
     public void setEasyEventGenericDao(GenericDao<EasyEventModel> easyEventGenericDao) {

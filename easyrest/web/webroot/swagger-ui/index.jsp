@@ -4,9 +4,9 @@
     <head>
         <meta charset="UTF-8">
         <title>Swagger UI</title>
-        <link rel="stylesheet" type="text/css" href="./swagger-ui.css"/>
-        <link rel="icon" type="image/png" href="./favicon-32x32.png" sizes="32x32"/>
-        <link rel="icon" type="image/png" href="./favicon-16x16.png" sizes="16x16"/>
+        <link rel="stylesheet" type="text/css" href="swagger-ui.css"/>
+        <link rel="icon" type="image/png" href="favicon-32x32.png" sizes="32x32"/>
+        <link rel="icon" type="image/png" href="favicon-16x16.png" sizes="16x16"/>
         <style>
             html {
                 box-sizing: border-box;
@@ -29,9 +29,9 @@
 
     <body>
         <div id="swagger-ui"></div>
-        <script src="./swagger-ui-bundle.js" charset="UTF-8"></script>
-        <script src="./swagger-ui-standalone-preset.js" charset="UTF-8"></script>
+        <script src="swagger-ui-bundle.js" charset="UTF-8"></script>
+        <script src="swagger-ui-standalone-preset.js" charset="UTF-8"></script>
         <script>let swaggerContext='<c:url value="/swagger"/>';</script>
-        <script src="./swagger-ui-configurer.js" charset="UTF-8"></script>
+        <script src="swagger-ui-configurer.js" charset="UTF-8"></script>
     </body>
 </html>

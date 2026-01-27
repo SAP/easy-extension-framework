@@ -17,19 +17,15 @@ import java.util.Collections;
 public class EasyRestExporterAction extends AbstractComponentWidgetAdapterAware implements CockpitAction<Object, Object> {
 
     private Collection<Object> extractData(final ActionContext<Object> actionContext) {
-        Collection<Object> extractedData;
         final Object data = actionContext.getData();
 
-        if(data == null) {
-            extractedData = Collections.emptyList();
-        } else if(data instanceof Collection) {
-            extractedData = (Collection) data;
+        if (data == null) {
+            return Collections.emptyList();
+        } else if (data instanceof Collection<?>) {
+            return new ArrayList<>((Collection<?>) data);
         } else {
-            extractedData = new ArrayList<>();
-            extractedData.add(data);
+            return Collections.singletonList(data);
         }
-
-        return extractedData;
     }
 
     @Override

@@ -12,7 +12,7 @@ export default class EasyHac extends LitElement {
 
   render() {
     return html`
-      <div class="prepend-top fd-container" id="content">
+      <div class="prepend-top fd-container" id="content" hello>
         <slot></slot>
       </div>
     `;
