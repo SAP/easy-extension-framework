@@ -8,7 +8,7 @@ import com.sap.cx.boosters.easy.core.extension.task.scheduler.EasyExtensionTaskS
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,9 +37,9 @@ public class DefaultEasyExtensionTaskScheduler implements EasyExtensionTaskSched
         for (EasyExtensionTaskConfigurer configurer : getConfigurers(event)) {
             try {
                 EasyExtensionTaskModel task = configurer.configure(event);
-                if (!StringUtils.equals(event.getNodeType(), event.getGlobalEvent().getMasterNodeType()) && task.getType() == EasyExtensionTaskType.SYNCHRONIZEWITHBLOBSTORAGE) {
+                if (!Strings.CS.equals(event.getNodeType(), event.getGlobalEvent().getMasterNodeType()) && task.getType() == EasyExtensionTaskType.SYNCHRONIZEWITHBLOBSTORAGE) {
                     // Synchronize from blob storage is the first task on non-primary nodes
-                    tasks.add(0, task);
+                    tasks.addFirst(task);
                 } else {
                     tasks.add(task);
                 }
