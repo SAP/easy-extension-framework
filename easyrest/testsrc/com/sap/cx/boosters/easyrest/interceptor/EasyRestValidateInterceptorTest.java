@@ -13,7 +13,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -33,12 +33,12 @@ public class EasyRestValidateInterceptorTest extends ServicelayerTransactionalTe
 	@Before
 	public void setUp() throws ImpExException {
 		importCsv("/test/integration/EasyRestValidateInterceptorTest.csv", null);
-		cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0).clearCache();
+		cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").getFirst().clearCache();
 	}
 	
 	@After
 	public void tearDown() {
-		cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0).clearCache();
+		cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").getFirst().clearCache();
 	}
 
 	@Test
@@ -87,7 +87,7 @@ public class EasyRestValidateInterceptorTest extends ServicelayerTransactionalTe
 	@Test
 	public void testModification() {
 		// given
-		final EasyRestModel easyRestModel = flexibleSearchService.<EasyRestModel>search("SELECT {pk} FROM {EasyRest} WHERE {name} = 'InterceptorTest1'").getResult().get(0);
+		final EasyRestModel easyRestModel = flexibleSearchService.<EasyRestModel>search("SELECT {pk} FROM {EasyRest} WHERE {name} = 'InterceptorTest1'").getResult().getFirst();
 		easyRestModel.setCacheTTL(10);
 		
 		// when

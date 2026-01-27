@@ -41,8 +41,8 @@ public class EasyRestImpexGeneratorTest
 
 		easyRestBuilder.withAuthenticationMethod(AuthenticationMethod.NONE)
 				.withCacheControl(CacheControl.NO_CACHE)
-				.withCacheControlMaxAge(Integer.valueOf(1000))
-				.withCacheTTL(Integer.valueOf(0))
+				.withCacheControlMaxAge(1000)
+				.withCacheTTL(0)
 				.withContentType(ResponseContentType.JSON)
 				.withCSRF(false)
 				.withFormat(RequestDataFormat.FORM)
@@ -71,12 +71,19 @@ public class EasyRestImpexGeneratorTest
 	public void testEasyRestGroupExport()
 	{
 		// Prepare test data
-		final String sampleImpex = "INSERT_UPDATE EasyRestGroup; Name[unique=true]; allowedAuthorities(uid);\n"
-				+ "; Test Group; test user; \n\n\n\n"
-				+ "INSERT_UPDATE EasyRest; Name[unique = true]; Path; SSL; CSRF; Method(code); Format(code); ContentType(code); AuthenticationMethod(code); Secret; SpringBean; Script; CacheControl(code); CacheControlMaxAge; CacheTTL; SwaggerSummary; SwaggerParameters; SwaggerRequestBody; SwaggerResponses;\n"
-				+ "; test; /test; false; false; GET; ; JSON; NONE; test secret; testSpring; return 'OK'; ; ; ; ; ; ; ; \n\n\n\n"
-				+ "UPDATE EasyRest; Name[unique=true]; easyRestGroup(Name);\n"
-				+ "; test; Test Group;";
+		final String sampleImpex = """
+                INSERT_UPDATE EasyRestGroup; Name[unique=true]; allowedAuthorities(uid);
+                ; Test Group; test user;\s
+                
+                
+                
+                INSERT_UPDATE EasyRest; Name[unique = true]; Path; SSL; CSRF; Method(code); Format(code); ContentType(code); AuthenticationMethod(code); Secret; SpringBean; Script; CacheControl(code); CacheControlMaxAge; CacheTTL; SwaggerSummary; SwaggerParameters; SwaggerRequestBody; SwaggerResponses;
+                ; test; /test; false; false; GET; ; JSON; NONE; test secret; testSpring; return 'OK'; ; ; ; ; ; ; ;\s
+                
+                
+                
+                UPDATE EasyRest; Name[unique=true]; easyRestGroup(Name);
+                ; test; Test Group;""";
 
 		UserGroupModel userGroup = new UserGroupModel();
 		userGroup.setUid("test user");
@@ -107,7 +114,7 @@ public class EasyRestImpexGeneratorTest
 		assertEquals(sampleImpex, StringUtils.trim(generatedImpex));
 	}
 
-	private class EasyRestBuilder
+	private static class EasyRestBuilder
 	{
 		private AuthenticationMethod authenticationMethod;
 		private CacheControl cacheControl;
@@ -225,9 +232,8 @@ public class EasyRestImpexGeneratorTest
 			return this;
 		}
 
-		public EasyRestBuilder withSwaggerSummary(final String swaggerSummary) {
+		public void withSwaggerSummary(final String swaggerSummary) {
 			this.swaggerSummary = swaggerSummary;
-			return this;
 		}
 
 		public EasyRestModel build() {
@@ -238,7 +244,7 @@ public class EasyRestImpexGeneratorTest
 			easyRestModel.setCacheControlMaxAge(cacheControlMaxAge);
 			easyRestModel.setCacheTTL(cacheTTL);
 			easyRestModel.setContentType(contentType);
-			easyRestModel.setCSRF(csrf);
+			easyRestModel.setCsrf(csrf);
 			easyRestModel.setEasyRestGroup(easyRestGroup);
 			easyRestModel.setFormat(format);
 			easyRestModel.setMethod(method);
@@ -247,7 +253,7 @@ public class EasyRestImpexGeneratorTest
 			easyRestModel.setScript(script);
 			easyRestModel.setSecret(secret);
 			easyRestModel.setSpringBean(springBean);
-			easyRestModel.setSSL(ssl);
+			easyRestModel.setSsl(ssl);
 			easyRestModel.setSwaggerDescription(swaggerDescription);
 			easyRestModel.setSwaggerParameters(swaggerParameters);
 			easyRestModel.setSwaggerRequestBody(swaggerRequestBody);

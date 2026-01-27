@@ -10,13 +10,13 @@ import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.annotation.Resource;
-import javax.validation.ValidationException;
+import jakarta.annotation.Resource;
+import jakarta.validation.ValidationException;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
@@ -88,7 +88,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
+        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.getFirst();
 
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
@@ -102,7 +102,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        easyGitRepositoryProvider.repositoryExists((EasyGitRepositoryModel) repositories.get(0));
+        easyGitRepositoryProvider.repositoryExists((EasyGitRepositoryModel) repositories.getFirst());
     }
 
     @Test
@@ -111,7 +111,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
+        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.getFirst();
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
         assertNotNull(easyGitRepositoryProvider.getRepositoryVersion(gitRepository));
     }
@@ -122,7 +122,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
+        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.getFirst();
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
         setCheckHashValidation(true);
         assertNotNull(easyGitRepositoryProvider.calculateRepositoryHash(gitRepository));
@@ -139,7 +139,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
+        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.getFirst();
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
         setCheckHashValidation(false);
@@ -152,7 +152,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
+        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.getFirst();
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
         setCheckHashValidation(true);
@@ -166,7 +166,7 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         assertNotNull(repositories);
         assertFalse(repositories.isEmpty());
         assertEquals(1, repositories.size());
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.get(0);
+        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.getFirst();
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
         setCheckHashValidation(true);

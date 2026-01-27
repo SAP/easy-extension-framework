@@ -11,7 +11,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
@@ -39,7 +39,7 @@ public class EasyLoggerIntegrationTest extends ServicelayerTransactionalTest {
     @Test
     public void logStart() {
         String eventId = "000020JB-0";
-        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).get(0);
+        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).getFirst();
         easyLogger.logStart(event, EasyExtensionTaskType.UPDATEREPOSITORY);
 
         List<EasyLocalEventModel> localEvents = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId));
@@ -47,13 +47,13 @@ public class EasyLoggerIntegrationTest extends ServicelayerTransactionalTest {
         assertNotNull(localEvents);
         assertFalse(localEvents.isEmpty());
         assertEquals(1, localEvents.size());
-        assertEquals(EasyEventStatusType.RUNNING, localEvents.get(0).getStatus());
+        assertEquals(EasyEventStatusType.RUNNING, localEvents.getFirst().getStatus());
     }
 
     @Test
     public void logMessage() {
         String eventId = "000020JB-0";
-        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).get(0);
+        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).getFirst();
         easyLogger.logStart(event, EasyExtensionTaskType.UPDATEREPOSITORY);
         easyLogger.logMessage(event, EasyExtensionTaskType.UPDATEREPOSITORY, "Test log message");
 
@@ -62,13 +62,13 @@ public class EasyLoggerIntegrationTest extends ServicelayerTransactionalTest {
         assertNotNull(localEvents);
         assertFalse(localEvents.isEmpty());
         assertEquals(1, localEvents.size());
-        assertEquals(EasyEventStatusType.RUNNING, localEvents.get(0).getStatus());
+        assertEquals(EasyEventStatusType.RUNNING, localEvents.getFirst().getStatus());
     }
 
     @Test
     public void logWarning() {
         String eventId = "000020JB-0";
-        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).get(0);
+        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).getFirst();
         easyLogger.logStart(event, EasyExtensionTaskType.UPDATEREPOSITORY);
         easyLogger.logWarning(event, EasyExtensionTaskType.UPDATEREPOSITORY, "Test warning");
 
@@ -77,13 +77,13 @@ public class EasyLoggerIntegrationTest extends ServicelayerTransactionalTest {
         assertNotNull(localEvents);
         assertFalse(localEvents.isEmpty());
         assertEquals(1, localEvents.size());
-        assertEquals(EasyEventStatusType.WARNING, localEvents.get(0).getStatus());
+        assertEquals(EasyEventStatusType.WARNING, localEvents.getFirst().getStatus());
     }
 
     @Test
     public void logError() {
         String eventId = "000020JB-0";
-        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).get(0);
+        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).getFirst();
         easyLogger.logStart(event, EasyExtensionTaskType.UPDATEREPOSITORY);
         easyLogger.logError(event, EasyExtensionTaskType.UPDATEREPOSITORY, new Exception("Test exception"));
 
@@ -92,13 +92,13 @@ public class EasyLoggerIntegrationTest extends ServicelayerTransactionalTest {
         assertNotNull(localEvents);
         assertFalse(localEvents.isEmpty());
         assertEquals(1, localEvents.size());
-        assertEquals(EasyEventStatusType.FAILED, localEvents.get(0).getStatus());
+        assertEquals(EasyEventStatusType.FAILED, localEvents.getFirst().getStatus());
     }
 
     @Test
     public void logEnd() {
         String eventId = "000020JB-0";
-        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).get(0);
+        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).getFirst();
         easyLogger.logStart(event, EasyExtensionTaskType.UPDATEREPOSITORY);
         easyLogger.logEnd(event, EasyExtensionTaskType.UPDATEREPOSITORY);
 
@@ -107,14 +107,14 @@ public class EasyLoggerIntegrationTest extends ServicelayerTransactionalTest {
         assertNotNull(localEvents);
         assertFalse(localEvents.isEmpty());
         assertEquals(1, localEvents.size());
-        assertEquals(EasyEventStatusType.SUCCESS, localEvents.get(0).getStatus());
+        assertEquals(EasyEventStatusType.SUCCESS, localEvents.getFirst().getStatus());
     }
 
     @Test
     public void getLogsForEvent() {
         String globalEventId = "000020JB";
         String eventId = "000020JB-0";
-        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).get(0);
+        EasyLocalEventModel event = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, eventId)).getFirst();
         easyLogger.logStart(event, EasyExtensionTaskType.UPDATEREPOSITORY);
         easyLogger.logEnd(event, EasyExtensionTaskType.UPDATEREPOSITORY);
         EasyEventLogData logs = easyLogger.getLogsForEvent(globalEventId);

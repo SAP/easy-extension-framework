@@ -22,15 +22,17 @@ import de.hybris.platform.regioncache.CacheValueLoader;
 import de.hybris.platform.regioncache.key.CacheKey;
 import de.hybris.platform.regioncache.key.CacheUnitValueType;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
-import de.hybris.platform.regioncache.region.impl.EHCacheRegion;
-import net.sf.ehcache.Element;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
+import org.ehcache.Cache;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.util.UriTemplate;
 import org.xml.sax.SAXException;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
@@ -57,6 +59,7 @@ public class DefaultEasyRestService implements EasyRestService {
     @Autowired
     private EasyRestDao easyrestDaoImpl;
 
+    @Qualifier("cacheRegionProvider")
     @Autowired
     private CacheRegionProvider cacheRegionProvider;
 
@@ -81,7 +84,7 @@ public class DefaultEasyRestService implements EasyRestService {
 
         Map<EasyRestPathMethod, Map<String, String>> easyRestModels = new HashMap<>();
 
-        var easyRestPathCacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
+        var easyRestPathCacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").getFirst();
 
         //If cache is empty, populate cache
         synchronized (this) {
@@ -91,7 +94,7 @@ public class DefaultEasyRestService implements EasyRestService {
         }
 
         for (CacheKey cacheKey : easyRestPathCacheRegion.getAllKeys()) {
-            if (!StringUtils.equals(cacheKey.getTenantId(), Registry.getCurrentTenantNoFallback().getTenantID())) {
+            if (!Strings.CS.equals(cacheKey.getTenantId(), Registry.getCurrentTenantNoFallback().getTenantID())) {
                 break;
             }
 
@@ -113,7 +116,7 @@ public class DefaultEasyRestService implements EasyRestService {
      * (method and pk)
      */
     private void populateEasyRestPath() {
-        EHCacheRegion cacheRegion = (EHCacheRegion) cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").get(0);
+        var cacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").getFirst();
         List<EasyRestModel> easyRests = easyrestDaoImpl.findAllEasyRests();
 
         for (EasyRestModel easyRest : easyRests) {
@@ -136,23 +139,23 @@ public class DefaultEasyRestService implements EasyRestService {
     @Override
     public EasyRestResponse executeBySpring(final String springBean, final EasyRestContext ctx) {
         EasyRestModel easyRest = ctx.getEasyRest();
-        final var cache = cacheManager.getCache(easyRest);
+        final Cache<String, Object> cache = cacheManager.getCache(easyRest);
 
         if (cache == null) {
             return executeInternal(springBean, ctx);
         }
         final String key = new EastRestResponseCacheKey(ctx).getKey();
-        var element = cache.get(key);
 
-        if (element != null) {
-            LOG.info("Cache key: {} found", key);
-            return (EasyRestResponse) element.getObjectValue();
+        EasyRestResponse cachedResponse = (EasyRestResponse) cache.get(key);
+
+        if (cachedResponse != null) {
+            return cachedResponse;
         } else {
             LOG.info("Cache key: {} not found", key);
             var easyRestResponse = executeInternal(springBean, ctx);
+
             if (easyRestResponse.getResponseCode() != INTERNAL_SERVER_ERROR) {
-                element = new Element(key, easyRestResponse);
-                cache.put(element);
+                cache.put(key, easyRestResponse);
             }
 
             return easyRestResponse;
@@ -231,8 +234,14 @@ public class DefaultEasyRestService implements EasyRestService {
         }
         try {
             var factory = DocumentBuilderFactory.newInstance();
-            // Disallow DTDs to prevent XEE
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            factory.setFeature("https://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setFeature("https://xml.org/sax/features/external-general-entities", false);
+            factory.setFeature("https://xml.org/sax/features/external-parameter-entities", false);
+            factory.setFeature("https://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+
+            factory.setXIncludeAware(false);
+            factory.setExpandEntityReferences(false);
             var builder = factory.newDocumentBuilder();
             builder.parse(new ByteArrayInputStream(xmlBody.getBytes(Charset.defaultCharset())));
         } catch (ParserConfigurationException | IOException | SAXException e) {

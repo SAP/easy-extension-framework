@@ -7,30 +7,31 @@
 
     <bean class="com.sap.cx.boosters.easycore.data.EasyEventData">
 
-        <import type="javax.xml.bind.annotation.XmlRootElement"/>
-        <import type="javax.xml.bind.annotation.XmlAttribute"/>
         <import type="java.util.Collection"/>
         <import type="java.util.Date"/>
-        <annotations>@XmlRootElement</annotations>
+        <import type="com.fasterxml.jackson.annotation.JsonInclude"/>
+        <import type="com.fasterxml.jackson.annotation.JsonIgnoreProperties"/>
+        <import type="com.fasterxml.jackson.annotation.JsonProperty"/>
+        <import type="com.fasterxml.jackson.annotation.JsonCreator"/>
 
         <property name="status" type="String" equals="true">
-            <annotations>@XmlAttribute</annotations>
+            <annotations>@JsonProperty(value="status")</annotations>
         </property>
 
         <property name="extensionName" type="String" equals="true">
-            <annotations>@XmlAttribute</annotations>
+            <annotations>@JsonProperty(value="extensionName")</annotations>
         </property>
 
         <property name="start" type="Date" equals="true">
-            <annotations>@XmlAttribute</annotations>
+            <annotations>@JsonProperty(value="start")</annotations>
         </property>
 
         <property name="end" type="Date" equals="true">
-            <annotations>@XmlAttribute</annotations>
+            <annotations>@JsonProperty(value="end")</annotations>
         </property>
 
         <property name="message" type="String" equals="true">
-            <annotations>@XmlAttribute</annotations>
+            <annotations>@JsonProperty(value="message")</annotations>
         </property>
 
     </bean>

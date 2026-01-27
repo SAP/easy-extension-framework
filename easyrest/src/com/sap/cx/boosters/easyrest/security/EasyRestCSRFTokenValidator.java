@@ -4,15 +4,15 @@
 
 package com.sap.cx.boosters.easyrest.security;
 
-import org.apache.commons.lang3.StringUtils;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.codec.Utf8;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.security.MessageDigest;
 
 public class EasyRestCSRFTokenValidator {
@@ -47,7 +47,7 @@ public class EasyRestCSRFTokenValidator {
     }
 
     private boolean equalsConstantTime(final String token, final String actual) {
-        if (StringUtils.equals(token, actual)) {
+        if (Strings.CS.equals(token, actual)) {
             return true;
         } else if (token != null && actual != null) {
             return MessageDigest.isEqual(Utf8.encode(token), Utf8.encode(actual));

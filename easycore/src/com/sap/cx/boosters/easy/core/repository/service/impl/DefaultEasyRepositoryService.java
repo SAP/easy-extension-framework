@@ -26,9 +26,9 @@ import de.hybris.platform.servicelayer.dto.converter.Converter;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.apache.commons.collections.MapUtils;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -178,7 +178,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
      */
     private Set<Pair<EasyExtension, EasyExtensionModel>> mapExtensionDomain(Set<EasyExtensionModel> extensions, List<EasyExtension> exList) {
         return exList.stream().map(domain -> Pair.of(domain,
-                extensions.stream().filter(model -> StringUtils.equals(model.getId(), domain.getId())).findFirst().orElse(null))).collect(Collectors.toSet());
+                extensions.stream().filter(model -> Strings.CS.equals(model.getId(), domain.getId())).findFirst().orElse(null))).collect(Collectors.toSet());
     }
 
     @Override

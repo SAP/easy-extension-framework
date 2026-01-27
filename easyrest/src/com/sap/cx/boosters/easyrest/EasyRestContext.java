@@ -7,7 +7,7 @@ package com.sap.cx.boosters.easyrest;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import org.apache.commons.collections4.MapUtils;
 
-import javax.servlet.http.Part;
+import jakarta.servlet.http.Part;
 import java.util.Map;
 import java.util.Collection;
 import java.util.TreeMap;

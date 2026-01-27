@@ -8,6 +8,8 @@ public class InstallerRequestWsDto {
 
     private String repository;
 
+    private boolean async;
+
     private String extension;
 
     private String configuration;
@@ -18,6 +20,14 @@ public class InstallerRequestWsDto {
 
     public void setRepository(String repository) {
         this.repository = repository;
+    }
+
+    public boolean isAsync() {
+        return async;
+    }
+
+    public void setAsync(boolean async) {
+        this.async = async;
     }
 
     public String getExtension() {

@@ -7,7 +7,7 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 import java.nio.file.Path;
 
 public class EasyRepositoryCheckoutStatusValidator extends EasyRepositoryHashValidator {

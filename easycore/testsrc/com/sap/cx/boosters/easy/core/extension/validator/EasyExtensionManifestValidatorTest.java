@@ -5,7 +5,7 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import org.junit.Before;
 import org.junit.Test;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.Objects;

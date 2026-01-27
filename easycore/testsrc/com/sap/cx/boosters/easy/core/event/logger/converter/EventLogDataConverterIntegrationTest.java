@@ -9,7 +9,7 @@ import de.hybris.platform.servicelayer.dto.converter.Converter;
 import org.junit.After;
 import org.junit.Test;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;

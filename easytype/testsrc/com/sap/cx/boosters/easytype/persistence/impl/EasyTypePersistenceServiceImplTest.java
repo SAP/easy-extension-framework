@@ -9,7 +9,7 @@ import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.util.Config;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import java.io.StringReader;
 
@@ -119,7 +119,7 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 	public void testGetDeploymentTypeCodeForNonExistingTypeCodeWithEasyTypeInstallationAboveRange()
 	{
 		final EasyTypeInstallationModel easyTypeInstallationModel = modelService.create(EasyTypeInstallationModel._TYPECODE);
-		final short lastDeployedTypeCode = (short) (easyTypePersistenceService.getDeploymentTypeCodeMax());
+		final short lastDeployedTypeCode = easyTypePersistenceService.getDeploymentTypeCodeMax();
 		easyTypeInstallationModel.setLastDeployedTypeCode(lastDeployedTypeCode);
 		modelService.save(easyTypeInstallationModel);
 
