@@ -26,8 +26,8 @@
     <alias name="defaultEasyRestOccServiceFilter" alias="easyRestOccServiceFilter"/>
     <bean id="defaultEasyRestOccServiceFilter"
           class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestServiceContextPathFilter">
-        <constructor-arg value="#{configurationService.configuration.getProperty('commercewebservices.webroot')}"/>
-        <constructor-arg type="com.sap.cx.boosters.easyrest.enums.EndpointType" value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST_OCC}"/>
+        <property name="contextPath" value="#{configurationService.configuration.getProperty('commercewebservices.webroot')}"/>
+        <property name="endpointType" value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST_OCC}"/>
     </bean>
 
     <bean id="easyRestOpenApiCustomizer"
