@@ -11,7 +11,6 @@ import de.hybris.bootstrap.ddl.DDLGeneratorUtils
 import de.hybris.bootstrap.ddl.jdbc.JdbcType
 import de.hybris.platform.core.model.type.AttributeDescriptorModel
 import de.hybris.platform.servicelayer.type.TypeService
-import org.apache.commons.beanutils.DynaBean
 import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.BooleanUtils
 import org.apache.commons.lang3.StringUtils
@@ -109,7 +108,7 @@ class EasySQLGeneratorImpl implements EasySQLGenerator {
         ydeployments.addColumn(easyPersistenceUtil.createColumn(AUDITTABLENAME,
                 easyPersistenceUtil.getColumnTypeForPersistenceType(JAVA_LANG_STRING), true, false))
 
-        DynaBean dynaBean = database.createDynaBeanFor(database.findTable(ydeployments.getName()))
+        def dynaBean = database.createDynaBeanFor(database.findTable(ydeployments.getName()))
 
         dynaBean.set(TYPECODE, valuesMap.get(TYPECODE))
         dynaBean.set(TABLENAME, valuesMap.get(TABLENAME))
@@ -145,7 +144,7 @@ class EasySQLGeneratorImpl implements EasySQLGenerator {
         composedtypes.addColumn(easyPersistenceUtil.createColumn(INTERNAL_CODE,
                 easyPersistenceUtil.getColumnTypeForPersistenceType(JAVA_LANG_STRING), false, true))
 
-        DynaBean dynaBean = database.createDynaBeanFor(database.findTable(composedtypes.getName()))
+        def dynaBean = database.createDynaBeanFor(database.findTable(composedtypes.getName()))
 
         dynaBean.set(ITEM_JNDI_NAME, valuesMap.get(ITEM_JNDI_NAME))
         dynaBean.set(ITEM_TYPE_CODE, valuesMap.get(ITEM_TYPE_CODE))

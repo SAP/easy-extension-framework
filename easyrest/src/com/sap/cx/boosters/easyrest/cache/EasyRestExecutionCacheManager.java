@@ -5,54 +5,64 @@
 package com.sap.cx.boosters.easyrest.cache;
 
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
-import net.sf.ehcache.Cache;
-import net.sf.ehcache.CacheManager;
-import net.sf.ehcache.config.CacheConfiguration;
+import org.ehcache.Cache;
+import org.ehcache.CacheManager;
+import org.ehcache.config.builders.CacheConfigurationBuilder;
+import org.ehcache.config.builders.CacheManagerBuilder;
+import org.ehcache.config.builders.ExpiryPolicyBuilder;
+import org.ehcache.config.builders.ResourcePoolsBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static com.sap.cx.boosters.easyrest.constants.EasyRestConstants.DEFAULT_MAX_ELEMENTS_IN_CACHE;
+import java.time.Duration;
+import java.util.concurrent.ConcurrentHashMap;
+
+import static com.sap.cx.boosters.easyrest.constants.EasyrestConstants.DEFAULT_MAX_ELEMENTS_IN_CACHE;
 
 public class EasyRestExecutionCacheManager {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyRestExecutionCacheManager.class);
     private static final String CACHE_NAME_PREFIX = "easyrestservice:";
 
-    public Cache getCache(EasyRestModel easyRest) {
-    	
-    	if (easyRest.getCacheTTL() == null || easyRest.getCacheTTL() == -1)
-    	{
-    		return null;
-    	}
-    	
-        final var cacheManager = CacheManager.getInstance();
+    // A shared CacheManager for the app
+    private static final CacheManager cacheManager =
+            CacheManagerBuilder.newCacheManagerBuilder().build(true);
+
+    // Track created caches to allow removal
+    private final ConcurrentHashMap<String, Cache<String, Object>> caches = new ConcurrentHashMap<>();
+
+    public Cache<String, Object> getCache(EasyRestModel easyRest) {
+        if (easyRest.getCacheTTL() == null || easyRest.getCacheTTL() == -1) {
+            return null;
+        }
+
         final String name = CACHE_NAME_PREFIX + easyRest.getName();
         LOG.debug("Getting cache {}", name);
-        var cache = cacheManager.getCache(name);
 
-        if (cache == null) {
-        	synchronized(this){
-	            LOG.info("Cache {} not found. Creating new...", name);
-	            var config = new CacheConfiguration(name, DEFAULT_MAX_ELEMENTS_IN_CACHE);
-	            config.setCopyOnRead(true);
-	            config.setCopyOnWrite(true);
-	            config.setTimeToLiveSeconds(easyRest.getCacheTTL());
-	            cache = new Cache(config);
-	            cacheManager.addCache(cache);
-        	}
-        }
-        return cache;
+        return caches.computeIfAbsent(name, n -> {
+            LOG.info("Cache {} not found. Creating new...", n);
+
+            var cacheConfig = CacheConfigurationBuilder
+                    .newCacheConfigurationBuilder(String.class, Object.class,
+                            ResourcePoolsBuilder.heap(DEFAULT_MAX_ELEMENTS_IN_CACHE))
+                    .withExpiry(ExpiryPolicyBuilder.timeToLiveExpiration(
+                            Duration.ofSeconds(easyRest.getCacheTTL())))
+                    .build();
+
+            return cacheManager.createCache(n, cacheConfig);
+        });
     }
-    
+
     /**
-     * Called by EasyRestAfterSaveListener to remove the cache when the service definition change
-     * @param easyRest the easy rest model instance
+     * Called by EasyRestAfterSaveListener to remove the cache when the service definition changes
      */
     public void removeCache(EasyRestModel easyRest) {
-    	final var cacheManager = CacheManager.getInstance();
         final String name = CACHE_NAME_PREFIX + easyRest.getName();
-        LOG.debug("Removing cache {}  if exists", name);
-        cacheManager.removeCache(name);
-    }
+        LOG.debug("Removing cache {} if exists", name);
 
+        Cache<String, Object> cache = caches.remove(name);
+        if (cache != null) {
+            cacheManager.removeCache(name);
+        }
+    }
 }

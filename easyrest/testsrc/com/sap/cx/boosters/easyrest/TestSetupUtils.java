@@ -4,9 +4,10 @@
 package com.sap.cx.boosters.easyrest;
 
 import com.google.common.collect.Sets;
-import com.sap.cx.boosters.easyrest.constants.EasyRestConstants;
+import com.sap.cx.boosters.easyrest.constants.EasyrestConstants;
 import com.sap.cx.boosters.easyrest.model.EasyRestGroupModel;
 import com.sap.cx.boosters.easyrest.service.impl.EasyRestServiceTest;
+import com.sap.cx.commerce.platform.oauth2.authorizationserver.constants.AuthorizationserverConstants;
 import de.hybris.platform.catalog.jalo.CatalogManager;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.initialization.SystemSetup;
@@ -15,7 +16,6 @@ import de.hybris.platform.core.model.security.PrincipalGroupModel;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.core.systemsetup.CoreSystemSetup;
 import de.hybris.platform.impex.systemsetup.ImpExSystemSetup;
-import de.hybris.platform.oauth2.constants.OAuth2Constants;
 import de.hybris.platform.servicelayer.datasetup.ServiceLayerDataSetup;
 import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
 import de.hybris.platform.servicelayer.internal.service.ServicelayerUtils;
@@ -42,8 +42,8 @@ import static java.util.Map.of;
  * Utility class to set up the junit tenant and run an embedded server with HTTP endpoints.
  */
 public class TestSetupUtils {
-    private static final String[] EXTENSIONS_TO_START = new String[]{EasyRestConstants.EXTENSIONNAME,
-            OAuth2Constants.EXTENSIONNAME};
+    private static final String[] EXTENSIONS_TO_START = new String[]{EasyrestConstants.EXTENSIONNAME,
+            AuthorizationserverConstants.EXTENSIONNAME};
 
     private static final Logger LOG = LoggerFactory.getLogger(TestSetupUtils.class);
 
@@ -64,7 +64,7 @@ public class TestSetupUtils {
         final Map<String, String[]> params = new HashMap<>();
         params.put("init", new String[]{"Go"});
 
-        return new SystemSetupContext(params, SystemSetup.Type.ALL, SystemSetup.Process.ALL, EasyRestConstants.EXTENSIONNAME);
+        return new SystemSetupContext(params, SystemSetup.Type.ALL, SystemSetup.Process.ALL, EasyrestConstants.EXTENSIONNAME);
     }
 
     private static ImpExSystemSetup getImpExSystemSetup() {
@@ -114,7 +114,6 @@ public class TestSetupUtils {
         } catch (ModelNotFoundException ex) {
             LOG.debug(ex.getMessage(), ex);
             oAuthClientDetails.setClientSecret(EasyRestServiceTest.CLIENT_SECRET);
-            oAuthClientDetails.setResourceIds(Collections.singleton("hybris"));
             oAuthClientDetails.setScope(Collections.singleton("basic"));
             oAuthClientDetails.setAuthorizedGrantTypes(Collections.singleton("password"));
             oAuthClientDetails.setAuthorities(Collections.singleton("ROLE_EASY_REST"));

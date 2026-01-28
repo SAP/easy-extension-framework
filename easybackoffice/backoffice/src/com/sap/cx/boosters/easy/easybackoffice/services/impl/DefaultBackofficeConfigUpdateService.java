@@ -18,7 +18,7 @@ import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurat
 import com.sap.cx.boosters.easy.easybackoffice.labels.EasyResourcesLabelLocator;
 import com.sap.cx.boosters.easy.easybackoffice.services.BackofficeConfigUpdateService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
-import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -117,7 +117,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                 getConfigService().setContext(mainContext, ctx);
                 mainRootConfig.getContext().add(mainContext);
             } else {
-                mainContext = mainContextList.get(mainContextList.size() - 1);
+                mainContext = mainContextList.getLast();
             }
 
             if (mainContext != null) {
@@ -175,7 +175,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     }
 
     protected void listenEvent(BackofficeConfigurationUpdateEvent event) {
-        final EasyLocalEventModel easyLocalEvent = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, event.getEasyLocalEventId())).get(0);
+        final EasyLocalEventModel easyLocalEvent = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, event.getEasyLocalEventId())).getFirst();
         final EasyExtensionTaskType taskType = event.getEventType() == BackofficeConfigurationEventType.RESET
                 ? EasyExtensionTaskType.BACKOFFICECONFIGUNINSTALL : EasyExtensionTaskType.BACKOFFICECONFIGUPDATE;
         try {

@@ -52,8 +52,8 @@
 
 	<alias name="defaultEasyRestServiceFilter" alias="easyRestServiceFilter"/>
 	<bean id="defaultEasyRestServiceFilter" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestServiceContextPathFilter">
-		<constructor-arg value="${easyrest.webroot}"/>
-		<constructor-arg value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST}"/>
+		<property name="contextPath" value="${easyrest.webroot}"/>
+		<property name="endpointType" value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST}"/>
 	</bean>
 
 	<alias name="defaultEasyApiClientDao" alias="easyApiClientDao" />

@@ -1,7 +1,6 @@
 /*
  * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
  */
-
 import {html, LitElement} from 'lit';
 import '@ui5/webcomponents/dist/TabContainer';
 import '@ui5/webcomponents/dist/Tab';
@@ -9,7 +8,7 @@ import '@ui5/webcomponents/dist/Breadcrumbs';
 import '@ui5/webcomponents/dist/BreadcrumbsItem';
 import '@ui5/webcomponents/dist/Button';
 import '@ui5/webcomponents/dist/BusyIndicator';
-import '@ui5/webcomponents/dist/Badge';
+import '@ui5/webcomponents/dist/Tag';
 import '@ui5/webcomponents/dist/Icon';
 import '@ui5/webcomponents-icons/dist/download';
 import '@ui5/webcomponents-icons/dist/redo';
@@ -18,7 +17,6 @@ import '@ui5/webcomponents-icons/dist/decline';
 import '@ui5/webcomponents-icons/dist/open-folder';
 import RepositoryService from '../../services/repository/repository-service';
 import EasyInstallerService from '../../services/installer/easy-installer-service';
-
 class RepoTabs extends LitElement {
     static get properties() {
         return {
@@ -28,7 +26,6 @@ class RepoTabs extends LitElement {
             busy: {type: Boolean},
         };
     }
-
     // eslint-disable-next-line class-methods-use-this
     getHeader() {
         const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content');
@@ -37,7 +34,6 @@ class RepoTabs extends LitElement {
         h.append(csrfHeader, csrf);
         return h;
     }
-
     constructor() {
         super();
         this.repositoryService = new RepositoryService();
@@ -45,15 +41,12 @@ class RepoTabs extends LitElement {
         this.repoList = [];
         this.busy = false;
     }
-
     createRenderRoot() {
         return this;
     }
-
     getContextPath() {
         return document.querySelector('#contextPathHolder')?.getAttribute('data-contextPath');
     }
-
     getRepositories() {
         console.debug('Retrieving all configured repositories...');
         this.repositoryService.getRepositories(this.getContextPath(), this.getHeader()).then((repositories) => {
@@ -65,12 +58,10 @@ class RepoTabs extends LitElement {
             hac.global.error(error.response.message);
         });
     }
-
     connectedCallback() {
         super.connectedCallback();
         this.getRepositories();
     }
-
     buttonClick(event) {
         const repositoryCode = event.target.getAttribute('repo-code');
         console.debug(`Updating repository '${repositoryCode}' from the remote...`);
@@ -93,7 +84,6 @@ class RepoTabs extends LitElement {
             this.busy = false;
         });
     }
-
     // eslint-disable-next-line class-methods-use-this
     render() {
         if (this.repoList.length === 0) {
@@ -107,7 +97,7 @@ class RepoTabs extends LitElement {
             `;
         }
         return html`
-            <ui5-tabcontainer fixed="true" class="full-width" id="repo-tabs-container">
+            <ui5-tabcontainer id="repo-tabs-container">
                 ${this.repoList.map(
                         (repo) => html`
                             <ui5-tab text="${repo.name}">
@@ -139,5 +129,4 @@ class RepoTabs extends LitElement {
         `;
     }
 }
-
 customElements.define('repo-tabs', RepoTabs);

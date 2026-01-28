@@ -9,8 +9,10 @@ import com.sap.cx.boosters.easy.core.git.EasyGitService;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import de.hybris.platform.util.Utilities;
+import jakarta.annotation.Nonnull;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.eclipse.jgit.api.*;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
@@ -28,7 +30,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
 
-import javax.annotation.Nonnull;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -82,8 +83,10 @@ public class DefaultEasyGitService implements EasyGitService {
                 final var directory = new File(destFolder);
 
                 FileUtils.deleteDirectory(directory);
-                Git.cloneRepository().setURI(repoURL).setBranch(myRepoBranch).setDirectory(directory)
-                        .setCredentialsProvider(authentication).call();
+                try(Git ignored = Git.cloneRepository().setURI(repoURL).setBranch(myRepoBranch).setDirectory(directory)
+                        .setCredentialsProvider(authentication).call()){
+                    LOG.info("Cloned repository from {} to {}", repoURL, destFolder);
+                }
             } else {
                 git.reset().setMode(ResetCommand.ResetType.HARD).call();
                 PullResult result =
@@ -144,7 +147,7 @@ public class DefaultEasyGitService implements EasyGitService {
             if (null == git.getRepository().getBranch()) {
                 return null;
             }
-            if (!StringUtils.equalsIgnoreCase(branch, git.getRepository().getBranch())) {
+            if (!Strings.CI.equals(branch, git.getRepository().getBranch())) {
                 git.fetch().setRemote(REMOTE).setCredentialsProvider(authentication).call();
                 git.checkout().setName(branch).setCreateBranch(true).setUpstreamMode(CreateBranchCommand.SetupUpstreamMode.TRACK).setStartPoint(String.format("%s/%s", REMOTE, branch)).call();
             }

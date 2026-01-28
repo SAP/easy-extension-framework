@@ -5,18 +5,13 @@ import com.sap.cx.boosters.easyrest.service.EasyRestServiceFilter;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 public class DefaultEasyRestServiceContextPathFilter implements EasyRestServiceFilter {
 
-    private final String contextPath;
+    private String contextPath;
 
-    private final EndpointType endpointType;
-
-    public DefaultEasyRestServiceContextPathFilter(String contextPath, EndpointType endpointType) {
-        this.contextPath = contextPath;
-        this.endpointType = endpointType;
-    }
+    private EndpointType endpointType;
 
     protected String getContextPath() {
         return contextPath;
@@ -24,6 +19,14 @@ public class DefaultEasyRestServiceContextPathFilter implements EasyRestServiceF
 
     protected EndpointType getEndpointType() {
         return endpointType;
+    }
+
+    public void setContextPath(String contextPath) {
+        this.contextPath = contextPath;
+    }
+
+    public void setEndpointType(EndpointType endpointType) {
+        this.endpointType = endpointType;
     }
 
     protected HttpServletRequest getRequest() {

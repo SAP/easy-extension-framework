@@ -10,7 +10,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.extension.validator.EasyExtensionManifestValidator;
 import org.apache.commons.collections4.CollectionUtils;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Set;
