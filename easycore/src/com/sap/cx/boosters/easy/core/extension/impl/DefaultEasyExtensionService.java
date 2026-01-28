@@ -16,7 +16,7 @@ import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.internal.dao.SortParameters;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
-import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -79,14 +79,14 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         ServicesUtil.validateIfSingleResult(repositories, String.format("No repository found with code '%s'",
                 repoCode), String.format("Multiple repositories found with code '%s'", repoCode));
         Map<String, Object> parameters = new HashMap<>();
-        parameters.put(EasyExtensionModel.REPOSITORY, repositories.get(0));
+        parameters.put(EasyExtensionModel.REPOSITORY, repositories.getFirst());
         parameters.put(EasyExtensionModel.ID, extensionId);
         List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(parameters);
         ServicesUtil.validateIfSingleResult(extensions, String.format("No easy extension found with id '%s' in " +
                 "repository '%s'", extensionId, repoCode), String.format("Multiple extensions found with code" +
                 "'%s' in repository '%s'", extensionId, repoCode));
         LOG.debug("Found '{}' extensions for repository code '{}' and extension id '{}' ", extensions.size(), repoCode, extensionId);
-        return extensions.get(0);
+        return extensions.getFirst();
     }
 
     @Override
@@ -123,15 +123,6 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      */
     public void setEasyExtensionGenericDao(EasyExtensionDao easyExtensionGenericDao) {
         this.easyExtensionGenericDao = easyExtensionGenericDao;
-    }
-
-    /**
-     * Gets easy extension dao.
-     *
-     * @return the easy extension generic dao
-     */
-    public EasyExtensionDao getEasyExtensionGenericDao() {
-        return easyExtensionGenericDao;
     }
 
     /**

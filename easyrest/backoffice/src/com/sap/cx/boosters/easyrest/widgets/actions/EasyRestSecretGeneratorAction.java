@@ -12,7 +12,7 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.text.RandomStringGenerator;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 public class EasyRestSecretGeneratorAction extends AbstractComponentWidgetAdapterAware implements CockpitAction<EasyRestModel, Object> {
     @Resource
@@ -26,7 +26,7 @@ public class EasyRestSecretGeneratorAction extends AbstractComponentWidgetAdapte
                 .filteredBy(Character::isLetterOrDigit)
                 .get();
         easyRest.setSecret(generator.generate(30));
-        easyRest.setSSL(true);
+        easyRest.setSsl(true);
         modelService.save(easyRest);
 
         this.sendOutput("objectSaved", easyRest);

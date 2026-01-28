@@ -20,15 +20,15 @@ import io.swagger.v3.oas.models.responses.ApiResponses;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springdoc.core.customizers.OpenApiCustomiser;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 
 import java.util.Collections;
 import java.util.List;
 
 /**
- * {@link OpenApiCustomiser} implementation that generates EasyRest operations.
+ * {@link OpenApiCustomizer} implementation that generates EasyRest operations.
  */
-public class EasyRestOpenApiCustomizer implements OpenApiCustomiser {
+public class EasyRestOpenApiCustomizer implements OpenApiCustomizer {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EasyRestOpenApiCustomizer.class);
 

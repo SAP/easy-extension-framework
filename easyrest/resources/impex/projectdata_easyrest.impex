@@ -1,12 +1,12 @@
-$jarResource=jar:com.sap.cx.boosters.easyrest.constants.EasyRestConstants&/easyrest
-INSERT_UPDATE BaseSite;uid[unique=true];
-;test-site
+$jarResource = jar:com.sap.cx.boosters.easyrest.constants.EasyrestConstants&/easyrest
+INSERT_UPDATE BaseSite; uid[unique = true];
+                      ; test-site
 
-INSERT_UPDATE EasyRestGroup;Name[unique=true]
-                           ;Test
-                           
-INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestBody[allownull=true];SwaggerResponses[allownull=true]
-;testGet;Test;testGet;true;false;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+INSERT_UPDATE EasyRestGroup; name[unique = true]
+                           ; Test
+
+INSERT_UPDATE EasyRest; name[unique = true]      ; easyRestGroup(name); path[unique = true]                       ; ssl  ; csrf  ; method(code); authenticationMethod(code); format(code); contentType(code); cacheControl(code); cacheControlMaxAge; cacheTTL; script; swaggerSummary    ; swaggerDescription  ; swaggerParameters[allownull = true]; swaggerRequestBody[allownull = true]; swaggerResponses[allownull = true]
+                      ; testGet                  ; Test               ; testGet                                   ; true ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 
 if (parameters.firstname == null)
@@ -19,7 +19,7 @@ else {
    response.'body' = 'hello ' + firstname
 }
 
-return response";testGet summary;testGet description;"[
+return response"                                                                                                                                                                                                                                                      ; testGet summary   ; testGet description ; "[
     {
         ""in"":""query"",
         ""name"":""firstname"",
@@ -27,7 +27,7 @@ return response";testGet summary;testGet description;"[
         ""required"":true,
         ""type"":""string""
     }
-]";;"{
+]"                                                                                                                                                                                                                                                                                                                                                   ;                                     ; "{
 ""200"":
     {
         ""description"" : ""Hello message"",
@@ -40,7 +40,7 @@ return response";testGet summary;testGet description;"[
         }
     }
 }"
-                        ;testPathParameters;Test;testPathParameters/{firstname}/{lastname};true;false;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                      ; testPathParameters       ; Test               ; testPathParameters/{firstname}/{lastname} ; true ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('pathParameters :' + pathParameters.toString());
 
 if (pathParameters.firstname == null || pathParameters.lastname == null)
@@ -52,7 +52,7 @@ else {
    response.'body' = 'hello ' + pathParameters.firstname + ' ' + pathParameters.lastname
 }
 
-return response";;;"[
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ; "[
     {
         ""in"":""path"",
         ""name"":""firstname"",
@@ -67,7 +67,7 @@ return response";;;"[
         ""required"":true,
         ""type"":""string""
     }
-]";;"{
+]"                                                                                                                                                                                                                                                                                                                                                   ;                                     ; "{
 ""200"":
     {
         ""description"" : ""Hello message"",
@@ -80,10 +80,10 @@ return response";;;"[
         }
     }
 }"
-                        ;testPostJSON;Test;testPostJSON;true;false;POST;NONE;JSON;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                      ; testPostJSON             ; Test               ; testPostJSON                              ; true ; false ; POST        ; NONE                      ; JSON        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('body :' + body);
 response.'body' = 'hello ' + body.firstname
-return response";;;;"{
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ; "{
    ""content"":{
       ""application/json"":{
          ""schema"":{
@@ -91,10 +91,6 @@ return response";;;;"{
             ""properties"":{
                ""firstname"":{
                   ""description"":""Your first name"",
-                  ""type"":""string""
-               },
-               ""lastname"":{
-                  ""description"":""Your last name"",
                   ""type"":""string""
                }
             },
@@ -104,11 +100,11 @@ return response";;;;"{
          }
       }
    }
-}";;
-					   ;testPostForm;Test;testPostForm;true;false;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+}"                                                                                                                                                                                                                                                                                                                                                                                         ; ;
+                      ; testPostForm             ; Test               ; testPostForm                              ; true ; false ; POST        ; NONE                      ; FORM        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters);
 response.'body' = 'hello ' + parameters.firstname;
-return response";;;;"{
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ; "{
     ""content"":{
        ""application/x-www-form-urlencoded"":{
           ""schema"":{
@@ -129,11 +125,11 @@ return response";;;;"{
           }
        }
     }
- }";;
-					   ;testPostFormCSRF;Test;testPostFormCSRF;true;true;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+ }"                                                                                                                                                                                                                                                                                                                                                                                        ; ;
+                      ; testPostFormCSRF         ; Test               ; testPostFormCSRF                          ; true ; true  ; POST        ; NONE                      ; FORM        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters);
 response.'body' = 'hello ' + parameters.firstname;
-return response";;;"[
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ; "[
     {
         ""in"":""cookie"",
         ""name"":""XSRF-TOKEN"",
@@ -141,47 +137,49 @@ return response";;;"[
         ""required"":true,
         ""type"":""string""
     }
-]";"{
+]"                                                                                                                                                                                                                                                                                                                                                   ; "{
     ""content"":{
        ""application/x-www-form-urlencoded"":{
-          ""schema"":{
-             ""type"":""object"",
-             ""properties"":{
-                ""firstname"":{
-                   ""description"":""Your first name"",
-                   ""type"":""string""
-                },
-                ""lastname"":{
-                   ""description"":""Your last name"",
-                   ""type"":""string""
-                },
-                ""_csrf"":{
-                   ""description"":""CSRF token"",
-                   ""type"":""string""
-                }
-             },
-             ""required"":[
-                ""firstname""
-             ]
-          }
+           ""application/x-www-form-urlencoded"":{
+              ""schema"":{
+                 ""type"":""object"",
+                 ""properties"":{
+                    ""firstname"":{
+                       ""description"":""Your first name"",
+                       ""type"":""string""
+                    },
+                    ""lastname"":{
+                       ""description"":""Your last name"",
+                       ""type"":""string""
+                    },
+                    ""_csrf"":{
+                       ""description"":""CSRF token"",
+                       ""type"":""string""
+                    }
+                 },
+                 ""required"":[
+                    ""firstname""
+                 ]
+              }
+           }
+        }
        }
-    }
- }";;
-                        ;testOAuth;Test;testOAuth;true;false;GET;OAuth;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+    }"                                                                                                                                                                                                                                                                                                                                                                                        ; ;
+                      ; testOAuth                ; Test               ; testOAuth                                 ; true ; false ; GET         ; OAuth                     ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
-return response";;;;;;
-                        ;testGetCurrentUser;Test;testGetCurrentUser;true;false;GET;OAuth;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; ;
+                      ; testGetCurrentUser       ; Test               ; testGetCurrentUser                        ; true ; false ; GET         ; OAuth                     ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 name = userService.getCurrentUser().getName()
 response.body = 'Current user name: ' + name
-return response";;;;;;
-                        ;testHeadersParameters;Test;testHeadersParameters;true;false;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; ;
+                      ; testHeadersParameters    ; Test               ; testHeadersParameters                     ; true ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('headers :' + headers);
 
 def value = headers.key;
 response.'body'= 'key: ' + value;
 response.'responseCode' = 200;
-return response";;;"[
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ; "[
     {
         ""in"":""header"",
         ""name"":""key"",
@@ -189,14 +187,14 @@ return response";;;"[
         ""required"":true,
         ""type"":""string""
     }
-]";;;
-                        ;testHeadersResponse;Test;testHeadersResponse;true;false;GET;NONE;NONE;TEXT;;;;"def headers = [
+]"                                                                                                                                                                                                                                                                                                                                                   ;                                     ; ;
+                      ; testHeadersResponse      ; Test               ; testHeadersResponse                       ; true ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ; "def headers = [
     key: 'value'
 ]
 
 response.'headers'= headers;
 response.'responseCode' = 200;
-return response";;;;;"{
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; "{
 ""200"":
     {
         ""description"" : ""Header with new <i>key</i> entry"",
@@ -204,13 +202,13 @@ return response";;;;;"{
             ""text/plain"" : {}
         }
     }
-}";
-                        ;testFlexsearchtotalcount;Test;testFlexsearchtotalcount;true;false;POST;NONE;JSON;TEXT;;;;"catVersion = catalogVersionService.getCatalogVersion('Default', 'Online');
+}"                                                                                                                                                                                                                                                                                                                                                                                           ;
+                      ; testFlexsearchtotalcount ; Test               ; testFlexsearchtotalcount                  ; true ; false ; POST        ; NONE                      ; JSON        ; TEXT             ;                   ;                   ;         ; "catVersion = catalogVersionService.getCatalogVersion('Default', 'Online');
 catalogVersionService.setSessionCatalogVersions(Collections.singleton(catVersion)); 
 query = body.query;
 searchResult = flexibleSearchService.search(query);
 response.'body' = searchResult.getTotalCount().toString();
-return response";;;;"{
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ; "{
     ""content"":{
        ""application/json"":{
           ""schema"":{
@@ -227,7 +225,7 @@ return response";;;;"{
           }
        }
     }
- }";"{
+ }"                                                                                                                                                                                                                                                                                                                                                                                        ; "{
 ""200"":
     {
         ""description"" : ""Return the total count of the query"",
@@ -239,31 +237,35 @@ return response";;;;"{
             }
         }
     }
-}";
+}"                                                                                                                                                                                                                                                                                                                                                                                           ;
 
-                        ;testBasicAuth;Test;testBasicAuth;true;false;GET;Basic_Auth;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                      ; testBasicAuth            ; Test               ; testBasicAuth                             ; true ; false ; GET         ; Basic_Auth                ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
-return response";;;;;;
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; ;
 
-                        ;testJwtAuth;Test;testJwtAuth;true;false;GET;JWT;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                      ; testJwtAuth              ; Test               ; testJwtAuth                               ; true ; false ; GET         ; JWT                       ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
-return response";;;;;;
-
-                        ;testNoAuth;Test;testNoAuth;true;false;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; ;
+                      ; testApiKeyAuth           ; Test               ; testApiKeyAuth                            ; true ; false ; GET         ; API_KEY                   ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
-return response";;;;;;
-                       ;testCacheControl;Test;testCacheControl;true;false;GET;NONE;NONE;TEXT;PUBLIC;3600;-1;"response.'responseCode' = 200
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; ;
+
+                      ; testNoAuth               ; Test               ; testNoAuth                                ; true ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
+log.info('parameters :' + parameters.toString());
+response.'body' = 'hello ' + parameters.firstname;
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; ;
+                      ; testCacheControl         ; Test               ; testCacheControl                          ; true ; false ; GET         ; NONE                      ; NONE        ; TEXT             ; PUBLIC            ; 3600              ; -1      ; "response.'responseCode' = 200
 response.'body' = 'Date: ' + new java.text.SimpleDateFormat('dd/MM/yyyy HH:mm:ss').format(new Date())
 
-return response";;;;;;
-                        ;testCacheTTL;Test;testCacheTTL;true;false;GET;NONE;NONE;TEXT;;0;5;"response.'responseCode' = 200
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; ;
+                      ; testCacheTTL             ; Test               ; testCacheTTL                              ; true ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ; 0                 ; 5       ; "response.'responseCode' = 200
 response.'body' = 'Date: ' + new java.text.SimpleDateFormat('dd/MM/yyyy HH:mm:ss').format(new Date())
 
-return response";;;;;;
-                        ;testStream;Test;testStream;true;false;GET;NONE;NONE;STREAM;NO_CACHE;0;-1;"media = mediaService.getMedia(parameters.media);
+return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; ;
+                      ; testStream               ; Test               ; testStream                                ; true ; false ; GET         ; NONE                      ; NONE        ; STREAM           ; NO_CACHE          ; 0                 ; -1      ; "media = mediaService.getMedia(parameters.media);
 stream = mediaService.getStreamFromMedia(media);
 size = media.getSize();
 mime = media.getMime();
@@ -278,7 +280,7 @@ response.'headers'= headers;
 response.'stream' = stream;
 response.'responseCode' = 200;
 response.'body' = 'OK';
-return response";Test Stream;Test Stream;"[
+return response"                                                                                                                                                                                                                                                      ; Test Stream       ; Test Stream         ; "[
     {
         ""in"":""query"",
         ""name"":""media"",
@@ -286,7 +288,7 @@ return response";Test Stream;Test Stream;"[
         ""required"":true,
         ""type"":""string""
     }
-]";;"{
+]"                                                                                                                                                                                                                                                                                                                                                   ;                                     ; "{
 ""200"":
     {
         ""description"" : ""Hello message"",
@@ -298,14 +300,14 @@ return response";Test Stream;Test Stream;"[
             }
         }
     }
-}";
+}"                                                                                                                                                                                                                                                                                                                                                                                           ;
 
-                        ;testFileupload;Test;testFileupload;true;false;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"msg = ''
+                      ; testFileupload           ; Test               ; testFileupload                            ; true ; false ; POST        ; NONE                      ; MULTIPART   ; TEXT             ; NO_CACHE          ; 0                 ; -1      ; "msg = ''
 files.each {it -> msg += it.submittedFileName + ' : '+it.size +' bytes'}
 
 response.'responseCode' = 200;
 response.'body' = msg;
-return response";fileupload test;fileupload test;;"{
+return response"                                                                                                                                                                                                                                                      ; fileupload test   ; fileupload test     ;                                    ; "{
     ""content"":{
        ""multipart/form-data"":{
           ""schema"":{
@@ -323,9 +325,9 @@ return response";fileupload test;fileupload test;;"{
           }
        }
     }
- }";
+ }"                                                                                                                                                                                                                                                                                                                                                                                        ;
 
-                        ;testCreatemedia;Test;testCreatemedia;true;false;POST;NONE;MULTIPART;TEXT;NO_CACHE;0;-1;"import de.hybris.platform.core.model.media.MediaModel;
+                      ; testCreatemedia          ; Test               ; testCreatemedia                           ; true ; false ; POST        ; NONE                      ; MULTIPART   ; TEXT             ; NO_CACHE          ; 0                 ; -1      ; "import de.hybris.platform.core.model.media.MediaModel;
 import de.hybris.platform.servicelayer.media.MediaService;
 import de.hybris.platform.servicelayer.model.ModelService;
 
@@ -337,7 +339,7 @@ mediaService.addVersionStreamForMedia(media, 'EasyRestVersion', it.getInputStrea
 
 response.'responseCode' = 200;
 response.'body' = 'OK';
-return response";create media test;create media test;;"{
+return response"                                                                                                                                                                                                                                                      ; create media test ; create media test   ;                                    ; "{
     ""content"":{
        ""multipart/form-data"":{
           ""schema"":{
@@ -355,9 +357,9 @@ return response";create media test;create media test;;"{
           }
        }
     }
- }";
-INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestBody[allownull=true];SwaggerResponses[allownull=true]
-;testGetParametersValues;Test;testGetParametersValues;true;false;GET;NONE;NONE;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+ }"                                                                                                                                                                                                                                                                                                                                                                                        ;
+INSERT_UPDATE EasyRest; Name[unique = true]     ; easyRestGroup(name); Path[unique = true]     ; SSL  ; CSRF  ; Method(code); AuthenticationMethod(code); Format(code); ContentType(code); CacheControl(code); CacheControlMaxAge; CacheTTL; Script; SwaggerSummary; SwaggerDescription; SwaggerParameters[allownull = true]; SwaggerRequestBody[allownull = true]; SwaggerResponses[allownull = true]
+                      ; testGetParametersValues ; Test               ; testGetParametersValues ; true ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 log.info('parameters :' + parametersValues.toString());
 
@@ -373,7 +375,7 @@ else {
       }
 }
 
-return response";;;"[
+return response"                                                                                                                                                                                                                                   ;               ;                   ; "[
     {
         ""in"":""query"",
         ""name"":""name"",
@@ -383,7 +385,7 @@ return response";;;"[
            ""type"":""array""
         }
     }
-]";;"{
+]"                                                                                                                                                                                                                                                                                                                          ;                                     ; "{
 ""200"":
     {
         ""description"" : ""Hello message"",
@@ -395,9 +397,9 @@ return response";;;"[
             }
         }
     }
-}";
-INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];SSL;CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Script;SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestBody[allownull=true];SwaggerResponses[allownull=true]
-;testPostFormParametersValues;Test;testPostFormParametersValues;true;false;POST;NONE;FORM;TEXT;;;;"log = org.slf4j.LoggerFactory.getLogger('easyrest');
+}" ;
+INSERT_UPDATE EasyRest; Name[unique = true]          ; easyRestGroup(name); Path[unique = true]          ; SSL  ; CSRF  ; Method(code); AuthenticationMethod(code); Format(code); ContentType(code); CacheControl(code); CacheControlMaxAge; CacheTTL; Script; SwaggerSummary; SwaggerDescription; SwaggerParameters[allownull = true]; SwaggerRequestBody[allownull = true]; SwaggerResponses[allownull = true]
+                      ; testPostFormParametersValues ; Test               ; testPostFormParametersValues ; true ; false ; POST        ; NONE                      ; FORM        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 log.info('parameters :' + parametersValues.toString());
 
@@ -413,7 +415,7 @@ else {
       }
 }
 
-return response";;;;"{
+return response"                                                                                                                                                                                                                                             ;               ;                   ;                                    ; "{
     ""content"":{
        ""application/x-www-form-urlencoded"":{
           ""schema"":{
@@ -432,7 +434,7 @@ return response";;;;"{
           }
        }
     }
- }";"{
+ }"                                                                                                                                                                                                                                                                                                                                                                         ; "{
 ""200"":
     {
         ""description"" : ""Hello message"",
@@ -446,5 +448,5 @@ return response";;;;"{
     }
 }"
 
-INSERT_UPDATE CatalogUnawareMedia;code[unique=true];mime;@media[translator=de.hybris.platform.impex.jalo.media.MediaDataTranslator][forceWrite=true]
-;test_stream_00000001;image/png;$jarResource/sap-hybris-platform.png
+INSERT_UPDATE CatalogUnawareMedia; code[unique = true]  ; mime      ; @media[translator = de.hybris.platform.impex.jalo.media.MediaDataTranslator][forceWrite = true]
+                                 ; test_stream_00000001 ; image/png ; $jarResource/sap-hybris-platform.png

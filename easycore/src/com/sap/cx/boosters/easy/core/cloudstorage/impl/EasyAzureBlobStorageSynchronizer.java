@@ -107,9 +107,7 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
     public void cleanUpEasyBlobContainer() {
         var container = getContainerClient();
         boolean status = container.deleteIfExists();
-        container.listBlobs().forEach(blob -> {
 
-        });
         LOG.info("Deleted the easy container from Azure blob storage? {}", status);
     }
 

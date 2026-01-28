@@ -15,7 +15,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.util.Map;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRestModel> {
 
@@ -39,11 +39,11 @@ public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRest
         }
 
         if (null != easyRestModel.getAuthenticationMethod()
-              && !AuthenticationMethod.NONE.equals(easyRestModel.getAuthenticationMethod()) && !easyRestModel.isSSL()) {
+              && !AuthenticationMethod.NONE.equals(easyRestModel.getAuthenticationMethod()) && !easyRestModel.isSsl()) {
             throw new InterceptorException("Authentication is not supported without SSL.");
         }
 
-        if(StringUtils.isNotBlank(easyRestModel.getSecret()) && !easyRestModel.isSSL()) {
+        if(StringUtils.isNotBlank(easyRestModel.getSecret()) && !easyRestModel.isSsl()) {
             throw new InterceptorException("Webhook secret is not supported without SSL.");
         }
         

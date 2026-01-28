@@ -14,7 +14,7 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.InterceptorException;
 import de.hybris.platform.servicelayer.interceptor.RemoveInterceptor;
-import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.util.FileSystemUtils;
 
 import java.io.IOException;

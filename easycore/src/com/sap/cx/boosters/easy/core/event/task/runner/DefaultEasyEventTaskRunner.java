@@ -19,7 +19,7 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.validation.ValidationException;
+import jakarta.validation.ValidationException;
 
 import static de.hybris.platform.servicelayer.internal.model.impl.DefaultModelService.ENABLE_TRANSACTIONAL_SAVES;
 

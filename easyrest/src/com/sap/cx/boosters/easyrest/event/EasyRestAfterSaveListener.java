@@ -4,7 +4,7 @@
 
 package com.sap.cx.boosters.easyrest.event;
 
-import com.sap.cx.boosters.easyrest.constants.EasyRestConstants;
+import com.sap.cx.boosters.easyrest.constants.EasyrestConstants;
 import de.hybris.platform.servicelayer.event.EventService;
 import de.hybris.platform.tx.AfterSaveEvent;
 import de.hybris.platform.tx.AfterSaveListener;
@@ -27,7 +27,7 @@ public class EasyRestAfterSaveListener implements AfterSaveListener {
     public void afterSave(final Collection<AfterSaveEvent> events) {
         for (final AfterSaveEvent event : events) {
             final var pk = event.getPk();
-            if (pk.getTypeCode() == EasyRestConstants.ITEM_TYPE_CODE_EASYREST) {
+            if (pk.getTypeCode() == EasyrestConstants.ITEM_TYPE_CODE_EASYREST) {
                 eventService.publishEvent(new EasyRestRequestToClearCacheEvent(pk));
             }
         }

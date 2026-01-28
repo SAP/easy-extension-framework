@@ -10,8 +10,8 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.apache.commons.lang.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.BooleanUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.util.List;
 
@@ -107,7 +107,7 @@ public class DefaultEasyExtensionTaskConfigurer implements EasyExtensionTaskConf
 
     public boolean isEnabled() {
         if (taskType == EasyExtensionTaskType.SYNCHRONIZEWITHBLOBSTORAGE) {
-            return StringUtils.equals(configurationService.getConfiguration().getString(EasyCoreConstants.MEDIA_DEFAULT_STORAGE_STRATEGY), EasyCoreConstants.CLOUD_AZURE_BLOB_STORAGE_STRATEGY);
+            return Strings.CS.equals(configurationService.getConfiguration().getString(EasyCoreConstants.MEDIA_DEFAULT_STORAGE_STRATEGY), EasyCoreConstants.CLOUD_AZURE_BLOB_STORAGE_STRATEGY);
         } else {
             return true;
         }

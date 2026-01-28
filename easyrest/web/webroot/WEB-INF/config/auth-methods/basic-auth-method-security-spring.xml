@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:security="http://www.springframework.org/schema/security"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+		http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/security 
+		http://www.springframework.org/schema/security/spring-security.xsd">
+
+    <bean id="basicAuthAuthenticationRequestMatcher" parent="abstractAuthenticationRequestMatcher">
+        <constructor-arg name="authenticationMethod" value="#{T(com.sap.cx.boosters.easyrest.enums.AuthenticationMethod).BASIC_AUTH}"/>
+    </bean>
+
+    <!-- Security configuration for resources -->
+    <security:http request-matcher-ref="basicAuthAuthenticationRequestMatcher" use-authorization-manager="true" use-expressions="true">
+
+        <security:intercept-url pattern="/**" access="isFullyAuthenticated()"/>
+
+        <security:custom-filter ref="easyRestAuthorizationFilter" after="FILTER_SECURITY_INTERCEPTOR" />
+
+        <security:http-basic entry-point-ref="easyRestAuthenticationEntryPoint" />
+        <security:anonymous enabled="false"/>
+
+        <security:csrf disabled="true"/>
+    </security:http>
+
+</beans>

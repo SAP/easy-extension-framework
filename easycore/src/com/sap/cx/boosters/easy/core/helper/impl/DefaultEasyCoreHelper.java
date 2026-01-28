@@ -19,16 +19,17 @@ import de.hybris.bootstrap.config.ConfigUtil;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.util.Utilities;
-import org.apache.commons.lang.BooleanUtils;
+import jakarta.validation.ValidationException;
+import jakarta.validation.constraints.NotBlank;
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
-import javax.validation.ValidationException;
-import javax.validation.constraints.NotBlank;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -77,7 +78,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public String formatVersion(String repositoryVersion, String extensionVersion) {
         String formattedVersion;
-        if (StringUtils.contains(extensionVersion, "@")) {
+        if (Strings.CS.contains(extensionVersion, "@")) {
             formattedVersion = extensionVersion;
         } else {
             if (StringUtils.isEmpty(repositoryVersion)) {
@@ -116,7 +117,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         }
 
         // Available and installed versions are the same
-        if (StringUtils.equals(this.getInstallationRevision(extension), this.getAvailableRevision(extension.getRevision())) && StringUtils.isNotEmpty(extension.getCurrentPhase())) {
+        if (Strings.CS.equals(this.getInstallationRevision(extension), this.getAvailableRevision(extension.getRevision())) && StringUtils.isNotEmpty(extension.getCurrentPhase())) {
             return extension.getCurrentPhase();
         }
         // If the extension is not installed or the requested path segment is for available revision
@@ -151,16 +152,22 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     private String getAvailableRevision(Object object) {
-        if (object == null) {
-            return null;
-        } else if (object instanceof String value) {
-            return value;
-        } else if (object instanceof Map<?, ?> map) {
-            if (map.containsKey(ExtensionVersionType.AVAILABLE)) {
-                return map.get(ExtensionVersionType.AVAILABLE).toString();
+        switch (object) {
+            case null -> {
+                return null;
             }
-            if (map.containsKey(AVAILABLE)) {
-                return map.get(AVAILABLE).toString();
+            case String value -> {
+                return value;
+            }
+            case Map<?, ?> map -> {
+                if (map.containsKey(ExtensionVersionType.AVAILABLE)) {
+                    return map.get(ExtensionVersionType.AVAILABLE).toString();
+                }
+                if (map.containsKey(AVAILABLE)) {
+                    return map.get(AVAILABLE).toString();
+                }
+            }
+            default -> {
             }
         }
         return null;
@@ -257,7 +264,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public boolean isAzureBlobMediaStorageStrategyUsed() {
         String defaultMediaStorageStrategy = this.configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
-        return StringUtils.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY);
+        return Strings.CS.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY);
     }
 
     /**

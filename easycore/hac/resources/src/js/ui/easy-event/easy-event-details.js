@@ -42,8 +42,7 @@ class EasyEventDetails extends LitElement {
   }
 
   close() {
-    EasyEventDetails.getEventDetailsDialog()
-      .close();
+    EasyEventDetails.getEventDetailsDialog().open = false;
   }
 
   async renderEventDetails(detailsElement, repo, ext) {
@@ -73,8 +72,10 @@ class EasyEventDetails extends LitElement {
       <ui5-panel width="100%" accessible-role="Complementary" header-text="Event Summary"
                  class="full-width">
         <ui5-table id="easy-event-table">
-          <ui5-table-column slot="columns"></ui5-table-column>
-          <ui5-table-column slot="columns"></ui5-table-column>
+          <ui5-table-header-row slot="headerRow">
+            <ui5-table-header-cell></ui5-table-header-cell>
+            <ui5-table-header-cell></ui5-table-header-cell>
+          </ui5-table-header-row>
           <ui5-table-row>
             <ui5-table-cell
             ><span><b>Event Id</b></span></ui5-table-cell
@@ -122,11 +123,11 @@ class EasyEventDetails extends LitElement {
             ><span><b>Status</b></span></ui5-table-cell
             >
             <ui5-table-cell>
-              <ui5-badge color-scheme="${COLOR_SCHEME_BY_STATUS[eventLogJSONData.status]}">
+              <ui5-tag color-scheme="${COLOR_SCHEME_BY_STATUS[eventLogJSONData.status]}">
                 <ui5-icon name="${BADGE_ICON_BY_STATUS[eventLogJSONData.status]}"
                           slot="icon"></ui5-icon>
                 ${eventLogJSONData.status}
-              </ui5-badge>
+              </ui5-tag>
             </ui5-table-cell>
           </ui5-table-row>
           <ui5-table-row>
@@ -223,8 +224,10 @@ class EasyEventDetails extends LitElement {
       <ui5-tab text="${clusterLogsByNode.nodeName}"
                design="${DESIGN_BY_STATUS[clusterLogsByNode.status]}">
         <ui5-table id="easy-local-event-table">
-          <ui5-table-column slot="columns"></ui5-table-column>
-          <ui5-table-column slot="columns"></ui5-table-column>
+          <ui5-table-header-row slot="headerRow">
+            <ui5-table-header-cell></ui5-table-header-cell>
+            <ui5-table-header-cell></ui5-table-header-cell>
+          </ui5-table-header-row>
           <ui5-table-row>
             <ui5-table-cell
             ><span><b>Local Event Id</b></span></ui5-table-cell
@@ -254,11 +257,11 @@ class EasyEventDetails extends LitElement {
             ><span><b>Status</b></span></ui5-table-cell
             >
             <ui5-table-cell>
-              <ui5-badge color-scheme="${COLOR_SCHEME_BY_STATUS[clusterLogsByNode.status]}">
+              <ui5-tag color-scheme="${COLOR_SCHEME_BY_STATUS[clusterLogsByNode.status]}">
                 <ui5-icon name="${BADGE_ICON_BY_STATUS[clusterLogsByNode.status]}"
                           slot="icon"></ui5-icon>
                 ${clusterLogsByNode.status}
-              </ui5-badge>
+              </ui5-tag>
             </ui5-table-cell>
           </ui5-table-row>
           <ui5-table-row>
@@ -310,8 +313,8 @@ class EasyEventDetails extends LitElement {
     const eventDetail = event.detail;
 
     const eventDetailsDialog = EasyEventDetails.getEventDetailsDialog();
-    if (eventDetailsDialog.isOpen()) {
-      eventDetailsDialog.close();
+    if (eventDetailsDialog.open) {
+      eventDetailsDialog.open = false;
     }
     const detailsSection = document.getElementById('event-details-section');
     while (detailsSection.lastElementChild) {
@@ -325,7 +328,7 @@ class EasyEventDetails extends LitElement {
       controls: eventDetailsDialog.id,
     };
 
-    this.renderEventDetails(detailsElement, eventDetail.repoCode, eventDetail.extensionId).then(() => eventDetailsDialog.show());
+    this.renderEventDetails(detailsElement, eventDetail.repoCode, eventDetail.extensionId).then(() => eventDetailsDialog.open=true);
   }
 }
 

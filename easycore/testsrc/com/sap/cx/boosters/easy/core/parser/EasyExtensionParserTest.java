@@ -7,14 +7,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import de.hybris.bootstrap.annotations.UnitTest;
-import org.apache.groovy.util.Maps;
-import org.fest.util.Collections;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -44,10 +43,10 @@ public class EasyExtensionParserTest {
                 .withEasyVersion(easyVersion)
                 .withDescription("The sample easy extension for demo")
                 .withDocumentation("https://www.sap.com/easy/extension/documentation.html")
-                .withRequires(Maps.of(EasyCoreConstants.EASY, Collections.set("demo", "helloworld")
-                        , EasyCoreConstants.COMMERCE, Collections.set("commerceservices", "cms2")))
-                .withAuthors(Collections.set("Amit Panwar", "Yannick Robin"))
-                .withTags(Collections.set("easy", "samples"))
+                .withRequires(Map.of(EasyCoreConstants.EASY, Set.of("demo", "helloworld")
+                        , EasyCoreConstants.COMMERCE, Set.of("commerceservices", "cms2")))
+                .withAuthors(Set.of("Amit Panwar", "Yannick Robin"))
+                .withTags(Set.of("easy", "samples"))
                 .withVendor("SAP")
                 .withThumbnail("https://www.sap.com/easy/extension/documentation.png");
     }
@@ -61,10 +60,10 @@ public class EasyExtensionParserTest {
                 .withEasyVersion(easyVersion)
                 .withDescription("The sample easy extension for demo")
                 .withDocumentation("https://www.sap.com/easy/extension/documentation.html")
-                .withRequires(Maps.of(EasyCoreConstants.EASY, Collections.set("demo", "helloworld")
-                        , EasyCoreConstants.COMMERCE, Collections.set("commerceservices", "cms2")))
-                .withAuthors(Collections.set("Amit Panwar", "Yannick Robin"))
-                .withTags(Collections.set("easy", "samples"))
+                .withRequires(Map.of(EasyCoreConstants.EASY, Set.of("demo", "helloworld")
+                        , EasyCoreConstants.COMMERCE, Set.of("commerceservices", "cms2")))
+                .withAuthors(Set.of("Amit Panwar", "Yannick Robin"))
+                .withTags(Set.of("easy", "samples"))
                 .withVendor("SAP")
                 .withThumbnail("https://www.sap.com/easy/extension/documentation.png");
     }
