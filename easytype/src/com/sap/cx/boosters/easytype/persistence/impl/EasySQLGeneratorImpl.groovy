@@ -13,7 +13,7 @@ import de.hybris.platform.core.model.type.AttributeDescriptorModel
 import de.hybris.platform.servicelayer.type.TypeService
 import org.apache.commons.collections4.CollectionUtils
 import org.apache.commons.lang3.BooleanUtils
-import org.apache.commons.lang3.StringUtils
+import org.apache.commons.lang3.Strings
 import org.apache.commons.text.TextStringBuilder
 import org.apache.ddlutils.Platform
 import org.apache.ddlutils.model.Column
@@ -208,6 +208,7 @@ class EasySQLGeneratorImpl implements EasySQLGenerator {
             metaData.setCatalog(reader.getDefaultCatalogPattern())
             metaData.setSchemaPattern(reader.getDefaultSchemaPattern())
             metaData.setTableTypes(reader.getDefaultTableTypes())
+
             existingColumns.addAll(reader.readColumns(metaData, tableName.toUpperCase()))
             if (CollectionUtils.isEmpty(existingColumns)) {
                 existingColumns.addAll(reader.readColumns(metaData, tableName))
@@ -309,7 +310,7 @@ class EasySQLGeneratorImpl implements EasySQLGenerator {
             JdbcType jdbcType =
                     easyPersistenceUtil.getColumnTypeForAttributeType(attributeDescriptor.getAttributeType())
 
-            if (StringUtils.equalsIgnoreCase("PK", columnName)) {
+            if (Strings.CI.equals("PK", columnName)) {
                 column = easyPersistenceUtil.createColumn(columnName, jdbcType, false, true)
             } else {
                 column = easyPersistenceUtil.createColumn(columnName, jdbcType, true, false)
