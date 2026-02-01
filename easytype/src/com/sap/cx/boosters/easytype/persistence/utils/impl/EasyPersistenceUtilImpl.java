@@ -7,13 +7,7 @@ package com.sap.cx.boosters.easytype.persistence.utils.impl;
 import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import de.hybris.bootstrap.config.ConfigUtil;
 import de.hybris.bootstrap.config.PlatformConfig;
-import de.hybris.bootstrap.ddl.DataSourceCreator;
-import de.hybris.bootstrap.ddl.DatabaseSettings;
-import de.hybris.bootstrap.ddl.HybrisDatabaseSettingsFactory;
-import de.hybris.bootstrap.ddl.HybrisDbScriptsExecutor;
-import de.hybris.bootstrap.ddl.HybrisDbScriptsExecutorFactory;
-import de.hybris.bootstrap.ddl.HybrisPlatformFactory;
-import de.hybris.bootstrap.ddl.PropertiesLoader;
+import de.hybris.bootstrap.ddl.*;
 import de.hybris.bootstrap.ddl.jdbc.JdbcType;
 import de.hybris.bootstrap.ddl.jdbc.PlatformJDBCMappingProvider;
 import de.hybris.platform.core.Registry;
@@ -24,7 +18,7 @@ import de.hybris.platform.core.model.type.AtomicTypeModel;
 import de.hybris.platform.core.model.type.CollectionTypeModel;
 import de.hybris.platform.core.model.type.MapTypeModel;
 import de.hybris.platform.core.model.type.TypeModel;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.ddlutils.Platform;
 import org.apache.ddlutils.model.Column;
 import org.apache.ddlutils.model.IndexColumn;
@@ -42,19 +36,19 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyPersistenceUtilImpl.class);
 
-    private static final String MYSQL_WORKAROUND_LANGPK = "mysql.workaround.index.langpk";
+    private static final String MYSQL_WORKAROUND_LANG_PK = "mysql.workaround.index.langpk";
     /**
-     * The constant ITEMPK.
+     * The constant ITEM PK.
      */
-    public static final String ITEMPK = "ITEMPK";
+    public static final String ITEM_PK = "ITEMPK";
     /**
-     * The constant ITEMTYPEPK.
+     * The constant ITEM TYPE PK.
      */
-    public static final String ITEMTYPEPK = "ITEMTYPEPK";
+    public static final String ITEM_TYPE_PK = "ITEMTYPEPK";
     /**
-     * The constant LANGPK.
+     * The constant LANG PK.
      */
-    public static final String LANGPK = "LANGPK";
+    public static final String LANGUAGE_PK = "LANGPK";
     /**
      * The constant HJMP_TS.
      */
@@ -124,7 +118,7 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
      */
     public static final String MYSQL = "mysql";
     /**
-     * The constant TRUE.
+     * The constant TRUTH.
      */
     public static final String TRUE = "true";
     /**
@@ -188,14 +182,14 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
         if (lpTable == null) {
             return;
         }
-        if (lpTable.findColumn(ITEMPK) == null) {
-            lpTable.addColumn(0, createColumn(ITEMPK, getJdbcProvider().getMapping(HYBRIS_PK), false, true));
+        if (lpTable.findColumn(ITEM_PK) == null) {
+            lpTable.addColumn(0, createColumn(ITEM_PK, getJdbcProvider().getMapping(HYBRIS_PK), false, true));
         }
-        if (lpTable.findColumn(ITEMTYPEPK) == null) {
-            lpTable.addColumn(1, createColumn(ITEMTYPEPK, getJdbcProvider().getMapping(HYBRIS_PK), false, false));
+        if (lpTable.findColumn(ITEM_TYPE_PK) == null) {
+            lpTable.addColumn(1, createColumn(ITEM_TYPE_PK, getJdbcProvider().getMapping(HYBRIS_PK), false, false));
         }
-        if (lpTable.findColumn(LANGPK) == null) {
-            lpTable.addColumn(2, createColumn(LANGPK, getJdbcProvider().getMapping(HYBRIS_PK), false, true));
+        if (lpTable.findColumn(LANGUAGE_PK) == null) {
+            lpTable.addColumn(2, createColumn(LANGUAGE_PK, getJdbcProvider().getMapping(HYBRIS_PK), false, true));
         }
     }
 
@@ -207,17 +201,17 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
         if (props.findColumn(HJMP_TS) == null) {
             props.addColumn(0, createColumn(HJMP_TS, getJdbcProvider().getMapping(JAVA_LANG_LONG), true, false));
         }
-        if (props.findColumn(ITEMPK) == null) {
-            props.addColumn(1, createColumn(ITEMPK, getJdbcProvider().getMapping(HYBRIS_PK), false, true));
+        if (props.findColumn(ITEM_PK) == null) {
+            props.addColumn(1, createColumn(ITEM_PK, getJdbcProvider().getMapping(HYBRIS_PK), false, true));
         }
-        if (props.findColumn(ITEMTYPEPK) == null) {
-            props.addColumn(2, createColumn(ITEMTYPEPK, getJdbcProvider().getMapping(HYBRIS_PK), true, false));
+        if (props.findColumn(ITEM_TYPE_PK) == null) {
+            props.addColumn(2, createColumn(ITEM_TYPE_PK, getJdbcProvider().getMapping(HYBRIS_PK), true, false));
         }
         if (props.findColumn(NAME) == null) {
             props.addColumn(3, createColumn(NAME, getJdbcProvider().getMapping(String.class.getName()), false, true));
         }
-        if (props.findColumn(LANGPK) == null) {
-            props.addColumn(4, createColumn(LANGPK, getJdbcProvider().getMapping(HYBRIS_PK), false, true));
+        if (props.findColumn(LANGUAGE_PK) == null) {
+            props.addColumn(4, createColumn(LANGUAGE_PK, getJdbcProvider().getMapping(HYBRIS_PK), false, true));
         }
         if (props.findColumn(REALNAME) == null) {
             props.addColumn(5, createColumn(REALNAME, getJdbcProvider().getMapping(STRING), true, false));
@@ -249,11 +243,11 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
             idColumn.setAutoIncrement(true);
             auditTable.addColumn(0, idColumn);
         }
-        if (auditTable.findColumn(ITEMPK) == null) {
-            auditTable.addColumn(1, createColumn(ITEMPK, getJdbcProvider().getMapping(HYBRIS_PK), false, false));
+        if (auditTable.findColumn(ITEM_PK) == null) {
+            auditTable.addColumn(1, createColumn(ITEM_PK, getJdbcProvider().getMapping(HYBRIS_PK), false, false));
         }
-        if (auditTable.findColumn(ITEMTYPEPK) == null) {
-            auditTable.addColumn(2, createColumn(ITEMTYPEPK, getJdbcProvider().getMapping(HYBRIS_PK), false, false));
+        if (auditTable.findColumn(ITEM_TYPE_PK) == null) {
+            auditTable.addColumn(2, createColumn(ITEM_TYPE_PK, getJdbcProvider().getMapping(HYBRIS_PK), false, false));
         }
         if (auditTable.findColumn(TIMESTAMP) == null) {
             auditTable.addColumn(3, createColumn(TIMESTAMP, getJdbcProvider().getMapping(JAVA_UTIL_DATE), false, false));
@@ -276,7 +270,7 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
 
         ConfigUtil.loadRuntimeProperties(properties, platformConfig);
 
-        final String mysqlWorkaroundForLang = properties.getProperty(MYSQL_WORKAROUND_LANGPK);
+        final String mysqlWorkaroundForLang = properties.getProperty(MYSQL_WORKAROUND_LANG_PK);
         if (mysqlWorkaroundForLang == null) {
             return;
         }
@@ -285,7 +279,7 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
 
         // Mysql < 5.7 hangs on certain big queries - putting index on LangPK column fixes this situation
         if (trimmedProperty.equalsIgnoreCase(TRUE)) {
-            final Column pkColumn = lpTable.findColumn(LANGPK);
+            final Column pkColumn = lpTable.findColumn(LANGUAGE_PK);
             lpTable.addIndex(createIndexForColumn(pkColumn, IDX + lpTable.getName() + LANG_PK));
         }
     }
@@ -328,25 +322,24 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
 
     private String getPersistenceTypeForAttribute(TypeModel attributeType) {
         String persistenceType;
-        if (attributeType instanceof AtomicTypeModel) {
-            persistenceType = attributeType.getCode();
-        } else if (attributeType instanceof CollectionTypeModel) {
-            persistenceType = HYBRIS_COMMA_SEPARATED_PKS;
-        } else if (attributeType instanceof MapTypeModel mapType) {
-            if (StringUtils.equals(mapType.getArgumentType().getCode(), LanguageModel._TYPECODE)) {
-                return getPersistenceTypeForAttribute(((MapTypeModel) attributeType).getReturntype());
-            } else {
-                persistenceType = JAVA_IO_SERIALIZABLE;
+        switch (attributeType) {
+            case AtomicTypeModel ignored -> persistenceType = attributeType.getCode();
+            case CollectionTypeModel ignored -> persistenceType = HYBRIS_COMMA_SEPARATED_PKS;
+            case MapTypeModel mapType -> {
+                if (Strings.CS.equals(mapType.getArgumentType().getCode(), LanguageModel._TYPECODE)) {
+                    return getPersistenceTypeForAttribute(((MapTypeModel) attributeType).getReturntype());
+                } else {
+                    persistenceType = JAVA_IO_SERIALIZABLE;
+                }
             }
-        } else {
+            case null, default -> persistenceType = HYBRIS_PK;
+        }
+
+        if (Strings.CS.equals(persistenceType, PK)) {
             persistenceType = HYBRIS_PK;
         }
 
-        if (StringUtils.equals(persistenceType, PK)) {
-            persistenceType = HYBRIS_PK;
-        }
-
-        LOG.debug("Attribute type: {}, Persistence Type: {}", attributeType.getCode(), persistenceType);
+        LOG.debug("Attribute type: {}, Persistence Type: {}", null == attributeType ? null : attributeType.getCode(), persistenceType);
 
         return persistenceType;
     }

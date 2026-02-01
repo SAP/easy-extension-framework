@@ -12,7 +12,7 @@ import com.hybris.cockpitng.util.notifications.event.NotificationEvent;
 import com.sap.cx.boosters.easyrest.model.EasyRestApiClientModel;
 import com.sap.cx.boosters.easyrest.service.EasyApiKeyService;
 import org.apache.commons.lang3.StringUtils;
-import org.zkoss.lang.Strings;
+import org.apache.commons.lang3.Strings;
 import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zk.ui.select.annotation.Wire;
 import org.zkoss.zk.ui.select.annotation.WireVariable;
@@ -169,7 +169,7 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
 
     @ViewEvent(componentID = PRIMARY_KEY_VIEW_TOGGLE_BUTTON, eventName = Events.ON_CLICK)
     public void togglePrimaryKeyView() {
-        if (StringUtils.equals(this.primaryKey.getType(), TEXT)) {
+        if (Strings.CS.equals(this.primaryKey.getType(), TEXT)) {
             this.primaryKey.setType(PASSWORD);
             this.primaryKeyToggleViewButton.setImage(StringUtils.replace(this.primaryKeyToggleViewButton.getImage(), EYE_SLASH_REGULAR, EYE_REGULAR));
             this.primaryKeyToggleViewButton.setTooltip(this.getHideToolTipLabel());
@@ -182,7 +182,7 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
 
     @ViewEvent(componentID = SECONDARY_KEY_VIEW_TOGGLE_BUTTON, eventName = Events.ON_CLICK)
     public void toggleSecondaryKeyView() {
-        if (StringUtils.equals(this.secondaryKey.getType(), TEXT)) {
+        if (Strings.CS.equals(this.secondaryKey.getType(), TEXT)) {
             this.secondaryKey.setType(PASSWORD);
             this.secondaryKeyToggleViewButton.setImage(StringUtils.replace(this.secondaryKeyToggleViewButton.getImage(), EYE_SLASH_REGULAR, EYE_REGULAR));
             this.secondaryKeyToggleViewButton.setTooltip(this.getHideToolTipLabel());
@@ -242,7 +242,7 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
         String copyToClipboardScript = String.format(COPY_TO_CLIPBOARD_JS_TEMPLATE, value);
         Clients.evalJavaScript(copyToClipboardScript);
         this.notificationService
-                .notifyUser(Strings.EMPTY, "JustMessage", NotificationEvent.Level.SUCCESS,
+                .notifyUser(StringUtils.EMPTY, "JustMessage", NotificationEvent.Level.SUCCESS,
                         this.getLabel(EASY_API_KEY_CLIENT_MESSAGE_COPY));
     }
 }

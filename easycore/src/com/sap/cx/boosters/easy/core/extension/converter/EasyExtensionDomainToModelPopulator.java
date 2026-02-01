@@ -16,7 +16,7 @@ import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,17 +46,17 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
     public void populate(final EasyExtension source, final EasyExtensionModel prototype) throws ConversionException {
         ServicesUtil.validateParameterNotNullStandardMessage("source", source);
         ServicesUtil.validateParameterNotNullStandardMessage("source.repoCode", source.getRepoCode());
-        if (null == prototype.getGroupId() || !StringUtils.equals(prototype.getGroupId(), source.getGroupId())) {
+        if (null == prototype.getGroupId() || !Strings.CS.equals(prototype.getGroupId(), source.getGroupId())) {
             prototype.setGroupId(source.getGroupId());
         }
-        if (null == prototype.getId() || !StringUtils.equals(prototype.getId(), source.getId())) {
+        if (null == prototype.getId() || !Strings.CS.equals(prototype.getId(), source.getId())) {
             prototype.setId(source.getId());
         }
         prototype.setName(source.getName());
         prototype.setDescription(source.getDescription());
         prototype.setIcon(source.getThumbnail());
         prototype.setPath(source.getPath());
-        if (null != source.getInit() && !StringUtils.equals(prototype.getInit(), source.getInit())) {
+        if (null != source.getInit() && !Strings.CS.equals(prototype.getInit(), source.getInit())) {
             prototype.setInit(source.getInit());
         }
         prototype.setIcon(source.getThumbnail());
@@ -68,7 +68,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         prototype.setVendor(source.getVendor());
         prototype.setDocumentation(source.getDocumentation());
         if (null == prototype.getRepository()) {
-            prototype.setRepository(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, source.getRepoCode())).get(0));
+            prototype.setRepository(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, source.getRepoCode())).getFirst());
         }
         setRequires(source, prototype);
         setVersion(source, prototype);
