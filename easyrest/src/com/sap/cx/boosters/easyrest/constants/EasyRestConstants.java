@@ -8,8 +8,6 @@ package com.sap.cx.boosters.easyrest.constants;
  */
 @SuppressWarnings("deprecation")
 public final class EasyrestConstants extends GeneratedEasyrestConstants {
-    public static final String EXTENSIONNAME = "easyrest";
-
     private EasyrestConstants() {
         //empty to avoid instantiating this constant class
     }
