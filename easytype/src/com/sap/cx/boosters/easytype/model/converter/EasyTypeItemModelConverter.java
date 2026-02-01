@@ -13,7 +13,7 @@ import de.hybris.platform.servicelayer.model.*;
 import de.hybris.platform.servicelayer.model.strategies.SerializationStrategy;
 import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
@@ -24,9 +24,9 @@ import java.util.UUID;
 public class EasyTypeItemModelConverter extends ItemModelConverter {
     private final UUID uuid = UUID.randomUUID();
 
-    private TypeService typeService;
+    private final TypeService typeService;
 
-    public EasyTypeItemModelConverter(final ModelService modelService, final I18NService i18nService, //NOSONAR
+    public EasyTypeItemModelConverter(final ModelService modelService, final I18NService i18nService,
                                       final CommonI18NService commonI18NService, final String type,
                                       final Class<? extends AbstractItemModel> modelClass,
                                       final SerializationStrategy serializationStrategy,
@@ -42,7 +42,7 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
     public Object getAttributeValue(Object model, String attributeQualifier) {
         if (model instanceof AbstractItemModel itemModel) {
             AttributeDescriptorModel attributeDescriptor = typeService.getAttributeDescriptor(itemModel.getItemtype(), attributeQualifier);
-            if (StringUtils.equals(EasytypeConstants.EXTENSIONNAME, attributeDescriptor.getExtensionName())) {
+            if (Strings.CS.equals(EasytypeConstants.EXTENSIONNAME, attributeDescriptor.getExtensionName())) {
                 ItemModelInternalContext context = (ItemModelInternalContext) ModelContextUtils.getItemModelContext(itemModel);
                 return context.getPropertyValue(attributeQualifier);
             } else {
@@ -57,7 +57,7 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
     public Object getLocalizedAttributeValue(Object model, String attributeQualifier, Locale locale) {
         if (model instanceof AbstractItemModel itemModel) {
             AttributeDescriptorModel attributeDescriptor = typeService.getAttributeDescriptor(itemModel.getItemtype(), attributeQualifier);
-            if (StringUtils.equals(EasytypeConstants.EXTENSIONNAME, attributeDescriptor.getExtensionName())) {
+            if (Strings.CS.equals(EasytypeConstants.EXTENSIONNAME, attributeDescriptor.getExtensionName())) {
                 ItemModelInternalContext context = (ItemModelInternalContext) ModelContextUtils.getItemModelContext(itemModel);
                 return context.getLocalizedValue(attributeQualifier, locale);
             } else {
@@ -72,11 +72,10 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
     public void setAttributeValue(Object model, String attributeQualifier, Object value) {
         if (model instanceof AbstractItemModel itemModel) {
             AttributeDescriptorModel attributeDescriptor = typeService.getAttributeDescriptor(itemModel.getItemtype(), attributeQualifier);
-            if (StringUtils.equals(EasytypeConstants.EXTENSIONNAME, attributeDescriptor.getExtensionName())) {
+            if (Strings.CS.equals(EasytypeConstants.EXTENSIONNAME, attributeDescriptor.getExtensionName())) {
                 ItemModelInternalContext context = (ItemModelInternalContext) ModelContextUtils.getItemModelContext(itemModel);
                 if (BooleanUtils.isTrue(attributeDescriptor.getLocalized()) && isCombinedLocalizedValues(value)) {
-                    final Map<Object, Object> locValueMap = (Map<Object, Object>) value;
-                    setLocalizedAttributeToContext(attributeQualifier, context, locValueMap);
+                    setLocalizedAttributeToContext(attributeQualifier, context, (Map<?,?>)value);
                 } else {
                     context.setPropertyValue(attributeQualifier, value);
                 }
@@ -88,8 +87,8 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
         }
     }
 
-    private void setLocalizedAttributeToContext(String attributeQualifier, ItemModelInternalContext context, Map<Object, Object> locValueMap) {
-        for (final Map.Entry<Object, Object> mapEntry : locValueMap.entrySet()) {
+    private void setLocalizedAttributeToContext(String attributeQualifier, ItemModelInternalContext context, Map<?, ?> locValueMap) {
+        for (final Map.Entry<?, ?> mapEntry : locValueMap.entrySet()) {
             final Object key = mapEntry.getKey();
             final Object locValue = mapEntry.getValue();
             if (key instanceof Locale loc) {

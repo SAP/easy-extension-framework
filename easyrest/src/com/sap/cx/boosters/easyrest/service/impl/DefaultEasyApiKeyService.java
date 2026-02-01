@@ -11,7 +11,7 @@ import de.hybris.platform.servicelayer.security.auth.AuthenticationException;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 import java.security.SecureRandom;
 import java.util.*;
@@ -60,16 +60,16 @@ public class DefaultEasyApiKeyService implements EasyApiKeyService {
     }
 
     private static boolean matchClientOrKeys(ApiKeyData apiKeyData, EasyRestApiClientModel it) {
-        return StringUtils.equals(it.getId(), apiKeyData.getClient()) || StringUtils.equals(it.getPrimaryKey(), apiKeyData.getApiKey()) || StringUtils.equals(it.getSecondaryKey(), apiKeyData.getApiKey());
+        return Strings.CS.equals(it.getId(), apiKeyData.getClient()) || Strings.CS.equals(it.getPrimaryKey(), apiKeyData.getApiKey()) || Strings.CS.equals(it.getSecondaryKey(), apiKeyData.getApiKey());
     }
 
     private boolean validateKey(String apiKey, EasyRestApiClientModel client) throws AuthenticationException {
-        if (StringUtils.equals(client.getPrimaryKey(), apiKey)) {
+        if (Strings.CS.equals(client.getPrimaryKey(), apiKey)) {
             if (null != client.getPrimaryKeyExpiry() && client.getPrimaryKeyExpiry().before(new Date())) {
                 throw new AuthenticationException("API key expired");
             }
             return true;
-        } else if (StringUtils.equals(client.getSecondaryKey(), apiKey)) {
+        } else if (Strings.CS.equals(client.getSecondaryKey(), apiKey)) {
             if (null != client.getSecondaryKeyExpiry() && client.getSecondaryKeyExpiry().before(new Date())) {
                 throw new AuthenticationException("API key expired");
             }
