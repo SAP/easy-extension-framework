@@ -3,11 +3,11 @@
  */
 package com.sap.cx.boosters.easyrest.dao;
 
+import com.sap.cx.boosters.easyrest.enums.HTTPMethods;
+import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.platform.servicelayer.internal.dao.Dao;
 
 import java.util.List;
-
-import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 
 
 /**
@@ -19,6 +19,6 @@ public interface EasyRestDao extends Dao {
 	
 	List<EasyRestModel> findEasyRestsByPath(String path);
 
-	EasyRestModel findEasyRestByPathAndMethod(String path, String method);
+	EasyRestModel findEasyRestByPathAndMethod(String path, HTTPMethods method);
 
 }

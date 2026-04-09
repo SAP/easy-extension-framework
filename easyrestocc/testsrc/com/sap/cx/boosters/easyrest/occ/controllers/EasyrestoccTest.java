@@ -3,18 +3,23 @@
  */
 package com.sap.cx.boosters.easyrest.occ.controllers;
 
+import com.sap.cx.boosters.easyrest.occ.constants.EasyrestoccConstants;
+import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.testframework.HybrisJUnit4TransactionalTest;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 
 /**
- * JUnit Tests for the Easyrestocc extension
+ * Unit Tests for the Easyrestocc extension.
  */
+@UnitTest
 public class EasyrestoccTest extends HybrisJUnit4TransactionalTest {
+
     @Before
     public void setUp() {
         // implement here code executed before each test
@@ -25,13 +30,15 @@ public class EasyrestoccTest extends HybrisJUnit4TransactionalTest {
         // implement here code executed after each test
     }
 
-    /**
-     * This is a sample test method.
-     */
     @Test
-    public void testEasyrestocc() {
-        final boolean testTrue = true;
-        assertTrue("true is not true", testTrue);
+    public void constants_extensionName_isCorrect() {
+        assertEquals("easyrestocc", EasyrestoccConstants.EXTENSIONNAME);
+    }
+
+    @Test
+    public void constants_easyRestOccRequestMapping_isCorrect() {
+        assertNotNull(EasyrestoccConstants.EASY_REST_OCC_REQUEST_MAPPING);
+        assertEquals("**/easy/**", EasyrestoccConstants.EASY_REST_OCC_REQUEST_MAPPING);
     }
 }
 

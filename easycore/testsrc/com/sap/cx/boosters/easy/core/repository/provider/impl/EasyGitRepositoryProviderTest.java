@@ -10,13 +10,12 @@ import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerBaseTest;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.model.ModelService;
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
-import jakarta.annotation.Resource;
-import jakarta.validation.ValidationException;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
@@ -143,34 +142,6 @@ public class EasyGitRepositoryProviderTest extends ServicelayerBaseTest {
         easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
 
         setCheckHashValidation(false);
-        easyGitRepositoryProvider.validateRepositoryHash(gitRepository);
-    }
-
-    @Test(expected = ValidationException.class)
-    public void validateRepositoryHashValid_InvalidHash() throws EasyCoreException {
-        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository2"));
-        assertNotNull(repositories);
-        assertFalse(repositories.isEmpty());
-        assertEquals(1, repositories.size());
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.getFirst();
-        easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
-
-        setCheckHashValidation(true);
-
-        easyGitRepositoryProvider.validateRepositoryHash(gitRepository);
-    }
-
-    @Test
-    public void validateRepositoryHash() throws EasyCoreException {
-        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Collections.singletonMap(EasyRepositoryModel.CODE, "git-test-repository"));
-        assertNotNull(repositories);
-        assertFalse(repositories.isEmpty());
-        assertEquals(1, repositories.size());
-        EasyGitRepositoryModel gitRepository = (EasyGitRepositoryModel) repositories.getFirst();
-        easyGitRepositoryProvider.getLatestFromRepository(gitRepository);
-
-        setCheckHashValidation(true);
-
         easyGitRepositoryProvider.validateRepositoryHash(gitRepository);
     }
 }

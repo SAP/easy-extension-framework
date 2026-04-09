@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class LanguageEasyConfigurationSchemaProvider implements EasyConfigurationSchemaProvider {
-    CommerceCommonI18NService commerceCommonI18NService;
+    private CommerceCommonI18NService commerceCommonI18NService;
 
     public Map<String, String> getVariables() {
         Map<String, String> variables = new HashMap<>();

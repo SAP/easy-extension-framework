@@ -32,6 +32,10 @@ public class EasyRestServiceScriptController implements EasyRestServiceControlle
 		Map<String, Object> response = new HashMap<>();
 		ctx.put("response", response);
 		ScriptExecutionResult result = executable.execute(ctx);
+
+		if (result == null || result.getScriptResult() == null) {
+			return response;
+		}
 		return (Map<String, Object>) result.getScriptResult();
 	}
 

@@ -18,6 +18,7 @@ import java.util.*;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.collection.IsMapContaining.hasEntry;
+import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -28,11 +29,11 @@ import static org.mockito.Mockito.when;
 public class DefaultEasyBackofficeServiceTest {
 
     private EasyBackofficeService easyBackofficeService;
-    private FlexibleSearchService mockedFlexibleSeachService;
+    private FlexibleSearchService mockedFlexibleSearchService;
 
     @Before
     public void setUp() {
-        mockedFlexibleSeachService = mock(FlexibleSearchService.class);
+        mockedFlexibleSearchService = mock(FlexibleSearchService.class);
         UserService mockedUserService = mock(UserService.class);
         final PrincipalGroupModel adminGroup = new PrincipalGroupModel();
         adminGroup.setUid("admingroup");
@@ -44,7 +45,7 @@ public class DefaultEasyBackofficeServiceTest {
         when(mockedUserService.getCurrentUser()).thenReturn(mockedAdmin);
 
         final DefaultEasyBackofficeService defaultEasyBackofficeService = new DefaultEasyBackofficeService();
-        defaultEasyBackofficeService.setFlexibleSearchService(mockedFlexibleSeachService);
+        defaultEasyBackofficeService.setFlexibleSearchService(mockedFlexibleSearchService);
         defaultEasyBackofficeService.setUserService(mockedUserService);
         easyBackofficeService = defaultEasyBackofficeService;
     }
@@ -53,7 +54,7 @@ public class DefaultEasyBackofficeServiceTest {
     public void testConfigurationRead() {
         // given
         final List<EasyBackofficeConfigurationModel> testConfigurations = getTestConfigurations();
-        when(mockedFlexibleSeachService.<EasyBackofficeConfigurationModel>search(anyString(), anyMap()))
+        when(mockedFlexibleSearchService.<EasyBackofficeConfigurationModel>search(anyString(), anyMap()))
                 .thenReturn(new SearchResultImpl<>(testConfigurations, 1, 0, 0));
 
         // when
@@ -63,6 +64,20 @@ public class DefaultEasyBackofficeServiceTest {
         assertThat(configuration, hasEntry("section1", "value1"));
         assertThat(configuration, hasEntry("section2", Arrays.asList(1, 2, 3)));
         assertThat(configuration, hasEntry("section3", Map.of("childsection1", "value2", "childsection2", "value3")));
+    }
+
+    @Test
+    public void testConfigurationReadEmpty() {
+        // given - empty list of configurations
+        when(mockedFlexibleSearchService.<EasyBackofficeConfigurationModel>search(anyString(), anyMap()))
+                .thenReturn(new SearchResultImpl<>(Collections.emptyList(), 0, 0, 0));
+
+        // when
+        final Map<String, Object> configuration = easyBackofficeService.getConfiguration();
+
+        // then - should return empty map, not throw
+        assertNotNull(configuration);
+        assertTrue(configuration.isEmpty());
     }
 
     private static List<EasyBackofficeConfigurationModel> getTestConfigurations() {
@@ -80,7 +95,7 @@ public class DefaultEasyBackofficeServiceTest {
     public void testConfigurationMerge() {
         // given
         final List<EasyBackofficeConfigurationModel> testConfigurations = getTestConfigurationsForMerge();
-        when(mockedFlexibleSeachService.<EasyBackofficeConfigurationModel>search(anyString(), anyMap()))
+        when(mockedFlexibleSearchService.<EasyBackofficeConfigurationModel>search(anyString(), anyMap()))
                 .thenReturn(new SearchResultImpl<>(testConfigurations, 2, 0, 0));
 
         // when
@@ -93,6 +108,39 @@ public class DefaultEasyBackofficeServiceTest {
         expectedMap.put("childsection1", null);
         expectedMap.put("childsection2", "value3");
         assertThat(configuration, hasEntry("section3", expectedMap));
+    }
+
+    @Test
+    public void testConfigurationMergeNestedMapsArePropagated() {
+        // given - tests the fix for the recursive nested map merge bug where result was previously discarded
+        final List<EasyBackofficeConfigurationModel> testConfigurations = new ArrayList<>();
+
+        final EasyBackofficeConfigurationModel lowPriorityConfig = new EasyBackofficeConfigurationModel();
+        lowPriorityConfig.setName("Low");
+        lowPriorityConfig.setPriority(0);
+        lowPriorityConfig.setConfiguration(
+                "{\"nested\": {\"keyA\": \"originalA\", \"keyB\": \"originalB\"}}");
+        testConfigurations.add(lowPriorityConfig);
+
+        final EasyBackofficeConfigurationModel highPriorityConfig = new EasyBackofficeConfigurationModel();
+        highPriorityConfig.setName("High");
+        highPriorityConfig.setPriority(10);
+        highPriorityConfig.setConfiguration(
+                "{\"nested\": {\"keyA\": \"updatedA\"}}");
+        testConfigurations.add(highPriorityConfig);
+
+        when(mockedFlexibleSearchService.<EasyBackofficeConfigurationModel>search(anyString(), anyMap()))
+                .thenReturn(new SearchResultImpl<>(testConfigurations, 2, 0, 0));
+
+        // when
+        final Map<String, Object> configuration = easyBackofficeService.getConfiguration();
+
+        // then - nested merge should preserve low-priority keys while overriding with high-priority ones
+        @SuppressWarnings("unchecked")
+        final Map<String, Object> nestedMap = (Map<String, Object>) configuration.get("nested");
+        assertNotNull("nested map should exist", nestedMap);
+        assertEquals("High-priority value should override low-priority", "updatedA", nestedMap.get("keyA"));
+        assertEquals("Low-priority key not in high-priority should be preserved", "originalB", nestedMap.get("keyB"));
     }
 
     private static List<EasyBackofficeConfigurationModel> getTestConfigurationsForMerge() {

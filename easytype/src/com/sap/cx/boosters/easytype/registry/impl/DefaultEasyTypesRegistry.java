@@ -24,6 +24,7 @@ import de.hybris.platform.servicelayer.internal.model.impl.SourceTransformer;
 import de.hybris.platform.servicelayer.model.AbstractItemModel;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.model.strategies.SerializationStrategy;
+import de.hybris.platform.jalo.JaloItemNotFoundException;
 import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -160,11 +161,16 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     @Override
     public Class<? extends AbstractItemModel> getModelClass(String type) {
-        var converter = this.converterRegistry.getModelConverterBySourceType(type);
-        if (converter == null) return null;
-        if (converter instanceof ItemModelConverter) {
-            return ((ItemModelConverter)converter).getModelClass();
-        } else {
+        try {
+            var converter = this.converterRegistry.getModelConverterBySourceType(type);
+            if (converter == null) return null;
+            if (converter instanceof ItemModelConverter) {
+                return ((ItemModelConverter) converter).getModelClass();
+            } else {
+                return null;
+            }
+        } catch (JaloItemNotFoundException e) {
+            LOG.debug("No composed type found for code '{}', returning null", type);
             return null;
         }
     }

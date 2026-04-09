@@ -17,6 +17,8 @@ public class DefaultEasyConfigurationService implements EasyConfigurationService
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyConfigurationService.class);
 
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     private EasyExtensionService easyExtensionService;
 
     /**
@@ -39,14 +41,13 @@ public class DefaultEasyConfigurationService implements EasyConfigurationService
      */
     @Override
     public Map<String, Object> getConfigurationForExtension(EasyExtensionModel extension) {
-        ObjectMapper mapper = new ObjectMapper();
         Map<String, Object> configurations;
         try {
             String extensionConfig = extension.getConfiguration();
             if (null == extensionConfig) {
                 configurations = Collections.emptyMap();
             } else {
-                configurations = mapper.readValue(extensionConfig, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, String.class, Object.class));
+                configurations = OBJECT_MAPPER.readValue(extensionConfig, OBJECT_MAPPER.getTypeFactory().constructParametricType(LinkedHashMap.class, String.class, Object.class));
             }
         } catch (JsonProcessingException exception) {
             LOG.debug("Failed to read configurations.");

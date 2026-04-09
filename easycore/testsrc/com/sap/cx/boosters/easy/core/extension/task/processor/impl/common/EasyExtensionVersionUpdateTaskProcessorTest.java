@@ -55,7 +55,7 @@ public class EasyExtensionVersionUpdateTaskProcessorTest extends ServicelayerTra
     @Test
     public void processTask() {
         EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00001-0");
-        LOG.info("Priority before installation is {}", event.getGlobalEvent().getExtension().getPriority());
+        logPriorityBeforeInstallation(event);
         event.getTasks().forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
         event.getTasks().forEach(modelService::refresh);
         event.getTasks().forEach(task -> LOG.info(task.getLogs()));
@@ -68,8 +68,12 @@ public class EasyExtensionVersionUpdateTaskProcessorTest extends ServicelayerTra
         EasyExtensionModel extension = lastTask.getLocalEvent().getGlobalEvent().getExtension();
         assertTrue(extension.getInstalled());
         assertNotNull(extension.getPriority());
-        LOG.info("Priority after installation is {}", extension.getPriority());
+        logPriorityAfterInstallation(extension);
         assertTrue(extension.getPriority() > 0);
+    }
+
+    private static void logPriorityAfterInstallation(EasyExtensionModel extension) {
+        LOG.info("Priority after installation is {}", extension.getPriority());
     }
 
     @Test
@@ -77,7 +81,7 @@ public class EasyExtensionVersionUpdateTaskProcessorTest extends ServicelayerTra
         this.processTask();
         EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00002-0");
         int previousPriority = event.getGlobalEvent().getExtension().getPriority();
-        LOG.info("Priority before installation is {}", event.getGlobalEvent().getExtension().getPriority());
+        logPriorityBeforeInstallation(event);
         event.getTasks().forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
         event.getTasks().forEach(modelService::refresh);
         event.getTasks().forEach(task -> LOG.info(task.getLogs()));
@@ -90,9 +94,13 @@ public class EasyExtensionVersionUpdateTaskProcessorTest extends ServicelayerTra
         EasyExtensionModel extension = lastTask.getLocalEvent().getGlobalEvent().getExtension();
         assertTrue(extension.getInstalled());
         assertNotNull(extension.getPriority());
+        logPriorityAfterInstallation(extension);
         int updatedPriority = extension.getPriority();
-        LOG.info("Priority after installation is {}", updatedPriority);
         assertEquals(previousPriority, updatedPriority);
+    }
+
+    private static void logPriorityBeforeInstallation(EasyLocalEventModel event) {
+        LOG.info("Priority before installation is {}", event.getGlobalEvent().getExtension().getPriority());
     }
 
     @Test
@@ -100,7 +108,7 @@ public class EasyExtensionVersionUpdateTaskProcessorTest extends ServicelayerTra
         this.processTask();
         EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00003-0");
         int previousPriority = event.getGlobalEvent().getExtension().getPriority();
-        LOG.info("Priority before installation is {}", event.getGlobalEvent().getExtension().getPriority());
+        logPriorityBeforeInstallation(event);
         event.getTasks().forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
         event.getTasks().forEach(modelService::refresh);
         event.getTasks().forEach(task -> LOG.info(task.getLogs()));
@@ -113,8 +121,8 @@ public class EasyExtensionVersionUpdateTaskProcessorTest extends ServicelayerTra
         EasyExtensionModel extension = lastTask.getLocalEvent().getGlobalEvent().getExtension();
         assertTrue(extension.getInstalled());
         assertNotNull(extension.getPriority());
+        logPriorityAfterInstallation(extension);
         int updatedPriority = extension.getPriority();
-        LOG.info("Priority after installation is {}", updatedPriority);
         assertEquals(previousPriority, updatedPriority);
     }
 }

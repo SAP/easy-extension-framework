@@ -6,109 +6,110 @@ import de.hybris.platform.servicelayer.event.EventSender;
 import de.hybris.platform.servicelayer.tenant.TenantService;
 import org.apache.catalina.LifecycleState;
 import org.apache.catalina.Server;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
+import org.mockito.MockitoAnnotations;
 
 import javax.management.*;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
-public class EasyStartupLoaderTest {
+class EasyStartupLoaderTest {
 
     @InjectMocks
     private EasyStartupLoader loader;
 
-    @Mock
-    private EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder;
+    @Mock private EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder;
+    @Mock private EventSender eventSender;
+    @Mock private TenantService tenantService;
+    @Mock private ClusterService clusterService;
+    @Mock private MBeanServer mBeanServer;
 
-    @Mock
-    private EventSender eventSender;
-
-    @Mock
-    private TenantService tenantService;
-
-    @Mock
-    private ClusterService clusterService;
-
-    @Mock
-    private MBeanServer mBeanServer;
-
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         loader = new EasyStartupLoader();
         loader.setActivateMasterTenant(false);
-        openMocks(this).close();
+        MockitoAnnotations.openMocks(this).close();
     }
 
     @Test
-    public void loadAlreadyExecuted() throws ReflectionException, MalformedObjectNameException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
-        doReturn(true).when(easyStartupLoadingStatusHolder).isEasyStartupLoadExecuted();
-        try (MockedStatic<MBeanServerFactory> mockedMBeanServerFactory = mockStatic(MBeanServerFactory.class)) {
+    void load_alreadyExecuted_doesNotQueryMBeanServer() throws Exception {
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(true);
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
             loader.load();
-            mockedMBeanServerFactory.verifyNoInteractions();
+            mocked.verifyNoInteractions();
         }
     }
 
     @Test
-    public void loadNoCatalinaServerFound() throws ReflectionException, MalformedObjectNameException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
-        doReturn(false).when(easyStartupLoadingStatusHolder).isEasyStartupLoadExecuted();
-        doReturn(Collections.emptySet()).when(mBeanServer).queryNames(any(), any());
-        try (MockedStatic<MBeanServerFactory> mockedMBeanServerFactory = mockStatic(MBeanServerFactory.class)) {
-            List<MBeanServer> mBeanServers = new ArrayList<>();
-            mBeanServers.add(mBeanServer);
-            mockedMBeanServerFactory.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(mBeanServers);
+    void load_noMBeanServerFound_skipsReload() throws Exception {
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(false);
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            mocked.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(new ArrayList<>());
+            loader.load();
+            verify(mBeanServer, never()).queryNames(any(), any());
+        }
+    }
+
+    @Test
+    void load_catalinaServerMBeanNotFound_skipsReload() throws Exception {
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(false);
+        when(mBeanServer.queryNames(any(), any())).thenReturn(Set.of());
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            mocked.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(new ArrayList<>(List.of(mBeanServer)));
             loader.load();
             verify(mBeanServer, never()).getAttribute(any(), any());
         }
     }
 
-    @Test
-    public void loadCatalinaServerNotStarted() throws ReflectionException, MalformedObjectNameException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
-        doReturn(false).when(easyStartupLoadingStatusHolder).isEasyStartupLoadExecuted();
+    @ParameterizedTest(name = "server in state {0} does not trigger reload")
+    @EnumSource(value = LifecycleState.class, names = {"STARTING", "INITIALIZED", "STOPPED", "STOPPING"})
+    void load_serverNotStarted_doesNotTriggerReload(LifecycleState state) throws Exception {
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(false);
         ObjectName name = mock(ObjectName.class);
-        doReturn(Set.of(name)).when(mBeanServer).queryNames(any(), any());
+        when(mBeanServer.queryNames(any(), any())).thenReturn(Set.of(name));
         Server server = mock(Server.class);
-        doReturn(server).when(mBeanServer).getAttribute(any(), any());
-        doReturn(LifecycleState.STARTING).when(server).getState();
-        try (MockedStatic<MBeanServerFactory> mockedMBeanServerFactory = mockStatic(MBeanServerFactory.class)) {
-            List<MBeanServer> mBeanServers = new ArrayList<>();
-            mBeanServers.add(mBeanServer);
-            mockedMBeanServerFactory.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(mBeanServers);
+        when(mBeanServer.getAttribute(any(), any())).thenReturn(server);
+        when(server.getState()).thenReturn(state);
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            mocked.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(new ArrayList<>(List.of(mBeanServer)));
             loader.load();
             verify(easyStartupLoadingStatusHolder, never()).setEasyStartupLoadExecuted(true);
+            verify(eventSender, never()).sendEvent(any());
         }
     }
 
     @Test
-    public void load() throws ReflectionException, MalformedObjectNameException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
-        doReturn(false).when(easyStartupLoadingStatusHolder).isEasyStartupLoadExecuted();
+    void load_serverStarted_marksExecutedAndPublishesEvent() throws Exception {
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(false);
         ObjectName name = mock(ObjectName.class);
-        doReturn(Set.of(name)).when(mBeanServer).queryNames(any(), any());
+        when(mBeanServer.queryNames(any(), any())).thenReturn(Set.of(name));
         Server server = mock(Server.class);
-        doReturn(server).when(mBeanServer).getAttribute(any(), any());
-        doReturn(LifecycleState.STARTED).when(server).getState();
+        when(mBeanServer.getAttribute(any(), any())).thenReturn(server);
+        when(server.getState()).thenReturn(LifecycleState.STARTED);
+        when(tenantService.getCurrentTenantId()).thenReturn("junit");
+        when(clusterService.getClusterId()).thenReturn(0);
+        when(clusterService.getClusterIslandId()).thenReturn(1L);
 
-        doReturn("junit").when(tenantService).getCurrentTenantId();
-        doReturn(0).when(clusterService).getClusterId();
-        doReturn(894787568L).when(clusterService).getClusterIslandId();
-        doNothing().when(eventSender).sendEvent(any());
-
-        try (MockedStatic<MBeanServerFactory> mockedMBeanServerFactory = mockStatic(MBeanServerFactory.class)) {
-            List<MBeanServer> mBeanServers = new ArrayList<>();
-            mBeanServers.add(mBeanServer);
-            mockedMBeanServerFactory.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(mBeanServers);
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            mocked.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(new ArrayList<>(List.of(mBeanServer)));
             loader.load();
-            verify(eventSender, atMostOnce()).sendEvent(any());
+            verify(easyStartupLoadingStatusHolder).setEasyStartupLoadExecuted(true);
+            verify(eventSender).sendEvent(any());
         }
     }
 }

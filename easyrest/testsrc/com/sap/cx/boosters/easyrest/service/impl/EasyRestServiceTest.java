@@ -104,13 +104,13 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     @Test
     public void
     test_valid_post_json() {
-        Map<String, String> customer = new HashMap<>();
-        customer.put("firstname", "Yannick");
-        customer.put("lastname", "Robin");
+        Map<String, String> body = new HashMap<>();
+        body.put("firstname", "Yannick");
+        body.put("lastname", "Robin");
 
         given()
                 .contentType(ContentType.JSON)
-                .body(customer)
+                .body(body)
                 .when()
                 .post("https://localhost:9002/easyrest_junit/testPostJSON")
                 .then()
@@ -209,14 +209,12 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .contentType(ContentType.URLENC)
                 .formParam("client_id", CLIENT_ID)
                 .formParam("client_secret", CLIENT_SECRET)
-                .formParam("grant_type", "password")
-                .formParam("username", USERNAME)
-                .formParam("password", PASSWORD)
+                .formParam("grant_type", "client_credentials")
                 .when()
                 .post("https://localhost:9002/authorizationserver_junit/oauth/token")
                 .then()
                 .body("access_token", not(emptyOrNullString()))
-                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .header(HttpHeaders.CACHE_CONTROL, equalTo("no-cache, no-store, max-age=0, must-revalidate"))
                 .statusCode(200);
     }
 
@@ -228,9 +226,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                         .contentType(ContentType.URLENC)
                         .formParam("client_id", CLIENT_ID)
                         .formParam("client_secret", CLIENT_SECRET)
-                        .formParam("grant_type", "password")
-                        .formParam("username", USERNAME)
-                        .formParam("password", PASSWORD)
+                        .formParam("grant_type", "client_credentials")
                         .when()
                         .post("https://localhost:9002/authorizationserver_junit/oauth/token");
 
@@ -282,22 +278,13 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     @Test
     public void
     test_get_current_user() {
-        Response response =
-                given()
-                        .contentType(ContentType.URLENC)
-                        .formParam("client_id", CLIENT_ID)
-                        .formParam("client_secret", CLIENT_SECRET)
-                        .formParam("grant_type", "password")
-                        .formParam("username", USERNAME)
-                        .formParam("password", PASSWORD)
-                        .when()
-                        .post("https://localhost:9002/authorizationserver_junit/oauth/token");
+        // password grant is not available in Spring 6; use JWT auth instead
+        String jwtToken = authenticateWithJwt();
+        assertNotNull(jwtToken);
 
-        String accessToken = response.path("access_token");
-        assertNotNull(accessToken);
         given()
-                .auth().preemptive().oauth2(accessToken).
-                when()
+                .header("Authorization", "Bearer " + jwtToken)
+                .when()
                 .get("https://localhost:9002/easyrest_junit/testGetCurrentUser")
                 .then()
                 .body(equalTo("Current user name: " + USERNAME))
@@ -347,7 +334,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         when()
                 .get("https://localhost:9002/easyrest_junit/testBasicAuth?firstname={firstname}", "Yannick")
                 .then()
-                .body(equalTo("{\"message\":\"Basic Auth Required\"}"))
+                .body(equalTo("Basic Auth Required"))
                 .statusCode(401);
 
         given()
@@ -367,7 +354,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
-                .body(equalTo("{\"message\":\"JWT Token Required\"}"))
+                .body(equalTo("JWT token is required."))
                 .statusCode(401);
 
         String jwtToken = authenticateWithJwt();
@@ -389,7 +376,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
         when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth")
                 .then()
-                .body(equalTo("{\"message\":\"JWT Token Required\"}"))
+                .body(equalTo("JWT token is required."))
                 .statusCode(401);
 
         // Step 2: Temporarily set JWT expiry to 1 second
@@ -409,7 +396,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                         .when()
                         .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
                         .then()
-                        .body(equalTo("{\"message\":\"Token expired\"}"))
+                        .body(equalTo("Token expired"))
                         .statusCode(401));
     }
 
@@ -426,7 +413,7 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                 .when()
                 .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
                 .then()
-                .body(equalTo("{\"message\":\"Invalid token\"}"))
+                .body(equalTo("Invalid token"))
                 .statusCode(401);
     }
 
@@ -529,14 +516,14 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
     public void
     test_cors_fallback() {
         //Get original cors settings
-        String originalDefault = configurationService.getConfiguration().getString("corsfilter.default.allowedOrigins");
-        String originalEasyRest = configurationService.getConfiguration().getString("corsfilter.easyrest_junit.allowedOrigins");
-        String originalEasyRestGroup = configurationService.getConfiguration().getString("corsfilter.easyrest_junit-test.allowedOrigins");
+        String originalDefault = configurationService.getConfiguration().getString("corsfilter.default.allowedOrigins", null);
+        String originalEasyRest = configurationService.getConfiguration().getString("corsfilter.easyrest.allowedOrigins", null);
+        String originalEasyRestGroup = configurationService.getConfiguration().getString("corsfilter.easyrest-test.allowedOrigins", null);
         try {
             //Initial Setup
             configurationService.getConfiguration().setProperty("corsfilter.default.allowedOrigins","https://origin.default");
-            configurationService.getConfiguration().setProperty("corsfilter.easyrest_junit.allowedOrigins","https://origin.easyRest");
-            configurationService.getConfiguration().setProperty("corsfilter.easyrest_junit-test.allowedOrigins","https://origin.serviceGroup");
+            configurationService.getConfiguration().setProperty("corsfilter.easyrest.allowedOrigins","https://origin.easyRest");
+            configurationService.getConfiguration().setProperty("corsfilter.easyrest-test.allowedOrigins","https://origin.serviceGroup");
 
             //Blocked with invalid origin
             given()
@@ -555,14 +542,28 @@ public class EasyRestServiceTest extends ServicelayerBaseTest {
                     .statusCode(200);
 
             //Fallback to EasyRest Level
-            configurationService.getConfiguration().setProperty("corsfilter.easyrest_junit-test.allowedOrigins",null);
+            configurationService.getConfiguration().clearProperty("corsfilter.easyrest-test.allowedOrigins");
 
 
         } finally {
             //Restore original setting (avoid interferences with other test?)
-            configurationService.getConfiguration().setProperty("corsfilter.default.allowedOrigins",originalDefault);
-            configurationService.getConfiguration().setProperty("corsfilter.easyrest_junit.allowedOrigins",originalEasyRest);
-            configurationService.getConfiguration().setProperty("corsfilter.easyrest_junit-test.allowedOrigins",originalEasyRestGroup);
+            if(originalDefault == null) {
+                configurationService.getConfiguration().clearProperty("corsfilter.default.allowedOrigins");
+            } else {
+                configurationService.getConfiguration().setProperty("corsfilter.default.allowedOrigins",originalDefault);
+            }
+
+            if(originalEasyRest == null) {
+                configurationService.getConfiguration().clearProperty("corsfilter.easyrest.allowedOrigins");
+            } else {
+                configurationService.getConfiguration().setProperty("corsfilter.easyrest.allowedOrigins",originalEasyRest);
+            }
+
+            if(originalEasyRestGroup == null) {
+                configurationService.getConfiguration().clearProperty("corsfilter.easyrest-test.allowedOrigins");
+            } else {
+                configurationService.getConfiguration().setProperty("corsfilter.easyrest-test.allowedOrigins",originalEasyRestGroup);
+            }
         }
     }
 

@@ -47,11 +47,13 @@
     <!-- Security configuration for resources -->
     <security:http request-matcher-ref="customEasyRestAuthenticationRequestMatcher" entry-point-ref="easyRestAuthenticationEntryPoint" use-authorization-manager="true" use-expressions="true">
 
-        <security:intercept-url pattern="/**" access="isFullyAuthenticated()"/>
+        <security:intercept-url pattern="/**" access="permitAll()"/>
 
         <security:custom-filter ref="easyRestCustomAuthFilter" before="PRE_AUTH_FILTER"/>
 
         <security:custom-filter ref="easyRestAuthorizationFilter" after="FILTER_SECURITY_INTERCEPTOR" />
+
+        <security:anonymous enabled="false"/>
 
         <security:access-denied-handler ref="oAuth2AccessDeniedHandler"/>
 

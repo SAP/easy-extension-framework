@@ -14,7 +14,7 @@
     </bean>
 
     <!-- Security configuration for resources -->
-    <security:http request-matcher-ref="basicAuthAuthenticationRequestMatcher" use-authorization-manager="true" use-expressions="true">
+    <security:http request-matcher-ref="basicAuthAuthenticationRequestMatcher" entry-point-ref="easyRestAuthenticationEntryPoint" use-authorization-manager="true" use-expressions="true">
 
         <security:intercept-url pattern="/**" access="isFullyAuthenticated()"/>
 
@@ -22,6 +22,8 @@
 
         <security:http-basic entry-point-ref="easyRestAuthenticationEntryPoint" />
         <security:anonymous enabled="false"/>
+
+        <security:access-denied-handler ref="oAuth2AccessDeniedHandler"/>
 
         <security:csrf disabled="true"/>
     </security:http>

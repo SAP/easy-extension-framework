@@ -9,11 +9,15 @@ import com.sap.cx.boosters.easyrest.EasyRestContext;
 import java.util.Map;
 import java.util.Objects;
 
-public class EastRestResponseCacheKey  {
+/**
+ * Cache key for EasyRest response caching, built from the EasyRest context.
+ * Replaces the misnamed {@code EastRestResponseCacheKey}.
+ */
+public class EasyRestResponseCacheKey {
 
     private final EasyRestContext context;
 
-    public EastRestResponseCacheKey(EasyRestContext context) {
+    public EasyRestResponseCacheKey(EasyRestContext context) {
         this.context = context;
     }
 
@@ -29,8 +33,8 @@ public class EastRestResponseCacheKey  {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        EastRestResponseCacheKey that = (EastRestResponseCacheKey) o;
-        return context.equals(that.context);
+        EasyRestResponseCacheKey that = (EasyRestResponseCacheKey) o;
+        return Objects.equals(context, that.context);
     }
 
     @Override
@@ -41,11 +45,17 @@ public class EastRestResponseCacheKey  {
     @Override
     public String toString() {
         var str = new StringBuilder();
-        str.append(context.getEasyRest().getName()).append("#");
+        if (context == null) {
+            return "null-context";
+        }
+        if (context.getEasyRest() != null) {
+            str.append(context.getEasyRest().getName()).append("#");
+        }
         Map<String, String> params = context.getParameters();
-        for(Map.Entry<String, String> entry : params.entrySet()) {
+        for (Map.Entry<String, String> entry : params.entrySet()) {
             str.append(entry.getKey()).append(":").append(entry.getValue()).append("#");
         }
         return str.toString();
     }
 }
+

@@ -33,8 +33,28 @@ public class DefaultEasyRestServiceContextPathFilter implements EasyRestServiceF
         return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
     }
 
+    /**
+     * Returns {@code true} when the given {@code endpointType} matches the configured one.
+     * <p>
+     * When an active HTTP request is available (e.g. during a normal API call) the filter
+     * additionally verifies that the request's context path matches the configured
+     * {@code contextPath}.  When there is no active request (e.g. during Swagger / OpenAPI
+     * generation at startup or inside integration tests) the context-path check is skipped
+     * and only the endpoint-type is evaluated, so that all services of the matching type
+     * are included.
+     * </p>
+     */
     @Override
     public boolean test(EndpointType endpointType) {
-        return getEndpointType().equals(endpointType) && getRequest().getContextPath().equals(getContextPath());
+        if (!getEndpointType().equals(endpointType)) {
+            return false;
+        }
+        try {
+            return getRequest().getContextPath().equals(getContextPath());
+        } catch (IllegalStateException e) {
+            // No active HTTP request context (e.g. Swagger generation, integration tests).
+            // Fall back to endpoint-type-only matching.
+            return true;
+        }
     }
 }

@@ -22,13 +22,22 @@ public class DefaultEasyLogger implements EasyLogger {
 
     private EasyEventService easyEventService;
 
+    /**
+     * Creates a base {@link EasyLogEvent} pre-populated with eventId and taskType.
+     * All log methods use this to avoid repeating the same setup.
+     */
+    private EasyLogEvent buildLogEvent(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType) {
+        EasyLogEvent event = new EasyLogEvent();
+        event.setEventId(localEvent.getCode());
+        event.setTask(taskType);
+        return event;
+    }
+
     @Override
     public void logStart(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType) {
 
         if (null != localEvent) {
-            EasyLogEvent event = new EasyLogEvent();
-            event.setEventId(localEvent.getCode());
-            event.setTask(taskType);
+            EasyLogEvent event = buildLogEvent(localEvent, taskType);
             if (clusterService.isClusteringEnabled()) {
                 event.setMessage(String.format("Starting to process task '%s' for event '%s' at cluster node '%s'", taskType.getCode(), localEvent.getCode(), clusterService.getClusterId()));
             } else {
@@ -41,9 +50,7 @@ public class DefaultEasyLogger implements EasyLogger {
     @Override
     public void logMessage(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, String message) {
         if (null != localEvent) {
-            EasyLogEvent event = new EasyLogEvent();
-            event.setEventId(localEvent.getCode());
-            event.setTask(taskType);
+            EasyLogEvent event = buildLogEvent(localEvent, taskType);
             event.setMessage(message);
             eventService.publishEvent(event);
         }
@@ -52,9 +59,7 @@ public class DefaultEasyLogger implements EasyLogger {
     @Override
     public void logWarning(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, String message) {
         if (null != localEvent) {
-            EasyLogEvent event = new EasyLogEvent();
-            event.setEventId(localEvent.getCode());
-            event.setTask(taskType);
+            EasyLogEvent event = buildLogEvent(localEvent, taskType);
             event.setWarning(message);
             eventService.publishEvent(event);
         }
@@ -63,9 +68,7 @@ public class DefaultEasyLogger implements EasyLogger {
     @Override
     public void logWarning(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, Throwable throwable) {
         if (null != localEvent) {
-            EasyLogEvent event = new EasyLogEvent();
-            event.setEventId(localEvent.getCode());
-            event.setTask(taskType);
+            EasyLogEvent event = buildLogEvent(localEvent, taskType);
             event.setTaskStatus(EasyEventStatusType.WARNING);
             event.setException(throwable);
             eventService.publishEvent(event);
@@ -75,9 +78,7 @@ public class DefaultEasyLogger implements EasyLogger {
     @Override
     public void logError(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, Throwable throwable) {
         if (null != localEvent) {
-            EasyLogEvent event = new EasyLogEvent();
-            event.setEventId(localEvent.getCode());
-            event.setTask(taskType);
+            EasyLogEvent event = buildLogEvent(localEvent, taskType);
             event.setTaskStatus(EasyEventStatusType.FAILED);
             event.setException(throwable);
             eventService.publishEvent(event);
@@ -87,9 +88,7 @@ public class DefaultEasyLogger implements EasyLogger {
     @Override
     public void logEnd(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType) {
         if (null != localEvent) {
-            EasyLogEvent event = new EasyLogEvent();
-            event.setEventId(localEvent.getCode());
-            event.setTask(taskType);
+            EasyLogEvent event = buildLogEvent(localEvent, taskType);
             event.setTaskStatus(EasyEventStatusType.SUCCESS);
             if (clusterService.isClusteringEnabled()) {
                 event.setMessage(String.format("Processed task '%s' for event '%s' at cluster node '%s'", taskType.getCode(), localEvent.getCode(), clusterService.getClusterId()));

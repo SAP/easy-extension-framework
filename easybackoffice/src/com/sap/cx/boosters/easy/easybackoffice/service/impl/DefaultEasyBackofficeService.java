@@ -23,12 +23,12 @@ import groovy.json.JsonSlurper;
 
 public class DefaultEasyBackofficeService implements EasyBackofficeService
 {
-
-	private static final String CONFIGURATION_QUERY = "SELECT {ebc." + ItemModel.PK + "}  FROM {"
+	// Note: space before ORDER BY is required to avoid malformed query
+	private static final String CONFIGURATION_QUERY = "SELECT {ebc." + ItemModel.PK + "} FROM {"
 			+ EasyBackofficeConfigurationModel._TYPECODE
 			+ " AS ebc LEFT JOIN EasyBackofficeConfigurationPrincipalRel AS ebcprel ON {ebc." + ItemModel.PK
-			+ "} = {ebcprel.source}}" + " WHERE {ebcprel.target} IS NULL" + " OR {ebcprel.target} IN (?principals)" + "ORDER BY {"
-			+ EasyBackofficeConfigurationModel.PRIORITY + "}";
+			+ "} = {ebcprel.source}}" + " WHERE {ebcprel.target} IS NULL" + " OR {ebcprel.target} IN (?principals)"
+			+ " ORDER BY {" + EasyBackofficeConfigurationModel.PRIORITY + "}";
 
 	private FlexibleSearchService flexibleSearchService;
 	private UserService userService;
@@ -47,10 +47,16 @@ public class DefaultEasyBackofficeService implements EasyBackofficeService
 				.<EasyBackofficeConfigurationModel> search(CONFIGURATION_QUERY, queryParameters).getResult();
 		final JsonSlurper slurper = new JsonSlurper();
 
-		return backofficeConfigurations.stream().map(config -> (Map<String, Object>) slurper.parseText(config.getConfiguration()))
+		return backofficeConfigurations.stream()
+				.map(config -> {
+					@SuppressWarnings("unchecked")
+					final Map<String, Object> parsed = (Map<String, Object>) slurper.parseText(config.getConfiguration());
+					return parsed;
+				})
 				.reduce(new HashMap<>(), DefaultEasyBackofficeService::mergeMaps);
 	}
 
+	@SuppressWarnings("unchecked")
 	private static Map<String, Object> mergeMaps(final Map<String, Object> lowPriority, final Map<String, Object> highPriority)
 	{
 		if (lowPriority == null && highPriority == null)
@@ -66,9 +72,7 @@ public class DefaultEasyBackofficeService implements EasyBackofficeService
 			return highPriority;
 		}
 
-		highPriority.entrySet().stream().forEach(entrySet -> {
-			final String key = entrySet.getKey();
-			final Object newValue = entrySet.getValue();
+		highPriority.forEach((key, newValue) -> {
 			final Object currentValue = lowPriority.get(key);
 
 			if (currentValue == null || newValue == null)
@@ -77,7 +81,8 @@ public class DefaultEasyBackofficeService implements EasyBackofficeService
 			}
 			else if (currentValue instanceof Map && newValue instanceof Map)
 			{
-				mergeMaps((Map<String, Object>) currentValue, (Map<String, Object>) newValue);
+				// Recursive merge: result must be put back since lowPriority sub-map may be replaced
+				lowPriority.put(key, mergeMaps((Map<String, Object>) currentValue, (Map<String, Object>) newValue));
 			}
 			else
 			{

@@ -13,7 +13,7 @@
        default-lazy-init="true">
 
     <context:annotation-config/>
-		
+
 	<alias name="defaultEasyRestCacheRegion" alias="easyRestCacheRegion" />
 	<bean name="defaultEasyRestCacheRegion" class="de.hybris.platform.regioncache.region.impl.DefaultCacheRegion">
 		<constructor-arg name="name" value="easyRestCacheRegion" />
@@ -27,9 +27,9 @@
 			</array>
 		</property>
 	</bean>
-	
-	<bean id="easyRestCacheRegionRegistrar" class="de.hybris.platform.regioncache.region.CacheRegionRegistrar" c:region-ref="easyRestCacheRegion" />	
-	
+
+	<bean id="easyRestCacheRegionRegistrar" class="de.hybris.platform.regioncache.region.CacheRegionRegistrar" c:region-ref="easyRestCacheRegion" />
+
 	<alias name="defaultEasyRestPathCacheRegion" alias="easyRestPathCacheRegion" />
 	<bean name="defaultEasyRestPathCacheRegion" class="de.hybris.platform.regioncache.region.impl.DefaultCacheRegion">
 		<constructor-arg name="name" value="easyRestPathCacheRegion" />
@@ -41,8 +41,8 @@
 			<array>
 			</array>
 		</property>
-	</bean>	
-	
+	</bean>
+
     <bean id="easyRestPathCacheRegionRegistrar" class="de.hybris.platform.regioncache.region.CacheRegionRegistrar" c:region-ref="easyRestPathCacheRegion" />
 
 </beans>

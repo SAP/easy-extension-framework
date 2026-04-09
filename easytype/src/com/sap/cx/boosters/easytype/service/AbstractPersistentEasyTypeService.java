@@ -46,8 +46,59 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
     private final Map<String, Class<? extends AbstractItemModel>> initialModels = new HashMap<>();
 
+    /**
+     * Accumulates all attributes that have been contributed by easy extensions for each type code.
+     * Keyed by type code → (qualifier → AttributeType).  Using a qualifier-keyed inner map ensures
+     * that re-installations of the same easy extension replace (rather than duplicate) its attributes.
+     */
+    private final Map<String, Map<String, AttributeType>> accumulatedAttributes = new HashMap<>();
+
     Class<? extends AbstractItemModel> getInitialClassModel(String type) {
-        return initialModels.computeIfAbsent(type, key -> easyTypesRegistry.getModelClass(key));
+        // Check the cache first, but only trust it if the cached value is not a dynamically-
+        // generated class.  A stale cache entry from a previous test run (or a JVM-startup
+        // processing pass) could hold a dynamic subclass, which would cause Javassist makeClass
+        // to fail or build on the wrong base when running the full test suite.
+        Class<? extends AbstractItemModel> cached = initialModels.get(type);
+        if (cached != null && !isDynamicallyGenerated(cached)) {
+            return cached;
+        }
+        Class<? extends AbstractItemModel> resolved = resolveInitialModelClass(type);
+        if (resolved != null) {
+            initialModels.put(type, resolved);
+        }
+        return resolved;
+    }
+
+    /**
+     * Resolves the initial (platform-generated) model class for a type code.
+     * <p>
+     * If the currently registered model class is one of our own dynamically-generated subclasses
+     * (its simple name ends with {@code _<digits>}), we walk up the superclass chain to find the
+     * first non-generated class.  This prevents stale in-memory state from a previous test run
+     * (or a JVM-startup processing pass) from being mistaken for the authoritative initial class.
+     * </p>
+     */
+    @SuppressWarnings("unchecked")
+    private Class<? extends AbstractItemModel> resolveInitialModelClass(String type) {
+        Class<? extends AbstractItemModel> candidate = easyTypesRegistry.getModelClass(type);
+        if (candidate == null) {
+            return null;
+        }
+        // Walk up the hierarchy until we reach a class whose simple name does NOT end in _<digits>
+        // (i.e. it is a platform-generated class, not one of our dynamically-generated subclasses).
+        while (isDynamicallyGenerated(candidate) && candidate.getSuperclass() != null
+                && AbstractItemModel.class.isAssignableFrom(candidate.getSuperclass())) {
+            candidate = (Class<? extends AbstractItemModel>) candidate.getSuperclass();
+        }
+        return candidate;
+    }
+
+    /**
+     * Returns {@code true} when the class name ends with {@code _<digits>}, which is the naming
+     * convention used by {@link #updateEasyTypeRegistry} when generating dynamic model subclasses.
+     */
+    private static boolean isDynamicallyGenerated(Class<?> clazz) {
+        return clazz.getName().matches(".*_\\d+$");
     }
 
     protected Short getDeploymentTypeCode(T type) {
@@ -111,7 +162,9 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
         } else {
 
-            // NOTE: I don't have easy extensionName here, not strictly required
+            // The easy extension name is not directly available at this point in the update flow;
+            // the registry update is applied to both the composed type itself and all its subtypes
+            // so all existing model classes receive the new attributes.
 
             updateEasyTypeRegistry(itemType.getCode(), type.getAttributes());
 
@@ -125,20 +178,64 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
     protected void updateEasyTypeRegistry(String composedTypeCode, Set<AttributeType> attributes) throws NotFoundException, CannotCompileException {
 
+        // Merge the incoming attributes into the accumulated set for this type code.
+        // Using qualifier as the key ensures that re-installing the same easy extension replaces
+        // (rather than duplicates) its attribute definitions, while attributes contributed by
+        // previously processed easy extensions are preserved.
+        Map<String, AttributeType> accumulated = accumulatedAttributes.computeIfAbsent(composedTypeCode, k -> new LinkedHashMap<>());
+        if (attributes != null) {
+            for (AttributeType attribute : attributes) {
+                accumulated.put(attribute.getQualifier(), attribute);
+            }
+        }
+
         var classPool = easyTypesRegistry.getEasyClassesRegistry().getClassPool();
-        var registeredModel = easyTypesRegistry.getModelClass(composedTypeCode);
-        var registeredModelCtClass = classPool.get(registeredModel.getName());
 
-        // REVIEWME: here we are addin an onheritance level for each modification of the model
-        // logic can be changed to always restart from base classa and re-adding from scratch
+        // Always root the new class in the *initial* (platform-generated) model class, not in whatever
+        // generated subclass was registered by a previous call. This keeps the inheritance chain flat
+        // (one level deep) and prevents stale accessor methods from accumulating across re-installations.
+        var initialModelClass = getInitialClassModel(composedTypeCode);
+        var baseCtClass = classPool.get(initialModelClass.getName());
 
-        var newModelCtClass = classPool.makeClass(String.format("%s_%d", getInitialClassModel(composedTypeCode).getName(), System.currentTimeMillis()), registeredModelCtClass);
+        // Detach any previously generated CtClass for this type so the pool does not keep stale
+        // bytecode around and makeClass below can reuse the same name pattern without conflicts.
+        var currentModelClass = easyTypesRegistry.getModelClass(composedTypeCode);
+        if (currentModelClass != null && !currentModelClass.getName().equals(initialModelClass.getName())) {
+            try {
+                var staleCtClass = classPool.get(currentModelClass.getName());
+                staleCtClass.detach();
+            } catch (NotFoundException ignored) {
+                // already gone from the pool – nothing to do
+            }
+        }
 
-        // REVIEWME generate constructors (not strictly required)
+        var newModelCtClass = classPool.makeClass(
+                String.format("%s_%d", initialModelClass.getName(), System.currentTimeMillis()),
+                baseCtClass);
+
+        // Generate a constructor matching the SAP Commerce ItemModelContext convention so that
+        // EasyTypeItemModelConverter.createModelInstance() can instantiate the class via
+        // getDeclaredConstructor(ItemModelContext.class) instead of falling back to the default.
+        // Avoid embedding the generated class name (which ends in a timestamp) in the Javassist
+        // source string: Javassist's parser misreads the trailing digits as a numeric literal,
+        // causing a CannotCompileException ("syntax error near '&lt;timestamp&gt;(final …'").
+        // Instead, use the parameter/body overload so no class name appears in the source.
+        final String itemModelContextClassName = "de.hybris.platform.servicelayer.model.ItemModelContext";
+        var ctxClass = classPool.get(itemModelContextClassName);
+        var constructor = CtNewConstructor.make(
+                new CtClass[]{ctxClass},
+                new CtClass[0],
+                "{ super($1); }",
+                newModelCtClass);
+        newModelCtClass.addConstructor(constructor);
 
         boolean modified = false;
 
-        for (AttributeType attribute : attributes) {
+        // Build the new class using the *full* accumulated set of attributes from all easy extensions,
+        // not just the current extension's attributes.  This ensures that attributes contributed by
+        // previously processed easy extensions are not lost when a subsequent extension updates the
+        // same type (e.g. productupdate1 adds marketingCategory, productupdate2 adds technicalCategory).
+        for (AttributeType attribute : accumulated.values()) {
             var added = addAttribute(newModelCtClass, attribute);
             if (!modified && added) {
                 modified = true;
@@ -147,6 +244,7 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
         if (modified) {
             logger.info("updating model class for type {} to {}", composedTypeCode, newModelCtClass.getName());
+            @SuppressWarnings("unchecked") // Safe: Javassist guarantees the compiled class extends ItemModel at this point
             Class<? extends ItemModel> clazz = (Class<? extends ItemModel>) newModelCtClass.toClass(easyTypesRegistry.getEasyClassesRegistry().getGroovyClassLoader(), null);
 
             easyTypesRegistry.registerEasyType(composedTypeCode, clazz);
@@ -160,7 +258,8 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
         if (CollectionUtils.isEmpty(type.getDescription())) {
             model.setDescription(model.getName());
         } else {
-            type.getName().forEach(it -> model.setDescription(it.getValue(), commonI18NService.getLocaleForIsoCode(it.getLang())));
+            // Iterate the description configs (not name) to correctly populate localized descriptions
+            type.getDescription().forEach(it -> model.setDescription(it.getValue(), commonI18NService.getLocaleForIsoCode(it.getLang())));
         }
     }
 
@@ -168,21 +267,6 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
         // field name
         var attributeFieldName = attribute.getQualifier().toUpperCase();
-
-        // REVIEWME just checking if the field exists, so I'm supposing attributes are always added not modified
-        // for example we are not considering a scenario where an attribute non localized is changed in localized
-        // or the scenario when an attribute changes composedTypeCode
-
-        try {
-            modelCtClass.getField(attributeFieldName);
-            return false;
-        } catch (NotFoundException e) {
-            logger.debug("adding attribute {} to {}", attribute, modelCtClass);
-        }
-
-        var attributeFieldSource = String.format("public static final String %s = \"%s\";", attributeFieldName, attribute.getQualifier());
-        var attributeField = CtField.make(attributeFieldSource, modelCtClass);
-        modelCtClass.addField(attributeField);
 
         var isLocalized = attribute.getType().startsWith(LOCALIZED_TYPE_PREFIX);
         String attributeType;
@@ -196,7 +280,50 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
             attributeType = attribute.getTypeClass();
         }
 
-        // REVIEWME shall we check here for duplicated methods?
+        // Check whether the field already exists in the class hierarchy.
+        // If it does, also verify that the locality convention (localized vs. non-localized) has not
+        // changed: a localized attribute delegates to getLocalizedValue/setLocalizedValue, whereas a
+        // non-localized one delegates to getPropertyValue/setPropertyValue.  When the locality changes
+        // the existing accessors use the wrong persistence call, so we must remove them and re-add them.
+        try {
+            modelCtClass.getField(attributeFieldName);
+            // Field found — check if the getter signature matches the expected locality.
+            // The localized getter accepts a Locale parameter; the non-localized getter does not.
+            var getterMethodName = "get" + ClassWriter.firstLetterUpperCase(attribute.getQualifier());
+            boolean hasLocalizedGetter = false;
+            boolean hasNonLocalizedGetter = false;
+            try {
+                modelCtClass.getMethod(getterMethodName,
+                        String.format("(%s)%s", "Ljava/util/Locale;", toDescriptor(attributeType)));
+                hasLocalizedGetter = true;
+            } catch (NotFoundException ignored) { /* not present */ }
+            try {
+                modelCtClass.getMethod(getterMethodName, String.format("()%s", toDescriptor(attributeType)));
+                hasNonLocalizedGetter = true;
+            } catch (NotFoundException ignored) { /* not present */ }
+
+            boolean localityMatches = (isLocalized && hasLocalizedGetter) || (!isLocalized && hasNonLocalizedGetter && !hasLocalizedGetter);
+            if (localityMatches) {
+                // Structure unchanged — nothing to do.
+                return false;
+            }
+            // Locality has changed: remove the stale field and accessor methods so they can be
+            // re-added below with the correct delegation (getLocalizedValue vs. getPropertyValue).
+            logger.debug("attribute {} locality changed for {}, removing stale members before re-adding", attribute.getQualifier(), modelCtClass.getName());
+            try { modelCtClass.removeField(modelCtClass.getDeclaredField(attributeFieldName)); } catch (NotFoundException ignored) { /* inherited – cannot remove */ }
+            var setterMethodName = "set" + ClassWriter.firstLetterUpperCase(attribute.getQualifier());
+            for (var m : List.copyOf(List.of(modelCtClass.getDeclaredMethods()))) {
+                if (m.getName().equals(getterMethodName) || m.getName().equals(setterMethodName)) {
+                    modelCtClass.removeMethod(m);
+                }
+            }
+        } catch (NotFoundException e) {
+            logger.debug("adding attribute {} to {}", attribute, modelCtClass);
+        }
+
+        var attributeFieldSource = String.format("public static final String %s = \"%s\";", attributeFieldName, attribute.getQualifier());
+        var attributeField = CtField.make(attributeFieldSource, modelCtClass);
+        modelCtClass.addField(attributeField);
 
         // force the type to be loaded on the classloader
         try {
@@ -214,19 +341,19 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
                 var getterSourceLoc = String.format("public %s %s(java.util.Locale loc){ return (%s) getPersistenceContext().getLocalizedValue(%s, loc); }", attributeType, getterMethodName, attributeType, attributeFieldName);
                 var getterMethodLoc = CtNewMethod.make(getterSourceLoc, modelCtClass);
                 addAccessorAnnotation(getterMethodLoc.getMethodInfo(), attribute.getQualifier(), Accessor.Type.GETTER);
-                modelCtClass.addMethod(getterMethodLoc);
+                addMethodIfAbsent(modelCtClass, getterMethodLoc);
 
                 var getterSource = String.format("public %s %s(){ return (%s) %s(null); }", attributeType, getterMethodName, attributeType, getterMethodName);
                 var getterMethod = CtNewMethod.make(getterSource, modelCtClass);
                 addAccessorAnnotation(getterMethod.getMethodInfo(), attribute.getQualifier(), Accessor.Type.GETTER);
-                modelCtClass.addMethod(getterMethod);
+                addMethodIfAbsent(modelCtClass, getterMethod);
 
             } else {
 
                 var getterSource = String.format("public %s %s(){ return (%s) getPersistenceContext().getPropertyValue(%s); }", attributeType, getterMethodName, attributeType, attributeFieldName);
                 var getterMethod = CtNewMethod.make(getterSource, modelCtClass);
                 addAccessorAnnotation(getterMethod.getMethodInfo(), attribute.getQualifier(), Accessor.Type.GETTER);
-                modelCtClass.addMethod(getterMethod);
+                addMethodIfAbsent(modelCtClass, getterMethod);
 
             }
 
@@ -242,19 +369,19 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
                 var setterSourceLoc = String.format("public void %s(%s value, java.util.Locale loc) { getPersistenceContext().setLocalizedValue(%s, loc, value); }", setterMethodName, attributeType, attributeFieldName);
                 var setterMethodLoc = CtNewMethod.make(setterSourceLoc, modelCtClass);
                 addAccessorAnnotation(setterMethodLoc.getMethodInfo(), attribute.getQualifier(), Accessor.Type.SETTER);
-                modelCtClass.addMethod(setterMethodLoc);
+                addMethodIfAbsent(modelCtClass, setterMethodLoc);
 
                 var setterSource = String.format("public void %s(%s value) { %s(value, null); }", setterMethodName, attributeType, setterMethodName);
                 var setterMethod = CtNewMethod.make(setterSource, modelCtClass);
                 addAccessorAnnotation(setterMethod.getMethodInfo(), attribute.getQualifier(), Accessor.Type.SETTER);
-                modelCtClass.addMethod(setterMethod);
+                addMethodIfAbsent(modelCtClass, setterMethod);
 
             } else {
 
                 var setterSource = String.format("public void %s(%s value) { getPersistenceContext().setPropertyValue(%s, value); }", setterMethodName, attributeType, attributeFieldName);
                 var setterMethod = CtNewMethod.make(setterSource, modelCtClass);
                 addAccessorAnnotation(setterMethod.getMethodInfo(), attribute.getQualifier(), Accessor.Type.SETTER);
-                modelCtClass.addMethod(setterMethod);
+                addMethodIfAbsent(modelCtClass, setterMethod);
 
             }
 
@@ -277,6 +404,39 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
         annotationsAttribute.setAnnotation(annotation);
         methodInfo.addAttribute(annotationsAttribute);
 
+    }
+
+    /**
+     * Adds {@code method} to {@code ctClass} only if no method with the same name and descriptor
+     * already exists (declared or inherited). This prevents a {@link CannotCompileException} when an
+     * attribute's accessor was already contributed by a parent type that is being re-processed.
+     */
+    private void addMethodIfAbsent(CtClass ctClass, CtMethod method) throws CannotCompileException {
+        try {
+            ctClass.getMethod(method.getName(), method.getSignature());
+            logger.debug("skipping duplicate method {}{} on {}", method.getName(), method.getSignature(), ctClass.getName());
+        } catch (NotFoundException e) {
+            ctClass.addMethod(method);
+        }
+    }
+
+    /**
+     * Converts a binary class name (e.g. {@code java.lang.String}) to a JVM field descriptor
+     * (e.g. {@code Ljava/lang/String;}), handling primitive types.
+     */
+    private static String toDescriptor(String className) {
+        return switch (className) {
+            case "boolean" -> "Z";
+            case "byte"    -> "B";
+            case "char"    -> "C";
+            case "double"  -> "D";
+            case "float"   -> "F";
+            case "int"     -> "I";
+            case "long"    -> "J";
+            case "short"   -> "S";
+            case "void"    -> "V";
+            default        -> "L" + className.replace('.', '/') + ";";
+        };
     }
 
     protected abstract String prepareDDLForType(T type, String deploymentTypeCode);
@@ -348,9 +508,9 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
     }
 
     /**
-     * Sets easy sql generator.
+     * Sets easy SQL generator.
      *
-     * @param easySQLGenerator the easy sql generator
+     * @param easySQLGenerator the easy SQL generator
      */
     public void setEasySQLGenerator(EasySQLGenerator easySQLGenerator) {
         this.easySQLGenerator = easySQLGenerator;

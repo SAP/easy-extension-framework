@@ -3,15 +3,39 @@
  Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
 -->
 <beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:util="http://www.springframework.org/schema/util"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-		http://www.springframework.org/schema/beans/spring-beans.xsd">
+		http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/util
+		http://www.springframework.org/schema/util/spring-util.xsd">
 
 	<bean id="restHandlerExceptionResolver" class="de.hybris.platform.webservicescommons.resolver.RestExceptionResolver"
 		parent="wsBaseRestExceptionResolver">
 		<property name="webserviceErrorFactory" ref="webserviceErrorFactory" />
-		<property name="messageConverters" ref="jaxbMessageConverters" />
+		<property name="messageConverters" ref="easyRestExceptionMessageConverters" />
 		<property name="extensionName" value="easyrest" />
 	</bean>
+
+	<!--
+	 Extends the default jaxbMessageConverters with a wildcard-accepting JSON converter as last resort.
+	 The base jsonHttpMessageConverter only declares application/json as a supported media type, so
+	 canWrite(ErrorListWsDTO, */*) returns false, causing the "Could not find HttpMessageConverter" WARN
+	 when the client sends no Accept header (resolved to MediaType.ALL = */*).
+	 The easyRestJsonFallbackMessageConverter declares */* in addition to application/json, ensuring the
+	 JAXB converter is selected and the error is always serialised as JSON.
+	-->
+	<util:list id="easyRestExceptionMessageConverters">
+		<ref bean="jsonHttpMessageConverter"/>
+		<ref bean="xmlHttpMessageConverter"/>
+		<bean id="easyRestJsonFallbackMessageConverter" parent="jsonHttpMessageConverter">
+			<property name="supportedMediaTypes">
+				<list>
+					<util:constant static-field="org.springframework.http.MediaType.APPLICATION_JSON"/>
+					<util:constant static-field="org.springframework.http.MediaType.ALL"/>
+				</list>
+			</property>
+		</bean>
+	</util:list>
 
 	<!-- webservice error factory & converters -->
 
