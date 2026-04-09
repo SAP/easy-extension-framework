@@ -22,8 +22,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The implementation of {@link EasyExtensionTaskProcessor} to execute the init
@@ -35,8 +33,6 @@ public class EasyExtensionInitScriptTaskProcessor extends AbstractEasyExtensionG
      * The logger constant for {@link EasyExtensionInitScriptTaskProcessor}
      */
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionInitScriptTaskProcessor.class);
-
-    private final Map<String, GroovyScriptEngine> groovyScriptEngineCache = new ConcurrentHashMap<>();
 
     @Override
     public void processTask(EasyExtensionTaskModel task) {
@@ -59,17 +55,16 @@ public class EasyExtensionInitScriptTaskProcessor extends AbstractEasyExtensionG
         } else {
             LOG.debug("Initializing Easy Extension {} ...", extension.getName());
             final var start = Instant.now();
-            try {
-
-                String extensionPath = this.getGroovySrcExtensionPath(extension, getEventType(task));
+            try {String extensionPath = this.getGroovySrcExtensionPath(extension, getEventType(task));
+                // Cache key includes the resolved path so it is always valid after a phase flip/flop
+                String cacheKey = extension.getId() + "-" + extensionPath;
                 GroovyScriptEngine engine;
-                if(groovyScriptEngineCache.containsKey(extension.getId())) {
-                    engine = groovyScriptEngineCache.get(extension.getId());
+                if (groovyScriptEngineCache.containsKey(cacheKey)) {
+                    engine = groovyScriptEngineCache.get(cacheKey);
                     LOG.info("EasyExtensionInitScriptTaskProcessor - Reusing GroovyScriptEngine for path: {}", extensionPath);
-                }
-                else {
+                } else {
                     engine = new GroovyScriptEngine(extensionPath);
-                    groovyScriptEngineCache.put(extension.getId(), engine);
+                    groovyScriptEngineCache.put(cacheKey, engine);
                     LOG.info("EasyExtensionInitScriptTaskProcessor - Creating GroovyScriptEngine for path: {}", extensionPath);
                 }
                 final var binding = new Binding();

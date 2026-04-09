@@ -173,7 +173,7 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
         }
 
         //check JSON format
-        if (easyRestService.isValidJSON(body)) {
+        if (!easyRestService.isValidJSON(body)) {
             LOG.debug("Invalid JSON format");
             return "Invalid JSON format";
         }

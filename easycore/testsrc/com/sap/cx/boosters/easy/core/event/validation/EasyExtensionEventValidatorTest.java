@@ -118,7 +118,7 @@ public class EasyExtensionEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(false).when(provider).validateRepositoryHash(repository);
+        doThrow(new ValidationException("invalid repository hash")).when(provider).validateRepositoryHash(repository);
 
         assertThrows(ValidationException.class, () -> validator.validate(event));
     }
@@ -137,7 +137,7 @@ public class EasyExtensionEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(true).when(provider).validateRepositoryHash(repository);
+        doNothing().when(provider).validateRepositoryHash(repository);
 
         File repositoryDirectory = this.getDirectory(repository.getLocation());
         LOG.info("Deleted repository directory if exists? {}", Files.deleteIfExists(repositoryDirectory.toPath()));
@@ -158,7 +158,7 @@ public class EasyExtensionEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(true).when(provider).validateRepositoryHash(repository);
+        doNothing().when(provider).validateRepositoryHash(repository);
 
 
         doReturn(TEMP_DIRECTORY_PATH).when(easyCoreHelper).getRepositoryBaseDirectory();
@@ -187,7 +187,7 @@ public class EasyExtensionEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(true).when(provider).validateRepositoryHash(repository);
+        doNothing().when(provider).validateRepositoryHash(repository);
 
         doReturn(TEMP_DIRECTORY_PATH).when(easyCoreHelper).getRepositoryBaseDirectory();
         File repositoryDirectory = this.getDirectory(repository.getLocation());
@@ -217,7 +217,7 @@ public class EasyExtensionEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(true).when(provider).validateRepositoryHash(repository);
+        doNothing().when(provider).validateRepositoryHash(repository);
 
         doReturn(TEMP_DIRECTORY_PATH).when(easyCoreHelper).getRepositoryBaseDirectory();
         File repositoryDirectory = this.getDirectory(repository.getLocation());
@@ -249,7 +249,7 @@ public class EasyExtensionEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(true).when(provider).validateRepositoryHash(repository);
+        doNothing().when(provider).validateRepositoryHash(repository);
 
         EasyExtensionModel dependent = mock(EasyExtensionModel.class);
         doReturn(Map.of(ExtensionDependencyType.EASY, Set.of("com.sap.cx.boosters:demo"))).when(dependent).getRequires();
@@ -276,7 +276,7 @@ public class EasyExtensionEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(true).when(provider).validateRepositoryHash(repository);
+        doNothing().when(provider).validateRepositoryHash(repository);
 
         doReturn(TEMP_DIRECTORY_PATH).when(easyCoreHelper).getRepositoryBaseDirectory();
         File repositoryDirectory = this.getDirectory(repository.getLocation());
@@ -306,7 +306,7 @@ public class EasyExtensionEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(true).when(provider).validateRepositoryHash(repository);
+        doNothing().when(provider).validateRepositoryHash(repository);
 
         doReturn(TEMP_DIRECTORY_PATH).when(easyCoreHelper).getRepositoryBaseDirectory();
         File repositoryDirectory = this.getDirectory(repository.getLocation());
@@ -347,7 +347,7 @@ public class EasyExtensionEventValidatorTest {
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doReturn(true).when(provider).validateRepositoryHash(repository);
+        doNothing().when(provider).validateRepositoryHash(repository);
 
         doReturn(TEMP_DIRECTORY_PATH).when(easyCoreHelper).getRepositoryBaseDirectory();
         File repositoryDirectory = this.getDirectory(repository.getLocation());

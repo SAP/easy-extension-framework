@@ -25,6 +25,9 @@
     <mvc:default-servlet-handler/>
     <mvc:annotation-driven/>
     <context:property-placeholder properties-ref="hybrisProperties"/>
+
+	<!-- Enable multipart file uploads via Servlet 3.0+ API -->
+	<bean id="multipartResolver" class="org.springframework.web.multipart.support.StandardServletMultipartResolver"/>
 	<context:component-scan base-package="com.sap.cx.boosters.easyrest" scope-resolver="de.hybris.platform.spring.IgnoreTenantScopeMetadataResolver" />
 
     <cache:annotation-driven cache-manager="compositeWsCacheManager" key-generator="wsCacheKeyGenerator"/>

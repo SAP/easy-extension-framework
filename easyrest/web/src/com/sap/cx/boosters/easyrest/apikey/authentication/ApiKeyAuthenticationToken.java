@@ -21,7 +21,7 @@ public class ApiKeyAuthenticationToken extends AbstractAuthenticationToken {
     }
 
     public ApiKeyAuthenticationToken(Collection<? extends GrantedAuthority> authorities, ApiKeyData apiKeyData) {
-        this(authorities, apiKeyData, false);
+        this(authorities, apiKeyData, true);
     }
 
     public ApiKeyAuthenticationToken(Collection<? extends GrantedAuthority> authorities, ApiKeyData apiKeyData, boolean authenticated) {

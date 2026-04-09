@@ -5,43 +5,30 @@ package com.hybris.backoffice.jalo;
 
 import static org.junit.Assert.assertTrue;
 
-import de.hybris.platform.testframework.HybrisJUnit4TransactionalTest;
+import de.hybris.bootstrap.annotations.UnitTest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 
 
 /**
- * JUnit Tests for the Ybackoffice extension
+ * Placeholder JUnit test for the easybackoffice extension.
+ * This class acts as a sanity check. Replace or extend with meaningful tests as the extension evolves.
  */
-public class YbackofficeTest extends HybrisJUnit4TransactionalTest
+@UnitTest
+public class YbackofficeTest
 {
-	/** Edit the local|project.properties to change logging behaviour (properties log4j.*). */
-	@SuppressWarnings("unused")
-	private static final Logger LOG = LoggerFactory.getLogger(YbackofficeTest.class.getName());
+    /** Edit the local|project.properties to change logging behaviour (properties log4j.*). */
+    @SuppressWarnings("unused")
+    private static final Logger LOG = LoggerFactory.getLogger(YbackofficeTest.class);
 
-	@Before
-	public void setUp()
-	{
-		// implement here code executed before each test
-	}
-
-	@After
-	public void tearDown()
-	{
-		// implement here code executed after each test
-	}
-
-	/**
-	 * This is a sample test method.
-	 */
-	@Test
-	public void testYbackoffice()
-	{
-		final boolean testTrue = true;
-		assertTrue("true is not true", testTrue);
-	}
+    /**
+     * Placeholder test method.
+     */
+    @Test
+    public void testYbackoffice()
+    {
+        assertTrue("Placeholder sanity check", true);
+    }
 }

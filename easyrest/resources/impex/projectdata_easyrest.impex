@@ -169,7 +169,7 @@ return response"                                                                
 log.info('parameters :' + parameters.toString());
 response.'body' = 'hello ' + parameters.firstname;
 return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; ;
-                      ; testGetCurrentUser       ; Test               ; testGetCurrentUser                        ; true ; false ; GET         ; OAuth                     ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
+                      ; testGetCurrentUser       ; Test               ; testGetCurrentUser                        ; true ; false ; GET         ; JWT                     ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 name = userService.getCurrentUser().getName()
 response.body = 'Current user name: ' + name
 return response"                                                                                                                                                                                                                                                      ;                   ;                     ;                                    ;                                     ; ;
@@ -358,7 +358,7 @@ return response"                                                                
        }
     }
  }"                                                                                                                                                                                                                                                                                                                                                                                        ;
-INSERT_UPDATE EasyRest; Name[unique = true]     ; easyRestGroup(name); Path[unique = true]     ; SSL  ; CSRF  ; Method(code); AuthenticationMethod(code); Format(code); ContentType(code); CacheControl(code); CacheControlMaxAge; CacheTTL; Script; SwaggerSummary; SwaggerDescription; SwaggerParameters[allownull = true]; SwaggerRequestBody[allownull = true]; SwaggerResponses[allownull = true]
+INSERT_UPDATE EasyRest; name[unique = true]     ; easyRestGroup(name); path[unique = true]     ; ssl  ; csrf  ; method(code); authenticationMethod(code); format(code); contentType(code); cacheControl(code); cacheControlMaxAge; cacheTTL; script; swaggerSummary; swaggerDescription; swaggerParameters[allownull = true]; swaggerRequestBody[allownull = true]; swaggerResponses[allownull = true]
                       ; testGetParametersValues ; Test               ; testGetParametersValues ; true ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 log.info('parameters :' + parametersValues.toString());
@@ -398,7 +398,7 @@ return response"                                                                
         }
     }
 }" ;
-INSERT_UPDATE EasyRest; Name[unique = true]          ; easyRestGroup(name); Path[unique = true]          ; SSL  ; CSRF  ; Method(code); AuthenticationMethod(code); Format(code); ContentType(code); CacheControl(code); CacheControlMaxAge; CacheTTL; Script; SwaggerSummary; SwaggerDescription; SwaggerParameters[allownull = true]; SwaggerRequestBody[allownull = true]; SwaggerResponses[allownull = true]
+INSERT_UPDATE EasyRest; name[unique = true]          ; easyRestGroup(name); path[unique = true]          ; ssl  ; csrf  ; method(code); authenticationMethod(code); format(code); contentType(code); cacheControl(code); cacheControlMaxAge; cacheTTL; script; swaggerSummary; swaggerDescription; swaggerParameters[allownull = true]; swaggerRequestBody[allownull = true]; swaggerResponses[allownull = true]
                       ; testPostFormParametersValues ; Test               ; testPostFormParametersValues ; true ; false ; POST        ; NONE                      ; FORM        ; TEXT             ;                   ;                   ;         ; "log = org.slf4j.LoggerFactory.getLogger('easyrest');
 log.info('parameters :' + parameters.toString());
 log.info('parameters :' + parametersValues.toString());

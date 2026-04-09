@@ -24,8 +24,7 @@ import javax.xml.bind.JAXBException;
 import javax.xml.bind.Marshaller;
 import java.io.StringWriter;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
@@ -46,14 +45,14 @@ public class DefaultBackofficeConfigUpdateServiceUnitTest {
     public void testParseXmlConfiguration() throws JAXBException {
         Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
         assertNotNull(config);
-        assertTrue(config.getContext().get(0).getContext().get(0).getAny() instanceof SimpleSearch);
-        assertTrue(config.getContext().get(0).getContext().get(1).getAny() instanceof AdvancedSearch);
+        assertTrue(config.getContext().getFirst().getContext().getFirst().getAny() instanceof SimpleSearch);
+        assertTrue(config.getContext().getFirst().getContext().get(1).getAny() instanceof AdvancedSearch);
     }
 
     @Test
     public void testConvertConfigToXML() throws JAXBException {
         String configXml = getConfig();
-        LOG.info("Converted config JSON: {}", configXml);
+        LOG.info("Converted config XML: {}", configXml);
         assertNotNull(configXml);
     }
 
@@ -61,6 +60,56 @@ public class DefaultBackofficeConfigUpdateServiceUnitTest {
     public void testUpdateConfigurationFromXml() throws JAXBException, CockpitConfigurationException {
         String configXml = getConfig();
         assertTrue(backofficeConfigUpdateService.updateConfiguration(configXml));
+    }
+
+    @Test(expected = UnsupportedOperationException.class)
+    public void testParseConfigurationThrowsOnEmptyString() {
+        backofficeConfigUpdateService.parseConfiguration("");
+    }
+
+    @Test(expected = UnsupportedOperationException.class)
+    public void testParseConfigurationThrowsOnNullString() {
+        backofficeConfigUpdateService.parseConfiguration(null);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void testParseConfigurationThrowsOnInvalidXml() {
+        backofficeConfigUpdateService.parseConfiguration("<not-valid-config/>");
+    }
+
+    @Test
+    public void testParseConfigurationReturnsCorrectContextCount() throws JAXBException {
+        // given
+        Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
+        // then
+        assertNotNull(config);
+        assertEquals(1, config.getContext().size());
+        assertEquals(2, config.getContext().getFirst().getContext().size());
+    }
+
+    @Test
+    public void testSimpleSearchFieldsAreParsedCorrectly() throws JAXBException {
+        // given
+        Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
+        // when
+        SimpleSearch simpleSearch = (SimpleSearch) config.getContext().getFirst().getContext().getFirst().getAny();
+        // then
+        assertEquals(3, simpleSearch.getField().size());
+        assertEquals("Name", simpleSearch.getField().getFirst().getName());
+        assertEquals("SpringBean", simpleSearch.getField().get(1).getName());
+        assertEquals("Path", simpleSearch.getField().get(2).getName());
+    }
+
+    @Test
+    public void testAdvancedSearchFieldsAreParsedCorrectly() throws JAXBException {
+        // given
+        Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
+        // when
+        AdvancedSearch advancedSearch = (AdvancedSearch) config.getContext().getFirst().getContext().get(1).getAny();
+        // then
+        assertEquals(2, advancedSearch.getFieldList().getField().size());
+        assertEquals("Name", advancedSearch.getFieldList().getField().getFirst().getName());
+        assertTrue(advancedSearch.getFieldList().getField().getFirst().isSelected());
     }
 
     private String getConfig() throws JAXBException {

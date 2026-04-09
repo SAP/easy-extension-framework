@@ -58,12 +58,14 @@ public class EasyBackofficeModalController extends AbstractWidgetViewModel {
         if (actionData.containsKey(URL_GENERATOR)) {
             var beanName = actionData.get(URL_GENERATOR).toString();
             Object currentItem = actionData.get(CURRENT_ITEM);
+            final String rawToken = (String) JaloSession.getCurrentSession().getAttribute(JWT_TOKEN_BACKOFFICE);
+            final String encodedToken = rawToken != null
+                    ? URLEncoder.encode(rawToken, StandardCharsets.UTF_8)
+                    : "";
             setIframeSrc(String.format(
                     URL_PATTERN,
                     Config.getParameter(EASY_SPA_BACKOFFICE_URL),
-                    URLEncoder.encode(
-                            (String) (JaloSession.getCurrentSession().getAttribute(JWT_TOKEN_BACKOFFICE)),
-                            StandardCharsets.UTF_8),
+                    encodedToken,
                     getRedirectUrl(beanName, currentItem)));
         }
 

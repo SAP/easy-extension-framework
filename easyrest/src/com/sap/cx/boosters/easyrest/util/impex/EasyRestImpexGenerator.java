@@ -34,8 +34,11 @@ public final class EasyRestImpexGenerator {
         final var impexContent = new StringBuilder();
         impexContent.append(generateEasyRestGroupImpex(easyRestGroups));
         impexContent.append(generateEasyRestImpex(easyRests));
-        if (!easyRestGroups.isEmpty() && !easyRests.isEmpty()) {
-            impexContent.append(generateEasyRestRelImpex(easyRests));
+        final Collection<EasyRestModel> easyRestsWithGroup = easyRests.stream()
+                .filter(r -> r.getEasyRestGroup() != null)
+                .collect(Collectors.toSet());
+        if (!easyRestsWithGroup.isEmpty()) {
+            impexContent.append(generateEasyRestRelImpex(easyRestsWithGroup));
         }
 
         return impexContent.toString();
@@ -113,6 +116,9 @@ public final class EasyRestImpexGenerator {
         final var impexContent = new StringBuilder();
         impexContent.append(HEADER_EASY_REST_REL);
         for (EasyRestModel easyRest : easyRests) {
+            if (easyRest.getEasyRestGroup() == null) {
+                continue;
+            }
             impexContent.append(SEPARATOR).append(easyRest.getName()).append(SEPARATOR);
             impexContent.append(easyRest.getEasyRestGroup().getName()).append(SEPARATOR).append(NEWLINE);
         }

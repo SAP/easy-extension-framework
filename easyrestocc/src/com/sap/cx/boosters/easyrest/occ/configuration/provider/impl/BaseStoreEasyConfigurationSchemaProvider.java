@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 public class BaseStoreEasyConfigurationSchemaProvider implements EasyConfigurationSchemaProvider {
-    BaseStoreService baseStoreService;
+    private BaseStoreService baseStoreService;
 
     public Map<String, String> getVariables() {
         Map<String, String> variables = new HashMap<>();

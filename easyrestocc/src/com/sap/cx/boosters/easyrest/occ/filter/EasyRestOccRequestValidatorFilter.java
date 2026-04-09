@@ -37,7 +37,8 @@ public class EasyRestOccRequestValidatorFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest httpServletRequest, @NonNull HttpServletResponse httpServletResponse, @NonNull FilterChain filterChain) throws ServletException, IOException {
-        if (httpServletRequest.getPathInfo().matches(".*/easy/.*")) {
+        final String pathInfo = httpServletRequest.getPathInfo();
+        if (pathInfo != null && pathInfo.matches(".*/easy/.*")) {
             if (!checkServiceFound(httpServletResponse)) {
                 return;
             }
@@ -158,8 +159,8 @@ public class EasyRestOccRequestValidatorFilter extends OncePerRequestFilter {
             return INVALID_CONTENT_TYPE;
         }
 
-        //check JSON format
-        if (easyRestService.isValidJSON(body)) {
+        //check JSON format — isValidJSON returns true for valid, false for invalid
+        if (!easyRestService.isValidJSON(body)) {
             LOG.debug("Invalid JSON format");
             return "Invalid JSON format";
         }

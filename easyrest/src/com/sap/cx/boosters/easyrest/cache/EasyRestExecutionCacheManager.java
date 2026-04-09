@@ -39,18 +39,22 @@ public class EasyRestExecutionCacheManager {
         final String name = CACHE_NAME_PREFIX + easyRest.getName();
         LOG.debug("Getting cache {}", name);
 
-        return caches.computeIfAbsent(name, n -> {
-            LOG.info("Cache {} not found. Creating new...", n);
+        // Synchronized to prevent race between removeCache and getCache which could cause
+        // "cache already exists" errors if the same name is removed and re-created concurrently.
+        synchronized (caches) {
+            return caches.computeIfAbsent(name, n -> {
+                LOG.info("Cache {} not found. Creating new...", n);
 
-            var cacheConfig = CacheConfigurationBuilder
-                    .newCacheConfigurationBuilder(String.class, Object.class,
-                            ResourcePoolsBuilder.heap(DEFAULT_MAX_ELEMENTS_IN_CACHE))
-                    .withExpiry(ExpiryPolicyBuilder.timeToLiveExpiration(
-                            Duration.ofSeconds(easyRest.getCacheTTL())))
-                    .build();
+                var cacheConfig = CacheConfigurationBuilder
+                        .newCacheConfigurationBuilder(String.class, Object.class,
+                                ResourcePoolsBuilder.heap(DEFAULT_MAX_ELEMENTS_IN_CACHE))
+                        .withExpiry(ExpiryPolicyBuilder.timeToLiveExpiration(
+                                Duration.ofSeconds(easyRest.getCacheTTL())))
+                        .build();
 
-            return cacheManager.createCache(n, cacheConfig);
-        });
+                return cacheManager.createCache(n, cacheConfig);
+            });
+        }
     }
 
     /**
@@ -60,9 +64,11 @@ public class EasyRestExecutionCacheManager {
         final String name = CACHE_NAME_PREFIX + easyRest.getName();
         LOG.debug("Removing cache {} if exists", name);
 
-        Cache<String, Object> cache = caches.remove(name);
-        if (cache != null) {
-            cacheManager.removeCache(name);
+        synchronized (caches) {
+            Cache<String, Object> cache = caches.remove(name);
+            if (cache != null) {
+                cacheManager.removeCache(name);
+            }
         }
     }
 }

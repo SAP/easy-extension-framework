@@ -232,8 +232,9 @@ public class EasyRestImpexGeneratorTest
 			return this;
 		}
 
-		public void withSwaggerSummary(final String swaggerSummary) {
+		public EasyRestBuilder withSwaggerSummary(final String swaggerSummary) {
 			this.swaggerSummary = swaggerSummary;
+			return this;
 		}
 
 		public EasyRestModel build() {

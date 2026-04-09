@@ -100,7 +100,9 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
         LOG.debug("Creating attribute descriptors for item composedTypeCode '{}' ...", itemTypeCode);
         createAttributes(type);
         easyTypePersistenceService.clearComposedType(itemTypeCode);
-        LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(itemTypeCode));
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(itemTypeCode));
+        }
         LOG.debug("Non existing attribute descriptors (if any) for composedTypeCode '{}' created ...", itemTypeCode);
 
         return itemType;
@@ -153,13 +155,13 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
 
             setModifiers(attribute, attributeDescriptor);
 
-            if (StringUtils.isNotEmpty(attribute.getPersistence().getColumn())) {
+            if (attribute.getPersistence() != null && StringUtils.isNotEmpty(attribute.getPersistence().getColumn())) {
                 attributeDescriptor.setDatabaseColumn(attribute.getPersistence().getColumn());
             }
 
             modelService.save(attributeDescriptor);
             if (EasytypeConstants.PERSISTENCE_TYPE_PROPERTY.equals(persistenceType)) {
-                addColumnForAttribute(attributeDescriptor, attribute.getPersistence().getColumnType(), columns, localizedColumns);
+                addColumnForAttribute(attributeDescriptor, attribute.getPersistence() != null ? attribute.getPersistence().getColumnType() : null, columns, localizedColumns);
             }
 
             LOG.info("Attribute with qualifier '{}' created for item composedTypeCode '{}'...", qualifier, itemTypeCode);
@@ -180,8 +182,10 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
         descriptor.setWritable(BooleanUtils.isNotFalse(modifiers.getWrite()));
         descriptor.setPartOf(BooleanUtils.isTrue(modifiers.getPartof()));
         descriptor.setEncrypted(BooleanUtils.isTrue(modifiers.getEncrypted()));
-        descriptor.setAutocreate(BooleanUtils.isNotFalse(modifiers.getWrite()));
-        descriptor.setGenerate(BooleanUtils.isNotFalse(modifiers.getWrite()));
+        // autocreate and generate are independent of writability; both default to true
+        // so that the attribute column is created and accessors are generated even for read-only attributes.
+        descriptor.setAutocreate(true);
+        descriptor.setGenerate(true);
     }
 
     private String setPersistenceInfoForAttribute(String itemTypeCode, AttributeType attribute, AttributeDescriptorModel attributeDescriptor) {

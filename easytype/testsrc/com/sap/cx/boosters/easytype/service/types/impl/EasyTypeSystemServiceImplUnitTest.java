@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easytype.service.types.impl;
 
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easytype.collections.data.Collection;
 import com.sap.cx.boosters.easytype.enums.data.EnumType;
 import com.sap.cx.boosters.easytype.items.data.ItemType;
@@ -31,6 +32,10 @@ import static org.easymock.EasyMock.mock;
 import static org.junit.Assert.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
@@ -184,4 +189,51 @@ public class EasyTypeSystemServiceImplUnitTest {
         assertEquals("The collection containing a set of products", collectionDescriptionConfig.getValue());
     }
 
+    // -----------------------------------------------------------------------
+    // createOrUpdateEasyTypes — delegate path and error-swallowing behaviour
+    // -----------------------------------------------------------------------
+
+    @Test
+    public void createOrUpdateEasyTypes_shouldDelegateToAllServiceTypes() throws Exception {
+        String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_ItemType.json")).getPath();
+
+        easyTypeSystemService.createOrUpdateEasyTypes(Path.of(path));
+
+        // The JSON contains an item type → easyItemTypeService.createOrUpdate should be called
+        verify(easyItemTypeService, times(1)).createOrUpdate(any());
+        // No enum, collection, map, or relation in that file
+        verify(easyEnumService, never()).createOrUpdate(any());
+        verify(easyCollectionService, never()).createOrUpdate(any());
+        verify(easyMapTypeService, never()).createOrUpdate(any());
+        verify(easyRelationsService, never()).createOrUpdate(any());
+    }
+
+    @Test
+    public void createOrUpdateEasyTypes_whenServiceThrows_shouldNotPropagateException() throws Exception {
+        String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_ItemType.json")).getPath();
+
+        // Simulate a failure inside the item type service
+        doThrow(new EasyCoreException("Simulated failure")).when(easyItemTypeService).createOrUpdate(any());
+
+        // Must NOT throw — errors are swallowed and logged
+        easyTypeSystemService.createOrUpdateEasyTypes(Path.of(path));
+
+        verify(easyItemTypeService, times(1)).createOrUpdate(any());
+    }
+
+    @Test
+    public void createOrUpdateEasyTypes_emptyDefinition_shouldNotCallAnyService() throws Exception {
+        String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_EmptyEasyTypes.json")).getPath();
+
+        easyTypeSystemService.createOrUpdateEasyTypes(Path.of(path));
+
+        verify(easyItemTypeService, never()).createOrUpdate(any());
+        verify(easyEnumService, never()).createOrUpdate(any());
+        verify(easyCollectionService, never()).createOrUpdate(any());
+        verify(easyMapTypeService, never()).createOrUpdate(any());
+        verify(easyRelationsService, never()).createOrUpdate(any());
+    }
+
 }
+
+

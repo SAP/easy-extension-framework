@@ -5,44 +5,73 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
+import org.mockito.MockitoAnnotations;
 
 import java.util.List;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
-import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
-public class EasyEventStatusAttributeHandlerTest {
+class EasyEventStatusAttributeHandlerTest {
 
     @InjectMocks
-    private DynamicAttributeHandler<EasyEventStatusType, EasyEventModel> easyEventStatusAttributeHandler;
+    private DynamicAttributeHandler<EasyEventStatusType, EasyEventModel> handler;
 
-    @Before
-    public void setUp() throws Exception {
-        easyEventStatusAttributeHandler = new EasyEventStatusAttributeHandler();
-        openMocks(this).close();
+    @BeforeEach
+    void setUp() throws Exception {
+        handler = new EasyEventStatusAttributeHandler();
+        MockitoAnnotations.openMocks(this).close();
     }
 
-    @Test
-    public void get() {
+    /**
+     * Provides (local-event statuses[], expected aggregate status) tuples.
+     * Priority order: RUNNING > FAILED > WARNING > SUCCESS
+     */
+    static Stream<Arguments> statusAggregationCases() {
+        return Stream.of(
+            arguments(new EasyEventStatusType[]{EasyEventStatusType.SUCCESS, EasyEventStatusType.SUCCESS},                                                          EasyEventStatusType.SUCCESS),
+            arguments(new EasyEventStatusType[]{EasyEventStatusType.RUNNING, EasyEventStatusType.WARNING, EasyEventStatusType.FAILED, EasyEventStatusType.SUCCESS}, EasyEventStatusType.RUNNING),
+            arguments(new EasyEventStatusType[]{EasyEventStatusType.SUCCESS, EasyEventStatusType.WARNING, EasyEventStatusType.FAILED, EasyEventStatusType.SUCCESS}, EasyEventStatusType.FAILED),
+            arguments(new EasyEventStatusType[]{EasyEventStatusType.SUCCESS, EasyEventStatusType.WARNING, EasyEventStatusType.SUCCESS, EasyEventStatusType.SUCCESS},EasyEventStatusType.WARNING)
+        );
+    }
+
+    @ParameterizedTest(name = "local statuses {0} → aggregate {1}")
+    @MethodSource("statusAggregationCases")
+    void get_aggregatesLocalEventStatuses(EasyEventStatusType[] localStatuses, EasyEventStatusType expected) {
         EasyEventModel event = mock(EasyEventModel.class);
-        EasyLocalEventModel event1 = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel event2 = mock(EasyLocalEventModel.class);
-        given(event.getLocalEvents()).willReturn(List.of(event1, event2));
-        given(event.getClusterSizeOnEventCreation()).willReturn(2);
-        given(event1.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(event2.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        given(event.getClusterSizeOnEventCreation()).willReturn(localStatuses.length);
 
-        assertEquals(EasyEventStatusType.SUCCESS, easyEventStatusAttributeHandler.get(event));
+        List<EasyLocalEventModel> locals = Stream.of(localStatuses).map(s -> {
+            EasyLocalEventModel le = mock(EasyLocalEventModel.class);
+            given(le.getStatus()).willReturn(s);
+            return le;
+        }).toList();
+        given(event.getLocalEvents()).willReturn(locals);
+
+        assertEquals(expected, handler.get(event));
     }
 
     @Test
-    public void getStartup() {
+    void get_noLocalEvents_returnsRunning() {
+        EasyEventModel event = mock(EasyEventModel.class);
+        given(event.getLocalEvents()).willReturn(List.of());
+
+        assertEquals(EasyEventStatusType.RUNNING, handler.get(event));
+    }
+
+    @Test
+    void get_startupEvent_singleLocalEventSuccess_returnsSuccess() {
         EasyEventModel event = mock(EasyEventModel.class);
         EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
         given(event.getLocalEvents()).willReturn(List.of(localEvent));
@@ -50,57 +79,13 @@ public class EasyEventStatusAttributeHandlerTest {
         given(event.getClusterSizeOnEventCreation()).willReturn(2);
         given(localEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
 
-        assertEquals(EasyEventStatusType.SUCCESS, easyEventStatusAttributeHandler.get(event));
+        assertEquals(EasyEventStatusType.SUCCESS, handler.get(event));
     }
 
     @Test
-    public void getHasRunningTasks() {
+    void set_alwaysThrowsUnsupportedOperationException() {
         EasyEventModel event = mock(EasyEventModel.class);
-        EasyLocalEventModel event1 = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel event2 = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel event3 = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel event4 = mock(EasyLocalEventModel.class);
-        given(event.getLocalEvents()).willReturn(List.of(event1, event2, event3, event4));
-        given(event.getClusterSizeOnEventCreation()).willReturn(4);
-        given(event1.getStatus()).willReturn(EasyEventStatusType.RUNNING);
-        given(event2.getStatus()).willReturn(EasyEventStatusType.WARNING);
-        given(event3.getStatus()).willReturn(EasyEventStatusType.FAILED);
-        given(event4.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-
-        assertEquals(EasyEventStatusType.RUNNING, easyEventStatusAttributeHandler.get(event));
-    }
-
-    @Test
-    public void getHasWarningTasks() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        EasyLocalEventModel event1 = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel event2 = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel event3 = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel event4 = mock(EasyLocalEventModel.class);
-        given(event.getLocalEvents()).willReturn(List.of(event1, event2, event3, event4));
-        given(event.getClusterSizeOnEventCreation()).willReturn(4);
-        given(event1.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(event2.getStatus()).willReturn(EasyEventStatusType.WARNING);
-        given(event3.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(event4.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-
-        assertEquals(EasyEventStatusType.WARNING, easyEventStatusAttributeHandler.get(event));
-    }
-
-    @Test
-    public void getHasFailedTasks() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        EasyLocalEventModel event1 = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel event2 = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel event3 = mock(EasyLocalEventModel.class);
-        EasyLocalEventModel event4 = mock(EasyLocalEventModel.class);
-        given(event.getLocalEvents()).willReturn(List.of(event1, event2, event3, event4));
-        given(event.getClusterSizeOnEventCreation()).willReturn(4);
-        given(event1.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-        given(event2.getStatus()).willReturn(EasyEventStatusType.WARNING);
-        given(event3.getStatus()).willReturn(EasyEventStatusType.FAILED);
-        given(event4.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
-
-        assertEquals(EasyEventStatusType.FAILED, easyEventStatusAttributeHandler.get(event));
+        assertThrows(UnsupportedOperationException.class,
+                () -> handler.set(event, EasyEventStatusType.SUCCESS));
     }
 }

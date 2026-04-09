@@ -1,0 +1,4 @@
+REMOVE EasyBackofficeConfiguration; name[unique = true]
+                                  ; it-bo-cfg-low
+                                  ; it-bo-cfg-high
+

@@ -58,11 +58,21 @@ public class EasyRestOpenApiCustomizer implements OpenApiCustomizer {
         final List<EasyRestModel> easyRests = getEasyRestService().getAllEasyRests().stream() //
                 .filter(easyRest -> easyRestServiceFilter.test(easyRest.getType())) //
                 .toList();
+
         Paths paths = openApi.getPaths();
+        if (paths == null) {
+            paths = new Paths();
+            openApi.setPaths(paths);
+        }
+
         //Add EasyRest paths
         for (EasyRestModel easyRest : easyRests) {
             final PathItem pathItem = new PathItem();
-            paths.addPathItem(PATH_PREFIX + easyRest.getPath(), pathItem);
+            // Avoid double leading slash if path already starts with /
+            final String servicePath = easyRest.getPath().startsWith("/")
+                    ? easyRest.getPath()
+                    : PATH_PREFIX + easyRest.getPath();
+            paths.addPathItem(servicePath, pathItem);
             final Operation operation = new Operation() //
                     .operationId(easyRest.getPath()) //
                     .summary(easyRest.getSwaggerSummary()) //
@@ -95,21 +105,12 @@ public class EasyRestOpenApiCustomizer implements OpenApiCustomizer {
                 }
             }
             switch (easyRest.getMethod()) {
-                case GET:
-                    pathItem.get(operation);
-                    break;
-                case PUT:
-                    pathItem.put(operation);
-                    break;
-                case POST:
-                    pathItem.post(operation);
-                    break;
-                case PATCH:
-                    pathItem.patch(operation);
-                    break;
-                case DELETE:
-                    pathItem.delete(operation);
-                    break;
+                case GET -> pathItem.get(operation);
+                case PUT -> pathItem.put(operation);
+                case POST -> pathItem.post(operation);
+                case PATCH -> pathItem.patch(operation);
+                case DELETE -> pathItem.delete(operation);
+                default -> LOGGER.warn("Unsupported HTTP method {} for EasyRest service {}", easyRest.getMethod(), easyRest.getName());
             }
         }
     }

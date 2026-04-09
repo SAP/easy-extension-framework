@@ -1,0 +1,288 @@
+/*
+ * Copyright (c) 2024. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+package com.sap.cx.boosters.easytype.service.itemtype.impl;
+
+import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
+import com.sap.cx.boosters.easytype.items.data.ItemType;
+import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
+import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
+import com.sap.cx.boosters.easytype.persistence.data.AttributeType;
+import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
+import com.sap.cx.boosters.easytype.persistence.data.PersistenceType;
+import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
+import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.core.model.type.AttributeDescriptorModel;
+import de.hybris.platform.core.model.type.ComposedTypeModel;
+import de.hybris.platform.core.model.type.TypeModel;
+import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
+import de.hybris.platform.servicelayer.i18n.CommonI18NService;
+import de.hybris.platform.servicelayer.model.ModelService;
+import de.hybris.platform.servicelayer.type.TypeService;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
+
+
+import static org.junit.Assert.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/**
+ * Unit tests for {@link EasyItemTypeServiceImpl}.
+ * <p>
+ * Focuses on the pieces of logic that can be covered without a running platform tenant:
+ * <ul>
+ *   <li>{@code createOrUpdate} — new item-type path (supertype defaulting, extensionName, registry call)</li>
+ *   <li>{@code createOrUpdate} — existing item-type path (no-create guard)</li>
+ *   <li>{@code setPersistenceInfoForAttribute} — property vs. dynamic dispatch + unsupported type guard</li>
+ *   <li>{@code setModifiers} — verifies the fixed autocreate/generate behavior (bug fix regression test)</li>
+ * </ul>
+ * Note: DDL generation, column creation, and the {@code NotFoundException / CannotCompileException}
+ * paths require a running platform and are covered by the integration tests.
+ * </p>
+ */
+@UnitTest
+@RunWith(MockitoJUnitRunner.class)
+public class EasyItemTypeServiceImplTest {
+
+    private static final String ITEM_CODE = "EasyProduct";
+    private static final String ITEM_CODE_WITH_SUPERTYPE = "EasyOrder";
+    private static final String QUALIFIER = "customAttr";
+    private static final String QUALIFIER_DYNAMIC = "computedAttr";
+    private static final String TYPE_STRING = "java.lang.String";
+    private static final String TYPE_INTEGER = "java.lang.Integer";
+
+    @Mock
+    private TypeService typeService;
+
+    @Mock
+    private ModelService modelService;
+
+    @Mock
+    private CommonI18NService commonI18NService;
+
+    @Mock
+    private EasyTypesRegistry easyTypesRegistry;
+
+    @Mock
+    private EasyTypePersistenceService easyTypePersistenceService;
+
+    @Mock
+    private EasyPersistenceUtil easyPersistenceUtil;
+
+    @Mock
+    private EasySQLGenerator easySQLGenerator;
+
+    @InjectMocks
+    private EasyItemTypeServiceImpl service;
+
+    @Before
+    public void setUp() throws Exception {
+        MockitoAnnotations.openMocks(this).close();
+    }
+
+    @Test
+    public void createOrUpdate_newItemType_shouldCreateAndSaveModel() {
+        when(typeService.getComposedTypeForCode(ITEM_CODE))
+                .thenThrow(new UnknownIdentifierException("not found"));
+        when(typeService.getComposedTypeForCode(EasytypeConstants.GENERIC_ITEM))
+                .thenReturn(mock(ComposedTypeModel.class));
+
+        ComposedTypeModel newModel = mock(ComposedTypeModel.class);
+        when(modelService.create(ComposedTypeModel.class)).thenReturn(newModel);
+
+        when(easyTypePersistenceService.getDeploymentTypeCode(ITEM_CODE)).thenReturn((short) 14001);
+
+        ItemType itemType = buildItemType(ITEM_CODE, null);
+
+
+        service.createOrUpdate(itemType);
+
+        verify(newModel).setCode(ITEM_CODE);
+        verify(newModel).setExtensionName("easytype");
+        verify(modelService).save(newModel);
+        verify(easyTypesRegistry).registerEasyType(ITEM_CODE);
+    }
+
+    @Test
+    public void createOrUpdate_newItemType_withExplicitSuperType_shouldUseThatSuperType() {
+        String superTypeCode = "Product";
+        when(typeService.getComposedTypeForCode(ITEM_CODE_WITH_SUPERTYPE))
+                .thenThrow(new UnknownIdentifierException("not found"));
+
+        ComposedTypeModel superTypeModel = mock(ComposedTypeModel.class);
+        when(typeService.getComposedTypeForCode(superTypeCode)).thenReturn(superTypeModel);
+
+        ComposedTypeModel newModel = mock(ComposedTypeModel.class);
+        when(modelService.create(ComposedTypeModel.class)).thenReturn(newModel);
+
+        ItemType itemType = buildItemType(ITEM_CODE_WITH_SUPERTYPE, superTypeCode);
+        itemType.setDeployment(null); // no deployment for subtype
+
+        service.createOrUpdate(itemType);
+
+        verify(newModel).setSuperType(superTypeModel);
+        // No DDL creation for non-GenericItem subtypes
+        verify(easyTypePersistenceService, never()).getDeploymentTypeCode(anyString());
+    }
+
+    // -----------------------------------------------------------------------
+    // setModifiers bug-fix regression: autocreate and generate should ALWAYS be true
+    // -----------------------------------------------------------------------
+
+    @Test
+    public void createAttribute_readOnlyAttribute_shouldStillSetAutocreateAndGenerateTrue() {
+        // Arrange — an attribute with write=false (read-only)
+        when(typeService.getAttributeDescriptor(ITEM_CODE, QUALIFIER))
+                .thenThrow(new UnknownIdentifierException("not found"));
+
+        ComposedTypeModel enclosingType = mock(ComposedTypeModel.class);
+        when(typeService.getComposedTypeForCode(ITEM_CODE)).thenReturn(enclosingType);
+
+        TypeModel attrTypeModel = mock(TypeModel.class);
+        when(typeService.getTypeForCode("java.lang.String")).thenReturn(attrTypeModel);
+
+        AttributeDescriptorModel descriptorModel = mock(AttributeDescriptorModel.class);
+        when(modelService.create(AttributeDescriptorModel.class)).thenReturn(descriptorModel);
+
+        AttributeType attribute = buildAttribute(QUALIFIER, TYPE_STRING, false /* write=false */);
+
+        java.util.List<org.apache.ddlutils.model.Column> columns = new java.util.ArrayList<>();
+        java.util.List<org.apache.ddlutils.model.Column> localizedColumns = new java.util.ArrayList<>();
+
+        service.createAttribute(ITEM_CODE, attribute, columns, localizedColumns);
+
+        // Even though write=false, autocreate and generate must be true (column creation independent of writability)
+        verify(descriptorModel).setAutocreate(true);
+        verify(descriptorModel).setGenerate(true);
+        verify(descriptorModel).setWritable(false);
+    }
+
+    @Test
+    public void createAttribute_writableAttribute_shouldAlsoSetAutocreateAndGenerateTrue() {
+        when(typeService.getAttributeDescriptor(ITEM_CODE, QUALIFIER))
+                .thenThrow(new UnknownIdentifierException("not found"));
+
+        ComposedTypeModel enclosingType = mock(ComposedTypeModel.class);
+        when(typeService.getComposedTypeForCode(ITEM_CODE)).thenReturn(enclosingType);
+
+        TypeModel attrTypeModel = mock(TypeModel.class);
+        when(typeService.getTypeForCode("java.lang.String")).thenReturn(attrTypeModel);
+
+        AttributeDescriptorModel descriptorModel = mock(AttributeDescriptorModel.class);
+        when(modelService.create(AttributeDescriptorModel.class)).thenReturn(descriptorModel);
+
+        AttributeType attribute = buildAttribute(QUALIFIER, TYPE_STRING, true /* write=true */);
+
+        service.createAttribute(ITEM_CODE, attribute, new java.util.ArrayList<>(), new java.util.ArrayList<>());
+
+        verify(descriptorModel).setAutocreate(true);
+        verify(descriptorModel).setGenerate(true);
+        verify(descriptorModel).setWritable(true);
+    }
+
+    // -----------------------------------------------------------------------
+    // setPersistenceInfoForAttribute — unsupported persistence type should throw
+    // -----------------------------------------------------------------------
+
+    @Test
+    public void createAttribute_unsupportedPersistenceType_shouldThrowUnsupportedOperationException() {
+        when(typeService.getAttributeDescriptor(ITEM_CODE, QUALIFIER))
+                .thenThrow(new UnknownIdentifierException("not found"));
+
+        ComposedTypeModel enclosingType = mock(ComposedTypeModel.class);
+        when(typeService.getComposedTypeForCode(ITEM_CODE)).thenReturn(enclosingType);
+
+        TypeModel attrTypeModel = mock(TypeModel.class);
+        when(typeService.getTypeForCode(TYPE_STRING)).thenReturn(attrTypeModel);
+
+        when(modelService.create(AttributeDescriptorModel.class))
+                .thenReturn(mock(AttributeDescriptorModel.class));
+
+        AttributeType attribute = buildAttribute(QUALIFIER, TYPE_STRING, true);
+        PersistenceType persistenceType = new PersistenceType();
+        persistenceType.setType("unsupportedType");
+        attribute.setPersistence(persistenceType);
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> service.createAttribute(ITEM_CODE, attribute, new java.util.ArrayList<>(), new java.util.ArrayList<>()));
+    }
+
+    @Test
+    public void createAttribute_dynamicPersistence_shouldSetAttributeHandler() {
+        when(typeService.getAttributeDescriptor(ITEM_CODE, QUALIFIER_DYNAMIC))
+                .thenThrow(new UnknownIdentifierException("not found"));
+
+        ComposedTypeModel enclosingType = mock(ComposedTypeModel.class);
+        when(typeService.getComposedTypeForCode(ITEM_CODE)).thenReturn(enclosingType);
+
+        TypeModel attrTypeModel = mock(TypeModel.class);
+        when(typeService.getTypeForCode(TYPE_INTEGER)).thenReturn(attrTypeModel);
+
+        AttributeDescriptorModel descriptorModel = mock(AttributeDescriptorModel.class);
+        when(modelService.create(AttributeDescriptorModel.class)).thenReturn(descriptorModel);
+
+        AttributeType attribute = buildAttribute(QUALIFIER_DYNAMIC, TYPE_INTEGER, true);
+        PersistenceType persistenceType = new PersistenceType();
+        persistenceType.setType("dynamic");
+        persistenceType.setAttributeHandler("myCustomAttributeHandler");
+        attribute.setPersistence(persistenceType);
+
+        service.createAttribute(ITEM_CODE, attribute, new java.util.ArrayList<>(), new java.util.ArrayList<>());
+
+        verify(descriptorModel).setProperty(false);
+        verify(descriptorModel).setAttributeHandler("myCustomAttributeHandler");
+    }
+
+    // -----------------------------------------------------------------------
+    // Helpers
+    // -----------------------------------------------------------------------
+
+    private static ItemType buildItemType(final String code, final String superType) {
+        ItemType itemType = new ItemType();
+        itemType.setCode(code);
+        itemType.setSuperType(superType);
+        itemType.setAutocreate(true);
+        itemType.setGenerate(true);
+
+        if (superType == null) {
+            // default deployment for GenericItem-based types
+            com.sap.cx.boosters.easytype.persistence.data.DeploymentType deployment =
+                    new com.sap.cx.boosters.easytype.persistence.data.DeploymentType();
+            deployment.setTable("easyproducts");
+            itemType.setDeployment(deployment);
+        }
+        return itemType;
+    }
+
+    private static AttributeType buildAttribute(final String qualifier, final String type, final boolean writable) {
+        AttributeType attribute = new AttributeType();
+        attribute.setQualifier(qualifier);
+        attribute.setType(type);
+
+        ModifiersType modifiers = new ModifiersType();
+        modifiers.setWrite(writable);
+        modifiers.setRead(true);
+        modifiers.setOptional(true);
+        modifiers.setUnique(false);
+        modifiers.setInitial(false);
+        attribute.setModifiers(modifiers);
+
+        // default persistence = property
+        PersistenceType persistenceType = new PersistenceType();
+        persistenceType.setType(EasytypeConstants.PERSISTENCE_TYPE_PROPERTY);
+        attribute.setPersistence(persistenceType);
+
+        return attribute;
+    }
+}
+

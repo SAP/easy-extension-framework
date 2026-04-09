@@ -45,6 +45,12 @@ public class EasyRestInterceptor implements HandlerInterceptor {
         if (request.getRequestURI().contains("/easy/")) {
 
             final EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
+            if (easyrest == null) {
+                // The validator filter should already have blocked this; defensive check
+                response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
+                response.getWriter().write("Service not found");
+                return false;
+            }
 
             final EasyRestContext ctx = buildContext(
                     easyRestRequestHandler.getPath(),
@@ -82,17 +88,27 @@ public class EasyRestInterceptor implements HandlerInterceptor {
         ctx.setPath(path);
 
         Map<String, String> myParameters = new HashMap<>();
-        for (Map.Entry<String, String[]> parameter : parameters.entrySet()) {
-            myParameters.put(parameter.getKey(), parameter.getValue()[0]);
+        if (parameters != null) {
+            for (Map.Entry<String, String[]> parameter : parameters.entrySet()) {
+                String[] values = parameter.getValue();
+                if (values != null && values.length > 0) {
+                    myParameters.put(parameter.getKey(), values[0]);
+                }
+            }
         }
         ctx.setParameters(myParameters);
 
         ctx.setParametersValues(parameters);
         ctx.setPathParameters(pathParameters);
 
-        if (body != null && easyrest.getFormat() == RequestDataFormat.JSON) {
-            var jsonSlurper = new JsonSlurper();
-            ctx.setBody(jsonSlurper.parseText(body));
+        if (body != null) {
+            if (easyrest.getFormat() == RequestDataFormat.JSON) {
+                var jsonSlurper = new JsonSlurper();
+                ctx.setBody(jsonSlurper.parseText(body));
+            } else {
+                // For XML, FORM, MULTIPART or unspecified formats, pass body as-is
+                ctx.setBody(body);
+            }
         }
 
         ctx.setRequestHeaders(requestHeaders);

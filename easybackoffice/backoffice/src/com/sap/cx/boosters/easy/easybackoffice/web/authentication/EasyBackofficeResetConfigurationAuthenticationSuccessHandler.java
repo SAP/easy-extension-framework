@@ -21,7 +21,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.session.web.http.CookieSerializer;
 import org.springframework.session.web.http.DefaultCookieSerializer;
@@ -36,7 +37,7 @@ import com.sap.cx.boosters.easy.core.auth.jwt.EasyLoginService;
  */
 public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extends ResetConfigurationAuthenticationSuccessHandler {
 
-    private static final Logger LOG = Logger.getLogger(EasyBackofficeResetConfigurationAuthenticationSuccessHandler.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EasyBackofficeResetConfigurationAuthenticationSuccessHandler.class);
 
     @Resource
     private SessionService sessionService;
@@ -52,18 +53,16 @@ public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extend
 
     @Override
     public void onAuthenticationSuccess(final HttpServletRequest request, final HttpServletResponse response, final Authentication authentication) throws ServletException, IOException {
+        // Create a JWT for the logged in backoffice user
+        final EasyJwt jwt = easyLoginService.generateEasyJwt(getUserClaims());
+        LOG.debug("JWT created for backoffice user, setting cookie.");
+        jwtCookieSerializer.writeCookieValue(new CookieSerializer.CookieValue(request, response, jwt.getToken()));
+        LOG.debug("JWT cookie set successfully.");
 
-		 // Create a JWT or the logged in backoffice user
-		 final EasyJwt jwt = easyLoginService.generateEasyJwt(getUserClaims());
-		 LOG.info("Jwt created ");
-		 LOG.info("Before Setting Cookie");
-		 jwtCookieSerializer.writeCookieValue(new CookieSerializer.CookieValue(request, response, jwt.getToken()));
-		 LOG.info("After Setting Cookie");
+        // Unless same domains are used and cookies can be shared, will have to rely on storing the jwt token in the session context
+        sessionService.setAttribute("jwtToken-backoffice", jwt.getToken());
 
-		 // Unless same domains are used and cookies can be shared, will have to rely on storing the jwt token in the session context
-		 sessionService.setAttribute("jwtToken-backoffice", jwt.getToken());
-
-		 super.onAuthenticationSuccess(request, response, authentication);
+        super.onAuthenticationSuccess(request, response, authentication);
     }
 
     /**

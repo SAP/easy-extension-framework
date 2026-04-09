@@ -1,7 +1,6 @@
 package com.sap.cx.boosters.easyrest.occ.mapping.impl;
 
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import de.hybris.platform.servicelayer.config.impl.DefaultConfigurationService;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.webservicescommons.mapping.impl.DefaultFieldSetBuilder;
 import org.slf4j.Logger;
@@ -34,7 +33,7 @@ public class EasyFieldSetBuilder extends DefaultFieldSetBuilder {
         }
     }
 
-    public void setConfigurationService(DefaultConfigurationService configurationService) {
+    public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 }
