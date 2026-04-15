@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.StringReader;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
 
 public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersistentEasyType, M extends TypeModel> extends AbstractEasyTypeService<T, M> {
 
@@ -49,9 +50,17 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
     /**
      * Accumulates all attributes that have been contributed by easy extensions for each type code.
      * Keyed by type code → (qualifier → AttributeType).  Using a qualifier-keyed inner map ensures
-     * that re-installations of the same easy extension replace (rather than duplicate) its attributes.
+     * that re-installations of the same easy extension replace (rather than duplicate) its attribute definitions.
      */
     private final Map<String, Map<String, AttributeType>> accumulatedAttributes = new HashMap<>();
+
+    /**
+     * Monotonically increasing counter used to generate unique dynamic class names.
+     * Using a counter instead of {@code System.currentTimeMillis()} prevents duplicate-class-definition
+     * errors that can occur when two consecutive calls happen within the same millisecond (common in
+     * fast test runs where multiple easy extensions update the same platform type in rapid succession).
+     */
+    private static final AtomicLong CLASS_NAME_COUNTER = new AtomicLong(0);
 
     Class<? extends AbstractItemModel> getInitialClassModel(String type) {
         // Check the cache first, but only trust it if the cached value is not a dynamically-
@@ -210,16 +219,16 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
         }
 
         var newModelCtClass = classPool.makeClass(
-                String.format("%s_%d", initialModelClass.getName(), System.currentTimeMillis()),
+                String.format("%s_%d", initialModelClass.getName(), CLASS_NAME_COUNTER.incrementAndGet()),
                 baseCtClass);
 
         // Generate a constructor matching the SAP Commerce ItemModelContext convention so that
         // EasyTypeItemModelConverter.createModelInstance() can instantiate the class via
         // getDeclaredConstructor(ItemModelContext.class) instead of falling back to the default.
-        // Avoid embedding the generated class name (which ends in a timestamp) in the Javassist
-        // source string: Javassist's parser misreads the trailing digits as a numeric literal,
-        // causing a CannotCompileException ("syntax error near '&lt;timestamp&gt;(final …'").
-        // Instead, use the parameter/body overload so no class name appears in the source.
+        // Avoid embedding the generated class name (which ends in a counter suffix) in the Javassist
+        // source string: Javassist's parser misreads trailing digits as a numeric literal,
+        // causing a CannotCompileException. Use the parameter/body overload so no class name
+        // appears in the source.
         final String itemModelContextClassName = "de.hybris.platform.servicelayer.model.ItemModelContext";
         var ctxClass = classPool.get(itemModelContextClassName);
         var constructor = CtNewConstructor.make(

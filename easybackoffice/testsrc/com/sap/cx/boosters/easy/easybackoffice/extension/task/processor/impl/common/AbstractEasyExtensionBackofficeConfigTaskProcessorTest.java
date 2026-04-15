@@ -10,20 +10,24 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.easybackoffice.extension.task.utils.BackofficeEasyExtensionTaskUtil;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.event.EventService;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
-import static org.mockito.MockitoAnnotations.openMocks;
 
 /**
  * Unit tests for {@link AbstractEasyExtensionBackofficeConfigTaskProcessor}.
  */
 @UnitTest
-public class AbstractEasyExtensionBackofficeConfigTaskProcessorTest {
+@ExtendWith(MockitoExtension.class)
+@DisplayName("AbstractEasyExtensionBackofficeConfigTaskProcessor Unit Tests")
+class AbstractEasyExtensionBackofficeConfigTaskProcessorTest {
 
     /** Minimal concrete subclass for testing the abstract class. */
     private static class TestableProcessor extends AbstractEasyExtensionBackofficeConfigTaskProcessor {
@@ -46,23 +50,22 @@ public class AbstractEasyExtensionBackofficeConfigTaskProcessorTest {
     @Mock
     private EasyLogger easyLogger;
 
-    @Before
-    public void setUp() throws Exception {
-        openMocks(this).close();
+    @BeforeEach
+    void setUp() {
         processor = new TestableProcessor();
         processor.setBackofficeEasyExtensionTaskUtil(backofficeEasyExtensionTaskUtil);
         processor.setEventService(eventService);
         processor.setEasyLogger(easyLogger);
     }
 
-
     @Test
-    public void testProcessTask_skipsBackofficeProcessing_whenBackofficeNotAvailable() {
+    @DisplayName("processTask() should skip backoffice processing and log when backoffice is not available")
+    void testProcessTask_skipsBackofficeProcessing_whenBackofficeNotAvailable() {
         // given
         when(backofficeEasyExtensionTaskUtil.isBackofficeContextAvailable()).thenReturn(false);
 
-        EasyExtensionTaskModel task = mock(EasyExtensionTaskModel.class);
-        EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
+        final EasyExtensionTaskModel task = mock(EasyExtensionTaskModel.class);
+        final EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
         doReturn(localEvent).when(task).getLocalEvent();
         doReturn(EasyExtensionTaskType.BACKOFFICECONFIGUPDATE).when(task).getType();
 
@@ -70,26 +73,42 @@ public class AbstractEasyExtensionBackofficeConfigTaskProcessorTest {
         processor.processTask(task);
 
         // then - processTaskForBackoffice should NOT be called
-        assertFalse("processTaskForBackoffice should not be called when backoffice is unavailable",
-                processor.processForBackofficeCalled);
+        assertFalse(processor.processForBackofficeCalled,
+                "processTaskForBackoffice should not be called when backoffice is unavailable");
         verify(easyLogger).logMessage(eq(localEvent), any(), contains("Backoffice is disabled"));
     }
 
     @Test
-    public void testProcessTask_invokesBackofficeProcessing_whenBackofficeAvailable() {
+    @DisplayName("processTask() should invoke backoffice processing when backoffice is available")
+    void testProcessTask_invokesBackofficeProcessing_whenBackofficeAvailable() {
+        // given
         when(backofficeEasyExtensionTaskUtil.isBackofficeContextAvailable()).thenReturn(true);
 
-        EasyExtensionTaskModel task = mock(EasyExtensionTaskModel.class);
-        EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
+        final EasyExtensionTaskModel task = mock(EasyExtensionTaskModel.class);
+
+        // when
+        processor.processTask(task);
+
+        // then - processTaskForBackoffice should be called
+        assertTrue(processor.processForBackofficeCalled,
+                "processTaskForBackoffice should be called when backoffice is available");
+    }
+
+    @Test
+    @DisplayName("processTask() should not publish any events when backoffice is not available")
+    void testProcessTask_doesNotPublishEvent_whenBackofficeNotAvailable() {
+        // given
+        when(backofficeEasyExtensionTaskUtil.isBackofficeContextAvailable()).thenReturn(false);
+
+        final EasyExtensionTaskModel task = mock(EasyExtensionTaskModel.class);
+        final EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
         doReturn(localEvent).when(task).getLocalEvent();
         doReturn(EasyExtensionTaskType.BACKOFFICECONFIGUPDATE).when(task).getType();
 
         // when
         processor.processTask(task);
 
-        // then - processTaskForBackoffice should be called
-        assertTrue("processTaskForBackoffice should be called when backoffice is available",
-                processor.processForBackofficeCalled);
+        // then
+        verifyNoInteractions(eventService);
     }
 }
-

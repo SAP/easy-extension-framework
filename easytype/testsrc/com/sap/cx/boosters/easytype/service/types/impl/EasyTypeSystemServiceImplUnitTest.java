@@ -11,38 +11,33 @@ import com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig;
 import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
 import com.sap.cx.boosters.easytype.relations.data.Relation;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
-import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
 import de.hybris.platform.core.model.type.CollectionTypeModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.core.model.type.MapTypeModel;
 import de.hybris.platform.core.model.type.RelationMetaTypeModel;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Set;
 
-import static org.easymock.EasyMock.mock;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.MockitoAnnotations.openMocks;
+import static org.mockito.Mockito.*;
 
 @UnitTest
+@ExtendWith(MockitoExtension.class)
 public class EasyTypeSystemServiceImplUnitTest {
 
     @InjectMocks
-    private EasyTypeSystemService easyTypeSystemService;
+    private EasyTypeSystemServiceImpl easyTypeSystemService;
 
     @Mock
     private EasyTypeService<EnumType, EnumerationMetaTypeModel> easyEnumService;
@@ -59,19 +54,8 @@ public class EasyTypeSystemServiceImplUnitTest {
     @Mock
     private EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService;
 
-    @Before
-    public void setUp() throws Exception {
-        easyTypeSystemService = new EasyTypeSystemServiceImpl();
-        openMocks(this).close();
-        doReturn(mock(EnumerationMetaTypeModel.class)).when(easyEnumService).createOrUpdate(any());
-        doReturn(mock(CollectionTypeModel.class)).when(easyCollectionService).createOrUpdate(any());
-        doReturn(mock(ComposedTypeModel.class)).when(easyItemTypeService).createOrUpdate(any());
-        doReturn(mock(MapTypeModel.class)).when(easyMapTypeService).createOrUpdate(any());
-        doReturn(mock(RelationMetaTypeModel.class)).when(easyRelationsService).createOrUpdate(any());
-    }
-
     @Test
-    public void getDefinition_ItemType() throws IOException {
+    void getDefinition_ItemType() throws IOException {
         String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_ItemType.json")).getPath();
         assertNotNull(path);
         EasyTypeDefinition definition = easyTypeSystemService.getDefinition(Path.of(path));
@@ -105,14 +89,14 @@ public class EasyTypeSystemServiceImplUnitTest {
 
         ModifiersType modifiers = attribute.getModifiers();
         assertNotNull(modifiers);
-        assertEquals(true, modifiers.getWrite());
-        assertEquals(false, modifiers.getUnique());
-        assertEquals(false, modifiers.getInitial());
-        assertEquals(true, modifiers.getOptional());
+        assertTrue(modifiers.getWrite());
+        assertFalse(modifiers.getUnique());
+        assertFalse(modifiers.getInitial());
+        assertTrue(modifiers.getOptional());
     }
 
     @Test
-    public void getDefinition_NoContent() throws IOException {
+    void getDefinition_NoContent() throws IOException {
         String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_NoContent.json")).getPath();
         assertNotNull(path);
         EasyTypeDefinition definition = easyTypeSystemService.getDefinition(Path.of(path));
@@ -122,7 +106,7 @@ public class EasyTypeSystemServiceImplUnitTest {
     }
 
     @Test
-    public void getDefinition_EmptyItemTypesList() throws IOException {
+    void getDefinition_EmptyItemTypesList() throws IOException {
         String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_EmptyItemTypesList.json")).getPath();
         assertNotNull(path);
         EasyTypeDefinition definition = easyTypeSystemService.getDefinition(Path.of(path));
@@ -132,7 +116,7 @@ public class EasyTypeSystemServiceImplUnitTest {
     }
 
     @Test
-    public void getDefinition_EmptyEasyTypes() throws IOException {
+    void getDefinition_EmptyEasyTypes() throws IOException {
         String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_EmptyEasyTypes.json")).getPath();
         assertNotNull(path);
         EasyTypeDefinition definition = easyTypeSystemService.getDefinition(Path.of(path));
@@ -155,7 +139,7 @@ public class EasyTypeSystemServiceImplUnitTest {
     }
 
     @Test
-    public void getDefinition_Collection() throws IOException {
+    void getDefinition_Collection() throws IOException {
         String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_Collection.json")).getPath();
         assertNotNull(path);
         EasyTypeDefinition definition = easyTypeSystemService.getDefinition(Path.of(path));
@@ -190,12 +174,14 @@ public class EasyTypeSystemServiceImplUnitTest {
     }
 
     // -----------------------------------------------------------------------
-    // createOrUpdateEasyTypes — delegate path and error-swallowing behaviour
+    // createOrUpdateEasyTypes — delegate path and error-swallowing behavior
     // -----------------------------------------------------------------------
 
     @Test
-    public void createOrUpdateEasyTypes_shouldDelegateToAllServiceTypes() throws Exception {
+    void createOrUpdateEasyTypes_shouldDelegateToAllServiceTypes() throws Exception {
         String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_ItemType.json")).getPath();
+
+        doReturn(mock(ComposedTypeModel.class)).when(easyItemTypeService).createOrUpdate(any());
 
         easyTypeSystemService.createOrUpdateEasyTypes(Path.of(path));
 
@@ -209,7 +195,7 @@ public class EasyTypeSystemServiceImplUnitTest {
     }
 
     @Test
-    public void createOrUpdateEasyTypes_whenServiceThrows_shouldNotPropagateException() throws Exception {
+    void createOrUpdateEasyTypes_whenServiceThrows_shouldNotPropagateException() throws Exception {
         String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_ItemType.json")).getPath();
 
         // Simulate a failure inside the item type service
@@ -222,7 +208,7 @@ public class EasyTypeSystemServiceImplUnitTest {
     }
 
     @Test
-    public void createOrUpdateEasyTypes_emptyDefinition_shouldNotCallAnyService() throws Exception {
+    void createOrUpdateEasyTypes_emptyDefinition_shouldNotCallAnyService() throws Exception {
         String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_EmptyEasyTypes.json")).getPath();
 
         easyTypeSystemService.createOrUpdateEasyTypes(Path.of(path));

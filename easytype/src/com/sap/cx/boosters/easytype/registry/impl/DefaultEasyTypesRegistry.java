@@ -9,9 +9,7 @@ import com.sap.cx.boosters.easytype.model.converter.EasyTypeItemModelConverter;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.HybrisEnumValue;
 import de.hybris.platform.core.model.ItemModel;
-import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.directpersistence.selfhealing.SelfHealingService;
-import de.hybris.platform.regioncache.ConcurrentHashSet;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.i18n.I18NService;
@@ -32,7 +30,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -70,7 +67,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     private EasyClassesRegistry easyClassesRegistry;
 
-    private Map<String,String> groovyModelClassRegistry = new HashMap<>();
+    private final Map<String,String> groovyModelClassRegistry = new HashMap<>();
 
     @Override
     public Class<?> loadClass(String type, final ClassLoader loader) {
@@ -127,7 +124,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
                 configurationService.getConfiguration().setProperty(String.format(MODEL_CLASS_CAN_HANDLE_PROPERTY, modelClassNameString), TRUE);
                 ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, converter);
             } else {
-                LOG.warn("Model class is not defined for the easy type '{}'. Existing or parent's model class will be used", type);
+                LOG.warn("Unable to load model class defined for the easy type '{}'. Existing or parent's model class will be used", type);
             }
 
         }
@@ -135,6 +132,19 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
         easyTypes.put(type,modelClassNameString);
         LOG.info("Registered the easy type '{}'", type);
 
+    }
+
+    /**
+     * Unregister easy type.
+     *
+     * @param type the type
+     */
+    @Override
+    public void unregisterEasyType(String type) {
+        LOG.info("Unregistering the easy type '{}'", type);
+        converterRegistry.removeModelConverterBySourceType(type);
+        easyTypes.remove(type);
+        LOG.info("Unregistered the easy type '{}'", type);
     }
 
     @Override
@@ -148,6 +158,11 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     @Override
     public void registerGroovyModelClass(String type, String modelClassName) {
         groovyModelClassRegistry.put(type,modelClassName);
+    }
+
+    @Override
+    public void unregisterGroovyModelClass(String type) {
+        groovyModelClassRegistry.remove(type);
     }
 
     @Override

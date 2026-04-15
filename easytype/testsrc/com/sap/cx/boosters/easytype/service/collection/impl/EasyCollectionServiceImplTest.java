@@ -5,7 +5,6 @@ package com.sap.cx.boosters.easytype.service.collection.impl;
 
 import com.sap.cx.boosters.easytype.collections.data.Collection;
 import com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig;
-import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.enums.TypeOfCollectionEnum;
 import de.hybris.platform.core.model.type.CollectionTypeModel;
@@ -14,22 +13,18 @@ import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Locale;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for {@link EasyCollectionServiceImpl}.
@@ -43,7 +38,7 @@ import static org.mockito.Mockito.when;
  * </p>
  */
 @UnitTest
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class EasyCollectionServiceImplTest {
 
     private static final String COLLECTION_CODE = "SetOfProducts";
@@ -63,25 +58,11 @@ public class EasyCollectionServiceImplTest {
     @Mock
     private CommonI18NService commonI18NService;
 
-    // easyTypesRegistry is part of AbstractEasyTypeService and injected by Mockito's @InjectMocks
-    @Mock
-    @SuppressWarnings("unused")
-    private EasyTypesRegistry easyTypesRegistry;
-
     @InjectMocks
     private EasyCollectionServiceImpl service;
 
-    @Before
-    public void setUp() {
-        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(Locale.ENGLISH);
-    }
-
-    // -----------------------------------------------------------------------
-    // Already existing collection
-    // -----------------------------------------------------------------------
-
     @Test
-    public void createOrUpdate_existingCollection_shouldReturnExistingModel() {
+    void createOrUpdate_existingCollection_shouldReturnExistingModel() {
         CollectionTypeModel existingModel = mock(CollectionTypeModel.class);
         when(typeService.getTypeForCode(COLLECTION_CODE)).thenReturn(existingModel);
 
@@ -94,12 +75,9 @@ public class EasyCollectionServiceImplTest {
         verify(modelService, never()).create(CollectionTypeModel.class);
     }
 
-    // -----------------------------------------------------------------------
-    // New collection creation
-    // -----------------------------------------------------------------------
-
     @Test
-    public void createOrUpdate_newCollection_shouldCreateAndSaveModel() {
+    void createOrUpdate_newCollection_shouldCreateAndSaveModel() {
+        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(Locale.ENGLISH);
         when(typeService.getTypeForCode(COLLECTION_CODE))
                 .thenThrow(new UnknownIdentifierException("not found"));
 
@@ -124,7 +102,8 @@ public class EasyCollectionServiceImplTest {
     }
 
     @Test
-    public void createOrUpdate_newCollection_listType_shouldSetCorrectEnum() {
+    void createOrUpdate_newCollection_listType_shouldSetCorrectEnum() {
+        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(Locale.ENGLISH);
         when(typeService.getTypeForCode(COLLECTION_CODE_LIST))
                 .thenThrow(new UnknownIdentifierException("not found"));
 
@@ -142,7 +121,8 @@ public class EasyCollectionServiceImplTest {
     }
 
     @Test
-    public void createOrUpdate_newCollection_collectionType_shouldSetCorrectEnum() {
+    void createOrUpdate_newCollection_collectionType_shouldSetCorrectEnum() {
+        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(Locale.ENGLISH);
         when(typeService.getTypeForCode(COLLECTION_CODE_COLL))
                 .thenThrow(new UnknownIdentifierException("not found"));
 
@@ -158,10 +138,6 @@ public class EasyCollectionServiceImplTest {
 
         verify(newModel).setTypeOfCollection(TypeOfCollectionEnum.COLLECTION);
     }
-
-    // -----------------------------------------------------------------------
-    // Helpers
-    // -----------------------------------------------------------------------
 
     private static Collection buildCollection(String code, String elementType, String typeOfCollection) {
         Collection collection = new Collection();

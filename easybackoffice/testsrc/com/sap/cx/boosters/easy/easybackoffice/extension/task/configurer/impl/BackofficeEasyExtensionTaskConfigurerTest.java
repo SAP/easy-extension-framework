@@ -11,21 +11,24 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.easybackoffice.extension.task.utils.BackofficeEasyExtensionTaskUtil;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.MockitoAnnotations.openMocks;
 
 /**
  * Unit tests for {@link BackofficeEasyExtensionTaskConfigurer}.
  */
 @UnitTest
-public class BackofficeEasyExtensionTaskConfigurerTest {
+@ExtendWith(MockitoExtension.class)
+@DisplayName("BackofficeEasyExtensionTaskConfigurer Unit Tests")
+class BackofficeEasyExtensionTaskConfigurerTest {
 
     @InjectMocks
     private BackofficeEasyExtensionTaskConfigurer configurer;
@@ -36,33 +39,33 @@ public class BackofficeEasyExtensionTaskConfigurerTest {
     @Mock
     private ModelService modelService;
 
-    @Before
-    public void setUp() throws Exception {
-        openMocks(this).close();
-        doReturn(mock(EasyExtensionTaskModel.class)).when(modelService).create(EasyExtensionTaskModel.class);
-    }
-
     @Test
-    public void testConfigureThrowsWhenBackofficeIsDisabled() {
+    @DisplayName("configure() should throw EasyExtensionTaskConfigurationException when backoffice is disabled")
+    void testConfigureThrowsWhenBackofficeIsDisabled() {
         // given - backoffice is disabled on this node
         doReturn(false).when(backofficeEasyExtensionTaskUtil).isBackofficeContextAvailable();
 
-        EasyLocalEventModel event = mock(EasyLocalEventModel.class);
+        final EasyLocalEventModel event = mock(EasyLocalEventModel.class);
 
-        // when - should throw before delegating to super
-        assertThrows(EasyExtensionTaskConfigurationException.class, () -> configurer.configure(event));
+        // when / then - should throw before delegating to super
+        assertThrows(EasyExtensionTaskConfigurationException.class,
+                () -> configurer.configure(event),
+                "Expected EasyExtensionTaskConfigurationException when backoffice context is unavailable");
     }
 
     @Test
-    public void testConfigure() throws EasyExtensionTaskConfigurationException {
+    @DisplayName("configure() should succeed and delegate to super when backoffice is available")
+    void testConfigureSucceedsWhenBackofficeIsAvailable() throws EasyExtensionTaskConfigurationException {
         // given - backoffice is available
         doReturn(true).when(backofficeEasyExtensionTaskUtil).isBackofficeContextAvailable();
+        doReturn(mock(EasyExtensionTaskModel.class)).when(modelService).create(EasyExtensionTaskModel.class);
 
-        EasyLocalEventModel event = mock(EasyLocalEventModel.class);
-        EasyEventModel globalEvent = mock(EasyEventModel.class);
+        final EasyLocalEventModel event = mock(EasyLocalEventModel.class);
+        final EasyEventModel globalEvent = mock(EasyEventModel.class);
         doReturn(globalEvent).when(event).getGlobalEvent();
         doReturn(mock(EasyRepositoryModel.class)).when(globalEvent).getRepository();
 
-            configurer.configure(event);
+        // when / then - should not throw
+        configurer.configure(event);
     }
 }

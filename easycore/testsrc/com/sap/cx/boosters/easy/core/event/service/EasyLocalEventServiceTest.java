@@ -7,23 +7,28 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.exceptions.ModelCreationException;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Date;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
-public class EasyLocalEventServiceTest {
+@ExtendWith(MockitoExtension.class)
+@DisplayName("DefaultEasyLocalEventService Tests")
+class EasyLocalEventServiceTest {
 
     @InjectMocks
-    private EasyLocalEventService easyLocalEventService;
+    private DefaultEasyLocalEventService easyLocalEventService;
 
     @Mock
     private ModelService modelService;
@@ -31,51 +36,80 @@ public class EasyLocalEventServiceTest {
     @Mock
     private EasyLocalEventConfigurer easyLocalEventConfigurer;
 
-    @Before
-    public void setUp() throws Exception {
-        easyLocalEventService = new DefaultEasyLocalEventService();
-        openMocks(this).close();
-    }
+    // =========================================================================
+    // createEvent — null guard
+    // =========================================================================
 
     @Test
-    public void createEventNullGlobalEvent() {
+    @DisplayName("createEvent(null) throws IllegalArgumentException")
+    void createEventNullGlobalEvent() {
         assertThrows(IllegalArgumentException.class, () -> easyLocalEventService.createEvent(null));
     }
 
+    // =========================================================================
+    // createEvent — exception propagation
+    // Parameterized: configurer (or model creation) throws X → X propagates
+    // =========================================================================
+
+    static Stream<Class<? extends RuntimeException>> configurerExceptions() {
+        return Stream.of(
+                ModelCreationException.class,
+                UnsupportedOperationException.class,
+                IllegalArgumentException.class
+        );
+    }
+
     @Test
-    public void createEventModelCreationError() {
-        EasyEventModel globalEvent = mock(EasyEventModel.class);
+    @DisplayName("createEvent propagates ModelCreationException thrown by modelService.create()")
+    void createEventModelCreationError() {
+        final EasyEventModel globalEvent = mock(EasyEventModel.class);
         doThrow(ModelCreationException.class).when(modelService).create(EasyLocalEventModel.class);
+
         assertThrows(ModelCreationException.class, () -> easyLocalEventService.createEvent(globalEvent));
     }
 
-    @Test
-    public void createEventConfigurationUnsupportedOperation() {
-        EasyEventModel globalEvent = mock(EasyEventModel.class);
-        EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
+    @ParameterizedTest(name = "createEvent propagates {0} thrown by easyLocalEventConfigurer.configure()")
+    @MethodSource("configurerExceptions")
+    @DisplayName("createEvent propagates any RuntimeException thrown by easyLocalEventConfigurer.configure()")
+    void createEventConfigurationExceptionPropagates(final Class<? extends RuntimeException> exceptionType) {
+        final EasyEventModel globalEvent = mock(EasyEventModel.class);
+        final EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
         doReturn(localEvent).when(modelService).create(EasyLocalEventModel.class);
-        doThrow(UnsupportedOperationException.class).when(easyLocalEventConfigurer).configure(localEvent);
-        assertThrows(UnsupportedOperationException.class, () -> easyLocalEventService.createEvent(globalEvent));
+        doThrow(exceptionType).when(easyLocalEventConfigurer).configure(localEvent);
+
+        assertThrows(exceptionType, () -> easyLocalEventService.createEvent(globalEvent));
+
+        // configurer failed — save and refresh on localEvent must NOT have been called
+        verify(modelService, never()).save(localEvent);
+        verify(modelService, never()).refresh(localEvent);
     }
 
-    @Test
-    public void createEventConfigurationIllegalArgument() {
-        EasyEventModel globalEvent = mock(EasyEventModel.class);
-        EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
-        doReturn(localEvent).when(modelService).create(EasyLocalEventModel.class);
-        doThrow(IllegalArgumentException.class).when(easyLocalEventConfigurer).configure(localEvent);
-        assertThrows(IllegalArgumentException.class, () -> easyLocalEventService.createEvent(globalEvent));
-    }
+    // =========================================================================
+    // createEvent — happy path
+    // =========================================================================
 
     @Test
-    public void createEvent() {
-        EasyEventModel globalEvent = mock(EasyEventModel.class);
-        EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
+    @DisplayName("createEvent creates, configures, saves and refreshes the local event, then returns it")
+    void createEvent() {
+        final EasyEventModel globalEvent = mock(EasyEventModel.class);
+        final EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
         doReturn(localEvent).when(modelService).create(EasyLocalEventModel.class);
-        doNothing().when(easyLocalEventConfigurer).configure(localEvent);
-        assertEquals(localEvent, easyLocalEventService.createEvent(globalEvent));
-        verify(localEvent, atMostOnce()).setGlobalEvent(globalEvent);
-        verify(localEvent, atMostOnce()).setStart(any(Date.class));
-        verify(easyLocalEventConfigurer, atMostOnce()).configure(localEvent);
+
+        final EasyLocalEventModel result = easyLocalEventService.createEvent(globalEvent);
+
+        assertEquals(localEvent, result);
+
+        // global event is refreshed first
+        verify(modelService, times(1)).refresh(globalEvent);
+        // local event fields are set
+        verify(localEvent, times(1)).setGlobalEvent(globalEvent);
+        verify(localEvent, times(1)).setStart(any(Date.class));
+        // configurer is called
+        verify(easyLocalEventConfigurer, times(1)).configure(localEvent);
+        // local event is saved then refreshed
+        verify(modelService, times(1)).save(localEvent);
+        verify(modelService, times(1)).refresh(localEvent);
     }
 }
+
+

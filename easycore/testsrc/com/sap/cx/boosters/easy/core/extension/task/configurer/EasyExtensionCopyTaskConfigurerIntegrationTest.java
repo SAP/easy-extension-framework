@@ -3,20 +3,23 @@ package com.sap.cx.boosters.easy.core.extension.task.configurer;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskConfigurationException;
-import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
-import org.junit.Test;
-
 import jakarta.annotation.Resource;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @IntegrationTest
-public class EasyExtensionCopyTaskConfigurerIntegrationTest extends ServicelayerTransactionalTest {
+@DisplayName("EasyExtensionCopyTaskConfigurer Integration Tests")
+class EasyExtensionCopyTaskConfigurerIntegrationTest extends AbstractTaskConfigurerIntegrationTest {
 
     @Resource
     private EasyExtensionTaskConfigurer easyCopyExtensionTaskConfigurer;
@@ -24,84 +27,63 @@ public class EasyExtensionCopyTaskConfigurerIntegrationTest extends Servicelayer
     @Resource
     private ConfigurationService configurationService;
 
-    @Test
-    public void configureForStartup() {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("local");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, true));
-
-        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyCopyExtensionTaskConfigurer.configure(localEvent));
+    static Stream<Arguments> exceptionScenarios() {
+        return Stream.of(
+                Arguments.of("startup event",               "T00001-0", "local",          EasyEventTypeEnum.REINSTALL_EXTENSION, true),
+                Arguments.of("reinstall (not startup)",     "T00001-0", "local",          EasyEventTypeEnum.REINSTALL_EXTENSION, false),
+                Arguments.of("uninstall",                   "T00001-0", "local",          EasyEventTypeEnum.UNINSTALL_EXTENSION,  false),
+                Arguments.of("install on backoffice node",  "T00001-1", "backoffice",     EasyEventTypeEnum.INSTALL_EXTENSION,   false),
+                Arguments.of("install on api node",         "T00001-0", "api",            EasyEventTypeEnum.INSTALL_EXTENSION,   false),
+                Arguments.of("install on accstorefront",    "T00001-2", "accstorefront",  EasyEventTypeEnum.INSTALL_EXTENSION,   false)
+        );
     }
 
-    @Test
-    public void configureForReinstall() {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("local");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, false));
-        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyCopyExtensionTaskConfigurer.configure(localEvent));
+    @ParameterizedTest(name = "configure() throws EasyExtensionTaskConfigurationException for: {0}")
+    @MethodSource("exceptionScenarios")
+    @DisplayName("configure() throws EasyExtensionTaskConfigurationException for unsupported event type / node type combinations")
+    void configure_unsupportedScenario_throwsConfigurationException(
+            final String description,
+            final String eventCode,
+            final String nodeType,
+            final EasyEventTypeEnum eventType,
+            final boolean startup) {
+
+        final EasyLocalEventModel localEvent = buildLocalEvent(eventCode, nodeType, eventType, startup);
+
+        assertThrows(EasyExtensionTaskConfigurationException.class,
+                () -> easyCopyExtensionTaskConfigurer.configure(localEvent),
+                "Expected EasyExtensionTaskConfigurationException for: " + description);
     }
 
-    @Test
-    public void configureForUninstall() {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("local");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.UNINSTALL_EXTENSION, false));
-        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyCopyExtensionTaskConfigurer.configure(localEvent));
+    /**
+     * The node type for the "backgroundProcessing" case is read from live configuration
+     * so the stream is instance-level; the test method handles the config lookup inline.
+     */
+    static Stream<Arguments> successScenarios() {
+        return Stream.of(
+                Arguments.of("install on local node",                "T00001-0", "local",            EasyEventTypeEnum.INSTALL_EXTENSION),
+                Arguments.of("install on backgroundProcessing node", "T00001-3", "USE_CONFIG",        EasyEventTypeEnum.INSTALL_EXTENSION)
+        );
     }
 
-    @Test
-    public void configureForInstallOnLocalNode() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("local");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
-        assertEquals(EasyExtensionTaskType.EXTENSIONCOPY, easyCopyExtensionTaskConfigurer.configure(localEvent).getType());
-    }
+    @ParameterizedTest(name = "configure() returns EXTENSIONCOPY task for: {0}")
+    @MethodSource("successScenarios")
+    @DisplayName("configure() returns a task with type EXTENSIONCOPY for supported install scenarios")
+    void configure_supportedInstallScenario_returnsExtensionCopyTask(
+            final String description,
+            final String eventCode,
+            final String nodeTypePlaceholder,
+            final EasyEventTypeEnum eventType) throws EasyExtensionTaskConfigurationException {
 
-    @Test
-    public void configureForInstallOnBackgroundProcessing() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-3");
-        localEvent.setNodeType(configurationService.getConfiguration().getString("easy.master.nodegroup"));
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
-        assertEquals(EasyExtensionTaskType.EXTENSIONCOPY, easyCopyExtensionTaskConfigurer.configure(localEvent).getType());
-    }
+        // Resolve "USE_CONFIG" placeholder to the live master node group
+        final String nodeType = "USE_CONFIG".equals(nodeTypePlaceholder)
+                ? configurationService.getConfiguration().getString("easy.master.nodegroup")
+                : nodeTypePlaceholder;
 
-    @Test
-    public void configureForInstallOnBackoffice() {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-1");
-        localEvent.setNodeType("backoffice");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
-        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyCopyExtensionTaskConfigurer.configure(localEvent));
-    }
+        final EasyLocalEventModel localEvent = buildLocalEvent(eventCode, nodeType, eventType, false);
 
-    @Test
-    public void configureForInstallOnApi() {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("api");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
-        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyCopyExtensionTaskConfigurer.configure(localEvent));
-    }
-
-    @Test
-    public void configureForAccStorefront() {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-2");
-        localEvent.setNodeType("accstorefront");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
-        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyCopyExtensionTaskConfigurer.configure(localEvent));
-    }
-
-    private EasyEventModel getGlobalEventByType(EasyEventTypeEnum type, boolean startup) {
-        EasyEventModel event = new EasyEventModel();
-        event.setCode("T00001");
-        event.setType(type);
-        event.setStartup(startup);
-        return event;
+        assertEquals(EasyExtensionTaskType.EXTENSIONCOPY,
+                easyCopyExtensionTaskConfigurer.configure(localEvent).getType(),
+                "Expected EXTENSIONCOPY task type for: " + description);
     }
 }

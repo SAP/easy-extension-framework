@@ -9,24 +9,37 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
+import de.hybris.platform.servicelayer.impex.ImportService;
+import de.hybris.platform.servicelayer.impex.impl.ClasspathImpExResource;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import de.hybris.platform.testframework.Transactional;
+import jakarta.annotation.Resource;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 @IntegrationTest
-public class EasyExtensionVersionUpdateTaskProcessorTest extends ServicelayerTransactionalTest {
+@Transactional
+@DisplayName("EasyExtensionVersionUpdateTaskProcessor Integration Tests")
+class EasyExtensionVersionUpdateTaskProcessorTest extends ServicelayerJUnit5BaseTest {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionVersionUpdateTaskProcessorTest.class);
+
+    private static final String IMPEX_SETUP   = "/easycore/test/extension/task/processors/install/versionupdate/easyextensionversionupdatetaskprocessortest.impex";
+    private static final String IMPEX_CLEANUP = "/easycore/test/extension/task/processors/install/versionupdate/easyextensionversionupdatetaskprocessortest-cleanup.impex";
 
     @Resource
     private Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors;
@@ -40,89 +53,112 @@ public class EasyExtensionVersionUpdateTaskProcessorTest extends ServicelayerTra
     @Resource
     private ModelService modelService;
 
-    @Before
-    public void setUp() throws Exception {
-        importCsv("/easycore/test/extension/task/processors/install/versionupdate/easyextensionversionupdatetaskprocessortest-cleanup.impex", "utf-8");
-        importCsv("/easycore/test/extension/task/processors/install/versionupdate/easyextensionversionupdatetaskprocessortest.impex", "utf-8");
+    @Resource
+    private ImportService importService;
+
+    // =========================================================================
+    // Lifecycle
+    // =========================================================================
+
+    @BeforeEach
+    void setUp() throws Exception {
+        importService.importData(new ClasspathImpExResource(IMPEX_CLEANUP, "utf-8"));
+        importService.importData(new ClasspathImpExResource(IMPEX_SETUP, "utf-8"));
         easyInstaller.updateRepository("easy-test-repository", false);
     }
 
-    @After
-    public void tearDown() throws Exception {
-        importCsv("/easycore/test/extension/task/processors/install/versionupdate/easyextensionversionupdatetaskprocessortest-cleanup.impex", "utf-8");
+    @AfterEach
+    void tearDown() {
+        importService.importData(new ClasspathImpExResource(IMPEX_CLEANUP, "utf-8"));
     }
+
+    // =========================================================================
+    // processTask — initial install (T00001-0)
+    // =========================================================================
 
     @Test
-    public void processTask() {
-        EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00001-0");
-        logPriorityBeforeInstallation(event);
-        event.getTasks().forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
-        event.getTasks().forEach(modelService::refresh);
-        event.getTasks().forEach(task -> LOG.info(task.getLogs()));
-        EasyExtensionTaskModel lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
-        assertNotNull(lastTask);
-        assertEquals(EasyExtensionTaskType.VERSIONUPDATE, lastTask.getType());
-        assertNotNull(lastTask.getEndTime());
-        assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus());
+    @DisplayName("processTask: initial install sets extension to installed with priority > 0")
+    void processTask_initialInstall() {
+        final EasyExtensionTaskModel lastTask = processAndGetLastTask("T00001-0");
 
-        EasyExtensionModel extension = lastTask.getLocalEvent().getGlobalEvent().getExtension();
-        assertTrue(extension.getInstalled());
-        assertNotNull(extension.getPriority());
-        logPriorityAfterInstallation(extension);
-        assertTrue(extension.getPriority() > 0);
-    }
-
-    private static void logPriorityAfterInstallation(EasyExtensionModel extension) {
+        assertVersionUpdateTaskSucceeded(lastTask);
+        final EasyExtensionModel extension = lastTask.getLocalEvent().getGlobalEvent().getExtension();
+        assertTrue(extension.getInstalled(), "Extension must be installed after initial install");
+        assertNotNull(extension.getPriority(), "Priority must be set after initial install");
         LOG.info("Priority after installation is {}", extension.getPriority());
+        assertTrue(extension.getPriority() > 0, "Priority must be greater than 0");
     }
 
-    @Test
-    public void processTask_InstallNewVersion() {
-        this.processTask();
-        EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00002-0");
-        int previousPriority = event.getGlobalEvent().getExtension().getPriority();
-        logPriorityBeforeInstallation(event);
-        event.getTasks().forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
+    // =========================================================================
+    // processTask — subsequent events: priority must be preserved (parameterized)
+    // =========================================================================
+
+    static Stream<Arguments> subsequentEventScenarios() {
+        return Stream.of(
+                Arguments.of("install new version (T00002-0)", "T00002-0"),
+                Arguments.of("reinstall (T00003-0)",           "T00003-0")
+        );
+    }
+
+    @ParameterizedTest(name = "processTask: priority preserved after {0}")
+    @MethodSource("subsequentEventScenarios")
+    @DisplayName("processTask: subsequent events preserve the extension priority from the initial install")
+    void processTask_subsequentEvent_preservesPriority(
+            final String description,
+            final String eventCode) {
+
+        // Prerequisite: initial install must succeed first
+        final EasyExtensionTaskModel initialTask = processAndGetLastTask("T00001-0");
+        assertVersionUpdateTaskSucceeded(initialTask);
+        final int priorityAfterInitialInstall =
+                initialTask.getLocalEvent().getGlobalEvent().getExtension().getPriority();
+        LOG.info("Priority before {} is {}", description, priorityAfterInitialInstall);
+
+        // Act: process the subsequent event
+        final EasyExtensionTaskModel lastTask = processAndGetLastTask(eventCode);
+
+        // Assert
+        assertVersionUpdateTaskSucceeded(lastTask);
+        final EasyExtensionModel extension = lastTask.getLocalEvent().getGlobalEvent().getExtension();
+        assertTrue(extension.getInstalled(), "Extension must still be installed after: " + description);
+        assertNotNull(extension.getPriority(), "Priority must not be null after: " + description);
+        LOG.info("Priority after {} is {}", description, extension.getPriority());
+        assertEquals(priorityAfterInitialInstall, extension.getPriority(),
+                "Priority must be unchanged after: " + description);
+    }
+
+    // =========================================================================
+    // Helpers
+    // =========================================================================
+
+    /**
+     * Processes all tasks for the given local event code and returns the last task
+     * (expected to be the VERSIONUPDATE task).
+     */
+    private EasyExtensionTaskModel processAndGetLastTask(final String localEventCode) {
+        final EasyLocalEventModel event = easyLocalEventService.getEventForCode(localEventCode);
+        LOG.info("Priority before processing '{}' is {}",
+                localEventCode, event.getGlobalEvent().getExtension().getPriority());
+
+        event.getTasks().forEach(task ->
+                easyExtensionTaskProcessors.get(task.getType()).forEach(p -> p.process(task)));
         event.getTasks().forEach(modelService::refresh);
         event.getTasks().forEach(task -> LOG.info(task.getLogs()));
-        EasyExtensionTaskModel lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
-        assertNotNull(lastTask);
-        assertEquals(EasyExtensionTaskType.VERSIONUPDATE, lastTask.getType());
-        assertNotNull(lastTask.getEndTime());
-        assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus());
 
-        EasyExtensionModel extension = lastTask.getLocalEvent().getGlobalEvent().getExtension();
-        assertTrue(extension.getInstalled());
-        assertNotNull(extension.getPriority());
-        logPriorityAfterInstallation(extension);
-        int updatedPriority = extension.getPriority();
-        assertEquals(previousPriority, updatedPriority);
+        final EasyExtensionTaskModel lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
+        assertNotNull(lastTask, "There must be at least one task for event: " + localEventCode);
+        return lastTask;
     }
 
-    private static void logPriorityBeforeInstallation(EasyLocalEventModel event) {
-        LOG.info("Priority before installation is {}", event.getGlobalEvent().getExtension().getPriority());
-    }
-
-    @Test
-    public void processTask_ReInstall() {
-        this.processTask();
-        EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00003-0");
-        int previousPriority = event.getGlobalEvent().getExtension().getPriority();
-        logPriorityBeforeInstallation(event);
-        event.getTasks().forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
-        event.getTasks().forEach(modelService::refresh);
-        event.getTasks().forEach(task -> LOG.info(task.getLogs()));
-        EasyExtensionTaskModel lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
-        assertNotNull(lastTask);
-        assertEquals(EasyExtensionTaskType.VERSIONUPDATE, lastTask.getType());
-        assertNotNull(lastTask.getEndTime());
-        assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus());
-
-        EasyExtensionModel extension = lastTask.getLocalEvent().getGlobalEvent().getExtension();
-        assertTrue(extension.getInstalled());
-        assertNotNull(extension.getPriority());
-        logPriorityAfterInstallation(extension);
-        int updatedPriority = extension.getPriority();
-        assertEquals(previousPriority, updatedPriority);
+    /**
+     * Asserts that the given task is a VERSIONUPDATE task that completed successfully.
+     */
+    private static void assertVersionUpdateTaskSucceeded(final EasyExtensionTaskModel task) {
+        assertEquals(EasyExtensionTaskType.VERSIONUPDATE, task.getType(),
+                "Last task must be VERSIONUPDATE");
+        assertNotNull(task.getEndTime(),
+                "End time must be set on a completed VERSIONUPDATE task");
+        assertEquals(EasyEventStatusType.SUCCESS, task.getStatus(),
+                "VERSIONUPDATE task must have SUCCESS status");
     }
 }

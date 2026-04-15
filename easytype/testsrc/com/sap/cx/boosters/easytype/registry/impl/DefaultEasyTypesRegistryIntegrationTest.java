@@ -5,14 +5,14 @@ package com.sap.cx.boosters.easytype.registry.impl;
 
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.core.model.ItemModel;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
-import org.junit.Test;
-
+import de.hybris.platform.ordersplitting.model.StockLevelModel;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
 import jakarta.annotation.Resource;
+import org.junit.jupiter.api.Test;
+
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Integration tests for {@link EasyTypesRegistry} / {@link DefaultEasyTypesRegistry}.
@@ -21,59 +21,68 @@ import static org.junit.Assert.*;
  * </p>
  */
 @IntegrationTest
-public class DefaultEasyTypesRegistryIntegrationTest extends ServicelayerTransactionalTest {
+public class DefaultEasyTypesRegistryIntegrationTest extends ServicelayerJUnit5BaseTest {
 
     @Resource
     private EasyTypesRegistry easyTypesRegistry;
 
     @Test
-    public void getEasyTypes_initiallyReturnsNonNullMap() {
+    void getEasyTypes_initiallyReturnsNonNullMap() {
         Map<String, String> types = easyTypesRegistry.getEasyTypes();
-        assertNotNull("getEasyTypes() must not return null", types);
+        assertNotNull(types, "getEasyTypes() must not return null");
     }
 
     @Test
-    public void registerEasyType_withModelClass_shouldAppearInGetEasyTypes() {
-        String typeCode = "Product"; // a well-known SAP Commerce platform type
+    void registerEasyType_withModelClass_shouldAppearInGetEasyTypes() {
+        String typeCode = "StockLevel";
 
-        easyTypesRegistry.registerEasyType(typeCode, ItemModel.class);
+        easyTypesRegistry.registerEasyType(typeCode, StockLevelModel.class);
 
-        Map<String, String> types = easyTypesRegistry.getEasyTypes();
-        assertTrue("Registered type must appear in getEasyTypes()", types.containsKey(typeCode));
-        assertEquals(ItemModel.class.getName(), types.get(typeCode));
+        try {
+            Map<String, String> types = easyTypesRegistry.getEasyTypes();
+            assertTrue(types.containsKey(typeCode), "Registered type must appear in getEasyTypes()");
+            assertEquals(StockLevelModel.class.getName(), types.get(typeCode));
+        } finally {
+            easyTypesRegistry.unregisterEasyType(typeCode);
+        }
     }
 
     @Test
-    public void registerEasyType_withModelClass_getModelClass_shouldReturnRegisteredClass() {
-        String typeCode = "Product";
+    void registerEasyType_withModelClass_getModelClass_shouldReturnRegisteredClass() {
+        String typeCode = "StockLevel";
 
-        easyTypesRegistry.registerEasyType(typeCode, ItemModel.class);
+        easyTypesRegistry.registerEasyType(typeCode, StockLevelModel.class);
 
-        Class<?> modelClass = easyTypesRegistry.getModelClass(typeCode);
-        assertNotNull("getModelClass() must return registered class", modelClass);
-        assertEquals(ItemModel.class, modelClass);
+        try {
+            Class<?> modelClass = easyTypesRegistry.getModelClass(typeCode);
+            assertNotNull(modelClass, "getModelClass() must return registered class");
+            assertEquals(StockLevelModel.class, modelClass);
+        } finally {
+            easyTypesRegistry.unregisterEasyType(typeCode);
+        }
     }
 
     @Test
-    public void getModelClass_forUnregisteredType_shouldReturnNull() {
+    void getModelClass_forUnregisteredType_shouldReturnNull() {
         Class<?> modelClass = easyTypesRegistry.getModelClass("NonExistentType_12345");
-        assertNull("Unknown type must return null model class", modelClass);
+        assertNull(modelClass, "Unknown type must return null model class");
     }
 
     @Test
-    public void registerGroovyModelClass_shouldBeRememberedForLaterRegistration() {
-        // Use a real platform type code so the type system lookup in registerEasyType() succeeds.
-        // The Groovy model class name is stored by registerGroovyModelClass() and picked up
-        // when registerEasyType() is called — even if the Groovy class cannot be loaded from
-        // the test classpath (the type code is still stored in easyTypes).
-        String typeCode = "Product";
-        String modelClassName = "com.example.GroovyProductModel";
+    void registerGroovyModelClass_shouldBeRememberedForLaterRegistration() {
+        String typeCode = "StockLevel";
+        String modelClassName = "com.example.GroovyStockLevelModel";
 
         easyTypesRegistry.registerGroovyModelClass(typeCode, modelClassName);
         easyTypesRegistry.registerEasyType(typeCode);
 
-        Map<String, String> types = easyTypesRegistry.getEasyTypes();
-        assertTrue("Type must be registered after registerEasyType()", types.containsKey(typeCode));
+        try {
+            Map<String, String> types = easyTypesRegistry.getEasyTypes();
+            assertTrue(types.containsKey(typeCode), "Type must be registered after registerEasyType()");
+        } finally {
+            easyTypesRegistry.unregisterGroovyModelClass(typeCode);
+            easyTypesRegistry.unregisterEasyType(typeCode);
+        }
     }
 }
 

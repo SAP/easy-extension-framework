@@ -9,144 +9,179 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.util.impex.EasyRestImpexGenerator;
 import de.hybris.bootstrap.annotations.UnitTest;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Additional unit tests for {@link EasyRestImpexGenerator}, focusing on edge cases and NPE fixes.
  */
 @UnitTest
-public class EasyRestImpexGeneratorAdditionalTest {
+class EasyRestImpexGeneratorAdditionalTest {
 
-    // ── Empty input ──────────────────────────────────────────────────────────
+    // ── Inputs that must produce an empty string ──────────────────────────────
 
-    @Test
-    public void generateImpex_withEmptyCollection_returnsEmptyString() {
-        String result = EasyRestImpexGenerator.generateImpex(new ArrayList<>());
-        assertEquals(StringUtils.EMPTY, result);
+    static Stream<Arguments> emptyResultCases() {
+        final Collection<Object> empty = new ArrayList<>();
+
+        final Collection<Object> nonEasyRest = new ArrayList<>();
+        nonEasyRest.add("some string");
+        nonEasyRest.add(42);
+
+        return Stream.of(
+                Arguments.of("empty collection",          empty),
+                Arguments.of("non-EasyRest objects only", nonEasyRest)
+        );
     }
 
-    @Test
-    public void generateImpex_withNonEasyRestObjects_returnsEmptyString() {
-        Collection<Object> data = new ArrayList<>();
-        data.add("some string");
-        data.add(42);
-        String result = EasyRestImpexGenerator.generateImpex(data);
-        assertEquals(StringUtils.EMPTY, result);
+    @ParameterizedTest(name = "[{index}] {0} → empty string")
+    @MethodSource("emptyResultCases")
+    void generateImpex_returnsEmptyString(final String label, final Collection<Object> data) {
+        assertEquals(StringUtils.EMPTY, EasyRestImpexGenerator.generateImpex(data), label);
     }
 
-    // ── NPE fix: easyRest with null easyRestGroup ────────────────────────────
+    // ── Inputs that must not throw NPE and must contain expected content ───────
 
-    @Test
-    public void generateImpex_easyRestWithNullGroup_doesNotThrowNPE() {
-        EasyRestModel model = new EasyRestModel();
-        model.setName("noGroupService");
-        model.setPath("/nogroup");
-        model.setMethod(HTTPMethods.GET);
-        // easyRestGroup is intentionally not set (null)
+    static Stream<Arguments> npeGuardCases() {
+        // EasyRestModel with no group set
+        final EasyRestModel modelNoGroup = new EasyRestModel();
+        modelNoGroup.setName("noGroupService");
+        modelNoGroup.setPath("/nogroup");
+        modelNoGroup.setMethod(HTTPMethods.GET);
 
-        Collection<Object> data = new ArrayList<>();
-        data.add(model);
+        final Collection<Object> dataNoGroup = new ArrayList<>();
+        dataNoGroup.add(modelNoGroup);
 
-        // Should not throw NPE
-        String result = EasyRestImpexGenerator.generateImpex(data);
-        assertNotNull(result);
-        assertTrue("Result should contain service name", result.contains("noGroupService"));
-        // The rel impex should be empty because there is no group
-        assertFalse("Should not produce a rel entry for null group", result.contains("UPDATE EasyRest; Name[unique=true]; easyRestGroup"));
+        // EasyRestGroup with null authorities and empty services
+        final EasyRestGroupModel groupNullAuth = new EasyRestGroupModel();
+        groupNullAuth.setName("EmptyGroup");
+        groupNullAuth.setAllowedAuthorities(null);
+        groupNullAuth.setEasyRestServices(Collections.emptyList());
+
+        final Collection<Object> dataGroupNullAuth = new ArrayList<>();
+        dataGroupNullAuth.add(groupNullAuth);
+
+        return Stream.of(
+                Arguments.of(
+                        "EasyRestModel with null group",
+                        dataNoGroup,
+                        (Consumer<String>) result -> {
+                            assertTrue(result.contains("noGroupService"),
+                                    "Result should contain service name");
+                            assertFalse(result.contains("UPDATE EasyRest; Name[unique=true]; easyRestGroup"),
+                                    "Should not produce a rel entry for null group");
+                        }
+                ),
+                Arguments.of(
+                        "EasyRestGroup with null authorities",
+                        dataGroupNullAuth,
+                        (Consumer<String>) result -> {
+                            assertTrue(result.contains("INSERT_UPDATE EasyRestGroup"),
+                                    "Result should contain group header");
+                            assertTrue(result.contains("EmptyGroup"),
+                                    "Result should contain group name");
+                        }
+                )
+        );
     }
 
-    // ── EasyRestGroup with no allowed authorities ────────────────────────────
-
-    @Test
-    public void generateImpex_groupWithNullAuthorities_doesNotThrowNPE() {
-        EasyRestGroupModel group = new EasyRestGroupModel();
-        group.setName("EmptyGroup");
-        group.setAllowedAuthorities(null);
-        group.setEasyRestServices(Collections.emptyList());
-
-        Collection<Object> data = new ArrayList<>();
-        data.add(group);
-
-        String result = EasyRestImpexGenerator.generateImpex(data);
-        assertNotNull(result);
-        assertTrue("Result should contain group header", result.contains("INSERT_UPDATE EasyRestGroup"));
-        assertTrue("Result should contain group name", result.contains("EmptyGroup"));
+    @ParameterizedTest(name = "[{index}] {0}")
+    @MethodSource("npeGuardCases")
+    void generateImpex_doesNotThrowNPE_andContainsExpectedContent(final String label,
+            final Collection<Object> data,
+            final Consumer<String> resultAssertions) {
+        final String result = EasyRestImpexGenerator.generateImpex(data);
+        assertNotNull(result, label + ": result must not be null");
+        resultAssertions.accept(result);
     }
 
-    // ── sanitize: value with double quotes ──────────────────────────────────
+    // ── sanitize(): special characters are escaped correctly ──────────────────
 
-    @Test
-    public void generateImpex_pathWithDoubleQuotes_escapesCorrectly() {
-        EasyRestModel model = new EasyRestModel();
-        model.setName("quotedPath");
-        model.setPath("/test/\"quoted\"");
-        model.setMethod(HTTPMethods.GET);
+    static Stream<Arguments> sanitizeCases() {
+        // double quotes in path
+        final EasyRestModel modelQuotes = new EasyRestModel();
+        modelQuotes.setName("quotedPath");
+        modelQuotes.setPath("/test/\"quoted\"");
+        modelQuotes.setMethod(HTTPMethods.GET);
 
-        Collection<Object> data = new ArrayList<>();
-        data.add(model);
+        final Collection<Object> dataQuotes = new ArrayList<>();
+        dataQuotes.add(modelQuotes);
 
-        String result = EasyRestImpexGenerator.generateImpex(data);
-        assertNotNull(result);
-        // The double quotes should be escaped and wrapped
-        assertTrue("Path with quotes should be wrapped in double-quotes",
-                result.contains("\"/test/\"\"quoted\"\"\""));
+        // newline in script
+        final EasyRestModel modelNewline = new EasyRestModel();
+        modelNewline.setName("multilineScript");
+        modelNewline.setPath("/multiline");
+        modelNewline.setMethod(HTTPMethods.GET);
+        modelNewline.setScript("line1\nline2");
+
+        final Collection<Object> dataNewline = new ArrayList<>();
+        dataNewline.add(modelNewline);
+
+        return Stream.of(
+                Arguments.of(
+                        "double quotes in path are escaped and wrapped",
+                        dataQuotes,
+                        "\"/test/\"\"quoted\"\"\""
+                ),
+                Arguments.of(
+                        "newline in script is wrapped in double-quotes",
+                        dataNewline,
+                        "\"line1\nline2\""
+                )
+        );
     }
 
-    // ── sanitize: value with newline ─────────────────────────────────────────
-
-    @Test
-    public void generateImpex_scriptWithNewline_wrapsInDoubleQuotes() {
-        EasyRestModel model = new EasyRestModel();
-        model.setName("multilineScript");
-        model.setPath("/multiline");
-        model.setMethod(HTTPMethods.GET);
-        model.setScript("line1\nline2");
-
-        Collection<Object> data = new ArrayList<>();
-        data.add(model);
-
-        String result = EasyRestImpexGenerator.generateImpex(data);
-        assertNotNull(result);
-        // Script with newline should be wrapped in double-quotes
-        assertTrue("Script with newline should be wrapped in double-quotes",
-                result.contains("\"line1\nline2\""));
+    @ParameterizedTest(name = "[{index}] {0}")
+    @MethodSource("sanitizeCases")
+    void generateImpex_sanitizesSpecialCharacters(final String label,
+            final Collection<Object> data,
+            final String expectedSubstring) {
+        final String result = EasyRestImpexGenerator.generateImpex(data);
+        assertNotNull(result, label + ": result must not be null");
+        assertTrue(result.contains(expectedSubstring), label);
     }
 
-    // ── EasyRestGroup with services ──────────────────────────────────────────
+    // ── Full group-with-services: composite scenario ──────────────────────────
 
     @Test
-    public void generateImpex_groupWithServices_generatesRelImpex() {
-        EasyRestGroupModel group = new EasyRestGroupModel();
+    void generateImpex_groupWithServices_generatesRelImpex() {
+        final EasyRestGroupModel group = new EasyRestGroupModel();
         group.setName("MyGroup");
         group.setAllowedAuthorities(Collections.emptySet());
 
-        EasyRestModel service = new EasyRestModel();
+        final EasyRestModel service = new EasyRestModel();
         service.setName("myService");
         service.setPath("/service");
         service.setMethod(HTTPMethods.GET);
         service.setEasyRestGroup(group);
 
-        List<EasyRestModel> services = new ArrayList<>();
+        final List<EasyRestModel> services = new ArrayList<>();
         services.add(service);
         group.setEasyRestServices(services);
 
-        Collection<Object> data = new ArrayList<>();
+        final Collection<Object> data = new ArrayList<>();
         data.add(group);
 
-        String result = EasyRestImpexGenerator.generateImpex(data);
+        final String result = EasyRestImpexGenerator.generateImpex(data);
+
         assertNotNull(result);
-        assertTrue("Should contain group header", result.contains("INSERT_UPDATE EasyRestGroup"));
-        assertTrue("Should contain REST header", result.contains("INSERT_UPDATE EasyRest"));
-        assertTrue("Should contain rel header", result.contains("UPDATE EasyRest"));
-        assertTrue("Should contain group reference", result.contains("MyGroup"));
-        assertTrue("Should contain service name", result.contains("myService"));
+        assertTrue(result.contains("INSERT_UPDATE EasyRestGroup"), "Should contain group header");
+        assertTrue(result.contains("INSERT_UPDATE EasyRest"),      "Should contain REST header");
+        assertTrue(result.contains("UPDATE EasyRest"),             "Should contain rel header");
+        assertTrue(result.contains("MyGroup"),                     "Should contain group reference");
+        assertTrue(result.contains("myService"),                   "Should contain service name");
     }
 }
-

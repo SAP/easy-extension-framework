@@ -7,68 +7,66 @@ import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import jakarta.ws.rs.core.MediaType;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Unit tests for {@link EasyRestRequestDataFormatTextHandler}.
  */
 @UnitTest
-public class EasyRestRequestDataFormatTextHandlerTest {
+class EasyRestRequestDataFormatTextHandlerTest {
 
     private EasyRestRequestDataFormatTextHandler handler;
     private EasyRestModel model;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         handler = new EasyRestRequestDataFormatTextHandler();
         model = new EasyRestModel();
     }
 
-    @Test
-    public void get_whenJson_returnsApplicationJson() {
-        model.setFormat(RequestDataFormat.JSON);
-        assertEquals(MediaType.APPLICATION_JSON, handler.get(model));
+    // ── get(): format → media-type mapping ───────────────────────────────────
+
+    static Stream<Arguments> formatToMediaTypeCases() {
+        return Stream.of(
+                Arguments.of(RequestDataFormat.JSON,      MediaType.APPLICATION_JSON),
+                Arguments.of(RequestDataFormat.XML,       MediaType.APPLICATION_XML),
+                Arguments.of(RequestDataFormat.FORM,      MediaType.APPLICATION_FORM_URLENCODED),
+                Arguments.of(RequestDataFormat.MULTIPART, MediaType.MULTIPART_FORM_DATA),
+                Arguments.of(RequestDataFormat.NONE,      null)
+        );
     }
 
-    @Test
-    public void get_whenXml_returnsApplicationXml() {
-        model.setFormat(RequestDataFormat.XML);
-        assertEquals(MediaType.APPLICATION_XML, handler.get(model));
+    @ParameterizedTest(name = "[{index}] format={0} → {1}")
+    @MethodSource("formatToMediaTypeCases")
+    void get_returnsExpectedMediaType(final RequestDataFormat format, final String expectedMediaType) {
+        model.setFormat(format);
+        assertEquals(expectedMediaType, handler.get(model));
     }
 
-    @Test
-    public void get_whenForm_returnsApplicationFormUrlEncoded() {
-        model.setFormat(RequestDataFormat.FORM);
-        assertEquals(MediaType.APPLICATION_FORM_URLENCODED, handler.get(model));
-    }
+    // ── get(): null format throws NullPointerException ────────────────────────
+    // The switch expression dereferences the enum value, so a null format
+    // always causes an NPE — this is the defined behaviour of the switch.
 
     @Test
-    public void get_whenMultipart_returnsMultipartFormData() {
-        model.setFormat(RequestDataFormat.MULTIPART);
-        assertEquals(MediaType.MULTIPART_FORM_DATA, handler.get(model));
-    }
-
-    @Test
-    public void get_whenUnknown_returnsNull() {
-        // Default case in switch returns null for unrecognised formats
+    void get_whenNullFormat_throwsNullPointerException() {
         model.setFormat(null);
-        // null format should trigger default case → null
-        // Note: this also verifies the handler doesn't throw NPE on null
-        try {
-            String result = handler.get(model);
-            assertNull(result);
-        } catch (NullPointerException e) {
-            // If the underlying enum switch throws NPE for null, document that behaviour
-        }
+        assertThrows(NullPointerException.class, () -> handler.get(model));
     }
 
-    @Test(expected = UnsupportedOperationException.class)
-    public void set_throwsUnsupportedOperationException() {
-        handler.set(model, MediaType.APPLICATION_JSON);
+    // ── set(): always throws UnsupportedOperationException ───────────────────
+
+    @Test
+    void set_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class,
+                () -> handler.set(model, MediaType.APPLICATION_JSON));
     }
 }
-

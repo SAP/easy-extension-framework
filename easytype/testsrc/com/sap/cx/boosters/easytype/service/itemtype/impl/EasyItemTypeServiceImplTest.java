@@ -13,28 +13,24 @@ import com.sap.cx.boosters.easytype.persistence.data.PersistenceType;
 import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.bootstrap.ddl.HybrisDbScriptsExecutor;
+import de.hybris.bootstrap.ddl.jdbc.JdbcType;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
-import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.apache.ddlutils.model.Column;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-
-import static org.junit.Assert.assertThrows;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for {@link EasyItemTypeServiceImpl}.
@@ -51,7 +47,7 @@ import static org.mockito.Mockito.when;
  * </p>
  */
 @UnitTest
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class EasyItemTypeServiceImplTest {
 
     private static final String ITEM_CODE = "EasyProduct";
@@ -62,13 +58,13 @@ public class EasyItemTypeServiceImplTest {
     private static final String TYPE_INTEGER = "java.lang.Integer";
 
     @Mock
+    private EasySQLGenerator easySQLGenerator;
+
+    @Mock
     private TypeService typeService;
 
     @Mock
     private ModelService modelService;
-
-    @Mock
-    private CommonI18NService commonI18NService;
 
     @Mock
     private EasyTypesRegistry easyTypesRegistry;
@@ -79,19 +75,11 @@ public class EasyItemTypeServiceImplTest {
     @Mock
     private EasyPersistenceUtil easyPersistenceUtil;
 
-    @Mock
-    private EasySQLGenerator easySQLGenerator;
-
     @InjectMocks
     private EasyItemTypeServiceImpl service;
 
-    @Before
-    public void setUp() throws Exception {
-        MockitoAnnotations.openMocks(this).close();
-    }
-
     @Test
-    public void createOrUpdate_newItemType_shouldCreateAndSaveModel() {
+    void createOrUpdate_newItemType_shouldCreateAndSaveModel() {
         when(typeService.getComposedTypeForCode(ITEM_CODE))
                 .thenThrow(new UnknownIdentifierException("not found"));
         when(typeService.getComposedTypeForCode(EasytypeConstants.GENERIC_ITEM))
@@ -101,6 +89,16 @@ public class EasyItemTypeServiceImplTest {
         when(modelService.create(ComposedTypeModel.class)).thenReturn(newModel);
 
         when(easyTypePersistenceService.getDeploymentTypeCode(ITEM_CODE)).thenReturn((short) 14001);
+
+        // stub SQL generator — return representative SQL strings so the executor calls are reached
+        when(easySQLGenerator.generateYDeploymentsInsertSQL(any())).thenReturn("INSERT INTO ydeployments ...");
+        when(easySQLGenerator.generateDDLForType(anyString(), anyString(), anyString(), nullable(String.class), anyBoolean()))
+                .thenReturn("CREATE TABLE easyproducts ...");
+        when(easySQLGenerator.generateTypeUpdateSQL(any())).thenReturn("UPDATE composedtypes ...");
+
+        // stub DB executor so the generated SQL is silently consumed
+        HybrisDbScriptsExecutor executor = mock(HybrisDbScriptsExecutor.class);
+        when(easyPersistenceUtil.getDBScriptExecutor()).thenReturn(executor);
 
         ItemType itemType = buildItemType(ITEM_CODE, null);
 
@@ -114,7 +112,7 @@ public class EasyItemTypeServiceImplTest {
     }
 
     @Test
-    public void createOrUpdate_newItemType_withExplicitSuperType_shouldUseThatSuperType() {
+    void createOrUpdate_newItemType_withExplicitSuperType_shouldUseThatSuperType() {
         String superTypeCode = "Product";
         when(typeService.getComposedTypeForCode(ITEM_CODE_WITH_SUPERTYPE))
                 .thenThrow(new UnknownIdentifierException("not found"));
@@ -135,12 +133,8 @@ public class EasyItemTypeServiceImplTest {
         verify(easyTypePersistenceService, never()).getDeploymentTypeCode(anyString());
     }
 
-    // -----------------------------------------------------------------------
-    // setModifiers bug-fix regression: autocreate and generate should ALWAYS be true
-    // -----------------------------------------------------------------------
-
     @Test
-    public void createAttribute_readOnlyAttribute_shouldStillSetAutocreateAndGenerateTrue() {
+    void createAttribute_readOnlyAttribute_shouldStillSetAutocreateAndGenerateTrue() {
         // Arrange — an attribute with write=false (read-only)
         when(typeService.getAttributeDescriptor(ITEM_CODE, QUALIFIER))
                 .thenThrow(new UnknownIdentifierException("not found"));
@@ -153,6 +147,12 @@ public class EasyItemTypeServiceImplTest {
 
         AttributeDescriptorModel descriptorModel = mock(AttributeDescriptorModel.class);
         when(modelService.create(AttributeDescriptorModel.class)).thenReturn(descriptorModel);
+
+        // stub easyPersistenceUtil so addColumnForAttribute does not NPE
+        JdbcType jdbcType = mock(JdbcType.class);
+        when(easyPersistenceUtil.getColumnTypeForAttributeType(nullable(TypeModel.class))).thenReturn(jdbcType);
+        when(easyPersistenceUtil.createColumn(anyString(), any(JdbcType.class), anyBoolean(), anyBoolean()))
+                .thenReturn(mock(Column.class));
 
         AttributeType attribute = buildAttribute(QUALIFIER, TYPE_STRING, false /* write=false */);
 
@@ -168,7 +168,7 @@ public class EasyItemTypeServiceImplTest {
     }
 
     @Test
-    public void createAttribute_writableAttribute_shouldAlsoSetAutocreateAndGenerateTrue() {
+    void createAttribute_writableAttribute_shouldAlsoSetAutocreateAndGenerateTrue() {
         when(typeService.getAttributeDescriptor(ITEM_CODE, QUALIFIER))
                 .thenThrow(new UnknownIdentifierException("not found"));
 
@@ -181,6 +181,12 @@ public class EasyItemTypeServiceImplTest {
         AttributeDescriptorModel descriptorModel = mock(AttributeDescriptorModel.class);
         when(modelService.create(AttributeDescriptorModel.class)).thenReturn(descriptorModel);
 
+        // stub easyPersistenceUtil so addColumnForAttribute does not NPE
+        JdbcType jdbcType = mock(JdbcType.class);
+        when(easyPersistenceUtil.getColumnTypeForAttributeType(nullable(TypeModel.class))).thenReturn(jdbcType);
+        when(easyPersistenceUtil.createColumn(anyString(), any(JdbcType.class), anyBoolean(), anyBoolean()))
+                .thenReturn(mock(Column.class));
+
         AttributeType attribute = buildAttribute(QUALIFIER, TYPE_STRING, true /* write=true */);
 
         service.createAttribute(ITEM_CODE, attribute, new java.util.ArrayList<>(), new java.util.ArrayList<>());
@@ -190,12 +196,8 @@ public class EasyItemTypeServiceImplTest {
         verify(descriptorModel).setWritable(true);
     }
 
-    // -----------------------------------------------------------------------
-    // setPersistenceInfoForAttribute — unsupported persistence type should throw
-    // -----------------------------------------------------------------------
-
     @Test
-    public void createAttribute_unsupportedPersistenceType_shouldThrowUnsupportedOperationException() {
+    void createAttribute_unsupportedPersistenceType_shouldThrowUnsupportedOperationException() {
         when(typeService.getAttributeDescriptor(ITEM_CODE, QUALIFIER))
                 .thenThrow(new UnknownIdentifierException("not found"));
 
@@ -218,7 +220,7 @@ public class EasyItemTypeServiceImplTest {
     }
 
     @Test
-    public void createAttribute_dynamicPersistence_shouldSetAttributeHandler() {
+    void createAttribute_dynamicPersistence_shouldSetAttributeHandler() {
         when(typeService.getAttributeDescriptor(ITEM_CODE, QUALIFIER_DYNAMIC))
                 .thenThrow(new UnknownIdentifierException("not found"));
 
@@ -242,10 +244,6 @@ public class EasyItemTypeServiceImplTest {
         verify(descriptorModel).setProperty(false);
         verify(descriptorModel).setAttributeHandler("myCustomAttributeHandler");
     }
-
-    // -----------------------------------------------------------------------
-    // Helpers
-    // -----------------------------------------------------------------------
 
     private static ItemType buildItemType(final String code, final String superType) {
         ItemType itemType = new ItemType();

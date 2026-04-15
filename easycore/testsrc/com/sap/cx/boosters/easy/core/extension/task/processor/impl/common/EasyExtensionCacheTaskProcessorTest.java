@@ -26,10 +26,14 @@ class EasyExtensionCacheTaskProcessorTest {
 
     private EasyExtensionCacheTaskProcessor processor;
 
-    @Mock private EasyLogger easyLogger;
-    @Mock private ModelService modelService;
-    @Mock private CacheRegion cacheRegion1;
-    @Mock private CacheRegion cacheRegion2;
+    @Mock
+    private EasyLogger easyLogger;
+    @Mock
+    private ModelService modelService;
+    @Mock
+    private CacheRegion cacheRegion1;
+    @Mock
+    private CacheRegion cacheRegion2;
 
     private EasyExtensionTaskModel task;
 

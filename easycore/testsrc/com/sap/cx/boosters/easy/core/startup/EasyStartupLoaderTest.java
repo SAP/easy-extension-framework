@@ -29,11 +29,16 @@ class EasyStartupLoaderTest {
     @InjectMocks
     private EasyStartupLoader loader;
 
-    @Mock private EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder;
-    @Mock private EventSender eventSender;
-    @Mock private TenantService tenantService;
-    @Mock private ClusterService clusterService;
-    @Mock private MBeanServer mBeanServer;
+    @Mock
+    private EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder;
+    @Mock
+    private EventSender eventSender;
+    @Mock
+    private TenantService tenantService;
+    @Mock
+    private ClusterService clusterService;
+    @Mock
+    private MBeanServer mBeanServer;
 
     @BeforeEach
     void setUp() throws Exception {

@@ -7,7 +7,6 @@ import com.sap.cx.boosters.easy.core.helper.EasyHelper;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
-import de.hybris.platform.servicelayer.interceptor.InterceptorException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,8 +24,10 @@ class EasyRepositoryPrepareInterceptorTest {
     @InjectMocks
     private EasyRepositoryPrepareInterceptor interceptor;
 
-    @Mock private EasyHelper easyHelper;
-    @Mock private InterceptorContext interceptorContext;
+    @Mock
+    private EasyHelper easyHelper;
+    @Mock
+    private InterceptorContext interceptorContext;
 
     @BeforeEach
     void setUp() throws Exception {

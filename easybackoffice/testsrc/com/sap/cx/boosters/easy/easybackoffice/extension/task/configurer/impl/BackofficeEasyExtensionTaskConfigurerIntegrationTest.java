@@ -9,67 +9,74 @@ import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskC
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
+import de.hybris.platform.testframework.Transactional;
 import jakarta.annotation.Resource;
-import org.junit.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Integration tests for {@link BackofficeEasyExtensionTaskConfigurer}.
- * <p>
- * Mirrors the pattern used in
- * {@link com.sap.cx.boosters.easy.core.extension.task.configurer.EasyExtensionCopyTaskConfigurerIntegrationTest}
- * but targets the backoffice-specific task configurer that rejects events on non-backoffice nodes.
- * </p>
  */
 @IntegrationTest
-public class BackofficeEasyExtensionTaskConfigurerIntegrationTest extends ServicelayerTransactionalTest {
+@Transactional
+@DisplayName("BackofficeEasyExtensionTaskConfigurer Integration Tests")
+class BackofficeEasyExtensionTaskConfigurerIntegrationTest extends ServicelayerJUnit5BaseTest {
 
     @Resource
     private EasyExtensionTaskConfigurer easyBackofficeConfigUpdateExtensionTaskConfigurer;
 
-    @Test
-    public void configure_NonStartup() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel event = buildLocalEvent(EasyEventTypeEnum.INSTALL_EXTENSION, false, "BO-T-001-1");
+    @ParameterizedTest(name = "[{index}] eventType={0}, startup={1}, code={2}")
+    @MethodSource("validEventProvider")
+    @DisplayName("configure() should return non-null task for valid (non-uninstall) events")
+    void configure_validEvent_shouldReturnNonNullTask(EasyEventTypeEnum eventType, boolean startup, String code)
+            throws EasyExtensionTaskConfigurationException {
+        // given
+        final EasyLocalEventModel event = buildLocalEvent(eventType, startup, code);
 
-        assertNotNull(easyBackofficeConfigUpdateExtensionTaskConfigurer.configure(event));
+        // when / then
+        assertNotNull(easyBackofficeConfigUpdateExtensionTaskConfigurer.configure(event),
+                "configure() must return a non-null task model");
+    }
+
+    static Stream<Arguments> validEventProvider() {
+        return Stream.of(
+                Arguments.of(EasyEventTypeEnum.INSTALL_EXTENSION,   false, "BO-T-001-1"),
+                Arguments.of(EasyEventTypeEnum.REINSTALL_EXTENSION, true,  "BO-T-001-2"),
+                Arguments.of(EasyEventTypeEnum.REINSTALL_EXTENSION, false, "BO-T-001-3")
+        );
     }
 
     @Test
-    public void configure_Startup() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel event = buildLocalEvent(EasyEventTypeEnum.REINSTALL_EXTENSION, true, "BO-T-001-2");
+    @DisplayName("configure() should throw EasyExtensionTaskConfigurationException for UNINSTALL_EXTENSION events")
+    void configure_uninstallEvent_shouldThrow() {
+        // given - Backoffice Configuration update is not applicable for uninstallation
+        final EasyLocalEventModel event = buildLocalEvent(EasyEventTypeEnum.UNINSTALL_EXTENSION, false, "BO-T-001-4");
 
-        assertNotNull(easyBackofficeConfigUpdateExtensionTaskConfigurer.configure(event));
+        // when / then
+        assertThrows(EasyExtensionTaskConfigurationException.class,
+                () -> easyBackofficeConfigUpdateExtensionTaskConfigurer.configure(event),
+                "configure() must throw for UNINSTALL_EXTENSION events");
     }
 
-    @Test
-    public void configure_Reinstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel event = buildLocalEvent(EasyEventTypeEnum.REINSTALL_EXTENSION, false, "BO-T-001-3");
-
-        assertNotNull(easyBackofficeConfigUpdateExtensionTaskConfigurer.configure(event));
-    }
-
-    @Test
-    public void configure_Uninstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel event = buildLocalEvent(EasyEventTypeEnum.UNINSTALL_EXTENSION, false, "BO-T-001-4");
-        // Backoffice Configuration update is not applicable for uninstallation
-        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyBackofficeConfigUpdateExtensionTaskConfigurer.configure(event));
-    }
-
-    private EasyLocalEventModel buildLocalEvent(EasyEventTypeEnum type, boolean startup,
-                                                 String localCode) {
-        EasyEventModel globalEvent = new EasyEventModel();
+    private EasyLocalEventModel buildLocalEvent(EasyEventTypeEnum type, boolean startup, String localCode) {
+        final EasyEventModel globalEvent = new EasyEventModel();
         globalEvent.setCode("BO-T-001");
         globalEvent.setType(type);
         globalEvent.setStartup(startup);
 
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
+        final EasyLocalEventModel localEvent = new EasyLocalEventModel();
         localEvent.setCode(localCode);
         localEvent.setNodeType("local");
         localEvent.setGlobalEvent(globalEvent);
         return localEvent;
     }
 }
-

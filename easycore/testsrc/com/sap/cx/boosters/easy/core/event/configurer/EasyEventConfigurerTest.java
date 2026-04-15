@@ -13,26 +13,31 @@ import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.Mockito.*;
-import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
-public class EasyEventConfigurerTest {
+@ExtendWith(MockitoExtension.class)
+class EasyEventConfigurerTest {
 
     @InjectMocks
-    private EasyEventConfigurer easyEventConfigurer;
+    private DefaultEasyEventConfigurer easyEventConfigurer;
 
     @Mock
     private ClusterService clusterService;
@@ -52,285 +57,159 @@ public class EasyEventConfigurerTest {
     @Mock
     private EmployeeModel user;
 
-    @Mock
-    private static PingBroadcastHandler handler;
+    @BeforeEach
+    void setUp() {
+        easyEventConfigurer.setMasterNodeGroup("backgroundProcessing");
+    }
 
-    @BeforeClass
-    public static void setupBeforeClass() {
-        try (MockedStatic<PingBroadcastHandler> broadcastHandlerStaticMock = mockStatic(PingBroadcastHandler.class)) {
-            broadcastHandlerStaticMock.when(PingBroadcastHandler::getInstance).thenReturn(handler);
+    // -----------------------------------------------------------------------
+    // Validation guards – parameterized over the three null-argument branches
+    // -----------------------------------------------------------------------
+
+    static Stream<Arguments> invalidEventCases() {
+        EasyEventModel noType       = mock(EasyEventModel.class); // getType()       == null
+        EasyEventModel noRepository = mock(EasyEventModel.class); // getRepository() == null
+        doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(noRepository).getType();
+        // noType: getType() returns null by default (Mockito default for Object)
+        return Stream.of(
+                arguments("null event",              null),
+                arguments("event without type",      noType),
+                arguments("event without repository", noRepository)
+        );
+    }
+
+    @ParameterizedTest(name = "configure({0}) throws IllegalArgumentException")
+    @MethodSource("invalidEventCases")
+    void configure_invalidInput_throwsIllegalArgumentException(String description, EasyEventModel event) {
+        assertThrows(IllegalArgumentException.class, () -> easyEventConfigurer.configure(event));
+    }
+
+    // -----------------------------------------------------------------------
+    // UPDATE_REPOSITORY – local vs. clustered
+    // -----------------------------------------------------------------------
+
+    static Stream<Arguments> updateRepositoryClusterCases() {
+        return Stream.of(
+                arguments("local",       false, "0",  EasyCoreConstants.LOCAL,      -1),
+                arguments("cluster(4)",  true,  "3",  "backgroundProcessing",        4)
+        );
+    }
+
+    @ParameterizedTest(name = "configureForUpdateRepository [{0}]")
+    @MethodSource("updateRepositoryClusterCases")
+    void configureForUpdateRepository(
+            String description,
+            boolean clusteringEnabled,
+            String expectedNodeId,
+            String expectedNodeType,
+            int expectedClusterSize) {
+
+        EasyEventModel event = mock(EasyEventModel.class);
+        doReturn(repository).when(event).getRepository();
+        doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(event).getType();
+        doReturn(user).when(userService).getCurrentUser();
+        doReturn(clusteringEnabled).when(clusterService).isClusteringEnabled();
+        doReturn("0000001").when(easyEventIdGenerator).generate();
+
+        if (clusteringEnabled) {
+            PingBroadcastHandler mockHandler = mock(PingBroadcastHandler.class);
+            doReturn(List.of(
+                    mock(PingBroadcastHandler.NodeInfo.class),
+                    mock(PingBroadcastHandler.NodeInfo.class),
+                    mock(PingBroadcastHandler.NodeInfo.class),
+                    mock(PingBroadcastHandler.NodeInfo.class)
+            )).when(mockHandler).getNodes();
+
+            try (MockedStatic<PingBroadcastHandler> staticMock = mockStatic(PingBroadcastHandler.class)) {
+                staticMock.when(PingBroadcastHandler::getInstance).thenReturn(mockHandler);
+                easyEventConfigurer.configure(event);
+            }
+        } else {
+            easyEventConfigurer.configure(event);
+        }
+
+        verify(event, atMostOnce()).setCode("0000001");
+        verify(event, atMostOnce()).setMasterNodeId(expectedNodeId);
+        verify(event, atMostOnce()).setMasterNodeType(expectedNodeType);
+        verify(event, atMostOnce()).setStart(any(Date.class));
+        verify(event, atMostOnce()).setUser(user);
+        if (expectedClusterSize > 0) {
+            verify(event, atMostOnce()).setClusterSizeOnEventCreation(expectedClusterSize);
         }
     }
 
-    @Before
-    public void setUp() throws Exception {
-        easyEventConfigurer = new DefaultEasyEventConfigurer();
-        ((DefaultEasyEventConfigurer) easyEventConfigurer).setMasterNodeGroup("backgroundProcessing");
-        openMocks(this).close();
+    // -----------------------------------------------------------------------
+    // Extension event types (INSTALL / REINSTALL / UNINSTALL) × local / clustered
+    // -----------------------------------------------------------------------
+
+    /**
+     * For INSTALL: revision and version come from AVAILABLE key.
+     * For REINSTALL / UNINSTALL: revision and version come from INSTALLED key.
+     */
+    static Stream<Arguments> extensionEventCases() {
+        return Stream.of(
+                // (description, eventType, clustered, revisionKey, expectedRevision, expectedVersion)
+                arguments("INSTALL local",        EasyEventTypeEnum.INSTALL_EXTENSION,   false, ExtensionVersionType.AVAILABLE, "rev-avail", "0.0.2"),
+                arguments("INSTALL cluster(4)",   EasyEventTypeEnum.INSTALL_EXTENSION,   true,  ExtensionVersionType.AVAILABLE, "rev-avail", "0.0.2"),
+                arguments("REINSTALL local",      EasyEventTypeEnum.REINSTALL_EXTENSION, false, ExtensionVersionType.INSTALLED, "rev-inst",  "0.0.1"),
+                arguments("REINSTALL cluster(4)", EasyEventTypeEnum.REINSTALL_EXTENSION, true,  ExtensionVersionType.INSTALLED, "rev-inst",  "0.0.1"),
+                arguments("UNINSTALL local",      EasyEventTypeEnum.UNINSTALL_EXTENSION, false, ExtensionVersionType.INSTALLED, "rev-inst",  "0.0.1"),
+                arguments("UNINSTALL cluster(4)", EasyEventTypeEnum.UNINSTALL_EXTENSION, true,  ExtensionVersionType.INSTALLED, "rev-inst",  "0.0.1")
+        );
     }
 
-    @Test
-    public void configureForUpdateRepository_NullEvent() {
-        assertThrows(IllegalArgumentException.class, () -> easyEventConfigurer.configure(null));
-    }
+    @ParameterizedTest(name = "configureForExtensionEvent [{0}]")
+    @MethodSource("extensionEventCases")
+    void configureForExtensionEvent(
+            String description,
+            EasyEventTypeEnum eventType,
+            boolean clusteringEnabled,
+            ExtensionVersionType versionKey,
+            String expectedRevision,
+            String expectedVersion) {
 
-    @Test
-    public void configure_EventWithoutEventType() {
         EasyEventModel event = mock(EasyEventModel.class);
-        assertThrows(IllegalArgumentException.class, () -> easyEventConfigurer.configure(event));
-    }
-
-    @Test
-    public void configure_EventWithoutRepository() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(event).getType();
-
-        assertThrows(IllegalArgumentException.class, () -> easyEventConfigurer.configure(event));
-    }
-
-    @Test
-    public void configureForUpdateRepository_Local() {
-        EasyEventModel event = mock(EasyEventModel.class);
-
-        doReturn(repository).when(event).getRepository();
-        doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(event).getType();
-
-        doReturn(user).when(userService).getCurrentUser();
-        doReturn(false).when(clusterService).isClusteringEnabled();
-        doReturn("0000001").when(easyEventIdGenerator).generate();
-
-        easyEventConfigurer.configure(event);
-
-        verify(event, atMostOnce()).setCode("0000001");
-        verify(event, atMostOnce()).setMasterNodeId("0");
-        verify(event, atMostOnce()).setMasterNodeType(EasyCoreConstants.LOCAL);
-        verify(event, atMostOnce()).setStart(any(Date.class));
-        verify(event, atMostOnce()).setUser(user);
-
-    }
-
-    @Test
-    public void configureForUpdateRepository_ClusterSize4() {
-        EasyEventModel event = mock(EasyEventModel.class);
-
-        doReturn(repository).when(event).getRepository();
-        doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(event).getType();
-
-        doReturn(user).when(userService).getCurrentUser();
-        doReturn(true).when(clusterService).isClusteringEnabled();
-        doReturn(3).when(clusterService).getClusterId();
-
-        doReturn("0000001").when(easyEventIdGenerator).generate();
-
-        PingBroadcastHandler.NodeInfo nodeInfo1 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo2 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo3 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo4 = mock(PingBroadcastHandler.NodeInfo.class);
-        doReturn(List.of(nodeInfo1, nodeInfo2, nodeInfo3, nodeInfo4)).when(handler).getNodes();
-
-        easyEventConfigurer.configure(event);
-
-        verify(event, atMostOnce()).setCode("0000001");
-        verify(event, atMostOnce()).setMasterNodeId("3");
-        verify(event, atMostOnce()).setMasterNodeType("backgroundProcessing");
-        verify(event, atMostOnce()).setStart(any(Date.class));
-        verify(event, atMostOnce()).setUser(user);
-        verify(event, atMostOnce()).setClusterSizeOnEventCreation(4);
-
-    }
-
-    @Test
-    public void configureForInstallExtension_Local() {
-        EasyEventModel event = mock(EasyEventModel.class);
-
         doReturn(repository).when(event).getRepository();
         doReturn(extension).when(event).getExtension();
-        doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(event).getType();
+        doReturn(eventType).when(event).getType();
 
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "h8h8h88")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2")).when(extension).getRevision();
-
-        doReturn(user).when(userService).getCurrentUser();
-        doReturn(false).when(clusterService).isClusteringEnabled();
-        doReturn("0000001").when(easyEventIdGenerator).generate();
-
-        easyEventConfigurer.configure(event);
-
-        verify(event, atMostOnce()).setCode("0000001");
-        verify(event, atMostOnce()).setMasterNodeId("0");
-        verify(event, atMostOnce()).setMasterNodeType(EasyCoreConstants.LOCAL);
-        verify(event, atMostOnce()).setStart(any(Date.class));
-        verify(event, atMostOnce()).setUser(user);
-        verify(event, atMostOnce()).setRepositoryRevision("h8h8h88");
-        verify(event, atMostOnce()).setExtensionVersion("0.0.2");
-
-    }
-
-    @Test
-    public void configureForInstallExtension_ClusterSize4() {
-        EasyEventModel event = mock(EasyEventModel.class);
-
-        doReturn(repository).when(event).getRepository();
-        doReturn(extension).when(event).getExtension();
-        doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(event).getType();
-
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "h8h8h88")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2")).when(extension).getRevision();
+        doReturn(Map.of(versionKey, expectedRevision)).when(extension).getRevision();
+        doReturn(Map.of(versionKey, expectedVersion)).when(extension).getVersion();
 
         doReturn(user).when(userService).getCurrentUser();
-        doReturn(true).when(clusterService).isClusteringEnabled();
-        doReturn(3).when(clusterService).getClusterId();
-
+        doReturn(clusteringEnabled).when(clusterService).isClusteringEnabled();
         doReturn("0000001").when(easyEventIdGenerator).generate();
 
+        if (clusteringEnabled) {
+            PingBroadcastHandler mockHandler = mock(PingBroadcastHandler.class);
+            doReturn(List.of(
+                    mock(PingBroadcastHandler.NodeInfo.class),
+                    mock(PingBroadcastHandler.NodeInfo.class),
+                    mock(PingBroadcastHandler.NodeInfo.class),
+                    mock(PingBroadcastHandler.NodeInfo.class)
+            )).when(mockHandler).getNodes();
 
-        PingBroadcastHandler.NodeInfo nodeInfo1 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo2 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo3 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo4 = mock(PingBroadcastHandler.NodeInfo.class);
-        doReturn(List.of(nodeInfo1, nodeInfo2, nodeInfo3, nodeInfo4)).when(handler).getNodes();
-
-        easyEventConfigurer.configure(event);
-
-        verify(event, atMostOnce()).setCode("0000001");
-        verify(event, atMostOnce()).setMasterNodeId("3");
-        verify(event, atMostOnce()).setMasterNodeType("backgroundProcessing");
-        verify(event, atMostOnce()).setStart(any(Date.class));
-        verify(event, atMostOnce()).setUser(user);
-        verify(event, atMostOnce()).setClusterSizeOnEventCreation(4);
-        verify(event, atMostOnce()).setRepositoryRevision("h8h8h88");
-        verify(event, atMostOnce()).setExtensionVersion("0.0.2");
-    }
-
-    @Test
-    public void configureForReInstallExtension_Local() {
-        EasyEventModel event = mock(EasyEventModel.class);
-
-        doReturn(repository).when(event).getRepository();
-        doReturn(extension).when(event).getExtension();
-        doReturn(EasyEventTypeEnum.REINSTALL_EXTENSION).when(event).getType();
-
-        doReturn(Map.of(ExtensionVersionType.INSTALLED, "h8h8h88")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "h8h8h89")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.0.2")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2")).when(extension).getRevision();
-
-        doReturn(user).when(userService).getCurrentUser();
-        doReturn(false).when(clusterService).isClusteringEnabled();
-        doReturn("0000001").when(easyEventIdGenerator).generate();
-
-        easyEventConfigurer.configure(event);
+            try (MockedStatic<PingBroadcastHandler> staticMock = mockStatic(PingBroadcastHandler.class)) {
+                staticMock.when(PingBroadcastHandler::getInstance).thenReturn(mockHandler);
+                easyEventConfigurer.configure(event);
+            }
+        } else {
+            easyEventConfigurer.configure(event);
+        }
 
         verify(event, atMostOnce()).setCode("0000001");
-        verify(event, atMostOnce()).setMasterNodeId("0");
-        verify(event, atMostOnce()).setMasterNodeType(EasyCoreConstants.LOCAL);
         verify(event, atMostOnce()).setStart(any(Date.class));
         verify(event, atMostOnce()).setUser(user);
-        verify(event, atMostOnce()).setRepositoryRevision("h8h8h88");
-        verify(event, atMostOnce()).setExtensionVersion("0.0.2");
+        verify(event, atMostOnce()).setRepositoryRevision(expectedRevision);
+        verify(event, atMostOnce()).setExtensionVersion(expectedVersion);
 
-    }
-
-    @Test
-    public void configureForReInstallExtension_ClusterSize4() {
-        EasyEventModel event = mock(EasyEventModel.class);
-
-        doReturn(repository).when(event).getRepository();
-        doReturn(extension).when(event).getExtension();
-        doReturn(EasyEventTypeEnum.REINSTALL_EXTENSION).when(event).getType();
-
-        doReturn(Map.of(ExtensionVersionType.INSTALLED, "h8h8h88")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "h8h8h89")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.0.2")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2")).when(extension).getRevision();
-
-        doReturn(user).when(userService).getCurrentUser();
-        doReturn(true).when(clusterService).isClusteringEnabled();
-        doReturn(3).when(clusterService).getClusterId();
-
-        doReturn("0000001").when(easyEventIdGenerator).generate();
-
-        PingBroadcastHandler.NodeInfo nodeInfo1 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo2 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo3 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo4 = mock(PingBroadcastHandler.NodeInfo.class);
-        doReturn(List.of(nodeInfo1, nodeInfo2, nodeInfo3, nodeInfo4)).when(handler).getNodes();
-
-        easyEventConfigurer.configure(event);
-
-        verify(event, atMostOnce()).setCode("0000001");
-        verify(event, atMostOnce()).setMasterNodeId("3");
-        verify(event, atMostOnce()).setMasterNodeType("backgroundProcessing");
-        verify(event, atMostOnce()).setStart(any(Date.class));
-        verify(event, atMostOnce()).setUser(user);
-        verify(event, atMostOnce()).setClusterSizeOnEventCreation(4);
-        verify(event, atMostOnce()).setRepositoryRevision("h8h8h88");
-        verify(event, atMostOnce()).setExtensionVersion("0.0.2");
-    }
-
-    @Test
-    public void configureForUnInstallExtension_Local() {
-        EasyEventModel event = mock(EasyEventModel.class);
-
-        doReturn(repository).when(event).getRepository();
-        doReturn(extension).when(event).getExtension();
-        doReturn(EasyEventTypeEnum.UNINSTALL_EXTENSION).when(event).getType();
-
-        doReturn(Map.of(ExtensionVersionType.INSTALLED, "h8h8h88")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "h8h8h89")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.0.2")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2")).when(extension).getRevision();
-
-        doReturn(user).when(userService).getCurrentUser();
-        doReturn(false).when(clusterService).isClusteringEnabled();
-        doReturn("0000001").when(easyEventIdGenerator).generate();
-
-        easyEventConfigurer.configure(event);
-
-        verify(event, atMostOnce()).setCode("0000001");
-        verify(event, atMostOnce()).setMasterNodeId("0");
-        verify(event, atMostOnce()).setMasterNodeType(EasyCoreConstants.LOCAL);
-        verify(event, atMostOnce()).setStart(any(Date.class));
-        verify(event, atMostOnce()).setUser(user);
-        verify(event, atMostOnce()).setRepositoryRevision("h8h8h89");
-        verify(event, atMostOnce()).setExtensionVersion("0.0.2");
-
-    }
-
-    @Test
-    public void configureForUnInstallExtension_ClusterSize4() {
-        EasyEventModel event = mock(EasyEventModel.class);
-
-        doReturn(repository).when(event).getRepository();
-        doReturn(extension).when(event).getExtension();
-        doReturn(EasyEventTypeEnum.UNINSTALL_EXTENSION).when(event).getType();
-
-        doReturn(Map.of(ExtensionVersionType.INSTALLED, "h8h8h88")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "h8h8h89")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.0.2")).when(extension).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2")).when(extension).getRevision();
-
-        doReturn(user).when(userService).getCurrentUser();
-        doReturn(true).when(clusterService).isClusteringEnabled();
-        doReturn(3).when(clusterService).getClusterId();
-
-        doReturn("0000001").when(easyEventIdGenerator).generate();
-
-        PingBroadcastHandler.NodeInfo nodeInfo1 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo2 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo3 = mock(PingBroadcastHandler.NodeInfo.class);
-        PingBroadcastHandler.NodeInfo nodeInfo4 = mock(PingBroadcastHandler.NodeInfo.class);
-        doReturn(List.of(nodeInfo1, nodeInfo2, nodeInfo3, nodeInfo4)).when(handler).getNodes();
-
-        easyEventConfigurer.configure(event);
-
-        verify(event, atMostOnce()).setCode("0000001");
-        verify(event, atMostOnce()).setMasterNodeId("3");
-        verify(event, atMostOnce()).setMasterNodeType("backgroundProcessing");
-        verify(event, atMostOnce()).setStart(any(Date.class));
-        verify(event, atMostOnce()).setUser(user);
-        verify(event, atMostOnce()).setClusterSizeOnEventCreation(4);
-        verify(event, atMostOnce()).setRepositoryRevision("h8h8h89");
-        verify(event, atMostOnce()).setExtensionVersion("0.0.2");
+        if (clusteringEnabled) {
+            verify(event, atMostOnce()).setMasterNodeId("3");
+            verify(event, atMostOnce()).setMasterNodeType("backgroundProcessing");
+            verify(event, atMostOnce()).setClusterSizeOnEventCreation(4);
+        } else {
+            verify(event, atMostOnce()).setMasterNodeId("0");
+            verify(event, atMostOnce()).setMasterNodeType(EasyCoreConstants.LOCAL);
+        }
     }
 }

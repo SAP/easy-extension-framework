@@ -33,15 +33,24 @@ class DefaultEasyEventProcessorTest {
     @InjectMocks
     private DefaultEasyEventProcessor processor;
 
-    @Mock private ClusterService clusterService;
-    @Mock private EventService eventService;
-    @Mock private EasyEventTaskScheduler easyEventTaskScheduler;
-    @Mock private EasyEventService easyEventService;
-    @Mock private EasyLocalEventService easyLocalEventService;
-    @Mock private EasyLocalEventProcessor easyLocalEventProcessor;
-    @Mock private EasyLogger easyLogger;
-    @Mock private EasyEventModel event;
-    @Mock private EasyLocalEventModel localEvent;
+    @Mock
+    private ClusterService clusterService;
+    @Mock
+    private EventService eventService;
+    @Mock
+    private EasyEventTaskScheduler easyEventTaskScheduler;
+    @Mock
+    private EasyEventService easyEventService;
+    @Mock
+    private EasyLocalEventService easyLocalEventService;
+    @Mock
+    private EasyLocalEventProcessor easyLocalEventProcessor;
+    @Mock
+    private EasyLogger easyLogger;
+    @Mock
+    private EasyEventModel event;
+    @Mock
+    private EasyLocalEventModel localEvent;
 
     @BeforeEach
     void setUp() throws Exception {

@@ -14,48 +14,52 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.converters.Populator;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Map;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.MockitoAnnotations.openMocks;
+import static org.mockito.Mockito.*;
 
 /**
- * The type Easy extension model to entity converter unit test.
+ * Unit tests for {@link EasyExtensionModelToDomainPopulator}.
  */
 @UnitTest
-public class EasyExtensionModelToDomainPopulatorUnitTest {
-
-    @InjectMocks
-    private Populator<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainPopulator;
+@ExtendWith(MockitoExtension.class)
+@DisplayName("EasyExtensionModelToDomainPopulator Tests")
+class EasyExtensionModelToDomainPopulatorUnitTest {
 
     @Mock
     private EasyEventService easyEventService;
 
+    // built manually so we can call the setter for easyEventService
+    private Populator<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainPopulator;
+
     private EasyExtensionModel model;
 
-    /**
-     * Sets up.
-     */
-    @Before
-    public void setUp() throws Exception {
-        easyExtensionModelToDomainPopulator = new EasyExtensionModelToDomainPopulator();
-        openMocks(this).close();
+    @BeforeEach
+    void setUp() {
+        final EasyExtensionModelToDomainPopulator populator = new EasyExtensionModelToDomainPopulator();
+        populator.setEasyEventService(easyEventService);
+        easyExtensionModelToDomainPopulator = populator;
+
         model = mock(EasyExtensionModel.class);
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn("testExtension").when(model).getId();
         doReturn("Test Extension").when(model).getName();
         doReturn(Map.of(ExtensionVersionType.AVAILABLE, "4dg89hd", ExtensionVersionType.INSTALLED, "353kj6")).when(model).getRevision();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.1", ExtensionVersionType.INSTALLED, "0.0.1")).when(model).getVersion();
-        doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.1", ExtensionVersionType.AVAILABLE, "0.2")).when(model).getEasyVersion();
+        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.1",   ExtensionVersionType.INSTALLED, "0.0.1")).when(model).getVersion();
+        doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.1",     ExtensionVersionType.AVAILABLE, "0.2")).when(model).getEasyVersion();
         doReturn("Test Extension Description").when(model).getDescription();
         doReturn("Init.groovy").when(model).getInit();
         doReturn("testIconPath").when(model).getIcon();
@@ -63,61 +67,81 @@ public class EasyExtensionModelToDomainPopulatorUnitTest {
         doReturn("src/test/groovy").when(model).getGroovyTestPath();
         doReturn(repository).when(model).getRepository();
         doReturn("test-repository").when(repository).getCode();
-
     }
 
-    /**
-     * Test convert.
-     */
-    @Test
-    public void testPopulateNoLatestEvent() {
-        EasyExtension extension = EasyExtension.instance();
-        doReturn(null).when(easyEventService).getLatestEvent(anyString(), anyString());
-        easyExtensionModelToDomainPopulator.populate(model, extension);
-        assertNotNull(extension);
-        assertEquals(model.getId(), extension.getId());
-        assertEquals(model.getName(), extension.getName());
-        assertEquals(model.getVersion().get(ExtensionVersionType.AVAILABLE), getValue(extension.getVersion(), EasyCoreConstants.AVAILABLE));
-        assertEquals(model.getVersion().get(ExtensionVersionType.INSTALLED), getValue(extension.getVersion(), EasyCoreConstants.INSTALLED));
-        assertEquals(model.getDescription(), extension.getDescription());
-        assertEquals(model.getInit(), extension.getInit());
-        assertEquals(model.getIcon(), extension.getThumbnail());
-        assertEquals(model.getGroovyMainPath(), extension.getGroovyMainPath());
-        assertEquals(model.getGroovyTestPath(), extension.getGroovyTestPath());
+    // =========================================================================
+    // Parameterized test arguments: (description, latestEvent or null)
+    // =========================================================================
+
+    static Stream<Arguments> latestEventScenarios() {
+        final EasyEventModel eventWithSuccess = mock(EasyEventModel.class);
+        doReturn(EasyEventStatusType.SUCCESS).when(eventWithSuccess).getStatus();
+
+        return Stream.of(
+                Arguments.of("no latest event (null)",    null),
+                Arguments.of("latest event with SUCCESS", eventWithSuccess)
+        );
     }
 
-    /**
-     * Test convert.
-     */
-    @Test
-    public void testPopulateWithLatestEvent() {
-        EasyExtension extension = EasyExtension.instance();
-        EasyEventModel latestEvent = mock(EasyEventModel.class);
-        doReturn(EasyEventStatusType.SUCCESS).when(latestEvent).getStatus();
+    // =========================================================================
+    // populate() — parameterized across event presence
+    // =========================================================================
+
+    @ParameterizedTest(name = "populate() correctly maps all fields — {0}")
+    @MethodSource("latestEventScenarios")
+    @DisplayName("populate() maps all model fields to the domain object regardless of latest event presence")
+    void populate_mapsAllFields(final String description, final EasyEventModel latestEvent) {
+        // Arrange event-service stubs
         doReturn(latestEvent).when(easyEventService).getLatestEvent(anyString(), anyString());
-        doReturn(100).when(easyEventService).getCompletionProgress(latestEvent);
+        if (latestEvent != null) {
+            doReturn(100).when(easyEventService).getCompletionProgress(latestEvent);
+        }
+
+        final EasyExtension extension = EasyExtension.instance();
+
+        // Act
         easyExtensionModelToDomainPopulator.populate(model, extension);
+
+        // Assert — common fields always populated
         assertNotNull(extension);
-        assertEquals(model.getId(), extension.getId());
-        assertEquals(model.getName(), extension.getName());
-        assertEquals(model.getVersion().get(ExtensionVersionType.AVAILABLE), getValue(extension.getVersion(), EasyCoreConstants.AVAILABLE));
-        assertEquals(model.getVersion().get(ExtensionVersionType.INSTALLED), getValue(extension.getVersion(), EasyCoreConstants.INSTALLED));
-        assertEquals(model.getDescription(), extension.getDescription());
-        assertEquals(model.getInit(), extension.getInit());
-        assertEquals(model.getIcon(), extension.getThumbnail());
-        assertEquals(model.getGroovyMainPath(), extension.getGroovyMainPath());
-        assertEquals(model.getGroovyTestPath(), extension.getGroovyTestPath());
+        assertEquals(model.getId(),          extension.getId(),            "id mismatch");
+        assertEquals(model.getName(),        extension.getName(),          "name mismatch");
+        assertEquals(
+                model.getVersion().get(ExtensionVersionType.AVAILABLE),
+                getValue(extension.getVersion(), EasyCoreConstants.AVAILABLE),
+                "available version mismatch");
+        assertEquals(
+                model.getVersion().get(ExtensionVersionType.INSTALLED),
+                getValue(extension.getVersion(), EasyCoreConstants.INSTALLED),
+                "installed version mismatch");
+        assertEquals(model.getDescription(),    extension.getDescription(),    "description mismatch");
+        assertEquals(model.getInit(),           extension.getInit(),           "init mismatch");
+        assertEquals(model.getIcon(),           extension.getThumbnail(),      "thumbnail mismatch");
+        assertEquals(model.getGroovyMainPath(), extension.getGroovyMainPath(), "groovyMainPath mismatch");
+        assertEquals(model.getGroovyTestPath(), extension.getGroovyTestPath(), "groovyTestPath mismatch");
+
+        // Assert — event-related fields
+        verify(easyEventService, times(1)).getLatestEvent(anyString(), anyString());
+        if (latestEvent != null) {
+            assertEquals(EasyEventStatusType.SUCCESS.getCode(), extension.getLastEventStatus(),
+                    "lastEventStatus must reflect the latest event status");
+            assertEquals(100, extension.getProgressPercentage(),
+                    "progressPercentage must equal getCompletionProgress() result");
+            verify(easyEventService, times(1)).getCompletionProgress(latestEvent);
+        } else {
+            verify(easyEventService, never()).getCompletionProgress(any());
+        }
     }
 
-    private String getValue(Object object, String key) {
-        if (object == null) {
-            return null;
-        } else if (object instanceof String value) {
-            return value;
-        } else if (object instanceof Map<?, ?> map && map.containsKey(key)) {
-            return map.get(key).toString();
-        } else {
-            return null;
-        }
+    // =========================================================================
+    // Helper
+    // =========================================================================
+
+    private String getValue(final Object object, final String key) {
+        return switch (object) {
+            case String value -> value;
+            case Map<?, ?> map when map.containsKey(key) -> map.get(key).toString();
+            case null, default -> null;
+        };
     }
 }

@@ -4,164 +4,218 @@
 package com.sap.cx.boosters.easy.easybackoffice.labels;
 
 import de.hybris.bootstrap.annotations.UnitTest;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for {@link EasyResourcesLabelLocator}.
  */
 @UnitTest
-public class EasyResourcesLabelLocatorTest {
+@DisplayName("EasyResourcesLabelLocator Unit Tests")
+class EasyResourcesLabelLocatorTest {
 
-    @Rule
-    public TemporaryFolder temporaryFolder = new TemporaryFolder();
+    @TempDir
+    Path tempDir;
 
     private EasyResourcesLabelLocator labelLocator;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         labelLocator = new EasyResourcesLabelLocator();
     }
 
+    // -----------------------------------------------------------------------
+    // Getters / Setters
+    // -----------------------------------------------------------------------
+
     @Test
-    public void testGetAndSetLocation() {
+    @DisplayName("setLocation/getLocation should round-trip the value")
+    void testGetAndSetLocation() {
         labelLocator.setLocation("/some/path");
         assertEquals("/some/path", labelLocator.getLocation());
     }
 
     @Test
-    public void testGetAndSetName() {
+    @DisplayName("setName/getName should round-trip the value")
+    void testGetAndSetName() {
         labelLocator.setName("labels");
         assertEquals("labels", labelLocator.getName());
     }
 
-    @Test
-    public void testLocateReturnsStreamForExistingDefaultLabels() throws IOException {
-        // given - create a labels.properties file
-        final File labelsFile = temporaryFolder.newFile("labels.properties");
-        Files.writeString(labelsFile.toPath(), "key=value", StandardCharsets.UTF_8);
-
-        labelLocator.setLocation(temporaryFolder.getRoot().getAbsolutePath());
-        labelLocator.setName("labels");
-
-        // when
-        final InputStream stream = labelLocator.locate(null);
-
-        // then
-        assertNotNull("Stream should not be null for existing labels file", stream);
-        stream.close();
-    }
+    // -----------------------------------------------------------------------
+    // getCharset
+    // -----------------------------------------------------------------------
 
     @Test
-    public void testLocateReturnsStreamForLocaleSpecificLabels() throws IOException {
-        // given - create a locale-specific labels file
-        final File labelsFile = temporaryFolder.newFile("labels_en_US.properties");
-        Files.writeString(labelsFile.toPath(), "key=value", StandardCharsets.UTF_8);
-
-        labelLocator.setLocation(temporaryFolder.getRoot().getAbsolutePath());
-        labelLocator.setName("labels");
-
-        // when
-        final InputStream stream = labelLocator.locate(Locale.US);
-
-        // then
-        assertNotNull("Stream should not be null for existing locale-specific labels file", stream);
-        stream.close();
-    }
-
-    @Test
-    public void testLocateReturnsNullForNonExistingFile() {
-        // given
-        labelLocator.setLocation(temporaryFolder.getRoot().getAbsolutePath());
-        labelLocator.setName("nonexistent");
-
-        // when
-        final InputStream stream = labelLocator.locate(null);
-
-        // then
-        assertNull("Stream should be null for non-existing labels file", stream);
-    }
-
-    @Test
-    public void testLocateWithTrailingSlashInLocation() throws IOException {
-        // given - location already ends with /
-        final File labelsFile = temporaryFolder.newFile("labels.properties");
-        Files.writeString(labelsFile.toPath(), "key=value", StandardCharsets.UTF_8);
-
-        labelLocator.setLocation(temporaryFolder.getRoot().getAbsolutePath() + "/");
-        labelLocator.setName("labels");
-
-        // when
-        final InputStream stream = labelLocator.locate(null);
-
-        // then
-        assertNotNull("Stream should not be null even when location has trailing slash", stream);
-        stream.close();
-    }
-
-    @Test
-    public void testGetCharsetReturnsUtf8() {
+    @DisplayName("getCharset() should always return 'UTF-8'")
+    void testGetCharsetReturnsUtf8() {
         assertEquals("UTF-8", labelLocator.getCharset());
     }
 
+    // -----------------------------------------------------------------------
+    // locate() — null locale (default file)
+    // -----------------------------------------------------------------------
+
     @Test
-    public void testEqualsAndHashCode() {
+    @DisplayName("locate(null) should return an InputStream when <name>.properties exists")
+    void testLocateReturnsStreamForExistingDefaultLabels() throws IOException {
+        // given
+        Files.writeString(tempDir.resolve("labels.properties"), "key=value", StandardCharsets.UTF_8);
+        labelLocator.setLocation(tempDir.toString());
+        labelLocator.setName("labels");
+
+        // when
+        final InputStream stream = labelLocator.locate(null);
+
+        // then
+        assertNotNull(stream, "Stream should not be null for existing labels file");
+        stream.close();
+    }
+
+    @Test
+    @DisplayName("locate(null) should return null when <name>.properties does not exist")
+    void testLocateReturnsNullForNonExistingFile() {
+        // given
+        labelLocator.setLocation(tempDir.toString());
+        labelLocator.setName("nonexistent");
+
+        // when / then
+        assertNull(labelLocator.locate(null), "Stream should be null for non-existing labels file");
+    }
+
+    @Test
+    @DisplayName("locate(null) should still work when location has a trailing slash")
+    void testLocateWithTrailingSlashInLocation() throws IOException {
+        // given
+        Files.writeString(tempDir.resolve("labels.properties"), "key=value", StandardCharsets.UTF_8);
+        labelLocator.setLocation(tempDir + "/");
+        labelLocator.setName("labels");
+
+        // when
+        final InputStream stream = labelLocator.locate(null);
+
+        // then
+        assertNotNull(stream, "Stream should not be null even when location has trailing slash");
+        stream.close();
+    }
+
+    // -----------------------------------------------------------------------
+    // locate() — locale-specific files (parameterised)
+    // -----------------------------------------------------------------------
+
+    @ParameterizedTest(name = "[{index}] locale={0} → file=''{1}''")
+    @MethodSource("localeFileProvider")
+    @DisplayName("locate(locale) should return InputStream for locale-specific properties file")
+    void testLocateReturnsStreamForLocaleSpecificLabels(Locale locale, String expectedFileName) throws IOException {
+        // given
+        Files.writeString(tempDir.resolve(expectedFileName), "key=value", StandardCharsets.UTF_8);
+        labelLocator.setLocation(tempDir.toString());
+        labelLocator.setName("labels");
+
+        // when
+        final InputStream stream = labelLocator.locate(locale);
+
+        // then
+        assertNotNull(stream, "Stream should not be null for locale " + locale);
+        stream.close();
+    }
+
+    static Stream<Arguments> localeFileProvider() {
+        return Stream.of(
+                Arguments.of(Locale.US,          "labels_en_US.properties"),
+                Arguments.of(Locale.GERMANY,     "labels_de_DE.properties"),
+                Arguments.of(Locale.FRENCH,      "labels_fr.properties"),
+                Arguments.of(Locale.SIMPLIFIED_CHINESE, "labels_zh_CN.properties")
+        );
+    }
+
+    @ParameterizedTest(name = "[{index}] locale={0} → file must not be found")
+    @MethodSource("missingLocaleFileProvider")
+    @DisplayName("locate(locale) should return null when locale-specific file is absent")
+    void testLocateReturnsNullForMissingLocaleSpecificFile(Locale locale) {
+        // given – no locale-specific file created
+        labelLocator.setLocation(tempDir.toString());
+        labelLocator.setName("labels");
+
+        // when / then
+        assertNull(labelLocator.locate(locale),
+                "Stream should be null when locale-specific file is absent");
+    }
+
+    static Stream<Arguments> missingLocaleFileProvider() {
+        return Stream.of(
+                Arguments.of(Locale.US),
+                Arguments.of(Locale.GERMANY),
+                Arguments.of(Locale.JAPAN)
+        );
+    }
+
+    // -----------------------------------------------------------------------
+    // equals / hashCode
+    // -----------------------------------------------------------------------
+
+    @Test
+    @DisplayName("two locators with same location and name should be equal and have same hashCode")
+    void testEqualsAndHashCode() {
         final EasyResourcesLabelLocator other = new EasyResourcesLabelLocator();
         labelLocator.setLocation("/path");
         labelLocator.setName("labels");
         other.setLocation("/path");
         other.setName("labels");
 
-        assertEquals("Locators with same location and name should be equal", labelLocator, other);
-        assertEquals("Hash codes should be equal for equal locators", labelLocator.hashCode(), other.hashCode());
+        assertEquals(labelLocator, other, "Locators with same location and name should be equal");
+        assertEquals(labelLocator.hashCode(), other.hashCode(), "Hash codes should be equal for equal locators");
     }
 
     @Test
-    public void testNotEqualsWhenLocationDiffers() {
+    @DisplayName("a locator should equal itself (reflexivity)")
+    void testSelfEquality() {
+        labelLocator.setLocation("/path");
+        labelLocator.setName("labels");
+        assertEquals(labelLocator, labelLocator, "A locator should equal itself");
+    }
+
+    @Test
+    @DisplayName("a locator should not equal null")
+    void testNotEqualsNull() {
+        labelLocator.setLocation("/path");
+        labelLocator.setName("labels");
+        assertNotEquals(null, labelLocator, "A locator should not equal null");
+    }
+
+    @ParameterizedTest(name = "[{index}] location=''{0}'', name=''{1}'' → not equal to (/path, labels)")
+    @MethodSource("inequalityProvider")
+    @DisplayName("locators with different location or name should not be equal")
+    void testNotEqualsWhenFieldsDiffer(String location, String name) {
         final EasyResourcesLabelLocator other = new EasyResourcesLabelLocator();
-        labelLocator.setLocation("/path1");
-        labelLocator.setName("labels");
-        other.setLocation("/path2");
-        other.setName("labels");
-
-        assertNotEquals("Locators with different locations should not be equal", labelLocator, other);
-    }
-
-    @Test
-    public void testNotEqualsWhenNameDiffers() {
-        final EasyResourcesLabelLocator other = new EasyResourcesLabelLocator();
         labelLocator.setLocation("/path");
         labelLocator.setName("labels");
-        other.setLocation("/path");
-        other.setName("other");
+        other.setLocation(location);
+        other.setName(name);
 
-        assertNotEquals("Locators with different names should not be equal", labelLocator, other);
+        assertNotEquals(labelLocator, other, "Locators should not be equal when location or name differs");
     }
 
-    @Test
-    public void testSelfEquality() {
-        labelLocator.setLocation("/path");
-        labelLocator.setName("labels");
-        assertEquals("A locator should equal itself", labelLocator, labelLocator);
-    }
-
-    @Test
-    public void testNotEqualsNull() {
-        labelLocator.setLocation("/path");
-        labelLocator.setName("labels");
-        assertNotNull(labelLocator);
-        assertFalse("A locator should not equal null", labelLocator.equals(null));
+    static Stream<Arguments> inequalityProvider() {
+        return Stream.of(
+                Arguments.of("/path2",  "labels"),   // different location
+                Arguments.of("/path",   "other"),    // different name
+                Arguments.of("/path2",  "other")     // both different
+        );
     }
 }
-
