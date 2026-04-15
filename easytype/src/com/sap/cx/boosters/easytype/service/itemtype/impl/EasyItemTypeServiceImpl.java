@@ -16,6 +16,7 @@ import de.hybris.bootstrap.typesystem.dto.AttributeModifierDTO;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
+import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import javassist.CannotCompileException;
 import javassist.NotFoundException;
@@ -23,6 +24,8 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.ddlutils.model.Column;
+import org.apache.ddlutils.model.Database;
+import org.apache.ddlutils.model.Table;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -114,12 +117,29 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
             final List<Column> localizedColumns = new ArrayList<>();
             type.getAttributes().forEach(attribute -> this.createAttribute(type.getCode(), attribute, columns, localizedColumns));
             if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
-                final String alterTableSQL = prepareDDLForAttribute(type.getCode(), columns, localizedColumns);
-                LOG.debug("Alter table SQL for adding columns is: {}", alterTableSQL);
-                if (StringUtils.isNotEmpty(alterTableSQL)) {
-                    LOG.debug("Adding columns to table...");
-                    easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
-                    LOG.debug("Added columns to table...");
+                final TypeInfoMap persistenceInfo = Registry.getPersistenceManager().getPersistenceInfo(type.getCode());
+                final String itemTableName = persistenceInfo.getItemTableName();
+                final String lpTableName   = persistenceInfo.getTableName(true);
+
+                final Database liveSchema = easyPersistenceUtil.getPlatform().readModelFromDatabase(null);
+
+                columns.removeIf(col -> {
+                    final Table t = liveSchema.findTable(itemTableName, false);
+                    return t != null && t.findColumn(col.getName(), false) != null;
+                });
+                localizedColumns.removeIf(col -> {
+                    final Table t = liveSchema.findTable(lpTableName, false);
+                    return t != null && t.findColumn(col.getName(), false) != null;
+                });
+
+                if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
+                    final String alterTableSQL = prepareDDLForAttribute(type.getCode(), columns, localizedColumns);
+                    LOG.debug("Alter table SQL for adding columns is: {}", alterTableSQL);
+                    if (StringUtils.isNotEmpty(alterTableSQL)) {
+                        LOG.debug("Adding columns to table...");
+                        easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
+                        LOG.debug("Added columns to table...");
+                    }
                 }
             }
         }

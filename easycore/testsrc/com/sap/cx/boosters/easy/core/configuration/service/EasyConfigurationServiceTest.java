@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @UnitTest
-class DefaultEasyConfigurationServiceTest {
+class EasyConfigurationServiceTest {
 
     @InjectMocks
     private DefaultEasyConfigurationService configurationService;

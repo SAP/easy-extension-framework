@@ -30,13 +30,15 @@ class EasyRepositoryEventValidatorTest {
     @InjectMocks
     private EasyEventValidator validator;
 
-    @Mock private EasyCoreHelper easyCoreHelper;
-    @Mock private EasyRepositoryService easyRepositoryService;
+    @Mock
+    private EasyCoreHelper easyCoreHelper;
+    @Mock
+    private EasyRepositoryService easyRepositoryService;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         validator = new EasyRepositoryHashValidator();
-        MockitoAnnotations.openMocks(this);
+        MockitoAnnotations.openMocks(this).close();
     }
 
     @Test

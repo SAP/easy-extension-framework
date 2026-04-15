@@ -12,261 +12,241 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for {@link EasyRestOpenApiCustomizer}.
  */
 @UnitTest
-@RunWith(MockitoJUnitRunner.class)
-public class EasyRestOpenApiCustomizerTest {
+@ExtendWith(MockitoExtension.class)
+@DisplayName("EasyRestOpenApiCustomizer Unit Tests")
+class EasyRestOpenApiCustomizerTest {
 
     private EasyRestOpenApiCustomizer customizer;
 
-    @Mock
-    private EasyRestService easyRestService;
+    @Mock private EasyRestService easyRestService;
+    @Mock private EasyRestServiceFilter easyRestServiceFilter;
 
-    @Mock
-    private EasyRestServiceFilter easyRestServiceFilter;
-
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         customizer = new EasyRestOpenApiCustomizer(easyRestService, easyRestServiceFilter);
         when(easyRestServiceFilter.test(any())).thenReturn(true);
     }
 
-    // ── Null paths: OpenAPI without existing paths should get new Paths ──────
+    // ── Null / empty paths ────────────────────────────────────────────────────
 
-    @Test
-    public void customise_withNullPaths_createsPaths() {
-        OpenAPI openApi = new OpenAPI(); // paths are null by default
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of());
+    @Nested
+    @DisplayName("Paths initialisation")
+    class PathsInitialisation {
 
-        customizer.customise(openApi);
+        @Test
+        @DisplayName("null paths on OpenAPI → Paths object is created")
+        void nullPaths_createsPathsObject() {
+            when(easyRestService.getAllEasyRests()).thenReturn(List.of());
+            final OpenAPI openApi = new OpenAPI(); // paths are null by default
 
-        assertNotNull("Paths should be initialised even when null", openApi.getPaths());
+            customizer.customise(openApi);
+
+            assertNotNull(openApi.getPaths(), "Paths should be initialised even when null");
+        }
+
+        @Test
+        @DisplayName("empty service list → paths remain empty")
+        void noServices_pathsRemainEmpty() {
+            when(easyRestService.getAllEasyRests()).thenReturn(List.of());
+            final OpenAPI openApi = openApiWithPaths();
+
+            customizer.customise(openApi);
+
+            assertTrue(openApi.getPaths().isEmpty(),
+                    "No paths should be added for empty service list");
+        }
     }
 
-    // ── GET method ────────────────────────────────────────────────────────────
+    // ── HTTP method routing (parameterised) ───────────────────────────────────
 
-    @Test
-    public void customise_getMethod_registersGetOperation() {
-        EasyRestModel model = buildModel("testGet", "/easy/products", HTTPMethods.GET);
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
+    @Nested
+    @DisplayName("HTTP method registration")
+    class HttpMethodRegistration {
 
-        OpenAPI openApi = new OpenAPI();
+        @ParameterizedTest(name = "[{index}] {0} → correct operation slot is populated")
+        @MethodSource("methodScenarios")
+        @DisplayName("each HTTP method should populate its dedicated operation slot on the PathItem")
+        void customise_registersCorrectOperationSlot(
+                HTTPMethods method, String path,
+                java.util.function.Function<PathItem, io.swagger.v3.oas.models.Operation> getter,
+                String description) {
+
+            when(easyRestService.getAllEasyRests())
+                    .thenReturn(List.of(buildModel("test", path, method)));
+            final OpenAPI openApi = openApiWithPaths();
+
+            customizer.customise(openApi);
+
+            final PathItem pathItem = openApi.getPaths().get(path);
+            assertNotNull(pathItem, "PathItem must be created for path " + path);
+            assertNotNull(getter.apply(pathItem), description);
+        }
+
+        static Stream<Arguments> methodScenarios() {
+            return Stream.of(
+                    Arguments.of(HTTPMethods.GET,    "/easy/products",  (java.util.function.Function<PathItem, io.swagger.v3.oas.models.Operation>) PathItem::getGet,    "GET operation should be registered"),
+                    Arguments.of(HTTPMethods.POST,   "/easy/orders",    (java.util.function.Function<PathItem, io.swagger.v3.oas.models.Operation>) PathItem::getPost,   "POST operation should be registered"),
+                    Arguments.of(HTTPMethods.PUT,    "/easy/items",     (java.util.function.Function<PathItem, io.swagger.v3.oas.models.Operation>) PathItem::getPut,    "PUT operation should be registered"),
+                    Arguments.of(HTTPMethods.DELETE, "/easy/items/1",   (java.util.function.Function<PathItem, io.swagger.v3.oas.models.Operation>) PathItem::getDelete, "DELETE operation should be registered"),
+                    Arguments.of(HTTPMethods.PATCH,  "/easy/items/2",   (java.util.function.Function<PathItem, io.swagger.v3.oas.models.Operation>) PathItem::getPatch,  "PATCH operation should be registered")
+            );
+        }
+
+        @Test
+        @DisplayName("GET model should not populate the POST slot")
+        void getMethod_doesNotRegisterPost() {
+            when(easyRestService.getAllEasyRests())
+                    .thenReturn(List.of(buildModel("testGet", "/easy/products", HTTPMethods.GET)));
+            final OpenAPI openApi = openApiWithPaths();
+
+            customizer.customise(openApi);
+
+            assertNull(openApi.getPaths().get("/easy/products").getPost(),
+                    "POST should not be set for a GET model");
+        }
+    }
+
+    // ── Path normalisation ────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Path normalisation")
+    class PathNormalisation {
+
+        @Test
+        @DisplayName("path with leading slash → no double-slash produced")
+        void pathWithLeadingSlash_doesNotProduceDoubleSlash() {
+            when(easyRestService.getAllEasyRests())
+                    .thenReturn(List.of(buildModel("testSlash", "/easy/catalog", HTTPMethods.GET)));
+            final OpenAPI openApi = openApiWithPaths();
+
+            customizer.customise(openApi);
+
+            assertNotNull(openApi.getPaths().get("/easy/catalog"),
+                    "Should find path /easy/catalog");
+            assertNull(openApi.getPaths().get("//easy/catalog"),
+                    "Should not create double-slash path");
+        }
+
+        @Test
+        @DisplayName("path without leading slash → prefix '/' is added")
+        void pathWithoutLeadingSlash_prefixAdded() {
+            when(easyRestService.getAllEasyRests())
+                    .thenReturn(List.of(buildModel("testNoSlash", "easy/catalog", HTTPMethods.GET)));
+            final OpenAPI openApi = openApiWithPaths();
+
+            customizer.customise(openApi);
+
+            assertNotNull(openApi.getPaths().get("/easy/catalog"),
+                    "Should find path /easy/catalog");
+        }
+    }
+
+    // ── Filter ────────────────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Service filter")
+    class ServiceFilter {
+
+        @Test
+        @DisplayName("filter returning false → service is excluded from paths")
+        void filteredOutService_notAddedToPaths() {
+            when(easyRestService.getAllEasyRests())
+                    .thenReturn(List.of(buildModel("occOnly", "/easy/occOnly", HTTPMethods.GET)));
+            when(easyRestServiceFilter.test(any())).thenReturn(false);
+            final OpenAPI openApi = openApiWithPaths();
+
+            customizer.customise(openApi);
+
+            assertNull(openApi.getPaths().get("/easy/occOnly"),
+                    "Filtered service should not appear in paths");
+        }
+    }
+
+    // ── Operation metadata ────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Operation metadata")
+    class OperationMetadata {
+
+        @Test
+        @DisplayName("swaggerSummary and swaggerDescription are propagated to the operation")
+        void summaryAndDescription_setOnOperation() {
+            final EasyRestModel model = buildModel("testSummary", "/easy/summary", HTTPMethods.GET);
+            model.setSwaggerSummary("My Summary");
+            model.setSwaggerDescription("My Description");
+            when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
+            final OpenAPI openApi = openApiWithPaths();
+
+            customizer.customise(openApi);
+
+            final PathItem pathItem = openApi.getPaths().get("/easy/summary");
+            assertNotNull(pathItem);
+            assertEquals("My Summary",     pathItem.getGet().getSummary());
+            assertEquals("My Description", pathItem.getGet().getDescription());
+        }
+
+        @Test
+        @DisplayName("valid swaggerParameters JSON → parameters added to operation")
+        void validSwaggerParameters_addsParametersToOperation() {
+            final EasyRestModel model = buildModel("testParams", "/easy/params", HTTPMethods.GET);
+            model.setSwaggerParameters("[{\"name\":\"q\",\"in\":\"query\",\"required\":false}]");
+            when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
+            final OpenAPI openApi = openApiWithPaths();
+
+            customizer.customise(openApi);
+
+            final PathItem pathItem = openApi.getPaths().get("/easy/params");
+            assertNotNull(pathItem);
+            assertNotNull(pathItem.getGet().getParameters(), "Parameters should be added");
+            assertFalse(pathItem.getGet().getParameters().isEmpty());
+        }
+
+        @Test
+        @DisplayName("invalid swaggerParameters JSON → warning logged, no exception thrown")
+        void invalidSwaggerParameters_doesNotThrow() {
+            final EasyRestModel model = buildModel("testBadParams", "/easy/bad-params", HTTPMethods.GET);
+            model.setSwaggerParameters("{invalid-json}");
+            when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
+            final OpenAPI openApi = openApiWithPaths();
+
+            assertDoesNotThrow(() -> customizer.customise(openApi),
+                    "Invalid JSON parameters should be silently warned, not thrown");
+
+            assertNotNull(openApi.getPaths().get("/easy/bad-params"));
+        }
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    private static OpenAPI openApiWithPaths() {
+        final OpenAPI openApi = new OpenAPI();
         openApi.setPaths(new Paths());
-
-        customizer.customise(openApi);
-
-        PathItem pathItem = openApi.getPaths().get("/easy/products");
-        assertNotNull(pathItem);
-        assertNotNull("GET operation should be registered", pathItem.getGet());
-        assertNull("POST should not be set", pathItem.getPost());
+        return openApi;
     }
 
-    // ── POST method ───────────────────────────────────────────────────────────
-
-    @Test
-    public void customise_postMethod_registersPostOperation() {
-        EasyRestModel model = buildModel("testPost", "/easy/orders", HTTPMethods.POST);
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        customizer.customise(openApi);
-
-        PathItem pathItem = openApi.getPaths().get("/easy/orders");
-        assertNotNull(pathItem);
-        assertNotNull("POST operation should be registered", pathItem.getPost());
-    }
-
-    // ── PUT method ────────────────────────────────────────────────────────────
-
-    @Test
-    public void customise_putMethod_registersPutOperation() {
-        EasyRestModel model = buildModel("testPut", "/easy/items", HTTPMethods.PUT);
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        customizer.customise(openApi);
-
-        PathItem pathItem = openApi.getPaths().get("/easy/items");
-        assertNotNull(pathItem);
-        assertNotNull("PUT operation should be registered", pathItem.getPut());
-    }
-
-    // ── DELETE method ─────────────────────────────────────────────────────────
-
-    @Test
-    public void customise_deleteMethod_registersDeleteOperation() {
-        EasyRestModel model = buildModel("testDelete", "/easy/items/1", HTTPMethods.DELETE);
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        customizer.customise(openApi);
-
-        PathItem pathItem = openApi.getPaths().get("/easy/items/1");
-        assertNotNull(pathItem);
-        assertNotNull("DELETE operation should be registered", pathItem.getDelete());
-    }
-
-    // ── PATCH method ──────────────────────────────────────────────────────────
-
-    @Test
-    public void customise_patchMethod_registersPatchOperation() {
-        EasyRestModel model = buildModel("testPatch", "/easy/items/2", HTTPMethods.PATCH);
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        customizer.customise(openApi);
-
-        PathItem pathItem = openApi.getPaths().get("/easy/items/2");
-        assertNotNull(pathItem);
-        assertNotNull("PATCH operation should be registered", pathItem.getPatch());
-    }
-
-    // ── Path with leading slash: no double slash ──────────────────────────────
-
-    @Test
-    public void customise_pathWithLeadingSlash_doesNotProduceDoubleSlash() {
-        EasyRestModel model = buildModel("testSlash", "/easy/catalog", HTTPMethods.GET);
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        customizer.customise(openApi);
-
-        // Path should be /easy/catalog, NOT //easy/catalog
-        assertNotNull("Should find path /easy/catalog", openApi.getPaths().get("/easy/catalog"));
-        assertNull("Should not create double-slash path", openApi.getPaths().get("//easy/catalog"));
-    }
-
-    // ── Path without leading slash: prefix is added ───────────────────────────
-
-    @Test
-    public void customise_pathWithoutLeadingSlash_prefixAdded() {
-        EasyRestModel model = buildModel("testNoSlash", "easy/catalog", HTTPMethods.GET);
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        customizer.customise(openApi);
-
-        assertNotNull("Should find path /easy/catalog", openApi.getPaths().get("/easy/catalog"));
-    }
-
-    // ── Filter excludes non-matching services ─────────────────────────────────
-
-    @Test
-    public void customise_filteredOutServices_notAddedToPaths() {
-        EasyRestModel model = buildModel("occOnly", "/easy/occOnly", HTTPMethods.GET);
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
-        when(easyRestServiceFilter.test(any())).thenReturn(false); // filter out everything
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        customizer.customise(openApi);
-
-        assertNull("Filtered service should not appear in paths", openApi.getPaths().get("/easy/occOnly"));
-    }
-
-    // ── Summary and description are set ──────────────────────────────────────
-
-    @Test
-    public void customise_summaryAndDescription_setOnOperation() {
-        EasyRestModel model = buildModel("testSummary", "/easy/summary", HTTPMethods.GET);
-        model.setSwaggerSummary("My Summary");
-        model.setSwaggerDescription("My Description");
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        customizer.customise(openApi);
-
-        PathItem pathItem = openApi.getPaths().get("/easy/summary");
-        assertNotNull(pathItem);
-        assertEquals("My Summary", pathItem.getGet().getSummary());
-        assertEquals("My Description", pathItem.getGet().getDescription());
-    }
-
-    // ── Valid swagger parameters JSON ─────────────────────────────────────────
-
-    @Test
-    public void customise_validSwaggerParameters_addsParametersToOperation() {
-        EasyRestModel model = buildModel("testParams", "/easy/params", HTTPMethods.GET);
-        model.setSwaggerParameters("[{\"name\":\"q\",\"in\":\"query\",\"required\":false}]");
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        // Should not throw, parameters should be parsed
-        customizer.customise(openApi);
-
-        PathItem pathItem = openApi.getPaths().get("/easy/params");
-        assertNotNull(pathItem);
-        assertNotNull("Parameters should be added", pathItem.getGet().getParameters());
-        assertFalse(pathItem.getGet().getParameters().isEmpty());
-    }
-
-    // ── Invalid swagger parameters JSON: warning logged, no crash ────────────
-
-    @Test
-    public void customise_invalidSwaggerParameters_doesNotThrow() {
-        EasyRestModel model = buildModel("testBadParams", "/easy/bad-params", HTTPMethods.GET);
-        model.setSwaggerParameters("{invalid-json}");
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of(model));
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        // Should not throw — warning is logged
-        customizer.customise(openApi);
-
-        PathItem pathItem = openApi.getPaths().get("/easy/bad-params");
-        assertNotNull(pathItem);
-    }
-
-    // ── Empty services list ───────────────────────────────────────────────────
-
-    @Test
-    public void customise_noServices_pathsRemainEmpty() {
-        when(easyRestService.getAllEasyRests()).thenReturn(List.of());
-
-        OpenAPI openApi = new OpenAPI();
-        openApi.setPaths(new Paths());
-
-        customizer.customise(openApi);
-
-        assertTrue("No paths should be added for empty service list",
-                openApi.getPaths().isEmpty());
-    }
-
-    // ── Helper ───────────────────────────────────────────────────────────────
-
-    private EasyRestModel buildModel(String name, String path, HTTPMethods method) {
-        EasyRestModel model = new EasyRestModel();
+    private static EasyRestModel buildModel(String name, String path, HTTPMethods method) {
+        final EasyRestModel model = new EasyRestModel();
         model.setName(name);
         model.setPath(path);
         model.setMethod(method);
@@ -274,4 +254,3 @@ public class EasyRestOpenApiCustomizerTest {
         return model;
     }
 }
-

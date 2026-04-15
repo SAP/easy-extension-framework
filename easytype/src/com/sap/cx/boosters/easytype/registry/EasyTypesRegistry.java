@@ -31,10 +31,17 @@ public interface EasyTypesRegistry {
     void registerEasyType(String type);
 
     /**
+     * Unregister easy type.
+     *
+     * @param type the type
+     */
+    void unregisterEasyType(String type);
+
+    /**
      *
      * Register easy type.
      *
-     * @param type the type
+     * @param type       the type
      * @param modelClass the class
      */
     void registerEasyType(String type, Class<? extends ItemModel> modelClass);
@@ -43,24 +50,30 @@ public interface EasyTypesRegistry {
      *
      * Groovy compiler tracks models classes that are being compiled
      *
-     * @param type
-     * @param modelClassName
+     * @param type the type
+     * @param modelClassName the model class name
      */
     void registerGroovyModelClass(String type, String modelClassName);
+
+    /**
+     * Unregister groovy model class - to be called when the model class is recompiled and the old class needs to be removed from the registry
+     *
+     * @param type the type
+     */
+    void unregisterGroovyModelClass(String type);
 
     /**
      * Gets easy types.
      *
      * @return the easy types
      */
-    Map<String,String> getEasyTypes();
+    Map<String, String> getEasyTypes();
 
 
     /**
      * Returns the model class registered for type or null if not found
      *
      * @param type the type
-     *
      * @return the model class registered for type
      */
     Class<? extends AbstractItemModel> getModelClass(String type);
@@ -68,7 +81,8 @@ public interface EasyTypesRegistry {
 
     /**
      * Returns the easy class registry
-     * @return
+     *
+     * @return the easy class registry
      */
     EasyClassesRegistry getEasyClassesRegistry();
 

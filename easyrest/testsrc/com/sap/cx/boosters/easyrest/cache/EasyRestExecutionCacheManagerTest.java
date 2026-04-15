@@ -6,92 +6,85 @@ package com.sap.cx.boosters.easyrest.cache;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import org.ehcache.Cache;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * Unit tests for {@link EasyRestExecutionCacheManager}.
  */
 @UnitTest
-public class EasyRestExecutionCacheManagerTest {
+class EasyRestExecutionCacheManagerTest {
 
     private EasyRestExecutionCacheManager manager;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         manager = new EasyRestExecutionCacheManager();
     }
 
-    // ── getCache() ───────────────────────────────────────────────────────────
+    // ── getCache(): TTL values that must produce no cache ────────────────────
+    // null and -1 are both sentinel values meaning "no caching".
 
-    @Test
-    public void getCache_whenCacheTTLIsNull_returnsNull() {
-        EasyRestModel model = new EasyRestModel();
+    @ParameterizedTest(name = "[{index}] cacheTTL={0} → null")
+    @NullSource
+    @ValueSource(ints = {-1})
+    void getCache_whenCachingDisabledTTL_returnsNull(final Integer ttl) {
+        final EasyRestModel model = new EasyRestModel();
         model.setName("svc");
-        model.setCacheTTL(null);
+        model.setCacheTTL(ttl);
 
-        assertNull("No cache should be created when TTL is null", manager.getCache(model));
+        assertNull(manager.getCache(model), "No cache should be created when TTL is " + ttl);
     }
 
-    @Test
-    public void getCache_whenCacheTTLIsMinusOne_returnsNull() {
-        EasyRestModel model = new EasyRestModel();
-        model.setName("svc");
-        model.setCacheTTL(-1);
-
-        assertNull("No cache should be created when TTL is -1", manager.getCache(model));
-    }
+    // ── getCache(): positive TTL creates and reuses a cache instance ─────────
 
     @Test
-    public void getCache_whenCacheTTLIsPositive_returnsCacheInstance() {
-        EasyRestModel model = new EasyRestModel();
+    void getCache_whenCacheTTLIsPositive_returnsCacheInstance() {
+        final EasyRestModel model = new EasyRestModel();
         model.setName("testSvcGetCache_" + System.nanoTime());
         model.setCacheTTL(60);
 
-        Cache<String, Object> cache = manager.getCache(model);
-        assertNotNull("Cache should be created for positive TTL", cache);
+        assertNotNull(manager.getCache(model), "Cache should be created for positive TTL");
     }
 
     @Test
-    public void getCache_calledTwice_returnsSameInstance() {
-        EasyRestModel model = new EasyRestModel();
+    void getCache_calledTwice_returnsSameInstance() {
+        final EasyRestModel model = new EasyRestModel();
         model.setName("testSvcSameInstance_" + System.nanoTime());
         model.setCacheTTL(60);
 
-        Cache<String, Object> first = manager.getCache(model);
-        Cache<String, Object> second = manager.getCache(model);
-        assertSame("Same cache instance should be returned on repeated calls", first, second);
+        final Cache<String, Object> first = manager.getCache(model);
+        final Cache<String, Object> second = manager.getCache(model);
+        assertSame(first, second, "Same cache instance should be returned on repeated calls");
     }
 
     // ── removeCache() ────────────────────────────────────────────────────────
 
     @Test
-    public void removeCache_whenCacheDoesNotExist_doesNotThrow() {
-        EasyRestModel model = new EasyRestModel();
+    void removeCache_whenCacheDoesNotExist_doesNotThrow() {
+        final EasyRestModel model = new EasyRestModel();
         model.setName("nonExistentCache_" + System.nanoTime());
         // Should not throw any exception
         manager.removeCache(model);
     }
 
     @Test
-    public void removeCache_afterGetCache_allowsNewCacheToBeCreated() {
-        EasyRestModel model = new EasyRestModel();
+    void removeCache_afterGetCache_allowsNewCacheToBeCreated() {
+        final EasyRestModel model = new EasyRestModel();
         model.setName("testSvcRecreate_" + System.nanoTime());
         model.setCacheTTL(60);
 
-        Cache<String, Object> original = manager.getCache(model);
-        assertNotNull(original);
+        assertNotNull(manager.getCache(model));
 
-        // Remove the cache
         manager.removeCache(model);
 
-        // Should be able to get a new cache without exception
-        Cache<String, Object> recreated = manager.getCache(model);
-        assertNotNull("A new cache should be created after removal", recreated);
+        assertNotNull(manager.getCache(model), "A new cache should be created after removal");
     }
 }
-

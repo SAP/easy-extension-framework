@@ -6,20 +6,28 @@ package com.sap.cx.boosters.easy.core.impex;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
+import de.hybris.platform.servicelayer.impex.ImportService;
+import de.hybris.platform.servicelayer.impex.impl.ClasspathImpExResource;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import de.hybris.platform.testframework.Transactional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import jakarta.annotation.Resource;
 import java.io.File;
 import java.io.FileWriter;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * Integration tests for {@link EasyImportService} / DefaultEasyImportService.
@@ -29,12 +37,15 @@ import static org.junit.Assert.*;
  * </p>
  */
 @IntegrationTest
-public class DefaultEasyImportServiceIntegrationTest extends ServicelayerTransactionalTest {
+@Transactional
+class DefaultEasyImportServiceIntegrationTest extends ServicelayerJUnit5BaseTest {
 
-    private static final String IMPEX_SETUP   = "/easycore/test/impex/easyimportservice-integration-test.impex";
-    private static final String IMPEX_CLEANUP = "/easycore/test/impex/easyimportservice-integration-test-cleanup.impex";
-
+    private static final String IMPEX_SETUP      = "/easycore/test/impex/easyimportservice-integration-test.impex";
+    private static final String IMPEX_CLEANUP    = "/easycore/test/impex/easyimportservice-integration-test-cleanup.impex";
     private static final String LOCAL_EVENT_CODE = "IT-IMP-SVC-EV-0";
+
+    @TempDir
+    Path tempDir;
 
     @Resource
     private EasyImportService easyImportService;
@@ -45,74 +56,91 @@ public class DefaultEasyImportServiceIntegrationTest extends ServicelayerTransac
     @Resource
     private GenericDao<EasyExtensionTaskModel> easyExtensionTaskGenericDao;
 
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
+    @Resource
+    private ImportService importService;
 
-    @Before
-    public void setUp() throws Exception {
-        importCsv(IMPEX_SETUP, "utf-8");
+    @BeforeEach
+    void setUp() {
+        importService.importData(new ClasspathImpExResource(IMPEX_SETUP, "utf-8"));
     }
 
-    @After
-    public void tearDown() throws Exception {
-        importCsv(IMPEX_CLEANUP, "utf-8");
+    @AfterEach
+    void tearDown() {
+        importService.importData(new ClasspathImpExResource(IMPEX_CLEANUP, "utf-8"));
     }
 
-    @Test
-    public void importImpexFile_withValidImpexContent_shouldNotThrow() throws Exception {
-        // Prepare a minimal valid ImpEx that does not change application data
-        File impexFile = tempFolder.newFile("test-import.impex");
-        try (FileWriter fw = new FileWriter(impexFile)) {
-            fw.write("// empty valid impex\n");
+    // -------------------------------------------------------------------------
+    // importImpexFile
+    // -------------------------------------------------------------------------
+
+    static Stream<Arguments> importImpexFileParameters() {
+        return Stream.of(
+                Arguments.of("valid minimal impex comment", "// empty valid impex\n")
+        );
+    }
+
+    @ParameterizedTest(name = "importImpexFile [{index}] {0}")
+    @MethodSource("importImpexFileParameters")
+    void importImpexFile(final String description, final String impexContent) throws Exception {
+        final File impexFile = tempDir.resolve("test-import.impex").toFile();
+        writeFile(impexFile, impexContent);
+
+        final EasyExtensionTaskModel task = resolveTask();
+        assertNotNull(task, "Task must be found via fixture");
+
+        assertDoesNotThrow(() -> easyImportService.importImpexFile(task, impexFile, true),
+                "importImpexFile must not throw for: " + description);
+    }
+
+    // -------------------------------------------------------------------------
+    // importImpExScripts
+    // -------------------------------------------------------------------------
+
+    /**
+     * Each row: (description, list of (filename → content) entries to pre-create in the dir)
+     * An empty list simulates an empty directory.
+     */
+    static Stream<Arguments> importImpExScriptsParameters() {
+        return Stream.of(
+                Arguments.of("empty directory",        List.of()),
+                Arguments.of("multiple ordered files", List.of(
+                        Map.entry("01-noop.impex", "// file 1\n"),
+                        Map.entry("02-noop.impex", "// file 2\n")
+                ))
+        );
+    }
+
+    @ParameterizedTest(name = "importImpExScripts [{index}] {0}")
+    @MethodSource("importImpExScriptsParameters")
+    void importImpExScripts(final String description,
+                                   final List<Map.Entry<String, String>> files) throws Exception {
+        final File impexDir = tempDir.resolve("it-impex-" + description.replaceAll("\\s+", "-")).toFile();
+        if (!impexDir.mkdirs() && !impexDir.isDirectory()) {
+            throw new IllegalStateException("Failed to create temp directory: " + impexDir);
+        }
+        for (final Map.Entry<String, String> entry : files) {
+            writeFile(new File(impexDir, entry.getKey()), entry.getValue());
         }
 
-        EasyLocalEventModel localEvent = easyLocalEventGenericDao
-                .find(Map.of(EasyLocalEventModel.CODE, LOCAL_EVENT_CODE)).getFirst();
-        EasyExtensionTaskModel task = easyExtensionTaskGenericDao
-                .find(Map.of(EasyExtensionTaskModel.LOCALEVENT, localEvent)).getFirst();
+        final EasyExtensionTaskModel task = resolveTask();
+        assertNotNull(task, "Task must be found via fixture");
 
-        assertNotNull("Task must be found via fixture", task);
-
-        // Should complete without exception; warnings on the task are acceptable
-        easyImportService.importImpexFile(task, impexFile, true);
+        assertDoesNotThrow(() -> easyImportService.importImpExScripts(task, impexDir, true),
+                "importImpExScripts must not throw for: " + description);
     }
 
-    @Test
-    public void importImpExScripts_withEmptyDirectory_shouldNotThrow() throws Exception {
-        File emptyDir = tempFolder.newFolder("it-impex-dir");
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
 
-        EasyLocalEventModel localEvent = easyLocalEventGenericDao
+    private EasyExtensionTaskModel resolveTask() {
+        final EasyLocalEventModel localEvent = easyLocalEventGenericDao
                 .find(Map.of(EasyLocalEventModel.CODE, LOCAL_EVENT_CODE)).getFirst();
-        EasyExtensionTaskModel task = easyExtensionTaskGenericDao
+        return easyExtensionTaskGenericDao
                 .find(Map.of(EasyExtensionTaskModel.LOCALEVENT, localEvent)).getFirst();
-
-        assertNotNull(task);
-
-        // Empty directory must complete without exception
-        easyImportService.importImpExScripts(task, emptyDir, true);
     }
 
-    @Test
-    public void importImpExScripts_withMultipleFiles_shouldProcessAllInOrder() throws Exception {
-        File impexDir = tempFolder.newFolder("it-impex-multi");
-        // Create two files - alphabetical order of names matters
-        writeFile(new File(impexDir, "01-noop.impex"), "// file 1\n");
-        writeFile(new File(impexDir, "02-noop.impex"), "// file 2\n");
-
-        EasyLocalEventModel localEvent = easyLocalEventGenericDao
-                .find(Map.of(EasyLocalEventModel.CODE, LOCAL_EVENT_CODE)).getFirst();
-        EasyExtensionTaskModel task = easyExtensionTaskGenericDao
-                .find(Map.of(EasyExtensionTaskModel.LOCALEVENT, localEvent)).getFirst();
-
-        assertNotNull(task);
-        easyImportService.importImpExScripts(task, impexDir, true);
-    }
-
-    // -----------------------------------------------------------------------
-    // Helper
-    // -----------------------------------------------------------------------
-
-    private static void writeFile(File file, String content) throws Exception {
+    private static void writeFile(final File file, final String content) throws Exception {
         try (FileWriter fw = new FileWriter(file)) {
             fw.write(content);
         }

@@ -39,13 +39,20 @@ class DefaultEasyLocalEventProcessorTest {
     @InjectMocks
     private DefaultEasyLocalEventProcessor localProcessor;
 
-    @Mock private EasyRepositoryService easyRepositoryService;
-    @Mock private EasyExtensionTaskScheduler easyExtensionTaskScheduler;
-    @Mock private ModelService modelService;
-    @Mock private EasyEventValidator easyExtensionEventValidator;
-    @Mock private EasyEventValidator easyRepositoryEventValidator;
-    @Mock private EasyLocalEventModel localEvent;
-    @Mock private EasyEventModel globalEvent;
+    @Mock
+    private EasyRepositoryService easyRepositoryService;
+    @Mock
+    private EasyExtensionTaskScheduler easyExtensionTaskScheduler;
+    @Mock
+    private ModelService modelService;
+    @Mock
+    private EasyEventValidator easyExtensionEventValidator;
+    @Mock
+    private EasyEventValidator easyRepositoryEventValidator;
+    @Mock
+    private EasyLocalEventModel localEvent;
+    @Mock
+    private EasyEventModel globalEvent;
 
     private EasyExtensionTaskProcessor taskProcessor;
 

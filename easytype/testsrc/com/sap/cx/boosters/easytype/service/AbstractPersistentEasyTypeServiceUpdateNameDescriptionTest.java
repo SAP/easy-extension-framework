@@ -8,16 +8,18 @@ import com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -28,32 +30,26 @@ import static org.mockito.Mockito.when;
  * <p>
  * Regression tests for Bug #2 fix: the original code incorrectly iterated
  * {@code type.getName()} (instead of {@code type.getDescription()}) when setting
- * localised description values.  These tests confirm the corrected behaviour.
+ * localized description values.  These tests confirm the corrected behavior.
  * </p>
  */
 @UnitTest
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class AbstractPersistentEasyTypeServiceUpdateNameDescriptionTest {
 
     @Mock
     private CommonI18NService commonI18NService;
 
+    @InjectMocks
     private TestableAbstractPersistentEasyTypeService service;
 
-    @Before
-    public void setUp() {
-        service = new TestableAbstractPersistentEasyTypeService();
-        service.setCommonI18NService(commonI18NService);
-        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(Locale.ENGLISH);
-        when(commonI18NService.getLocaleForIsoCode("de")).thenReturn(Locale.GERMAN);
+    @BeforeEach
+    void setUp() {
+        lenient().when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(Locale.ENGLISH);
     }
 
-    // -----------------------------------------------------------------------
-    // updateNameAndDescription — description taken from type.getDescription()
-    // -----------------------------------------------------------------------
-
     @Test
-    public void updateNameAndDescription_withExplicitDescription_shouldSetDescriptionFromDescriptionField() {
+    void updateNameAndDescription_withExplicitDescription_shouldSetDescriptionFromDescriptionField() {
         ComposedTypeModel model = mock(ComposedTypeModel.class);
 
         // Only set description (not name) to isolate the description path
@@ -72,7 +68,9 @@ public class AbstractPersistentEasyTypeServiceUpdateNameDescriptionTest {
     }
 
     @Test
-    public void updateNameAndDescription_withMultiLocaleDescription_shouldSetAllLocales() {
+    void updateNameAndDescription_withMultiLocaleDescription_shouldSetAllLocales() {
+        when(commonI18NService.getLocaleForIsoCode("de")).thenReturn(Locale.GERMAN);
+
         ComposedTypeModel model = mock(ComposedTypeModel.class);
 
         ItemType type = new ItemType();
@@ -95,7 +93,7 @@ public class AbstractPersistentEasyTypeServiceUpdateNameDescriptionTest {
     }
 
     @Test
-    public void updateNameAndDescription_withNoDescription_shouldFallBackToNameAsDescription() {
+    void updateNameAndDescription_withNoDescription_shouldFallBackToNameAsDescription() {
         ComposedTypeModel model = mock(ComposedTypeModel.class);
         // Simulate model.getName() returning the already-set name
         when(model.getName()).thenReturn("MyType Name");
@@ -116,7 +114,7 @@ public class AbstractPersistentEasyTypeServiceUpdateNameDescriptionTest {
     }
 
     @Test
-    public void updateNameAndDescription_descriptionShouldNeverBeSetFromNameField() {
+    void updateNameAndDescription_descriptionShouldNeverBeSetFromNameField() {
         // Regression test: the bug was iterating type.getName() when setting description
         // This test uses a type where name != description to expose the bug.
         ComposedTypeModel model = mock(ComposedTypeModel.class);
@@ -140,10 +138,6 @@ public class AbstractPersistentEasyTypeServiceUpdateNameDescriptionTest {
         // Description should use "Description Value", NOT "Name Value"
         verify(model).setDescription("Description Value", Locale.ENGLISH);
     }
-
-    // -----------------------------------------------------------------------
-    // Minimal testable concrete subclass
-    // -----------------------------------------------------------------------
 
     static class TestableAbstractPersistentEasyTypeService
             extends AbstractPersistentEasyTypeService<ItemType, ComposedTypeModel> {

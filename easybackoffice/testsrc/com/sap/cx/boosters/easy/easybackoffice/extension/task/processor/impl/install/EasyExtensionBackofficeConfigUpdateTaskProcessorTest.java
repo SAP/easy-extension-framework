@@ -8,11 +8,15 @@ import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
+import de.hybris.platform.servicelayer.impex.ImportService;
+import de.hybris.platform.servicelayer.impex.impl.ClasspathImpExResource;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import de.hybris.platform.testframework.Transactional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,11 +24,13 @@ import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @IntegrationTest
-public class EasyExtensionBackofficeConfigUpdateTaskProcessorTest extends ServicelayerTransactionalTest {
+@Transactional
+@DisplayName("EasyExtensionBackofficeConfigUpdateTaskProcessor Integration Tests")
+class EasyExtensionBackofficeConfigUpdateTaskProcessorTest extends ServicelayerJUnit5BaseTest {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionBackofficeConfigUpdateTaskProcessorTest.class);
 
@@ -40,28 +46,40 @@ public class EasyExtensionBackofficeConfigUpdateTaskProcessorTest extends Servic
     @Resource
     private ModelService modelService;
 
-    @Before
-    public void setUp() throws Exception {
-        importCsv("/easybackoffice/test/extension/task/processors/install/backofficeconfigupdate/easyextensionbackofficeconfigupdatetaskprocessortest-cleanup.impex", "utf-8");
-        importCsv("/easybackoffice/test/extension/task/processors/install/backofficeconfigupdate/easyextensionbackofficeconfigupdatetaskprocessortest.impex", "utf-8");
+    @Resource
+    private ImportService importService;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        importService.importData(new ClasspathImpExResource("/easybackoffice/test/extension/task/processors/install/backofficeconfigupdate/easyextensionbackofficeconfigupdatetaskprocessortest-cleanup.impex", "utf-8"));
+        importService.importData(new ClasspathImpExResource("/easybackoffice/test/extension/task/processors/install/backofficeconfigupdate/easyextensionbackofficeconfigupdatetaskprocessortest.impex", "utf-8"));
         easyInstaller.updateRepository("easy-test-repository", false);
     }
 
-    @After
-    public void tearDown() throws Exception {
-        importCsv("/easybackoffice/test/extension/task/processors/install/backofficeconfigupdate/easyextensionbackofficeconfigupdatetaskprocessortest-cleanup.impex", "utf-8");
+    @AfterEach
+    void tearDown() {
+        importService.importData(new ClasspathImpExResource("/easybackoffice/test/extension/task/processors/install/backofficeconfigupdate/easyextensionbackofficeconfigupdatetaskprocessortest-cleanup.impex", "utf-8"));
     }
 
     @Test
-    public void processTask() {
-        EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00001-0");
-        event.getTasks().forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
+    @DisplayName("processTask() should complete successfully and set task status to SUCCESS")
+    void processTask() {
+        // given
+        final EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00001-0");
+
+        // when
+        event.getTasks().forEach(task ->
+                easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
         modelService.refresh(event);
         event.getTasks().forEach(task -> LOG.info(task.getLogs()));
-        EasyExtensionTaskModel lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
-        assertNotNull(lastTask);
-        assertEquals(EasyExtensionTaskType.BACKOFFICECONFIGUPDATE, lastTask.getType());
-        assertNotNull(lastTask.getEndTime());
-        assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus());
+
+        // then
+        final EasyExtensionTaskModel lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
+        assertNotNull(lastTask, "Last task must not be null");
+        assertEquals(EasyExtensionTaskType.BACKOFFICECONFIGUPDATE, lastTask.getType(),
+                "Task type should be BACKOFFICECONFIGUPDATE");
+        assertNotNull(lastTask.getEndTime(), "End time must be set after task processing");
+        assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus(),
+                "Task status must be SUCCESS");
     }
 }

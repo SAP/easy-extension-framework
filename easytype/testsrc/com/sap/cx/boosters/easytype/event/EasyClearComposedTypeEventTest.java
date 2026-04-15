@@ -5,15 +5,17 @@ package com.sap.cx.boosters.easytype.event;
 
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.event.PublishEventContext;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.InjectMocks;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertEquals;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -29,7 +31,7 @@ import static org.mockito.Mockito.when;
  * </p>
  */
 @UnitTest
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class EasyClearComposedTypeEventTest {
 
     private static final int NODE_1 = 1;
@@ -37,94 +39,97 @@ public class EasyClearComposedTypeEventTest {
     private static final int NODE_3 = 3;
     private static final String TEST_TYPE_CODE = "TestType";
 
+    @InjectMocks
     private EasyClearComposedTypeEvent event;
 
-    @Before
-    public void setUp() {
-        event = new EasyClearComposedTypeEvent();
-    }
-
-    // -----------------------------------------------------------------------
-    // Construction & property accessors
-    // -----------------------------------------------------------------------
-
     @Test
-    public void newEvent_shouldHaveLocalNodeOnlyTrue() {
-        assertTrue("Default localNodeOnly should be true", event.isLocalNodeOnly());
+    void newEvent_shouldHaveLocalNodeOnlyTrue() {
+        assertTrue(event.isLocalNodeOnly(), "Default localNodeOnly should be true");
     }
 
     @Test
-    public void setTypeCode_shouldReturnCorrectValue() {
+    void setTypeCode_shouldReturnCorrectValue() {
         event.setTypeCode(TEST_TYPE_CODE);
         assertEquals(TEST_TYPE_CODE, event.getTypeCode());
     }
 
     @Test
-    public void setLocalNodeOnly_false_shouldReturnFalse() {
+    void setLocalNodeOnly_false_shouldReturnFalse() {
         event.setLocalNodeOnly(false);
         assertFalse(event.isLocalNodeOnly());
     }
 
     @Test
-    public void getTypeCode_whenNotSet_shouldReturnNull() {
+    void getTypeCode_whenNotSet_shouldReturnNull() {
         assertNull(event.getTypeCode());
     }
 
-    // -----------------------------------------------------------------------
-    // canPublish — null context (always publishable)
-    // -----------------------------------------------------------------------
-
     @Test
-    public void canPublish_nullContext_localNodeOnly_shouldReturnTrue() {
+    void canPublish_nullContext_localNodeOnly_shouldReturnTrue() {
         event.setLocalNodeOnly(true);
-        assertTrue("null context should always return true (local)", event.canPublish(null));
+        assertTrue(event.canPublish(null), "null context should always return true (local)");
     }
 
     @Test
-    public void canPublish_nullContext_notLocalNodeOnly_shouldReturnTrue() {
+    void canPublish_nullContext_notLocalNodeOnly_shouldReturnTrue() {
         event.setLocalNodeOnly(false);
-        assertTrue("null context should always return true (cluster)", event.canPublish(null));
+        assertTrue(event.canPublish(null), "null context should always return true (cluster)");
     }
 
-    // -----------------------------------------------------------------------
-    // canPublish — localNodeOnly = true (publish only on SAME node)
-    // -----------------------------------------------------------------------
-
     @Test
-    public void canPublish_localNodeOnly_sameNode_shouldReturnTrue() {
+    void canPublish_localNodeOnly_sameNode_shouldReturnTrue() {
         event.setLocalNodeOnly(true);
         PublishEventContext ctx = mockContext(NODE_1, NODE_1);
-        assertTrue("localNodeOnly=true should publish when source==target", event.canPublish(ctx));
+        assertTrue(event.canPublish(ctx), "localNodeOnly=true should publish when source==target");
     }
 
     @Test
-    public void canPublish_localNodeOnly_differentNode_shouldReturnFalse() {
+    void canPublish_localNodeOnly_differentNode_shouldReturnFalse() {
         event.setLocalNodeOnly(true);
         PublishEventContext ctx = mockContext(NODE_1, NODE_2);
-        assertFalse("localNodeOnly=true should NOT publish when source!=target", event.canPublish(ctx));
+        assertFalse(event.canPublish(ctx), "localNodeOnly=true should NOT publish when source!=target");
     }
 
-    // -----------------------------------------------------------------------
-    // canPublish — localNodeOnly = false (publish only on DIFFERENT nodes)
-    // -----------------------------------------------------------------------
-
     @Test
-    public void canPublish_notLocalNodeOnly_sameNode_shouldReturnFalse() {
+    void canPublish_notLocalNodeOnly_sameNode_shouldReturnFalse() {
         event.setLocalNodeOnly(false);
         PublishEventContext ctx = mockContext(NODE_1, NODE_1);
-        assertFalse("localNodeOnly=false should NOT publish when source==target", event.canPublish(ctx));
+        assertFalse(event.canPublish(ctx), "localNodeOnly=false should NOT publish when source==target");
     }
 
     @Test
-    public void canPublish_notLocalNodeOnly_differentNode_shouldReturnTrue() {
+    void canPublish_notLocalNodeOnly_differentNode_shouldReturnTrue() {
         event.setLocalNodeOnly(false);
         PublishEventContext ctx = mockContext(NODE_3, NODE_2);
-        assertTrue("localNodeOnly=false should publish when source!=target", event.canPublish(ctx));
+        assertTrue(event.canPublish(ctx), "localNodeOnly=false should publish when source!=target");
     }
 
-    // -----------------------------------------------------------------------
-    // Helper
-    // -----------------------------------------------------------------------
+    /**
+     * Provides: localNodeOnly, sourceNodeId, targetNodeId, expectedResult, description
+     */
+    static Stream<Arguments> canPublishCombinations() {
+        return Stream.of(
+                // null context always returns true regardless of localNodeOnly
+                Arguments.of(true, 0, 0, true, "localNodeOnly=true,  null ctx → true"),
+                // localNodeOnly=true: only same-node publishes
+                Arguments.of(true, NODE_1, NODE_1, true, "localNodeOnly=true,  same node → true"),
+                Arguments.of(true, NODE_1, NODE_2, false, "localNodeOnly=true,  diff node → false"),
+                Arguments.of(true, NODE_2, NODE_3, false, "localNodeOnly=true,  diff node → false"),
+                // localNodeOnly=false: only different-node publishes
+                Arguments.of(false, NODE_1, NODE_1, false, "localNodeOnly=false, same node → false"),
+                Arguments.of(false, NODE_1, NODE_2, true, "localNodeOnly=false, diff node → true"),
+                Arguments.of(false, NODE_3, NODE_2, true, "localNodeOnly=false, diff node → true")
+        );
+    }
+
+    @ParameterizedTest(name = "{4}")
+    @MethodSource("canPublishCombinations")
+    void canPublish_parameterized(boolean localNodeOnly, int sourceNode, int targetNode,
+                                  boolean expectedResult, String description) {
+        event.setLocalNodeOnly(localNodeOnly);
+        PublishEventContext ctx = (sourceNode == 0 && targetNode == 0) ? null : mockContext(sourceNode, targetNode);
+        assertEquals(expectedResult, event.canPublish(ctx), description);
+    }
 
     private static PublishEventContext mockContext(int sourceNodeId, int targetNodeId) {
         PublishEventContext ctx = mock(PublishEventContext.class);
@@ -133,4 +138,3 @@ public class EasyClearComposedTypeEventTest {
         return ctx;
     }
 }
-

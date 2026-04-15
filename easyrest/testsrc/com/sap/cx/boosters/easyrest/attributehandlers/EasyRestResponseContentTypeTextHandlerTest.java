@@ -7,66 +7,59 @@ import com.sap.cx.boosters.easyrest.enums.ResponseContentType;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import jakarta.ws.rs.core.MediaType;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Unit tests for {@link EasyRestResponseContentTypeTextHandler}.
  */
 @UnitTest
-public class EasyRestResponseContentTypeTextHandlerTest {
+class EasyRestResponseContentTypeTextHandlerTest {
 
     private EasyRestResponseContentTypeTextHandler handler;
     private EasyRestModel model;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         handler = new EasyRestResponseContentTypeTextHandler();
         model = new EasyRestModel();
     }
 
-    @Test
-    public void get_whenContentTypeIsNull_returnsNull() {
-        model.setContentType(null);
-        assertNull(handler.get(model));
+    // ── get(): contentType → media-type string ────────────────────────────────
+    // Covers the null guard and every ResponseContentType value.
+
+    static Stream<Arguments> contentTypeCases() {
+        return Stream.of(
+                Arguments.of(null,                          null),
+                Arguments.of(ResponseContentType.JSON,      MediaType.APPLICATION_JSON),
+                Arguments.of(ResponseContentType.XML,       MediaType.APPLICATION_XML),
+                Arguments.of(ResponseContentType.TEXT,      MediaType.TEXT_PLAIN),
+                Arguments.of(ResponseContentType.HTML,      MediaType.TEXT_HTML),
+                Arguments.of(ResponseContentType.STREAM,    MediaType.APPLICATION_OCTET_STREAM)
+        );
     }
 
-    @Test
-    public void get_whenJson_returnsApplicationJson() {
-        model.setContentType(ResponseContentType.JSON);
-        assertEquals(MediaType.APPLICATION_JSON, handler.get(model));
+    @ParameterizedTest(name = "[{index}] contentType={0} → {1}")
+    @MethodSource("contentTypeCases")
+    void get_returnsExpectedMediaType(final ResponseContentType contentType,
+            final String expectedMediaType) {
+        model.setContentType(contentType);
+        assertEquals(expectedMediaType, handler.get(model));
     }
 
-    @Test
-    public void get_whenXml_returnsApplicationXml() {
-        model.setContentType(ResponseContentType.XML);
-        assertEquals(MediaType.APPLICATION_XML, handler.get(model));
-    }
+    // ── set(): always throws UnsupportedOperationException ───────────────────
 
     @Test
-    public void get_whenText_returnsTextPlain() {
-        model.setContentType(ResponseContentType.TEXT);
-        assertEquals(MediaType.TEXT_PLAIN, handler.get(model));
-    }
-
-    @Test
-    public void get_whenHtml_returnsTextHtml() {
-        model.setContentType(ResponseContentType.HTML);
-        assertEquals(MediaType.TEXT_HTML, handler.get(model));
-    }
-
-    @Test
-    public void get_whenStream_returnsApplicationOctetStream() {
-        model.setContentType(ResponseContentType.STREAM);
-        assertEquals(MediaType.APPLICATION_OCTET_STREAM, handler.get(model));
-    }
-
-    @Test(expected = UnsupportedOperationException.class)
-    public void set_throwsUnsupportedOperationException() {
-        handler.set(model, MediaType.APPLICATION_JSON);
+    void set_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class,
+                () -> handler.set(model, MediaType.APPLICATION_JSON));
     }
 }
-

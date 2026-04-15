@@ -28,9 +28,12 @@ class EasyExtensionLoadInterceptorTest {
     @InjectMocks
     private EasyExtensionLoadInterceptor interceptor;
 
-    @Mock private ConfigurationService configurationService;
-    @Mock private Configuration configuration;
-    @Mock private InterceptorContext interceptorContext;
+    @Mock
+    private ConfigurationService configurationService;
+    @Mock
+    private Configuration configuration;
+    @Mock
+    private InterceptorContext interceptorContext;
 
     @BeforeEach
     void setUp() throws Exception {

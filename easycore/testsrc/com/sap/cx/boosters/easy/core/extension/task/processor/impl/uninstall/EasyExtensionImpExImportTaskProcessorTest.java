@@ -7,26 +7,38 @@ import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskP
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.core.model.user.UserModel;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
+import de.hybris.platform.servicelayer.impex.ImportService;
+import de.hybris.platform.servicelayer.impex.impl.ClasspathImpExResource;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.user.UserService;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import de.hybris.platform.testframework.Transactional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @IntegrationTest
-public class EasyExtensionImpExImportTaskProcessorTest extends ServicelayerTransactionalTest {
+@Transactional
+class EasyExtensionImpExImportTaskProcessorTest extends ServicelayerJUnit5BaseTest {
+
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionImpExImportTaskProcessorTest.class);
+
+    private static final String CLEANUP_IMPEX = "/easycore/test/extension/task/processors/uninstall/impeximport/easyextensionimpeximporttaskprocessortest-cleanup.impex";
+    private static final String SETUP_IMPEX = "/easycore/test/extension/task/processors/uninstall/impeximport/easyextensionimpeximporttaskprocessortest.impex";
 
     @Resource
     private Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors;
@@ -43,32 +55,45 @@ public class EasyExtensionImpExImportTaskProcessorTest extends ServicelayerTrans
     @Resource
     private UserService userService;
 
-    @Before
-    public void setUp() throws Exception {
-        importCsv("/easycore/test/extension/task/processors/uninstall/impeximport/easyextensionimpeximporttaskprocessortest-cleanup.impex", "utf-8");
-        importCsv("/easycore/test/extension/task/processors/uninstall/impeximport/easyextensionimpeximporttaskprocessortest.impex", "utf-8");
+    @Resource
+    private ImportService importService;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        importService.importData(new ClasspathImpExResource(CLEANUP_IMPEX, "utf-8"));
+        importService.importData(new ClasspathImpExResource(SETUP_IMPEX, "utf-8"));
         easyInstaller.updateRepository("easy-test-repository", false);
     }
 
-    @After
-    public void tearDown() throws Exception {
-        importCsv("/easycore/test/extension/task/processors/uninstall/impeximport/easyextensionimpeximporttaskprocessortest-cleanup.impex", "utf-8");
+    @AfterEach
+    void tearDown() {
+        importService.importData(new ClasspathImpExResource(CLEANUP_IMPEX, "utf-8"));
     }
 
-    @Test
-    public void processTask() {
-        UserModel testUser = userService.getUserForUID("easyImpExImportTaskTestUser");
-        assertNotNull(testUser);
-        EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00002-0");
+    static Stream<Arguments> processTaskParameters() {
+        return Stream.of(
+                Arguments.of("T00002-0", EasyExtensionTaskType.IMPEXIMPORT, EasyEventStatusType.SUCCESS, "easyImpExImportTaskTestUser")
+        );
+    }
+
+    @ParameterizedTest(name = "processTask [{index}] eventCode={0}, expectedTaskType={1}, expectedStatus={2}, removedUserUid={3}")
+    @MethodSource("processTaskParameters")
+    void processTask(final String eventCode,
+                            final EasyExtensionTaskType expectedTaskType,
+                            final EasyEventStatusType expectedStatus,
+                            final String removedUserUid) {
+        assertNotNull(userService.getUserForUID(removedUserUid), "Test user must exist before task processing");
+        final EasyLocalEventModel event = easyLocalEventService.getEventForCode(eventCode);
         event.getTasks().forEach(task -> easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task)));
         event.getTasks().forEach(modelService::refresh);
         event.getTasks().forEach(task -> LOG.info(task.getLogs()));
-        var lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
-        assertNotNull(lastTask);
-        assertEquals(EasyExtensionTaskType.IMPEXIMPORT, lastTask.getType());
-        assertNotNull(lastTask.getEndTime());
-        assertEquals(EasyEventStatusType.SUCCESS, lastTask.getStatus());
-        assertThrows(UnknownIdentifierException.class, () -> userService.getUserForUID("easyImpExImportTaskTestUser"));
+        final var lastTask = event.getTasks().stream().reduce((f, s) -> s).orElse(null);
+        assertNotNull(lastTask, "Last task must not be null");
+        assertEquals(expectedTaskType, lastTask.getType(), "Last task type must match expected");
+        assertNotNull(lastTask.getEndTime(), "Last task end time must not be null");
+        assertEquals(expectedStatus, lastTask.getStatus(), "Last task status must match expected");
+        assertThrows(UnknownIdentifierException.class, () -> userService.getUserForUID(removedUserUid),
+                "User '" + removedUserUid + "' must have been removed after task processing");
     }
 
 }

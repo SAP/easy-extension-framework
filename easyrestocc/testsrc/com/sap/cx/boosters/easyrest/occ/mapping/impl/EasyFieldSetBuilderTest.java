@@ -7,15 +7,20 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import org.apache.commons.configuration2.Configuration;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.reflect.Type;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -23,8 +28,9 @@ import static org.mockito.Mockito.*;
  * Unit tests for {@link EasyFieldSetBuilder}.
  */
 @UnitTest
-@RunWith(MockitoJUnitRunner.class)
-public class EasyFieldSetBuilderTest {
+@ExtendWith(MockitoExtension.class)
+@DisplayName("EasyFieldSetBuilder Unit Tests")
+class EasyFieldSetBuilderTest {
 
     /**
      * Simulates {@code DefaultFieldSetBuilder.getFieldType()} — the grandparent.
@@ -75,75 +81,82 @@ public class EasyFieldSetBuilderTest {
 
     private EasyFieldSetBuilderTestCase builder;
 
-    @Mock
-    private ConfigurationService configurationService;
+    @Mock private ConfigurationService configurationService;
+    @Mock private Configuration configuration;
 
-    @Mock
-    private Configuration configuration;
-
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         builder = new EasyFieldSetBuilderTestCase();
         builder.setConfigurationService(configurationService);
-        when(configurationService.getConfiguration()).thenReturn(configuration);
+        lenient().when(configurationService.getConfiguration()).thenReturn(configuration);
     }
 
     // ── Happy path: super finds the field ────────────────────────────────────
 
     @Test
-    public void getFieldType_superSucceeds_returnsSuperResult() {
+    @DisplayName("super succeeds → returns super result without consulting configuration")
+    void getFieldType_superSucceeds_returnsSuperResult() {
         builder.superThrows = false;
         builder.superResult = Integer.class;
 
-        Type result = builder.callGetFieldType("someField", String.class);
+        final Type result = builder.callGetFieldType("someField", String.class);
 
         assertEquals(Integer.class, result);
         verify(configurationService, never()).getConfiguration();
     }
 
-    // ── Easy field override: property found ──────────────────────────────────
+    // ── Easy field override: property found in configuration ─────────────────
 
     @Test
-    public void getFieldType_superThrowsAndPropertyFound_returnsConfiguredType() {
+    @DisplayName("super throws + property found → returns the configured class type")
+    void getFieldType_superThrowsAndPropertyFound_returnsConfiguredType() {
         builder.superThrows = true;
-        String property = "easy.occ.field.type." + String.class.getCanonicalName() + ".myField";
+        final String property = "easy.occ.field.type." + String.class.getCanonicalName() + ".myField";
         when(configuration.containsKey(property)).thenReturn(true);
         when(configuration.getString(property)).thenReturn("java.lang.Integer");
 
-        Type result = builder.callGetFieldType("myField", String.class);
+        final Type result = builder.callGetFieldType("myField", String.class);
 
         assertEquals(Integer.class, result);
     }
 
-    // ── Easy field override: property not found → re-throws original ──────────
+    // ── Re-throw scenarios (parameterized) ───────────────────────────────────
 
-    @Test(expected = ConversionException.class)
-    public void getFieldType_superThrowsAndPropertyNotFound_rethrowsConversionException() {
+    @ParameterizedTest(name = "[{index}] {0} → ConversionException re-thrown")
+    @MethodSource("rethrowScenarios")
+    @DisplayName("super throws + no usable override → original ConversionException is re-thrown")
+    void getFieldType_superThrows_rethrowsConversionException(
+            String scenarioName, String configuredClassName) {
+
         builder.superThrows = true;
-        when(configuration.containsKey(anyString())).thenReturn(false);
+        final String property = "easy.occ.field.type." + String.class.getCanonicalName() + ".testField";
 
-        builder.callGetFieldType("unknownField", String.class); //NOSONAR - expected to throw
+        if (configuredClassName == null) {
+            // Property not present at all
+            when(configuration.containsKey(anyString())).thenReturn(false);
+        } else {
+            // Property present but class does not exist on classpath
+            when(configuration.containsKey(property)).thenReturn(true);
+            when(configuration.getString(property)).thenReturn(configuredClassName);
+        }
+
+        assertThrows(ConversionException.class,
+                () -> builder.callGetFieldType("testField", String.class));
     }
 
-    // ── ClassNotFoundException: re-throws original ConversionException ────────
-
-    @Test(expected = ConversionException.class)
-    public void getFieldType_classNotFound_rethrowsConversionException() {
-        builder.superThrows = true;
-        String property = "easy.occ.field.type." + String.class.getCanonicalName() + ".badField";
-        when(configuration.containsKey(property)).thenReturn(true);
-        when(configuration.getString(property)).thenReturn("com.nonexistent.ClassName");
-
-        builder.callGetFieldType("badField", String.class); //NOSONAR - expected to throw
+    static Stream<Arguments> rethrowScenarios() {
+        return Stream.of(
+                Arguments.of("property not found in config",         null),
+                Arguments.of("property found but class not on path", "com.nonexistent.ClassName")
+        );
     }
 
-    // ── setConfigurationService accepts interface ─────────────────────────────
+    // ── Setter API ────────────────────────────────────────────────────────────
 
     @Test
-    public void setConfigurationService_acceptsInterface() {
-        // Validates that the setter accepts the ConfigurationService interface
-        ConfigurationService mockService = mock(ConfigurationService.class);
-        builder.setConfigurationService(mockService);
-        // No exception = correct method signature (interface, not concrete class)
+    @DisplayName("setConfigurationService() accepts the ConfigurationService interface without throwing")
+    void setConfigurationService_acceptsInterface() {
+        final ConfigurationService mockService = mock(ConfigurationService.class);
+        assertDoesNotThrow(() -> builder.setConfigurationService(mockService));
     }
 }

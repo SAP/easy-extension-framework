@@ -28,8 +28,10 @@ class EasyExtensionPriorityUpdateTaskProcessorUnitTest {
     @InjectMocks
     private EasyExtensionPriorityUpdateTaskProcessor processor;
 
-    @Mock private EasyExtensionDao easyExtensionGenericDao;
-    @Mock private ModelService modelService;
+    @Mock
+    private EasyExtensionDao easyExtensionGenericDao;
+    @Mock
+    private ModelService modelService;
 
     private EasyExtensionTaskModel task;
     private EasyExtensionModel extension;

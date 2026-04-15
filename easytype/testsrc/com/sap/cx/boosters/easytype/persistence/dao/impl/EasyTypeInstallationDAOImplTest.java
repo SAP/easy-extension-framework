@@ -8,21 +8,17 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
 import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for {@link EasyTypeInstallationDAOImpl}.
@@ -35,43 +31,39 @@ import static org.mockito.Mockito.when;
  * </p>
  */
 @UnitTest
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class EasyTypeInstallationDAOImplTest {
 
     @Mock
     private FlexibleSearchService flexibleSearchService;
 
+    @InjectMocks
     private EasyTypeInstallationDAOImpl dao;
 
-    @Before
-    public void setUp() {
-        dao = new EasyTypeInstallationDAOImpl(flexibleSearchService);
-    }
-
     @Test
-    public void getEasyTypeInstallation_whenModelExists_shouldReturnPresentOptional() {
+    void getEasyTypeInstallation_whenModelExists_shouldReturnPresentOptional() {
         EasyTypeInstallationModel model = mock(EasyTypeInstallationModel.class);
         when(flexibleSearchService.searchUnique(any(FlexibleSearchQuery.class))).thenReturn(model);
 
         Optional<EasyTypeInstallationModel> result = dao.getEasyTypeInstallation();
 
-        assertTrue("Optional should be present when model is found", result.isPresent());
+        assertTrue(result.isPresent(), "Optional should be present when model is found");
         assertSame(model, result.get());
         verify(flexibleSearchService).searchUnique(any(FlexibleSearchQuery.class));
     }
 
     @Test
-    public void getEasyTypeInstallation_whenModelNotFound_shouldReturnEmptyOptional() {
+    void getEasyTypeInstallation_whenModelNotFound_shouldReturnEmptyOptional() {
         when(flexibleSearchService.searchUnique(any(FlexibleSearchQuery.class)))
                 .thenThrow(new ModelNotFoundException("not found"));
 
         Optional<EasyTypeInstallationModel> result = dao.getEasyTypeInstallation();
 
-        assertFalse("Optional should be empty when model is not found", result.isPresent());
+        assertFalse(result.isPresent(), "Optional should be empty when model is not found");
     }
 
     @Test
-    public void getEasyTypeInstallation_shouldUseCorrectSearchQuery() {
+    void getEasyTypeInstallation_shouldUseCorrectSearchQuery() {
         when(flexibleSearchService.searchUnique(any(FlexibleSearchQuery.class)))
                 .thenThrow(new ModelNotFoundException("not found"));
 
@@ -82,7 +74,7 @@ public class EasyTypeInstallationDAOImplTest {
     }
 
     @Test
-    public void constructor_shouldAcceptFlexibleSearchService() {
+    void constructor_shouldAcceptFlexibleSearchService() {
         // Verify the constructor properly initializes the DAO
         EasyTypeInstallationDAOImpl newDao = new EasyTypeInstallationDAOImpl(flexibleSearchService);
         assertSame(flexibleSearchService, newDao.getFlexibleSearchService());

@@ -8,16 +8,19 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.PK;
 import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.servicelayer.type.TypeService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.Assert.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for {@link EasyClearComposedTypeEventListener}.
@@ -30,7 +33,7 @@ import static org.mockito.Mockito.when;
  * </p>
  */
 @UnitTest
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class EasyClearComposedTypeEventListenerTest {
 
     private static final String TEST_TYPE_CODE = "Product";
@@ -39,20 +42,14 @@ public class EasyClearComposedTypeEventListenerTest {
     @Mock
     private TypeService typeService;
 
+    @InjectMocks
     private TestDoubleEasyClearComposedTypeEventListener listener;
 
-    @Before
-    public void setUp() {
-        listener = new TestDoubleEasyClearComposedTypeEventListener();
-        listener.setTypeService(typeService);
-
-        TypeModel mockTypeModel = mock(TypeModel.class);
-        when(mockTypeModel.getPk()).thenReturn(TEST_PK);
-        when(typeService.getTypeForCode(TEST_TYPE_CODE)).thenReturn(mockTypeModel);
-    }
-
     @Test
-    public void onEvent_shouldInvokeTypeServiceWithCorrectTypeCode() {
+    void onEvent_shouldInvokeTypeServiceWithCorrectTypeCode() {
+        TypeModel mockTypeModel = mock(TypeModel.class);
+        when(typeService.getTypeForCode(TEST_TYPE_CODE)).thenReturn(mockTypeModel);
+
         EasyClearComposedTypeEvent event = new EasyClearComposedTypeEvent();
         event.setTypeCode(TEST_TYPE_CODE);
 
@@ -62,7 +59,11 @@ public class EasyClearComposedTypeEventListenerTest {
     }
 
     @Test
-    public void onEvent_shouldPassCorrectPkToUnderlyingClearCall() {
+    void onEvent_shouldPassCorrectPkToUnderlyingClearCall() {
+        TypeModel mockTypeModel = mock(TypeModel.class);
+        when(mockTypeModel.getPk()).thenReturn(TEST_PK);
+        when(typeService.getTypeForCode(TEST_TYPE_CODE)).thenReturn(mockTypeModel);
+
         EasyClearComposedTypeEvent event = new EasyClearComposedTypeEvent();
         event.setTypeCode(TEST_TYPE_CODE);
 
@@ -70,6 +71,34 @@ public class EasyClearComposedTypeEventListenerTest {
 
         assertEquals(TEST_PK, listener.capturedPk);
         assertEquals(TEST_TYPE_CODE, listener.capturedTypeCode);
+    }
+
+    // -----------------------------------------------------------------------
+    // Parameterized — verify listener captures correct data for various type codes / PKs
+    // -----------------------------------------------------------------------
+
+    static Stream<Arguments> typeCodeAndPkProvider() {
+        return Stream.of(
+                Arguments.of("Product",  PK.fromLong(1L)),
+                Arguments.of("Category", PK.fromLong(42L)),
+                Arguments.of("Order",    PK.fromLong(999L))
+        );
+    }
+
+    @ParameterizedTest(name = "onEvent captures typeCode={0} and pk={1}")
+    @MethodSource("typeCodeAndPkProvider")
+    void onEvent_parameterized_shouldCaptureCorrectPkAndTypeCode(String typeCode, PK pk) {
+        TypeModel mockTypeModel = mock(TypeModel.class);
+        when(mockTypeModel.getPk()).thenReturn(pk);
+        when(typeService.getTypeForCode(typeCode)).thenReturn(mockTypeModel);
+
+        EasyClearComposedTypeEvent event = new EasyClearComposedTypeEvent();
+        event.setTypeCode(typeCode);
+
+        listener.onEvent(event);
+
+        assertEquals(pk,       listener.capturedPk,       "PK must match");
+        assertEquals(typeCode, listener.capturedTypeCode,  "typeCode must match");
     }
 
     /**
@@ -99,4 +128,3 @@ public class EasyClearComposedTypeEventListenerTest {
         }
     }
 }
-

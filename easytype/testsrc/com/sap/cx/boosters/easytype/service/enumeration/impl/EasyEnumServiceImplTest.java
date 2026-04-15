@@ -14,24 +14,20 @@ import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Locale;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for {@link EasyEnumServiceImpl}.
@@ -46,7 +42,7 @@ import static org.mockito.Mockito.when;
  * </p>
  */
 @UnitTest
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class EasyEnumServiceImplTest {
 
     private static final String ENUM_CODE = "OrderStatus";
@@ -70,17 +66,8 @@ public class EasyEnumServiceImplTest {
     @InjectMocks
     private EasyEnumServiceImpl service;
 
-    @Before
-    public void setUp() {
-        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(LOCALE_EN);
-    }
-
-    // -----------------------------------------------------------------------
-    // createOrUpdate — already existing enum
-    // -----------------------------------------------------------------------
-
     @Test
-    public void createOrUpdate_existingEnum_shouldNotCreateNewModel() {
+    void createOrUpdate_existingEnum_shouldNotCreateNewModel() {
         EnumerationMetaTypeModel existingModel = mock(EnumerationMetaTypeModel.class);
         when(typeService.getEnumerationTypeForCode(ENUM_CODE)).thenReturn(existingModel);
 
@@ -95,12 +82,8 @@ public class EasyEnumServiceImplTest {
         verify(easyTypesRegistry).registerEasyType(ENUM_CODE);
     }
 
-    // -----------------------------------------------------------------------
-    // createOrUpdate — new enum (full creation)
-    // -----------------------------------------------------------------------
-
     @Test
-    public void createOrUpdate_newEnum_shouldCreateAndSaveModel() {
+    void createOrUpdate_newEnum_shouldCreateAndSaveModel() {
         when(typeService.getEnumerationTypeForCode(ENUM_CODE))
                 .thenThrow(new UnknownIdentifierException("not found"));
 
@@ -123,12 +106,8 @@ public class EasyEnumServiceImplTest {
         verify(easyTypesRegistry).registerEasyType(ENUM_CODE);
     }
 
-    // -----------------------------------------------------------------------
-    // createOrUpdate — new enum with enum values
-    // -----------------------------------------------------------------------
-
     @Test
-    public void createOrUpdate_newEnum_withValues_shouldCreateEnumValues() {
+    void createOrUpdate_newEnum_withValues_shouldCreateEnumValues() {
         when(typeService.getEnumerationTypeForCode(ENUM_CODE))
                 .thenThrow(new UnknownIdentifierException("not found"));
         when(typeService.getEnumerationValue(ENUM_CODE, VALUE_CODE))
@@ -143,6 +122,7 @@ public class EasyEnumServiceImplTest {
 
         EnumerationValueModel enumValueModel = mock(EnumerationValueModel.class);
         when(modelService.create(ENUM_CODE)).thenReturn(enumValueModel);
+        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(LOCALE_EN);
 
         EnumType enumType = buildEnumTypeWithValue(ENUM_CODE, VALUE_CODE, "Open", "en");
 
@@ -155,7 +135,7 @@ public class EasyEnumServiceImplTest {
     }
 
     @Test
-    public void createOrUpdate_newEnum_withExistingValue_shouldSkipValueCreation() {
+    void createOrUpdate_newEnum_withExistingValue_shouldSkipValueCreation() {
         when(typeService.getEnumerationTypeForCode(ENUM_CODE_ALT))
                 .thenThrow(new UnknownIdentifierException("not found"));
         // value already exists
@@ -177,7 +157,7 @@ public class EasyEnumServiceImplTest {
     }
 
     @Test
-    public void createOrUpdate_existingEnum_noValues_shouldNotCallCreateForValues() {
+    void createOrUpdate_existingEnum_noValues_shouldNotCallCreateForValues() {
         EnumerationMetaTypeModel existingModel = mock(EnumerationMetaTypeModel.class);
         when(typeService.getEnumerationTypeForCode(ENUM_CODE)).thenReturn(existingModel);
 
@@ -189,10 +169,6 @@ public class EasyEnumServiceImplTest {
         verify(modelService, never()).create(anyString());
         verify(easyTypesRegistry).registerEasyType(ENUM_CODE);
     }
-
-    // -----------------------------------------------------------------------
-    // Helpers
-    // -----------------------------------------------------------------------
 
     private static EnumType buildEnumType(String code) {
         EnumType enumType = new EnumType();

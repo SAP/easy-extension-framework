@@ -5,7 +5,6 @@ package com.sap.cx.boosters.easytype.service.maps.impl;
 
 import com.sap.cx.boosters.easytype.map.data.MapType;
 import com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig;
-import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.type.MapTypeModel;
 import de.hybris.platform.core.model.type.TypeModel;
@@ -13,22 +12,18 @@ import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Locale;
 import java.util.Set;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for {@link EasyMapTypeServiceImpl}.
@@ -42,7 +37,7 @@ import static org.mockito.Mockito.when;
  * </p>
  */
 @UnitTest
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class EasyMapTypeServiceImplTest {
 
     private static final String MAP_CODE = "LocalizedString";
@@ -61,25 +56,11 @@ public class EasyMapTypeServiceImplTest {
     @Mock
     private CommonI18NService commonI18NService;
 
-    // easyTypesRegistry is part of AbstractEasyTypeService and injected by Mockito's @InjectMocks
-    @Mock
-    @SuppressWarnings("unused")
-    private EasyTypesRegistry easyTypesRegistry;
-
     @InjectMocks
     private EasyMapTypeServiceImpl service;
 
-    @Before
-    public void setUp() {
-        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(Locale.ENGLISH);
-    }
-
-    // -----------------------------------------------------------------------
-    // Already existing map type
-    // -----------------------------------------------------------------------
-
     @Test
-    public void createOrUpdate_existingMapType_shouldReturnExistingModel() {
+    void createOrUpdate_existingMapType_shouldReturnExistingModel() {
         MapTypeModel existingModel = mock(MapTypeModel.class);
         when(typeService.getTypeForCode(MAP_CODE)).thenReturn(existingModel);
 
@@ -92,12 +73,8 @@ public class EasyMapTypeServiceImplTest {
         verify(modelService, never()).create(MapTypeModel.class);
     }
 
-    // -----------------------------------------------------------------------
-    // New map type creation
-    // -----------------------------------------------------------------------
-
     @Test
-    public void createOrUpdate_newMapType_shouldCreateAndSaveModel() {
+    void createOrUpdate_newMapType_shouldCreateAndSaveModel() {
         when(typeService.getTypeForCode(MAP_CODE))
                 .thenThrow(new UnknownIdentifierException("not found"));
 
@@ -108,6 +85,7 @@ public class EasyMapTypeServiceImplTest {
         TypeModel returnTypeModel = mock(TypeModel.class);
         when(typeService.getTypeForCode(ARGUMENT_TYPE)).thenReturn(argTypeModel);
         when(typeService.getTypeForCode(RETURN_TYPE)).thenReturn(returnTypeModel);
+        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(Locale.ENGLISH);
 
         MapType mapType = buildMapType(MAP_CODE, ARGUMENT_TYPE, RETURN_TYPE);
 
@@ -124,7 +102,7 @@ public class EasyMapTypeServiceImplTest {
     }
 
     @Test
-    public void createOrUpdate_newMapType_shouldLookUpBothTypes() {
+    void createOrUpdate_newMapType_shouldLookUpBothTypes() {
         when(typeService.getTypeForCode(MAP_CODE_ALT))
                 .thenThrow(new UnknownIdentifierException("not found"));
 
@@ -135,16 +113,13 @@ public class EasyMapTypeServiceImplTest {
         TypeModel returnTypeModel = mock(TypeModel.class);
         when(typeService.getTypeForCode(ARGUMENT_TYPE_ALT)).thenReturn(argTypeModel);
         when(typeService.getTypeForCode(RETURN_TYPE_ALT)).thenReturn(returnTypeModel);
+        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(Locale.ENGLISH);
 
         service.createOrUpdate(buildMapType(MAP_CODE_ALT, ARGUMENT_TYPE_ALT, RETURN_TYPE_ALT));
 
         verify(typeService).getTypeForCode(ARGUMENT_TYPE_ALT);
         verify(typeService).getTypeForCode(RETURN_TYPE_ALT);
     }
-
-    // -----------------------------------------------------------------------
-    // Helpers
-    // -----------------------------------------------------------------------
 
     private static MapType buildMapType(String code, String argumentType, String returnType) {
         MapType mapType = new MapType();

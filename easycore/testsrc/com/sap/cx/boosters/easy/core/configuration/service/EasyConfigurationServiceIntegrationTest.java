@@ -5,16 +5,19 @@ package com.sap.cx.boosters.easy.core.configuration.service;
 
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
+import de.hybris.platform.servicelayer.impex.ImportService;
+import de.hybris.platform.servicelayer.impex.impl.ClasspathImpExResource;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import de.hybris.platform.testframework.Transactional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import jakarta.annotation.Resource;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Integration tests for {@link EasyConfigurationService} / DefaultEasyConfigurationService.
@@ -24,7 +27,8 @@ import static org.junit.Assert.*;
  * </p>
  */
 @IntegrationTest
-public class DefaultEasyConfigurationServiceIntegrationTest extends ServicelayerTransactionalTest {
+@Transactional
+class EasyConfigurationServiceIntegrationTest extends ServicelayerJUnit5BaseTest {
 
     private static final String IMPEX_SETUP   = "/easycore/test/configuration/service/easyconfigurationservice-integration-test.impex";
     private static final String IMPEX_CLEANUP = "/easycore/test/configuration/service/easyconfigurationservice-integration-test-cleanup.impex";
@@ -39,14 +43,17 @@ public class DefaultEasyConfigurationServiceIntegrationTest extends Servicelayer
     @Resource
     private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
 
-    @Before
-    public void setUp() throws Exception {
-        importCsv(IMPEX_SETUP, "utf-8");
+    @Resource
+    private ImportService importService;
+
+    @BeforeEach
+    void setUp() {
+        importService.importData(new ClasspathImpExResource(IMPEX_SETUP, "utf-8"));
     }
 
-    @After
-    public void tearDown() throws Exception {
-        importCsv(IMPEX_CLEANUP, "utf-8");
+    @AfterEach
+    void tearDown() {
+        importService.importData(new ClasspathImpExResource(IMPEX_CLEANUP, "utf-8"));
     }
 
     // -----------------------------------------------------------------------
@@ -54,12 +61,12 @@ public class DefaultEasyConfigurationServiceIntegrationTest extends Servicelayer
     // -----------------------------------------------------------------------
 
     @Test
-    public void getConfiguration_shouldMergeAllInstalledExtensionConfigurations() {
+    void getConfiguration_shouldMergeAllInstalledExtensionConfigurations() {
         Map<String, Object> config = easyConfigurationService.getConfiguration();
 
-        assertNotNull("Merged configuration must not be null", config);
+        assertNotNull(config, "Merged configuration must not be null");
         // The fixture sets {"cfgKey":"cfgValue"} on it-cfg-ext-a which is installed
-        assertTrue("Merged config must contain key from installed extension", config.containsKey("cfgKey"));
+        assertTrue(config.containsKey("cfgKey"), "Merged config must contain key from installed extension");
         assertEquals("cfgValue", config.get("cfgKey"));
     }
 
@@ -68,40 +75,39 @@ public class DefaultEasyConfigurationServiceIntegrationTest extends Servicelayer
     // -----------------------------------------------------------------------
 
     @Test
-    public void getConfigurationForExtension_withValidJsonConfig_shouldReturnParsedMap() {
-        EasyExtensionModel extA = findExtension(EXT_WITH_CONFIG, REPO_CODE);
+    void getConfigurationForExtension_withValidJsonConfig_shouldReturnParsedMap() {
+        EasyExtensionModel extA = findExtension(EXT_WITH_CONFIG);
         assertNotNull(extA);
 
         Map<String, Object> config = easyConfigurationService.getConfigurationForExtension(extA);
 
         assertNotNull(config);
-        assertFalse("Config map must not be empty for extension with JSON config", config.isEmpty());
+        assertFalse(config.isEmpty(), "Config map must not be empty for extension with JSON config");
         assertEquals("cfgValue", config.get("cfgKey"));
     }
 
     @Test
-    public void getConfigurationForExtension_withNullConfiguration_shouldReturnEmptyMap() {
-        EasyExtensionModel extB = findExtension(EXT_NO_CONFIG, REPO_CODE);
+    void getConfigurationForExtension_withNullConfiguration_shouldReturnEmptyMap() {
+        EasyExtensionModel extB = findExtension(EXT_NO_CONFIG);
         assertNotNull(extB);
-        assertNull("Fixture for extB must have null configuration", extB.getConfiguration());
+        assertNull(extB.getConfiguration(), "Fixture for extB must have null configuration");
 
         Map<String, Object> config = easyConfigurationService.getConfigurationForExtension(extB);
 
         assertNotNull(config);
-        assertTrue("Config map must be empty for extension with null configuration", config.isEmpty());
+        assertTrue(config.isEmpty(), "Config map must be empty for extension with null configuration");
     }
 
     // -----------------------------------------------------------------------
     // Helper
     // -----------------------------------------------------------------------
 
-    private EasyExtensionModel findExtension(String id, String repoCode) {
+    private EasyExtensionModel findExtension(String id) {
         return easyExtensionGenericDao.find().stream()
                 .filter(e -> id.equals(e.getId())
                         && e.getRepository() != null
-                        && repoCode.equals(e.getRepository().getCode()))
+                        && REPO_CODE.equals(e.getRepository().getCode()))
                 .findFirst()
                 .orElse(null);
     }
 }
-
