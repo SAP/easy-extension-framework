@@ -1,0 +1,52 @@
+/*!
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
+@use '_colors.scss';
+@use '_ui5-fonts-override.scss';
+
+.easy-buttons-margin {
+  margin: 3px;
+}
+
+#with-bar-dialog::part(header),
+#with-bar-dialog::part(footer) {
+  padding-inline: 0;
+}
+
+/* Extension Row styles */
+.easy-button-spacing {
+  margin-right: 10px;
+}
+
+.easy-progress-indicator {
+  width: 70px;
+  margin-right: 10px;
+}
+
+.easy-status-button {
+  height: 20px;
+}
+
+/* Dialog styles */
+.easy-dialog-flex-spacer {
+  flex: 1;
+}
+
+.easy-dialog-medium {
+  height: 50%;
+  width: 50%;
+}
+
+/* Wizard styles */
+.easy-wizard-section {
+  padding-top: 10px;
+}
+
+.easy-wizard-field {
+  padding-top: 5px;
+}
+
+.easy-wizard-actions {
+  padding-top: 15px;
+}
