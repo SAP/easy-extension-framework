@@ -4,9 +4,16 @@
 
 /**
  * Gets the HAC global API if available
+ * HAC provides a global 'hac' object with 'hac.global' for notifications
  */
 function getHacGlobal(): any {
-  return typeof window !== 'undefined' && (window as any).hac?.global ? (window as any).hac.global : null;
+  // Access hac from global scope (provided by HAC framework)
+  // Use globalThis to safely access the global object in any environment
+  const hacObj = (globalThis as any).hac;
+  if (hacObj && hacObj.global) {
+    return hacObj.global;
+  }
+  return null;
 }
 
 /**
@@ -14,7 +21,7 @@ function getHacGlobal(): any {
  */
 export function notifySuccess(message: string): void {
   const hacGlobal = getHacGlobal();
-  if (hacGlobal) {
+  if (hacGlobal && typeof hacGlobal.notify === 'function') {
     hacGlobal.notify(message);
   }
   console.debug('[Notification]', message);
@@ -33,7 +40,7 @@ export function notifyResponse(response: any): void {
  */
 export function notifyError(message: string): void {
   const hacGlobal = getHacGlobal();
-  if (hacGlobal) {
+  if (hacGlobal && typeof hacGlobal.error === 'function') {
     hacGlobal.error(message);
   }
   console.error('[Notification Error]', message);
