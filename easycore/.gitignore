@@ -1,3 +1,4 @@
 /lib/
 node_modules
 /hac/resources/static/bundle.js.LICENSE.txt
+/hac/resources/.test-results/
