@@ -24,6 +24,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -113,7 +114,11 @@ public class DefaultEasyLoginService implements EasyLoginService {
         final User user = modelService.getSource(userService.getUserForUID(username));
         try {
             if (userManager.checkPassword(user, password)) {
-                jwt = generateEasyJwt(claims);
+                // Ensure the uid claim is always present so JwtAuthenticationProvider can resolve the user.
+                // If the caller did not include it, fall back to the authenticated username.
+                final Map<String, String> effectiveClaims = new HashMap<>(claims);
+                effectiveClaims.putIfAbsent("uid", username);
+                jwt = generateEasyJwt(effectiveClaims);
             }
         } catch (final EJBPasswordEncoderNotFoundException e) {
             LOG.error("Unknown password encoder", e);

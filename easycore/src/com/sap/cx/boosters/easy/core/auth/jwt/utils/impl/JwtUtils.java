@@ -13,7 +13,8 @@ import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.sap.cx.boosters.easy.core.auth.jwt.utils.EasyJwt;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.bouncycastle.util.io.pem.PemObject;
 import org.bouncycastle.util.io.pem.PemReader;
 import org.springframework.core.io.ClassPathResource;
@@ -42,18 +43,38 @@ import java.util.Map;
  * The type Jwt utils.
  */
 public class JwtUtils {
-    private static final Logger LOG = Logger.getLogger(JwtUtils.class);
+    private static final Logger LOG = LoggerFactory.getLogger(JwtUtils.class);
 
     private JwtUtils() {
         // Not implemented
     }
 
     /**
-     * Generate easy jwt easy jwt.
+     * Resolves the JWT {@link Algorithm} to use based on the provided algorithm name.
+     * Currently, supports RSA-based algorithms (RSA256, RSA384, RSA512).
+     *
+     * @param algorithm     the algorithm name (e.g. "RSA")
+     * @param publicKey     the RSA public key (maybe null for signing only)
+     * @param privateKey    the RSA private key (maybe null for verification only)
+     * @return the resolved {@link Algorithm}
+     */
+    private static Algorithm resolveAlgorithm(String algorithm, RSAPublicKey publicKey, RSAPrivateKey privateKey) {
+        if (algorithm == null) {
+            return Algorithm.RSA512(publicKey, privateKey);
+        }
+        return switch (algorithm.toUpperCase()) {
+            case "RSA256" -> Algorithm.RSA256(publicKey, privateKey);
+            case "RSA384" -> Algorithm.RSA384(publicKey, privateKey);
+            default -> Algorithm.RSA512(publicKey, privateKey);
+        };
+    }
+
+    /**
+     * Generate easy jwt.
      *
      * @param privateKeyPath the private key path
      * @param publicKeyPath  the public key path
-     * @param algorithm      the algorithm
+     * @param algorithm      the algorithm (RSA256, RSA384, RSA512)
      * @param issuer         the issuer
      * @param expirySeconds  the expiry seconds
      * @param claims         the claims
@@ -69,14 +90,14 @@ public class JwtUtils {
             final PublicKey publicKey = readPublicKeyFromFile(publicKeyPath, algorithm);
             final Date expiryTime = generateExpireTime(expirySeconds);
 
-            final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) publicKey, (RSAPrivateKey) privateKey);
+            final Algorithm jwtAlgorithm = resolveAlgorithm(algorithm, (RSAPublicKey) publicKey, (RSAPrivateKey) privateKey);
             final Builder builder = JWT.create().withIssuer(issuer);
             builder.withIssuedAt(Calendar.getInstance().getTime());
             builder.withExpiresAt(expiryTime);
-            claims.entrySet().stream().forEach(claim -> builder.withClaim(claim.getKey(), claim.getValue()));
+            claims.forEach(builder::withClaim);
 
             jwt.setValid(true);
-            jwt.setToken(builder.sign(rsa512));
+            jwt.setToken(builder.sign(jwtAlgorithm));
             jwt.setClaims(claims);
             jwt.setExpireTime(expiryTime);
         } catch (final JWTCreationException | IOException exception) {
@@ -142,11 +163,11 @@ public class JwtUtils {
     }
 
     /**
-     * Generate easy jwt easy jwt.
+     * Validates and decodes a JWT token.
      *
      * @param authToken     the auth token
      * @param publicKeyPath the public key path
-     * @param algorithm     the algorithm
+     * @param algorithm     the algorithm (RSA256, RSA384, RSA512)
      * @param jwtIssuer     the jwt issuer
      *
      * @return the easy jwt
@@ -159,11 +180,10 @@ public class JwtUtils {
         try {
             final PublicKey publicKey = readPublicKeyFromFile(publicKeyPath, algorithm);
             if (publicKey != null) {
-                final Algorithm rsa512 = Algorithm.RSA512((RSAPublicKey) publicKey, null);
-                final JWTVerifier verifier = JWT.require(rsa512).withIssuer(jwtIssuer).build();
+                final Algorithm jwtAlgorithm = resolveAlgorithm(algorithm, (RSAPublicKey) publicKey, null);
+                final JWTVerifier verifier = JWT.require(jwtAlgorithm).withIssuer(jwtIssuer).build();
                 final DecodedJWT decodedJwt = verifier.verify(authToken);
-                decodedJwt.getClaims().entrySet().stream()
-                        .forEach(claim -> jwt.getClaims().put(claim.getKey(), claim.getValue().asString()));
+                decodedJwt.getClaims().forEach((key, value) -> jwt.getClaims().put(key, value.asString()));
                 jwt.setValid(true);
                 jwt.setExpireTime(decodedJwt.getExpiresAt());
             } else {

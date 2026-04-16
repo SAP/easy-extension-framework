@@ -34,6 +34,10 @@ public class DefaultEasyEventService implements EasyEventService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyEventService.class);
 
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    private static final String EXTENSION_CAN_NOT_BE_NULL = "extension can not be null";
+
     private ModelService modelService;
 
     private EasyEventConfigurer easyEventConfigurer;
@@ -52,7 +56,7 @@ public class DefaultEasyEventService implements EasyEventService {
      */
     @Override
     public EasyEventModel getLatestEventForExtension(EasyExtensionModel extension) {
-        validateParameterNotNull(extension, "extension can not be null");
+        validateParameterNotNull(extension, EXTENSION_CAN_NOT_BE_NULL);
         Collection<EasyEventModel> events = extension.getEvents();
         if (CollectionUtils.isEmpty(events)) {
             return null;
@@ -89,7 +93,7 @@ public class DefaultEasyEventService implements EasyEventService {
         validateParameterNotNullStandardMessage(EasyEventModel.CODE, code);
         List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, code));
         validateIfSingleResult(events, EasyEventModel.class, EasyEventModel.CODE, code);
-        return events.get(0);
+        return events.getFirst();
     }
 
     @Override
@@ -127,7 +131,7 @@ public class DefaultEasyEventService implements EasyEventService {
      */
     @Override
     public EasyEventModel createEvent(EasyExtensionModel extension, EasyEventTypeEnum type) {
-        validateParameterNotNull(extension, "extension can not be null");
+        validateParameterNotNull(extension, EXTENSION_CAN_NOT_BE_NULL);
         validateParameterNotNull(type, "event type can not be null");
         if (type == EasyEventTypeEnum.INSTALL_EXTENSION) {
             this.validateConfiguration(extension);
@@ -141,14 +145,13 @@ public class DefaultEasyEventService implements EasyEventService {
                 throw new IllegalArgumentException("Install configurations are required for this extension");
             } else {
                 try {
-                    var mapper = new ObjectMapper();
-                    JsonNode schemaNode = mapper.readTree(extension.getConfigurationSchema());
+                    JsonNode schemaNode = OBJECT_MAPPER.readTree(extension.getConfigurationSchema());
 
                     JsonSchemaFactory schemaFactory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
 
                     JsonSchema schema = schemaFactory.getSchema(schemaNode);
 
-                    JsonNode configNode = mapper.readTree(extension.getConfiguration());
+                    JsonNode configNode = OBJECT_MAPPER.readTree(extension.getConfiguration());
 
                     Set<ValidationMessage> validationResult = schema.validate(configNode);
 
@@ -166,7 +169,7 @@ public class DefaultEasyEventService implements EasyEventService {
     }
 
     private EasyEventModel createStartupEvent(EasyExtensionModel extension) {
-        validateParameterNotNull(extension, "extension can not be null");
+        validateParameterNotNull(extension, EXTENSION_CAN_NOT_BE_NULL);
         return this.createEvent(extension.getRepository(), extension, EasyEventTypeEnum.REINSTALL_EXTENSION, true);
     }
 

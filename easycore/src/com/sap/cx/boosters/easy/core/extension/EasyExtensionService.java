@@ -43,10 +43,9 @@ public interface EasyExtensionService {
     /**
      * Save the extension configuration
      *
-     * @param extension  the extension model
+     * @param extension     the extension model
      * @param configuration the configuration of the extension
-     * @return void
      */
-    void saveExtensionConfiguration(EasyExtensionModel extension, Map configuration) throws EasyCoreException;
+    void saveExtensionConfiguration(EasyExtensionModel extension, Map<String, Object> configuration) throws EasyCoreException;
 
 }

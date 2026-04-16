@@ -9,23 +9,26 @@ import com.sap.cx.boosters.easytype.relations.data.Relation;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.core.model.type.RelationMetaTypeModel;
-import de.hybris.platform.servicelayer.ServicelayerTest;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
+import de.hybris.platform.servicelayer.ServicelayerTestLogic;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
 import de.hybris.platform.servicelayer.user.UserService;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import de.hybris.platform.testframework.Transactional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import jakarta.annotation.Resource;
 import java.util.Set;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @IntegrationTest
-public class EasyRelationServiceImplTest extends ServicelayerTest {
+@Transactional
+public class EasyRelationServiceImplTest extends ServicelayerJUnit5BaseTest {
 
     @Resource
     private EasyTypeService<Relation, RelationMetaTypeModel> easyRelationService;
@@ -41,15 +44,15 @@ public class EasyRelationServiceImplTest extends ServicelayerTest {
     @Resource
     private UserService userService;
 
-    @Before
-    public void setUp() throws Exception {
-        createCoreData();
+    @BeforeEach
+    void setUp() throws Exception {
+        ServicelayerTestLogic.createCoreData();
         relation = null;
         userService.setCurrentUser(userService.getAdminUser());
     }
 
     @Test
-    public void createOrUpdate_AlreadyExists() throws EasyCoreException {
+    void createOrUpdate_AlreadyExists() throws EasyCoreException {
         relation = new Relation();
 
         relation.setCode("CategoryProductRelation");
@@ -77,7 +80,7 @@ public class EasyRelationServiceImplTest extends ServicelayerTest {
     }
 
     @Test
-    public void createOrUpdate_MayTo_Many() throws EasyCoreException {
+    void createOrUpdate_MayTo_Many() throws EasyCoreException {
         relation = new Relation();
 
         relation.setCode("CustomerProductRelation");
@@ -109,7 +112,7 @@ public class EasyRelationServiceImplTest extends ServicelayerTest {
     }
 
     @Test
-    public void createOrUpdate_ManyToOne() {
+    void createOrUpdate_ManyToOne() {
         relation = new Relation();
 
         relation.setCode("CustomerBaseSiteRelation");
@@ -134,8 +137,8 @@ public class EasyRelationServiceImplTest extends ServicelayerTest {
         assertThrows(UnsupportedOperationException.class, () -> easyRelationService.createOrUpdate(relation));
     }
 
-    @After
-    public void tearDown() {
+    @AfterEach
+    void tearDown() {
         try {
             if (null != relation) {
                 var relationType = (RelationMetaTypeModel) typeService.getTypeForCode(relation.getCode());

@@ -50,7 +50,6 @@ public class EasyClassMapBuilder<A,B> extends ClassMapBuilder<A,B> {
         @Override
         public <A, B> ClassMapBuilder<A, B> map(Class<A> aType, Type<B> bType) {
             var builder = super.map(aType, bType);
-            getCustomizedMapper(builder);
             builder.customize(new MetaClassMapper<>(getCustomizedMapper(builder)));
             return builder;
         }
@@ -58,7 +57,6 @@ public class EasyClassMapBuilder<A,B> extends ClassMapBuilder<A,B> {
         @Override
         public <A, B> ClassMapBuilder<A, B> map(Type<A> aType, Class<B> bType) {
             var builder = super.map(aType, bType);
-            getCustomizedMapper(builder);
             builder.customize(new MetaClassMapper<>(getCustomizedMapper(builder)));
             return builder;
         }
@@ -66,7 +64,6 @@ public class EasyClassMapBuilder<A,B> extends ClassMapBuilder<A,B> {
         @Override
         public <A, B> ClassMapBuilder<A, B> map(Class<A> aType, Class<B> bType) {
             var builder = super.map(aType, bType);
-            getCustomizedMapper(builder);
             builder.customize(new MetaClassMapper<>(getCustomizedMapper(builder)));
             return builder;
         }

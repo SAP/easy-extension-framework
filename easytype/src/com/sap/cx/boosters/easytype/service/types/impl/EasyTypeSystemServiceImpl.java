@@ -33,6 +33,13 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyTypeSystemServiceImpl.class);
 
+    /**
+     * Shared, thread-safe ObjectMapper instance reused across all {@link #getDefinition(Path)} calls.
+     * ObjectMapper is thread-safe after initial configuration, so a single static instance is sufficient
+     * and avoids allocating a new heavyweight object on every invocation.
+     */
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     private EasyTypeService<EnumType, EnumerationMetaTypeModel> easyEnumService;
 
     private EasyTypeService<Collection, CollectionTypeModel> easyCollectionService;
@@ -59,20 +66,33 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
         }
     }
 
+    /**
+     * Delegates the creation-or-update of a single easy type to the appropriate {@link EasyTypeService}.
+     * <p>
+     * Failures are logged and swallowed so that one failing type does not block the processing of
+     * subsequent types.  A future improvement should introduce a limited-retry queue that re-attempts
+     * failed types after all other types have been processed (e.g. to handle forward-reference
+     * ordering issues between dependent types).
+     * </p>
+     *
+     * @param type    the easy type definition to process
+     * @param service the service responsible for creating / updating this kind of type
+     * @param <T>     the concrete easy type bean class
+     * @param <M>     the corresponding SAP Commerce {@link TypeModel} subclass
+     */
     private <T extends AbstractEasyType, M extends TypeModel> void processCreateOrUpdate(T type, EasyTypeService<T, M> service) {
         try {
             service.createOrUpdate(type);
         } catch (EasyCoreException exception) {
             // Possible Improvement - Introduce a retry queue with a limited number of retries and process after all other types
-            LOG.error(String.format("Failed to process easy type '%s'", type.getCode()), exception);
+            LOG.error("Failed to process easy type '{}'", type.getCode(), exception);
         }
     }
 
     @Override
     public EasyTypeDefinition getDefinition(Path pathToEasyTypesConfig) throws IOException {
         LOG.debug("Serializing the easy type definitions ...");
-        ObjectMapper mapper = new ObjectMapper();
-        return mapper.readValue(pathToEasyTypesConfig.toFile(), EasyTypeDefinition.class);
+        return OBJECT_MAPPER.readValue(pathToEasyTypesConfig.toFile(), EasyTypeDefinition.class);
     }
 
     public void setEasyEnumService(EasyTypeService<EnumType, EnumerationMetaTypeModel> easyEnumService) {

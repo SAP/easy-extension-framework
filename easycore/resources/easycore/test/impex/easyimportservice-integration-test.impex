@@ -1,0 +1,17 @@
+INSERT_UPDATE EasyLocalRepository; code[unique = true]  ; name               ; sourceLocation      ; location
+#% beforeEach: line.put(3, de.hybris.platform.util.Utilities.getPlatformConfig().getExtensionInfo("easycore").getExtensionDirectory().getAbsolutePath() + "/resources/easycore/test/repository/providers/local" + line.get(3))
+                                 ; it-imp-svc-repo     ; IT Import Svc Repo ; /localrepository    ; /it-imp-svc-repo
+
+INSERT_UPDATE EasyExtension; id[unique = true]; repository(code)[unique = true]; name          ; version(key(code), value)[map-delimiter = ->]; easyVersion(key(code), value)[map-delimiter = ->]; revision(key(code), value)[map-delimiter = ->]; installed; hash(key(code), value)[map-delimiter = ->]              ; orphaned; priority; authors   ; vendor; tags;path
+                           ; demo       ; it-imp-svc-repo                ; IT Import Ext ; AVAILABLE\->1.0.0                            ; AVAILABLE\->1.0                                  ; AVAILABLE\->iiiimmmm                          ; true     ; AVAILABLE\->iiiijjjjkkkkllll0000111122223333 ; false   ; 10      ; Test User ; SAP   ; it;/demo
+
+INSERT_UPDATE EasyEvent; code[unique = true]; repository(code)[forceWrite = true]; extension(repository(code), id); user(uid); type(code)          ; clusterSizeOnEventCreation; masterNodeId; masterNodeType
+                       ; IT-IMP-SVC-EV      ; it-imp-svc-repo                    ; it-imp-svc-repo:demo     ; admin    ; INSTALL_EXTENSION   ; 1                         ; 0           ; local
+
+INSERT_UPDATE EasyLocalEvent; code[unique = true]; globalEvent(code); start[dateFormat = 'yyyy-MM-dd HH:mm:ss']; nodeType; nodeId
+#% beforeEach: line.put(3, org.apache.commons.lang3.time.DateFormatUtils.format(new java.util.Date(), "yyyy-MM-dd HH:mm:ss"))
+                             ; IT-IMP-SVC-EV-0    ; IT-IMP-SVC-EV    ;                                         ; local   ; 0
+
+INSERT_UPDATE EasyExtensionTask; localEvent(code)[unique = true]; type(code)
+                               ; IT-IMP-SVC-EV-0               ; IMPEXIMPORT
+

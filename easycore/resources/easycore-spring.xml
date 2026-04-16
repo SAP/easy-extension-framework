@@ -225,12 +225,16 @@
     <bean id="easyLocalEventEndTimeAttributeHandler"
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyLocalEventEndTimeAttributeHandler"/>
 
-    <bean name="easyEventGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+    <bean id="easyEventGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyEventModel)._TYPECODE }"/>
     </bean>
 
-    <bean name="easyLocalEventGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+    <bean id="easyLocalEventGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
         <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyLocalEventModel)._TYPECODE }"/>
+    </bean>
+
+    <bean id="easyExtensionTaskGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel)._TYPECODE }"/>
     </bean>
 
     <alias name="defaultEasyLoginService" alias="easyLoginService"/>
@@ -410,9 +414,6 @@
         <property name="easyEventService" ref="easyEventService"/>
     </bean>
 
-    <alias name="defaultEasyEventLogger" alias="easyEventLogger"/>
-    <bean id="defaultEasyEventLogger" class="com.sap.cx.boosters.easy.core.event.logger.impl.DefaultEasyEventLogger"
-          parent="defaultEasyLogger"/>
 
     <bean id="easyExtensionTaskLogDataPopulator"
           class="com.sap.cx.boosters.easy.core.extension.task.converter.EasyExtensionTaskLogDataPopulator"/>

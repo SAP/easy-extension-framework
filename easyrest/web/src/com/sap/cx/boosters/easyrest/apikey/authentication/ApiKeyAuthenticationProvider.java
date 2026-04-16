@@ -50,7 +50,7 @@ public class ApiKeyAuthenticationProvider implements AuthenticationProvider {
         if (userService.isAdmin(userService.getCurrentUser())) {
             authorities.add(new SimpleGrantedAuthority(ROLE_EMPLOYEE_GROUP));
         }
-        return new ApiKeyAuthenticationToken(authorities, apiKeyData, true);
+        return new ApiKeyAuthenticationToken(authorities, apiKeyData);
     }
 
     @Override

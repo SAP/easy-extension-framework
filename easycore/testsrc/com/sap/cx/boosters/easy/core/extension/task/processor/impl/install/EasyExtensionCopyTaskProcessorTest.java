@@ -10,29 +10,43 @@ import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
+import de.hybris.platform.servicelayer.impex.ImportService;
+import de.hybris.platform.servicelayer.impex.impl.ClasspathImpExResource;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import de.hybris.platform.testframework.Transactional;
+import jakarta.annotation.Resource;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.util.FileSystemUtils;
 
-import jakarta.annotation.Resource;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @IntegrationTest
-public class EasyExtensionCopyTaskProcessorTest extends ServicelayerTransactionalTest {
+@Transactional
+@DisplayName("EasyExtensionCopyTaskProcessor Integration Tests")
+class EasyExtensionCopyTaskProcessorTest extends ServicelayerJUnit5BaseTest {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionCopyTaskProcessorTest.class);
+
+    private static final String IMPEX_SETUP   = "/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest.impex";
+    private static final String IMPEX_CLEANUP = "/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest-cleanup.impex";
+    private static final String IMPEX_EVENT   = "/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest-event.impex";
+    private static final String LOCAL_EVENT_CODE = "T00001-0";
 
     @Resource
     private Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors;
@@ -52,47 +66,68 @@ public class EasyExtensionCopyTaskProcessorTest extends ServicelayerTransactiona
     @Resource
     private DefaultEasyCoreHelper easyConfigurationHelper;
 
-    @Before
-    public void setUp() throws Exception {
-        importCsv("/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest-cleanup.impex", "utf-8");
-        importCsv("/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest.impex", "utf-8");
+    @Resource
+    private ImportService importService;
+
+    // =========================================================================
+    // Lifecycle
+    // =========================================================================
+
+    @BeforeEach
+    void setUp() throws Exception {
+        importService.importData(new ClasspathImpExResource(IMPEX_CLEANUP, "utf-8"));
+        importService.importData(new ClasspathImpExResource(IMPEX_SETUP, "utf-8"));
         easyConfigurationHelper.setEasyRepositoryCheckHashEnabled(false);
         easyInstaller.updateRepository("easy-test-repository", false);
         easyConfigurationHelper.setEasyRepositoryCheckHashEnabled(true);
     }
 
-    @Test
-    public void processTask() throws Exception{
-        importCsv("/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest-event.impex", "utf-8");
-        EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00001-0");
-        Collection<EasyExtensionTaskModel> tasks = event.getTasks();
-        EasyExtensionTaskModel task = tasks.iterator().next();
-        easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task));
-        modelService.refresh(task);
-        LOG.info(task.getLogs());
-        assertNotNull(task.getEndTime());
-        assertEquals(EasyEventStatusType.SUCCESS, task.getStatus());
+    @AfterEach
+    void tearDown() {
+        importService.importData(new ClasspathImpExResource(IMPEX_CLEANUP, "utf-8"));
     }
 
-    @Test
-    public void processTaskExtensionNotAvailableInRepositoryDirectory() throws Exception{
-        importCsv("/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest-event.impex", "utf-8");
-        EasyLocalEventModel event = easyLocalEventService.getEventForCode("T00001-0");
-        File repositoryDirectory = Path.of(easyCoreHelper.getRepositoryDirectory(event.getGlobalEvent().getExtension())).toFile();
-        if (repositoryDirectory.exists()) {
-            FileSystemUtils.deleteRecursively(repositoryDirectory);
+    // =========================================================================
+    // processTask — parameterized over repository-directory presence
+    // =========================================================================
+
+    static Stream<Arguments> processTaskScenarios() {
+        return Stream.of(
+                Arguments.of("repository directory present → SUCCESS",          false, EasyEventStatusType.SUCCESS),
+                Arguments.of("repository directory deleted → FAILED",           true,  EasyEventStatusType.FAILED)
+        );
+    }
+
+    @ParameterizedTest(name = "processTask: {0}")
+    @MethodSource("processTaskScenarios")
+    @DisplayName("processTask() completes with expected status depending on repository directory availability")
+    void processTask(
+            final String description,
+            final boolean deleteRepositoryDir,
+            final EasyEventStatusType expectedStatus) {
+
+        importService.importData(new ClasspathImpExResource(IMPEX_EVENT, "utf-8"));
+
+        final EasyLocalEventModel event = easyLocalEventService.getEventForCode(LOCAL_EVENT_CODE);
+
+        if (deleteRepositoryDir) {
+            final File repositoryDirectory =
+                    Path.of(easyCoreHelper.getRepositoryDirectory(event.getGlobalEvent().getExtension())).toFile();
+            if (repositoryDirectory.exists()) {
+                FileSystemUtils.deleteRecursively(repositoryDirectory);
+            }
         }
-        Collection<EasyExtensionTaskModel> tasks = event.getTasks();
-        EasyExtensionTaskModel task = tasks.iterator().next();
+
+        final Collection<EasyExtensionTaskModel> tasks = event.getTasks();
+        final EasyExtensionTaskModel task = tasks.iterator().next();
+
         easyExtensionTaskProcessors.get(task.getType()).forEach(processor -> processor.process(task));
         modelService.refresh(task);
         LOG.info(task.getLogs());
-        assertNotNull(task.getEndTime());
-        assertEquals(EasyEventStatusType.FAILED, task.getStatus());
-    }
 
-    @After
-    public void tearDown() throws Exception {
-        importCsv("/easycore/test/extension/task/processors/install/copy/easyextensioncopytaskprocessortest-cleanup.impex", "utf-8");
+        assertNotNull(task.getEndTime(),
+                "End time must be set after task processing for: " + description);
+        assertEquals(expectedStatus, task.getStatus(),
+                "Task status must be " + expectedStatus + " for: " + description);
     }
 }

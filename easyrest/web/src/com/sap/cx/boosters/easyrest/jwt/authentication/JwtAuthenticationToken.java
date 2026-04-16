@@ -18,6 +18,7 @@ public class JwtAuthenticationToken extends AbstractAuthenticationToken {
         super(authorities);
         this.principal = principal;
         this.credentials = credentials;
+        this.setAuthenticated(true);
     }
 
 

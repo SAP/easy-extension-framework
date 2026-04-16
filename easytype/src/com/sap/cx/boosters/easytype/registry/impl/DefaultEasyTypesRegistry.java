@@ -9,9 +9,7 @@ import com.sap.cx.boosters.easytype.model.converter.EasyTypeItemModelConverter;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.HybrisEnumValue;
 import de.hybris.platform.core.model.ItemModel;
-import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.directpersistence.selfhealing.SelfHealingService;
-import de.hybris.platform.regioncache.ConcurrentHashSet;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.i18n.I18NService;
@@ -24,6 +22,7 @@ import de.hybris.platform.servicelayer.internal.model.impl.SourceTransformer;
 import de.hybris.platform.servicelayer.model.AbstractItemModel;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.model.strategies.SerializationStrategy;
+import de.hybris.platform.jalo.JaloItemNotFoundException;
 import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -31,7 +30,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -69,7 +67,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     private EasyClassesRegistry easyClassesRegistry;
 
-    private Map<String,String> groovyModelClassRegistry = new HashMap<>();
+    private final Map<String,String> groovyModelClassRegistry = new HashMap<>();
 
     @Override
     public Class<?> loadClass(String type, final ClassLoader loader) {
@@ -126,7 +124,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
                 configurationService.getConfiguration().setProperty(String.format(MODEL_CLASS_CAN_HANDLE_PROPERTY, modelClassNameString), TRUE);
                 ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, converter);
             } else {
-                LOG.warn("Model class is not defined for the easy type '{}'. Existing or parent's model class will be used", type);
+                LOG.warn("Unable to load model class defined for the easy type '{}'. Existing or parent's model class will be used", type);
             }
 
         }
@@ -134,6 +132,19 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
         easyTypes.put(type,modelClassNameString);
         LOG.info("Registered the easy type '{}'", type);
 
+    }
+
+    /**
+     * Unregister easy type.
+     *
+     * @param type the type
+     */
+    @Override
+    public void unregisterEasyType(String type) {
+        LOG.info("Unregistering the easy type '{}'", type);
+        converterRegistry.removeModelConverterBySourceType(type);
+        easyTypes.remove(type);
+        LOG.info("Unregistered the easy type '{}'", type);
     }
 
     @Override
@@ -150,6 +161,11 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     }
 
     @Override
+    public void unregisterGroovyModelClass(String type) {
+        groovyModelClassRegistry.remove(type);
+    }
+
+    @Override
     public Map<String,String> getEasyTypes() {
         return this.easyTypes;
     }
@@ -160,11 +176,16 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
     @Override
     public Class<? extends AbstractItemModel> getModelClass(String type) {
-        var converter = this.converterRegistry.getModelConverterBySourceType(type);
-        if (converter == null) return null;
-        if (converter instanceof ItemModelConverter) {
-            return ((ItemModelConverter)converter).getModelClass();
-        } else {
+        try {
+            var converter = this.converterRegistry.getModelConverterBySourceType(type);
+            if (converter == null) return null;
+            if (converter instanceof ItemModelConverter) {
+                return ((ItemModelConverter) converter).getModelClass();
+            } else {
+                return null;
+            }
+        } catch (JaloItemNotFoundException e) {
+            LOG.debug("No composed type found for code '{}', returning null", type);
             return null;
         }
     }

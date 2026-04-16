@@ -26,15 +26,15 @@ public class EasyRestValidateInterceptor implements ValidateInterceptor<EasyRest
     public void onValidate(EasyRestModel easyRestModel, InterceptorContext ctx) throws InterceptorException {
 
         if (StringUtils.isNotBlank(easyRestModel.getSwaggerParameters())
-              && easyRestService.isValidJSON(easyRestModel.getSwaggerParameters())) {
+              && !easyRestService.isValidJSON(easyRestModel.getSwaggerParameters())) {
             throw new InterceptorException("Swagger Parameters is not a valid JSON format");
         }
         if (StringUtils.isNotBlank(easyRestModel.getSwaggerRequestBody())
-              && easyRestService.isValidJSON(easyRestModel.getSwaggerRequestBody())) {
+              && !easyRestService.isValidJSON(easyRestModel.getSwaggerRequestBody())) {
             throw new InterceptorException("Swagger Request body is not a valid JSON format");
         }
         if (StringUtils.isNotBlank(easyRestModel.getSwaggerResponses())
-              && easyRestService.isValidJSON(easyRestModel.getSwaggerResponses())) {
+              && !easyRestService.isValidJSON(easyRestModel.getSwaggerResponses())) {
             throw new InterceptorException("Swagger Responses is not a valid JSON format");
         }
 

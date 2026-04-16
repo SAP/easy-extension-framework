@@ -1,31 +1,44 @@
 package com.sap.cx.boosters.easy.core.startup;
 
 import de.hybris.bootstrap.annotations.UnitTest;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @UnitTest
-public class EasyStartupLoadingStatusHolderTest {
+class EasyStartupLoadingStatusHolderTest {
 
     private final EasyStartupLoadingStatusHolder holder = new EasyStartupLoadingStatusHolder();
 
     @Test
-    public void getInitialValue() {
+    void initialValue_isFalse() {
         assertFalse(holder.isEasyStartupLoadExecuted());
     }
 
     @Test
-    public void getUpdatedTrueValue() {
+    void setTrue_returnsTrue() {
         holder.setEasyStartupLoadExecuted(true);
         assertTrue(holder.isEasyStartupLoadExecuted());
     }
 
     @Test
-    public void getUpdatedFalseValue() {
+    void setFalse_returnsFalse() {
+        holder.setEasyStartupLoadExecuted(true);
         holder.setEasyStartupLoadExecuted(false);
         assertFalse(holder.isEasyStartupLoadExecuted());
     }
 
+    @ParameterizedTest(name = "set({0}) reflects the expected value")
+    @ValueSource(booleans = {true, false})
+    void set_reflectsExpectedValue(boolean value) {
+        holder.setEasyStartupLoadExecuted(value);
+        if (value) {
+            assertTrue(holder.isEasyStartupLoadExecuted());
+        } else {
+            assertFalse(holder.isEasyStartupLoadExecuted());
+        }
+    }
 }

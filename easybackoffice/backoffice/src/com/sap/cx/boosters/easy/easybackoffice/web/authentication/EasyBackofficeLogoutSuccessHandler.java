@@ -35,16 +35,18 @@ public class EasyBackofficeLogoutSuccessHandler extends SimpleUrlLogoutSuccessHa
                                 final Authentication authentication) throws IOException, ServletException {
         // Delete the JWT Token cookie if exists
         final Cookie[] cookies = request.getCookies();
-        for (Cookie value : cookies) {
-            if ("jwtToken-backoffice".equals(value.getName())) {
-                easyLoginService.addJwtToBlacklist(value.getValue());
+        if (cookies != null) {
+            for (final Cookie value : cookies) {
+                if ("jwtToken-backoffice".equals(value.getName())) {
+                    easyLoginService.addJwtToBlacklist(value.getValue());
 
-                final Cookie cookie = new Cookie("jwtToken-backoffice", "");
-                cookie.setMaxAge(0);
-                cookie.setPath("/");
-                cookie.setHttpOnly(true);
-                cookie.setSecure(true);
-                response.addCookie(cookie);
+                    final Cookie cookie = new Cookie("jwtToken-backoffice", "");
+                    cookie.setMaxAge(0);
+                    cookie.setPath("/");
+                    cookie.setHttpOnly(true);
+                    cookie.setSecure(true);
+                    response.addCookie(cookie);
+                }
             }
         }
 

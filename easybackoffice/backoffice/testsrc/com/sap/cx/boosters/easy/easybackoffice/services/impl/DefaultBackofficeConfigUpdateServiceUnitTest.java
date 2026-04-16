@@ -13,9 +13,13 @@ import com.hybris.cockpitng.core.config.impl.jaxb.hybris.advancedsearch.FieldTyp
 import com.hybris.cockpitng.core.config.impl.jaxb.hybris.simplesearch.Field;
 import com.hybris.cockpitng.core.config.impl.jaxb.hybris.simplesearch.SimpleSearch;
 import de.hybris.bootstrap.annotations.UnitTest;
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.InjectMocks;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,62 +28,152 @@ import javax.xml.bind.JAXBException;
 import javax.xml.bind.Marshaller;
 import java.io.StringWriter;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.mockito.MockitoAnnotations.openMocks;
+import static org.junit.jupiter.api.Assertions.*;
 
 @UnitTest
-public class DefaultBackofficeConfigUpdateServiceUnitTest {
+@DisplayName("DefaultBackofficeConfigUpdateService Unit Tests")
+class DefaultBackofficeConfigUpdateServiceUnitTest {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultBackofficeConfigUpdateServiceUnitTest.class);
 
-    @InjectMocks
     private DefaultBackofficeConfigUpdateService backofficeConfigUpdateService;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() {
         backofficeConfigUpdateService = new DefaultBackofficeConfigUpdateService();
-        openMocks(this).close();
     }
 
-    @Test
-    public void testParseXmlConfiguration() throws JAXBException {
-        Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
-        assertNotNull(config);
-        assertTrue(config.getContext().get(0).getContext().get(0).getAny() instanceof SimpleSearch);
-        assertTrue(config.getContext().get(0).getContext().get(1).getAny() instanceof AdvancedSearch);
+    // -----------------------------------------------------------------------
+    // parseConfiguration – happy path
+    // -----------------------------------------------------------------------
+
+    @Nested
+    @DisplayName("parseConfiguration – valid input")
+    class ParseConfigurationValidInput {
+
+        @Test
+        @DisplayName("should return a non-null Config object for valid XML")
+        void testParseXmlConfiguration() throws JAXBException {
+            final Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
+            assertNotNull(config);
+        }
+
+        @Test
+        @DisplayName("should parse exactly 1 top-level context and 2 child contexts")
+        void testParseConfigurationReturnsCorrectContextCount() throws JAXBException {
+            final Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
+
+            assertNotNull(config);
+            assertEquals(1, config.getContext().size());
+            assertEquals(2, config.getContext().getFirst().getContext().size());
+        }
+
+        @Test
+        @DisplayName("first child context should deserialise to SimpleSearch")
+        void testFirstContextIsSimpleSearch() throws JAXBException {
+            final Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
+            assertInstanceOf(SimpleSearch.class, config.getContext().getFirst().getContext().getFirst().getAny());
+        }
+
+        @Test
+        @DisplayName("second child context should deserialise to AdvancedSearch")
+        void testSecondContextIsAdvancedSearch() throws JAXBException {
+            final Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
+            assertInstanceOf(AdvancedSearch.class, config.getContext().getFirst().getContext().get(1).getAny());
+        }
+
+        @Test
+        @DisplayName("SimpleSearch should contain exactly 3 fields with correct names")
+        void testSimpleSearchFieldsAreParsedCorrectly() throws JAXBException {
+            final Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
+            final SimpleSearch simpleSearch = (SimpleSearch) config.getContext().getFirst().getContext().getFirst().getAny();
+
+            assertEquals(3, simpleSearch.getField().size());
+            assertEquals("name",       simpleSearch.getField().getFirst().getName());
+            assertEquals("springBean", simpleSearch.getField().get(1).getName());
+            assertEquals("path",       simpleSearch.getField().get(2).getName());
+        }
+
+        @Test
+        @DisplayName("AdvancedSearch should contain exactly 2 fields; first field should be 'Name' and selected=true")
+        void testAdvancedSearchFieldsAreParsedCorrectly() throws JAXBException {
+            final Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
+            final AdvancedSearch advancedSearch = (AdvancedSearch) config.getContext().getFirst().getContext().get(1).getAny();
+
+            assertEquals(2, advancedSearch.getFieldList().getField().size());
+            assertEquals("name", advancedSearch.getFieldList().getField().getFirst().getName());
+            assertTrue(advancedSearch.getFieldList().getField().getFirst().isSelected());
+        }
     }
 
-    @Test
-    public void testConvertConfigToXML() throws JAXBException {
-        String configXml = getConfig();
-        LOG.info("Converted config JSON: {}", configXml);
-        assertNotNull(configXml);
+    // -----------------------------------------------------------------------
+    // parseConfiguration – invalid input (parameterised)
+    // -----------------------------------------------------------------------
+
+    @Nested
+    @DisplayName("parseConfiguration – invalid input")
+    class ParseConfigurationInvalidInput {
+
+        @ParameterizedTest(name = "[{index}] input=''{0}'' should throw UnsupportedOperationException")
+        @NullAndEmptySource
+        @DisplayName("should throw UnsupportedOperationException for null or empty input")
+        void testParseConfigurationThrowsOnNullOrEmptyString(String input) {
+            assertThrows(UnsupportedOperationException.class,
+                    () -> backofficeConfigUpdateService.parseConfiguration(input),
+                    "Expected UnsupportedOperationException for input: " + input);
+        }
+
+        @ParameterizedTest(name = "[{index}] input=''{0}'' should throw IllegalArgumentException")
+        @ValueSource(strings = {
+                "<not-valid-config/>",
+                "<root><unclosed>",
+                "not-xml-at-all"
+        })
+        @DisplayName("should throw IllegalArgumentException for XML that is not a valid Config")
+        void testParseConfigurationThrowsOnInvalidXml(String input) {
+            assertThrows(IllegalArgumentException.class,
+                    () -> backofficeConfigUpdateService.parseConfiguration(input),
+                    "Expected IllegalArgumentException for invalid XML input: " + input);
+        }
     }
 
+    // -----------------------------------------------------------------------
+    // updateConfiguration
+    // -----------------------------------------------------------------------
+
     @Test
-    public void testUpdateConfigurationFromXml() throws JAXBException, CockpitConfigurationException {
-        String configXml = getConfig();
+    @DisplayName("updateConfiguration(xml) should return true for valid Config XML")
+    void testUpdateConfigurationFromXml() throws JAXBException, CockpitConfigurationException {
+        final String configXml = getConfig();
+        LOG.info("Converted config XML: {}", configXml);
         assertTrue(backofficeConfigUpdateService.updateConfiguration(configXml));
     }
 
+    @Test
+    @DisplayName("getConfig() helper should produce a non-null XML string")
+    void testConvertConfigToXML() throws JAXBException {
+        final String configXml = getConfig();
+        assertNotNull(configXml);
+    }
+
+    // -----------------------------------------------------------------------
+    // Helpers
+    // -----------------------------------------------------------------------
+
     private String getConfig() throws JAXBException {
-        Config config = new Config();
-        Context rootContext = new Context();
+        final Config config = new Config();
+        final Context rootContext = new Context();
         config.getContext().add(rootContext);
         rootContext.setType("EasyRest");
 
         addSimpleSearch(rootContext);
-
         addAdvancedSearch(rootContext);
 
-        Marshaller jaxbMarshaller = createMarshaller();
-
+        final Marshaller jaxbMarshaller = createMarshaller();
         jaxbMarshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
 
-        StringWriter configurationStringWriter = new StringWriter();
+        final StringWriter configurationStringWriter = new StringWriter();
         jaxbMarshaller.marshal(config, configurationStringWriter);
-
         return configurationStringWriter.toString();
     }
 
@@ -93,42 +187,42 @@ public class DefaultBackofficeConfigUpdateServiceUnitTest {
         return JAXBContext.newInstance(Config.class);
     }
 
-    private void addAdvancedSearch(Context rootContext) {
-        Context advancedSearchContext = new Context();
+    private void addAdvancedSearch(final Context rootContext) {
+        final Context advancedSearchContext = new Context();
         rootContext.getContext().add(advancedSearchContext);
         advancedSearchContext.setComponent("advanced-search");
         advancedSearchContext.setMergeBy("type");
         advancedSearchContext.setParent("GenericItem");
 
-        AdvancedSearch advancedSearch = new AdvancedSearch();
+        final AdvancedSearch advancedSearch = new AdvancedSearch();
         advancedSearchContext.setAny(advancedSearch);
-        FieldType nameField = new FieldType();
-        nameField.setName("Name");
+        final FieldType nameField = new FieldType();
+        nameField.setName("name");
         nameField.setSelected(true);
         advancedSearch.setFieldList(new FieldListType());
         advancedSearch.getFieldList().getField().add(nameField);
-        FieldType springBeanField = new FieldType();
-        springBeanField.setName("SpringBean");
+        final FieldType springBeanField = new FieldType();
+        springBeanField.setName("springBean");
         advancedSearch.getFieldList().getField().add(springBeanField);
     }
 
-    private void addSimpleSearch(Context rootContext) {
-        Context simpleSearchContext = new Context();
+    private void addSimpleSearch(final Context rootContext) {
+        final Context simpleSearchContext = new Context();
         rootContext.getContext().add(simpleSearchContext);
         simpleSearchContext.setComponent("simple-search");
         simpleSearchContext.setMergeBy("type");
         simpleSearchContext.setParent("GenericItem");
 
-        SimpleSearch simpleSearch = new SimpleSearch();
+        final SimpleSearch simpleSearch = new SimpleSearch();
         simpleSearchContext.setAny(simpleSearch);
-        Field name = new Field();
-        name.setName("Name");
+        final Field name = new Field();
+        name.setName("name");
         simpleSearch.getField().add(name);
-        Field springBean = new Field();
-        springBean.setName("SpringBean");
+        final Field springBean = new Field();
+        springBean.setName("springBean");
         simpleSearch.getField().add(springBean);
-        Field path = new Field();
-        path.setName("Path");
+        final Field path = new Field();
+        path.setName("path");
         simpleSearch.getField().add(path);
     }
 }

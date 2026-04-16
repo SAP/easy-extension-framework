@@ -13,6 +13,11 @@ public class EasyAuthenticationMethodBasedRequestMatcher implements RequestMatch
 
     private final EasyRestRequestHandler requestHandler;
 
+    public EasyAuthenticationMethodBasedRequestMatcher(EasyRestRequestHandler requestHandler, AuthenticationMethod authenticationMethod) {
+        this.requestHandler = requestHandler;
+        this.authenticationMethods = List.of(authenticationMethod);
+    }
+
     public EasyAuthenticationMethodBasedRequestMatcher(EasyRestRequestHandler requestHandler, List<AuthenticationMethod> authenticationMethods) {
         this.requestHandler = requestHandler;
         this.authenticationMethods = authenticationMethods;

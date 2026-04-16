@@ -10,24 +10,29 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.locking.ItemLockedForProcessingException;
 import de.hybris.platform.servicelayer.model.ModelService;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
-public class EasyEventServiceTest {
+@ExtendWith(MockitoExtension.class)
+@DisplayName("DefaultEasyEventService Tests")
+class EasyEventServiceTest {
 
     @InjectMocks
-    private EasyEventService easyEventService;
+    private DefaultEasyEventService easyEventService;
 
     @Mock
     private ModelService modelService;
@@ -35,34 +40,33 @@ public class EasyEventServiceTest {
     @Mock
     private EasyEventConfigurer easyEventConfigurer;
 
-    @Before
-    public void setUp() throws Exception {
-        easyEventService = new DefaultEasyEventService();
-        openMocks(this).close();
-    }
+    // =========================================================================
+    // getLatestEventForExtension
+    // =========================================================================
 
     @Test
-    public void getLatestEventForExtensionNullExtension() {
+    @DisplayName("getLatestEventForExtension(null) throws IllegalArgumentException")
+    void getLatestEventForExtensionNullExtension() {
         assertThrows(IllegalArgumentException.class, () -> easyEventService.getLatestEventForExtension(null));
     }
 
     @Test
-    public void getLatestEventForExtension() {
-        Calendar calendar = Calendar.getInstance();
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
+    @DisplayName("getLatestEventForExtension returns the most recent event by start date")
+    void getLatestEventForExtension() {
+        final Calendar calendar = Calendar.getInstance();
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
 
-        EasyEventModel event1 = mock(EasyEventModel.class);
+        final EasyEventModel event1 = mock(EasyEventModel.class);
         calendar.set(2023, Calendar.OCTOBER, 1);
         doReturn(calendar.getTime()).when(event1).getStart();
 
-        EasyEventModel event2 = mock(EasyEventModel.class);
+        final EasyEventModel event2 = mock(EasyEventModel.class);
         calendar.set(2023, Calendar.OCTOBER, 2);
         doReturn(calendar.getTime()).when(event2).getStart();
 
-        EasyEventModel event3 = mock(EasyEventModel.class);
+        final EasyEventModel event3 = mock(EasyEventModel.class);
         calendar.set(2023, Calendar.OCTOBER, 3);
         doReturn(calendar.getTime()).when(event3).getStart();
-        doReturn(extension).when(event1).getExtension();
 
         doReturn(List.of(event1, event2, event3)).when(extension).getEvents();
 
@@ -70,33 +74,39 @@ public class EasyEventServiceTest {
     }
 
     @Test
-    public void getLatestEventForExtension_NoEvent() {
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-
+    @DisplayName("getLatestEventForExtension returns null when extension has no events")
+    void getLatestEventForExtensionNoEvent() {
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
         doReturn(Collections.emptyList()).when(extension).getEvents();
 
         assertNull(easyEventService.getLatestEventForExtension(extension));
     }
 
+    // =========================================================================
+    // getLatestEventForRepository
+    // =========================================================================
+
     @Test
-    public void getLatestEventForExtensionNullRepository() {
+    @DisplayName("getLatestEventForRepository(null) throws IllegalArgumentException")
+    void getLatestEventForRepositoryNullRepository() {
         assertThrows(IllegalArgumentException.class, () -> easyEventService.getLatestEventForRepository(null));
     }
 
     @Test
-    public void getLatestEventForRepository() {
-        Calendar calendar = Calendar.getInstance();
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+    @DisplayName("getLatestEventForRepository returns the most recent repository-level event by start date")
+    void getLatestEventForRepository() {
+        final Calendar calendar = Calendar.getInstance();
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
 
-        EasyEventModel event1 = mock(EasyEventModel.class);
+        final EasyEventModel event1 = mock(EasyEventModel.class);
         calendar.set(2023, Calendar.OCTOBER, 1);
         doReturn(calendar.getTime()).when(event1).getStart();
 
-        EasyEventModel event2 = mock(EasyEventModel.class);
+        final EasyEventModel event2 = mock(EasyEventModel.class);
         calendar.set(2023, Calendar.OCTOBER, 2);
         doReturn(calendar.getTime()).when(event2).getStart();
 
-        EasyEventModel event3 = mock(EasyEventModel.class);
+        final EasyEventModel event3 = mock(EasyEventModel.class);
         calendar.set(2023, Calendar.OCTOBER, 3);
         doReturn(calendar.getTime()).when(event3).getStart();
 
@@ -106,23 +116,20 @@ public class EasyEventServiceTest {
     }
 
     @Test
-    public void getLatestEventForRepository_ExtensionEventsExist() {
-        Calendar calendar = Calendar.getInstance();
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
+    @DisplayName("getLatestEventForRepository skips extension-level events and returns latest repository-only event")
+    void getLatestEventForRepositoryExtensionEventsExist() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
 
-        EasyEventModel event1 = mock(EasyEventModel.class);
-        calendar.set(2023, Calendar.OCTOBER, 1);
-        doReturn(calendar.getTime()).when(event1).getStart();
+        // event1 (Oct 1) — extension event → must be skipped (getStart() never called)
+        final EasyEventModel event1 = mock(EasyEventModel.class);
         doReturn(extension).when(event1).getExtension();
 
-        EasyEventModel event2 = mock(EasyEventModel.class);
-        calendar.set(2023, Calendar.OCTOBER, 2);
-        doReturn(calendar.getTime()).when(event2).getStart();
+        // event2 — repository event → expected latest repository event (sole repo event, getStart() never called)
+        final EasyEventModel event2 = mock(EasyEventModel.class);
 
-        EasyEventModel event3 = mock(EasyEventModel.class);
-        calendar.set(2023, Calendar.OCTOBER, 3);
-        doReturn(calendar.getTime()).when(event3).getStart();
+        // event3 (Oct 3) — extension event → must be skipped (getStart() never called)
+        final EasyEventModel event3 = mock(EasyEventModel.class);
         doReturn(extension).when(event3).getExtension();
 
         doReturn(List.of(event1, event2, event3)).when(repository).getEvents();
@@ -131,185 +138,192 @@ public class EasyEventServiceTest {
     }
 
     @Test
-    public void getLatestEventForRepositoryNoEvent() {
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
-
+    @DisplayName("getLatestEventForRepository returns null when repository has no events")
+    void getLatestEventForRepositoryNoEvent() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn(Collections.emptyList()).when(repository).getEvents();
 
         assertNull(easyEventService.getLatestEventForRepository(repository));
     }
 
     @Test
-    public void createEventUpdateRepositoryNullRepository() {
-        assertThrows(IllegalArgumentException.class, () -> easyEventService.createEvent((EasyRepositoryModel) null, EasyEventTypeEnum.UPDATE_REPOSITORY));
+    @DisplayName("getLatestEventForRepository returns null when all events are extension-level")
+    void getLatestEventForRepositoryAllEventsAreExtensionLevel() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
+
+        final EasyEventModel event1 = mock(EasyEventModel.class);
+        doReturn(extension).when(event1).getExtension();
+        final EasyEventModel event2 = mock(EasyEventModel.class);
+        doReturn(extension).when(event2).getExtension();
+
+        doReturn(List.of(event1, event2)).when(repository).getEvents();
+
+        assertNull(easyEventService.getLatestEventForRepository(repository));
+    }
+
+    // =========================================================================
+    // createEvent(EasyRepositoryModel, EasyEventTypeEnum) — guard checks
+    // =========================================================================
+
+    @Test
+    @DisplayName("createEvent(null repository, UPDATE_REPOSITORY) throws IllegalArgumentException")
+    void createEventRepositoryNullRepository() {
+        assertThrows(IllegalArgumentException.class,
+                () -> easyEventService.createEvent((EasyRepositoryModel) null, EasyEventTypeEnum.UPDATE_REPOSITORY));
     }
 
     @Test
-    public void createEventEventTypeNull() {
-        assertThrows(IllegalArgumentException.class, () -> easyEventService.createEvent(mock(EasyRepositoryModel.class), null));
+    @DisplayName("createEvent(repository, null type) throws IllegalArgumentException")
+    void createEventRepositoryNullType() {
+        assertThrows(IllegalArgumentException.class,
+                () -> easyEventService.createEvent(mock(EasyRepositoryModel.class), null));
+    }
+
+    // =========================================================================
+    // createEvent(EasyExtensionModel, EasyEventTypeEnum) — guard checks
+    // — parameterized: null extension for all extension event types
+    // =========================================================================
+
+    @ParameterizedTest(name = "createEvent(null extension, {0}) throws IllegalArgumentException")
+    @EnumSource(value = EasyEventTypeEnum.class, names = {"INSTALL_EXTENSION", "REINSTALL_EXTENSION", "UNINSTALL_EXTENSION"})
+    @DisplayName("createEvent(null extension, <extension type>) throws IllegalArgumentException")
+    void createEventNullExtension(final EasyEventTypeEnum eventType) {
+        assertThrows(IllegalArgumentException.class,
+                () -> easyEventService.createEvent((EasyExtensionModel) null, eventType));
     }
 
     @Test
-    public void createEventInstallNullExtension() {
-        assertThrows(IllegalArgumentException.class, () -> easyEventService.createEvent((EasyExtensionModel) null, EasyEventTypeEnum.INSTALL_EXTENSION));
+    @DisplayName("createEvent(extension, null type) throws IllegalArgumentException")
+    void createEventExtensionNullType() {
+        assertThrows(IllegalArgumentException.class,
+                () -> easyEventService.createEvent(mock(EasyExtensionModel.class), null));
     }
 
-    @Test
-    public void createEventReInstallNullExtension() {
-        assertThrows(IllegalArgumentException.class, () -> easyEventService.createEvent((EasyExtensionModel) null, EasyEventTypeEnum.REINSTALL_EXTENSION));
-    }
+    // =========================================================================
+    // createEvent — running event guard (ItemLockedForProcessingException)
+    // =========================================================================
 
     @Test
-    public void createEventForExtensionEventTypeNull() {
-        assertThrows(IllegalArgumentException.class, () -> easyEventService.createEvent(mock(EasyExtensionModel.class), null));
-    }
+    @DisplayName("createEvent(repository, UPDATE_REPOSITORY) throws ItemLockedForProcessingException when repository event is RUNNING")
+    void createEventRepositoryRunningEventExists() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
 
-    @Test
-    public void createEventUnInstallNullExtension() {
-        assertThrows(IllegalArgumentException.class, () -> easyEventService.createEvent((EasyRepositoryModel) null, EasyEventTypeEnum.UNINSTALL_EXTENSION));
-    }
-
-    @Test
-    public void createEventUpdateRepositoryExistingRunningEventExists() {
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
-
-        EasyEventModel existingEvent = mock(EasyEventModel.class);
+        final EasyEventModel existingEvent = mock(EasyEventModel.class);
         doReturn(EasyEventStatusType.RUNNING).when(existingEvent).getStatus();
         doReturn(List.of(existingEvent)).when(repository).getEvents();
-        doReturn(repository).when(existingEvent).getRepository();
 
-        assertThrows(ItemLockedForProcessingException.class, () -> easyEventService.createEvent(repository, EasyEventTypeEnum.UPDATE_REPOSITORY));
+        assertThrows(ItemLockedForProcessingException.class,
+                () -> easyEventService.createEvent(repository, EasyEventTypeEnum.UPDATE_REPOSITORY));
     }
 
-    @Test
-    public void createEventInstallExtensionExistingRunningEventExists() {
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+    @ParameterizedTest(name = "createEvent(extension, {0}) throws ItemLockedForProcessingException when extension event is RUNNING")
+    @EnumSource(value = EasyEventTypeEnum.class, names = {"INSTALL_EXTENSION", "REINSTALL_EXTENSION", "UNINSTALL_EXTENSION"})
+    @DisplayName("createEvent(extension, <type>) throws ItemLockedForProcessingException when extension event is RUNNING")
+    void createEventExtensionRunningEventExists(final EasyEventTypeEnum eventType) {
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn(repository).when(extension).getRepository();
 
-        EasyEventModel existingRepositoryEvent = mock(EasyEventModel.class);
+        // Repository event is not running → pass the repository guard
+        final EasyEventModel existingRepositoryEvent = mock(EasyEventModel.class);
         doReturn(EasyEventStatusType.SUCCESS).when(existingRepositoryEvent).getStatus();
         doReturn(List.of(existingRepositoryEvent)).when(repository).getEvents();
-        doReturn(repository).when(existingRepositoryEvent).getRepository();
 
-        EasyEventModel existingExtensionEvent = mock(EasyEventModel.class);
+        // Extension event IS running → should throw
+        final EasyEventModel existingExtensionEvent = mock(EasyEventModel.class);
         doReturn(EasyEventStatusType.RUNNING).when(existingExtensionEvent).getStatus();
-        doReturn(extension).when(existingExtensionEvent).getExtension();
-        doReturn(repository).when(existingExtensionEvent).getRepository();
         doReturn(List.of(existingExtensionEvent)).when(extension).getEvents();
 
-
-        assertThrows(ItemLockedForProcessingException.class, () -> easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION));
+        assertThrows(ItemLockedForProcessingException.class,
+                () -> easyEventService.createEvent(extension, eventType));
     }
 
-    @Test
-    public void createEventUpdateRepository() {
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+    // =========================================================================
+    // createEvent — happy path
+    // =========================================================================
 
-        EasyEventModel existingEvent = mock(EasyEventModel.class);
+    @Test
+    @DisplayName("createEvent(repository, UPDATE_REPOSITORY) creates, configures and saves a new event")
+    void createEventUpdateRepository() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+
+        final EasyEventModel existingEvent = mock(EasyEventModel.class);
         doReturn(EasyEventStatusType.SUCCESS).when(existingEvent).getStatus();
         doReturn(List.of(existingEvent)).when(repository).getEvents();
-        doReturn(repository).when(existingEvent).getRepository();
 
-        EasyEventModel newEvent = mock(EasyEventModel.class);
+        final EasyEventModel newEvent = mock(EasyEventModel.class);
         doReturn(newEvent).when(modelService).create(EasyEventModel.class);
-        doNothing().when(modelService).save(any());
-
-        doNothing().when(easyEventConfigurer).configure(newEvent);
 
         assertNotNull(easyEventService.createEvent(repository, EasyEventTypeEnum.UPDATE_REPOSITORY));
-        verify(newEvent, atMostOnce()).setRepository(repository);
-        verify(newEvent, atMostOnce()).setType(EasyEventTypeEnum.UPDATE_REPOSITORY);
+        verify(newEvent, times(1)).setRepository(repository);
+        verify(newEvent, times(1)).setType(EasyEventTypeEnum.UPDATE_REPOSITORY);
+        verify(easyEventConfigurer, times(1)).configure(newEvent);
+        verify(modelService, times(1)).save(newEvent);
     }
 
-    @Test
-    public void createEventInstallExtension() {
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
+    @ParameterizedTest(name = "createEvent(extension, {0}) creates, configures and saves a new event")
+    @EnumSource(value = EasyEventTypeEnum.class, names = {"INSTALL_EXTENSION", "REINSTALL_EXTENSION", "UNINSTALL_EXTENSION"})
+    @DisplayName("createEvent(extension, <type>) creates, configures, and saves a new event for all extension event types")
+    void createEventForExtension(final EasyEventTypeEnum eventType) {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
         doReturn(repository).when(extension).getRepository();
 
-        EasyEventModel existingRepositoryEvent = mock(EasyEventModel.class);
+        // Neither repository nor extension has running events
+        final EasyEventModel existingRepositoryEvent = mock(EasyEventModel.class);
         doReturn(EasyEventStatusType.SUCCESS).when(existingRepositoryEvent).getStatus();
-        doReturn(repository).when(existingRepositoryEvent).getRepository();
 
-        EasyEventModel existingExtensionEvent = mock(EasyEventModel.class);
+        final EasyEventModel existingExtensionEvent = mock(EasyEventModel.class);
         doReturn(EasyEventStatusType.SUCCESS).when(existingExtensionEvent).getStatus();
+        doReturn(extension).when(existingExtensionEvent).getExtension(); // marks it as extension-level → filtered out by getLatestEventForRepository
         doReturn(List.of(existingExtensionEvent)).when(extension).getEvents();
-        doReturn(repository).when(existingExtensionEvent).getRepository();
-        doReturn(extension).when(existingExtensionEvent).getExtension();
 
         doReturn(List.of(existingRepositoryEvent, existingExtensionEvent)).when(repository).getEvents();
 
-        EasyEventModel newEvent = mock(EasyEventModel.class);
+        final EasyEventModel newEvent = mock(EasyEventModel.class);
         doReturn(newEvent).when(modelService).create(EasyEventModel.class);
-        doNothing().when(modelService).save(any());
 
-        doNothing().when(easyEventConfigurer).configure(newEvent);
+        assertNotNull(easyEventService.createEvent(extension, eventType));
+        verify(newEvent, times(1)).setRepository(repository);
+        verify(newEvent, times(1)).setExtension(extension);
+        verify(newEvent, times(1)).setType(eventType);
+        verify(easyEventConfigurer, times(1)).configure(newEvent);
+        verify(modelService, times(1)).save(newEvent);
+    }
 
-        assertNotNull(easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION));
-        verify(newEvent, atMostOnce()).setRepository(repository);
-        verify(newEvent, atMostOnce()).setExtension(extension);
-        verify(newEvent, atMostOnce()).setType(EasyEventTypeEnum.INSTALL_EXTENSION);
+    // =========================================================================
+    // createStartupEvents
+    // =========================================================================
+
+    @Test
+    @DisplayName("createStartupEvents creates one event per extension and returns all")
+    void createStartupEvents() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+
+        final EasyExtensionModel extension1 = mock(EasyExtensionModel.class);
+        doReturn(repository).when(extension1).getRepository();
+        final EasyExtensionModel extension2 = mock(EasyExtensionModel.class);
+        doReturn(repository).when(extension2).getRepository();
+
+        final EasyEventModel newEvent1 = mock(EasyEventModel.class);
+        final EasyEventModel newEvent2 = mock(EasyEventModel.class);
+        doReturn(newEvent1).doReturn(newEvent2).when(modelService).create(EasyEventModel.class);
+
+        final List<EasyEventModel> result = easyEventService.createStartupEvents(List.of(extension1, extension2));
+
+        assertEquals(2, result.size());
+        verify(modelService, times(2)).create(EasyEventModel.class);
+        verify(easyEventConfigurer, times(2)).configure(any());
+        verify(modelService, times(2)).save(any());
     }
 
     @Test
-    public void createEventReInstallExtension() {
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-        doReturn(repository).when(extension).getRepository();
-
-        EasyEventModel existingRepositoryEvent = mock(EasyEventModel.class);
-        doReturn(EasyEventStatusType.SUCCESS).when(existingRepositoryEvent).getStatus();
-        doReturn(repository).when(existingRepositoryEvent).getRepository();
-
-        EasyEventModel existingExtensionEvent = mock(EasyEventModel.class);
-        doReturn(EasyEventStatusType.SUCCESS).when(existingExtensionEvent).getStatus();
-        doReturn(List.of(existingExtensionEvent)).when(extension).getEvents();
-        doReturn(repository).when(existingExtensionEvent).getRepository();
-        doReturn(extension).when(existingExtensionEvent).getExtension();
-
-        doReturn(List.of(existingRepositoryEvent, existingExtensionEvent)).when(repository).getEvents();
-
-        EasyEventModel newEvent = mock(EasyEventModel.class);
-        doReturn(newEvent).when(modelService).create(EasyEventModel.class);
-        doNothing().when(modelService).save(any());
-
-        doNothing().when(easyEventConfigurer).configure(newEvent);
-
-        assertNotNull(easyEventService.createEvent(extension, EasyEventTypeEnum.REINSTALL_EXTENSION));
-        verify(newEvent, atMostOnce()).setRepository(repository);
-        verify(newEvent, atMostOnce()).setExtension(extension);
-        verify(newEvent, atMostOnce()).setType(EasyEventTypeEnum.REINSTALL_EXTENSION);
-    }
-
-    @Test
-    public void createEventUnInstallExtension() {
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-        doReturn(repository).when(extension).getRepository();
-
-        EasyEventModel existingRepositoryEvent = mock(EasyEventModel.class);
-        doReturn(EasyEventStatusType.SUCCESS).when(existingRepositoryEvent).getStatus();
-        doReturn(repository).when(existingRepositoryEvent).getRepository();
-
-        EasyEventModel existingExtensionEvent = mock(EasyEventModel.class);
-        doReturn(EasyEventStatusType.SUCCESS).when(existingExtensionEvent).getStatus();
-        doReturn(List.of(existingExtensionEvent)).when(extension).getEvents();
-        doReturn(repository).when(existingExtensionEvent).getRepository();
-        doReturn(extension).when(existingExtensionEvent).getExtension();
-
-        doReturn(List.of(existingRepositoryEvent, existingExtensionEvent)).when(repository).getEvents();
-
-        EasyEventModel newEvent = mock(EasyEventModel.class);
-        doReturn(newEvent).when(modelService).create(EasyEventModel.class);
-        doNothing().when(modelService).save(any());
-
-        doNothing().when(easyEventConfigurer).configure(newEvent);
-
-        assertNotNull(easyEventService.createEvent(extension, EasyEventTypeEnum.UNINSTALL_EXTENSION));
-        verify(newEvent, atMostOnce()).setRepository(repository);
-        verify(newEvent, atMostOnce()).setExtension(extension);
-        verify(newEvent, atMostOnce()).setType(EasyEventTypeEnum.UNINSTALL_EXTENSION);
+    @DisplayName("createStartupEvents returns empty list for empty input")
+    void createStartupEventsEmptyList() {
+        final List<EasyEventModel> result = easyEventService.createStartupEvents(Collections.emptyList());
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
     }
 
 }

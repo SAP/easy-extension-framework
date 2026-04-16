@@ -11,35 +11,32 @@ import com.sap.cx.boosters.easyrest.util.impex.EasyRestImpexGenerator;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.user.UserGroupModel;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.Test;
-import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 @UnitTest
-public class EasyRestImpexGeneratorTest
+class EasyRestImpexGeneratorTest
 {
 	EasyRestBuilder easyRestBuilder;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		easyRestBuilder = new EasyRestBuilder();
 	}
 
 	@Test
-	public void testEasyRestServiceExport()
+	void testEasyRestServiceExport()
 	{
 		// Prepare test data
 		final String sampleImpex = "INSERT_UPDATE EasyRest; Name[unique = true]; Path; SSL; CSRF; Method(code); Format(code); ContentType(code); AuthenticationMethod(code); Secret; SpringBean; Script; CacheControl(code); CacheControlMaxAge; CacheTTL; SwaggerSummary; SwaggerParameters; SwaggerRequestBody; SwaggerResponses;\n"
 				+ "; test; /test; true; false; GET; FORM; JSON; NONE; test secret; testSpring; return 'OK'; NO_CACHE; 1000; 0; test summary; {1}; {2}; {3};";
 
-		easyRestBuilder.withAuthenticationMethod(AuthenticationMethod.NONE)
+		final Collection<Object> data = List.of(easyRestBuilder.withAuthenticationMethod(AuthenticationMethod.NONE)
 				.withCacheControl(CacheControl.NO_CACHE)
 				.withCacheControlMaxAge(1000)
 				.withCacheTTL(0)
@@ -58,17 +55,14 @@ public class EasyRestImpexGeneratorTest
 				.withSwaggerRequestBody("{2}")
 				.withSwaggerResponses("{3}")
 				.withSwaggerDescription("test description")
-				.withSwaggerSummary("test summary");
-
-		final Collection<Object> data = new ArrayList<>();
-		data.add(easyRestBuilder.build());
+				.withSwaggerSummary("test summary").build());
 
 		final String generatedImpex = EasyRestImpexGenerator.generateImpex(data);
 		assertEquals(sampleImpex, StringUtils.trim(generatedImpex));
 	}
 
 	@Test
-	public void testEasyRestGroupExport()
+	void testEasyRestGroupExport()
 	{
 		// Prepare test data
 		final String sampleImpex = """
@@ -232,8 +226,9 @@ public class EasyRestImpexGeneratorTest
 			return this;
 		}
 
-		public void withSwaggerSummary(final String swaggerSummary) {
+		public EasyRestBuilder withSwaggerSummary(final String swaggerSummary) {
 			this.swaggerSummary = swaggerSummary;
+			return this;
 		}
 
 		public EasyRestModel build() {

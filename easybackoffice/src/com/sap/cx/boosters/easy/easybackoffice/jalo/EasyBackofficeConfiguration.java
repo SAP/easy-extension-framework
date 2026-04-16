@@ -1,16 +1,20 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
 package com.sap.cx.boosters.easy.easybackoffice.jalo;
 
 import de.hybris.platform.jalo.Item;
 import de.hybris.platform.jalo.JaloBusinessException;
 import de.hybris.platform.jalo.SessionContext;
 import de.hybris.platform.jalo.type.ComposedType;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class EasyBackofficeConfiguration extends GeneratedEasyBackofficeConfiguration
 {
 	@SuppressWarnings("unused")
-	private static final Logger LOG = Logger.getLogger( EasyBackofficeConfiguration.class.getName() );
-	
+	private static final Logger LOG = LoggerFactory.getLogger(EasyBackofficeConfiguration.class);
+
 	@Override
 	protected Item createItem(final SessionContext ctx, final ComposedType type, final ItemAttributeMap allAttributes) throws JaloBusinessException
 	{
@@ -21,5 +25,5 @@ public class EasyBackofficeConfiguration extends GeneratedEasyBackofficeConfigur
 		// and return the item
 		return item;
 	}
-	
+
 }

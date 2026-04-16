@@ -84,6 +84,11 @@ public class TestSetupUtils {
         triggerEqualsValidator.accept(setup, context);
     }
 
+    private static void loginAdmin() {
+        final UserService userService = Registry.getApplicationContext().getBean("userService", UserService.class);
+        userService.setCurrentUser(userService.getAdminUser());
+    }
+
     private static void setupCore() throws Exception {
         Registry.getApplicationContext().getBean("coreSystemSetup", CoreSystemSetup.class).createEssentialData(null);
         Registry.getApplicationContext().getBean(ServiceLayerDataSetup.class).setup();
@@ -115,7 +120,7 @@ public class TestSetupUtils {
             LOG.debug(ex.getMessage(), ex);
             oAuthClientDetails.setClientSecret(EasyRestServiceTest.CLIENT_SECRET);
             oAuthClientDetails.setScope(Collections.singleton("basic"));
-            oAuthClientDetails.setAuthorizedGrantTypes(Collections.singleton("password"));
+            oAuthClientDetails.setAuthorizedGrantTypes(Collections.singleton("client_credentials"));
             oAuthClientDetails.setAuthorities(Collections.singleton("ROLE_EASY_REST"));
             modelService.save(oAuthClientDetails);
         }
@@ -131,6 +136,7 @@ public class TestSetupUtils {
     }
 
     public static void loadData() throws Exception {
+        loginAdmin();
         if (shouldLoadData()) {
             setupCore();
             setupCommerce();

@@ -18,8 +18,7 @@
 
     <bean id="abstractEasyExtensionBackofficeConfigTaskProcessor" class="com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.common.AbstractEasyExtensionBackofficeConfigTaskProcessor" abstract="true" parent="abstractEasyExtensionTaskProcessor">
         <property name="eventService" ref="eventService"/>
-        <property name="configurationService" ref="configurationService"/>
-        <property name="hacExtensionsFacade" ref="hacExtensionsFacade"/>
+        <property name="backofficeEasyExtensionTaskUtil" ref="backofficeEasyExtensionTaskUtil"/>
     </bean>
 
     <bean id="easyExtensionBackofficeConfigUpdateTaskProcessor"
@@ -54,6 +53,7 @@
     <bean id="easyBackofficeConfigUpdateExtensionTaskConfigurer"
           class="com.sap.cx.boosters.easy.easybackoffice.extension.task.configurer.impl.BackofficeEasyExtensionTaskConfigurer"
           parent="abstractEasyExtensionTaskConfigurer">
+        <property name="backofficeEasyExtensionTaskUtil" ref="backofficeEasyExtensionTaskUtil"/>
         <property name="taskType"
                   value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).BACKOFFICECONFIGUPDATE }"/>
         <property name="applicableForStartup" value="true"/>
@@ -61,6 +61,11 @@
         <property name="applicableForReInstallation" value="true"/>
         <property name="applicableForUnInstallation" value="false"/>
         <property name="configurationService" ref="configurationService" />
+    </bean>
+
+    <alias name="defaultBackofficeEasyExtensionTaskUtil" alias="backofficeEasyExtensionTaskUtil"/>
+    <bean id="defaultBackofficeEasyExtensionTaskUtil" class="com.sap.cx.boosters.easy.easybackoffice.extension.task.utils.impl.DefaultBackofficeEasyExtensionTaskUtil">
+        <constructor-arg ref="hacExtensionsFacade"/>
     </bean>
 
     <bean id="easyBackofficeConfigUninstallExtensionTaskConfigurer"

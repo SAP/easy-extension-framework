@@ -27,6 +27,7 @@ import org.apache.commons.lang3.Strings;
 import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.Assert;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -34,6 +35,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.util.*;
@@ -58,6 +60,8 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.*;
 public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyCoreHelper.class);
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private static final String MASTER = "master";
     public static final String FLOP = "flop";
@@ -104,15 +108,12 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public String getPhase(EasyExtensionModel extension, ExtensionVersionType type) {
-        if (BooleanUtils.isTrue(extension.getInstalled())) {
-            // Extension is installed (legacy mode), and the requested path segment is for installed revision
-            if (type == ExtensionVersionType.INSTALLED) {
-                if (StringUtils.isEmpty(extension.getCurrentPhase())) {
-                    return this.getInstallationRevision(extension);
-                } else {
-                    // Non legacy mode
-                    return extension.getCurrentPhase();
-                }
+        if (BooleanUtils.isTrue(extension.getInstalled()) && type == ExtensionVersionType.INSTALLED) {
+            if (StringUtils.isEmpty(extension.getCurrentPhase())) {
+                return this.getInstallationRevision(extension);
+            } else {
+                // Non legacy mode
+                return extension.getCurrentPhase();
             }
         }
 
@@ -145,6 +146,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public String getAvailableVersionDirectory(EasyExtensionModel extension) {
         if (extension.getRepository() instanceof EasyLocalRepositoryModel localRepository) {
+            Assert.notNull(localRepository.getSourceLocation(), "Source location must be provided for local repository");
+            Assert.notNull(extension.getPath(), "Path must be provided for extension.");
             return Path.of(localRepository.getSourceLocation(), extension.getPath()).toString();
         }
         return Path.of(this.getBaseDataDirectory(), this.getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
@@ -168,6 +171,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
                 }
             }
             default -> {
+                // Unsupported type – fall through to return null
             }
         }
         return null;
@@ -192,7 +196,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         final String platformTempDir = Utilities.getPlatformConfig().getSystemConfig().getTempDir().getPath();
         final File tmpDir = new File(platformTempDir, EasyCoreConstants.EASY_EXTENSIONS_DIR);
         if (!tmpDir.isDirectory() && !tmpDir.mkdirs() && LOG.isWarnEnabled()) {
-            LOG.warn(String.format("Failed to create base directory '%s'.", tmpDir.getAbsolutePath()));
+            LOG.warn("Failed to create base directory '{}'.", tmpDir.getAbsolutePath());
         }
 
         return tmpDir.getAbsolutePath();
@@ -235,7 +239,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public EasyExtension parseEasyExtension(File easyExtensionDir) throws IOException {
-        EasyExtension extension = new ObjectMapper().readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
+        EasyExtension extension = OBJECT_MAPPER.readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
         extension.setPath(String.format("/%s", easyExtensionDir.getName()));
         return extension;
     }
@@ -297,8 +301,15 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public String getHashForDirectory(String path) {
         try {
-            return this.getHashForContent(this.readAllFiles(path));
-        } catch (IOException exception) {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            this.traverseDirectory(path, digest);
+            // Apply PBKDF2 on the SHA-256 digest bytes combined with the salt
+            byte[] digestBytes = digest.digest();
+            PBEKeySpec spec = new PBEKeySpec(bytesToHex(digestBytes).toCharArray(), this.easyCheckHashSalt.getBytes(StandardCharsets.UTF_8), 10000, 128);
+            SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            byte[] hashBytes = skf.generateSecret(spec).getEncoded();
+            return this.bytesToHex(hashBytes);
+        } catch (IOException | NoSuchAlgorithmException | InvalidKeySpecException exception) {
             throw new EasySystemException("Failed to generate hash for directory", exception);
         }
     }
@@ -315,30 +326,33 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         }
     }
 
-    private String readAllFiles(String directoryPath) throws IOException {
-        StringBuilder content = new StringBuilder();
-        this.traverseDirectory(directoryPath, content);
-        return content.toString();
-    }
-
-    private void traverseDirectory(String path, StringBuilder content) throws IOException {
+    /**
+     * Recursively traverses the directory in sorted order and feeds file content into the MessageDigest.
+     * Sorting ensures deterministic hash results across different OS/file systems.
+     */
+    private void traverseDirectory(String path, MessageDigest digest) throws IOException {
         File file = new File(path);
         if (!file.isHidden()) {
             if (file.isDirectory()) {
-                for (File subFile : Objects.requireNonNull(file.listFiles())) {
-                    this.traverseDirectory(subFile.getAbsolutePath(), content);
+                File[] files = file.listFiles();
+                if (files != null) {
+                    Arrays.sort(files);
+                    for (File subFile : files) {
+                        this.traverseDirectory(subFile.getAbsolutePath(), digest);
+                    }
                 }
             } else {
-                this.processFile(file, content);
+                this.processFile(file, digest);
             }
         }
     }
 
-    private void processFile(File file, StringBuilder content) throws IOException {
-        try (BufferedReader reader = new BufferedReader(new FileReader(file, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                content.append(line);
+    private void processFile(File file, MessageDigest digest) throws IOException {
+        byte[] buffer = new byte[8192];
+        try (InputStream in = new FileInputStream(file)) {
+            int bytesRead;
+            while ((bytesRead = in.read(buffer)) != -1) {
+                digest.update(buffer, 0, bytesRead);
             }
         }
     }

@@ -16,6 +16,7 @@ import de.hybris.bootstrap.typesystem.dto.AttributeModifierDTO;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
+import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import javassist.CannotCompileException;
 import javassist.NotFoundException;
@@ -23,6 +24,8 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.ddlutils.model.Column;
+import org.apache.ddlutils.model.Database;
+import org.apache.ddlutils.model.Table;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -100,7 +103,9 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
         LOG.debug("Creating attribute descriptors for item composedTypeCode '{}' ...", itemTypeCode);
         createAttributes(type);
         easyTypePersistenceService.clearComposedType(itemTypeCode);
-        LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(itemTypeCode));
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(itemTypeCode));
+        }
         LOG.debug("Non existing attribute descriptors (if any) for composedTypeCode '{}' created ...", itemTypeCode);
 
         return itemType;
@@ -112,12 +117,29 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
             final List<Column> localizedColumns = new ArrayList<>();
             type.getAttributes().forEach(attribute -> this.createAttribute(type.getCode(), attribute, columns, localizedColumns));
             if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
-                final String alterTableSQL = prepareDDLForAttribute(type.getCode(), columns, localizedColumns);
-                LOG.debug("Alter table SQL for adding columns is: {}", alterTableSQL);
-                if (StringUtils.isNotEmpty(alterTableSQL)) {
-                    LOG.debug("Adding columns to table...");
-                    easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
-                    LOG.debug("Added columns to table...");
+                final TypeInfoMap persistenceInfo = Registry.getPersistenceManager().getPersistenceInfo(type.getCode());
+                final String itemTableName = persistenceInfo.getItemTableName();
+                final String lpTableName   = persistenceInfo.getTableName(true);
+
+                final Database liveSchema = easyPersistenceUtil.getPlatform().readModelFromDatabase(null);
+
+                columns.removeIf(col -> {
+                    final Table t = liveSchema.findTable(itemTableName, false);
+                    return t != null && t.findColumn(col.getName(), false) != null;
+                });
+                localizedColumns.removeIf(col -> {
+                    final Table t = liveSchema.findTable(lpTableName, false);
+                    return t != null && t.findColumn(col.getName(), false) != null;
+                });
+
+                if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
+                    final String alterTableSQL = prepareDDLForAttribute(type.getCode(), columns, localizedColumns);
+                    LOG.debug("Alter table SQL for adding columns is: {}", alterTableSQL);
+                    if (StringUtils.isNotEmpty(alterTableSQL)) {
+                        LOG.debug("Adding columns to table...");
+                        easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
+                        LOG.debug("Added columns to table...");
+                    }
                 }
             }
         }
@@ -153,13 +175,13 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
 
             setModifiers(attribute, attributeDescriptor);
 
-            if (StringUtils.isNotEmpty(attribute.getPersistence().getColumn())) {
+            if (attribute.getPersistence() != null && StringUtils.isNotEmpty(attribute.getPersistence().getColumn())) {
                 attributeDescriptor.setDatabaseColumn(attribute.getPersistence().getColumn());
             }
 
             modelService.save(attributeDescriptor);
             if (EasytypeConstants.PERSISTENCE_TYPE_PROPERTY.equals(persistenceType)) {
-                addColumnForAttribute(attributeDescriptor, attribute.getPersistence().getColumnType(), columns, localizedColumns);
+                addColumnForAttribute(attributeDescriptor, attribute.getPersistence() != null ? attribute.getPersistence().getColumnType() : null, columns, localizedColumns);
             }
 
             LOG.info("Attribute with qualifier '{}' created for item composedTypeCode '{}'...", qualifier, itemTypeCode);
@@ -180,8 +202,10 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
         descriptor.setWritable(BooleanUtils.isNotFalse(modifiers.getWrite()));
         descriptor.setPartOf(BooleanUtils.isTrue(modifiers.getPartof()));
         descriptor.setEncrypted(BooleanUtils.isTrue(modifiers.getEncrypted()));
-        descriptor.setAutocreate(BooleanUtils.isNotFalse(modifiers.getWrite()));
-        descriptor.setGenerate(BooleanUtils.isNotFalse(modifiers.getWrite()));
+        // autocreate and generate are independent of writability; both default to true
+        // so that the attribute column is created and accessors are generated even for read-only attributes.
+        descriptor.setAutocreate(true);
+        descriptor.setGenerate(true);
     }
 
     private String setPersistenceInfoForAttribute(String itemTypeCode, AttributeType attribute, AttributeDescriptorModel attributeDescriptor) {
