@@ -73,7 +73,7 @@ public class EasyRestContext {
     }
 
     public Map<String, String> getParameters() {
-        return new TreeMap<>(parameters);
+        return parameters == null ? new TreeMap<>() : new TreeMap<>(parameters);
     }
 
     public void setParameters(Map<String, String> parameters) {
@@ -81,7 +81,7 @@ public class EasyRestContext {
     }
 
     public Map<String, String[]> getParametersValues() {
-        return new TreeMap<>(parametersValues);
+        return parametersValues == null ? new TreeMap<>() : new TreeMap<>(parametersValues);
     }
 
     public void setParametersValues(Map<String, String[]> parametersValues) {
@@ -161,15 +161,15 @@ public class EasyRestContext {
             return false;
         }
         EasyRestContext that = (EasyRestContext) o;
-        return path.equals(that.path)
-                && springBean.equals(that.springBean)
-                && script.equals(that.script)
+        return Objects.equals(path, that.path)
+                && Objects.equals(springBean, that.springBean)
+                && Objects.equals(script, that.script)
                 && MapUtils.emptyIfNull(parameters).entrySet().stream().allMatch(e -> Objects.equals(e.getValue(),
                 MapUtils.emptyIfNull(that.parameters).get(e.getKey())))
                 && MapUtils.emptyIfNull(pathParameters).entrySet().stream().allMatch(e -> Objects.equals(e.getValue(),
                 MapUtils.emptyIfNull(that.pathParameters).get(e.getKey())))
-                && body.equals(that.body)
-                && easyRest.equals(that.easyRest);
+                && Objects.equals(body, that.body)
+                && Objects.equals(easyRest, that.easyRest);
     }
 
     @Override

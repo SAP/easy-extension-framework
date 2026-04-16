@@ -15,6 +15,9 @@ public class EasyRestOccRequestHandler extends EasyRestRequestHandler {
         var occWebRoot = getConfigurationService().getConfiguration().getString("commercewebservices.webroot");
         if (getRequest().getContextPath().equals(occWebRoot)) {
             var path = getRequest().getPathInfo();
+            if (path == null) {
+                return super.getPath();
+            }
             if (path.startsWith("/")) {
                 path = path.substring(1);
             }

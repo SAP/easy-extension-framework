@@ -4,9 +4,9 @@
 package com.sap.cx.boosters.easy.easybackoffice.widgets;
 
 import com.hybris.cockpitng.util.DefaultWidgetController;
-import com.sap.cx.boosters.easy.easybackoffice.services.EasybackofficeService;
 import de.hybris.platform.jalo.JaloSession;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.zkoss.zk.ui.Component;
@@ -20,9 +20,7 @@ public class EasybackofficePerspectiveController extends DefaultWidgetController
     private static final Logger LOG = LoggerFactory.getLogger(EasybackofficePerspectiveController.class);
 
     private static final String URL = "easy.spabackoffice.url";
-
-    @WireVariable
-    private transient EasybackofficeService easybackofficeService;
+    private static final String JWT_TOKEN_ATTRIBUTE = "jwtToken-backoffice";
 
     @WireVariable
     private transient ConfigurationService configurationService;
@@ -34,13 +32,24 @@ public class EasybackofficePerspectiveController extends DefaultWidgetController
         LOG.debug("Attribute Map Contains {}", JaloSession.getCurrentSession().getAttributes());
     }
 
+    /**
+     * Returns the JWT token stored in the current Jalo session, or {@code null} if not present.
+     */
     public String getJwtToken() {
-        // storing the jwt token in the session context
-        return (String) (JaloSession.getCurrentSession().getAttribute("jwtToken-backoffice"));
+        return (String) JaloSession.getCurrentSession().getAttribute(JWT_TOKEN_ATTRIBUTE);
     }
 
+    /**
+     * Returns the full SPA backoffice URL with the encoded JWT token appended as a query parameter.
+     * Returns an empty string if no JWT token is available in the session.
+     */
     public String getSpaBackofficeLink() {
-        String encodedJwtToken = URLEncoder.encode(getJwtToken(), StandardCharsets.UTF_8);
+        final String jwtToken = getJwtToken();
+        if (StringUtils.isBlank(jwtToken)) {
+            LOG.warn("No JWT token found in session; SPA backoffice link will be empty.");
+            return StringUtils.EMPTY;
+        }
+        final String encodedJwtToken = URLEncoder.encode(jwtToken, StandardCharsets.UTF_8);
         return configurationService.getConfiguration().getString(URL) + "/login?jwtToken=" + encodedJwtToken;
     }
 }

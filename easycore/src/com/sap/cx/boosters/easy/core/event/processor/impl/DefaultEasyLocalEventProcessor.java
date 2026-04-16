@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.platform.servicelayer.model.ModelService;
+import jakarta.validation.ValidationException;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,6 +61,9 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
                 LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
                 throw new UnsupportedOperationException("Unknown event");
             }
+        } catch (UnsupportedOperationException | ValidationException exception) {
+            // Rethrow domain/validation exceptions without wrapping so callers can handle them specifically
+            throw exception;
         } catch (Exception exception) {
             throw new EasyCoreException("Failed to process local event.", exception);
         }

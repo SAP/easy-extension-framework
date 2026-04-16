@@ -12,23 +12,29 @@ import com.sap.cx.boosters.easy.core.repository.populator.EasyRepositoryModelToD
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.TestInstance.Lifecycle;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import java.util.Collection;
 import java.util.Collections;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
 import static org.mockito.MockitoAnnotations.openMocks;
 
 /**
- * The type Repository model to entity converter test.
+ * Unit tests for {@link EasyRepositoryModelToDomainPopulator}.
  */
 @UnitTest
-public class EasyRepositoryModelToDomainPopulatorTest {
+@TestInstance(Lifecycle.PER_CLASS)
+class EasyRepositoryModelToDomainPopulatorTest {
 
     @InjectMocks
     private Populator<EasyRepositoryModel, EasyRepository> populator;
@@ -36,63 +42,64 @@ public class EasyRepositoryModelToDomainPopulatorTest {
     @Mock
     private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
 
-    private final EasyRepositoryModel model = mock(EasyRepositoryModel.class);
+    @Mock
+    private EasyRepositoryModel model;
 
+    @Mock
     private EasyExtensionModel extensionModel;
 
-    private final EasyExtension extension = mock(EasyExtension.class);
+    @Mock
+    private EasyExtension extension;
 
-    /**
-     * Sets up.
-     */
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         populator = new EasyRepositoryModelToDomainPopulator();
         openMocks(this).close();
-
-        extensionModel = mock(EasyExtensionModel.class);
 
         doReturn(extension).when(extensionModelToEntityConverter).convert(extensionModel);
         doReturn("repocode").when(model).getCode();
         doReturn("Repo").when(model).getName();
         doReturn("testLocation").when(model).getLocation();
         doReturn(true).when(model).getValidated();
-
     }
 
+    // -------------------------------------------------------------------------
+    // populate — parameterized over extensions collection input
+    // -------------------------------------------------------------------------
+
     /**
-     * Test convert.
+     * Each row: (description, extensions to stub on model, expected collection size, expectEmpty)
+     * The extensions argument is null/singleton — evaluated lazily inside the test via setUp field.
      */
-    @Test
-    public void testPopulate() {
-        doReturn(Collections.singleton(extensionModel)).when(model).getExtensions();
-        EasyRepository repository = EasyRepository.instance();
-        populator.populate(model, repository);
-        assertNotNull(repository);
-        assertEquals(model.getCode(), repository.getCode());
-        assertEquals(model.getName(), repository.getName());
-        assertEquals(model.getLocation(), repository.getLocation());
-        assertEquals(model.getValidated(), repository.isValidated());
-        assertNotNull(repository.getExtensions());
-        assertFalse(repository.getExtensions().isEmpty());
-        assertEquals(1, repository.getExtensions().size());
+    Stream<Arguments> populateParameters() {
+        return Stream.of(
+                Arguments.of("with extensions",    Collections.singleton(extensionModel), 1,    false),
+                Arguments.of("with null extensions", null,                                0,    true)
+        );
     }
 
-    /**
-     * Test convert no extensions.
-     */
-    @Test
-    public void testPopulateNoExtensions() {
-        doReturn(null).when(model).getExtensions();
+    @ParameterizedTest(name = "populate [{index}] {0}")
+    @MethodSource("populateParameters")
+    void populate(final String description,
+                         final Collection<EasyExtensionModel> extensions,
+                         final int expectedSize,
+                         final boolean expectEmpty) {
+        doReturn(extensions).when(model).getExtensions();
 
-        EasyRepository repository = EasyRepository.instance();
+        final EasyRepository repository = EasyRepository.instance();
         populator.populate(model, repository);
-        assertNotNull(repository);
-        assertEquals(model.getCode(), repository.getCode());
-        assertEquals(model.getName(), repository.getName());
-        assertEquals(model.getLocation(), repository.getLocation());
-        assertEquals(model.getValidated(), repository.isValidated());
-        assertNotNull(repository.getExtensions());
-        assertTrue(repository.getExtensions().isEmpty());
+
+        assertNotNull(repository,                    "Repository must not be null for: "      + description);
+        assertEquals(model.getCode(),     repository.getCode(),       "code mismatch for: "      + description);
+        assertEquals(model.getName(),     repository.getName(),       "name mismatch for: "      + description);
+        assertEquals(model.getLocation(), repository.getLocation(),   "location mismatch for: "  + description);
+        assertEquals(model.getValidated(), repository.isValidated(),  "validated mismatch for: " + description);
+        assertNotNull(repository.getExtensions(),    "Extensions must not be null for: "      + description);
+        assertEquals(expectedSize, repository.getExtensions().size(), "extensions size mismatch for: " + description);
+        if (expectEmpty) {
+            assertTrue(repository.getExtensions().isEmpty(),  "Extensions must be empty for: "    + description);
+        } else {
+            assertFalse(repository.getExtensions().isEmpty(), "Extensions must not be empty for: " + description);
+        }
     }
 }

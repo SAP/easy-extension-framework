@@ -5,25 +5,34 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.Status;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.util.FileSystemUtils;
 
 import jakarta.annotation.Resource;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @IntegrationTest
-public class EasyGitServiceTest extends ServicelayerTransactionalTest {
+class EasyGitServiceTest extends ServicelayerJUnit5BaseTest {
+
+    private static final String REPO_CODE     = "test-easy-extension-samples";
+    private static final String REPO_NAME     = "Samples";
+    private static final String REPO_URL      = "https://github.com/SAP-samples/easy-extension-samples.git";
+    private static final String REPO_LOCATION = "/testeasyextensionsamples";
+    private static final String REPO_BRANCH   = "main";
 
     @Resource
     private EasyGitService easyGitService;
@@ -33,58 +42,113 @@ public class EasyGitServiceTest extends ServicelayerTransactionalTest {
 
     private EasyGitRepositoryModel repository;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         repository = new EasyGitRepositoryModel();
-        repository.setCode("test-easy-extension-samples");
-        repository.setName("Samples");
-        repository.setUrl("https://github.com/SAP-samples/easy-extension-samples.git");
-        repository.setLocation("/testeasyextensionsamples");
+        repository.setCode(REPO_CODE);
+        repository.setName(REPO_NAME);
+        repository.setUrl(REPO_URL);
+        repository.setLocation(REPO_LOCATION);
     }
 
-    @After
-    public void tearDown() throws Exception {
-        var repositoryPath = Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), repository.getLocation());
+    @AfterEach
+    void tearDown() throws Exception {
+        final var repositoryPath = Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), repository.getLocation());
         if (repositoryPath.toFile().exists()) {
             FileSystemUtils.deleteRecursively(repositoryPath);
         }
     }
 
-    @Test
-    public void pullRepo() throws EasyCoreException {
-        GIT_STATUS gitStatus = easyGitService.pullRepo(repository);
-        assertNotNull(gitStatus);
-        assertEquals(GIT_STATUS.DONE, gitStatus);
+    // -------------------------------------------------------------------------
+    // pullRepo / validate — parameterized over different repo configurations
+    // -------------------------------------------------------------------------
+
+    static Stream<Arguments> pullRepoParameters() {
+        return Stream.of(
+                Arguments.of(REPO_URL, REPO_LOCATION, GIT_STATUS.DONE)
+        );
     }
 
-    @Test
-    public void getRepo() throws EasyCoreException, GitAPIException {
-        GIT_STATUS gitStatus = easyGitService.pullRepo(repository);
-        assertNotNull(gitStatus);
-        assertEquals(GIT_STATUS.DONE, gitStatus);
-
-        String destinationFolder = Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), repository.getLocation()).toString();
-        var authentication = new UsernamePasswordCredentialsProvider(StringUtils.EMPTY, StringUtils.EMPTY);
-        Git git = easyGitService.getRepo(repository.getUrl(), "main", destinationFolder, authentication);
-
-        assertNotNull(git);
-        Status status = git.status().call();
-        assertNotNull(status);
+    @ParameterizedTest(name = "pullRepo [{index}] url={0}, location={1}, expectedStatus={2}")
+    @MethodSource("pullRepoParameters")
+    void pullRepo(final String url, final String location, final GIT_STATUS expectedStatus) throws EasyCoreException {
+        repository.setUrl(url);
+        repository.setLocation(location);
+        final GIT_STATUS gitStatus = easyGitService.pullRepo(repository);
+        assertNotNull(gitStatus, "Git status must not be null");
+        assertEquals(expectedStatus, gitStatus, "Git status must match expected after pullRepo");
     }
 
-    @Test
-    public void getCommitId() throws EasyCoreException {
-        GIT_STATUS gitStatus = easyGitService.pullRepo(repository);
-        assertNotNull(gitStatus);
-        assertEquals(GIT_STATUS.DONE, gitStatus);
-        String commitId = easyGitService.getCommitId(repository.getLocation());
-        assertNotNull(commitId);
+    // -------------------------------------------------------------------------
+    // getRepo — pull first, then open the local clone and verify status
+    // -------------------------------------------------------------------------
+
+    static Stream<Arguments> getRepoParameters() {
+        return Stream.of(
+                Arguments.of(REPO_URL, REPO_BRANCH, REPO_LOCATION)
+        );
     }
 
-    @Test
-    public void validate() {
-        GIT_STATUS gitStatus = easyGitService.validate(repository.getUrl(), "main", StringUtils.EMPTY, StringUtils.EMPTY);
-        assertNotNull(gitStatus);
-        assertEquals(GIT_STATUS.DONE, gitStatus);
+    @ParameterizedTest(name = "getRepo [{index}] url={0}, branch={1}, location={2}")
+    @MethodSource("getRepoParameters")
+    void getRepo(final String url, final String branch, final String location) throws EasyCoreException, GitAPIException {
+        repository.setUrl(url);
+        repository.setLocation(location);
+        final GIT_STATUS pullStatus = easyGitService.pullRepo(repository);
+        assertNotNull(pullStatus, "Git status must not be null after pullRepo");
+        assertEquals(GIT_STATUS.DONE, pullStatus, "pullRepo must return DONE before getRepo");
+
+        final String destinationFolder = Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), location).toString();
+        final var authentication = new UsernamePasswordCredentialsProvider(StringUtils.EMPTY, StringUtils.EMPTY);
+        final Git git = easyGitService.getRepo(url, branch, destinationFolder, authentication);
+        assertNotNull(git, "Git instance must not be null");
+
+        final Status status = git.status().call();
+        assertNotNull(status, "Git repository status must not be null");
+    }
+
+    // -------------------------------------------------------------------------
+    // getCommitId — pull first, then verify a commit ID is returned
+    // -------------------------------------------------------------------------
+
+    static Stream<Arguments> getCommitIdParameters() {
+        return Stream.of(
+                Arguments.of(REPO_URL, REPO_LOCATION)
+        );
+    }
+
+    @ParameterizedTest(name = "getCommitId [{index}] url={0}, location={1}")
+    @MethodSource("getCommitIdParameters")
+    void getCommitId(final String url, final String location) throws EasyCoreException {
+        repository.setUrl(url);
+        repository.setLocation(location);
+        final GIT_STATUS pullStatus = easyGitService.pullRepo(repository);
+        assertNotNull(pullStatus, "Git status must not be null after pullRepo");
+        assertEquals(GIT_STATUS.DONE, pullStatus, "pullRepo must return DONE before getCommitId");
+
+        final String commitId = easyGitService.getCommitId(location);
+        assertNotNull(commitId, "Commit ID must not be null");
+    }
+
+    // -------------------------------------------------------------------------
+    // validate — parameterized over different url / branch / credential combos
+    // -------------------------------------------------------------------------
+
+    static Stream<Arguments> validateParameters() {
+        return Stream.of(
+                Arguments.of(REPO_URL, REPO_BRANCH, StringUtils.EMPTY, StringUtils.EMPTY, GIT_STATUS.DONE)
+        );
+    }
+
+    @ParameterizedTest(name = "validate [{index}] url={0}, branch={1}, expectedStatus={4}")
+    @MethodSource("validateParameters")
+    void validate(final String url,
+                         final String branch,
+                         final String username,
+                         final String password,
+                         final GIT_STATUS expectedStatus) {
+        final GIT_STATUS gitStatus = easyGitService.validate(url, branch, username, password);
+        assertNotNull(gitStatus, "Git status must not be null");
+        assertEquals(expectedStatus, gitStatus, "Git status must match expected after validate");
     }
 }

@@ -7,10 +7,13 @@ package com.sap.cx.boosters.easy.core.extension.task.processor.impl.install;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import groovy.util.GroovyScriptEngine;
 import org.apache.commons.lang3.StringUtils;
 
 import java.nio.file.Paths;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.DEFAULT_GROOVY_MAIN_SRC;
 
@@ -18,6 +21,8 @@ import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.DEFAULT_
  * The abstract implementation of groovy tasks to have common definition of src path retrieval
  */
 public abstract class AbstractEasyExtensionGroovyTaskProcessor extends AbstractEasyExtensionTaskProcessor {
+
+    protected final Map<String, GroovyScriptEngine> groovyScriptEngineCache = new ConcurrentHashMap<>();
 
     /**
      * Gets groovy src extension path.
@@ -43,6 +48,16 @@ public abstract class AbstractEasyExtensionGroovyTaskProcessor extends AbstractE
 
         return groovySrcExtensionPath;
 
+    }
+
+    /**
+     * Evicts the cached {@link GroovyScriptEngine} entries for the given extension.
+     * Should be called on uninstallation to prevent memory leaks.
+     *
+     * @param extensionId the extension id whose cache entries should be removed
+     */
+    public void evictCacheForExtension(String extensionId) {
+        groovyScriptEngineCache.keySet().removeIf(key -> key.startsWith(extensionId + "-"));
     }
 
 }

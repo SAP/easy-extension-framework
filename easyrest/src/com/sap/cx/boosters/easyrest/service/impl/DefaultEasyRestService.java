@@ -8,7 +8,7 @@ import com.google.common.base.MoreObjects;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
-import com.sap.cx.boosters.easyrest.cache.EastRestResponseCacheKey;
+import com.sap.cx.boosters.easyrest.cache.EasyRestResponseCacheKey;
 import com.sap.cx.boosters.easyrest.cache.EasyRestExecutionCacheManager;
 import com.sap.cx.boosters.easyrest.controller.EasyRestServiceController;
 import com.sap.cx.boosters.easyrest.dao.EasyRestDao;
@@ -38,7 +38,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -86,16 +86,20 @@ public class DefaultEasyRestService implements EasyRestService {
 
         var easyRestPathCacheRegion = cacheRegionProvider.getRegionByName("easyRestPathCacheRegion").getFirst();
 
-        //If cache is empty, populate cache
+        //If cache is empty or there are no keys for current tenant, populate cache for the current tenant
         synchronized (this) {
             if (easyRestPathCacheRegion.getAllKeys().isEmpty()) {
+                populateEasyRestPath();
+            }
+
+            if (easyRestPathCacheRegion.getAllKeys().stream().noneMatch(cacheKey -> Strings.CS.equals(cacheKey.getTenantId(), Registry.getCurrentTenantNoFallback().getTenantID()))) {
                 populateEasyRestPath();
             }
         }
 
         for (CacheKey cacheKey : easyRestPathCacheRegion.getAllKeys()) {
             if (!Strings.CS.equals(cacheKey.getTenantId(), Registry.getCurrentTenantNoFallback().getTenantID())) {
-                break;
+                continue;
             }
 
             var uriTemplate = ((EasyRestPathCacheKey) cacheKey).getPath();
@@ -121,9 +125,9 @@ public class DefaultEasyRestService implements EasyRestService {
 
         for (EasyRestModel easyRest : easyRests) {
             var uriTemplate = new UriTemplate(easyRest.getPath());
-            cacheRegion.getWithLoader(new EasyRestPathCacheKey(Registry.getCurrentTenantNoFallback().getTenantID(),
-                    uriTemplate, easyRest.getMethod(), easyRest.getType()), (CacheValueLoader<EasyRestPathMethod>) key ->
-                    new EasyRestPathMethod(easyRest.getMethod(), easyRest.getType(), easyRest.getPk()));
+
+            cacheRegion.getWithLoader(new EasyRestPathCacheKey(Registry.getCurrentTenantNoFallback().getTenantID(), uriTemplate, easyRest.getMethod(), easyRest.getType()), (CacheValueLoader<EasyRestPathMethod>) key -> new EasyRestPathMethod(easyRest.getMethod(), easyRest.getType(), easyRest.getPk()));
+
         }
     }
 
@@ -144,7 +148,7 @@ public class DefaultEasyRestService implements EasyRestService {
         if (cache == null) {
             return executeInternal(springBean, ctx);
         }
-        final String key = new EastRestResponseCacheKey(ctx).getKey();
+        final String key = new EasyRestResponseCacheKey(ctx).getKey();
 
         EasyRestResponse cachedResponse = (EasyRestResponse) cache.get(key);
 
@@ -169,8 +173,7 @@ public class DefaultEasyRestService implements EasyRestService {
         Map<String, Object> response;
 
         try {
-            var easyRestServiceController =
-                    (EasyRestServiceController) Registry.getApplicationContext().getBean(springBean);
+            var easyRestServiceController = (EasyRestServiceController) Registry.getApplicationContext().getBean(springBean);
             response = easyRestServiceController.execute(ctx.toMap());
             easyRestResponse = populateResponse(response);
         } catch (Exception e) { //NOSONAR
@@ -215,16 +218,16 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Override
     public boolean isValidJSON(String json) {
-        if (StringUtils.isEmpty(json)) {
-            return true;
+        if (StringUtils.isBlank(json)) {
+            return false;
         }
         var mapper = new ObjectMapper();
         try {
             mapper.readTree(json);
-        } catch (IOException e) {
             return true;
+        } catch (IOException e) {
+            return false;
         }
-        return false;
     }
 
     @Override
@@ -235,20 +238,30 @@ public class DefaultEasyRestService implements EasyRestService {
         try {
             var factory = DocumentBuilderFactory.newInstance();
             factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-            factory.setFeature("https://apache.org/xml/features/disallow-doctype-decl", true);
-            factory.setFeature("https://xml.org/sax/features/external-general-entities", false);
-            factory.setFeature("https://xml.org/sax/features/external-parameter-entities", false);
-            factory.setFeature("https://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-
             factory.setXIncludeAware(false);
             factory.setExpandEntityReferences(false);
+
+            // Xerces-specific features — silently ignored if the JDK parser is used instead
+            setFeatureQuietly(factory, "https://apache.org/xml/features/disallow-doctype-decl", true);
+            setFeatureQuietly(factory, "https://xml.org/sax/features/external-general-entities", false);
+            setFeatureQuietly(factory, "https://xml.org/sax/features/external-parameter-entities", false);
+            setFeatureQuietly(factory, "https://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+
             var builder = factory.newDocumentBuilder();
-            builder.parse(new ByteArrayInputStream(xmlBody.getBytes(Charset.defaultCharset())));
+            builder.parse(new ByteArrayInputStream(xmlBody.getBytes(StandardCharsets.UTF_8)));
         } catch (ParserConfigurationException | IOException | SAXException e) {
             return false;
         }
 
         return true;
+    }
+
+    private static void setFeatureQuietly(DocumentBuilderFactory factory, String feature, boolean value) {
+        try {
+            factory.setFeature(feature, value);
+        } catch (ParserConfigurationException ignored) {
+            LOG.debug("XML parser does not support feature '{}', skipping.", feature);
+        }
     }
 
     public static class EasyRestPathCacheKey implements CacheKey {
@@ -303,20 +316,11 @@ public class DefaultEasyRestService implements EasyRestService {
                 return false;
             }
             final EasyRestPathCacheKey other = (EasyRestPathCacheKey) that;
-            return
-                    Objects.equals(this.tenantId, other.tenantId) &&
-                            Objects.equals(this.path, other.path) &&
-                            Objects.equals(this.method, other.method) &&
-                            Objects.equals(this.endpointType, other.endpointType);
+            return Objects.equals(this.tenantId, other.tenantId) && Objects.equals(this.path, other.path) && Objects.equals(this.method, other.method) && Objects.equals(this.endpointType, other.endpointType);
         }
 
         public String toString() {
-            return MoreObjects.toStringHelper(this)
-                    .add("tenantId", tenantId)
-                    .add("path", path)
-                    .add("method", method)
-                    .add("endpointType", endpointType)
-                    .toString();
+            return MoreObjects.toStringHelper(this).add("tenantId", tenantId).add("path", path).add("method", method).add("endpointType", endpointType).toString();
         }
 
 

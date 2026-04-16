@@ -1,0 +1,7 @@
+INSERT_UPDATE EasyLocalRepository; code[unique = true]    ; name                          ; sourceLocation       ; location
+#% beforeEach: line.put(3, de.hybris.platform.util.Utilities.getPlatformConfig().getExtensionInfo("easycore").getExtensionDirectory().getAbsolutePath() + "/resources/easycore/test/event/logger" + line.get(3))
+                                 ; it-ext-svc-repo       ; IT Ext Svc Repository         ; /easy-test-repository     ; /it-ext-svc-repo
+
+INSERT_UPDATE EasyExtension; id[unique = true]; repository(code)[unique = true]; name       ; version(key(code), value)[map-delimiter = ->]; easyVersion(key(code), value)[map-delimiter = ->]; revision(key(code), value)[map-delimiter = ->]; icon; description             ; path        ; init        ; groovyMainPath  ; groovyTestPath  ; installed; hash(key(code), value)[map-delimiter = ->]              ; orphaned; priority; authors     ; vendor; tags; configuration
+                           ; it-demo          ; it-ext-svc-repo                ; IT Demo    ; AVAILABLE\->1.0.0                            ; AVAILABLE\->1.0                                  ; AVAILABLE\->abc1234                           ;     ; IT Extension Svc Demo   ; /it-demo    ; Init.groovy ; src/main/groovy ; src/test/groovy ; true     ; AVAILABLE\->abcdef1234567890abcdef1234567890ab ; false   ; 10      ; Test User   ; SAP   ; it  ; {"existingKey":"existingValue"}
+

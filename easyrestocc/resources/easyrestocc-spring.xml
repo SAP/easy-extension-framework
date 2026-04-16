@@ -30,7 +30,8 @@
         <property name="endpointType" value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST_OCC}"/>
     </bean>
 
-    <bean id="easyRestOpenApiCustomizer"
+    <alias name="defaultEasyRestOccOpenApiCustomizer" alias="easyRestOccOpenApiCustomizer"/>
+    <bean id="defaultEasyRestOccOpenApiCustomizer"
           class="com.sap.cx.boosters.easyrest.occ.swaggerintegration.EasyRestOpenApiCustomizer">
         <constructor-arg ref="easyRestService"/>
         <constructor-arg ref="easyRestOccServiceFilter"/>

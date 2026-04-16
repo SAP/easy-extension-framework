@@ -4,6 +4,7 @@
 package com.sap.cx.boosters.easyrest.dao.impl;
 
 import com.sap.cx.boosters.easyrest.dao.EasyRestDao;
+import com.sap.cx.boosters.easyrest.enums.HTTPMethods;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
@@ -64,7 +65,7 @@ public class EasyRestDaoImpl implements EasyRestDao {
     }
 
     @Override
-    public EasyRestModel findEasyRestByPathAndMethod(final String path, final String method) {
+    public EasyRestModel findEasyRestByPathAndMethod(final String path, final HTTPMethods method) {
 
         validateParameterNotNull(path, "Path must not be null");
         validateParameterNotNull(method, "Method must not be null");

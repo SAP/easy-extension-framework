@@ -5,6 +5,8 @@ import com.sap.cx.boosters.easyrest.enums.EndpointType;
 import com.sap.cx.boosters.easyrest.enums.HTTPMethods;
 import de.hybris.platform.core.PK;
 
+import java.util.Objects;
+
 public class EasyRestPathMethod {
     private final HTTPMethods method;
 
@@ -36,6 +38,25 @@ public class EasyRestPathMethod {
      */
     public PK getPk() {
         return pk;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        EasyRestPathMethod that = (EasyRestPathMethod) o;
+        return Objects.equals(method, that.method)
+                && Objects.equals(endpointType, that.endpointType)
+                && Objects.equals(pk, that.pk);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(method, endpointType, pk);
     }
 
     public String toString() {

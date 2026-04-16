@@ -154,6 +154,9 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
 
     @Override
     public void afterPropertiesSet() {
+        if (!CONFIGURED_REPOSITORY_HASHES.isEmpty()) {
+            CONFIGURED_REPOSITORY_HASHES.clear();
+        }
         Iterator<String> keysIterator = configurationService.getConfiguration().getKeys(REPOSITORY_HASH_PROPERTY_KEY_PREFIX);
         while (keysIterator.hasNext()) {
             String key = keysIterator.next();

@@ -13,7 +13,8 @@ import org.springframework.security.web.authentication.AuthenticationConverter;
 
 public class JwtAuthenticationConverter implements AuthenticationConverter {
 
-    private static final int BEARER_TOKEN_LENGTH = "Bearer ".length();
+    private static final String BEARER_PREFIX = "Bearer ";
+    private static final int BEARER_TOKEN_LENGTH = BEARER_PREFIX.length();
 
     private final EasyRestRequestHandler requestHandler;
 
@@ -24,21 +25,23 @@ public class JwtAuthenticationConverter implements AuthenticationConverter {
     @Override
     public JwtAuthenticationToken convert(HttpServletRequest request) {
         var easyRest = requestHandler.getEasyRest();
-        if (easyRest != null && easyRest.getAuthenticationMethod() == AuthenticationMethod.JWT) {
-            String bearerToken = request.getHeader("Authorization");
-
-            // Authentication failed
-            if (StringUtils.isBlank(bearerToken) || bearerToken.length() <= BEARER_TOKEN_LENGTH) {
-                throw new BadCredentialsException("Jwt token is required.");
-            }
-
-            var jwtToken = bearerToken.substring(BEARER_TOKEN_LENGTH);
-
-            var authentication = new JwtAuthenticationToken(null, jwtToken, null);
-            authentication.setDetails(easyRest);
-            return authentication;
-        } else {
+        if (easyRest == null || easyRest.getAuthenticationMethod() != AuthenticationMethod.JWT) {
             return null;
         }
+
+        final String bearerToken = request.getHeader("Authorization");
+
+        if (StringUtils.isBlank(bearerToken) || !bearerToken.startsWith(BEARER_PREFIX)) {
+            throw new BadCredentialsException("JWT token is required.");
+        }
+
+        final String jwtToken = bearerToken.substring(BEARER_TOKEN_LENGTH).strip();
+        if (jwtToken.isEmpty()) {
+            throw new BadCredentialsException("JWT token is required.");
+        }
+
+        var authentication = new JwtAuthenticationToken(null, jwtToken, null);
+        authentication.setDetails(easyRest);
+        return authentication;
     }
 }

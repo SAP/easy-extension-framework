@@ -49,6 +49,9 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
 
     public static final String LABELS = "labels";
 
+    /** Cached JAXBContext - creating it is expensive and it is thread-safe. */
+    private static JAXBContext jaxbContext;
+
     private final Map<Path, EasyResourcesLabelLocator> easyExtensionResourceLocators = new ConcurrentHashMap<>();
 
     private CockpitConfigurationService cockpitConfigurationService;
@@ -158,8 +161,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     }
 
     private Unmarshaller createUnmarshaller() throws JAXBException {
-        final var context = getJAXBContext();
-        return context.createUnmarshaller();
+        return getJAXBContext().createUnmarshaller();
     }
 
     private Config parseConfigFromXml(String configString) throws JAXBException, XMLStreamException {
@@ -167,15 +169,20 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
         xif.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
         xif.setProperty(XMLInputFactory.SUPPORT_DTD, false);
         var unmarshaller = createUnmarshaller();
-        return (Config) unmarshaller.unmarshal(xif.createXMLStreamReader(new ByteArrayInputStream(configString.getBytes(StandardCharsets.UTF_8))));
+        return (Config) unmarshaller.unmarshal(
+                xif.createXMLStreamReader(new ByteArrayInputStream(configString.getBytes(StandardCharsets.UTF_8))));
     }
 
-    private JAXBContext getJAXBContext() throws JAXBException {
-        return JAXBContext.newInstance(Config.class);
+    private static synchronized JAXBContext getJAXBContext() throws JAXBException {
+        if (jaxbContext == null) {
+            jaxbContext = JAXBContext.newInstance(Config.class);
+        }
+        return jaxbContext;
     }
 
     protected void listenEvent(BackofficeConfigurationUpdateEvent event) {
-        final EasyLocalEventModel easyLocalEvent = easyLocalEventGenericDao.find(Map.of(EasyLocalEventModel.CODE, event.getEasyLocalEventId())).getFirst();
+        final EasyLocalEventModel easyLocalEvent = easyLocalEventGenericDao
+                .find(Map.of(EasyLocalEventModel.CODE, event.getEasyLocalEventId())).getFirst();
         final EasyExtensionTaskType taskType = event.getEventType() == BackofficeConfigurationEventType.RESET
                 ? EasyExtensionTaskType.BACKOFFICECONFIGUNINSTALL : EasyExtensionTaskType.BACKOFFICECONFIGUPDATE;
         try {
@@ -203,22 +210,20 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
 
     private void registerLabelLocator(BackofficeConfigurationUpdateEvent event) throws IOException {
         try (Stream<Path> pathStream = Files.list(Path.of(event.getConfigurationPath()).getParent())) {
-            pathStream.filter(Files::isDirectory).filter(path -> LABELS.equals(path.getFileName().toString())).forEach(path -> {
-                LOG.debug("Registering label locator for for easy extension id '{}'", event.getEasyExtensionId());
-                LOG.debug("Labels are located at '{}'", path);
-                EasyResourcesLabelLocator labelLocator;
-                if (easyExtensionResourceLocators.containsKey(path)) {
-                    labelLocator = easyExtensionResourceLocators.get(path);
-                } else {
-                    labelLocator = new EasyResourcesLabelLocator();
-                    labelLocator.setLocation(path.toString());
-                }
-                labelLocator.setLocation(path.toString());
-                labelLocator.setName(LABELS);
-                labelLocator.init();
-                easyExtensionResourceLocators.putIfAbsent(path, labelLocator);
-                LOG.debug("Registered label locator for for easy extension id '{}'", event.getEasyExtensionId());
-            });
+            pathStream
+                    .filter(Files::isDirectory)
+                    .filter(path -> LABELS.equals(path.getFileName().toString()))
+                    .forEach(path -> {
+                        LOG.debug("Registering label locator for easy extension id '{}', labels at '{}'",
+                                event.getEasyExtensionId(), path);
+                        // Use computeIfAbsent to avoid creating a new locator if one already exists
+                        final EasyResourcesLabelLocator labelLocator = easyExtensionResourceLocators.computeIfAbsent(
+                                path, p -> new EasyResourcesLabelLocator());
+                        labelLocator.setLocation(path.toString());
+                        labelLocator.setName(LABELS);
+                        labelLocator.init();
+                        LOG.debug("Registered label locator for easy extension id '{}'", event.getEasyExtensionId());
+                    });
         }
     }
 
@@ -231,7 +236,8 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
         this.cockpitConfigurationService = cockpitConfigurationService;
     }
 
-    public void setBackofficeConfigurationUpdateEventListener(AbstractBackofficeEventListener<BackofficeConfigurationUpdateEvent> backofficeConfigurationUpdateEventListener) {
+    public void setBackofficeConfigurationUpdateEventListener(
+            AbstractBackofficeEventListener<BackofficeConfigurationUpdateEvent> backofficeConfigurationUpdateEventListener) {
         this.backofficeConfigurationUpdateEventListener = backofficeConfigurationUpdateEventListener;
     }
 
@@ -245,7 +251,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
 
     @Override
     public void afterPropertiesSet() {
-        LOG.debug("Registering callback for backoffice configuration update ... ");
+        LOG.debug("Registering callback for backoffice configuration update...");
         this.backofficeConfigurationUpdateEventListener.registerCallback(this::listenEvent);
     }
 

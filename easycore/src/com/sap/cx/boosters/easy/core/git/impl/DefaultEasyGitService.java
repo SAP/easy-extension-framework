@@ -77,21 +77,24 @@ public class DefaultEasyGitService implements EasyGitService {
         String destFolder = getDestFolder(repoLocation);
 
         try {
-            var git = getRepo(repoURL, myRepoBranch, destFolder, authentication);
+            Git git = getRepo(repoURL, myRepoBranch, destFolder, authentication);
             // If no git
             if (git == null) {
                 final var directory = new File(destFolder);
 
                 FileUtils.deleteDirectory(directory);
-                try(Git ignored = Git.cloneRepository().setURI(repoURL).setBranch(myRepoBranch).setDirectory(directory)
-                        .setCredentialsProvider(authentication).call()){
+                try (Git ignored = Git.cloneRepository().setURI(repoURL).setBranch(myRepoBranch).setDirectory(directory)
+                        .setCredentialsProvider(authentication).call()) {
                     LOG.info("Cloned repository from {} to {}", repoURL, destFolder);
                 }
             } else {
-                git.reset().setMode(ResetCommand.ResetType.HARD).call();
-                PullResult result =
-                        git.pull().setCredentialsProvider(authentication).setRemote(REMOTE).setRemoteBranchName(repoBranch).call();
-                LOG.info("Pull repository result: {}", result);
+                // Wrap in try-with-resources to guarantee the Git resource is closed after use
+                try (git) {
+                    git.reset().setMode(ResetCommand.ResetType.HARD).call();
+                    PullResult result =
+                            git.pull().setCredentialsProvider(authentication).setRemote(REMOTE).setRemoteBranchName(repoBranch).call();
+                    LOG.info("Pull repository result: {}", result);
+                }
             }
         } catch (final InvalidRemoteException ire) {
             return GIT_STATUS.INVALID_URL;
@@ -131,7 +134,7 @@ public class DefaultEasyGitService implements EasyGitService {
     /**
      * Returns {@link Git} instance only when contains repository URL is in remote list.
      *
-     * @param repoURL        searched URL in remote urls
+     * @param repoURL        searched URL in remote URLs
      * @param branch         the branch in the repository
      * @param destFolder     directory where Git repository is looked for
      * @param authentication the credentials provider
@@ -212,7 +215,7 @@ public class DefaultEasyGitService implements EasyGitService {
     @Override
     public GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret) {
         LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
-        GIT_STATUS status;
+        GIT_STATUS status = GIT_STATUS.ERROR;
         try {
             final File validationsDirectory = Files.createTempDirectory(Utilities.getPlatformTempDir().toPath(), "gitValidations").toFile();
 
@@ -239,7 +242,6 @@ public class DefaultEasyGitService implements EasyGitService {
             }
 
         } catch (final IOException | GitAPIException exception) {
-            status = GIT_STATUS.ERROR;
             LOG.error("Error occurred while validating git repository. Refer to debug logs for more details...");
             LOG.debug("Error occurred while validating git repository.", exception);
         }

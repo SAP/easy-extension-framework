@@ -11,97 +11,92 @@ import com.sap.cx.boosters.easy.core.repository.provider.EasyRepositoryProvider;
 import com.sap.cx.boosters.easy.core.repository.provider.impl.EasyGitRepositoryProvider;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.bootstrap.annotations.UnitTest;
-import org.junit.Before;
-import org.junit.Test;
+import jakarta.validation.ValidationException;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 
-import jakarta.validation.ValidationException;
-
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.mockito.MockitoAnnotations.openMocks;
 
 @UnitTest
-public class EasyRepositoryEventValidatorTest {
+class EasyRepositoryEventValidatorTest {
 
     @InjectMocks
     private EasyEventValidator validator;
 
     @Mock
     private EasyCoreHelper easyCoreHelper;
-
     @Mock
     private EasyRepositoryService easyRepositoryService;
 
-    @Before
-    public void setUp() throws Exception {
+    @BeforeEach
+    void setUp() throws Exception {
         validator = new EasyRepositoryHashValidator();
-        openMocks(this).close();
+        MockitoAnnotations.openMocks(this).close();
     }
 
     @Test
-    public void validateNullEvent() {
+    void validate_nullEvent_throwsIllegalArgument() {
         assertThrows(IllegalArgumentException.class, () -> validator.validate(null));
     }
 
     @Test
-    public void validateEasyDisabled() {
+    void validate_easyDisabled_throwsValidationException() {
         EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(false).when(easyCoreHelper).easyEnabled();
+        when(easyCoreHelper.easyEnabled()).thenReturn(false);
         assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
     @Test
-    public void validateUnsupportedRepositoryType() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-        doReturn(extension).when(event).getExtension();
-        doReturn(true).when(easyCoreHelper).easyEnabled();
-        EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
-        doReturn(repository).when(event).getRepository();
-        doReturn("UnknownRepositoryType").when(repository).getItemtype();
-        doThrow(UnsupportedOperationException.class).when(easyRepositoryService).getRepositoryProvider("UnknownRepositoryType");
-
+    void validate_unsupportedRepositoryType_throwsUnsupportedOperation() {
+        EasyEventModel event = buildEvent("UnknownRepositoryType", EasyEventTypeEnum.UPDATE_REPOSITORY);
+        when(easyCoreHelper.easyEnabled()).thenReturn(true);
+        doThrow(UnsupportedOperationException.class).when(easyRepositoryService)
+                .getRepositoryProvider("UnknownRepositoryType");
         assertThrows(UnsupportedOperationException.class, () -> validator.validate(event));
     }
 
     @Test
-    public void validateInvalidRepositoryHash() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-        doReturn(extension).when(event).getExtension();
-        doReturn(true).when(easyCoreHelper).easyEnabled();
-        EasyGitRepositoryModel repository = mock(EasyGitRepositoryModel.class);
-        doReturn(repository).when(event).getRepository();
-        doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
+    void validate_invalidRepositoryHash_throwsValidationException() {
+        EasyEventModel event = buildEvent(EasyGitRepositoryModel._TYPECODE, EasyEventTypeEnum.UPDATE_REPOSITORY);
+        when(easyCoreHelper.easyEnabled()).thenReturn(true);
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doThrow(ValidationException.class).when(provider).validateRepositoryHash(repository);
-
+        doThrow(ValidationException.class).when(provider).validateRepositoryHash(any());
         assertThrows(ValidationException.class, () -> validator.validate(event));
     }
 
-    @Test
-    public void validate() {
-        EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(true).when(easyCoreHelper).easyEnabled();
-        EasyGitRepositoryModel repository = mock(EasyGitRepositoryModel.class);
-        doReturn(repository).when(event).getRepository();
-        doReturn("/test-repository").when(repository).getLocation();
-        doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(event).getType();
-
-        EasyExtensionModel extension = mock(EasyExtensionModel.class);
-        doReturn(extension).when(event).getExtension();
-
-        doReturn(EasyGitRepositoryModel._TYPECODE).when(repository).getItemtype();
+    @ParameterizedTest(name = "event type {0} passes repository hash validation successfully")
+    @EnumSource(value = EasyEventTypeEnum.class)
+    void validate_validHashForAllEventTypes_doesNotThrow(EasyEventTypeEnum type) {
+        EasyEventModel event = buildEvent(EasyGitRepositoryModel._TYPECODE, type);
+        when(easyCoreHelper.easyEnabled()).thenReturn(true);
         EasyRepositoryProvider<EasyGitRepositoryModel> provider = mock(EasyGitRepositoryProvider.class);
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
-        doNothing().when(provider).validateRepositoryHash(repository);
+        doNothing().when(provider).validateRepositoryHash(any());
 
         validator.validate(event);
+
         verify(easyCoreHelper, never()).isSupportedEasyVersion(any());
     }
 
+    // ── helper ────────────────────────────────────────────────────────────
+
+    private EasyEventModel buildEvent(String repoItemtype, EasyEventTypeEnum type) {
+        EasyEventModel event = mock(EasyEventModel.class);
+        EasyRepositoryModel repository = mock(EasyGitRepositoryModel.class);
+        when(event.getRepository()).thenReturn(repository);
+        when(event.getType()).thenReturn(type);
+        when(repository.getItemtype()).thenReturn(repoItemtype);
+        when(repository.getLocation()).thenReturn("/test-repo");
+        EasyExtensionModel extension = mock(EasyExtensionModel.class);
+        when(event.getExtension()).thenReturn(extension);
+        return event;
+    }
 }

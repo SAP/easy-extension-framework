@@ -10,7 +10,7 @@ INSERT_UPDATE EasyEvent; code[unique = true]; repository(code)[forceWrite = true
                        ; 000020JC           ; easy-test-repository               ; easy-test-repository:demo      ; admin    ; INSTALL_EXTENSION   ;                 ;                   ; 1                         ; 0           ; local
 
 INSERT_UPDATE EasyLocalEvent; code[unique = true]; globalEvent(code); start[dateFormat = 'yyyy-MM-dd HH:mm:ss')]; nodeType; nodeId
-#% beforeEach: line.put(3, org.apache.commons.lang.time.DateFormatUtils.format(new java.util.Date(), "yyyy-MM-dd HH:mm:ss"))
+#% beforeEach: line.put(3, org.apache.commons.lang3.time.DateFormatUtils.format(new java.util.Date(), "yyyy-MM-dd HH:mm:ss"))
                             ; 000020JB-0         ; 000020JB         ;                                           ; local   ; 0
                             ; 000020JC-0         ; 000020JC         ;                                           ; local   ; 0
 

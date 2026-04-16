@@ -3,61 +3,71 @@ package com.sap.cx.boosters.easy.core.extension.task.configurer;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskConfigurationException;
-import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
-import org.junit.Test;
-
 import jakarta.annotation.Resource;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @IntegrationTest
-public class EasyExtensionLoadBeansTaskConfigurerIntegrationTest extends ServicelayerTransactionalTest {
+@DisplayName("EasyExtensionLoadBeansTaskConfigurer Integration Tests")
+class EasyExtensionLoadBeansTaskConfigurerIntegrationTest extends AbstractTaskConfigurerIntegrationTest {
 
     @Resource
     private EasyExtensionTaskConfigurer easyLoadBeansExtensionTaskConfigurer;
 
-    @Test
-    public void configureForStartup() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, true));
-        assertEquals(EasyExtensionTaskType.LOADBEANS, easyLoadBeansExtensionTaskConfigurer.configure(localEvent).getType());
+    static Stream<Arguments> exceptionScenarios() {
+        return Stream.of(
+                Arguments.of("uninstall (any node)", "T00001-0", "local", EasyEventTypeEnum.UNINSTALL_EXTENSION, false)
+        );
     }
 
-    @Test
-    public void configureForReinstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.REINSTALL_EXTENSION, false));
-        assertEquals(EasyExtensionTaskType.LOADBEANS, easyLoadBeansExtensionTaskConfigurer.configure(localEvent).getType());
+    @ParameterizedTest(name = "configure() throws EasyExtensionTaskConfigurationException for: {0}")
+    @MethodSource("exceptionScenarios")
+    @DisplayName("configure() throws EasyExtensionTaskConfigurationException for unsupported event types")
+    void configure_unsupportedScenario_throwsConfigurationException(
+            final String description,
+            final String eventCode,
+            final String nodeType,
+            final EasyEventTypeEnum eventType,
+            final boolean startup) {
+
+        final EasyLocalEventModel localEvent = buildLocalEvent(eventCode, nodeType, eventType, startup);
+
+        assertThrows(EasyExtensionTaskConfigurationException.class,
+                () -> easyLoadBeansExtensionTaskConfigurer.configure(localEvent),
+                "Expected EasyExtensionTaskConfigurationException for: " + description);
     }
 
-    @Test
-    public void configureForUninstall() {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setNodeType("local");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.UNINSTALL_EXTENSION, false));
-        assertThrows(EasyExtensionTaskConfigurationException.class, () -> easyLoadBeansExtensionTaskConfigurer.configure(localEvent));
+    static Stream<Arguments> successScenarios() {
+        return Stream.of(
+                Arguments.of("startup (reinstall, startup=true)", "T00001-0", null, EasyEventTypeEnum.REINSTALL_EXTENSION, true),
+                Arguments.of("reinstall (not startup)",           "T00001-0", null, EasyEventTypeEnum.REINSTALL_EXTENSION, false),
+                Arguments.of("install",                           "T00001-0", null, EasyEventTypeEnum.INSTALL_EXTENSION,   false)
+        );
     }
 
-    @Test
-    public void configureForInstall() throws EasyExtensionTaskConfigurationException {
-        EasyLocalEventModel localEvent = new EasyLocalEventModel();
-        localEvent.setCode("T00001-0");
-        localEvent.setGlobalEvent(getGlobalEventByType(EasyEventTypeEnum.INSTALL_EXTENSION, false));
-        assertEquals(EasyExtensionTaskType.LOADBEANS, easyLoadBeansExtensionTaskConfigurer.configure(localEvent).getType());
-    }
+    @ParameterizedTest(name = "configure() returns LOADBEANS task for: {0}")
+    @MethodSource("successScenarios")
+    @DisplayName("configure() returns a task with type LOADBEANS for supported event types")
+    void configure_supportedScenario_returnsLoadBeansTask(
+            final String description,
+            final String eventCode,
+            final String nodeType,
+            final EasyEventTypeEnum eventType,
+            final boolean startup) throws EasyExtensionTaskConfigurationException {
 
-    private EasyEventModel getGlobalEventByType(EasyEventTypeEnum type, boolean startup) {
-        EasyEventModel event = new EasyEventModel();
-        event.setCode("T00001");
-        event.setType(type);
-        event.setStartup(startup);
-        return event;
+        final EasyLocalEventModel localEvent = buildLocalEvent(eventCode, nodeType, eventType, startup);
+
+        assertEquals(EasyExtensionTaskType.LOADBEANS,
+                easyLoadBeansExtensionTaskConfigurer.configure(localEvent).getType(),
+                "Expected LOADBEANS task type for: " + description);
     }
 }

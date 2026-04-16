@@ -42,6 +42,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyExtensionService.class);
 
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     private static final String REPO_CODE = "repoCode";
 
     private static final String EXTENSION_ID = "extensionId";
@@ -100,12 +102,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         return extensions;
     }
     @Override
-    public void saveExtensionConfiguration(EasyExtensionModel extension, Map configuration) throws EasyCoreException {
-        if (configuration!=null) {
-            ObjectMapper objectMapper = new ObjectMapper();
+    public void saveExtensionConfiguration(EasyExtensionModel extension, Map<String, Object> configuration) throws EasyCoreException {
+        if (configuration != null) {
             String jsonConfiguration;
             try {
-                jsonConfiguration = objectMapper.writeValueAsString(configuration);
+                jsonConfiguration = OBJECT_MAPPER.writeValueAsString(configuration);
             } catch (JsonProcessingException e) {
                 throw new EasyCoreException("Invalid JSON configuration");
             }

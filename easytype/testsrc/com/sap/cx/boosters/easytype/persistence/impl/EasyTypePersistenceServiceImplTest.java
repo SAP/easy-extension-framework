@@ -1,21 +1,22 @@
 package com.sap.cx.boosters.easytype.persistence.impl;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import de.hybris.bootstrap.annotations.IntegrationTest;
-import de.hybris.platform.servicelayer.ServicelayerTransactionalTest;
+import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
+import de.hybris.platform.testframework.Transactional;
 import de.hybris.platform.util.Config;
 
 import jakarta.annotation.Resource;
 
 import java.io.StringReader;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
 import com.sap.cx.boosters.easytype.model.EasyTypeInstallationModel;
@@ -23,7 +24,8 @@ import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 
 
 @IntegrationTest
-public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactionalTest
+@Transactional
+public class EasyTypePersistenceServiceImplTest extends ServicelayerJUnit5BaseTest
 {
 
 	@Resource
@@ -47,8 +49,8 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 		return Config.getString("db.tableprefix", "") + "ydeployments";
 	}
 
-	@Before
-	public void setUp()
+	@BeforeEach
+	void setUp()
 	{
 		// This is required as some integration tests create easy types with the pre-configured min and max type code
 		originalDeploymentTypeCodeMin = configurationService.getConfiguration()
@@ -58,8 +60,8 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 		configurationService.getConfiguration().setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MAX, "31000");
 	}
 
-	@After
-	public void tearDown()
+	@AfterEach
+	void tearDown()
 	{
 		configurationService.getConfiguration()
 				.setProperty(EasytypeConstants.DEPLOYMENT_TYPECODE_MIN, String.valueOf(originalDeploymentTypeCodeMin));
@@ -68,7 +70,7 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 	}
 
 	@Test
-	public void testGetDeploymentTypeCodeForExistingTypeCode()
+	void testGetDeploymentTypeCodeForExistingTypeCode()
 	{
 		final short expectedDeploymentTypeCode = 25000;
 		final String typeName = EasytypeConstants.EXTENSIONNAME + "_CustomEasyType";
@@ -84,7 +86,7 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 	}
 
 	@Test
-	public void testGetDeploymentTypeCodeForNonExistingTypeCodeWithoutEasyTypeInstallation()
+	void testGetDeploymentTypeCodeForNonExistingTypeCodeWithoutEasyTypeInstallation()
 	{
 		final short deploymentTypeCode = easyTypePersistenceService.getDeploymentTypeCode("CustomEasyType");
 
@@ -92,7 +94,7 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 	}
 
 	@Test
-	public void testGetDeploymentTypeCodeForNonExistingTypeCodeWithEasyTypeInstallationInRange()
+	void testGetDeploymentTypeCodeForNonExistingTypeCodeWithEasyTypeInstallationInRange()
 	{
 		final EasyTypeInstallationModel easyTypeInstallationModel = modelService.create(EasyTypeInstallationModel._TYPECODE);
 		final short lastDeployedTypeCode = easyTypePersistenceService.getDeploymentTypeCodeMin();
@@ -105,7 +107,7 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 	}
 
 	@Test
-	public void testGetDeploymentTypeCodeForNonExistingTypeCodeWithEasyTypeInstallationBelowRange()
+	void testGetDeploymentTypeCodeForNonExistingTypeCodeWithEasyTypeInstallationBelowRange()
 	{
 		final EasyTypeInstallationModel easyTypeInstallationModel = modelService.create(EasyTypeInstallationModel._TYPECODE);
 		final short lastDeployedTypeCode = (short) (easyTypePersistenceService.getDeploymentTypeCodeMin() - 2);
@@ -116,7 +118,7 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 	}
 
 	@Test
-	public void testGetDeploymentTypeCodeForNonExistingTypeCodeWithEasyTypeInstallationAboveRange()
+	void testGetDeploymentTypeCodeForNonExistingTypeCodeWithEasyTypeInstallationAboveRange()
 	{
 		final EasyTypeInstallationModel easyTypeInstallationModel = modelService.create(EasyTypeInstallationModel._TYPECODE);
 		final short lastDeployedTypeCode = easyTypePersistenceService.getDeploymentTypeCodeMax();
@@ -127,7 +129,7 @@ public class EasyTypePersistenceServiceImplTest extends ServicelayerTransactiona
 	}
 
 	@Test
-	public void testGetDeploymentTypeCodeForNonExistingTypeCodeWithEasyTypeInstallationConflictExistingTypeCode()
+	void testGetDeploymentTypeCodeForNonExistingTypeCodeWithEasyTypeInstallationConflictExistingTypeCode()
 	{
 		final EasyTypeInstallationModel easyTypeInstallationModel = modelService.create(EasyTypeInstallationModel._TYPECODE);
 		final short lastDeployedTypeCode = 3;

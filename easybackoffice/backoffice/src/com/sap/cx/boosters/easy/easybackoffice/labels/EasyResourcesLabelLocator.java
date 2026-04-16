@@ -43,12 +43,30 @@ public class EasyResourcesLabelLocator implements LabelLocator2 {
     }
 
     /**
+     * Gets location.
+     *
+     * @return the location
+     */
+    public String getLocation() {
+        return location;
+    }
+
+    /**
      * Sets name.
      *
      * @param name the name
      */
     public void setName(final String name) {
         this.name = name;
+    }
+
+    /**
+     * Gets name.
+     *
+     * @return the name
+     */
+    public String getName() {
+        return name;
     }
 
     @Override

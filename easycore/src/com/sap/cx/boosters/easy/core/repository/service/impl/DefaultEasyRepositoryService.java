@@ -46,6 +46,8 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyRepositoryService.class);
 
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     /**
      * The instance of {@link EasyInstallerWizardService}
      */
@@ -125,8 +127,7 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
             try {
                 Map<String, Object> configurationSchema = this.getEasyInstallerWizardService().getConfigurationSchema(model);
                 if (MapUtils.isNotEmpty(configurationSchema)) {
-                    ObjectMapper objectMapper = new ObjectMapper();
-                    model.setConfigurationSchema(objectMapper.writeValueAsString(configurationSchema));
+                    model.setConfigurationSchema(OBJECT_MAPPER.writeValueAsString(configurationSchema));
                 }
             } catch (EasyCoreException exception) {
                 throw new EasySystemException(String.format("failed to retrieve configuration schema for easy extension '%s'", model.getId()), exception);
@@ -148,7 +149,10 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         modelService.refresh(repo);
         List<String> updatedEasyExtensionIds = exList.stream().map(EasyExtension::getId).toList();
         List<EasyExtensionModel> missingExtensions = repo.getExtensions().stream().filter(ext -> !updatedEasyExtensionIds.contains(ext.getId())).toList();
-        missingExtensions.stream().filter(ext -> BooleanUtils.isTrue(ext.getInstalled())).map(this::markOrphaned).forEach(modelService::save);
+        List<EasyExtensionModel> orphaned = missingExtensions.stream().filter(ext -> BooleanUtils.isTrue(ext.getInstalled())).map(this::markOrphaned).toList();
+        if (!orphaned.isEmpty()) {
+            modelService.saveAll(orphaned);
+        }
         missingExtensions.stream().filter(ext -> BooleanUtils.isNotTrue(ext.getInstalled())).forEach(modelService::remove);
     }
 

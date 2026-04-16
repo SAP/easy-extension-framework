@@ -33,8 +33,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
 import static com.sap.cx.boosters.easy.core.registry.impl.DefaultEasyClassesRegistry.DSL_STATIC_IMPORT;
@@ -56,8 +54,6 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     private EasyExtensionService easyExtensionService;
 
     private EasyClassesRegistry easyClassesRegistry;
-
-    private final Map<String, GroovyScriptEngine> groovyScriptEngineCache = new ConcurrentHashMap<>();
 
     /**
      * Simple extension of groovy.lang.Binding to resolve spring beans names and aliases
@@ -135,35 +131,31 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) {
 
         String extensionPath = getGroovySrcExtensionPath(extension, eventType);
-        // Check if GroovyScriptEngine already exists for the path
-            try {
-                GroovyScriptEngine engine;
-                String cacheKey = extension.getId() + "-" + extension.getCurrentPhase();
-                if(groovyScriptEngineCache.containsKey(cacheKey)) {
-                    engine = groovyScriptEngineCache.get(cacheKey);
-                    LOG.info("EasyExtensionLoadBeansTaskProcessor - Reusing GroovyScriptEngine for path: {}", extensionPath);
-                }
-                else {
-                    engine = new GroovyScriptEngine(extensionPath, easyClassesRegistry.getGroovyClassLoader());
-                    groovyScriptEngineCache.put(cacheKey, engine);
-                    LOG.info("EasyExtensionLoadBeansTaskProcessor - Creating GroovyScriptEngine for path: {}", extensionPath);
-                }
-
-                GroovyClassLoader groovyClassLoader = easyClassesRegistry.getGroovyClassLoader();
-                Class<?>[] classes  = groovyClassLoader.getLoadedClasses();
-
-                Arrays.stream(classes)
-                        .forEach(clazz -> LOG.info("Loaded class: {}", clazz.getName()));
-
-
-                var importCustomizer = new ImportCustomizer();
-                importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
-                engine.getConfig().addCompilationCustomizers(importCustomizer);
-                engine.loadScriptByName(EASY_BEANS_GROOVY);
-                return engine;
-            } catch (IOException | ScriptException | ResourceException e) {
-                throw new RuntimeException("Failed to create GroovyScriptEngine for path: " + extensionPath, e);
+        // Cache key includes the resolved path so it is always valid after a phase flip/flop
+        String cacheKey = extension.getId() + "-" + extensionPath;
+        try {
+            GroovyScriptEngine engine;
+            if (groovyScriptEngineCache.containsKey(cacheKey)) {
+                engine = groovyScriptEngineCache.get(cacheKey);
+                LOG.info("EasyExtensionLoadBeansTaskProcessor - Reusing GroovyScriptEngine for path: {}", extensionPath);
+            } else {
+                engine = new GroovyScriptEngine(extensionPath, easyClassesRegistry.getGroovyClassLoader());
+                groovyScriptEngineCache.put(cacheKey, engine);
+                LOG.info("EasyExtensionLoadBeansTaskProcessor - Creating GroovyScriptEngine for path: {}", extensionPath);
             }
+
+            GroovyClassLoader groovyClassLoader = easyClassesRegistry.getGroovyClassLoader();
+            Class<?>[] classes = groovyClassLoader.getLoadedClasses();
+            Arrays.stream(classes).forEach(clazz -> LOG.debug("Loaded class: {}", clazz.getName()));
+
+            var importCustomizer = new ImportCustomizer();
+            importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
+            engine.getConfig().addCompilationCustomizers(importCustomizer);
+            engine.loadScriptByName(EASY_BEANS_GROOVY);
+            return engine;
+        } catch (IOException | ScriptException | ResourceException e) {
+            throw new EasyExtensionTaskProcessingException("Failed to create GroovyScriptEngine for path: " + extensionPath, e);
+        }
     }
 
     /**

@@ -22,6 +22,17 @@ import java.util.Map;
 import java.util.UUID;
 
 public class EasyTypeItemModelConverter extends ItemModelConverter {
+
+    /**
+     * Unique identifier for this converter instance.
+     * <p>
+     * Each {@code EasyTypeItemModelConverter} instance is intentionally assigned a random UUID so that
+     * two converter instances created for the same type are never considered equal. This allows safe
+     * replacement of a previously registered converter in the {@link de.hybris.platform.servicelayer.internal.converter.ConverterRegistry}
+     * (which uses {@code equals} / {@code hashCode} internally) without inadvertently colliding with the
+     * old converter object that may still be referenced elsewhere.
+     * </p>
+     */
     private final UUID uuid = UUID.randomUUID();
 
     private final TypeService typeService;

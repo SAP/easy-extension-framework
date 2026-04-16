@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.lang.NonNull;
 
 import java.io.File;
 import java.io.IOException;
@@ -33,7 +34,7 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
 
         final var baseModelClassesDirectory = Path.of(
                 getExtensionDirectory(task),
-                Optional.ofNullable(String.format(GENERATED_SRC_PREFIX, extension.getGroovyMainPath())).orElse(DEFAULT_GROOVY_MAIN_SRC)).toFile();
+                Optional.of(String.format(GENERATED_SRC_PREFIX, extension.getGroovyMainPath())).orElse(DEFAULT_GROOVY_MAIN_SRC)).toFile();
 
         if (baseModelClassesDirectory.exists()) {
 
@@ -44,13 +45,13 @@ public class EasyExtensionLoadModelClassesTaskProcessor extends AbstractEasyExte
                 easyClassesRegistry.getGroovyClassLoader().addURL(baseModelClassesDirectory.toURI().toURL());
 
                 // REVIEWME: traversing the model directory
-                // we are assuming here each groovy files contains a class with same name of file
+                // we are assuming here each Groovy files contains a class with same name of file
 
                 var baseModelPath = baseModelClassesDirectory.toPath();
 
                 Files.walkFileTree(baseModelPath, new SimpleFileVisitor<>() {
                     @Override
-                    public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                    public @NonNull FileVisitResult visitFile(@NonNull Path file, @NonNull BasicFileAttributes attrs) {
                     if (!Files.isDirectory(file) && file.toFile().getName().endsWith(".groovy")) {
                         var relativePath = baseModelPath.relativize(file);
                         var className = relativePath.toString().replace(File.separatorChar,'.');

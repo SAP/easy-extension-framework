@@ -11,7 +11,9 @@
 
     <!-- Commons security imports -->
     <bean id="easyRestAuthenticationEntryPoint"
-          class="com.sap.cx.boosters.easyrest.security.EasyRestAuthenticationEntryPoint"/>
+          class="com.sap.cx.boosters.easyrest.security.EasyRestAuthenticationEntryPoint">
+        <property name="requestHandler" ref="easyRestRequestHandler"/>
+    </bean>
 
     <bean id="coreUserDetailsService" class="de.hybris.platform.spring.security.CoreUserDetailsService"/>
 

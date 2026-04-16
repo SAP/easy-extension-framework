@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.EnumMap;
+import java.util.Map;
 
 /**
  * The implementation of {@link EasyExtensionTaskProcessor} to update the
@@ -44,20 +45,26 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
             getModelService().save(extension);
         } else {
             // Install/Upgrade extension scenario
-            extension.setVersion(new EnumMap<>(extension.getVersion()));
-            extension.getVersion().put(ExtensionVersionType.INSTALLED, extension.getVersion().get(ExtensionVersionType.AVAILABLE));
-            extension.setEasyVersion(new EnumMap<>(extension.getEasyVersion()));
-            extension.getEasyVersion().put(ExtensionVersionType.INSTALLED, extension.getEasyVersion().get(ExtensionVersionType.AVAILABLE));
-            extension.setRevision(new EnumMap<>(extension.getRevision()));
-            extension.getRevision().put(ExtensionVersionType.INSTALLED, extension.getRevision().get(ExtensionVersionType.AVAILABLE));
+            extension.setVersion(copyAvailableToInstalled(extension.getVersion()));
+            extension.setEasyVersion(copyAvailableToInstalled(extension.getEasyVersion()));
+            extension.setRevision(copyAvailableToInstalled(extension.getRevision()));
             updateLastInstalledRevision(extension);
             extension.setCurrentPhase(getEasyHelper().getPhase(extension, ExtensionVersionType.AVAILABLE));
-            extension.setHash(new EnumMap<>(extension.getHash()));
-            extension.getHash().put(ExtensionVersionType.INSTALLED, extension.getHash().get(ExtensionVersionType.AVAILABLE));
+            extension.setHash(copyAvailableToInstalled(extension.getHash()));
             getModelService().save(extension);
         }
         LOG.info("Executed version update task for easy extension '{}' and repository '{}'", extension.getId(),
                 repository.getCode());
+    }
+
+    /**
+     * Copies the AVAILABLE entry into the INSTALLED entry and returns a new mutable EnumMap.
+     * Never mutates the original map (which may be an unmodifiable view from the model).
+     */
+    private <V> Map<ExtensionVersionType, V> copyAvailableToInstalled(Map<ExtensionVersionType, V> map) {
+        Map<ExtensionVersionType, V> mutable = new EnumMap<>(map);
+        mutable.put(ExtensionVersionType.INSTALLED, mutable.get(ExtensionVersionType.AVAILABLE));
+        return mutable;
     }
 
     private void updateLastInstalledRevision(EasyExtensionModel extension) {
