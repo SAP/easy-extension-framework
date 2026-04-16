@@ -1,0 +1,12 @@
+/**
+ * UI5 Font Configuration Override
+ *
+ * This overrides UI5's default font loading to use system fonts
+ * to avoid CSP issues with external font loading.
+ */
+
+// Use system fonts to avoid loading external fonts that violate CSP
+:root {
+  --sapFontFamily: -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
+  --sapFontHeaderFamily: -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
+}

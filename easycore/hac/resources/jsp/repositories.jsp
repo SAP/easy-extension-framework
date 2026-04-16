@@ -21,6 +21,8 @@
 
     <script src='<spring:url value="/static/bundle.js"/>'></script>
 
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self';  font-src 'self' https://ui5.sap.com https://sdk.openui5.org data: 'unsafe-inline';">
+
 </head>
 <body>
 <div class="prepend-top span-17 colborder" id="content" data-firstFree="2">
