@@ -3,6 +3,9 @@
  */
 
 /* eslint-disable no-unused-vars */
+// Import UI5 Toast for notifications
+import '@ui5/webcomponents/dist/Toast.js';
+
 // Import Svelte Web Components
 // import './ui/easy-tab/easy-hac';  // Old Lit component - commented out during migration
 import './ui/easy-tab/EasyHac.svelte'; // New Svelte component
