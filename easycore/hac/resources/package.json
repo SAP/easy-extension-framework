@@ -39,7 +39,7 @@
     "@ui5/webcomponents": "^2.21.0",
     "@ui5/webcomponents-fiori": "^2.21.0",
     "@ui5/webcomponents-icons": "^2.21.0",
-    "svelte": "^5.55.4"
+    "svelte": "^5.55.7"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
