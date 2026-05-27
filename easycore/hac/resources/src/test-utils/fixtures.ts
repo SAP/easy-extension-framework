@@ -1,7 +1,7 @@
 /**
  * Test fixtures for mock data creation
  */
-import type { Extension } from '../stores/extension-store';
+import type { Extension } from '../app/models/extension.model';
 
 /**
  * Creates a mock extension object with default values

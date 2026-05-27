@@ -1,13 +1,25 @@
 import { defineConfig } from 'vitest/config';
-import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
-  plugins: [svelte()],
+  // Disable oxc (Vitest 4 default) so esbuild handles TypeScript.
+  // Required to configure experimentalDecorators for Angular services.
+  oxc: false,
+  esbuild: {
+    // Use TypeScript experimental decorators (not TC39) so esbuild keeps
+    // imports at the top of the output — required for Vitest's vi.mock hoisting
+    tsconfigRaw: {
+      compilerOptions: {
+        experimentalDecorators: true,
+        useDefineForClassFields: false,
+      },
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
-    include: ['src/**/*.{test,spec}.{js,ts}'],
+    include: ['src/**/*.test.{js,ts}'],
+    reporters: ['verbose', './vitest-summary-reporter'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
@@ -22,6 +34,6 @@ export default defineConfig({
     },
   },
   resolve: {
-    extensions: ['.ts', '.js', '.svelte', '.json'],
+    extensions: ['.ts', '.js', '.json'],
   },
 });

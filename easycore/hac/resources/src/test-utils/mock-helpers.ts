@@ -1,7 +1,6 @@
 /**
  * Test utilities for creating mock objects and responses
  */
-import { expect } from 'vitest';
 
 /**
  * Creates mock Headers with CSRF token
