@@ -1,4 +1,5 @@
 /lib/
 node_modules
+/hac/resources/.angular/
 /hac/resources/static/bundle.js.LICENSE.txt
 /hac/resources/.test-results/

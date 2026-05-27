@@ -1,0 +1,48 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-dialog
+  id="event-details-dialog"
+  [open]="isOpen"
+  [attr.header-text]="headerText"
+  [state]="eventState"
+  draggable
+  resizable
+>
+  <div id="event-details-section">
+    @if (isLoading) {
+      <div>{{ 'eventDetails.loading' | translate }}</div>
+    } @else if (eventData) {
+      <app-event-summary-panel [eventData]="eventData"></app-event-summary-panel>
+      <app-cluster-log-panel [clusterLogData]="eventData.clusterLogData"></app-cluster-log-panel>
+    } @else {
+      <div>{{ 'eventDetails.error' | translate }}</div>
+    }
+  </div>
+
+  <div slot="footer" class="dialog-footer">
+    <div class="easy-dialog-flex-spacer"></div>
+    <ui5-button
+      role="button"
+      tabindex="0"
+      design="Transparent"
+      id="with-bar-close"
+      slot="endContent"
+      icon="decline"
+      [tooltip]="'eventDetails.closeTooltip' | translate"
+      (click)="close()"
+      (keydown)="onKeydown($event)"
+    >
+      {{ 'common.close' | translate }}
+    </ui5-button>
+  </div>
+</ui5-dialog>
+

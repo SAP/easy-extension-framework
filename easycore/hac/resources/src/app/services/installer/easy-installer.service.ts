@@ -1,0 +1,71 @@
+/*
+ * [y] hybris Platform
+ *
+ * Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+ *
+ * This software is the confidential and proprietary information of SAP
+ * ("Confidential Information"). You shall not disclose such Confidential
+ * Information and shall use it only in accordance with the terms of the
+ * license agreement you entered into with SAP.
+ */
+import { Injectable } from '@angular/core';
+import { BaseService } from '../common';
+import { InstallerEventType } from './installer-event.type';
+
+/**
+ * Angular service for managing Easy Installer operations.
+ */
+@Injectable({ providedIn: 'root' })
+export class EasyInstallerService extends BaseService {
+  /**
+   * Get the installer process URL
+   * @param context - The application context path
+   * @returns The installer URL
+   */
+  private getUrl(context: string): string {
+    return `${context}/easyhac/installer/process`;
+  }
+
+  /**
+   * Create installer request payload
+   */
+  private createRequest(eventType: string, repository: string, extension?: string, configuration?: any): string {
+    const payload: any = { eventType, repository };
+    if (extension) payload.extension = extension;
+    if (configuration) payload.configuration = configuration;
+    if (eventType === InstallerEventType.UPDATE_REPOSITORY) payload.async = false;
+    return JSON.stringify(payload);
+  }
+
+  /**
+   * Update a repository from remote
+   */
+  updateRepository(repository: string, context: string, headers: Headers) {
+    const requestEntity = this.createRequest(InstallerEventType.UPDATE_REPOSITORY, repository);
+    return this.easyHacApiService.postEntity(this.getUrl(context), headers, requestEntity);
+  }
+
+  /**
+   * Install an extension
+   */
+  installExtension(repository: string, extension: string, configuration: any, context: string, headers: Headers) {
+    const requestEntity = this.createRequest(InstallerEventType.INSTALL_EXTENSION, repository, extension, configuration);
+    return this.easyHacApiService.postEntity(this.getUrl(context), headers, requestEntity);
+  }
+
+  /**
+   * Reinstall/reload an extension
+   */
+  reinstallExtension(repository: string, extension: string, context: string, headers: Headers) {
+    const requestEntity = this.createRequest(InstallerEventType.RELOAD_EXTENSION, repository, extension);
+    return this.easyHacApiService.postEntity(this.getUrl(context), headers, requestEntity);
+  }
+
+  /**
+   * Uninstall an extension
+   */
+  async uninstallExtension(repository: string, extension: string, context: string, headers: Headers) {
+    const requestEntity = this.createRequest(InstallerEventType.UNINSTALL_EXTENSION, repository, extension);
+    return this.easyHacApiService.postEntity(this.getUrl(context), headers, requestEntity);
+  }
+}

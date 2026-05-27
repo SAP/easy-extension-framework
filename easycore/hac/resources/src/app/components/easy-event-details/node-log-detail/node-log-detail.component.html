@@ -1,0 +1,52 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-table id="easy-local-event-table">
+  <ui5-table-header-row slot="headerRow">
+    <ui5-table-header-cell></ui5-table-header-cell>
+    <ui5-table-header-cell></ui5-table-header-cell>
+  </ui5-table-header-row>
+  <ui5-table-row>
+    <ui5-table-cell><span><b>{{ 'nodeLog.localEventId' | translate }}</b></span></ui5-table-cell>
+    <ui5-table-cell><span>{{ logsByNode.localEventId }}</span></ui5-table-cell>
+  </ui5-table-row>
+  <ui5-table-row>
+    <ui5-table-cell><span><b>{{ 'nodeLog.nodeId' | translate }}</b></span></ui5-table-cell>
+    <ui5-table-cell><span>{{ logsByNode.nodeId }}</span></ui5-table-cell>
+  </ui5-table-row>
+  <ui5-table-row>
+    <ui5-table-cell><span><b>{{ 'nodeLog.nodeType' | translate }}</b></span></ui5-table-cell>
+    <ui5-table-cell><span>{{ logsByNode.nodeType }}</span></ui5-table-cell>
+  </ui5-table-row>
+  <ui5-table-row>
+    <ui5-table-cell><span><b>{{ 'nodeLog.nodeName' | translate }}</b></span></ui5-table-cell>
+    <ui5-table-cell><span>{{ logsByNode.nodeName }}</span></ui5-table-cell>
+  </ui5-table-row>
+  <ui5-table-row>
+    <ui5-table-cell><span><b>{{ 'nodeLog.status' | translate }}</b></span></ui5-table-cell>
+    <ui5-table-cell>
+      <ui5-tag [color-scheme]="colorSchemeByStatus[logsByNode.status]">
+        <ui5-icon [name]="badgeIconByStatus[logsByNode.status]" slot="icon"></ui5-icon>
+        {{ logsByNode.status }}
+      </ui5-tag>
+    </ui5-table-cell>
+  </ui5-table-row>
+  <ui5-table-row>
+    <ui5-table-cell><span><b>{{ 'nodeLog.startTime' | translate }}</b></span></ui5-table-cell>
+    <ui5-table-cell><span>{{ logsByNode.startedAt }}</span></ui5-table-cell>
+  </ui5-table-row>
+  <ui5-table-row>
+    <ui5-table-cell><span><b>{{ 'nodeLog.endTime' | translate }}</b></span></ui5-table-cell>
+    <ui5-table-cell><span>{{ logsByNode.finishedAt }}</span></ui5-table-cell>
+  </ui5-table-row>
+</ui5-table>
+
+<app-task-log-tabs [taskLogs]="logsByNode.taskLogs"></app-task-log-tabs>
