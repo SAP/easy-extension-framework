@@ -1,0 +1,68 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-panel width="100%" accessible-role="Complementary" [attr.header-text]="'eventSummary.header' | translate" class="full-width">
+  <ui5-table id="easy-event-table">
+    <ui5-table-header-row slot="headerRow">
+      <ui5-table-header-cell></ui5-table-header-cell>
+      <ui5-table-header-cell></ui5-table-header-cell>
+    </ui5-table-header-row>
+    <ui5-table-row>
+      <ui5-table-cell><span><b>{{ 'eventSummary.eventId' | translate }}</b></span></ui5-table-cell>
+      <ui5-table-cell><span>{{ eventData.eventId }}</span></ui5-table-cell>
+    </ui5-table-row>
+    <ui5-table-row>
+      <ui5-table-cell><span><b>{{ 'eventSummary.repository' | translate }}</b></span></ui5-table-cell>
+      <ui5-table-cell><span>{{ eventData.repository }}</span></ui5-table-cell>
+    </ui5-table-row>
+    @if (eventData.repositoryRevision) {
+      <ui5-table-row>
+        <ui5-table-cell><span><b>{{ 'eventSummary.repositoryRevision' | translate }}</b></span></ui5-table-cell>
+        <ui5-table-cell><span>{{ eventData.repositoryRevision }}</span></ui5-table-cell>
+      </ui5-table-row>
+    }
+    <ui5-table-row>
+      <ui5-table-cell><span><b>{{ 'eventSummary.extension' | translate }}</b></span></ui5-table-cell>
+      <ui5-table-cell><span>{{ eventData.extensionId }}</span></ui5-table-cell>
+    </ui5-table-row>
+    @if (eventData.extensionVersion) {
+      <ui5-table-row>
+        <ui5-table-cell><span><b>{{ 'eventSummary.extensionVersion' | translate }}</b></span></ui5-table-cell>
+        <ui5-table-cell><span>{{ eventData.extensionVersion }}</span></ui5-table-cell>
+      </ui5-table-row>
+    }
+    <ui5-table-row>
+      <ui5-table-cell><span><b>{{ 'eventSummary.typeOfEvent' | translate }}</b></span></ui5-table-cell>
+      <ui5-table-cell><span>{{ eventData.type }}</span></ui5-table-cell>
+    </ui5-table-row>
+    <ui5-table-row>
+      <ui5-table-cell><span><b>{{ 'eventSummary.status' | translate }}</b></span></ui5-table-cell>
+      <ui5-table-cell>
+        <ui5-tag [color-scheme]="colorSchemeByStatus[eventData.status]">
+          <ui5-icon [name]="badgeIconByStatus[eventData.status]" slot="icon"></ui5-icon>
+          {{ eventData.status }}
+        </ui5-tag>
+      </ui5-table-cell>
+    </ui5-table-row>
+    <ui5-table-row>
+      <ui5-table-cell><span><b>{{ 'eventSummary.startTime' | translate }}</b></span></ui5-table-cell>
+      <ui5-table-cell><span>{{ eventData.startedAt }}</span></ui5-table-cell>
+    </ui5-table-row>
+    <ui5-table-row>
+      <ui5-table-cell><span><b>{{ 'eventSummary.endTime' | translate }}</b></span></ui5-table-cell>
+      <ui5-table-cell><span>{{ eventData.finishedAt }}</span></ui5-table-cell>
+    </ui5-table-row>
+    <ui5-table-row>
+      <ui5-table-cell><span><b>{{ 'eventSummary.userId' | translate }}</b></span></ui5-table-cell>
+      <ui5-table-cell><span>{{ eventData.userId }}</span></ui5-table-cell>
+    </ui5-table-row>
+  </ui5-table>
+</ui5-panel>

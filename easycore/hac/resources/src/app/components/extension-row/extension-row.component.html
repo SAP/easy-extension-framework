@@ -1,0 +1,117 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-table-cell>
+    <ui5-avatar shape="Square">
+      <img [src]="extension.thumbnail" alt="extension icon" />
+    </ui5-avatar>
+  </ui5-table-cell>
+
+  <ui5-table-cell>
+    <ui5-label>{{ extension.name }}</ui5-label>
+    @if (extension.orphaned) {
+      <ui5-tag design="Critical">{{ 'extensionRow.orphaned' | translate }}</ui5-tag>
+    }
+  </ui5-table-cell>
+
+  <ui5-table-cell>
+    <ui5-label>{{ extension.description }}</ui5-label>
+  </ui5-table-cell>
+
+  <ui5-table-cell>
+    <ui5-label>
+      @if (extension.localRepo) {
+        {{ 'common.local' | translate }}
+      } @else if (extension.installed) {
+        {{ extension.version?.installed }}&#64;{{ extension.revision?.installed }}
+      } @else {
+        -
+      }
+    </ui5-label>
+  </ui5-table-cell>
+
+  <ui5-table-cell>
+    <ui5-busy-indicator id="busy-container" [active]="busy" size="Large">
+      <!-- Install / Update button -->
+      <ui5-button
+        role="button"
+        tabindex="0"
+        [icon]="extension.installed && extension.localRepo ? 'synchronize' : 'add'"
+        class="easy-buttons-margin easy-button-spacing"
+        [tooltip]="installTooltip"
+        [disabled]="extension.orphaned === true || (!extension.localRepo && extension.revision?.installed === extension.revision?.available)"
+        [design]="extension.installed ? 'Emphasized' : 'Positive'"
+        accessible-name-ref="lblInstall"
+        (click)="handleInstallClick()"
+        (keydown)="$event.key === 'Enter' && handleInstallClick()"
+      ></ui5-button>
+
+      <!-- Reinstall button (non-local repos only) -->
+      @if (!extension.localRepo) {
+        <ui5-button
+          role="button"
+          tabindex="0"
+          icon="synchronize"
+          class="easy-buttons-margin easy-button-spacing"
+          [tooltip]="'extensionRow.reinstallTooltip' | translate"
+          [disabled]="!extension.installed"
+          design="Emphasized"
+          accessible-name-ref="lblRedeploy"
+          (click)="handleReinstallClick()"
+          (keydown)="$event.key === 'Enter' && handleReinstallClick()"
+        ></ui5-button>
+      }
+
+      <!-- Uninstall button -->
+      <ui5-button
+        role="button"
+        tabindex="0"
+        icon="delete"
+        class="easy-buttons-margin easy-button-spacing"
+        [tooltip]="'extensionRow.uninstallTooltip' | translate"
+        design="Negative"
+        [disabled]="!extension.installed"
+        accessible-name-ref="lblUninstall"
+        (click)="handleUninstallClick()"
+        (keydown)="$event.key === 'Enter' && handleUninstallClick()"
+      ></ui5-button>
+    </ui5-busy-indicator>
+  </ui5-table-cell>
+
+  <ui5-table-cell>
+    @if (extension.lastEventStatus) {
+      <ui5-progress-indicator
+        [id]="'extension-progress-indicator-' + repoCode + '-' + extension.id"
+        [value]="+(extension.progressPercentage ?? 0)"
+        class="easy-progress-indicator"
+        [value-state]="progressStyle"
+      ></ui5-progress-indicator>
+    }
+  </ui5-table-cell>
+
+  <ui5-table-cell>
+    @if (extension.lastEventStatus) {
+      <ui5-button
+        role="button"
+        tabindex="0"
+        [id]="'extension-status-button-' + repoCode + '-' + extension.id"
+        icon="search"
+        class="easy-buttons-margin easy-status-button"
+        [tooltip]="extension.lastEventStatus + '. Click for details.'"
+        [design]="eventButtonDesign"
+        icon-only=""
+        accessible-name-ref="lblEventLogs"
+        (click)="handleEventDetailsClick()"
+        (keydown)="$event.key === 'Enter' && handleEventDetailsClick()"
+      ></ui5-button>
+    }
+  </ui5-table-cell>
+

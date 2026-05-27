@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "types": ["jest"],
+    "strict": false,
+    "esModuleInterop": true
+  },
+  "include": [
+    "src/test-setup.ts",
+    "src/app/**/*.ts",
+    "src/test-utils/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "src/main.ts"
+  ]
+}
