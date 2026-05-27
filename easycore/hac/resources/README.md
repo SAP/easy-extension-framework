@@ -1,734 +1,695 @@
-# Easy HAC - Hybris Administration Console Extension Manager
+# Easy HAC — SAP Commerce Administration Console Easy Extension Manager
 
-Modern web interface for managing SAP Hybris Commerce extensions, built with Svelte 5 and TypeScript.
+Modern web interface for managing SAP Commerce Easy Extensions, built with Angular 21 and TypeScript.
 
 [![Version](https://img.shields.io/badge/version-2604.0.0-blue.svg)](package.json)
-[![Svelte](https://img.shields.io/badge/Svelte-5.55.4-orange.svg)](https://svelte.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.0.2-blue.svg)](https://www.typescriptlang.org/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Angular](https://img.shields.io/badge/Angular-21-red.svg)](https://angular.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-blue.svg)](https://www.typescriptlang.org/)
 
 ---
 
-## 📋 Table of Contents
+## Table of Contents
 
 - [Overview](#overview)
-- [Features](#features)
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
-- [Development](#development)
 - [Building](#building)
+- [Development](#development)
 - [Testing](#testing)
-- [Deployment](#deployment)
+- [Mock Development](#mock-development)
 - [Project Structure](#project-structure)
-- [Technology Stack](#technology-stack)
 - [Architecture](#architecture)
-- [Contributing](#contributing)
+- [Developing New Components](#developing-new-components)
+- [Deployment](#deployment)
 - [Troubleshooting](#troubleshooting)
 
 ---
 
-## 🎯 Overview
+## Overview
 
-Easy HAC is a modern web application for managing SAP Hybris Commerce extensions through the Hybris Administration Console (HAC). It provides a user-friendly interface for:
+Easy HAC is a standalone Angular application embedded in Hybris Administration Console (HAC) JSP pages. It compiles Angular components to standard Web Custom Elements for seamless JSP integration.
 
-- Browsing available extensions from configured repositories
-- Installing, updating, and uninstalling extensions
-- Monitoring installation events and logs
-- Configuring extension parameters through a visual JSON editor
-
-**Integration:** This application is embedded in JSP pages and compiles to Web Components for seamless integration with the Hybris backend.
-
----
-
-## ✨ Features
-
-- 🚀 **Modern Stack**: Svelte 5 + TypeScript 6 + Webpack 5
-- 📦 **Web Components**: Compiles to custom elements for JSP integration
-- 🎨 **SAP UI5 Components**: Enterprise-grade UI components
-- ♿ **Accessibility**: 100% WCAG compliant with keyboard navigation
-- 🔒 **Type Safety**: Full TypeScript coverage
-- 📱 **Responsive**: Works on desktop and tablet devices
-- 🔄 **Real-time Updates**: Automatic polling for installation status
-- 📝 **JSON Configuration**: Visual JSON editor for extension configuration
+**Capabilities:**
+- Browse extensions from configured repositories
+- Install, update, and uninstall extensions
+- Monitor installation events and logs
+- Configure extensions via a visual JSON schema editor
 
 ---
 
-## 🔧 Prerequisites
+## Prerequisites
 
-Before you begin, ensure you have the following installed:
+- **Node.js** v18 or higher
+- **npm** v9 or higher
 
-- **Node.js**: v18.x or higher
-- **npm**: v9.x or higher
-- **SAP Hybris Commerce**: 2011 or higher (for deployment)
-
-Check your versions:
 ```bash
-node --version   # Should be v18.x or higher
-npm --version    # Should be v9.x or higher
+node --version   # v18+
+npm --version    # v9+
 ```
 
 ---
 
-## 📦 Installation
-
-### 1. Clone the Repository
+## Installation
 
 ```bash
-git clone https://github.com/SAP/easy-extension-framework.git
-cd easy-extension-framework/easycore/hac/resources
-```
-
-### 2. Install Dependencies
-
-```bash
-npm install --legacy-peer-deps
-```
-
-**Note:** `--legacy-peer-deps` is required due to peer dependency conflicts between ESLint and Babel plugins.
-
-### 3. Verify Installation
-
-```bash
-npm run build
-```
-
-You should see output ending with:
-```
-webpack 5.106.2 compiled with 2 warnings in ~5000 ms
+npm install
 ```
 
 ---
 
-## 💻 Development
+## Building
 
-### Quick Start
+### Development build (with watch)
 
 ```bash
-# Start development server with watch mode
 npm run watch
 ```
 
-This will:
-1. Start BrowserSync on `http://localhost:3000`
-2. Watch for file changes in `src/`
-3. Auto-rebuild and reload browser on changes
+Runs `ng build --watch --configuration=development`. Output is written to `static/`.
 
-### Mock API Development
-
-For local development without a running Hybris backend, use the MSW (Mock Service Worker) mock server:
-
-```bash
-# Start development server with mock API responses
-npm run watch:mock
-```
-
-This will:
-1. Start BrowserSync with `index-mock.html` page
-2. Enable MSW to intercept API requests
-3. Return mock data for all Easy HAC endpoints
-4. Provide UI controls to enable/disable mocking
-
-**Features:**
-- ✅ Mock all backend endpoints
-- ✅ Simulated network delays (300ms)
-- ✅ Realistic success/error responses
-- ✅ Toggle mocking on/off via UI
-- ✅ Test API button to verify mock setup
-
-**Mock Controls (in browser):**
-- Click "Enable Mocking" to activate mock responses
-- Click "Disable Mocking" to use real backend
-- Click "Test API" to verify mock server is running
-- Console logging shows intercepted requests
-
-**Files:**
-- `src/mocks/` - Mock setup and handlers
-  - `browser.ts` - Browser mock setup
-  - `node.ts` - Node.js mock setup (for tests)
-  - `handlers.ts` - API request handlers
-  - `data/` - Mock data (extensions, repositories, events)
-- `index-mock.html` - Development page with mock controls
-- `static/mockServiceWorker.js` - MSW service worker (auto-generated)
-
-### Development Commands
-
-```bash
-# Format code (Prettier)
-npm run prettier
-
-# Build JavaScript/TypeScript only
-npm run build:js
-
-# Build CSS only
-npm run build:css
-
-# Full build (CSS + JS)
-npm run build
-
-# Clean build artifacts
-npm run clean
-```
-
-### File Watching
-
-```bash
-# Watch CSS changes
-npm run watch:css
-
-# Watch JavaScript/TypeScript changes
-npm run watch:js
-
-# Watch everything (CSS + JS + live reload)
-npm run watch
-```
-
-### Code Formatting
-
-The project uses Prettier for code formatting:
-
-```bash
-# Format all source files
-npm run prettier
-```
-
-**Auto-format on save:** Configure your IDE to run Prettier on save:
-- VS Code: Install "Prettier - Code formatter" extension
-- Set `"editor.formatOnSave": true` in settings
-
-### Linting
-
-```bash
-# Lint CSS/SCSS
-npm run css:lint
-
-# ESLint is configured but not in npm scripts
-# Run manually if needed:
-npx eslint src/
-```
-
----
-
-## 🏗️ Building
-
-### Development Build
+### Production build
 
 ```bash
 npm run build
 ```
 
-**Output:**
-- `static/bundle.js` (~1.4 MB with source maps)
-- `static/css/*.css` (compiled SCSS)
+Runs SCSS compilation then `ng build --configuration=production`. Output:
 
-### Production Build
-
-The default build is already optimized for production:
-- Minified JavaScript
-- Source maps enabled
-- CSS autoprefixed
-- Code splitting for vendors
-
-**Build output location:**
 ```
 static/
-├── bundle.js           # Main application bundle (1.38 MB)
-├── bundle.js.map       # Source map
-├── 346.bundle.js       # Vendor chunk (UI5 components)
-├── 978.bundle.js       # Lazy-loaded chunk
-├── 83.bundle.js        # Lazy-loaded chunk
+├── bundle.js              # Main application bundle
+├── *.js                   # Code-split chunks
 └── css/
-    ├── index.css       # Compiled styles
-    └── index.css.map   # Source map
+    └── index.css          # Compiled stylesheet
 ```
 
-### Build Configuration
+### Build steps independently
 
-Key files:
-- `webpack.config.js` - Webpack configuration
-- `tsconfig.json` - TypeScript configuration
-- `babel.config.js` - Babel configuration
-- `svelte.config.js` - Svelte configuration
-- `.prettierrc.json` - Prettier configuration
-- `eslint.config.js` - ESLint configuration
+```bash
+npm run build:css   # Lint + compile SCSS + autoprefixer
+npm run build:js    # ng build --configuration=production only
+```
+
+### Code formatting
+
+```bash
+npm run prettier   # Format all src/**/*.{ts,scss,html}
+```
 
 ---
 
-## 🧪 Testing
+## Development
 
-### Test Suites
-
-The project includes comprehensive automated tests:
-
-#### Unit Tests (Vitest)
+### Dev server
 
 ```bash
-# Run all unit tests
-npm test
-
-# Run with UI
-npm run test:ui
-
-# Run once (CI mode)
-npm run test:run
-
-# Run with coverage
-npm run test:coverage
+npm run serve
 ```
 
-**Test files:**
-- `src/utils/http-utils.test.ts` - HTTP utility tests
-- `src/stores/extension-store.test.ts` - Extension store tests
-- `src/services/**/*.test.ts` - Service layer tests
-- `src/ui/**/*.test.ts` - Component tests (limited - see note)
+Starts the Angular dev server (`ng serve`) on `http://localhost:4200`.
 
-**Current status:** ✅ 36 tests passing, 1 skipped
-
-**Note:** Svelte Web Component tests are limited in jsdom. Use E2E tests for full component testing.
-
-#### E2E Tests (Playwright)
+### Dev server with mock API
 
 ```bash
-# Run E2E tests
-npm run test:e2e
+npm run serve:mock
+```
 
-# Run with UI
-npm run test:e2e:ui
+Also starts the Angular dev server. Navigate to `index-mock.html` and activate MSW from the UI (see [Mock Development](#mock-development)).
 
-# Debug mode
-npm run test:e2e:debug
+---
 
-# Run all tests (unit + E2E)
+## Testing
+
+The project uses two test runners targeting different file patterns:
+
+| Runner | Files | Command | Count |
+|--------|-------|---------|-------|
+| **Jest** (jest-preset-angular) | `*.spec.ts` | `npm test` | 187 tests, 21 suites |
+| **Vitest** | `*.test.ts` | `npm run test:vitest` | 16 tests, 3 files |
+
+### Run Jest tests (Angular component & service tests)
+
+```bash
+npm test                  # Run once
+npm run test:watch        # Watch mode
+npm run test:coverage     # With coverage report (outputs to coverage/)
+```
+
+Jest uses `jsdom` + `jest-preset-angular` with Zone.js. Test setup (`src/test-setup.ts`) automatically mocks CSRF meta tags and the context path.
+
+### Run Vitest tests (utility & service unit tests)
+
+```bash
+npm run test:vitest       # Run once
+npm run test:vitest:ui    # Open Vitest browser UI
+```
+
+Vitest uses `happy-dom` and runs without Zone.js. Setup is in `vitest.setup.ts`.
+
+### Run all tests with combined summary
+
+```bash
 npm run test:all
 ```
 
-#### Mock Service Worker (MSW)
+Runs Jest + Vitest, writes results to `.test-results/`, then prints a combined pass/fail table via `test-summary.js`.
 
-MSW is integrated with the test suite for API mocking:
+### Run all tests including E2E
 
-- **Browser:** Intercepts requests in development mode
-- **Node:** Intercepts requests in Vitest tests
-- **Automatic:** Starts/stops with test lifecycle
-- **Handlers:** Defined in `src/mocks/handlers.ts`
+```bash
+npm run test:all:e2e
+```
 
-**Usage in tests:**
+### E2E tests (Playwright)
+
+```bash
+npm run test:e2e          # Run headless
+npm run test:e2e:ui       # Open Playwright UI
+npm run test:e2e:debug    # Debug mode
+```
+
+E2E tests are in `tests/e2e/` and require the dev server to be running.
+
+---
+
+## Mock Development
+
+Easy HAC uses [MSW (Mock Service Worker)](https://mswjs.io/) to intercept backend API calls locally without a running Hybris instance.
+
+### Browser mocking
+
+1. Start the dev server in mock mode:
+   ```bash
+   npm run serve:mock
+   ```
+
+2. Open `http://localhost:4200/` — MSW starts automatically and intercepts all API requests.
+
+All requests to `/test-context/easy/*` are intercepted and served from mock data in `src/mocks/data/`.
+
+### Mock files
+
+```
+src/mocks/
+├── browser.ts          # MSW browser worker setup (startMocking, enableMocking, etc.)
+├── node.ts             # MSW Node server setup (used by Vitest tests)
+├── handlers.ts         # API request handlers (GET/POST interceptors)
+├── index.ts            # Barrel export
+└── data/
+    ├── extensions.ts   # Mock extension data
+    ├── repositories.ts # Mock repository data
+    └── events.ts       # Mock event data
+```
+
+### Mocking in Vitest tests
+
+`src/mocks/node.ts` exports a `setupMocking()` helper that registers `beforeAll` / `afterEach` / `afterAll` MSW lifecycle hooks:
+
 ```typescript
-import { server } from './mocks/node';
+import { setupMocking } from '../../mocks/node';
+
+describe('MyService', () => {
+  setupMocking(); // starts/resets/closes the MSW server automatically
+
+  it('should fetch data', async () => { ... });
+});
+```
+
+**Override a handler for a single test:**
+
+```typescript
+import { server } from '../../mocks/node';
 import { http, HttpResponse } from 'msw';
 
-// Override a handler for a specific test
-server.use(
-  http.get('/test-context/easy/repositories', () => {
-    return HttpResponse.json([]);
-  })
-);
-```
-
-### Manual Testing
-
-1. **Start the development server:**
-   ```bash
-   # With real backend
-   npm run watch
-   
-   # With mock API
-   npm run watch:mock
-   ```
-
-2. **Open in browser:**
-   ```
-   http://localhost:3000              # Real backend
-   http://localhost:3000/index-mock.html  # Mock backend
-   ```
-
-3. **Test scenarios:**
-   - Repository tab switching
-   - Extension installation
-   - Event log viewing
-   - JSON configuration editor
-   - Keyboard navigation
-   - Mock API responses (index-mock.html)
-
----
-
-## 🚀 Deployment
-
-### JSP Integration
-
-The application compiles to Web Components that are embedded in JSP pages:
-
-```jsp
-<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-
-<!-- Load the compiled bundle -->
-<script src='<spring:url value="/static/bundle.js"/>'></script>
-
-<!-- Use Web Components in JSP -->
-<easy-hac>
-  <repo-tabs></repo-tabs>
-</easy-hac>
-```
-
-### Available Web Components
-
-| Component | Tag | Purpose |
-|-----------|-----|---------|
-| EasyHac | `<easy-hac>` | Main container |
-| RepoTabs | `<repo-tabs>` | Repository tabs |
-| RepoExt | `<repo-ext>` | Extension list |
-| EasyInstallWizard | `<easy-installwizard>` | Installation wizard |
-| EasyEventDetails | `<easy-event-details>` | Event log viewer |
-
-### Deployment Steps
-
-1. **Build the project:**
-   ```bash
-   npm run build
-   ```
-
-2. **Copy build artifacts to Hybris:**
-   ```bash
-   # Copy static files
-   cp -r static/* ${HYBRIS_HOME}/hybris/bin/custom/easycore/hac/web/webroot/static/
-   ```
-
-3. **Restart Hybris server:**
-   ```bash
-   ${HYBRIS_HOME}/hybris/bin/platform/hybrisserver.sh restart
-   ```
-
-4. **Access the HAC:**
-   ```
-   https://localhost:9002/hac/easy
-   ```
-
-### Production Checklist
-
-- [ ] Build succeeds with no errors
-- [ ] Static files copied to Hybris webroot
-- [ ] CSRF meta tags present in JSP
-- [ ] Context path configured correctly
-- [ ] All Web Components load successfully
-- [ ] Browser console shows no errors
-- [ ] Extension installation works end-to-end
-
----
-
-## 📁 Project Structure
-
-```
-easycore/hac/resources/
-├── src/                          # Source code
-│   ├── main.js                   # Application entry point
-│   ├── mocks/                    # MSW mock server setup
-│   │   ├── browser.ts            # Browser mock setup
-│   │   ├── node.ts               # Node.js mock setup (tests)
-│   │   ├── handlers.ts           # API request handlers
-│   │   ├── index.ts              # Mock exports
-│   │   └── data/                 # Mock data
-│   │       ├── extensions.ts     # Extension mock data
-│   │       ├── repositories.ts   # Repository mock data
-│   │       └── events.ts         # Event mock data
-│   ├── utils/                    # Utility functions
-│   │   └── http-utils.ts         # HTTP & CSRF utilities
-│   ├── services/                 # Backend API services
-│   │   ├── common/               # Shared services
-│   │   ├── extension/            # Extension management
-│   │   ├── installer/            # Installation service
-│   │   ├── event/                # Event monitoring
-│   │   └── repository/           # Repository management
-│   ├── stores/                   # Svelte stores (state)
-│   │   ├── extension-store.ts    # Extension state
-│   │   └── repository-store.ts   # Repository state
-│   ├── ui/                       # Svelte components
-│   │   ├── common/               # Shared UI utilities
-│   │   ├── easy-tab/             # Main tab component
-│   │   ├── repository/           # Repository components
-│   │   ├── extension/            # Extension components
-│   │   │   ├── components/       # Sub-components
-│   │   │   └── wizard/           # Installation wizard
-│   │   └── easy-event/           # Event viewer
-│   ├── types/                    # TypeScript definitions
-│   │   └── json-editor.d.ts      # JSON Editor types
-│   └── styles/                   # SCSS styles
-│       ├── _colors.scss          # Color variables
-│       └── index.scss            # Main stylesheet
-├── static/                       # Build output (generated)
-│   ├── bundle.js                 # Compiled JavaScript
-│   ├── css/                      # Compiled CSS
-│   ├── img/                      # Static images
-│   └── mockServiceWorker.js      # MSW service worker
-├── index-mock.html               # Mock development page
-├── vitest.setup.ts               # Vitest test setup
-├── vitest.config.ts              # Vitest configuration
-├── playwright.config.ts          # Playwright E2E config
-├── package.json                  # Dependencies & scripts
-├── tsconfig.json                 # TypeScript config
-├── webpack.config.js             # Webpack config
-├── eslint.config.js              # ESLint config
-├── babel.config.js               # Babel config
-├── svelte.config.js              # Svelte config
-├── .prettierrc.json              # Prettier config
-├── .stylelintrc.json             # Stylelint config
-├── README.md                     # This file
-├── MIGRATION-TO-SVELTE.md        # Svelte migration docs
-├── MODERNIZATION-COMPLETE.md     # Package update docs
-└── RESTRUCTURING-COMPLETE.md     # Restructuring docs
+it('handles empty list', async () => {
+  server.use(
+    http.get('/test-context/easy/extensions', () => HttpResponse.json([]))
+  );
+  // test code...
+});
 ```
 
 ---
 
-## 🛠️ Technology Stack
+## Project Structure
 
-### Core Framework
-- **Svelte 5.55.4** - Reactive UI framework with Web Component compilation
-- **TypeScript 6.0.2** - Static typing and modern JavaScript features
-- **Webpack 5.106.2** - Module bundler
-
-### UI Components
-- **SAP UI5 Web Components 2.21.0** - Enterprise UI library
-  - `@ui5/webcomponents` - Core components
-  - `@ui5/webcomponents-fiori` - Fiori components
-  - `@ui5/webcomponents-icons` - Icon library
-
-### Development Tools
-- **Babel 7.29.0** - JavaScript transpiler
-- **Sass 1.99.0** - CSS preprocessor
-- **PostCSS 8.5.10** - CSS transformations
-- **Autoprefixer 10.5.0** - CSS vendor prefixing
-- **ESLint 10.2.0** - JavaScript linter
-- **Stylelint 17.8.0** - CSS linter
-- **Prettier 3.8.3** - Code formatter
-- **BrowserSync 3.0.4** - Development server with live reload
-- **MSW (Mock Service Worker) 2.13.3** - API mocking for development and testing
-
-### Testing Tools
-- **Vitest 4.1.4** - Unit test framework
-- **Playwright 1.59.1** - E2E test framework
-- **@testing-library/svelte 5.3.1** - Svelte testing utilities
-- **happy-dom 20.9.0** - Fast DOM implementation for tests
-
-### Libraries
-- **@json-editor/json-editor** - JSON schema editor
-- **core-js 3.49.0** - JavaScript polyfills
+```
+src/
+├── main.ts                     # Entry point — bootstraps Angular app, registers Web Components
+├── test-setup.ts               # Jest global setup (Zone.js, CSRF mocks, context path)
+├── app/
+│   ├── constants/
+│   │   ├── event-names.ts      # AppEvent — custom DOM event name constants
+│   │   └── index.ts
+│   ├── models/
+│   │   ├── extension.model.ts  # Extension interface
+│   │   └── index.ts
+│   ├── components/             # Angular standalone components (compiled to Web Components)
+│   │   ├── easy-hac/           # <easy-hac> — outer shell
+│   │   ├── repo-tabs/          # <repo-tabs> — repository tab switcher
+│   │   ├── repo-ext/           # <repo-ext> — extension list for one repository
+│   │   ├── extension-table/    # Extension data table (paginated, 10 per page)
+│   │   ├── extension-row/      # Single extension row
+│   │   ├── easy-install-wizard/# <easy-installwizard> — JSON schema install dialog
+│   │   ├── easy-event-details/ # <easy-event-details> — event log viewer
+│   │   │   ├── event-summary-panel/   # Event metadata table
+│   │   │   ├── cluster-log-panel/     # Node type tabs
+│   │   │   ├── node-log-detail/       # Per-node event info
+│   │   │   └── task-log-tabs/         # Task execution logs
+│   │   └── index.ts
+│   ├── i18n/                   # Internationalization
+│   │   ├── en.ts               # English translations (default locale)
+│   │   ├── translation.service.ts  # TranslationService — key lookup + interpolation
+│   │   ├── translate.pipe.ts   # TranslatePipe — {{ 'key' | translate }}
+│   │   └── index.ts
+│   ├── services/               # Injectable Angular services
+│   │   ├── common/             # BaseService, EasyHacApiService
+│   │   ├── event/              # EasyEventService
+│   │   ├── extension/          # EasyExtensionService
+│   │   ├── installer/          # EasyInstallerService, InstallerEventType
+│   │   ├── repository/         # RepositoryService
+│   │   ├── service.factory.ts  # Non-Angular singleton (used in Vitest tests)
+│   │   └── index.ts
+│   ├── stores/
+│   │   ├── extension-store.service.ts  # RxJS BehaviorSubject — extension state per repo
+│   │   └── index.ts
+│   ├── ui/
+│   │   ├── ui.types.ts         # EventStatus, DesignType, ProgressValueState, TaskName
+│   │   ├── ui.constants.ts     # Status → design/color/icon mapping objects
+│   │   ├── ui.constants.spec.ts
+│   │   └── index.ts
+│   └── utils/
+│       ├── http.util.ts        # getCSRFHeaders(), getContextPath()
+│       ├── error.util.ts       # handleApiError()
+│       ├── notification.util.ts# notifyResponse(), notifySuccess()
+│       ├── logger.util.ts      # createLogger(name) — scoped debug logger
+│       └── index.ts
+├── mocks/                      # MSW mock server (see Mock Development)
+├── test-utils/                 # Shared test helpers and fixtures
+└── types/
+    └── json-editor.d.ts        # Type declarations for @json-editor/json-editor
+```
 
 ---
 
-## 🏛️ Architecture
+## Architecture
 
-### Component Model
+### Web Component registration
 
-```
-┌─────────────────────────────────────────┐
-│           JSP Page (Backend)            │
-│  ┌───────────────────────────────────┐  │
-│  │   <script src="bundle.js">        │  │
-│  │   <easy-hac>                      │  │
-│  │     <repo-tabs></repo-tabs>       │  │
-│  │   </easy-hac>                     │  │
-│  └───────────────────────────────────┘  │
-└─────────────────────────────────────────┘
-              ↓ Loads
-┌─────────────────────────────────────────┐
-│      Web Components (bundle.js)         │
-│  ┌─────────────────────────────────┐   │
-│  │  Svelte Components              │   │
-│  │  ├─ RepoTabs                    │   │
-│  │  ├─ RepoExt                     │   │
-│  │  ├─ EasyInstallWizard           │   │
-│  │  └─ EasyEventDetails            │   │
-│  └─────────────────────────────────┘   │
-└─────────────────────────────────────────┘
-              ↓ Uses
-┌─────────────────────────────────────────┐
-│         Services Layer (TS)             │
-│  ┌─────────────────────────────────┐   │
-│  │  API Services                   │   │
-│  │  ├─ EasyExtensionService        │   │
-│  │  ├─ EasyInstallerService        │   │
-│  │  ├─ EasyEventService            │   │
-│  │  └─ RepositoryService           │   │
-│  └─────────────────────────────────┘   │
-└─────────────────────────────────────────┘
-              ↓ Calls
-┌─────────────────────────────────────────┐
-│        Hybris Backend (Java)            │
-│  ┌─────────────────────────────────┐   │
-│  │  REST Endpoints                 │   │
-│  │  ├─ /easy/extensions             │   │
-│  │  ├─ /easy/install                │   │
-│  │  ├─ /easy/events                 │   │
-│  │  └─ /easy/repositories           │   │
-│  └─────────────────────────────────┘   │
-└─────────────────────────────────────────┘
+`main.ts` creates a single Angular application and registers each Angular component as a browser-native custom element using `@angular/elements`:
+
+```typescript
+const app = await createApplication({ providers: [] });
+
+customElements.define('easy-hac',           createCustomElement(EasyHacComponent,          { injector: app.injector }));
+customElements.define('repo-tabs',          createCustomElement(RepoTabsComponent,         { injector: app.injector }));
+customElements.define('repo-ext',           createCustomElement(RepoExtComponent,          { injector: app.injector }));
+customElements.define('easy-installwizard', createCustomElement(EasyInstallWizardComponent,{ injector: app.injector }));
+customElements.define('easy-event-details', createCustomElement(EasyEventDetailsComponent, { injector: app.injector }));
 ```
 
-### State Management
+All components are **standalone** — no `NgModule` is needed. Angular's `inject()` is used throughout (no constructor injection).
 
-- **Svelte Stores**: Centralized state for extensions and repositories
-- **Event-driven**: Custom events for cross-component communication
-- **Polling**: Automatic status updates for running installations
+### Cross-component communication
+
+Components are independent custom elements and cannot use `@Output()` across element boundaries. They communicate via DOM events defined in `src/app/constants/event-names.ts`:
+
+```typescript
+export const AppEvent = {
+  INSTALL_WIZARD_OPEN: 'easy-installwizard-open',   // ExtensionRow → EasyInstallWizard
+  EVENT_DETAILS_OPEN:  'open-easy-event-details',   // ExtensionRow → EasyEventDetails
+  EXTENSION_REFRESH:   'easy-refresh-extension',    // EasyInstallWizard → RepoExt
+} as const;
+```
+
+**Dispatch:**
+```typescript
+document.dispatchEvent(new CustomEvent(AppEvent.INSTALL_WIZARD_OPEN, { detail: { ... } }));
+```
+
+**Subscribe (with cleanup):**
+```typescript
+private readonly openHandler = (e: Event) => { /* ... */ };
+
+ngOnInit()    { document.addEventListener(AppEvent.INSTALL_WIZARD_OPEN, this.openHandler); }
+ngOnDestroy() { document.removeEventListener(AppEvent.INSTALL_WIZARD_OPEN, this.openHandler); }
+```
+
+### State management
+
+```mermaid
+flowchart LR
+    API["Backend API"] -->|fetch| SVC["EasyExtensionService"]
+    SVC -->|setExtensions| STORE["ExtensionStoreService<br/>BehaviorSubject of Extension"]
+    STORE -->|extensions$| RE["RepoExtComponent\nasync pipe"]
+    RE -->|rows| ET["ExtensionTableComponent"]
+    EIW["EasyInstallWizardComponent"] -->|EXTENSION_REFRESH event| RE
+    RE -->|reload| SVC
+```
+
+`ExtensionStoreService` is `providedIn: 'root'` and shared across all component instances. `RepoExtComponent` uses `combineLatest` to merge the store stream with a local filter subject, so the displayed list updates reactively on both data changes and filter input.
+
+### Service layer
+
+```mermaid
+classDiagram
+    class BaseService {
+        #easyHacApiService: EasyHacApiService
+    }
+    class EasyHacApiService {
+        +get(url, headers)
+        +post(url, headers, body)
+        +postEntity(url, headers, entity)
+    }
+    class EasyExtensionService {
+        +getExtensionsForRepository(code, ctx, headers)
+    }
+    class EasyInstallerService {
+        +installExtension(...)
+        +uninstallExtension(...)
+        +reloadExtension(...)
+    }
+    class EasyEventService {
+        +getEvents(ctx, headers)
+        +getEventDetails(id, ctx, headers)
+    }
+    class RepositoryService {
+        +getRepositories(ctx, headers)
+    }
+
+    BaseService <|-- EasyExtensionService
+    BaseService <|-- EasyInstallerService
+    BaseService <|-- EasyEventService
+    BaseService <|-- RepositoryService
+    BaseService --> EasyHacApiService
+```
 
 ### Security
 
-- **CSRF Protection**: Reads tokens from meta tags
-- **Input Validation**: JSON schema validation for configurations
-- **Access Control**: Relies on Hybris backend authentication
+- **CSRF**: `getCSRFHeaders()` reads `_csrf` and `_csrf_header` from `<meta>` tags injected by the JSP page. Every mutating request includes these headers.
+- **Input validation**: Extension configuration is validated against a JSON schema by `@json-editor/json-editor` before submission.
+- **Auth**: Session authentication is delegated entirely to the Hybris backend.
+
+### Internationalization (i18n)
+
+All user-facing text is externalized into translation files to support future multi-language deployment.
+
+```mermaid
+flowchart LR
+    EN["en.ts<br/>English translations"] --> TS["TranslationService<br/>translate(key, params)"]
+    FUTURE["de.ts / fr.ts / ...<br/>(future locales)"] -.-> TS
+    TS --> PIPE["TranslatePipe<br/>{{ 'key' | translate }}"]
+    PIPE --> TPL["Component Templates"]
+    TS --> COMP["Component Classes<br/>(programmatic usage)"]
+```
+
+**Translation file structure** (`src/app/i18n/en.ts`):
+
+```typescript
+export const EN_TRANSLATIONS: Record<string, string> = {
+  'common.close': 'Close',
+  'extensionTable.name': 'Name',
+  'extensionRow.installVersion': 'Install version {version}@{revision}',
+  // ...
+};
+```
+
+**Usage in templates:**
+```html
+<span>{{ 'extensionTable.name' | translate }}</span>
+<ui5-button [tooltip]="'common.close' | translate">{{ 'common.close' | translate }}</ui5-button>
+```
+
+**Usage in TypeScript (with parameter interpolation):**
+```typescript
+private readonly translationService = inject(TranslationService);
+
+get tooltip(): string {
+  return this.translationService.translate('extensionRow.installVersion', {
+    version: '2.0.0',
+    revision: '5',
+  });
+  // → "Install version 2.0.0@5"
+}
+```
+
+**Adding a new language:**
+```typescript
+// src/app/i18n/de.ts
+export const DE_TRANSLATIONS: Record<string, string> = {
+  'common.close': 'Schließen',
+  // ...
+};
+
+// Register at startup
+translationService.registerTranslations('de', DE_TRANSLATIONS);
+translationService.setLanguage('de');
+```
 
 ---
 
-## 🤝 Contributing
+## Developing New Components
 
-### Development Workflow
+### When to add a new component
 
-1. **Create a feature branch:**
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
+Add a new Angular component when you need:
+- a new **panel or dialog** that must be independently embedded in a JSP page as a custom element
+- a **reusable sub-component** used by two or more existing components
 
-2. **Make your changes:**
-   - Follow existing code style
-   - Use TypeScript for all new code
-   - Add comments for complex logic
+For display-only sub-components used in a single place, add them inside the parent's component folder rather than as a top-level entry.
 
-3. **Format code:**
-   ```bash
-   npm run prettier
-   ```
+### Step 1 — Scaffold the files
 
-4. **Test locally:**
+Create a folder under `src/app/components/` following the `kebab-case` naming convention:
+
+```
+src/app/components/
+└── my-feature/
+    ├── my-feature.component.ts
+    ├── my-feature.component.html
+    └── my-feature.component.spec.ts
+```
+
+### Step 2 — Write the component
+
+Use the established pattern: standalone, `ViewEncapsulation.None`, `CUSTOM_ELEMENTS_SCHEMA`, all DI via `inject()`:
+
+```typescript
+import {
+  Component, OnInit, OnDestroy,
+  ChangeDetectorRef, ViewEncapsulation, CUSTOM_ELEMENTS_SCHEMA, inject,
+} from '@angular/core';
+import { SomeService } from '../../services';
+import { createLogger } from '../../utils';
+import { AppEvent } from '../../constants';
+
+@Component({
+  selector: 'app-my-feature',
+  standalone: true,
+  imports: [ /* child components, AsyncPipe, etc. */ ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  encapsulation: ViewEncapsulation.None,
+  templateUrl: './my-feature.component.html',
+})
+export class MyFeatureComponent implements OnInit, OnDestroy {
+  private readonly someService = inject(SomeService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private logger = createLogger('MyFeature');
+
+  ngOnInit(): void {
+    this.logger.debug('Initialised');
+    // subscribe to events if needed
+    document.addEventListener(AppEvent.SOME_EVENT, this.handler);
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener(AppEvent.SOME_EVENT, this.handler);
+  }
+
+  private readonly handler = (e: Event) => {
+    const detail = (e as CustomEvent).detail;
+    this.logger.debug('Received event', detail);
+    this.cdr.detectChanges();
+  };
+}
+```
+
+Key rules:
+- Always call `createLogger()` inside `ngOnInit()` (not as a field initializer) when you need `@Input()` values in the log prefix.
+- Bind event handler callbacks with `.bind(this)` or as arrow function class fields so `removeEventListener` works correctly.
+- Call `this.cdr.detectChanges()` after any async state update (the app runs with `ViewEncapsulation.None` outside the Angular zone by default).
+
+### Step 3 — Register as a Web Component (if top-level)
+
+If the component needs to be addressable from a JSP page, register it in `main.ts`:
+
+```typescript
+import { MyFeatureComponent } from './app/components';
+
+customElements.define('my-feature', createCustomElement(MyFeatureComponent, { injector: app.injector }));
+```
+
+Then add it to the components barrel `src/app/components/index.ts`:
+
+```typescript
+export { MyFeatureComponent } from './my-feature/my-feature.component';
+```
+
+### Step 4 — Add a new cross-component event (if needed)
+
+Add the event name to `src/app/constants/event-names.ts`:
+
+```typescript
+export const AppEvent = {
+  // ... existing events
+  MY_NEW_EVENT: 'easy-my-new-event',
+} as const;
+```
+
+Never use magic strings for event names directly in component code.
+
+### Step 5 — Write the spec
+
+Use `TestBed` + `ComponentFixture` following the existing pattern:
+
+```typescript
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MyFeatureComponent } from './my-feature.component';
+import { SomeService } from '../../services';
+
+describe('MyFeatureComponent', () => {
+  let component: MyFeatureComponent;
+  let fixture: ComponentFixture<MyFeatureComponent>;
+  let someServiceSpy: jest.SpyInstance;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [MyFeatureComponent],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(MyFeatureComponent);
+    component = fixture.componentInstance;
+    someServiceSpy = jest
+      .spyOn(TestBed.inject(SomeService), 'someMethod')
+      .mockResolvedValue({ /* mock data */ });
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  it('should create', () => expect(component).toBeTruthy());
+
+  it('should call someMethod on init', () => {
+    expect(someServiceSpy).toHaveBeenCalled();
+  });
+});
+```
+
+Spec files (`*.spec.ts`) are run by Jest. Use `jest.spyOn` for service mocking. Use `createMockExtension()` / `createMockExtensions()` from `test-utils` for Extension fixture data.
+
+### Step 6 — Add a service (if needed)
+
+Place it in the appropriate subdirectory under `src/app/services/` and export it from the subdirectory barrel:
+
+```typescript
+// src/app/services/my-domain/my-domain.service.ts
+import { Injectable } from '@angular/core';
+import { BaseService } from '../common';
+
+@Injectable({ providedIn: 'root' })
+export class MyDomainService extends BaseService {
+  fetchSomething(context: string, headers: Headers) {
+    return this.easyHacApiService.get(`${context}/easyhac/something`, headers);
+  }
+}
+```
+
+```typescript
+// src/app/services/my-domain/index.ts
+export { MyDomainService } from './my-domain.service';
+```
+
+Then add it to the top-level `src/app/services/index.ts`:
+
+```typescript
+export { MyDomainService } from './my-domain';
+```
+
+### Naming conventions
+
+| Artefact | Pattern | Example |
+|---|---|---|
+| Component file | `kebab-case.component.ts` | `my-feature.component.ts` |
+| Component class | `PascalCaseComponent` | `MyFeatureComponent` |
+| Custom element tag | `kebab-case` | `<my-feature>` |
+| Service file | `kebab-case.service.ts` | `my-domain.service.ts` |
+| Service class | `PascalCaseService` | `MyDomainService` |
+| Spec file | `kebab-case.component.spec.ts` | `my-feature.component.spec.ts` |
+| Type file | `kebab-case.types.ts` | `installer-event.types.ts` |
+| Constants file | `kebab-case.constants.ts` | `ui.constants.ts` |
+
+---
+
+## Deployment
+
+1. Build the project:
    ```bash
    npm run build
    ```
 
-5. **Commit changes:**
+2. Copy `static/` to the Hybris webroot:
    ```bash
-   git add .
-   git commit -m "feat: your feature description"
+   cp -r static/* ${HYBRIS_HOME}/hybris/bin/custom/easycore/hac/web/webroot/static/
    ```
 
-6. **Push and create PR:**
-   ```bash
-   git push origin feature/your-feature-name
+3. Ensure the JSP page loads the bundle and provides the required meta tags:
+   ```html
+   <meta name="_csrf_header" content="${_csrf.headerName}">
+   <meta name="_csrf" content="${_csrf.token}">
+   <div id="contextPathHolder" data-contextPath="${contextPath}"></div>
+
+   <script src="${contextPath}/static/bundle.js"></script>
+
+   <easy-hac></easy-hac>
+   <repo-tabs></repo-tabs>
    ```
 
-### Coding Standards
-
-- **TypeScript**: All new code must be TypeScript
-- **Formatting**: Use Prettier (runs automatically on build)
-- **Naming**:
-  - Components: PascalCase (`RepoTabs.svelte`)
-  - Files: kebab-case (`easy-extension-service.ts`)
-  - Variables: camelCase (`extensionStore`)
-- **Comments**: Document complex logic and public APIs
-- **Accessibility**: All interactive elements must support keyboard navigation
-
-### Git Commit Messages
-
-Follow [Conventional Commits](https://www.conventionalcommits.org/):
-
-- `feat:` New feature
-- `fix:` Bug fix
-- `docs:` Documentation changes
-- `style:` Code style changes (formatting)
-- `refactor:` Code refactoring
-- `test:` Adding tests
-- `chore:` Build process or dependency updates
+4. Restart the Hybris server and open `https://localhost:9002/hac/easy`.
 
 ---
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
-### Build Issues
-
-#### Error: "Cannot find module"
+### Build fails — "Cannot find module"
 ```bash
-# Clean install dependencies
 rm -rf node_modules package-lock.json
-npm install --legacy-peer-deps
+npm install
 ```
 
-#### Error: "TypeScript emitted no output"
-- Check `tsconfig.json` doesn't have `"noEmit": true`
-- Verify TypeScript files have correct syntax
-
-#### Warning: "Bundle size exceeds limit"
-- This is expected for enterprise apps
-- Bundle is optimized and code-split
-- Safe to ignore unless it impacts load time
-
-### Development Server Issues
-
-#### Port 3000 already in use
+### Port 4200 already in use
 ```bash
-# Kill the process using port 3000
-lsof -ti:3000 | xargs kill -9
-
-# Or use a different port in bs.config.js
+lsof -ti:4200 | xargs kill -9
 ```
 
-#### Changes not reflecting
-```bash
-# Hard restart watch mode
-npm run watch
+### TypeScript errors in IDE but build succeeds
+Restart the TS server: `Cmd/Ctrl + Shift + P` → **TypeScript: Restart TS Server**. Make sure the IDE is using the workspace TypeScript version from `node_modules/typescript`.
 
-# Clear browser cache (Cmd+Shift+R / Ctrl+Shift+F5)
-```
+### MSW service worker not intercepting requests
+- Open DevTools → Application → Service Workers and verify `mockServiceWorker.js` is registered.
+- Confirm `static/mockServiceWorker.js` exists (it is committed to the repo).
+- Confirm `localStorage.getItem('msw:enabled')` is `'true'` in the browser console.
 
-### Runtime Issues
-
-#### Web Components not loading
-- Check browser console for errors
-- Verify `bundle.js` is loaded correctly
-- Check CSRF meta tags are present in JSP
-
-#### "Failed to fetch" errors
-- Verify Hybris backend is running
-- Check CORS configuration
-- Verify context path is correct
-
-### IDE Issues
-
-#### TypeScript errors in IDE but build succeeds
-- Restart TypeScript server: `Cmd/Ctrl + Shift + P` → "TypeScript: Restart TS Server"
-- Check `tsconfig.json` is in project root
-- Verify IDE is using project TypeScript version
+### Jest and Vitest running the wrong files
+- Jest only picks up `*.spec.ts` (configured in `jest.config.ts` via `testMatch`).
+- Vitest only picks up `*.test.ts` (configured in `vitest.config.ts`).
+- Never mix `.spec.ts` and `.test.ts` for the same subject.
 
 ---
 
-## 📚 Additional Documentation
+**Version:** 2604.0.0 (May 2026)
 
-- [MIGRATION-TO-SVELTE.md](MIGRATION-TO-SVELTE.md) - Details of the Svelte migration
-- [MODERNIZATION-COMPLETE.md](MODERNIZATION-COMPLETE.md) - Package updates and deprecation fixes
-- [RESTRUCTURING-COMPLETE.md](RESTRUCTURING-COMPLETE.md) - Project structure changes
 
 ---
-
-## 📄 License
-
-MIT License - see [LICENSE](LICENSE) for details
-
----
-
-## 🙋 Support
-
-For questions or issues:
-1. Check this README and additional documentation
-2. Search [GitHub Issues](https://github.com/SAP/easy-extension-framework/issues)
-3. Create a new issue with:
-   - Clear description
-   - Steps to reproduce
-   - Expected vs actual behavior
-   - Environment details (Node version, OS, etc.)
-
----
-
-## 🎉 Acknowledgments
-
-Built with ❤️ by SAP SE using:
-- [Svelte](https://svelte.dev) - Reactive UI framework
-- [TypeScript](https://www.typescriptlang.org) - Type safety
-- [SAP UI5 Web Components](https://sap.github.io/ui5-webcomponents/) - Enterprise UI
-
----
-
-**Version:** 2604.0.0 (April 2026)

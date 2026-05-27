@@ -1,48 +1,38 @@
 /**
  * Custom Vitest reporter that displays a summary table
  */
-import type { Reporter, File } from 'vitest';
+import type { Reporter, TestModule } from 'vitest/node';
 
 export default class SummaryReporter implements Reporter {
-  onFinished(files?: File[]) {
-    if (!files || files.length === 0) {
+  onTestRunEnd(testModules: ReadonlyArray<TestModule>) {
+    if (!testModules || testModules.length === 0) {
       return;
     }
 
     // Group tests by file
     const testsByFile: Record<string, { passed: number; failed: number; skipped: number; total: number }> = {};
 
-    files.forEach((file) => {
-      const fileName = file.name.replace(process.cwd(), '').replace(/^\//, '');
+    for (const testModule of testModules) {
+      const fileName = testModule.moduleId.replace(process.cwd(), '').replace(/^\//, '');
       let passed = 0;
       let failed = 0;
       let skipped = 0;
       let total = 0;
 
-      const collectTests = (tasks: any[]) => {
-        tasks.forEach((task) => {
-          if (task.type === 'test') {
-            total++;
-            if (task.mode === 'skip' || task.mode === 'todo') {
-              skipped++;
-            } else if (task.result?.state === 'pass') {
-              passed++;
-            } else if (task.result?.state === 'fail') {
-              failed++;
-            }
-          }
-          if (task.tasks) {
-            collectTests(task.tasks);
-          }
-        });
-      };
-
-      if (file.tasks) {
-        collectTests(file.tasks);
+      for (const testCase of testModule.children.allTests()) {
+        total++;
+        const state = testCase.result()?.state;
+        if (state === 'skipped' || state === 'pending') {
+          skipped++;
+        } else if (state === 'pass') {
+          passed++;
+        } else if (state === 'fail') {
+          failed++;
+        }
       }
 
       testsByFile[fileName] = { passed, failed, skipped, total };
-    });
+    }
 
     // Calculate totals
     let totalPassed = 0;

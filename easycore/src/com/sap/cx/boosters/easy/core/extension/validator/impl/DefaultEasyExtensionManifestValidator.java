@@ -1,19 +1,19 @@
 package com.sap.cx.boosters.easy.core.extension.validator.impl;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.SpecVersion;
-import com.networknt.schema.ValidationMessage;
+import com.networknt.schema.Error;
+import com.networknt.schema.InputFormat;
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.extension.validator.EasyExtensionManifestValidator;
 import org.apache.commons.collections4.CollectionUtils;
 
 import jakarta.validation.ValidationException;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Set;
+import java.util.List;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNullStandardMessage;
 
@@ -25,13 +25,12 @@ public class DefaultEasyExtensionManifestValidator implements EasyExtensionManif
         if (!easyJSONFilePath.toFile().exists()) {
             throw new ValidationException("Extension manifest 'easy.json' not found at path specified.");
         }
+        SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
+        Schema jsonSchema = registry.getSchema(getClass().getResourceAsStream("/schema/easy-extension-schema.json"), InputFormat.JSON);
 
-        JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V4);
-        JsonSchema jsonSchema = factory.getSchema(getClass().getResourceAsStream("/schema/easy-extension-schema.json"));
-        ObjectMapper mapper = new ObjectMapper();
         try {
-            JsonNode jsonNode = mapper.readTree(easyJSONFilePath.toFile());
-            Set<ValidationMessage> errors = jsonSchema.validate(jsonNode);
+            String content = Files.readString(easyJSONFilePath);
+            List<Error> errors = jsonSchema.validate(content, InputFormat.JSON);
             if (CollectionUtils.isNotEmpty(errors)) {
                 StringBuilder errorMessageBuilder = new StringBuilder("The extension manifest 'easy.json' is not valid. Errors are: ");
                 errors.forEach(errorMessageBuilder::append);
