@@ -1,10 +1,11 @@
 package com.sap.cx.boosters.easy.core.event.service.impl;
 
-import com.networknt.schema.Error;
-import com.networknt.schema.InputFormat;
-import com.networknt.schema.Schema;
-import com.networknt.schema.SchemaRegistry;
-import com.networknt.schema.SpecificationVersion;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.networknt.schema.JsonSchema;
+import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.SpecVersion;
+import com.networknt.schema.ValidationMessage;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.configurer.EasyEventConfigurer;
@@ -24,6 +25,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.util.*;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.*;
@@ -136,19 +138,27 @@ public class DefaultEasyEventService implements EasyEventService {
         return this.createEvent(extension.getRepository(), extension, type, false);
     }
 
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
     private void validateConfiguration(EasyExtensionModel extension) {
         if (StringUtils.isNotEmpty(extension.getConfigurationSchema())) {
             if (StringUtils.isEmpty(extension.getConfiguration())) {
                 throw new IllegalArgumentException("Install configurations are required for this extension");
             } else {
-                SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
-                Schema schema = registry.getSchema(extension.getConfigurationSchema(), InputFormat.JSON);
+                try {
+                    JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
+                    JsonNode schemaNode = OBJECT_MAPPER.readTree(extension.getConfigurationSchema());
+                    JsonSchema schema = factory.getSchema(schemaNode);
 
-                List<Error> validationResult = schema.validate(extension.getConfiguration(), InputFormat.JSON);
+                    JsonNode configurationNode = OBJECT_MAPPER.readTree(extension.getConfiguration());
+                    Set<ValidationMessage> validationResult = schema.validate(configurationNode);
 
-                if (!validationResult.isEmpty()) {
-                    validationResult.stream().map(msg -> String.format("[Validation Error]: %s", msg)).forEach(LOG::error);
-                    throw new IllegalArgumentException("Invalid install configuration. ");
+                    if (!validationResult.isEmpty()) {
+                        validationResult.stream().map(msg -> String.format("[Validation Error]: %s", msg)).forEach(LOG::error);
+                        throw new IllegalArgumentException("Invalid install configuration. ");
+                    }
+                } catch (IOException ex) {
+                    throw new IllegalArgumentException("Failed to parse configuration or schema JSON.", ex);
                 }
             }
         }
