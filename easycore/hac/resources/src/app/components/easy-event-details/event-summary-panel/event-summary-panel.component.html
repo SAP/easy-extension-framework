@@ -9,60 +9,46 @@
   ~ license agreement you entered into with SAP.
   -->
 
-<ui5-panel width="100%" accessible-role="Complementary" [attr.header-text]="'eventSummary.header' | translate" class="full-width">
-  <ui5-table id="easy-event-table">
-    <ui5-table-header-row slot="headerRow">
-      <ui5-table-header-cell></ui5-table-header-cell>
-      <ui5-table-header-cell></ui5-table-header-cell>
-    </ui5-table-header-row>
-    <ui5-table-row>
-      <ui5-table-cell><span><b>{{ 'eventSummary.eventId' | translate }}</b></span></ui5-table-cell>
-      <ui5-table-cell><span>{{ eventData.eventId }}</span></ui5-table-cell>
-    </ui5-table-row>
-    <ui5-table-row>
-      <ui5-table-cell><span><b>{{ 'eventSummary.repository' | translate }}</b></span></ui5-table-cell>
-      <ui5-table-cell><span>{{ eventData.repository }}</span></ui5-table-cell>
-    </ui5-table-row>
-    @if (eventData.repositoryRevision) {
-      <ui5-table-row>
-        <ui5-table-cell><span><b>{{ 'eventSummary.repositoryRevision' | translate }}</b></span></ui5-table-cell>
-        <ui5-table-cell><span>{{ eventData.repositoryRevision }}</span></ui5-table-cell>
-      </ui5-table-row>
-    }
-    <ui5-table-row>
-      <ui5-table-cell><span><b>{{ 'eventSummary.extension' | translate }}</b></span></ui5-table-cell>
-      <ui5-table-cell><span>{{ eventData.extensionId }}</span></ui5-table-cell>
-    </ui5-table-row>
+<ui5-panel accessible-role="Complementary" [attr.header-text]="'eventSummary.header' | translate" fixed>
+
+  <!-- Prominent status banner -->
+  <div class="ev-status-banner">
+    <ui5-tag size="L" [color-scheme]="colorSchemeByStatus[eventData.status]">
+      <ui5-icon [name]="badgeIconByStatus[eventData.status] ?? 'hint'" slot="icon"></ui5-icon>
+      {{ eventData.status }}
+    </ui5-tag>
+    <span class="ev-extension-name">{{ eventData.extensionId }}</span>
     @if (eventData.extensionVersion) {
-      <ui5-table-row>
-        <ui5-table-cell><span><b>{{ 'eventSummary.extensionVersion' | translate }}</b></span></ui5-table-cell>
-        <ui5-table-cell><span>{{ eventData.extensionVersion }}</span></ui5-table-cell>
-      </ui5-table-row>
+      <span class="ev-version-badge">v{{ eventData.extensionVersion }}</span>
     }
-    <ui5-table-row>
-      <ui5-table-cell><span><b>{{ 'eventSummary.typeOfEvent' | translate }}</b></span></ui5-table-cell>
-      <ui5-table-cell><span>{{ eventData.type }}</span></ui5-table-cell>
-    </ui5-table-row>
-    <ui5-table-row>
-      <ui5-table-cell><span><b>{{ 'eventSummary.status' | translate }}</b></span></ui5-table-cell>
-      <ui5-table-cell>
-        <ui5-tag [color-scheme]="colorSchemeByStatus[eventData.status]">
-          <ui5-icon [name]="badgeIconByStatus[eventData.status]" slot="icon"></ui5-icon>
-          {{ eventData.status }}
-        </ui5-tag>
-      </ui5-table-cell>
-    </ui5-table-row>
-    <ui5-table-row>
-      <ui5-table-cell><span><b>{{ 'eventSummary.startTime' | translate }}</b></span></ui5-table-cell>
-      <ui5-table-cell><span>{{ eventData.startedAt }}</span></ui5-table-cell>
-    </ui5-table-row>
-    <ui5-table-row>
-      <ui5-table-cell><span><b>{{ 'eventSummary.endTime' | translate }}</b></span></ui5-table-cell>
-      <ui5-table-cell><span>{{ eventData.finishedAt }}</span></ui5-table-cell>
-    </ui5-table-row>
-    <ui5-table-row>
-      <ui5-table-cell><span><b>{{ 'eventSummary.userId' | translate }}</b></span></ui5-table-cell>
-      <ui5-table-cell><span>{{ eventData.userId }}</span></ui5-table-cell>
-    </ui5-table-row>
-  </ui5-table>
+  </div>
+
+  <!-- Detail grid -->
+  <div class="ev-summary-grid">
+    <span class="ev-label">{{ 'eventSummary.eventId' | translate }}</span>
+    <span class="ev-value ev-mono">{{ eventData.eventId }}</span>
+
+    <span class="ev-label">{{ 'eventSummary.typeOfEvent' | translate }}</span>
+    <span class="ev-value">{{ formatEventType(eventData.type) }}</span>
+
+    <span class="ev-label">{{ 'eventSummary.repository' | translate }}</span>
+    <span class="ev-value">{{ eventData.repository }}</span>
+
+    @if (eventData.repositoryRevision) {
+      <span class="ev-label">{{ 'eventSummary.repositoryRevision' | translate }}</span>
+      <span class="ev-value ev-mono">{{ eventData.repositoryRevision }}</span>
+    }
+
+    <span class="ev-label">{{ 'eventSummary.startTime' | translate }}</span>
+    <span class="ev-value">{{ formatDate(eventData.startedAt) }}</span>
+
+    <span class="ev-label">{{ 'eventSummary.endTime' | translate }}</span>
+    <span class="ev-value">{{ formatDate(eventData.finishedAt) }}</span>
+
+    @if (eventData.userId) {
+      <span class="ev-label">{{ 'eventSummary.userId' | translate }}</span>
+      <span class="ev-value">{{ eventData.userId }}</span>
+    }
+  </div>
+
 </ui5-panel>

@@ -1,0 +1,77 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<div class="ext-tile"
+  [class.ext-tile--installed]="liveExtension.installed && !liveExtension.lastEventStatus"
+  [class.ext-tile--event-success]="liveExtension.lastEventStatus === 'SUCCESS'"
+  [class.ext-tile--event-failed]="liveExtension.lastEventStatus === 'FAILED'"
+  [class.ext-tile--event-warning]="liveExtension.lastEventStatus === 'WARNING'"
+  [class.ext-tile--event-running]="liveExtension.lastEventStatus === 'RUNNING'"
+  (click)="openDetail()" (keydown.enter)="openDetail()" tabindex="0" style="cursor:pointer">
+
+  <!-- TOP-LEFT: orphaned warning -->
+  @if (liveExtension.orphaned) {
+    <ui5-icon name="broken-link" class="ext-tile-badge ext-tile-badge--topleft ext-tile-badge--warning" [title]="'extensionCard.orphanedTitle' | translate"></ui5-icon>
+  }
+
+  <!-- Avatar -->
+  <div class="ext-tile-icon">
+    <img [src]="liveExtension.thumbnail || '/static/img/easy.png'" alt="extension icon"
+         (error)="$any($event.target).src='/static/img/easy.png'" />
+  </div>
+
+  <!-- Name -->
+  <div class="ext-tile-name">{{ liveExtension.name }}</div>
+
+  <!-- Version -->
+  <div class="ext-tile-version">{{ installedVersionLabel }}</div>
+
+  <!-- Progress bar — always rendered; hidden when not RUNNING so card height stays uniform -->
+  <ui5-progress-indicator
+    class="ext-tile-progress"
+    [class.ext-tile-progress--hidden]="!isRunning"
+    [value]="isRunning ? +(liveExtension.progressPercentage ?? 0) : 0"
+    [value-state]="progressStyle"
+  ></ui5-progress-indicator>
+
+  <!-- BOTTOM-LEFT: installation status -->
+  @if (liveExtension.installed) {
+    <ui5-icon
+      name="sys-enter-2"
+      class="ext-tile-badge ext-tile-badge--bottomleft ext-tile-badge--installed"
+      [title]="'extensionCard.installedTitle' | translate"
+    ></ui5-icon>
+  }
+
+  <!-- BOTTOM-RIGHT: last event status indicator -->
+  @if (liveExtension.lastEventStatus && liveExtension.lastEventStatus !== 'RUNNING') {
+    <ui5-icon
+      [name]="eventStatusIcon"
+      class="ext-tile-badge ext-tile-badge--bottomright"
+      [class.ext-tile-badge--event-success]="liveExtension.lastEventStatus === 'SUCCESS'"
+      [class.ext-tile-badge--event-failed]="liveExtension.lastEventStatus === 'FAILED'"
+      [class.ext-tile-badge--event-warning]="liveExtension.lastEventStatus === 'WARNING'"
+      [title]="eventStatusTitle"
+    ></ui5-icon>
+  }
+
+</div>
+
+@if (showDetail) {
+  <app-extension-detail
+    [extension]="liveExtension"
+    [repoCode]="repoCode"
+    [busy]="busy"
+    [open]="showDetail"
+    (close)="closeDetail()"
+    (action)="action.emit($event)"
+  ></app-extension-detail>
+}

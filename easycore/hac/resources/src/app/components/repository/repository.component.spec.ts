@@ -1,0 +1,241 @@
+/*
+ * [y] hybris Platform
+ *
+ * Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+ *
+ * This software is the confidential and proprietary information of SAP
+ * ("Confidential Information"). You shall not disclose such Confidential
+ * Information and shall use it only in accordance with the terms of the
+ * license agreement you entered into with SAP.
+ */
+
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RepositoryComponent } from './repository.component';
+import { EasyExtensionService, EasyInstallerService, InstallerEventType } from '../../services';
+import { ExtensionStoreService } from '../../stores';
+import { createMockExtension, createMockExtensions } from '../../../test-utils';
+
+describe('RepositoryComponent', () => {
+  let component: RepositoryComponent;
+  let fixture: ComponentFixture<RepositoryComponent>;
+  let mockExtService: { getExtensionsForRepository: jest.Mock };
+  let mockInstallerService: {
+    installExtension: jest.Mock;
+    reinstallExtension: jest.Mock;
+    uninstallExtension: jest.Mock;
+  };
+  let store: ExtensionStoreService;
+
+  beforeEach(async () => {
+    mockExtService = { getExtensionsForRepository: jest.fn().mockResolvedValue([]) };
+    mockInstallerService = {
+      installExtension: jest.fn().mockResolvedValue({ eventId: 'evt-1' }),
+      reinstallExtension: jest.fn().mockResolvedValue({ eventId: 'evt-2' }),
+      uninstallExtension: jest.fn().mockResolvedValue({}),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [RepositoryComponent],
+      providers: [
+        { provide: EasyExtensionService, useValue: mockExtService },
+        { provide: EasyInstallerService, useValue: mockInstallerService },
+        ExtensionStoreService,
+      ],
+    }).compileComponents();
+
+    store = TestBed.inject(ExtensionStoreService);
+    fixture = TestBed.createComponent(RepositoryComponent);
+    component = fixture.componentInstance;
+    component.repoCode = 'test-repo';
+  });
+
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should call getExtensionsForRepository on init', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(mockExtService.getExtensionsForRepository).toHaveBeenCalledWith(
+      'test-repo',
+      expect.any(String),
+      expect.any(Headers)
+    );
+  });
+
+  it('should store loaded extensions in ExtensionStoreService', async () => {
+    const exts = createMockExtensions(2, { repoCode: 'test-repo' });
+    mockExtService.getExtensionsForRepository.mockResolvedValue(exts);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(store.extensions).toHaveLength(2);
+  });
+
+  it('filterValueChanged should update the filter without errors', () => {
+    fixture.detectChanges();
+    const input = { value: 'search-term' } as HTMLInputElement;
+    const event = { target: input } as unknown as Event;
+    expect(() => component.filterValueChanged(event)).not.toThrow();
+  });
+
+  describe('performAction', () => {
+    beforeEach(() => {
+      fixture.detectChanges();
+    });
+
+    it('should call installExtension for INSTALL_EXTENSION event type', async () => {
+      const event = new CustomEvent('action', {
+        detail: { extensionId: 'ext-1', eventType: InstallerEventType.INSTALL_EXTENSION },
+      });
+      await component.performAction(event);
+      expect(mockInstallerService.installExtension).toHaveBeenCalledWith(
+        'test-repo', 'ext-1', undefined, expect.any(String), expect.any(Headers)
+      );
+    });
+
+    it('should call reinstallExtension for RELOAD_EXTENSION event type', async () => {
+      const event = new CustomEvent('action', {
+        detail: { extensionId: 'ext-1', eventType: InstallerEventType.RELOAD_EXTENSION },
+      });
+      await component.performAction(event);
+      expect(mockInstallerService.reinstallExtension).toHaveBeenCalledWith(
+        'test-repo', 'ext-1', expect.any(String), expect.any(Headers)
+      );
+    });
+
+    it('should call uninstallExtension for UNINSTALL_EXTENSION event type', async () => {
+      const event = new CustomEvent('action', {
+        detail: { extensionId: 'ext-1', eventType: InstallerEventType.UNINSTALL_EXTENSION },
+      });
+      await component.performAction(event);
+      expect(mockInstallerService.uninstallExtension).toHaveBeenCalledWith(
+        'test-repo', 'ext-1', expect.any(String), expect.any(Headers)
+      );
+    });
+
+    it('should set busy=false after action completes', async () => {
+      const event = new CustomEvent('action', {
+        detail: { extensionId: 'ext-1', eventType: InstallerEventType.UNINSTALL_EXTENSION },
+      });
+      await component.performAction(event);
+      expect(component.busy).toBe(false);
+    });
+  });
+
+  describe('view toggle', () => {
+    beforeEach(() => {
+      fixture.detectChanges();
+    });
+
+    it('should default to grid view', () => {
+      expect(component.viewMode).toBe('grid');
+    });
+
+    it('should switch to grid view', () => {
+      component.viewMode = 'grid';
+      expect(component.viewMode).toBe('grid');
+    });
+
+    it('should switch back to table view from grid', () => {
+      component.viewMode = 'grid';
+      component.viewMode = 'table';
+      expect(component.viewMode).toBe('table');
+    });
+  });
+
+  describe('filterExtensions', () => {
+    beforeEach(() => fixture.detectChanges());
+
+    it('passes all extensions when filter is 3 chars or fewer', () => {
+      const exts = createMockExtensions(3);
+      const input = { value: 'ab' } as HTMLInputElement;
+      component.filterValueChanged({ target: input } as unknown as Event);
+      exts.forEach(e => {
+        expect((component as any).filterExtensions(e, 'ab')).toBe(true);
+      });
+    });
+
+    it('matches by name', () => {
+      const ext = createMockExtension({ name: 'Payment Gateway' });
+      expect((component as any).filterExtensions(ext, 'payment')).toBe(true);
+      expect((component as any).filterExtensions(ext, 'nope12')).toBe(false);
+    });
+
+    it('matches by description', () => {
+      const ext = createMockExtension({ description: 'Real-time analytics' });
+      expect((component as any).filterExtensions(ext, 'real-ti')).toBe(true);
+    });
+
+    it('matches by tag', () => {
+      const ext = createMockExtension({ tags: ['finance', 'currency'] });
+      expect((component as any).filterExtensions(ext, 'financ')).toBe(true);
+    });
+
+    it('matches by author', () => {
+      const ext = createMockExtension({ authors: ['Alice Smith'] });
+      expect((component as any).filterExtensions(ext, 'alice ')).toBe(true);
+    });
+  });
+
+  describe('performAction error handling', () => {
+    beforeEach(() => fixture.detectChanges());
+
+    it('rejects for unknown event type', async () => {
+      const event = new CustomEvent('action', {
+        detail: { extensionId: 'ext-1', eventType: 'UNKNOWN_TYPE' },
+      });
+      await component.performAction(event);
+      expect(component.busy).toBe(false);
+    });
+  });
+
+  describe('global event lock', () => {
+    beforeEach(() => fixture.detectChanges());
+
+    it('should set busy=true when globalEventRunning$ emits true', async () => {
+      const store = TestBed.inject(ExtensionStoreService);
+      store.setExtensions([{ id: 'e1', code: 'e1', name: 'E1', repoCode: 'test-repo', lastEventStatus: 'RUNNING' }], 'test-repo');
+      await fixture.whenStable();
+      expect(component.busy).toBe(true);
+    });
+
+    it('should set busy=false when globalEventRunning$ emits false', async () => {
+      const store = TestBed.inject(ExtensionStoreService);
+      store.setExtensions([{ id: 'e1', code: 'e1', name: 'E1', repoCode: 'test-repo', lastEventStatus: 'RUNNING' }], 'test-repo');
+      await fixture.whenStable();
+      store.setExtensions([{ id: 'e1', code: 'e1', name: 'E1', repoCode: 'test-repo', lastEventStatus: 'SUCCESS' }], 'test-repo');
+      await fixture.whenStable();
+      expect(component.busy).toBe(false);
+    });
+  });
+
+  describe('handleRefreshExtension', () => {
+    beforeEach(() => fixture.detectChanges());
+
+    it('should handle EXTENSION_REFRESH document event without throwing', () => {
+      const event = new CustomEvent('easy-refresh-extension', {
+        detail: { config: { key: 'value' } },
+        bubbles: true,
+      });
+      expect(() => document.dispatchEvent(event)).not.toThrow();
+    });
+  });
+    it('defaults repoValidated to true', () => {
+      expect(component.repoValidated).toBe(true);
+    });
+
+    it('defaults repoUpdateBusy to false', () => {
+      expect(component.repoUpdateBusy).toBe(false);
+    });
+
+    it('emits update event when update output fires', () => {
+      const spy = jest.fn();
+      component.update.subscribe(spy);
+      component.update.emit();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+});

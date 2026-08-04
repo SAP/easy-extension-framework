@@ -38,8 +38,8 @@ export class EasyHacApiService {
    * @param headers - Request headers (should include CSRF token)
    * @returns Promise resolving to the response data
    */
-  async get<T = any>(url: string, headers: Headers): Promise<T> {
-    const response = await fetch(url, { method: 'GET', headers });
+  async get<T = any>(url: string, headers: Headers, signal?: AbortSignal): Promise<T> {
+    const response = await fetch(url, { method: 'GET', headers, signal });
     return this.handleResponse<T>(response);
   }
 

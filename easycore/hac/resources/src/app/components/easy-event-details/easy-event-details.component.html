@@ -12,37 +12,47 @@
 <ui5-dialog
   id="event-details-dialog"
   [open]="isOpen"
-  [attr.header-text]="headerText"
-  [state]="eventState"
+  initial-focus="event-detail-focus-anchor"
   draggable
   resizable
+  style="min-width: min(860px, 95vw); max-height: 90vh"
 >
-  <div id="event-details-section">
+  <ui5-bar slot="header" design="Header">
+    <span slot="startContent" style="font-weight:600; font-size:var(--sapFontHeader5Size)">
+      {{ 'eventSummary.header' | translate }}
+    </span>
+    <ui5-button
+      slot="endContent"
+      icon="decline"
+      icon-only=""
+      design="Emphasized"
+      [tooltip]="'common.close' | translate"
+      (click)="close()"
+    ></ui5-button>
+  </ui5-bar>
+
+  <span id="event-detail-focus-anchor" tabindex="-1" style="position:absolute;width:0;height:0;overflow:hidden"></span>
+
+  <div style="padding: 0.75rem 0; display:flex; flex-direction:column; gap:0.75rem">
     @if (isLoading) {
-      <div>{{ 'eventDetails.loading' | translate }}</div>
+      <div style="display:flex; align-items:center; justify-content:center; padding:2rem; gap:0.75rem">
+        <ui5-busy-indicator active size="Medium"></ui5-busy-indicator>
+        <span style="color:var(--sapContent_LabelColor); font-size:var(--sapFontSize)">{{ 'eventDetails.loading' | translate }}</span>
+      </div>
     } @else if (eventData) {
       <app-event-summary-panel [eventData]="eventData"></app-event-summary-panel>
       <app-cluster-log-panel [clusterLogData]="eventData.clusterLogData"></app-cluster-log-panel>
     } @else {
-      <div>{{ 'eventDetails.error' | translate }}</div>
+      <div style="display:flex; align-items:center; gap:0.5rem; padding:1rem; color:var(--sapNegativeColor)">
+        <ui5-icon name="error"></ui5-icon>
+        <span>{{ 'eventDetails.error' | translate }}</span>
+      </div>
     }
   </div>
 
-  <div slot="footer" class="dialog-footer">
-    <div class="easy-dialog-flex-spacer"></div>
-    <ui5-button
-      role="button"
-      tabindex="0"
-      design="Transparent"
-      id="with-bar-close"
-      slot="endContent"
-      icon="decline"
-      [tooltip]="'eventDetails.closeTooltip' | translate"
-      (click)="close()"
-      (keydown)="onKeydown($event)"
-    >
+  <ui5-bar slot="footer" design="Footer">
+    <ui5-button slot="endContent" design="Emphasized" (click)="close()">
       {{ 'common.close' | translate }}
     </ui5-button>
-  </div>
+  </ui5-bar>
 </ui5-dialog>
-

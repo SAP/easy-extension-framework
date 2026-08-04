@@ -25,13 +25,18 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'common.noData': 'No Data',
   'common.local': 'Local',
 
-  // Repository tabs
+  // Repository polling notifications
+  'repo.pollTimeout': 'Event processing timeout after 10 minutes',
+  'repo.pollComplete': 'Event processing completed. Please refer to logs for more details.',
   'repo.noRepository': 'No repository configured.',
   'repo.configureMessage': 'Please configure an Easy repository that contains valid Easy extensions.',
   'repo.updateTooltip': 'Retrieve latest extension versions from remote repository',
+  'repo.repositories': 'Repositories',
 
-  // Extension search
+  // Extension search and view toggle
   'extension.searchPlaceholder': 'Search an extension...',
+  'extension.tableView': 'List view',
+  'extension.gridView': 'Grid view',
 
   // Extension table headers
   'extensionTable.thumbnail': 'Thumbnail',
@@ -41,14 +46,27 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'extensionTable.actions': 'Actions',
   'extensionTable.status': 'Status',
 
-  // Extension row
+  // Extension card badges
+  'extensionCard.installedTitle': 'Extension is installed',
+  'extensionCard.orphanedTitle': 'Extension is orphaned (not available in this repository version anymore)',
+  'extensionCard.eventStatusTitle': 'Last event status on extension was {status}',
   'extensionRow.orphaned': 'Orphaned',
   'extensionRow.updateLatest': 'Update latest',
   'extensionRow.installVersion': 'Install version {version}@{revision}',
-  'extensionRow.reinstallTooltip': 'Update',
+  'extensionRow.reloadTooltip': 'Reload',
   'extensionRow.uninstallTooltip': 'Uninstall',
 
-  // Install wizard
+  // Extension detail dialog
+  'extensionDetail.description': 'Description',
+  'extensionDetail.availableVersion': 'Available Version',
+  'extensionDetail.installedVersion': 'Installed Version',
+  'extensionDetail.status': 'Status',
+  'extensionDetail.installed': 'Installed',
+  'extensionDetail.notInstalled': 'Not Installed',
+  'extensionDetail.lastEvent': 'Last Event',
+  'extensionDetail.authors': 'Author(s)',
+  'extensionDetail.tags': 'Tags',
+  'extensionDetail.viewEventLogs': 'View Event Logs',
   'wizard.title': 'Wizard',
   'wizard.descriptionStep': 'Description',
   'wizard.configurationStep': 'Configuration',
@@ -90,6 +108,11 @@ export const EN_TRANSLATIONS: Record<string, string> = {
 
   // Task log tabs
   'taskLog.notStarted': 'Task is yet to start processing.',
+
+  // Event type mapping
+  'eventType.INSTALL_EXTENSION': 'Install Easy Extension',
+  'eventType.REINSTALL_EXTENSION': 'Reload Easy Extension',
+  'eventType.UNINSTALL_EXTENSION': 'Uninstall Easy Extension',
 
   // Task name mapping
   'task.GENERIC': 'Generic',

@@ -119,12 +119,12 @@ describe('ExtensionRowComponent', () => {
     });
   });
 
-  describe('handleReinstallClick', () => {
+  describe('handleReloadClick', () => {
     it('should emit action event with RELOAD_EXTENSION type', () => {
       const emitted: CustomEvent[] = [];
       component.action.subscribe((e) => emitted.push(e));
 
-      component.handleReinstallClick();
+      component.handleReloadClick();
 
       expect(emitted[0].detail.eventType).toBe(InstallerEventType.RELOAD_EXTENSION);
     });

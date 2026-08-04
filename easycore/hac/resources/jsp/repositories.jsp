@@ -24,8 +24,8 @@
 <div class="prepend-top span-17 colborder" id="content" data-firstFree="2">
     <button id="toggleSidebarButton">&gt;</button>
     <div class="marginLeft marginBottom">
-        <h2>Repositories</h2>
-        <repo-tabs></repo-tabs>
+        <h2>Easy Extensions Repositories</h2>
+        <easy-hac></easy-hac>
     </div>
 </div>
 <div class="span-6 last" id="sidebar">

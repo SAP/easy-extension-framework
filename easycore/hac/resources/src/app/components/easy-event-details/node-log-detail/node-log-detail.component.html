@@ -9,44 +9,31 @@
   ~ license agreement you entered into with SAP.
   -->
 
-<ui5-table id="easy-local-event-table">
-  <ui5-table-header-row slot="headerRow">
-    <ui5-table-header-cell></ui5-table-header-cell>
-    <ui5-table-header-cell></ui5-table-header-cell>
-  </ui5-table-header-row>
-  <ui5-table-row>
-    <ui5-table-cell><span><b>{{ 'nodeLog.localEventId' | translate }}</b></span></ui5-table-cell>
-    <ui5-table-cell><span>{{ logsByNode.localEventId }}</span></ui5-table-cell>
-  </ui5-table-row>
-  <ui5-table-row>
-    <ui5-table-cell><span><b>{{ 'nodeLog.nodeId' | translate }}</b></span></ui5-table-cell>
-    <ui5-table-cell><span>{{ logsByNode.nodeId }}</span></ui5-table-cell>
-  </ui5-table-row>
-  <ui5-table-row>
-    <ui5-table-cell><span><b>{{ 'nodeLog.nodeType' | translate }}</b></span></ui5-table-cell>
-    <ui5-table-cell><span>{{ logsByNode.nodeType }}</span></ui5-table-cell>
-  </ui5-table-row>
-  <ui5-table-row>
-    <ui5-table-cell><span><b>{{ 'nodeLog.nodeName' | translate }}</b></span></ui5-table-cell>
-    <ui5-table-cell><span>{{ logsByNode.nodeName }}</span></ui5-table-cell>
-  </ui5-table-row>
-  <ui5-table-row>
-    <ui5-table-cell><span><b>{{ 'nodeLog.status' | translate }}</b></span></ui5-table-cell>
-    <ui5-table-cell>
-      <ui5-tag [color-scheme]="colorSchemeByStatus[logsByNode.status]">
-        <ui5-icon [name]="badgeIconByStatus[logsByNode.status]" slot="icon"></ui5-icon>
-        {{ logsByNode.status }}
-      </ui5-tag>
-    </ui5-table-cell>
-  </ui5-table-row>
-  <ui5-table-row>
-    <ui5-table-cell><span><b>{{ 'nodeLog.startTime' | translate }}</b></span></ui5-table-cell>
-    <ui5-table-cell><span>{{ logsByNode.startedAt }}</span></ui5-table-cell>
-  </ui5-table-row>
-  <ui5-table-row>
-    <ui5-table-cell><span><b>{{ 'nodeLog.endTime' | translate }}</b></span></ui5-table-cell>
-    <ui5-table-cell><span>{{ logsByNode.finishedAt }}</span></ui5-table-cell>
-  </ui5-table-row>
-</ui5-table>
+<div class="node-detail-grid">
+  <span class="node-label">{{ 'nodeLog.localEventId' | translate }}</span>
+  <span class="node-value node-mono">{{ logsByNode.localEventId }}</span>
+
+  <span class="node-label">{{ 'nodeLog.nodeId' | translate }}</span>
+  <span class="node-value node-mono">{{ logsByNode.nodeId }}</span>
+
+  @if (logsByNode.nodeName) {
+    <span class="node-label">{{ 'nodeLog.nodeName' | translate }}</span>
+    <span class="node-value">{{ logsByNode.nodeName }}</span>
+  }
+
+  <span class="node-label">{{ 'nodeLog.status' | translate }}</span>
+  <span class="node-value">
+    <ui5-tag [color-scheme]="colorSchemeByStatus[logsByNode.status]">
+      <ui5-icon [name]="badgeIconByStatus[logsByNode.status] ?? 'hint'" slot="icon"></ui5-icon>
+      {{ logsByNode.status }}
+    </ui5-tag>
+  </span>
+
+  <span class="node-label">{{ 'nodeLog.startTime' | translate }}</span>
+  <span class="node-value">{{ formatDate(logsByNode.startedAt) }}</span>
+
+  <span class="node-label">{{ 'nodeLog.endTime' | translate }}</span>
+  <span class="node-value">{{ formatDate(logsByNode.finishedAt) }}</span>
+</div>
 
 <app-task-log-tabs [taskLogs]="logsByNode.taskLogs"></app-task-log-tabs>

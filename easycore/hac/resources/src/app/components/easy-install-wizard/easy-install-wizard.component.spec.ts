@@ -126,7 +126,34 @@ describe('EasyInstallWizardComponent', () => {
     });
   });
 
-  describe('install()', () => {
+  describe('initEditor() via setTimeout', () => {
+    it('does nothing when editor_holder element is absent', () => {
+      jest.useFakeTimers();
+      const event = new CustomEvent('easy-installwizard-open', {
+        detail: { extensionId: 'ext-1', extensions: [{ id: 'ext-1', name: 'Ext', configurationSchema: {} }] },
+      });
+      component.handleOpen(event);
+      expect(() => jest.runAllTimers()).not.toThrow();
+      jest.useRealTimers();
+    });
+
+    it('does not throw when editor_holder is present', () => {
+      jest.useFakeTimers();
+      const holder = document.createElement('div');
+      holder.id = 'editor_holder';
+      document.body.appendChild(holder);
+
+      const event = new CustomEvent('easy-installwizard-open', {
+        detail: { extensionId: 'ext-1', extensions: [{ id: 'ext-1', name: 'Ext', configurationSchema: { type: 'object' } }] },
+      });
+      component.handleOpen(event);
+      // JSONEditor is not available in jsdom — just verify it doesn't crash the component
+      expect(() => jest.runAllTimers()).not.toThrow();
+
+      holder.remove();
+      jest.useRealTimers();
+    });
+  });
     it('should dispatch easy-refresh-extension and close the dialog', () => {
       const dispatchSpy = jest.spyOn(document, 'dispatchEvent');
       component.isOpen = true;

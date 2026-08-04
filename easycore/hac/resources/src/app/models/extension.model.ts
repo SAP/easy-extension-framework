@@ -8,25 +8,17 @@
  * Information and shall use it only in accordance with the terms of the
  * license agreement you entered into with SAP.
  */
+import type { EventStatus } from '../ui/ui.types';
 
-/**
- * Represents a single Easy Extension as returned by the backend API.
- */
 export interface Extension {
   code: string;
   id: string;
   name: string;
   description?: string;
-  version?: {
-    available?: string;
-    installed?: string;
-  };
-  revision?: {
-    available?: string;
-    installed?: string;
-  };
+  version?: { available?: string; installed?: string };
+  revision?: { available?: string; installed?: string };
   installedVersion?: string;
-  lastEventStatus?: string;
+  lastEventStatus?: EventStatus;
   lastEventId?: string;
   progressPercentage?: string;
   thumbnail?: string;
@@ -34,8 +26,8 @@ export interface Extension {
   orphaned?: boolean;
   localRepo?: boolean;
   repoCode?: string;
-  configurationSchema?: any;
+  configurationSchema?: Record<string, unknown> | null;
   tags?: string[];
   authors?: string[];
-  [key: string]: any;
+  [key: string]: unknown;
 }

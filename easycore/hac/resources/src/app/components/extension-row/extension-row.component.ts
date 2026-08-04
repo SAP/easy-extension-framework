@@ -18,24 +18,63 @@ import {
   inject,
 } from '@angular/core';
 import { Extension } from '../../models';
-import { InstallerEventType } from '../../services';
-import { DESIGN_BY_STATUS, PROGRESS_STYLE_BY_STATUS } from '../../ui';
+import { ExtensionActionService, ExtensionDisplayService } from '../../services';
 import { TranslatePipe } from '../../i18n';
-import { TranslationService } from '../../i18n/translation.service';
 import { createLogger } from '../../utils';
-import { AppEvent } from '../../constants';
 
-/**
- * Single extension row in the table.
- * Equivalent of ExtensionRow.svelte.
- */
 @Component({
-  selector: '[appExtensionRow]',
+  selector: 'app-extension-row',
   standalone: true,
   imports: [TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './extension-row.component.html',
+  styles: [`
+    .ext-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--sapList_BorderColor);
+      background: var(--sapList_Background);
+      transition: background 0.1s;
+    }
+    .ext-row:hover {
+      background: var(--sapList_Hover_Background);
+    }
+    .ext-row-thumbnail { flex: 0 0 40px; }
+    .ext-row-name {
+      flex: 0 0 160px;
+      font-weight: 600;
+      font-size: var(--sapFontSize);
+      color: var(--sapTextColor);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .ext-row-name-orphaned { display: flex; align-items: center; gap: 0.25rem; }
+    .ext-row-description {
+      flex: 1;
+      font-size: var(--sapFontSmallSize);
+      color: var(--sapContent_LabelColor);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .ext-row-version {
+      flex: 0 0 120px;
+      font-size: var(--sapFontSmallSize);
+      color: var(--sapContent_LabelColor);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .ext-row-actions { flex: 0 0 auto; min-width: 160px; display: flex; align-items: center; }
+    .ext-row-btn-slot { width: 36px; display: flex; align-items: center; justify-content: center; }
+    .ext-row-btn-slot + .ext-row-btn-slot { margin-left: 0.25rem; }
+    .ext-row-status { flex: 0 0 160px; display: flex; align-items: center; gap: 0.5rem; }
+    .ext-row-progress { flex: 1; }
+    .ext-row-progress--hidden { visibility: hidden; }
+  `],
 })
 export class ExtensionRowComponent {
   @Input() extension!: Extension;
@@ -45,66 +84,23 @@ export class ExtensionRowComponent {
   @Output() readonly action = new EventEmitter<CustomEvent>();
 
   private readonly logger = createLogger('ExtensionRow');
-  private readonly translationService = inject(TranslationService);
+  private readonly display = inject(ExtensionDisplayService);
+  private readonly actions = inject(ExtensionActionService);
 
-  get installTooltip(): string {
-    if (this.extension.installed && this.extension.localRepo) {
-      return this.translationService.translate('extensionRow.updateLatest');
-    }
-    return this.translationService.translate('extensionRow.installVersion', {
-      version: this.extension.version?.available ?? '',
-      revision: this.extension.revision?.available ?? '',
-    });
-  }
+  get installTooltip(): string { return this.display.installTooltip(this.extension); }
+  get installIcon(): string { return this.display.installIcon(this.extension); }
+  get installDesign(): string { return this.display.installDesign(this.extension); }
+  get installedVersionLabel(): string { return this.display.installedVersionLabel(this.extension); }
+  get progressStyle(): string { return this.display.progressStyle(this.extension); }
+  get eventButtonDesign(): string { return this.display.eventButtonDesign(this.extension); }
+  get isRunning(): boolean { return this.display.isRunning(this.extension); }
 
-  get progressStyle(): string {
-    return PROGRESS_STYLE_BY_STATUS[this.extension.lastEventStatus ?? ''] ?? 'Information';
-  }
-
-  get eventButtonDesign(): string {
-    return DESIGN_BY_STATUS[this.extension.lastEventStatus as keyof typeof DESIGN_BY_STATUS] ?? 'Default';
-  }
-
-  handleInstallClick(): void {
-    if (this.extension.configurationSchema) {
-      document.dispatchEvent(
-        new CustomEvent(AppEvent.INSTALL_WIZARD_OPEN, {
-          detail: {
-            extensionId: this.extension.id,
-            extensions: [this.extension],
-            repoCode: this.repoCode,
-            eventType: InstallerEventType.INSTALL_EXTENSION,
-          },
-        })
-      );
-    } else {
-      this.dispatchAction(this.extension.id, InstallerEventType.INSTALL_EXTENSION);
-    }
-  }
-
-  handleReinstallClick(): void {
-    this.dispatchAction(this.extension.id, InstallerEventType.RELOAD_EXTENSION);
-  }
-
-  handleUninstallClick(): void {
-    this.dispatchAction(this.extension.id, InstallerEventType.UNINSTALL_EXTENSION);
-  }
+  handleInstallClick(): void { this.actions.install(this.extension, this.repoCode, this.action); }
+  handleReloadClick(): void { this.actions.reload(this.extension, this.action); }
+  handleUninstallClick(): void { this.actions.uninstall(this.extension, this.action); }
 
   handleEventDetailsClick(): void {
-    this.logger.debug('Dispatching event-details event', {
-      extensionId: this.extension.id,
-      repoCode: this.repoCode,
-    });
-    document.dispatchEvent(
-      new CustomEvent(AppEvent.EVENT_DETAILS_OPEN, {
-        detail: { extensionId: this.extension.id, repoCode: this.repoCode },
-      })
-    );
-  }
-
-  private dispatchAction(extensionId: string, eventType: string, configuration?: any): void {
-    this.action.emit(
-      new CustomEvent('action', { detail: { extensionId, eventType, configuration } })
-    );
+    this.logger.debug('Dispatching event-details event', { extensionId: this.extension.id, repoCode: this.repoCode });
+    this.actions.openEventDetails(this.extension, this.repoCode);
   }
 }

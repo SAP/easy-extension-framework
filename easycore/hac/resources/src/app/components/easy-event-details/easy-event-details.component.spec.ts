@@ -87,10 +87,7 @@ describe('EasyEventDetailsComponent', () => {
       });
       await component.handleOpen(event);
       expect(mockEventService.getEventDetails).toHaveBeenCalledWith(
-        'repo-1',
-        'ext-1',
-        expect.any(String),
-        expect.any(Headers)
+        'repo-1', 'ext-1', expect.any(String), expect.any(Headers)
       );
     });
 
@@ -103,25 +100,13 @@ describe('EasyEventDetailsComponent', () => {
       expect(component.isLoading).toBe(false);
     });
 
-    it('should set headerText from event data', async () => {
-      const event = new CustomEvent('open-easy-event-details', {
-        detail: { repoCode: 'repo-1', extensionId: 'ext-1' },
-      });
-      await component.handleOpen(event);
-      expect(component.headerText).toContain('evt-1');
-      expect(component.headerText).toContain('ext-1');
-    });
-
-    it('should set error state when getEventDetails fails', async () => {
+    it('should clear eventData and stop loading when fetch fails', async () => {
       mockEventService.getEventDetails.mockRejectedValue(new Error('Network error'));
       const event = new CustomEvent('open-easy-event-details', {
         detail: { repoCode: 'repo-1', extensionId: 'ext-1' },
       });
       await component.handleOpen(event);
-
       expect(component.eventData).toBeNull();
-      expect(component.eventState).toBe('Error');
-      expect(component.headerText).toBe('Error');
       expect(component.isLoading).toBe(false);
     });
   });
@@ -131,20 +116,6 @@ describe('EasyEventDetailsComponent', () => {
       component.isOpen = true;
       component.close();
       expect(component.isOpen).toBe(false);
-    });
-  });
-
-  describe('onKeydown()', () => {
-    it('should close the dialog on Enter key', () => {
-      component.isOpen = true;
-      component.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
-      expect(component.isOpen).toBe(false);
-    });
-
-    it('should not close on other keys', () => {
-      component.isOpen = true;
-      component.onKeydown(new KeyboardEvent('keydown', { key: 'Escape' }));
-      expect(component.isOpen).toBe(true);
     });
   });
 });

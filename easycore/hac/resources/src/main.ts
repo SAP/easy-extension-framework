@@ -50,14 +50,19 @@ import '@ui5/webcomponents-icons/dist/search.js';
 import '@ui5/webcomponents-icons/dist/hint.js';
 import '@ui5/webcomponents-icons/dist/save.js';
 import '@ui5/webcomponents-icons/dist/activities.js';
+import '@ui5/webcomponents-icons/dist/warning.js';
+import '@ui5/webcomponents-icons/dist/broken-link.js';
+import '@ui5/webcomponents-icons/dist/sys-enter-2.js';
+import '@ui5/webcomponents-icons/dist/error.js';
+import '@ui5/webcomponents-icons/dist/alert.js';
+import '@ui5/webcomponents-icons/dist/table-view.js';
+import '@ui5/webcomponents-icons/dist/grid.js';
+import '@ui5/webcomponents-icons/dist/list.js';
+import '@ui5/webcomponents-icons/dist/upload.js';
 
 // Angular components
 import {
   EasyHacComponent,
-  RepoTabsComponent,
-  RepoExtComponent,
-  EasyInstallWizardComponent,
-  EasyEventDetailsComponent,
 } from './app/components';
 
 (async () => {
@@ -67,8 +72,4 @@ import {
 
   // Register Angular components as Web Components (Custom Elements)
   customElements.define('easy-hac', createCustomElement(EasyHacComponent, { injector: app.injector }));
-  customElements.define('repo-tabs', createCustomElement(RepoTabsComponent, { injector: app.injector }));
-  customElements.define('repo-ext', createCustomElement(RepoExtComponent, { injector: app.injector }));
-  customElements.define('easy-installwizard', createCustomElement(EasyInstallWizardComponent, { injector: app.injector }));
-  customElements.define('easy-event-details', createCustomElement(EasyEventDetailsComponent, { injector: app.injector }));
 })();

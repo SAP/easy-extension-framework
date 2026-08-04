@@ -29,11 +29,11 @@ export class EasyInstallerService extends BaseService {
   /**
    * Create installer request payload
    */
-  private createRequest(eventType: string, repository: string, extension?: string, configuration?: any): string {
-    const payload: any = { eventType, repository };
-    if (extension) payload.extension = extension;
-    if (configuration) payload.configuration = configuration;
-    if (eventType === InstallerEventType.UPDATE_REPOSITORY) payload.async = false;
+  private createRequest(eventType: string, repository: string, extension?: string, configuration?: Record<string, unknown>): string {
+    const payload: Record<string, unknown> = { eventType, repository };
+    if (extension) payload['extension'] = extension;
+    if (configuration) payload['configuration'] = configuration;
+    if (eventType === InstallerEventType.UPDATE_REPOSITORY) payload['async'] = false;
     return JSON.stringify(payload);
   }
 
@@ -48,7 +48,7 @@ export class EasyInstallerService extends BaseService {
   /**
    * Install an extension
    */
-  installExtension(repository: string, extension: string, configuration: any, context: string, headers: Headers) {
+  installExtension(repository: string, extension: string, configuration: Record<string, unknown> | undefined, context: string, headers: Headers) {
     const requestEntity = this.createRequest(InstallerEventType.INSTALL_EXTENSION, repository, extension, configuration);
     return this.easyHacApiService.postEntity(this.getUrl(context), headers, requestEntity);
   }

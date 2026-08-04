@@ -20,30 +20,45 @@ import {
 import { EasyEventService } from '../../services';
 import { getCSRFHeaders, getContextPath, handleApiError, createLogger } from '../../utils';
 import { AppEvent } from '../../constants';
+import { TranslatePipe } from '../../i18n';
+import { COLOR_SCHEME_BY_STATUS, BADGE_ICON_BY_STATUS } from '../../ui';
 import { EventSummaryPanelComponent } from './event-summary-panel/event-summary-panel.component';
 import { ClusterLogPanelComponent } from './cluster-log-panel/cluster-log-panel.component';
-import { TranslatePipe } from '../../i18n';
 
-/**
- * Event details dialog component.
- * Registered as the <easy-event-details> custom element.
- *
- * Listens for the `open-easy-event-details` document event to open the dialog.
- */
 @Component({
   selector: 'app-easy-event-details',
   standalone: true,
-  imports: [EventSummaryPanelComponent, ClusterLogPanelComponent, TranslatePipe],
+  imports: [TranslatePipe, EventSummaryPanelComponent, ClusterLogPanelComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './easy-event-details.component.html',
+  styles: [`
+    .event-detail-grid {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 0.4rem 1rem;
+      align-items: baseline;
+    }
+    .event-detail-label {
+      font-weight: 600;
+      font-size: var(--sapFontSmallSize);
+      color: var(--sapContent_LabelColor);
+    }
+    .event-detail-value {
+      font-size: var(--sapFontSize);
+      color: var(--sapTextColor);
+      word-break: break-word;
+    }
+  `],
 })
 export class EasyEventDetailsComponent implements OnInit, OnDestroy {
   isOpen = false;
   isLoading = false;
-  headerText = '';
-  eventState = 'Information';
   eventData: any = null;
+
+  readonly colorSchemeByStatus = COLOR_SCHEME_BY_STATUS;
+  readonly badgeIconByStatus = BADGE_ICON_BY_STATUS;
+  readonly objectKeys = Object.keys;
 
   private readonly easyEventService = inject(EasyEventService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -76,12 +91,8 @@ export class EasyEventDetailsComponent implements OnInit, OnDestroy {
       );
       this.logger.debug('Event data received:', data);
       this.eventData = data;
-      this.headerText = `Logs for latest event ('${data.eventId}') on Easy extension '${data.extensionId}'`;
-      this.eventState = 'Information';
     } catch (error: any) {
       this.eventData = null;
-      this.headerText = 'Error';
-      this.eventState = 'Error';
       handleApiError(error, 'EasyEventDetails', 'Failed to load event details');
     } finally {
       this.isLoading = false;
@@ -92,9 +103,5 @@ export class EasyEventDetailsComponent implements OnInit, OnDestroy {
   close(): void {
     this.isOpen = false;
     this.cdr.detectChanges();
-  }
-
-  onKeydown(e: KeyboardEvent): void {
-    if (e.key === 'Enter') this.close();
   }
 }

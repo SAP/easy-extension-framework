@@ -11,6 +11,8 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EasyHacComponent } from './easy-hac.component';
+import { RepositoryService, EasyInstallerService } from '../../services';
+import { ExtensionStoreService } from '../../stores';
 
 describe('EasyHacComponent', () => {
   let component: EasyHacComponent;
@@ -19,6 +21,11 @@ describe('EasyHacComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EasyHacComponent],
+      providers: [
+        { provide: RepositoryService, useValue: { getRepositories: jest.fn().mockResolvedValue([]) } },
+        { provide: EasyInstallerService, useValue: { updateRepository: jest.fn().mockResolvedValue({}) } },
+        { provide: ExtensionStoreService, useValue: { setExtensions: jest.fn(), extensions$: { pipe: jest.fn() } } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EasyHacComponent);
@@ -32,11 +39,8 @@ describe('EasyHacComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render the content wrapper with the correct id and class', () => {
+  it('should render the repositories component', () => {
     const el: HTMLElement = fixture.nativeElement;
-    const container = el.querySelector('#content');
-    expect(container).toBeTruthy();
-    expect(container?.classList).toContain('fd-container');
-    expect(container?.classList).toContain('prepend-top');
+    expect(el.querySelector('app-repositories')).toBeTruthy();
   });
 });
