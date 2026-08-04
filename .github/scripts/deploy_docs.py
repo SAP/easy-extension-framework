@@ -2,12 +2,12 @@
 """
 Deploy all configured documentation versions using mike.
 
-For branches that have writerside-docs/ but no docs/ (old Writerside branches),
-the script automatically:
-  1. Copies mkdocs.yml, requirements.txt, hooks.py, and overrides/ from main
-  2. Runs the Writerside-to-MkDocs conversion script
-  3. Deploys with mike
-  4. Cleans up the temporary files
+For every branch:
+  - mkdocs.yml, hooks.py, overrides/, and CSS/JS assets are always sourced
+    from main (via git show/archive) so the build config is consistent.
+
+For Writerside branches (have writerside-docs/ but no docs/):
+  - The Writerside-to-MkDocs conversion script is run before deploying.
 
 Usage (called from GitHub Actions):
     python .github/scripts/deploy_docs.py
@@ -17,21 +17,11 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 
 import yaml
 
 
 MAIN_BRANCH = "main"
-
-# Files/dirs to copy from main into a Writerside branch before building
-MKDOCS_ASSETS = [
-    "mkdocs.yml",
-    "requirements.txt",
-    "hooks.py",
-    "overrides",
-    ".github/scripts/convert_writerside.py",
-]
 
 
 def run(cmd, **kwargs):
@@ -39,62 +29,74 @@ def run(cmd, **kwargs):
     return subprocess.run(cmd, check=True, **kwargs)
 
 
+def extract_from_main(asset, dest):
+    """
+    Extract a single file or directory from main branch into dest path.
+    Returns True on success, False if the asset doesn't exist in main.
+    """
+    try:
+        # Try as a file first
+        os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
+        with open(dest, "wb") as f:
+            subprocess.run(
+                ["git", "show", f"{MAIN_BRANCH}:{asset}"],
+                stdout=f, check=True, stderr=subprocess.DEVNULL
+            )
+        return True
+    except subprocess.CalledProcessError:
+        pass
+
+    try:
+        # Try as a directory via git archive
+        os.makedirs(dest, exist_ok=True)
+        archive = subprocess.run(
+            ["git", "archive", f"{MAIN_BRANCH}:{asset}"],
+            capture_output=True, check=True
+        )
+        subprocess.run(["tar", "-x", "-C", dest], input=archive.stdout, check=True)
+        return True
+    except subprocess.CalledProcessError:
+        return False
+
+
+def restore_build_assets():
+    """
+    Always pull the canonical build config from main so every branch
+    builds with the same mkdocs.yml, overrides/, hooks.py, and assets.
+    """
+    assets = {
+        "mkdocs.yml":          "mkdocs.yml",
+        "hooks.py":            "hooks.py",
+        "overrides":           "overrides",
+        "docs/assets/css":     "docs/assets/css",
+        "docs/assets/js":      "docs/assets/js",
+        "docs/versions.json":  "docs/versions.json",
+    }
+    for src, dst in assets.items():
+        # Remove stale copy first
+        if os.path.isfile(dst):
+            os.remove(dst)
+        elif os.path.isdir(dst):
+            shutil.rmtree(dst)
+        ok = extract_from_main(src, dst)
+        if ok:
+            print(f"  ✓ Restored {dst} from main")
+        else:
+            print(f"  - {src} not found in main, skipping")
+
+
+def cleanup_build_assets():
+    """Remove files that were injected from main."""
+    for path in ["mkdocs.yml", "hooks.py", "overrides", "docs"]:
+        if os.path.isfile(path):
+            os.remove(path)
+        elif os.path.isdir(path):
+            shutil.rmtree(path)
+
+
 def is_writerside_branch():
     """True if the current checkout has writerside-docs/ but no docs/."""
-    return (
-        os.path.isdir("writerside-docs")
-        and not os.path.isdir("docs")
-    )
-
-
-def stash_from_main(tmpdir):
-    """
-    Copy MkDocs assets from main branch into tmpdir, then back into the
-    working tree so the build can use them.
-    """
-    # Fetch the files from main without switching branch
-    for asset in MKDOCS_ASSETS:
-        dest = os.path.join(tmpdir, asset)
-        os.makedirs(os.path.dirname(dest) if os.path.dirname(dest) else tmpdir, exist_ok=True)
-        try:
-            run(["git", "show", f"{MAIN_BRANCH}:{asset}"],
-                stdout=open(dest, "wb"))
-        except subprocess.CalledProcessError:
-            # Directory — use git archive to extract it
-            os.makedirs(dest, exist_ok=True)
-            run(["git", "archive", f"{MAIN_BRANCH}:{asset}"],
-                stdout=subprocess.PIPE)
-            archive = subprocess.run(
-                ["git", "archive", f"{MAIN_BRANCH}:{asset}"],
-                capture_output=True, check=True
-            )
-            tar = subprocess.run(
-                ["tar", "-x", "-C", dest],
-                input=archive.stdout, check=True
-            )
-
-    # Copy into working tree
-    for asset in MKDOCS_ASSETS:
-        src = os.path.join(tmpdir, asset)
-        if os.path.isfile(src):
-            os.makedirs(os.path.dirname(asset) if os.path.dirname(asset) else ".", exist_ok=True)
-            shutil.copy2(src, asset)
-        elif os.path.isdir(src):
-            if os.path.exists(asset):
-                shutil.rmtree(asset)
-            shutil.copytree(src, asset)
-
-
-def cleanup_mkdocs_assets():
-    """Remove temporarily copied files from the working tree."""
-    for asset in MKDOCS_ASSETS:
-        if os.path.isfile(asset):
-            os.remove(asset)
-        elif os.path.isdir(asset):
-            shutil.rmtree(asset)
-    # Also remove generated docs/ from conversion
-    if os.path.isdir("docs"):
-        shutil.rmtree("docs")
+    return os.path.isdir("writerside-docs") and not os.path.isdir("docs")
 
 
 def convert_writerside():
@@ -103,7 +105,7 @@ def convert_writerside():
 
 
 def main():
-    # Read version config from main branch (we may be on a different branch)
+    # Read version config always from main
     config_raw = subprocess.run(
         ["git", "show", f"{MAIN_BRANCH}:.docs-versions.yml"],
         capture_output=True, text=True, check=True
@@ -129,22 +131,20 @@ def main():
 
         run(["git", "checkout", branch])
 
-        converted = False
-        if is_writerside_branch():
-            print(f"  → Writerside branch detected, running conversion...")
-            with tempfile.TemporaryDirectory() as tmpdir:
-                stash_from_main(tmpdir)
-            convert_writerside()
-            converted = True
+        # Always restore canonical build config from main
+        print("  → Restoring build assets from main...")
+        restore_build_assets()
 
-        # Build and deploy with mike
+        if is_writerside_branch():
+            print("  → Writerside branch detected, running conversion...")
+            convert_writerside()
+
         deploy_cmd = ["mike", "deploy", "--push", "--update-aliases", version] + aliases
         run(deploy_cmd)
-
         run(["mike", "retitle", "--push", version, title])
 
-        if converted:
-            cleanup_mkdocs_assets()
+        # Clean up injected files so git status is clean for next checkout
+        cleanup_build_assets()
 
         if "latest" in aliases:
             default_alias = "latest"
