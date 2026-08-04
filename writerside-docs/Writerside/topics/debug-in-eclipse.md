@@ -1,3 +1,0 @@
-# Eclipse
-
-Start typing here...

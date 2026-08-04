@@ -9,14 +9,12 @@
  * license agreement you entered into with SAP.
  */
 import { Component, ViewEncapsulation, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { RepositoriesComponent } from '../repositories/repositories.component';
 
-/**
- * Top-level wrapper component. Registered as the <easy-hac> custom element.
- * Equivalent of EasyHac.svelte with customElement="easy-hac".
- */
 @Component({
   selector: 'app-easy-hac',
   standalone: true,
+  imports: [RepositoriesComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './easy-hac.component.html',

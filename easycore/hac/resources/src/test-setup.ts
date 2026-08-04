@@ -31,3 +31,11 @@ document.body.appendChild(contextPathDiv);
 
 // Silence console.debug noise in test output
 jest.spyOn(console, 'debug').mockImplementation(() => {});
+
+// ResizeObserver is not implemented in jsdom; provide a no-op stub so
+// components that use it (ExtensionListComponent, ExtensionGridComponent)
+// can be instantiated in tests without crashing.
+(globalThis as any).ResizeObserver = class ResizeObserver {
+  observe()    { /* no-op */ }
+  disconnect() { /* no-op */ }
+};

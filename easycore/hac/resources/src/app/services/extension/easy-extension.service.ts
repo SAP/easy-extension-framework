@@ -23,8 +23,8 @@ export class EasyExtensionService extends BaseService {
    * @param headers - Request headers with CSRF token
    * @returns Promise resolving to the list of extensions
    */
-  getExtensionsForRepository(repositoryCode: string, context: string, headers: Headers) {
+  getExtensionsForRepository(repositoryCode: string, context: string, headers: Headers, signal?: AbortSignal) {
     const url = `${context}/easyhac/repositories/${repositoryCode}/extensions`;
-    return this.easyHacApiService.get(url, headers);
+    return this.easyHacApiService.get(url, headers, signal);
   }
 }

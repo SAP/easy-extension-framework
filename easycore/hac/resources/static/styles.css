@@ -1,12 +1,1 @@
-/*
- * [y] hybris Platform
- *
- * Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
- *
- * This software is the confidential and proprietary information of SAP
- * ("Confidential Information"). You shall not disclose such Confidential
- * Information and shall use it only in accordance with the terms of the
- * license agreement you entered into with SAP.
- */
-
 :root{--sapGroup_ContentBackground: #ededed}:root{--sapFontFamily: -apple-system, blinkmacsystemfont, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;--sapFontHeaderFamily: -apple-system, blinkmacsystemfont, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif}.easy-buttons-margin{margin:3px}#with-bar-dialog::part(header),#with-bar-dialog::part(footer){padding-inline:0}.easy-button-spacing{margin-right:10px}.easy-progress-indicator{width:70px;margin-right:10px}.easy-status-button{height:20px}.easy-dialog-flex-spacer{flex:1}.easy-dialog-medium{height:50%;width:50%}.easy-wizard-section{padding-top:10px}.easy-wizard-field{padding-top:5px}.easy-wizard-actions{padding-top:15px}

@@ -9,109 +9,141 @@
   ~ license agreement you entered into with SAP.
   -->
 
-<ui5-table-cell>
-    <ui5-avatar shape="Square">
-      <img [src]="extension.thumbnail" alt="extension icon" />
+<div class="ext-row">
+
+  <!-- Thumbnail -->
+  <div class="ext-row-thumbnail">
+    <ui5-avatar shape="Square" size="S">
+      <img [src]="extension.thumbnail || '/static/img/easy.png'" alt="extension icon"
+           (error)="$any($event.target).src='/static/img/easy.png'" />
     </ui5-avatar>
-  </ui5-table-cell>
+  </div>
 
-  <ui5-table-cell>
-    <ui5-label>{{ extension.name }}</ui5-label>
-    @if (extension.orphaned) {
-      <ui5-tag design="Critical">{{ 'extensionRow.orphaned' | translate }}</ui5-tag>
-    }
-  </ui5-table-cell>
-
-  <ui5-table-cell>
-    <ui5-label>{{ extension.description }}</ui5-label>
-  </ui5-table-cell>
-
-  <ui5-table-cell>
-    <ui5-label>
-      @if (extension.localRepo) {
-        {{ 'common.local' | translate }}
-      } @else if (extension.installed) {
-        {{ extension.version?.installed }}&#64;{{ extension.revision?.installed }}
-      } @else {
-        -
+  <!-- Name + orphaned badge -->
+  <div class="ext-row-name">
+    <span class="ext-row-name-orphaned">
+      {{ extension.name }}
+      @if (extension.orphaned) {
+        <ui5-icon name="broken-link" title="Orphaned" style="color:var(--sapCriticalColor);font-size:14px"></ui5-icon>
       }
-    </ui5-label>
-  </ui5-table-cell>
+    </span>
+  </div>
 
-  <ui5-table-cell>
-    <ui5-busy-indicator id="busy-container" [active]="busy" size="Large">
-      <!-- Install / Update button -->
-      <ui5-button
-        role="button"
-        tabindex="0"
-        [icon]="extension.installed && extension.localRepo ? 'synchronize' : 'add'"
-        class="easy-buttons-margin easy-button-spacing"
-        [tooltip]="installTooltip"
-        [disabled]="extension.orphaned === true || (!extension.localRepo && extension.revision?.installed === extension.revision?.available)"
-        [design]="extension.installed ? 'Emphasized' : 'Positive'"
-        accessible-name-ref="lblInstall"
-        (click)="handleInstallClick()"
-        (keydown)="$event.key === 'Enter' && handleInstallClick()"
-      ></ui5-button>
+  <!-- Description -->
+  <div class="ext-row-description">{{ extension.description }}</div>
 
-      <!-- Reinstall button (non-local repos only) -->
-      @if (!extension.localRepo) {
-        <ui5-button
-          role="button"
-          tabindex="0"
-          icon="synchronize"
-          class="easy-buttons-margin easy-button-spacing"
-          [tooltip]="'extensionRow.reinstallTooltip' | translate"
-          [disabled]="!extension.installed"
-          design="Emphasized"
-          accessible-name-ref="lblRedeploy"
-          (click)="handleReinstallClick()"
-          (keydown)="$event.key === 'Enter' && handleReinstallClick()"
-        ></ui5-button>
-      }
+  <!-- Installed version -->
+  <div class="ext-row-version">{{ installedVersionLabel }}</div>
 
-      <!-- Uninstall button -->
-      <ui5-button
-        role="button"
-        tabindex="0"
-        icon="delete"
-        class="easy-buttons-margin easy-button-spacing"
-        [tooltip]="'extensionRow.uninstallTooltip' | translate"
-        design="Negative"
-        [disabled]="!extension.installed"
-        accessible-name-ref="lblUninstall"
-        (click)="handleUninstallClick()"
-        (keydown)="$event.key === 'Enter' && handleUninstallClick()"
-      ></ui5-button>
+  <!-- Actions -->
+  <div class="ext-row-actions">
+    <ui5-busy-indicator [active]="busy" size="Small">
+      <div style="display:flex; align-items:center">
+
+        @if (extension.localRepo) {
+          <!-- Local repo: Install (when not installed) OR Reload (when installed) -->
+          <div class="ext-row-btn-slot">
+            @if (!extension.installed) {
+              <ui5-button
+                icon="download"
+                icon-only=""
+                [tooltip]="installTooltip"
+                [disabled]="extension.orphaned === true"
+                design="Positive"
+                (click)="handleInstallClick()"
+                (keydown)="$event.key === 'Enter' && handleInstallClick()"
+              ></ui5-button>
+            } @else {
+              <ui5-button
+                icon="synchronize"
+                icon-only=""
+                [tooltip]="'extensionRow.reloadTooltip' | translate"
+                design="Emphasized"
+                (click)="handleReloadClick()"
+                (keydown)="$event.key === 'Enter' && handleReloadClick()"
+              ></ui5-button>
+            }
+          </div>
+
+          <!-- Local repo: Uninstall -->
+          <div class="ext-row-btn-slot">
+            <ui5-button
+              icon="delete"
+              icon-only=""
+              [tooltip]="'extensionRow.uninstallTooltip' | translate"
+              design="Negative"
+              [disabled]="!extension.installed"
+              (click)="handleUninstallClick()"
+              (keydown)="$event.key === 'Enter' && handleUninstallClick()"
+            ></ui5-button>
+          </div>
+
+        } @else {
+          <!-- Remote repo: Install/Update, Reload, Uninstall -->
+          <div class="ext-row-btn-slot">
+            <ui5-button
+              [icon]="installIcon"
+              icon-only=""
+              [tooltip]="installTooltip"
+              [disabled]="extension.orphaned === true || (!!extension.installed && extension.revision?.installed === extension.revision?.available)"
+              [design]="installDesign"
+              (click)="handleInstallClick()"
+              (keydown)="$event.key === 'Enter' && handleInstallClick()"
+            ></ui5-button>
+          </div>
+
+          <div class="ext-row-btn-slot">
+            <ui5-button
+              icon="synchronize"
+              icon-only=""
+              [tooltip]="'extensionRow.reloadTooltip' | translate"
+              design="Emphasized"
+              [disabled]="!extension.installed"
+              (click)="handleReloadClick()"
+              (keydown)="$event.key === 'Enter' && handleReloadClick()"
+            ></ui5-button>
+          </div>
+
+          <div class="ext-row-btn-slot">
+            <ui5-button
+              icon="delete"
+              icon-only=""
+              [tooltip]="'extensionRow.uninstallTooltip' | translate"
+              design="Negative"
+              [disabled]="!extension.installed"
+              (click)="handleUninstallClick()"
+              (keydown)="$event.key === 'Enter' && handleUninstallClick()"
+            ></ui5-button>
+          </div>
+        }
+
+        <!-- Event log button — always last, only shown when a last event exists -->
+        @if (extension.lastEventStatus) {
+          <div class="ext-row-btn-slot">
+            <ui5-button
+              icon="activities"
+              icon-only=""
+              [id]="'ext-row-status-btn-' + repoCode + '-' + extension.id"
+              [design]="eventButtonDesign"
+              [tooltip]="extension.lastEventStatus + '. Click for details.'"
+              (click)="handleEventDetailsClick()"
+              (keydown)="$event.key === 'Enter' && handleEventDetailsClick()"
+            ></ui5-button>
+          </div>
+        }
+
+      </div>
     </ui5-busy-indicator>
-  </ui5-table-cell>
+  </div>
 
-  <ui5-table-cell>
-    @if (extension.lastEventStatus) {
-      <ui5-progress-indicator
-        [id]="'extension-progress-indicator-' + repoCode + '-' + extension.id"
-        [value]="+(extension.progressPercentage ?? 0)"
-        class="easy-progress-indicator"
-        [value-state]="progressStyle"
-      ></ui5-progress-indicator>
-    }
-  </ui5-table-cell>
+  <!-- Status: progress bar only -->
+  <div class="ext-row-status">
+    <ui5-progress-indicator
+      class="ext-row-progress"
+      [class.ext-row-progress--hidden]="!isRunning"
+      [value]="isRunning ? +(extension.progressPercentage ?? 0) : 0"
+      [value-state]="progressStyle"
+    ></ui5-progress-indicator>
+  </div>
 
-  <ui5-table-cell>
-    @if (extension.lastEventStatus) {
-      <ui5-button
-        role="button"
-        tabindex="0"
-        [id]="'extension-status-button-' + repoCode + '-' + extension.id"
-        icon="search"
-        class="easy-buttons-margin easy-status-button"
-        [tooltip]="extension.lastEventStatus + '. Click for details.'"
-        [design]="eventButtonDesign"
-        icon-only=""
-        accessible-name-ref="lblEventLogs"
-        (click)="handleEventDetailsClick()"
-        (keydown)="$event.key === 'Enter' && handleEventDetailsClick()"
-      ></ui5-button>
-    }
-  </ui5-table-cell>
-
+</div>

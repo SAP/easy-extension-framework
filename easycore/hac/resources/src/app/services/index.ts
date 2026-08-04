@@ -14,4 +14,7 @@ export { EasyEventService } from './event';
 export { EasyExtensionService } from './extension';
 export { EasyInstallerService, InstallerEventType, InstallerEventTypeTextMapping } from './installer';
 export type { InstallerEventTypeValue } from './installer';
+export { ExtensionActionService } from './extension-action.service';
+export { ExtensionDisplayService } from './extension-display.service';
+export { RunningEventPollerService } from './running-event-poller.service';
 export { RepositoryService } from './repository';

@@ -1,3 +1,0 @@
-# IntelliJ IDEA
-
-Start typing here...

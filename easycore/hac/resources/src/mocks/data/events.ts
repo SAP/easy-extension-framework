@@ -132,8 +132,66 @@ export const runningEvent = {
   },
 };
 
-export const mockEvents: Record<string, any> = {
+export const warningEvent = {
+  eventId: 'event-warning-001',
+  extensionId: 'flexiblesearch',
+  repository: 'local',
+  repositoryRevision: 'new456xyz',
+  extensionVersion: '3.0.0',
+  type: 'INSTALL_EXTENSION',
+  status: 'WARNING',
+  startedAt: '2026-04-16T13:00:00Z',
+  finishedAt: '2026-04-16T13:03:00Z',
+  userId: 'admin',
+  masterNodeId: 'node-1',
+  masterNodeType: 'ADMIN',
+  clusterLogData: {
+    ADMIN: [
+      {
+        localEventId: 'local-event-004',
+        nodeId: 'node-1',
+        nodeType: 'ADMIN',
+        nodeName: 'admin-node-1',
+        status: 'WARNING',
+        startedAt: '2026-04-16T13:00:00Z',
+        finishedAt: '2026-04-16T13:03:00Z',
+        taskLogs: {
+          VALIDATION: {
+            status: 'WARNING',
+            duration: '2.1s',
+            logs: ['Validating extension...', 'WARN: Deprecated API usage detected', 'Validation completed with warnings'],
+          },
+          EXTENSIONCOPY: {
+            status: 'SUCCESS',
+            duration: '1.8s',
+            logs: ['Copying extension files...', 'Files copied successfully'],
+          },
+        },
+      },
+    ],
+  },
+};
+
+export const createdEvent = {
+  eventId: 'event-created-001',
+  extensionId: 'created-ext',
+  repository: 'local',
+  repositoryRevision: 'cr123',
+  extensionVersion: '1.0.0',
+  type: 'INSTALL_EXTENSION',
+  status: 'CREATED',
+  startedAt: '2026-04-16T14:00:00Z',
+  finishedAt: null,
+  userId: 'admin',
+  masterNodeId: 'node-1',
+  masterNodeType: 'ADMIN',
+  clusterLogData: null,
+};
+
+export const mockEvents: Record<string, unknown> = {
   'event-success-001': successEvent,
   'event-running-001': runningEvent,
   'event-failed-001': failedEvent,
+  'event-warning-001': warningEvent,
+  'event-created-001': createdEvent,
 };

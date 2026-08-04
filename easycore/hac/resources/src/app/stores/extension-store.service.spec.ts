@@ -79,8 +79,8 @@ describe('ExtensionStoreService', () => {
   });
 
   describe('updateExtension', () => {
-    it('should update a specific extension by code', () => {
-      const ext = createMockExtension({ code: 'ext-1', repoCode: 'repo' });
+    it('should update a specific extension by id', () => {
+      const ext = createMockExtension({ id: 'ext-1', code: 'ext-1', repoCode: 'repo' });
       service.setExtensions([ext], 'repo');
 
       service.updateExtension('ext-1', { lastEventStatus: 'SUCCESS' });

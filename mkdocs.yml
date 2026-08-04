@@ -1,0 +1,176 @@
+site_name: Easy Extension Framework
+site_url: https://sap.github.io/easy-extension-framework/
+repo_url: https://github.com/SAP/easy-extension-framework
+repo_name: SAP/easy-extension-framework
+docs_dir: docs
+copyright: Copyright &copy; 2022&ndash;<span id="copyright-year"></span> SAP SE or an SAP affiliate company. All rights reserved.
+
+hooks:
+  - hooks.py
+
+theme:
+  name: material
+  custom_dir: overrides
+  logo: assets/images/easy-logo.png
+  favicon: assets/images/favicon.ico
+  palette:
+    - scheme: default
+      primary: blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: black
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.indexes
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.path
+    - navigation.footer
+    - toc.integrate
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.keys
+  - attr_list
+  - md_in_html
+  - tables
+  - def_list
+  - footnotes
+  - abbr
+  - toc:
+      permalink: true
+
+extra:
+  version:
+    provider: mike
+    default: latest
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/SAP/easy-extension-framework
+      name: SAP/easy-extension-framework on GitHub
+    - icon: octicons/issue-opened-16
+      link: https://github.com/SAP/easy-extension-framework/issues
+      name: Report an issue
+  generator: false
+
+extra_javascript:
+  - assets/js/copyright.js
+
+extra_css:
+  - assets/css/extra.css
+
+plugins:
+  - search
+  - minify:
+      minify_html: true
+
+nav:
+  - Overview: index.md
+  - Release Information:
+      - release-information.md
+      - technical-changes-in-current-release.md
+      - compatibility.md
+      - upgrading.md
+      - known-issues.md
+  - Frequently Asked Questions: frequently-asked-questions.md
+  - Getting Started:
+      - getting-started/index.md
+      - getting-started/commerce-installation.md
+      - getting-started/setting-admin-password-with-a-recipe.md
+      - getting-started/using-easy-installer-recipe.md
+      - getting-started/install-for-existing-setup.md
+  - Developer Guide:
+      - developer-guide/index.md
+      - developer-guide/easy-gradle-plugin.md
+      - IDE Setup and Debugging:
+          - developer-guide/ide-setup/index.md
+          - Eclipse:
+              - developer-guide/ide-setup/eclipse/index.md
+              - developer-guide/ide-setup/eclipse/debug-in-eclipse.md
+          - IntelliJ IDEA:
+              - developer-guide/ide-setup/intellij-idea/index.md
+              - developer-guide/ide-setup/intellij-idea/debug-in-intellij-idea.md
+      - developer-guide/remote-debugging.md
+  - Building Blocks:
+      - building-blocks/index.md
+      - Easy Core:
+          - building-blocks/easy-core/index.md
+          - building-blocks/easy-core/easy-groovy-dsl.md
+          - Easy Repository:
+              - building-blocks/easy-core/easy-repository/index.md
+              - building-blocks/easy-core/easy-repository/updating-an-easy-repository-from-hac.md
+              - building-blocks/easy-core/easy-repository/securing-the-repository-configurations.md
+              - building-blocks/easy-core/easy-repository/configuring-an-easy-repository-using-impex-import.md
+              - building-blocks/easy-core/easy-repository/configuring-an-easy-repository-in-backoffice.md
+              - updating-the-repository.md
+          - Easy Extension:
+              - building-blocks/easy-core/easy-extension/index.md
+              - installing-an-easy-extension.md
+              - reloading-an-easy-extension.md
+              - uninstalling-an-easy-extension.md
+              - building-blocks/easy-core/easy-extension/easy-extension-tasks.md
+              - building-blocks/easy-core/easy-extension/installation-tasks.md
+              - building-blocks/easy-core/easy-extension/reload-tasks.md
+              - building-blocks/easy-core/easy-extension/uninstallation-tasks.md
+          - Easy Installer:
+              - building-blocks/easy-core/easy-installer/index.md
+              - building-blocks/easy-core/easy-installer/easy-installation-wizard.md
+          - Easy Events:
+              - building-blocks/easy-core/easy-events/index.md
+              - building-blocks/easy-core/easy-events/type-of-easy-events.md
+              - building-blocks/easy-core/easy-events/validation-of-easy-event.md
+          - building-blocks/easy-core/easy-cron-job.md
+          - easy-logger.md
+      - Easy REST:
+          - building-blocks/easy-rest/index.md
+          - building-blocks/easy-rest/Extending-an-Existing-OCC-Service.md
+          - building-blocks/easy-rest/easy-rest-occ.md
+      - Easy Type:
+          - building-blocks/easy-type/index.md
+          - building-blocks/easy-type/easy-collection-types.md
+          - building-blocks/easy-type/easy-enumerations.md
+          - building-blocks/easy-type/easy-map-types.md
+          - building-blocks/easy-type/easy-relations.md
+          - building-blocks/easy-type/easy-item-types.md
+      - building-blocks/easy-backoffice.md
+  - Performance: performance-test.md
+  - Contributor Guide:
+      - contributor-guide/index.md
+      - contributor-guide/contributing.md
+      - contributor-guide/contributing-using-generative-ai.md
+      - contributor-guide/code-of-conduct.md
+      - contributor-guide/how-to-document.md
+      - contributor-guide/hac-development.md
+      - Repository Provider:
+          - contributor-guide/repository-provider/index.md
+          - contributor-guide/repository-provider/adding-support-for-additional-repository-types.md

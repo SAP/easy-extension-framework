@@ -9,26 +9,30 @@
  * license agreement you entered into with SAP.
  */
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, map, distinctUntilChanged } from 'rxjs';
 import { Extension } from '../models/extension.model';
 import { createLogger } from '../utils';
 
 const logger = createLogger('ExtensionStore');
 
-/**
- * Angular service replacing the Svelte extension store.
- * Uses a BehaviorSubject so all components share the same reactive state.
- */
 @Injectable({ providedIn: 'root' })
 export class ExtensionStoreService {
   private readonly _extensions = new BehaviorSubject<Extension[]>([]);
 
-  /** Observable stream of all extensions across all repositories */
   readonly extensions$ = this._extensions.asObservable();
 
-  /** Snapshot of the current extensions list */
+  /** Emits true when any extension across all repos has a RUNNING event */
+  readonly globalEventRunning$ = this._extensions.pipe(
+    map(exts => exts.some(e => e.lastEventStatus === 'RUNNING')),
+    distinctUntilChanged()
+  );
+
   get extensions(): Extension[] {
     return this._extensions.getValue();
+  }
+
+  get isAnyEventRunning(): boolean {
+    return this._extensions.getValue().some(e => e.lastEventStatus === 'RUNNING');
   }
 
   /**
@@ -52,11 +56,11 @@ export class ExtensionStoreService {
   }
 
   /**
-   * Update a single extension by code.
+   * Update a single extension by id.
    */
-  updateExtension(code: string, updates: Partial<Extension>): void {
+  updateExtension(id: string, updates: Partial<Extension>): void {
     const updated = this._extensions.getValue().map((ext) =>
-      ext.code === code ? { ...ext, ...updates } : ext
+      ext.id === id ? { ...ext, ...updates } : ext
     );
     this._extensions.next(updated);
   }

@@ -1,0 +1,37 @@
+# Documentation versions configuration
+#
+# List each entry you want published. For each:
+#   branch:  the git branch to check out and build
+#   version: the version label shown in the dropdown (must be URL-safe)
+#   title:   the human-readable label shown in the dropdown
+#   aliases: optional list of aliases (e.g. "latest", "stable")
+#
+# The entry with alias "latest" is deployed to the site root as the default.
+# Reorder entries to control dropdown order (top = newest).
+
+versions:
+  - branch: main
+    version: main
+    title: main (dev)
+    aliases: [Draft]
+
+  - branch: v0.5
+    version: v0.5
+    title: v0.5
+    aliases:
+      - latest
+
+  - branch: v0.4
+    version: v0.4
+    title: v0.4
+    aliases: []
+
+  - branch: v0.3
+    version: v0.3
+    title: v0.3
+    aliases: []
+
+  - branch: v0.2
+    version: v0.2
+    title: v0.2
+    aliases: []

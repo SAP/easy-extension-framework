@@ -54,3 +54,7 @@ hybris/temp
 docs/_config.yml
 writerside-docs/Writerside/writerside.cfg
 .github/workflows/deploy.yml
+site
+out
+overrides
+.claude

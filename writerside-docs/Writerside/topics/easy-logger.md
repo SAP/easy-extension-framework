@@ -1,3 +1,0 @@
-# Easy Logger
-
-Start typing here...

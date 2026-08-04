@@ -10,9 +10,11 @@
  */
 
 export { EasyHacComponent } from './easy-hac/easy-hac.component';
-export { RepoTabsComponent } from './repo-tabs/repo-tabs.component';
-export { RepoExtComponent } from './repo-ext/repo-ext.component';
-export { ExtensionTableComponent } from './extension-table/extension-table.component';
+export { RepositoriesComponent } from './repositories/repositories.component';
+export { RepositoryComponent } from './repository/repository.component';
+export { ExtensionListComponent } from './extension-list/extension-list.component';
 export { ExtensionRowComponent } from './extension-row/extension-row.component';
+export { ExtensionGridComponent } from './extension-grid/extension-grid.component';
+export { ExtensionCardComponent } from './extension-card/extension-card.component';
 export { EasyInstallWizardComponent } from './easy-install-wizard/easy-install-wizard.component';
-export { EasyEventDetailsComponent } from './easy-event-details/easy-event-details.component';
+export { ExtensionDetailComponent } from './extension-detail/extension-detail.component';
