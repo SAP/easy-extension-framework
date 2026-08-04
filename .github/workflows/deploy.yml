@@ -40,12 +40,34 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt pyyaml
 
+      - name: Stash MkDocs build assets from main
+        # Save files that may not exist on older release tags so we can
+        # restore them after checking out the target version.
+        run: |
+          mkdir -p /tmp/mkdocs-assets
+          cp mkdocs.yml           /tmp/mkdocs-assets/ 2>/dev/null || true
+          cp requirements.txt     /tmp/mkdocs-assets/ 2>/dev/null || true
+          cp hooks.py             /tmp/mkdocs-assets/ 2>/dev/null || true
+          cp -r overrides         /tmp/mkdocs-assets/ 2>/dev/null || true
+          cp -r docs/assets/css   /tmp/mkdocs-assets/extra-css 2>/dev/null || true
+          cp -r docs/assets/js    /tmp/mkdocs-assets/extra-js  2>/dev/null || true
+          cp docs/versions.json   /tmp/mkdocs-assets/ 2>/dev/null || true
+
       - name: Deploy single release version (release event)
         if: github.event_name == 'release'
         run: |
           VERSION="${{ github.event.release.tag_name }}"
           echo "Deploying docs for release: $VERSION"
           git checkout "$VERSION"
+          # Restore build assets from main so mkdocs can build this tag
+          cp /tmp/mkdocs-assets/mkdocs.yml       . 2>/dev/null || true
+          cp /tmp/mkdocs-assets/requirements.txt . 2>/dev/null || true
+          cp /tmp/mkdocs-assets/hooks.py         . 2>/dev/null || true
+          cp -r /tmp/mkdocs-assets/overrides     . 2>/dev/null || true
+          mkdir -p docs/assets/css docs/assets/js
+          cp -r /tmp/mkdocs-assets/extra-css/. docs/assets/css/ 2>/dev/null || true
+          cp -r /tmp/mkdocs-assets/extra-js/.  docs/assets/js/  2>/dev/null || true
+          cp /tmp/mkdocs-assets/versions.json docs/ 2>/dev/null || true
           mike deploy --push --update-aliases "$VERSION" latest
           mike retitle --push "$VERSION" "$VERSION"
           mike set-default --push latest
@@ -56,6 +78,14 @@ jobs:
           VERSION="${{ github.event.inputs.version }}"
           echo "Deploying docs for version: $VERSION"
           git checkout "$VERSION"
+          cp /tmp/mkdocs-assets/mkdocs.yml       . 2>/dev/null || true
+          cp /tmp/mkdocs-assets/requirements.txt . 2>/dev/null || true
+          cp /tmp/mkdocs-assets/hooks.py         . 2>/dev/null || true
+          cp -r /tmp/mkdocs-assets/overrides     . 2>/dev/null || true
+          mkdir -p docs/assets/css docs/assets/js
+          cp -r /tmp/mkdocs-assets/extra-css/. docs/assets/css/ 2>/dev/null || true
+          cp -r /tmp/mkdocs-assets/extra-js/.  docs/assets/js/  2>/dev/null || true
+          cp /tmp/mkdocs-assets/versions.json docs/ 2>/dev/null || true
           mike deploy --push --update-aliases "$VERSION" latest
           mike retitle --push "$VERSION" "$VERSION"
           mike set-default --push latest
