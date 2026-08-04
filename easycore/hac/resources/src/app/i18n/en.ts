@@ -23,6 +23,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'common.update': 'Update',
   'common.loading': 'Loading...',
   'common.noData': 'No Data',
+  'common.noExtensions': 'No extensions available. Please update the latest from the repository by clicking on the Update button.',
   'common.local': 'Local',
 
   // Repository polling notifications

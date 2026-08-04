@@ -9,7 +9,7 @@
   ~ license agreement you entered into with SAP.
   -->
 
-<div class="ext-list">
+<div class="ext-list" [class.ext-list--hidden]="extensions.length === 0">
 
   <!-- Header row -->
   <div class="ext-list-header">
@@ -23,9 +23,6 @@
 
   <!-- Scrollable rows -->
   <div class="ext-list-body">
-    @if (extensions.length === 0) {
-      <div class="ext-list-empty">{{ 'common.noData' | translate }}</div>
-    }
     @for (ext of extensions; track ext.id) {
       <app-extension-row
         [extension]="ext"
@@ -37,3 +34,7 @@
   </div>
 
 </div>
+
+@if (extensions.length === 0) {
+  <div class="ext-list-empty">{{ 'common.noExtensions' | translate }}</div>
+}
