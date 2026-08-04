@@ -41,17 +41,24 @@ jobs:
         run: pip install -r requirements.txt pyyaml
 
       - name: Stash MkDocs build assets from main
-        # Save files that may not exist on older release tags so we can
-        # restore them after checking out the target version.
+        # Extract files directly from the main branch ref without switching checkout.
+        # This is needed because the release event checks out the tag commit, not main.
         run: |
-          mkdir -p /tmp/mkdocs-assets
-          cp mkdocs.yml           /tmp/mkdocs-assets/ 2>/dev/null || true
-          cp requirements.txt     /tmp/mkdocs-assets/ 2>/dev/null || true
-          cp hooks.py             /tmp/mkdocs-assets/ 2>/dev/null || true
-          cp -r overrides         /tmp/mkdocs-assets/ 2>/dev/null || true
-          cp -r docs/assets/css   /tmp/mkdocs-assets/extra-css 2>/dev/null || true
-          cp -r docs/assets/js    /tmp/mkdocs-assets/extra-js  2>/dev/null || true
-          cp docs/versions.json   /tmp/mkdocs-assets/ 2>/dev/null || true
+          mkdir -p /tmp/mkdocs-assets/overrides
+          mkdir -p /tmp/mkdocs-assets/extra-css
+          mkdir -p /tmp/mkdocs-assets/extra-js
+
+          git show main:mkdocs.yml       > /tmp/mkdocs-assets/mkdocs.yml       2>/dev/null || true
+          git show main:requirements.txt > /tmp/mkdocs-assets/requirements.txt 2>/dev/null || true
+          git show main:hooks.py         > /tmp/mkdocs-assets/hooks.py         2>/dev/null || true
+          git show main:docs/versions.json > /tmp/mkdocs-assets/versions.json  2>/dev/null || true
+
+          # Extract overrides/ directory via git archive
+          git archive main:overrides | tar -x -C /tmp/mkdocs-assets/overrides  2>/dev/null || true
+
+          # Extract CSS and JS assets
+          git archive main:docs/assets/css | tar -x -C /tmp/mkdocs-assets/extra-css 2>/dev/null || true
+          git archive main:docs/assets/js  | tar -x -C /tmp/mkdocs-assets/extra-js  2>/dev/null || true
 
       - name: Deploy single release version (release event)
         if: github.event_name == 'release'
