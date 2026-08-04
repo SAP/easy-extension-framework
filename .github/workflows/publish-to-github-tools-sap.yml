@@ -31,7 +31,7 @@ jobs:
           cp -r easyrest* easy-extension-framework/
           cp -r easytype easy-extension-framework/
           cp -r easybackoffice easy-extension-framework/
-          cp -r writerside-docs easy-extension-framework/
+          cp -r *docs easy-extension-framework/
       
       - name: Commmit and Push Changes
         run: |
