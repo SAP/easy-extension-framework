@@ -54,6 +54,9 @@ import { createLogger } from '../../utils';
       overflow-y: auto;
       max-height: 720px;
     }
+    .ext-list--hidden {
+      display: none;
+    }
     .ext-list-empty {
       padding: 2rem;
       text-align: center;

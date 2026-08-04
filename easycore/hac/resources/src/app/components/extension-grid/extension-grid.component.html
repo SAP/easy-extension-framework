@@ -11,7 +11,7 @@
 
 <div class="ext-grid">
   @if (extensions.length === 0) {
-    <div class="ext-grid-no-data">{{ 'common.noData' | translate }}</div>
+    <div class="ext-grid-no-data">{{ 'common.noExtensions' | translate }}</div>
   }
   @for (ext of extensions; track ext.id) {
     <app-extension-card

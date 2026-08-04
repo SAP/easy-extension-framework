@@ -42,6 +42,7 @@ import { TranslatePipe } from '../../i18n';
       }
     }
     .ext-grid-no-data {
+      grid-column: 1 / -1;
       text-align: center;
       padding: 2rem;
       color: var(--sapContent_LabelColor);

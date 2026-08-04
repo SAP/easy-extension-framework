@@ -196,7 +196,24 @@ async function handleRequest(req, res) {
 // Start
 // ---------------------------------------------------------------------------
 
-createServer(handleRequest).listen(PORT, () => {
+const server = createServer(handleRequest);
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`[Mock API] Port ${PORT} is already in use. Kill the existing process with: kill $(lsof -ti:${PORT})`);
+  } else {
+    console.error('[Mock API] Server error:', err);
+  }
+  process.exit(1);
+});
+
+server.listen(PORT, () => {
   console.log(`[Mock API] Server running on http://localhost:${PORT}`);
   console.log(`[Mock API] Proxied via ng serve at http://localhost:4200/test-context/...`);
 });
+
+function shutdown() {
+  server.close(() => process.exit(0));
+}
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
