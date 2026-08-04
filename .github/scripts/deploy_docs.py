@@ -48,6 +48,8 @@ def extract_from_main(asset, dest):
 
     try:
         # Try as a directory via git archive
+        if os.path.exists(dest):
+            shutil.rmtree(dest)
         os.makedirs(dest, exist_ok=True)
         archive = subprocess.run(
             ["git", "archive", f"{MAIN_BRANCH}:{asset}"],
