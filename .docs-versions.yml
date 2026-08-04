@@ -10,11 +10,6 @@
 # Reorder entries to control dropdown order (top = newest).
 
 versions:
-  - branch: main
-    version: main
-    title: main (dev)
-    aliases: [Draft]
-
   - branch: v0.5
     version: v0.5
     title: v0.5

@@ -1,0 +1,15 @@
+/* Match footer background to header (primary colour) */
+.md-footer {
+  background-color: var(--md-primary-fg-color);
+  color: var(--md-primary-bg-color);
+}
+
+.md-footer-meta {
+  background-color: var(--md-primary-fg-color--dark);
+}
+
+.md-footer__link,
+.md-footer-copyright,
+.md-social__link {
+  color: var(--md-primary-bg-color);
+}
