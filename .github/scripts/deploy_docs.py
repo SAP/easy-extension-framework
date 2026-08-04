@@ -71,7 +71,6 @@ def restore_build_assets():
     assets = {
         "mkdocs.yml":          "mkdocs.yml",
         "hooks.py":            "hooks.py",
-        "overrides":           "overrides",
         "docs/assets/css":     "docs/assets/css",
         "docs/assets/js":      "docs/assets/js",
         "docs/versions.json":  "docs/versions.json",
@@ -155,7 +154,14 @@ def main():
 
     if default_alias:
         print(f"\n=== Setting default to '{default_alias}' ===")
-        run(["mike", "set-default", "--push", default_alias])
+        try:
+            run(["mike", "set-default", "--push", default_alias])
+        except subprocess.CalledProcessError:
+            # set-default can fail if the alias doesn't exist yet on gh-pages.
+            # This is non-fatal — the site will still work, just without a redirect
+            # from the root to the latest version.
+            print(f"WARNING: mike set-default failed. The '{default_alias}' alias "
+                  "may not have been pushed yet. Re-run the workflow to retry.")
 
 
 if __name__ == "__main__":
