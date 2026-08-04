@@ -33,7 +33,7 @@
     "test:all:e2e": "npm run test:all && npm run test:e2e"
   },
   "dependencies": {
-    "@angular/common": "^21.0.0",
+    "@angular/common": "^21.2.19",
     "@angular/core": "^21.0.0",
     "@angular/elements": "^21.0.0",
     "@angular/forms": "^21.0.0",
