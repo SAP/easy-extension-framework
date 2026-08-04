@@ -48,8 +48,10 @@ def extract_from_main(asset, dest):
 
     try:
         # Try as a directory via git archive
-        if os.path.exists(dest):
+        if os.path.isdir(dest):
             shutil.rmtree(dest)
+        elif os.path.isfile(dest):
+            os.remove(dest)
         os.makedirs(dest, exist_ok=True)
         archive = subprocess.run(
             ["git", "archive", f"{MAIN_BRANCH}:{asset}"],
@@ -75,7 +77,7 @@ def restore_build_assets():
         "docs/versions.json":  "docs/versions.json",
     }
     for src, dst in assets.items():
-        # Remove stale copy first
+        # Remove stale copy first (handle both file and dir)
         if os.path.isfile(dst):
             os.remove(dst)
         elif os.path.isdir(dst):
