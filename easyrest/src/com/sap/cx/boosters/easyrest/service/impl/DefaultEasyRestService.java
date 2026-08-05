@@ -75,6 +75,12 @@ public class DefaultEasyRestService implements EasyRestService {
         return easyrestDaoImpl.findAllEasyRests();
     }
 
+    @Override
+    public List<EasyRestModel> getAllEasyRests(final EndpointType endpointType) {
+
+        return easyrestDaoImpl.findAllEasyRests(endpointType);
+    }
+
     /**
      * Get a map of the Easy REST paths. This is used to fail-fast with service not found
      */

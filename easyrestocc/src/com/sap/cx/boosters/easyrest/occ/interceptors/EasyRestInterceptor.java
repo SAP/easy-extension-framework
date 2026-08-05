@@ -8,12 +8,15 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler;
+
 import groovy.json.JsonSlurper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
+
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.NonNull;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.util.Collection;
@@ -40,8 +43,8 @@ public class EasyRestInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request,
-                             @NonNull HttpServletResponse response,
-                             @NonNull Object handler) throws Exception {
+        @NonNull HttpServletResponse response,
+        @NonNull Object handler) throws Exception {
         if (request.getRequestURI().contains("/easy/")) {
 
             final EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
@@ -53,13 +56,13 @@ public class EasyRestInterceptor implements HandlerInterceptor {
             }
 
             final EasyRestContext ctx = buildContext(
-                    easyRestRequestHandler.getPath(),
-                    easyRestRequestHandler.getParameters(),
-                    easyRestRequestHandler.getPathParameters(),
-                    easyRestRequestHandler.getBody(),
-                    easyRestRequestHandler.getHeaders(),
-                    easyRestRequestHandler.getParts(),
-                    easyrest
+                easyRestRequestHandler.getPath(),
+                easyRestRequestHandler.getParameters(),
+                easyRestRequestHandler.getPathParameters(),
+                easyRestRequestHandler.getBody(),
+                easyRestRequestHandler.getHeaders(),
+                easyRestRequestHandler.getParts(),
+                easyrest
             );
 
             EasyRestResponse restResponse;
@@ -71,10 +74,14 @@ public class EasyRestInterceptor implements HandlerInterceptor {
             }
 
             response.setContentType("application/json");
+            ResponseEntity<?> responseEntity =
+                (ResponseEntity<?>) easyRestResponseHandler.getResponse(easyrest, restResponse);
+            response.setStatus(responseEntity.getStatusCode().value());
+            responseEntity.getHeaders().asSingleValueMap().forEach(response::setHeader);
             response.getWriter().write(
-                    new ObjectMapper().writeValueAsString(
-                            easyRestResponseHandler.getResponse(easyrest, restResponse)
-                    )
+                new ObjectMapper().writeValueAsString(
+                    responseEntity.getBody()
+                )
             );
 
             return false; // stop further handling
@@ -82,7 +89,9 @@ public class EasyRestInterceptor implements HandlerInterceptor {
         return true;
     }
 
-    private EasyRestContext buildContext(String path, Map<String, String[]> parameters, Map<String, String> pathParameters, String body, Map<String, String> requestHeaders, Collection<Part> parts, EasyRestModel easyrest) {
+    private EasyRestContext buildContext(String path, Map<String, String[]> parameters,
+        Map<String, String> pathParameters, String body, Map<String, String> requestHeaders, Collection<Part> parts,
+        EasyRestModel easyrest) {
         var ctx = new EasyRestContext();
 
         ctx.setPath(path);
