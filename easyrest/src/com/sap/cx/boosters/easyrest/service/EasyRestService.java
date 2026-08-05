@@ -8,6 +8,7 @@ import java.util.Map;
 
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
+import com.sap.cx.boosters.easyrest.enums.EndpointType;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 
 /**
@@ -30,6 +31,13 @@ public interface EasyRestService {
      * @return the list of easy rest models
      */
     List<EasyRestModel> getAllEasyRests();
+
+    /**
+     * Retrieves all easy rest models persisted in the database for the endpoint type
+     *
+     * @return the list of easy rest models for the endpoint type
+     */
+    List<EasyRestModel> getAllEasyRests(EndpointType endpointType);
 
     /**
      * Executes an easy rest service by a groovy script
