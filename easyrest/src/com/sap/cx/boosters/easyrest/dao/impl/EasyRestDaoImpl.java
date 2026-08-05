@@ -4,12 +4,15 @@
 package com.sap.cx.boosters.easyrest.dao.impl;
 
 import com.sap.cx.boosters.easyrest.dao.EasyRestDao;
+import com.sap.cx.boosters.easyrest.enums.EndpointType;
 import com.sap.cx.boosters.easyrest.enums.HTTPMethods;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+
 import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.servicelayer.exceptions.ModelNotFoundException;
 import de.hybris.platform.servicelayer.search.FlexibleSearchQuery;
 import de.hybris.platform.servicelayer.search.FlexibleSearchService;
+
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -31,15 +34,19 @@ public class EasyRestDaoImpl implements EasyRestDao {
     private static final String FSQ_WHERE_LITERAL = "} WHERE {";
 
     private static final String FIND_ALL_EASY_REST_QUERY = FSQ_SELECT_PREFIX +
-            ItemModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + "}";
+        ItemModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + "}";
+
+    private static final String FIND_ALL_EASY_REST_BY_ENDPOINT_TYPE_QUERY = FSQ_SELECT_PREFIX +
+        ItemModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + FSQ_WHERE_LITERAL + EasyRestModel.TYPE
+        + "} = ?type ";
 
     private static final String FIND_EASY_REST_BY_PATH_QUERY = FSQ_SELECT_PREFIX +
-            ItemModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + FSQ_WHERE_LITERAL + EasyRestModel.PATH
-            + "} = ?path";
+        ItemModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + FSQ_WHERE_LITERAL + EasyRestModel.PATH
+        + "} = ?path";
 
     private static final String FIND_EASY_REST_BY_PATH_AND_METHOD_QUERY = FSQ_SELECT_PREFIX +
-            ItemModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + FSQ_WHERE_LITERAL + EasyRestModel.PATH
-            + "} = ?path AND {" + EasyRestModel.METHOD + "} = ?method";
+        ItemModel.PK + FSQ_FROM_LITERAL + EasyRestModel._TYPECODE + FSQ_WHERE_LITERAL + EasyRestModel.PATH
+        + "} = ?path AND {" + EasyRestModel.METHOD + "} = ?method";
 
     private final FlexibleSearchService flexibleSearchService;
 
@@ -49,7 +56,16 @@ public class EasyRestDaoImpl implements EasyRestDao {
 
     @Override
     public List<EasyRestModel> findAllEasyRests() {
-        return flexibleSearchService.<EasyRestModel>search(new FlexibleSearchQuery(FIND_ALL_EASY_REST_QUERY)).getResult();
+        return flexibleSearchService.<EasyRestModel>search(new FlexibleSearchQuery(FIND_ALL_EASY_REST_QUERY))
+            .getResult();
+    }
+
+    @Override
+    public List<EasyRestModel> findAllEasyRests(final EndpointType endpointType) {
+        validateParameterNotNull(endpointType, "Endpoint type must not be null");
+        return flexibleSearchService.<EasyRestModel>search(
+                new FlexibleSearchQuery(FIND_ALL_EASY_REST_BY_ENDPOINT_TYPE_QUERY, Map.of("type", endpointType)))
+            .getResult();
     }
 
     @Override
@@ -61,7 +77,7 @@ public class EasyRestDaoImpl implements EasyRestDao {
         queryParams.put("path", path);
 
         return flexibleSearchService.<EasyRestModel>search(new FlexibleSearchQuery(
-                FIND_EASY_REST_BY_PATH_QUERY, queryParams)).getResult();
+            FIND_EASY_REST_BY_PATH_QUERY, queryParams)).getResult();
     }
 
     @Override
@@ -76,7 +92,7 @@ public class EasyRestDaoImpl implements EasyRestDao {
 
         try {
             return flexibleSearchService.searchUnique(new FlexibleSearchQuery(
-                    FIND_EASY_REST_BY_PATH_AND_METHOD_QUERY, queryParams));
+                FIND_EASY_REST_BY_PATH_AND_METHOD_QUERY, queryParams));
         } catch (ModelNotFoundException exception) {
             return null;
         }

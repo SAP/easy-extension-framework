@@ -6,13 +6,13 @@ INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true]
 ;testOccGet;Test OCC;{baseSiteId}/easy/testGet;true;false;GET;NONE;NONE;TEXT;;;;EASY_REST_OCC;"import de.hybris.platform.core.Registry
 import de.hybris.platform.site.BaseSiteService
 
-log = org.slf4j.LoggerFactory.getLogger('easyrest');
+log = org.slf4j.LoggerFactory.getLogger('testOccGet');
 log.info('parameters :' + parameters.toString());
 
 if (parameters.firstname == null)
 {
    response.'responseCode' = 500
-   response.'body' = 'firstname parameter missing'
+   response.'body' = [message : 'firstname parameter missing']
 }
 else {
    def firstname = parameters.firstname
@@ -21,7 +21,7 @@ else {
    def baseSite = baseSiteService.getCurrentBaseSite()
    def baseSiteUid = baseSite.uid
 
-   response.'body' = 'hello ' + firstname + ' from ' +  baseSiteUid
+   response.'body' = [message : 'hello ' + firstname + ' from ' +  baseSiteUid]
 }
 
 return response";testGet summary;testGet description;"[
