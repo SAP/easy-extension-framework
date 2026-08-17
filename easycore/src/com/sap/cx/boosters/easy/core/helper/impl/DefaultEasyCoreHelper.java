@@ -254,7 +254,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         if (this.configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
             String[] supportedEasyVersions = this.configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
                     ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion()).split(",");
-            return List.of(supportedEasyVersions).contains(this.getAvailableRevision(easyVersion));
+            return Arrays.stream(supportedEasyVersions).anyMatch(version -> version.equals(this.getAvailableRevision(easyVersion)));
         } else {
             return true;
         }
