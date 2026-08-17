@@ -128,6 +128,34 @@ class EasyExtensionVersionUpdateTaskProcessorTest extends ServicelayerJUnit5Base
     }
 
     // =========================================================================
+    // processTask — phase swap (flip/flop) on new-version install
+    // =========================================================================
+
+    @Test
+    @DisplayName("processTask: installing a new version flips the extension phase (flip/flop)")
+    void processTask_newVersionInstall_flipsPhase() {
+        // Prerequisite: initial install must succeed and establish a currentPhase.
+        final EasyExtensionTaskModel initialTask = processAndGetLastTask("T00001-0");
+        assertVersionUpdateTaskSucceeded(initialTask);
+        final EasyExtensionModel extensionAfterInstall =
+                initialTask.getLocalEvent().getGlobalEvent().getExtension();
+        final String phaseAfterInitialInstall = extensionAfterInstall.getCurrentPhase();
+        assertNotNull(phaseAfterInitialInstall, "currentPhase must be set after initial install");
+
+        // Act: install a new version of the already installed extension.
+        final EasyExtensionTaskModel updateTask = processAndGetLastTask("T00002-0");
+        assertVersionUpdateTaskSucceeded(updateTask);
+
+        // Assert: the phase must have flipped, so that currentPhase points at the folder
+        // where the new version's code was actually copied (flip vs flop).
+        final EasyExtensionModel extensionAfterUpdate =
+                updateTask.getLocalEvent().getGlobalEvent().getExtension();
+        modelService.refresh(extensionAfterUpdate);
+        assertNotEquals(phaseAfterInitialInstall, extensionAfterUpdate.getCurrentPhase(),
+                "currentPhase must flip after installing a new version");
+    }
+
+    // =========================================================================
     // Helpers
     // =========================================================================
 
