@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easy.core.extension.impl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionDependencyType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.extension.dao.EasyExtensionDao;
@@ -17,12 +18,17 @@ import de.hybris.platform.servicelayer.internal.dao.SortParameters;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.collections4.MapUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNullStandardMessage;
 
@@ -99,8 +105,92 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
                 Boolean.TRUE), SortParameters.singletonAscending(EasyExtensionModel.PRIORITY));
         LOG.debug("Found '{}' installed easy extension.", CollectionUtils.isEmpty(extensions) ? 0 : extensions.size());
 
-        return extensions;
+        return sortByEasyDependencies(extensions);
     }
+
+    /**
+     * Reorders the priority-sorted installed extensions so that every extension is preceded by the EASY
+     * extensions it declares as dependencies (via {@link EasyExtensionModel#getRequires()} for
+     * {@link ExtensionDependencyType#EASY}). The relative priority order is preserved between extensions
+     * that have no dependency relation (stable topological sort).
+     * <p>
+     * This guarantees, for example, that a dependency such as {@code com.sap.cx.boosters.easy:coin-api}
+     * is always loaded before an extension that requires it (e.g. {@code metamask}), regardless of the
+     * configured priorities.
+     *
+     * @param extensions the installed extensions already sorted ascending by priority
+     * @return the extensions ordered so that dependencies precede their dependents
+     */
+    protected List<EasyExtensionModel> sortByEasyDependencies(List<EasyExtensionModel> extensions) {
+        if (CollectionUtils.size(extensions) < 2) {
+            return extensions;
+        }
+
+        // Index the installed extensions by their full "groupId:id" key and by their plain "id" so that
+        // dependencies declared in either form can be resolved.
+        Map<String, EasyExtensionModel> byFullKey = new LinkedHashMap<>();
+        Map<String, EasyExtensionModel> byId = new LinkedHashMap<>();
+        for (EasyExtensionModel extension : extensions) {
+            byFullKey.put(fullKey(extension), extension);
+            byId.putIfAbsent(extension.getId(), extension);
+        }
+
+        List<EasyExtensionModel> ordered = new ArrayList<>(extensions.size());
+        Set<String> visited = new HashSet<>();
+        Set<String> visiting = new HashSet<>();
+        for (EasyExtensionModel extension : extensions) {
+            visitEasyDependencies(extension, byFullKey, byId, visited, visiting, ordered);
+        }
+        return ordered;
+    }
+
+    private void visitEasyDependencies(EasyExtensionModel extension, Map<String, EasyExtensionModel> byFullKey,
+            Map<String, EasyExtensionModel> byId, Set<String> visited, Set<String> visiting,
+            List<EasyExtensionModel> ordered) {
+        String key = fullKey(extension);
+        if (visited.contains(key)) {
+            return;
+        }
+        if (!visiting.add(key)) {
+            // A cyclic dependency was detected. Skip the cyclic edge so startup can proceed; the extension
+            // will still be added once the current recursion unwinds.
+            LOG.warn("Cyclic easy extension dependency detected involving '{}'. Ignoring cyclic edge to preserve startup ordering.", key);
+            return;
+        }
+
+        Map<ExtensionDependencyType, Set<String>> requires = extension.getRequires();
+        if (MapUtils.isNotEmpty(requires) && CollectionUtils.isNotEmpty(requires.get(ExtensionDependencyType.EASY))) {
+            for (String requiredExtension : requires.get(ExtensionDependencyType.EASY)) {
+                EasyExtensionModel dependency = resolveDependency(requiredExtension, byFullKey, byId);
+                if (dependency != null) {
+                    visitEasyDependencies(dependency, byFullKey, byId, visited, visiting, ordered);
+                } else {
+                    LOG.warn("Easy extension '{}' declares dependency on '{}' which is not among the installed extensions.", key, requiredExtension);
+                }
+            }
+        }
+
+        visiting.remove(key);
+        if (visited.add(key)) {
+            ordered.add(extension);
+        }
+    }
+
+    private EasyExtensionModel resolveDependency(String requiredExtension, Map<String, EasyExtensionModel> byFullKey,
+            Map<String, EasyExtensionModel> byId) {
+        if (requiredExtension == null) {
+            return null;
+        }
+        if (requiredExtension.contains(":")) {
+            return byFullKey.get(requiredExtension);
+        }
+        return byId.get(requiredExtension);
+    }
+
+    private String fullKey(EasyExtensionModel extension) {
+        return extension.getGroupId() + ":" + extension.getId();
+    }
+
     @Override
     public void saveExtensionConfiguration(EasyExtensionModel extension, Map<String, Object> configuration) throws EasyCoreException {
         if (configuration != null) {

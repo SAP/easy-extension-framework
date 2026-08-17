@@ -13,18 +13,18 @@ class GroovyExtendedClassMapper implements ExtendedClassMapper {
     @Override
     void map(Object source, Object target, MappingContext context ) {
 
-        LOG.info('mapping {} -> {}',source,target)
+        LOG.debug('mapping {} -> {}',source, target)
 
         def sourceProperties = ClassInfo.getClassInfo(source.class)?.modifiedExpando?.expandoProperties
 
         if (sourceProperties) {
 
             sourceProperties.each { mp ->
-                LOG.info('mapping meta property {}',mp.name)
+                LOG.debug('mapping meta property {}',mp.name)
                 if (target.hasProperty(mp.name)) {
                     target[mp.name] = source[mp.name]
                 }
-                LOG.info('Source value {}, target value {}', source[mp.name], )
+                LOG.debug('Source value {}, target value {}', source[mp.name], )
             }
 
         }

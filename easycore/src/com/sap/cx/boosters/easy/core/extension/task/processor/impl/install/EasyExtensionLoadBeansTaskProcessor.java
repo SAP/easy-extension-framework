@@ -17,16 +17,15 @@ import groovy.lang.Binding;
 import groovy.lang.GroovyClassLoader;
 import groovy.lang.GroovyShell;
 import groovy.lang.MissingPropertyException;
-import groovy.util.GroovyScriptEngine;
-import groovy.util.ResourceException;
-import groovy.util.ScriptException;
+import groovy.lang.Script;
 import org.codehaus.groovy.control.MultipleCompilationErrorsException;
-import org.codehaus.groovy.control.customizers.ImportCustomizer;
+import org.codehaus.groovy.runtime.InvokerHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,7 +34,6 @@ import java.time.Instant;
 import java.util.Arrays;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
-import static com.sap.cx.boosters.easy.core.registry.impl.DefaultEasyClassesRegistry.DSL_STATIC_IMPORT;
 
 /**
  * The implementation of {@link EasyExtensionTaskProcessor} to load easy beans
@@ -122,39 +120,42 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     }
 
     /**
-     * Build groovy script engine
+     * Compiles the {@code EasyBeans.groovy} script using the single shared
+     * {@link GroovyClassLoader} provided by the {@link EasyClassesRegistry}.
+     * <p>
+     * Unlike {@link groovy.util.GroovyScriptEngine} - which always wraps the given class loader
+     * in its own per-instance child {@code GroovyClassLoader} - compiling the script
+     * directly with the registry class loader guarantees that the beans of every easy
+     * extension are loaded by one and the same class loader.
      *
      * @param extension the easy extension
      * @param eventType the event type
-     * @return the groovy scripting engine
+     * @return the compiled {@code EasyBeans.groovy} script class
      */
-    private GroovyScriptEngine buildGroovyEngine(EasyExtensionModel extension, EasyEventTypeEnum eventType) {
+    private Class<?> compileBeansScript(EasyExtensionModel extension, EasyEventTypeEnum eventType) {
 
         String extensionPath = getGroovySrcExtensionPath(extension, eventType);
-        // Cache key includes the resolved path so it is always valid after a phase flip/flop
-        String cacheKey = extension.getId() + "-" + extensionPath;
+        GroovyClassLoader groovyClassLoader = easyClassesRegistry.getGroovyClassLoader();
+
+        // Make the extension source path resolvable by the shared class loader so any
+        // auxiliary groovy sources referenced from EasyBeans.groovy can be compiled
+        // on demand by the very same (single) class loader.
+        groovyClassLoader.addClasspath(extensionPath);
+
+        if (LOG.isDebugEnabled()) {
+            Arrays.stream(groovyClassLoader.getLoadedClasses())
+                    .forEach(clazz -> LOG.debug("Loaded class: {}", clazz.getName()));
+        }
+
+        File beansFile = Path.of(extensionPath, EASY_BEANS_GROOVY).toFile();
         try {
-            GroovyScriptEngine engine;
-            if (groovyScriptEngineCache.containsKey(cacheKey)) {
-                engine = groovyScriptEngineCache.get(cacheKey);
-                LOG.info("EasyExtensionLoadBeansTaskProcessor - Reusing GroovyScriptEngine for path: {}", extensionPath);
-            } else {
-                engine = new GroovyScriptEngine(extensionPath, easyClassesRegistry.getGroovyClassLoader());
-                groovyScriptEngineCache.put(cacheKey, engine);
-                LOG.info("EasyExtensionLoadBeansTaskProcessor - Creating GroovyScriptEngine for path: {}", extensionPath);
-            }
-
-            GroovyClassLoader groovyClassLoader = easyClassesRegistry.getGroovyClassLoader();
-            Class<?>[] classes = groovyClassLoader.getLoadedClasses();
-            Arrays.stream(classes).forEach(clazz -> LOG.debug("Loaded class: {}", clazz.getName()));
-
-            var importCustomizer = new ImportCustomizer();
-            importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
-            engine.getConfig().addCompilationCustomizers(importCustomizer);
-            engine.loadScriptByName(EASY_BEANS_GROOVY);
-            return engine;
-        } catch (IOException | ScriptException | ResourceException e) {
-            throw new EasyExtensionTaskProcessingException("Failed to create GroovyScriptEngine for path: " + extensionPath, e);
+            // The registry class loader is configured (see DefaultEasyClassesRegistry#init)
+            // with the DSL static import customizer, so parsing it here already applies
+            // the EasyBeanDefinitionReadersDSL static imports.
+            LOG.info("EasyExtensionLoadBeansTaskProcessor - Compiling {} with the shared Easy class loader for path: {}", EASY_BEANS_GROOVY, extensionPath);
+            return groovyClassLoader.parseClass(beansFile);
+        } catch (IOException e) {
+            throw new EasyExtensionTaskProcessingException("Failed to compile " + EASY_BEANS_GROOVY + " for path: " + extensionPath, e);
         }
     }
 
@@ -189,8 +190,9 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
             binding.setVariable("extension", easyExtension);
             binding.setVariable("logger", LoggerFactory.getLogger("easy." + extension.getId()));
 
-            final var engine = buildGroovyEngine(extension, eventType);
-            engine.run(EASY_BEANS_GROOVY, binding);
+            final var scriptClass = compileBeansScript(extension, eventType);
+            final Script script = InvokerHelper.createScript(scriptClass, binding);
+            script.run();
 
             final var end = Instant.now();
             final var timeElapsed = Duration.between(start, end);
