@@ -3,10 +3,10 @@
   "id": "productupdate2",
   "name": "Product Update 2",
   "version": {
-    "available": "2604.0.1"
+    "available": "2608.0.1"
   },
   "easyVersion": {
-    "available": "2604"
+    "available": "2608"
   },
   "description": "Product Update 2 Extension",
   "documentation": "https://github.com/apanwar/easy-extensions/blob/main/README.md",
