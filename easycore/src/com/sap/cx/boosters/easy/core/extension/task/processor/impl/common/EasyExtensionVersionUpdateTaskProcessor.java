@@ -45,11 +45,15 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
             getModelService().save(extension);
         } else {
             // Install/Upgrade extension scenario
+            // Resolve the target (available) phase BEFORE mutating the revision map. Once the AVAILABLE revision
+            // is copied into INSTALLED, getPhase() would see both revisions as equal and return the current
+            // (old) phase instead of the flipped one, causing currentPhase to point at the wrong flip/flop folder.
+            String targetPhase = getEasyHelper().getPhase(extension, ExtensionVersionType.AVAILABLE);
             extension.setVersion(copyAvailableToInstalled(extension.getVersion()));
             extension.setEasyVersion(copyAvailableToInstalled(extension.getEasyVersion()));
             extension.setRevision(copyAvailableToInstalled(extension.getRevision()));
             updateLastInstalledRevision(extension);
-            extension.setCurrentPhase(getEasyHelper().getPhase(extension, ExtensionVersionType.AVAILABLE));
+            extension.setCurrentPhase(targetPhase);
             extension.setHash(copyAvailableToInstalled(extension.getHash()));
             getModelService().save(extension);
         }
