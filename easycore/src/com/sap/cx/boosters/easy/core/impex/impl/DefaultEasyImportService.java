@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.impex.EasyImportService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+
 import de.hybris.platform.impex.jalo.ImpExException;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.impex.ImportConfig;
@@ -19,6 +20,7 @@ import de.hybris.platform.servicelayer.impex.ImportService;
 import de.hybris.platform.servicelayer.impex.impl.StreamBasedImpExResource;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.util.ThreadUtilities;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,7 +30,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-
 
 /**
  * The default implementation of {@link EasyImportService}
@@ -67,14 +68,18 @@ public class DefaultEasyImportService implements EasyImportService {
             LOG.info("Importing [{}]...", file.getPath());
 
             EasyLocalEventModel localEvent = task.getLocalEvent();
-            easyLogger.logMessage(localEvent, task.getType(), String.format("Starting impex import for '%s'", file.getName()));
+            easyLogger.logMessage(localEvent, task.getType(),
+                String.format("Starting impex import for '%s'", file.getName()));
             StringBuilder extensionHeader = new StringBuilder();
-            extensionHeader.append(String.format("$extensionPath=file://%s %s", getExtensionDirectory(task), System.lineSeparator()));
-            extensionHeader.append(getEasyConfigurationHeader(localEvent.getGlobalEvent().getExtension())).append(System.lineSeparator());
+            extensionHeader.append(
+                String.format("$extensionPath=file://%s %s", getExtensionDirectory(task), System.lineSeparator()));
+            extensionHeader.append(getEasyConfigurationHeader(localEvent.getGlobalEvent().getExtension()))
+                .append(System.lineSeparator());
 
             LOG.debug("extensionHeader: {}", extensionHeader);
 
-            InputStream headerInputStream = new ByteArrayInputStream(extensionHeader.toString().getBytes(StandardCharsets.UTF_8));
+            InputStream headerInputStream =
+                new ByteArrayInputStream(extensionHeader.toString().getBytes(StandardCharsets.UTF_8));
             SequenceInputStream sequenceInputStream = new SequenceInputStream(headerInputStream, stream);
 
             final var importConfig = new ImportConfig();
@@ -87,14 +92,21 @@ public class DefaultEasyImportService implements EasyImportService {
             final var importResult = getImportService().importData(importConfig);
             if (importResult.isError()) {
                 LOG.error("Import failed for [{}]...", file.getPath());
-                easyLogger.logWarning(task.getLocalEvent(), task.getType(), new ImpExException(importResult.getUnresolvedLines().getPreview()));
+                if (null != importResult.getUnresolvedLines()) {
+                    easyLogger.logWarning(task.getLocalEvent(), task.getType(),
+                        new ImpExException(importResult.getUnresolvedLines().getPreview()));
+                } else {
+                    easyLogger.logWarning(task.getLocalEvent(), task.getType(),
+                        new ImpExException("Unknown error..."));
+                }
                 if (task.getStatus() == EasyEventStatusType.RUNNING) {
                     modelService.refresh(task);
                     task.setStatus(EasyEventStatusType.WARNING);
                     modelService.save(task);
                 }
             } else {
-                easyLogger.logMessage(task.getLocalEvent(), task.getType(), String.format("Finished impex import for '%s'.", file.getName()));
+                easyLogger.logMessage(task.getLocalEvent(), task.getType(),
+                    String.format("Finished impEx import for '%s'.", file.getName()));
             }
         } catch (final Exception exception) {
             easyLogger.logError(task.getLocalEvent(), task.getType(), exception);
@@ -111,7 +123,8 @@ public class DefaultEasyImportService implements EasyImportService {
         StringBuilder extensionHeader = new StringBuilder();
 
         Map<String, Object> configurations = easyConfigurationService.getConfigurationForExtension(extension);
-        configurations.forEach((key, value) -> extensionHeader.append(String.format("$easy-config.%s=%s %s", key, value.toString(), System.lineSeparator())));
+        configurations.forEach((key, value) -> extensionHeader.append(
+            String.format("$easy-config.%s=%s %s", key, value.toString(), System.lineSeparator())));
 
         return extensionHeader.toString();
     }
@@ -128,7 +141,8 @@ public class DefaultEasyImportService implements EasyImportService {
     public void importImpExScripts(final EasyExtensionTaskModel task, File impExDirectory, final boolean legacyMode) {
         try (var pathStream = Files.list(impExDirectory.toPath())) {
             List<Path> impexFilesOrSubDirectories =
-                    pathStream.sorted().filter(path -> Files.isDirectory(path) || path.toString().endsWith(".impex")).toList();
+                pathStream.sorted().filter(path -> Files.isDirectory(path) || path.toString().endsWith(".impex"))
+                    .toList();
             impexFilesOrSubDirectories.forEach(path -> processImport(task, path, legacyMode));
 
         } catch (final Exception e) {
@@ -145,9 +159,12 @@ public class DefaultEasyImportService implements EasyImportService {
     /**
      * Processes the import recursively if the path is a directory otherwise import as a file
      *
-     * @param task       the easy extension task
-     * @param path       the path to import the impex from
-     * @param legacyMode if the legacy more import to be used for impex import process
+     * @param task
+     *     the easy extension task
+     * @param path
+     *     the path to import the impex from
+     * @param legacyMode
+     *     if the legacy more import to be used for impex import process
      */
     private void processImport(final EasyExtensionTaskModel task, Path path, boolean legacyMode) {
         if (Files.isDirectory(path)) {
@@ -178,7 +195,8 @@ public class DefaultEasyImportService implements EasyImportService {
     /**
      * Sets import service.
      *
-     * @param importService the importService to set
+     * @param importService
+     *     the importService to set
      */
     public void setImportService(final ImportService importService) {
         this.importService = importService;
@@ -187,7 +205,8 @@ public class DefaultEasyImportService implements EasyImportService {
     /**
      * Sets configuration service.
      *
-     * @param configurationService the configuration service
+     * @param configurationService
+     *     the configuration service
      */
     public void setConfigurationService(ConfigurationService configurationService) {
         this.configurationService = configurationService;
@@ -196,7 +215,8 @@ public class DefaultEasyImportService implements EasyImportService {
     /**
      * Sets easy core helper.
      *
-     * @param easyCoreHelper the easy core helper
+     * @param easyCoreHelper
+     *     the easy core helper
      */
     public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
