@@ -1,3 +1,0 @@
-# Remote debugging in Eclipse
-
-Start typing here...
