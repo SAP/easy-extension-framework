@@ -39,7 +39,7 @@ public class EasyRestAuthenticationEntryPoint implements AuthenticationEntryPoin
             try {
                 final EasyRestModel easyRest = requestHandler.getEasyRest();
                 if (easyRest != null) {
-                    // Honour the content type configured on the EasyRest endpoint
+                    // Honor the content type configured on the EasyRest endpoint
                     if (easyRest.getContentTypeText() != null) {
                         contentType = easyRest.getContentTypeText();
                     }
