@@ -6,12 +6,12 @@ This page provides answers to common questions about the Easy Extension Framewor
 
 ### Question Categories
 - [Product Overview](#product-overview) - What Easy Extension Framework is and does
-- [Requirements & Compatibility](#requirements--compatibility) - Version, license, and compatibility information
+- [Requirements & Compatibility](#requirements-compatibility) - Version, license, and compatibility information
 - [Technical Comparison](#technical-comparison) - How Easy Extensions differ from standard SAP Commerce Cloud Extensions
-- [Repository & Code](#repository--code) - Where to keep extension code
-- [Installation & Setup](#installation--setup) - Getting started with Easy Extension Framework
-- [Development & Customization](#development--customization) - Customizing and extending the framework
-- [Support & Community](#support--community) - Getting help and support options
+- [Repository & Code](#repository-code) - Where to keep extension code
+- [Installation & Setup](#installation-setup) - Getting started with Easy Extension Framework
+- [Development & Customization](#development-customization) - Customizing and extending the framework
+- [Support & Community](#support-community) - Getting help and support options
 - [Contributing](#contributing) - How to contribute to the project
 
 ---
