@@ -1,3 +1,110 @@
 # Reloading an Easy Extension
 
-Start typing here...
+The term ***Reload*** refers to re-applying the runtime configuration of an already-installed easy extension without touching its deployed code or data. Use it when you need to pick up changes to properties, Spring beans, or init scripts without performing a full reinstallation.
+
+## What Reload Does
+
+Unlike a full installation, a reload does not copy extension code, execute ImpEx scripts, update type system definitions, or modify Backoffice configuration. It only re-applies the parts of the extension that can safely be refreshed at runtime: properties, Spring beans, and the init script. This makes a reload significantly faster than a full reinstall and safe to trigger on a running system.
+
+*Table 1 — Task comparison between a full installation and a reload.*
+
+| Task | Install | Reload |
+|---|:---:|:---:|
+| Copy Extension | ✔ | — |
+| Load Properties | ✔ | ✔ |
+| Load Type Models | ✔ | — |
+| Load Easy Types | ✔ | — |
+| Load Beans | ✔ | ✔ |
+| ImpEx Import | ✔ | — |
+| Load Init Script | ✔ | ✔ |
+| Synchronize with Blob Storage | ✔ | ✔ |
+| Version Update | ✔ | — |
+| Update Backoffice Configuration | ✔ | — |
+
+The diagram below illustrates the sequence of tasks executed during a reload. When Azure Blob Media Storage is the active media strategy, the framework first pulls the latest extension files from Blob Storage before proceeding with the runtime refresh steps.
+
+```mermaid
+flowchart LR
+    START(( )) --> SYNC_GW{Blob\nStorage?}
+
+    SYNC_GW -- Yes --> SYNC[Synchronize with\nBlob Storage]
+    SYNC_GW -- No --> PROPS
+    SYNC --> PROPS[Load\nProperties]
+
+    PROPS --> BEANS[Load\nBeans]
+    BEANS --> INIT[Load\nInit Script]
+    INIT --> END(( ))
+
+    style START fill:#000,color:#000,stroke:#000
+    style END fill:#000,color:#000,stroke:#000,stroke-width:4px
+    style SYNC_GW fill:#fff,stroke:#000
+    style SYNC fill:#ddeeff,stroke:#336699
+    style PROPS fill:#ddeeff,stroke:#336699
+    style BEANS fill:#ddeeff,stroke:#336699
+    style INIT fill:#ddeeff,stroke:#336699
+```
+<p align="center"><u>Figure 1 — Reload process flow.</u></p>
+
+## Reload on Server Startup
+
+All installed easy extensions are automatically reloaded every time the SAP Commerce Cloud server starts. The framework monitors the Catalina server lifecycle and waits until the server reaches the `STARTED` state before triggering the reload sequence. This guarantees that extensions are fully operational by the time the server begins handling requests.
+
+When Azure Blob Media Storage is configured, the framework synchronizes the installed extensions from Blob Storage as the first step of the reload, ensuring the runtime always reflects the latest persisted state.
+
+The table below summarises how a startup reload differs from a manual reload triggered from HAC.
+
+*Table 2 — Startup reload vs. manual reload.*
+
+| | Startup Reload | Manual Reload |
+|---|---|---|
+| **Trigger** | Automatic — fires when the Catalina server reaches `STARTED` state | User-initiated from **Easy > Extensions** in HAC |
+| **Scope** | All installed easy extensions, in dependency order | Single selected extension |
+| **Timing** | Once per server start; skipped if already executed in this JVM lifetime | On demand at any time |
+| **Cluster** | Each node reloads independently on its own startup | Targeted at the node that processes the HAC request |
+| **Tasks executed** | Load Properties → Load Beans → Load Init Script (+ Blob sync if configured) | Load Properties → Load Beans → Load Init Script (+ Blob sync if configured) |
+
+## Reloading an Extension from HAC
+
+You can manually trigger a reload at any time from the SAP Commerce Cloud Administration Console (HAC). Navigate to **Easy > Extensions** and locate the extension you want to reload.
+
+### List View
+
+Click the **Reload** button directly on the extension row.
+
+<figure markdown="1" style="text-align:center">
+
+![Reload button in list view](assets/images/reload-button-list-view.png)
+
+<figcaption><u>Figure 2 — Reload button in list view.</u></figcaption>
+</figure>
+
+### Grid View
+
+Click on the extension card to open the extension detail panel, then click the **Reload** button inside the panel.
+
+<figure markdown="1" style="text-align:center">
+
+![Reload button in grid view](assets/images/reload-button-grid-view.png)
+
+<figcaption><u>Figure 3 — Reload button in grid view.</u></figcaption>
+</figure>
+
+The HAC submits a reload extension event to the installer endpoint. To view the event logs after triggering a reload:
+
+- **List view** — click the last action button on the extension row to view the logs.
+
+<figure markdown="1" style="text-align:center">
+
+![View event logs button in list view](assets/images/view-easy-event-logs-button-list-view.png)
+
+<figcaption><u>Figure 4 — View event logs button in list view.</u></figcaption>
+</figure>
+
+- **Grid view** — click on the extension card to open the extension detail panel, then click the **View Event Logs** button.
+
+<figure markdown="1" style="text-align:center">
+
+![View event logs button in grid view](assets/images/view-easy-event-logs-button-grid-view.png)
+
+<figcaption><u>Figure 5 — View event logs button in grid view.</u></figcaption>
+</figure>

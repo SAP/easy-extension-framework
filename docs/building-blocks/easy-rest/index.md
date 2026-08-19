@@ -90,7 +90,7 @@ The following variables are automatically bound in the Groovy script context:
 | `pathParameters` | Path parameters extracted from the URL |
 | `body` | JSON object for POST, PUT, PATCH request bodies |
 
-Example context object:
+#### Example context object:
 
 ```json
 {
@@ -102,24 +102,24 @@ Example context object:
 }
 ```
 
-Accessing input in the Groovy script:
+#### Accessing input in the Groovy script:
 
-=== “Query parameter”
+##### Query parameter
     ```groovy
     firstname = parameters.firstname
     ```
 
-=== “Query parameter (array)”
+##### Query parameter (array)
     ```groovy
     firstname = parametersValues[0].firstname
     ```
 
-=== “Path parameter”
+##### Path parameter
     ```groovy
     firstname = pathParameters.firstname
     ```
 
-=== “Body (POST/PUT/PATCH)”
+##### Body (POST/PUT/PATCH)
     ```groovy
     firstname = body.firstname
     ```
@@ -135,21 +135,21 @@ Return a map with the following optional fields:
 | `body` | _(empty)_ | HTTP response body |
 | `stream` | _(empty)_ | Streaming response body |
 
-=== “Basic response”
+##### Basic response
     ```groovy
     response.'responseCode' = 200
     response.'body' = 'hello world!'
     return response
     ```
 
-=== “With custom header”
+##### With custom header
     ```groovy
     response.headers = ['Access-Control-Allow-Origin': '*']
     response.'body' = 'hello world!'
     return response
     ```
 
-=== “Error response”
+##### Error response
     ```groovy
     response.'responseCode' = 500
     response.'body' = 'This is my custom error message'

@@ -25,6 +25,7 @@ theme:
         name: Switch to light mode
   features:
     - navigation.tabs
+    - navigation.sticky
     - navigation.sections
     - navigation.expand
     - navigation.top
@@ -115,10 +116,8 @@ nav:
           - developer-guide/ide-setup/index.md
           - Eclipse:
               - developer-guide/ide-setup/eclipse/index.md
-              - developer-guide/ide-setup/eclipse/debug-in-eclipse.md
           - IntelliJ IDEA:
               - developer-guide/ide-setup/intellij-idea/index.md
-              - developer-guide/ide-setup/intellij-idea/debug-in-intellij-idea.md
       - developer-guide/remote-debugging.md
   - Building Blocks:
       - building-blocks/index.md
