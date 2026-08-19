@@ -81,15 +81,19 @@ jobs:
           cp -r /tmp/mkdocs-assets/extra-css/. docs/assets/css/ 2>/dev/null || true
           cp -r /tmp/mkdocs-assets/extra-js/.  docs/assets/js/  2>/dev/null || true
           cp /tmp/mkdocs-assets/versions.json docs/ 2>/dev/null || true
-          # Verify mkdocs.yml is valid
-          if grep -q "site_name:" mkdocs.yml; then
-            mike deploy --push --update-aliases "$VERSION" latest
-            mike retitle --push "$VERSION" "$VERSION"
-            mike set-default --push latest
-          else
-            echo "ERROR: mkdocs.yml missing 'site_name' configuration"
+          # Verify mkdocs.yml is valid by running a test build
+          echo "Validating mkdocs configuration..."
+          mkdocs build -q 2>&1 | tee /tmp/mkdocs-build.log || { echo "mkdocs build failed"; cat /tmp/mkdocs-build.log; exit 1; }
+          if grep -q "Required configuration not provided\|Config value" /tmp/mkdocs-build.log; then
+            echo "ERROR: mkdocs configuration validation failed"
+            cat /tmp/mkdocs-build.log
             exit 1
           fi
+          echo "Configuration validated successfully"
+          # Proceed with deployment
+          mike deploy --push --update-aliases "$VERSION" latest
+          mike retitle --push "$VERSION" "$VERSION"
+          mike set-default --push latest
 
       - name: Deploy single version (manual run with version input)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.version != ''
@@ -105,15 +109,19 @@ jobs:
           cp -r /tmp/mkdocs-assets/extra-css/. docs/assets/css/ 2>/dev/null || true
           cp -r /tmp/mkdocs-assets/extra-js/.  docs/assets/js/  2>/dev/null || true
           cp /tmp/mkdocs-assets/versions.json docs/ 2>/dev/null || true
-          # Verify mkdocs.yml is valid
-          if grep -q "site_name:" mkdocs.yml; then
-            mike deploy --push --update-aliases "$VERSION" latest
-            mike retitle --push "$VERSION" "$VERSION"
-            mike set-default --push latest
-          else
-            echo "ERROR: mkdocs.yml missing 'site_name' configuration"
+          # Verify mkdocs.yml is valid by running a test build
+          echo "Validating mkdocs configuration..."
+          mkdocs build -q 2>&1 | tee /tmp/mkdocs-build.log || { echo "mkdocs build failed"; cat /tmp/mkdocs-build.log; exit 1; }
+          if grep -q "Required configuration not provided\|Config value" /tmp/mkdocs-build.log; then
+            echo "ERROR: mkdocs configuration validation failed"
+            cat /tmp/mkdocs-build.log
             exit 1
           fi
+          echo "Configuration validated successfully"
+          # Proceed with deployment
+          mike deploy --push --update-aliases "$VERSION" latest
+          mike retitle --push "$VERSION" "$VERSION"
+          mike set-default --push latest
 
       - name: Deploy all configured versions (manual run, no version input)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.version == ''
