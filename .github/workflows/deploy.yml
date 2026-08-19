@@ -44,21 +44,24 @@ jobs:
         # Extract files directly from the main branch ref without switching checkout.
         # This is needed because the release event checks out the tag commit, not main.
         run: |
+          # Ensure main branch is available in the local repository
+          git fetch origin main --depth=1 2>/dev/null || git fetch origin main
+          
           mkdir -p /tmp/mkdocs-assets/overrides
           mkdir -p /tmp/mkdocs-assets/extra-css
           mkdir -p /tmp/mkdocs-assets/extra-js
 
-          git show main:mkdocs.yml       > /tmp/mkdocs-assets/mkdocs.yml       || { echo "Failed to get mkdocs.yml from main"; exit 1; }
-          git show main:requirements.txt > /tmp/mkdocs-assets/requirements.txt || { echo "Failed to get requirements.txt from main"; exit 1; }
-          git show main:hooks.py         > /tmp/mkdocs-assets/hooks.py         || { echo "Failed to get hooks.py from main"; exit 1; }
-          git show main:docs/versions.json > /tmp/mkdocs-assets/versions.json  2>/dev/null || true
+          git show origin/main:mkdocs.yml       > /tmp/mkdocs-assets/mkdocs.yml       || { echo "Failed to get mkdocs.yml from origin/main"; exit 1; }
+          git show origin/main:requirements.txt > /tmp/mkdocs-assets/requirements.txt || { echo "Failed to get requirements.txt from origin/main"; exit 1; }
+          git show origin/main:hooks.py         > /tmp/mkdocs-assets/hooks.py         || { echo "Failed to get hooks.py from origin/main"; exit 1; }
+          git show origin/main:docs/versions.json > /tmp/mkdocs-assets/versions.json  2>/dev/null || true
 
           # Extract overrides/ directory via git archive
-          git archive main:overrides | tar -x -C /tmp/mkdocs-assets/overrides  2>/dev/null || true
+          git archive origin/main:overrides | tar -x -C /tmp/mkdocs-assets/overrides  2>/dev/null || true
 
           # Extract CSS and JS assets
-          git archive main:docs/assets/css | tar -x -C /tmp/mkdocs-assets/extra-css 2>/dev/null || true
-          git archive main:docs/assets/js  | tar -x -C /tmp/mkdocs-assets/extra-js  2>/dev/null || true
+          git archive origin/main:docs/assets/css | tar -x -C /tmp/mkdocs-assets/extra-css 2>/dev/null || true
+          git archive origin/main:docs/assets/js  | tar -x -C /tmp/mkdocs-assets/extra-js  2>/dev/null || true
           
           # Verify critical files were stashed
           if [ ! -f /tmp/mkdocs-assets/mkdocs.yml ] || [ ! -s /tmp/mkdocs-assets/mkdocs.yml ]; then
