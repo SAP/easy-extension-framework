@@ -10,9 +10,6 @@ This release of Easy Extension Framework has been upgraded to `JDK 21` compatibl
 ### Updated Swagger UI for Easy REST
 The Swagger UI bundled with the `easyrest` extension has been updated to the latest version.
 
-### JSON Schema Validator API Migration
-The internal JSON schema validation has been refactored to use the `json-schema-validator` 1.x API. The `javax.activation` API has been added for backwards compatibility.
-
 ## Migrations
 
 ### Easy HAC Migrated to Angular
