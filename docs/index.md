@@ -69,7 +69,7 @@ The step-by-step [tutorial](https://github.com/SAP-samples/easy-extension-sample
 
 ## Compatibility and Releases
 
-- **Supported platform:** SAP Commerce Cloud 2211-jdk.6 or higher. See [Compatibility](compatibility.md) for the full list of compatible third-party libraries.
+- **Supported platform:** See [Compatibility](compatibility.md) for the compatibility information.
 - **Current release:** See [Release Information](release-information.md) for what is new, installation notes, and upgrade instructions.
 
 ## Microservices Architecture with SAP BTP, Kyma Runtime

@@ -1,20 +1,49 @@
 # Easy Events
 
-An Easy Event contains the configurations of an action from the user to perform on an Easy Extension or on the Easy repository. 
+## Overview
 
-## Type of Easy Events
-There are following type of events supported currently in the Easy Extension Framework:
+An Easy Event encapsulates the configuration of user actions performed on Easy Extensions or Easy repositories. Events are the mechanism through which the Easy Extension Framework manages extension lifecycle operations across single and clustered environments.
 
-- Update the latest from remote for an Easy Repository
-- Install an Easy Extension
-- Reload an Easy Extension
-- Uninstall an Easy Extension
+Key concepts:
+- **Global Events**: User-initiated action requests
+- **Local Events**: Server-specific task execution
+- **Asynchronous Processing**: Support for concurrent cluster operations
+
+---
+
+## Event Types
+
+The Easy Extension Framework currently supports four types of events:
+
+| Event Type | Purpose | Description |
+|---|---|---|
+| **Repository Update** | Update from remote | Retrieve and synchronize the latest Easy Extension configurations from a remote repository |
+| **Install Extension** | Install | Deploy and activate a new Easy Extension in the SAP Commerce Cloud instance |
+| **Reload Extension** | Reload | Refresh an existing Easy Extension's configuration without full reinstallation |
+| **Uninstall Extension** | Uninstall | Remove and deactivate an Easy Extension from the SAP Commerce Cloud instance |
+
+---
 
 ## Global and Local Events
 
-A global Easy Event is a wrapper containing the configurations of the action from the user. However, the Local Easy Event contains the tasks to perform on a particular server where the application is running.
+### Event Architecture
 
-Processing of each Easy Event produces a Local Event for each of the server nodes belonging to the cluster for local processing on the server nodes. As the non-clustered setup does not contain more than one server node, in this situation there will always be only one local event for each global event. The figure below depicts the local events distribution per global event.
+Easy Events follow a two-tier architecture:
+
+- **Global Easy Event**: A wrapper containing user-provided action configurations. This represents the initial request from a user or system action.
+- **Local Easy Event**: Contains the specific tasks to be executed on a particular server node. Each server in a cluster receives its own local event derived from the global event.
+
+### Event Distribution
+
+Processing a single global Easy Event results in the creation of one local event per server node in the cluster:
+
+**Non-Clustered Setup:**
+- One global event creates one local event for processing on the single server node
+
+**Clustered Setup:**
+- One global event creates multiple local events—one for each server node (Background Processing, Backoffice, API, Accelerators Storefront, etc.)
+
+The diagram below illustrates this distribution pattern:
 
 ```mermaid
 flowchart TD
@@ -39,10 +68,17 @@ flowchart TD
     end
 ```
 
-*Figure | Global and Local Easy Events*
+---
 
-## Processing of Easy Events
-The processing of an Easy Event varies depending on the environment setup and whether it is processed synchronously or asynchronously.
+## Event Processing
+
+### Overview
+
+The processing flow of an Easy Event varies based on the deployment environment (clustered or non-clustered) and whether it is configured for synchronous or asynchronous execution.
+
+### Processing Flow
+
+The following diagram illustrates the complete event processing lifecycle:
 
 ```mermaid
 flowchart TD
@@ -70,4 +106,26 @@ flowchart TD
     PEL --> End
 ```
 
-*Figure | Processing of Easy Events*
+### Processing Modes
+
+| Mode | Behavior | Use Case |
+|------|----------|----------|
+| **Synchronous** | Event processes immediately, blocks until completion | Single node or immediate results required |
+| **Asynchronous** | Event processing scheduled for background execution | Clustered setup or non-blocking operation needed |
+
+### Processing Steps
+
+1. **Event Creation** - Global Easy Event is created from user action
+2. **Mode Selection** - Determines if processing is synchronous or asynchronous
+3. **Node Management** - Updates master node information
+4. **Local Event Creation** - Creates local events for each server node
+5. **Node Processing** - Executes on current node, then remaining cluster nodes (if clustered)
+6. **Error Handling** - Captures and logs any errors during processing
+
+---
+
+## Best Practices
+
+- **Asynchronous for Clusters**: Use asynchronous processing in clustered environments to avoid blocking operations
+- **Error Monitoring**: Monitor event processing logs to ensure successful execution across all cluster nodes
+- **Dependency Order**: Consider event dependencies when processing multiple events in sequence

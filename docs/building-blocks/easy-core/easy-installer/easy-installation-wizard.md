@@ -10,37 +10,39 @@ The configuration schema should respect the [JSON schema specifications](https:/
 
 Below is an example of `easy-installer-wizard.json`.
 
-```json
-{
-  "configurationSchema": {
-    "type": "object",
-    "title": "Options",
-    "properties": {
-      "baseURL": {
-        "type": "string",
-        "description": "This is your endpoint"
-      },
-      "apiKey": {
-        "type": "string",
-        "description": "This is your API key"
-      },
-      "timeout": {
-        "type": "integer",
-        "default": "52000",
-        "description": "Timeout in ms"
-      },
-      "envType": {
-        "type": "string",
-        "enum": ["DEV", "STG", "PRD"],
-        "options": {
-          "enum_titles": ["Development", "Stage", "Production"]
-        },
-        "description": "This is your target environment"
+
+??? example "easy-installer-wizard.json"
+    ```json
+    {
+      "configurationSchema": {
+        "type": "object",
+        "title": "Options",
+        "properties": {
+          "baseURL": {
+            "type": "string",
+            "description": "This is your endpoint"
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "This is your API key"
+          },
+          "timeout": {
+            "type": "integer",
+            "default": "52000",
+            "description": "Timeout in ms"
+          },
+          "envType": {
+            "type": "string",
+            "enum": ["DEV", "STG", "PRD"],
+            "options": {
+              "enum_titles": ["Development", "Stage", "Production"]
+            },
+            "description": "This is your target environment"
+          }
+        }
       }
     }
-  }
-}
-```
+    ```
 
 We use the library [JSON Editor](https://github.com/json-editor/json-editor) to automatically generate the wizard `Configuration` tab based on the configuration schema.
 
@@ -62,74 +64,75 @@ There are predefined providers that generates data dynamically from the system:
 
 Below is an example on how to use these providers.
 
-```json
-{
-  "configurationSchema": {
-    "type": "object",
-    "title": "Options",
-    "properties": {
-      "productCatalogVersion": {
-        "type": "string",
-        "enum": ["${catalogIds}"],
-        "options": {
-          "enum_titles": ["${catalogNames}"]
-        }
-      },
-      "classificationCatalogVersion": {
-        "type": "string",
-        "enum": [
-          "${classificationCatalogIds}"
-        ],
-        "options": {
-          "enum_titles": ["${classificationCatalogNames}"]
-        }
-      },
-      "contentCatalogVersion": {
-        "type": "string",
-        "enum": ["${contentCatalogIds}"],
-        "options": {
-          "enum_titles": ["${contentCatalogNames}"]
-        }
-      },
-      "unit": {
-        "type": "string",
-        "enum": ["${unitCodes}"],
-        "options": {
-          "enum_titles": ["${unitNames}"]
-        }
-      },
-      "baseStore": {
-        "type": "string",
-        "enum": ["${baseStoreUids}"],
-        "options": {
-          "enum_titles": ["${baseStoreNames}"]
-        }
-      },
-      "currency": {
-        "type": "string",
-        "enum": ["${currencyIsocodes}"],
-        "options": {
-          "enum_titles": ["${currencyNames}"]
-        }
-      },
-      "language": {
-        "type": "string",
-        "enum": ["${languageIsocodes}"],
-        "options": {
-          "enum_titles": ["${languageNames}"]
-        }
-      },
-      "website": {
-        "type": "string",
-        "enum": ["${websiteUids}"],
-        "options": {
-          "enum_titles": ["${websiteNames}"]
+??? example "easy-installer-wizard.json"
+    ```json
+    {
+      "configurationSchema": {
+        "type": "object",
+        "title": "Options",
+        "properties": {
+          "productCatalogVersion": {
+            "type": "string",
+            "enum": ["${catalogIds}"],
+            "options": {
+              "enum_titles": ["${catalogNames}"]
+            }
+          },
+          "classificationCatalogVersion": {
+            "type": "string",
+            "enum": [
+              "${classificationCatalogIds}"
+            ],
+            "options": {
+              "enum_titles": ["${classificationCatalogNames}"]
+            }
+          },
+          "contentCatalogVersion": {
+            "type": "string",
+            "enum": ["${contentCatalogIds}"],
+            "options": {
+              "enum_titles": ["${contentCatalogNames}"]
+            }
+          },
+          "unit": {
+            "type": "string",
+            "enum": ["${unitCodes}"],
+            "options": {
+              "enum_titles": ["${unitNames}"]
+            }
+          },
+          "baseStore": {
+            "type": "string",
+            "enum": ["${baseStoreUids}"],
+            "options": {
+              "enum_titles": ["${baseStoreNames}"]
+            }
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["${currencyIsocodes}"],
+            "options": {
+              "enum_titles": ["${currencyNames}"]
+            }
+          },
+          "language": {
+            "type": "string",
+            "enum": ["${languageIsocodes}"],
+            "options": {
+              "enum_titles": ["${languageNames}"]
+            }
+          },
+          "website": {
+            "type": "string",
+            "enum": ["${websiteUids}"],
+            "options": {
+              "enum_titles": ["${websiteNames}"]
+            }
+          }
         }
       }
     }
-  }
-}
-```
+    ```
 
 ## Easy Configuration Service
 
@@ -137,17 +140,20 @@ The service `easyConfigurationService` gives access to Easy configuration.
 
 Below is an example.
 
-```Groovy
-Map<String, Object> easyConfiguration = easyConfigurationService.getConfiguration();
-println "BaseURL: " + easyConfiguration.baseURL;
-```
+??? example "Accessing Easy Configurations in Groovy"
+    ```Groovy
+    Map<String, Object> easyConfiguration = easyConfigurationService.getConfiguration();
+    println "BaseURL: " + easyConfiguration.baseURL;
+    ```
 
 ## Easy Configuration in ImpEx files
 
 Easy configuration key/value pairs are automatically injected into Easy ImpEx headers with this format `$easy-config.<key>`.
 
 They can be used in ImpEx files as below.
-```
-INSERT_UPDATE APIEndpoint    ;code[unique = true];apiBaseUrl;apiKey
-;default;$easy-config.baseURL;$easy-config.apiKey
-```
+
+??? example "Accessing Easy Configurations in ImpEx"
+    ```
+    INSERT_UPDATE APIEndpoint    ;code[unique = true];apiBaseUrl;apiKey
+    ;default;$easy-config.baseURL;$easy-config.apiKey
+    ```

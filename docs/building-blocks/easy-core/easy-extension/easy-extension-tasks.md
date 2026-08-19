@@ -32,6 +32,7 @@ The Load Init Script task executes the `Init.groovy` script from the Easy extens
 
 ### Synchronize with Blob Storage
 The Synchronize with Blob Storage task performs the following actions:
+
    - synchronizes the Easy Extension to the Azure Blob Storage from the master server node's data directory (`HYBRIS_DATA_DIR`) during installation,
    - synchronizes the Easy Extension from the Azure Blob Storage to the non-master server nodes' data directory (`HYBRIS_DATA_DIR`) during installation,
    - synchronizes the Easy Extension from the Azure Blob Storage to all server nodes' data directory (`HYBRIS_DATA_DIR`) during startup,
@@ -40,6 +41,7 @@ The processor `SynchronizeWithBlobStorageTaskProcessor` is responsible for perfo
 
 ### Version Update
 The Version Update task performs the following actions:
+
   - updates the installed `version` on installation for Easy Extension. The processor `EasyExtensionVersionUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to update the installed version of the Easy Extension.
   - updates the installed `revision` on installation for Easy Extension. The processor `EasyExtensionVersionUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to update the installed revision of the Easy Extension.
   - marks the Easy Extension as `not installed` after uninstallation. The processor `EasyExtensionVersionUpdateTaskProcessor` is responsible for performing the execution for Version Update Task to mark the extension as `Not Installed`.
@@ -54,12 +56,14 @@ Uninstall Backoffice Configuration task cleans up the backoffice configuration d
 
 ## Applicability of Easy Extension Tasks by Event Type
 The combination and order of execution for the tasks varies based on the type of event those needs to execute for. Refer to the specific documentation of event specific tasks at:
+
 - [Installation Tasks](installation-tasks.md)
 - [Reload Tasks](reload-tasks.md)
 - [Uninstallation Tasks](uninstallation-tasks.md)
 
 ## Configuration of Easy Extension Tasks by Event Type
 The `EasyExtensionTaskConfigurer` defines the rules for applicability of a task in various conditions like:
+
 - Applicability by node type
 - Applicability on startup
 - Applicability for installation
@@ -72,6 +76,7 @@ The `EasyExtensionTaskConfigurer` defines the rules for applicability of a task 
 The `EasyExtensionTaskConfigurer` throws `EasyExtensionTaskConfigurationException` if the task is not applicable in a particular scenario.
 
 There are two implementations for the `EasyExtensionTaskConfigurer`
+
 - `DefaultEasyExtensionTaskConfigurer` for all nodes
 - `BackofficeEasyExtensionTaskConfigurer` for nodes where backoffice is disabled
 
