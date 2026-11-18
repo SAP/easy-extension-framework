@@ -33,6 +33,7 @@
           class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionModelToDomainPopulator">
         <property name="easyEventService" ref="easyEventService"/>
         <property name="easyConfigurationSchemaService" ref="easyConfigurationSchemaService"/>
+        <property name="configurationService" ref="configurationService"/>
     </bean>
 
     <bean id="easyExtensionDomainToModelPopulator"
@@ -69,6 +70,9 @@
     <bean name="easyGitRepositoryModelToDomainPopulator"
           class="com.sap.cx.boosters.easy.core.repository.populator.EasyGitRepositoryModelToDomainPopulator"/>
 
+    <bean name="easySystemGitRepositoryModelToDomainPopulator"
+          class="com.sap.cx.boosters.easy.core.repository.populator.EasySystemGitRepositoryModelToDomainPopulator"/>
+
     <alias name="defaultRepositoryModelToDomainConverter" alias="repositoryModelToDomainConverter"/>
     <bean id="defaultRepositoryModelToDomainConverter" parent="abstractPopulatingConverter">
         <property name="targetClass" value="com.sap.cx.boosters.easy.core.data.EasyRepository"/>
@@ -76,6 +80,7 @@
             <list>
                 <ref bean="easyRepositoryModelToDomainPopulator"/>
                 <ref bean="easyGitRepositoryModelToDomainPopulator"/>
+                <ref bean="easySystemGitRepositoryModelToDomainPopulator"/>
             </list>
         </property>
     </bean>
@@ -172,6 +177,13 @@
     <bean id="easyLocalRepositoryProvider"
           class="com.sap.cx.boosters.easy.core.repository.provider.impl.LocalRepositoryProvider"/>
 
+    <bean id="easySystemGitRepositoryProvider"
+          class="com.sap.cx.boosters.easy.core.repository.provider.impl.EasySystemGitRepositoryProvider">
+        <property name="easyGitService" ref="easyGitService"/>
+        <property name="configurationService" ref="configurationService"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+    </bean>
+
     <bean depends-on="repositoryProviders" parent="mapMergeDirective">
         <property name="key">
             <util:constant static-field="com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel._TYPECODE"/>
@@ -184,6 +196,13 @@
             <util:constant static-field="com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel._TYPECODE"/>
         </property>
         <property name="value" ref="easyLocalRepositoryProvider"/>
+    </bean>
+
+    <bean depends-on="repositoryProviders" parent="mapMergeDirective">
+        <property name="key">
+            <util:constant static-field="com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel._TYPECODE"/>
+        </property>
+        <property name="value" ref="easySystemGitRepositoryProvider"/>
     </bean>
 
     <bean name="repositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
@@ -254,6 +273,7 @@
     <bean id="easyRepositoryRemoveInterceptor"
           class="com.sap.cx.boosters.easy.core.repository.interceptor.EasyRepositoryRemoveInterceptor">
         <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
+        <property name="configurationService" ref="configurationService"/>
     </bean>
 
     <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
@@ -284,12 +304,24 @@
         <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyExtensionModel)._TYPECODE }"/>
     </bean>
 
+    <bean id="easyExtensionRemoveInterceptor"
+          class="com.sap.cx.boosters.easy.core.extension.interceptor.EasyExtensionRemoveInterceptor">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
+    <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+        <property name="interceptor" ref="easyExtensionRemoveInterceptor"/>
+        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyExtensionModel)._TYPECODE }"/>
+    </bean>
+
     <alias name="defaultEasyInstaller" alias="easyInstaller"/>
     <bean id="defaultEasyInstaller" class="com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller">
         <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
         <property name="easyEventService" ref="easyEventService"/>
         <property name="easyEventProcessor" ref="easyEventProcessor"/>
+        <property name="configurationService" ref="configurationService"/>
+        <property name="modelService" ref="modelService"/>
     </bean>
 
     <alias name="filePropertiesLoaderImpl" alias="easyFilePropertiesLoader"/>

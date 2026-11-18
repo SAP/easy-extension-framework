@@ -17,6 +17,8 @@ export interface Repository {
   validated: boolean;
   description?: string;
   extensions?: Extension[];
+  system?: boolean;
+  release?: string;
   [key: string]: unknown;
 }
 

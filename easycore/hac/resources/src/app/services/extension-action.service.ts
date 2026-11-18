@@ -47,6 +47,16 @@ export class ExtensionActionService {
     }));
   }
 
+  /**
+   * Upgrade a system repository's extension to a specific release. This updates the whole system repository to the
+   * chosen release (per-repository semantics), then the extensions are upgraded from it.
+   */
+  updateToRelease(extension: Extension, release: string, action: EventEmitter<CustomEvent>): void {
+    action.emit(new CustomEvent('action', {
+      detail: { extensionId: extension.id, eventType: InstallerEventType.UPDATE_REPOSITORY, release },
+    }));
+  }
+
   openEventDetails(extension: Extension, repoCode: string): void {
     document.dispatchEvent(
       new CustomEvent(AppEvent.EVENT_DETAILS_OPEN, {

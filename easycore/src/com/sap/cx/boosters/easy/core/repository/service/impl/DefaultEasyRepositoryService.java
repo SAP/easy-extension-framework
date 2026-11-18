@@ -233,6 +233,12 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         return repositoryModelToDomainConverter.convert(getRepositoryByCode(code));
     }
 
+    @Override
+    public List<String> getAvailableReleases(String code) throws EasyCoreException {
+        final EasyRepositoryModel repository = getRepositoryByCode(code);
+        return getRepositoryProvider(repository.getItemtype()).getAvailableReleases(repository);
+    }
+
     /**
      * Sets repository providers.
      *

@@ -7,6 +7,9 @@ package com.sap.cx.boosters.easy.core.repository.provider;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 
+import java.util.Collections;
+import java.util.List;
+
 /**
  * The interface Easy repository provider.
  */
@@ -50,4 +53,16 @@ public interface EasyRepositoryProvider<T extends EasyRepositoryModel> {
      * @param repository the repository
      */
     void validateRepositoryHash(T repository);
+
+    /**
+     * Gets the available release versions (git tags) that this repository can be updated/upgraded to. Providers that
+     * do not support release selection return an empty list.
+     *
+     * @param repository the repository
+     * @return the available release tags (empty by default)
+     * @throws EasyCoreException the easy core exception
+     */
+    default List<String> getAvailableReleases(T repository) throws EasyCoreException {
+        return Collections.emptyList();
+    }
 }

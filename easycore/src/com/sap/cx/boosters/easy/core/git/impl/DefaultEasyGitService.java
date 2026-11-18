@@ -18,6 +18,7 @@ import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.api.errors.InvalidRemoteException;
 import org.eclipse.jgit.api.errors.TransportException;
 import org.eclipse.jgit.errors.RepositoryNotFoundException;
+import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
@@ -36,6 +37,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -48,6 +50,8 @@ import static org.eclipse.jgit.api.Git.open;
 public class DefaultEasyGitService implements EasyGitService {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyGitService.class);
     private static final String REMOTE = "origin";
+    private static final String REFS_TAGS = "refs/tags/";
+    private static final String REFS = "refs/";
 
     private EasyConfigurationHelper easyConfigurationHelper;
 
@@ -194,6 +198,11 @@ public class DefaultEasyGitService implements EasyGitService {
                     }
                 }
             }
+            // Detached HEAD (e.g. a release tag checkout) has no branch ref; resolve HEAD directly.
+            ObjectId head = repository.resolve(Constants.HEAD);
+            if (null != head) {
+                return head.abbreviate(7).name();
+            }
         }
         return null;
     }
@@ -246,6 +255,76 @@ public class DefaultEasyGitService implements EasyGitService {
             LOG.debug("Error occurred while validating git repository.", exception);
         }
         return status;
+    }
+
+    @Override
+    public GIT_STATUS pullRelease(final String repoURL, final String release, final String repoLocation,
+                                  final String userId, final String secret) throws EasyCoreException {
+        if (StringUtils.isBlank(release)) {
+            return GIT_STATUS.BRANCH_NOT_FOUND;
+        }
+        final String destFolder = getDestFolder(repoLocation);
+        final File directory = new File(destFolder);
+        final String tagRef = release.startsWith(REFS) ? release : REFS_TAGS + release;
+        final CredentialsProvider authentication = credentialsFor(userId, secret);
+        try {
+            // Recreate the directory to guarantee a clean checkout of the (immutable) release tag.
+            FileUtils.deleteDirectory(directory);
+            try (Git ignored = Git.cloneRepository()
+                    .setURI(repoURL)
+                    .setDirectory(directory)
+                    .setBranchesToClone(List.of(tagRef))
+                    .setBranch(tagRef)
+                    .setCredentialsProvider(authentication)
+                    .call()) {
+                LOG.info("Cloned repository from {} at release {} to {}", repoURL, release, destFolder);
+            }
+        } catch (final InvalidRemoteException ire) {
+            return GIT_STATUS.INVALID_URL;
+        } catch (final TransportException te) {
+            LOG.debug("could not fetch git repository from URL {} for release {}", repoURL, release, te);
+            return printGitStatus(te);
+        } catch (final IOException | GitAPIException exception) {
+            throw new EasyCoreException(exception.getMessage(), exception);
+        }
+        return GIT_STATUS.DONE;
+    }
+
+    @Override
+    public List<String> listRemoteTags(final String repoURL, final String userId, final String secret) throws EasyCoreException {
+        try {
+            final LsRemoteCommand lsCmd = Git.lsRemoteRepository().setRemote(repoURL).setHeads(false).setTags(true);
+            final CredentialsProvider authentication = credentialsFor(userId, secret);
+            if (null != authentication) {
+                lsCmd.setCredentialsProvider(authentication);
+            }
+            final Collection<Ref> refs = lsCmd.call();
+            return refs.stream()
+                    .map(Ref::getName)
+                    .filter(name -> name.startsWith(REFS_TAGS))
+                    .map(name -> name.substring(REFS_TAGS.length()))
+                    .filter(name -> !name.endsWith("^{}"))
+                    .distinct()
+                    .sorted(Comparator.reverseOrder())
+                    .toList();
+        } catch (final GitAPIException exception) {
+            throw new EasyCoreException("Unable to list remote tags for repository: " + repoURL, exception);
+        }
+    }
+
+    /**
+     * Builds a credentials provider from a user id and secret, mirroring the token-fallback logic used for
+     * repository pulls. Returns {@code null} when both are blank (public repository).
+     */
+    private CredentialsProvider credentialsFor(final String userId, final String secret) {
+        if (StringUtils.isAllBlank(userId, secret)) {
+            return null;
+        }
+        if (StringUtils.isNoneBlank(userId, secret)) {
+            return new UsernamePasswordCredentialsProvider(userId, secret);
+        }
+        final String token = Optional.ofNullable(StringUtils.trimToNull(secret)).orElse(StringUtils.trimToNull(userId));
+        return new UsernamePasswordCredentialsProvider(token, "");
     }
 
     /**

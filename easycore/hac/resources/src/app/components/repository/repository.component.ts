@@ -138,9 +138,9 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     this.busy = true;
     this.cdr.detectChanges();
 
-    const { extensionId, eventType, configuration } = event.detail;
+    const { extensionId, eventType, configuration, release } = event.detail;
     try {
-      const response: any = await this.processInstallerEvent(eventType, extensionId, configuration);
+      const response: any = await this.processInstallerEvent(eventType, extensionId, configuration, release);
       notifyResponse(response);
 
       if (response.eventId) {
@@ -163,9 +163,17 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   private async processInstallerEvent(
     eventType: string,
     extensionId: string,
-    configuration?: any
+    configuration?: any,
+    release?: string
   ): Promise<any> {
     switch (eventType) {
+      case InstallerEventType.UPDATE_REPOSITORY:
+        return this.easyInstallerService.updateRepositoryToRelease(
+          this.repoCode,
+          release,
+          getContextPath(),
+          getCSRFHeaders()
+        );
       case InstallerEventType.INSTALL_EXTENSION:
         return this.easyInstallerService.installExtension(
           this.repoCode,
@@ -204,11 +212,11 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   private filterExtensions(extension: Extension, filter: string): boolean {
     if (!filter || filter.length <= 3) return true;
     const lowerFilter = filter.toLowerCase();
-    return !!(
-      (extension.name?.toLowerCase().includes(lowerFilter) ?? false) ||
-      (extension.description?.toLowerCase().includes(lowerFilter) ?? false) ||
-      (extension.tags?.some((tag) => tag.toLowerCase().includes(lowerFilter)) ?? false) ||
-      (extension.authors?.some((author) => author.toLowerCase().includes(lowerFilter)) ?? false)
+    return (
+        (extension.name?.toLowerCase().includes(lowerFilter) ?? false) ||
+        (extension.description?.toLowerCase().includes(lowerFilter) ?? false) ||
+        (extension.tags?.some((tag) => tag.toLowerCase().includes(lowerFilter)) ?? false) ||
+        (extension.authors?.some((author) => author.toLowerCase().includes(lowerFilter)) ?? false)
     );
   }
 }

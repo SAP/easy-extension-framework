@@ -8,7 +8,7 @@
  * Information and shall use it only in accordance with the terms of the
  * license agreement you entered into with SAP.
  */
-import type { EventStatus } from '../ui/ui.types';
+import type { EventStatus } from '../ui';
 
 export interface Extension {
   code: string;
@@ -25,6 +25,8 @@ export interface Extension {
   installed?: boolean;
   orphaned?: boolean;
   localRepo?: boolean;
+  system?: boolean;
+  systemLocked?: boolean;
   repoCode?: string;
   configurationSchema?: Record<string, unknown> | null;
   tags?: string[];

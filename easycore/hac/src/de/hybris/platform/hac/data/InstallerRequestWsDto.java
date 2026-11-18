@@ -14,6 +14,8 @@ public class InstallerRequestWsDto {
 
     private String configuration;
 
+    private String release;
+
     public String getRepository() {
         return repository;
     }
@@ -44,6 +46,14 @@ public class InstallerRequestWsDto {
 
     public void setConfiguration(String configuration) {
         this.configuration = configuration;
+    }
+
+    public String getRelease() {
+        return release;
+    }
+
+    public void setRelease(String release) {
+        this.release = release;
     }
 
     public EasyEventType getEventType() {

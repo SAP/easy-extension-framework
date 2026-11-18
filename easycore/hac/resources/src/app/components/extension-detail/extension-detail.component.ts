@@ -23,11 +23,10 @@ import {
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Extension } from '../../models';
-import { EasyExtensionService, ExtensionActionService, ExtensionDisplayService, RunningEventPollerService } from '../../services';
+import { ExtensionActionService, ExtensionDisplayService, RepositoryService, RunningEventPollerService } from '../../services';
 import { ExtensionStoreService } from '../../stores';
 import { TranslatePipe } from '../../i18n';
-
-const POLL_INTERVAL_MS = 3_000;
+import { getCSRFHeaders, getContextPath, handleApiError } from '../../utils';
 
 @Component({
   selector: 'app-extension-detail',
@@ -77,8 +76,14 @@ export class ExtensionDetailComponent implements OnChanges, OnDestroy {
   /** Live copy kept in sync with the store while dialog is open */
   liveExtension: Extension = {} as Extension;
 
+  /** Available release versions for a system repository (populated when the extension is a system extension) */
+  releases: string[] = [];
+  selectedRelease = '';
+  loadingReleases = false;
+
   private readonly display = inject(ExtensionDisplayService);
   private readonly actions = inject(ExtensionActionService);
+  private readonly repositoryService = inject(RepositoryService);
   private readonly extensionStore = inject(ExtensionStoreService);
   private readonly poller = inject(RunningEventPollerService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -103,6 +108,9 @@ export class ExtensionDetailComponent implements OnChanges, OnDestroy {
         this.liveExtension = { ...this.extension };
         this.subscribeToPoller();
         this.subscribeToStore();
+        if (this.liveExtension.system) {
+          this.loadReleases();
+        }
         if (this.isRunning) {
           this.poller.startPolling(this.liveExtension.id, this.repoCode);
         }
@@ -126,6 +134,32 @@ export class ExtensionDetailComponent implements OnChanges, OnDestroy {
 
   handleUninstallClick(): void {
     this.actions.uninstall(this.liveExtension, this.action);
+  }
+
+  handleReleaseChange(event: Event): void {
+    const target = event.target as HTMLSelectElement & { selectedOption?: { value?: string } };
+    this.selectedRelease = target?.selectedOption?.value ?? (target?.value ?? '');
+  }
+
+  handleUpdateToReleaseClick(): void {
+    if (this.selectedRelease) {
+      this.actions.updateToRelease(this.liveExtension, this.selectedRelease, this.action);
+    }
+  }
+
+  private async loadReleases(): Promise<void> {
+    this.loadingReleases = true;
+    try {
+      const releases = await this.repositoryService.getReleases(this.repoCode, getContextPath(), getCSRFHeaders());
+      this.releases = Array.isArray(releases) ? (releases as string[]) : [];
+      this.selectedRelease = this.releases[0] ?? '';
+    } catch (error: any) {
+      handleApiError(error, 'ExtensionDetail', 'Failed to retrieve releases');
+      this.releases = [];
+    } finally {
+      this.loadingReleases = false;
+      this.cdr.markForCheck();
+    }
   }
 
   handleEventDetailsClick(): void {

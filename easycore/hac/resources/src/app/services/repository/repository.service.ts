@@ -38,4 +38,16 @@ export class RepositoryService extends BaseService {
     const url = `${context}/easyhac/repositories/${repositoryCode}/update`;
     return this.easyHacApiService.post(url, headers);
   }
+
+  /**
+   * Get the available release versions (git tags) a system repository can be upgraded to.
+   * @param repositoryCode - The repository code
+   * @param context - The application context path
+   * @param headers - Request headers with CSRF token
+   * @returns Promise resolving to the list of release tags
+   */
+  async getReleases(repositoryCode: string, context: string, headers: Headers) {
+    const url = `${context}/easyhac/repositories/${repositoryCode}/releases`;
+    return this.easyHacApiService.get(url, headers);
+  }
 }

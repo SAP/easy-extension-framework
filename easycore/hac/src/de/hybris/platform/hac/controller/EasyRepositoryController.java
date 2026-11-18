@@ -5,12 +5,14 @@ package de.hybris.platform.hac.controller;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,6 +38,7 @@ import java.util.List;
  */
 @Controller
 @RequestMapping(value = "/easyhac/repositories")
+@PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
 public class EasyRepositoryController {
 
     /**
@@ -55,9 +58,9 @@ public class EasyRepositoryController {
      *
      * @return the repositories
      */
-    @CrossOrigin(origins = {"*"})
     @GetMapping(value = "/list", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
+    @PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
     public List<EasyRepository> getRepositories() {
         LOG.info("Retrieving all configured repositories...");
         List<EasyRepository> repositories = easyRepositoryService.getRepositories();
@@ -76,9 +79,9 @@ public class EasyRepositoryController {
      * @param code the code of repository
      * @return easy extensions in the repository
      */
-    @CrossOrigin(origins = {"*"})
     @GetMapping(value = "/{code}/extensions", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
+    @PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
     public List<EasyExtension> getExtensions(@PathVariable final String code) {
         LOG.info("Retrieving all configured extensions for repository [{}]...", code);
         EasyRepository repository = easyRepositoryService.getRepositoryForCode(code);
@@ -97,11 +100,34 @@ public class EasyRepositoryController {
 
 
     /**
+     * Retrieves the available release versions (git tags) a system repository can be updated/upgraded to. Returns an
+     * empty list for non-system repositories.
+     *
+     * @param code the code of repository
+     * @return the available release tags, newest-name first
+     */
+    @GetMapping(value = "/{code}/releases", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    @PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
+    public List<String> getReleases(@PathVariable final String code) {
+        LOG.info("Retrieving available releases for repository [{}]...", code);
+        try {
+            List<String> releases = easyRepositoryService.getAvailableReleases(code);
+            return CollectionUtils.isEmpty(releases) ? Collections.emptyList() : releases;
+        } catch (final EasyCoreException e) {
+            LOG.error("Unable to retrieve releases for repository [{}]", code, e);
+            throw new IllegalStateException("Unable to retrieve releases for repository: " + code, e);
+        }
+    }
+
+
+    /**
      * Renders the repositories on SAP Commerce Administration Console (HAC)
      *
      * @return the mvc view of the repositories
      */
     @GetMapping(value = "/")
+    @PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
     public String renderRepositories() {
         return "repositories";
     }

@@ -84,7 +84,7 @@
         <ui5-progress-indicator
           class="ext-detail-progress"
           [value]="+(liveExtension.progressPercentage ?? 0)"
-          [value-state]="progressStyle"
+          [valueState]="progressStyle"
         ></ui5-progress-indicator>
       }
 
@@ -108,7 +108,7 @@
 
       <!-- Actions — disabled when event is running -->
       <div class="ext-detail-actions">
-        <ui5-busy-indicator [active]="isRunning || busy" size="Small">
+        <ui5-busy-indicator [active]="isRunning || busy" size="S">
           <div style="display:flex; gap:1rem; align-items:center">
             @if (!liveExtension.installed || (!liveExtension.localRepo && liveExtension.revision?.installed !== liveExtension.revision?.available)) {
               <ui5-button
@@ -130,7 +130,22 @@
               >{{ 'extensionRow.reloadTooltip' | translate }}</ui5-button>
             }
 
-            @if (liveExtension.installed) {
+            @if (liveExtension.system && releases.length) {
+              <ui5-select (change)="handleReleaseChange($event)" [disabled]="isRunning || loadingReleases">
+                @for (rel of releases; track rel) {
+                  <ui5-option [value]="rel">{{ rel }}</ui5-option>
+                }
+              </ui5-select>
+              <ui5-button
+                icon="upload-to-cloud"
+                design="Attention"
+                [tooltip]="'extensionDetail.updateToRelease' | translate"
+                [disabled]="isRunning || !selectedRelease"
+                (click)="handleUpdateToReleaseClick()"
+              >{{ 'extensionDetail.updateToRelease' | translate }}</ui5-button>
+            }
+
+            @if (liveExtension.installed && !liveExtension.systemLocked) {
               <ui5-button
                 icon="delete"
                 design="Negative"

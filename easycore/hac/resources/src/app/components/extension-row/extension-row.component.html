@@ -37,7 +37,7 @@
 
   <!-- Actions -->
   <div class="ext-row-actions">
-    <ui5-busy-indicator [active]="busy" size="Small">
+    <ui5-busy-indicator [active]="busy" size="S">
       <div style="display:flex; align-items:center">
 
         @if (extension.localRepo) {
@@ -65,18 +65,20 @@
             }
           </div>
 
-          <!-- Local repo: Uninstall -->
-          <div class="ext-row-btn-slot">
-            <ui5-button
-              icon="delete"
-              icon-only=""
-              [tooltip]="'extensionRow.uninstallTooltip' | translate"
-              design="Negative"
-              [disabled]="!extension.installed"
-              (click)="handleUninstallClick()"
-              (keydown)="$event.key === 'Enter' && handleUninstallClick()"
-            ></ui5-button>
-          </div>
+          <!-- Local repo: Uninstall (hidden for system-locked extensions) -->
+          @if (!extension.systemLocked) {
+            <div class="ext-row-btn-slot">
+              <ui5-button
+                icon="delete"
+                icon-only=""
+                [tooltip]="'extensionRow.uninstallTooltip' | translate"
+                design="Negative"
+                [disabled]="!extension.installed"
+                (click)="handleUninstallClick()"
+                (keydown)="$event.key === 'Enter' && handleUninstallClick()"
+              ></ui5-button>
+            </div>
+          }
 
         } @else {
           <!-- Remote repo: Install/Update, Reload, Uninstall -->
@@ -104,17 +106,19 @@
             ></ui5-button>
           </div>
 
-          <div class="ext-row-btn-slot">
-            <ui5-button
-              icon="delete"
-              icon-only=""
-              [tooltip]="'extensionRow.uninstallTooltip' | translate"
-              design="Negative"
-              [disabled]="!extension.installed"
-              (click)="handleUninstallClick()"
-              (keydown)="$event.key === 'Enter' && handleUninstallClick()"
-            ></ui5-button>
-          </div>
+          @if (!extension.systemLocked) {
+            <div class="ext-row-btn-slot">
+              <ui5-button
+                icon="delete"
+                icon-only=""
+                [tooltip]="'extensionRow.uninstallTooltip' | translate"
+                design="Negative"
+                [disabled]="!extension.installed"
+                (click)="handleUninstallClick()"
+                (keydown)="$event.key === 'Enter' && handleUninstallClick()"
+              ></ui5-button>
+            </div>
+          }
         }
 
         <!-- Event log button — always last, only shown when a last event exists -->
@@ -142,7 +146,7 @@
       class="ext-row-progress"
       [class.ext-row-progress--hidden]="!isRunning"
       [value]="isRunning ? +(extension.progressPercentage ?? 0) : 0"
-      [value-state]="progressStyle"
+      [valueState]="progressStyle"
     ></ui5-progress-indicator>
   </div>
 

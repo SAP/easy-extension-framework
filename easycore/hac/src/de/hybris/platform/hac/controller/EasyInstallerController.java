@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,6 +26,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping(value = "/easyhac/installer")
+@PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_ADMINGROUP')")
 public class EasyInstallerController {
 
     /**
@@ -44,6 +46,7 @@ public class EasyInstallerController {
      * @param requestData the installer request data provided in body
      * @return the result of repository update with event id (if available) and message to the user
      */
+    @PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_ADMINGROUP')")
     @PostMapping(value = "/process", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<InstallerResponseWsDto> process(@RequestBody final InstallerRequestWsDto requestData) {
         LOG.debug("Processing requestData: {}", requestData);
@@ -55,16 +58,17 @@ public class EasyInstallerController {
             LOG.debug("Processed requestData: {} with response: {}", requestData, responseData);
             return ResponseEntity.ok(responseData);
         } catch (EasyCoreException exception) {
-            LOG.error(String.format("Error occurred while processing the event '%s'!", requestData.getEventType()), exception);
+            LOG.error("Error occurred while processing the event '{}'!", requestData.getEventType(),
+                exception);
             responseData.setEventId(exception.getEventId());
             responseData.setMessage(exception.getMessage());
             return ResponseEntity.internalServerError().body(responseData);
         } catch (ValidationException exception) {
-            LOG.error(String.format("Validation failed for event '%s'!", requestData.getEventType()), exception);
+            LOG.error("Validation failed for event '{}'!", requestData.getEventType(), exception);
             responseData.setMessage(exception.getMessage());
             return ResponseEntity.internalServerError().body(responseData);
         } catch (Exception exception) {
-            LOG.error(String.format("Error occurred while processing the event '%s'!", requestData.getEventType()), exception);
+            LOG.error("Error occurred while processing the event '{}'!", requestData.getEventType(), exception);
             responseData.setMessage(exception.getMessage());
             return ResponseEntity.internalServerError().body(responseData);
         }
@@ -94,7 +98,7 @@ public class EasyInstallerController {
 
     private String getEventIdForRequest(InstallerRequestWsDto installerRequestData) throws EasyCoreException {
         return switch (installerRequestData.getEventType()) {
-            case UPDATE_REPOSITORY -> easyInstaller.updateRepository(installerRequestData.getRepository(), false);
+            case UPDATE_REPOSITORY -> easyInstaller.updateRepository(installerRequestData.getRepository(), installerRequestData.getRelease(), false);
             case INSTALL_EXTENSION ->
                     easyInstaller.install(installerRequestData.getRepository(), installerRequestData.getExtension(), getInstallConfiguration(installerRequestData.getConfiguration()), true);
             case REINSTALL_EXTENSION ->

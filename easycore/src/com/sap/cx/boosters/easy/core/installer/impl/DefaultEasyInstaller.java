@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.core.installer.impl;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
@@ -12,8 +13,13 @@ import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,6 +54,10 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     private EasyEventProcessor easyEventProcessor;
 
+    private ConfigurationService configurationService;
+
+    private ModelService modelService;
+
     @Override
     public String updateRepository(String code) {
         LOG.info("Submitting update repository request...");
@@ -68,6 +78,21 @@ public class DefaultEasyInstaller implements EasyInstaller {
             easyEventProcessor.processSynchronously(event);
         }
         return eventId;
+    }
+
+    @Override
+    public String updateRepository(String code, String release, boolean async) throws EasyCoreException {
+        if (StringUtils.isNotBlank(release)) {
+            EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(code);
+            if (repository instanceof EasySystemGitRepositoryModel systemRepository) {
+                systemRepository.setRelease(release);
+                modelService.save(systemRepository);
+                LOG.info("Set release '{}' on system repository '{}' prior to update.", release, code);
+            } else {
+                throw new EasyCoreException("Release selection is only supported for system repositories.");
+            }
+        }
+        return updateRepository(code, async);
     }
 
     @Override
@@ -127,6 +152,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String uninstall(final String repositoryCode, final String extensionId) throws EasyCoreException {
+        assertNotSystemLocked(repositoryCode, extensionId);
         LOG.info("Submitting uninstall extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
         EasyEventModel easyEvent = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.UNINSTALL_EXTENSION);
         easyEventProcessor.process(easyEvent);
@@ -141,6 +167,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         if (async) {
             eventId = this.uninstall(repositoryCode, extensionId);
         } else {
+            assertNotSystemLocked(repositoryCode, extensionId);
             LOG.info("Processing uninstall extension request for repository '{}' and extension '{}' synchronously...", repositoryCode, extensionId);
             EasyEventModel easyEvent = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.UNINSTALL_EXTENSION);
             easyEventProcessor.processSynchronously(easyEvent);
@@ -148,6 +175,23 @@ public class DefaultEasyInstaller implements EasyInstaller {
             LOG.info("Processed uninstall extension request for repository '{}' and extension '{}'.", repositoryCode, extensionId);
         }
         return eventId;
+    }
+
+    /**
+     * Prevents uninstalling an extension that belongs to a system repository ({@link EasySystemGitRepositoryModel}) while
+     * system item locking is enabled. Install/reinstall/version-update remain allowed.
+     *
+     * @param repositoryCode the repository code
+     * @param extensionId    the extension id
+     * @throws EasyCoreException if the extension is system-locked
+     */
+    private void assertNotSystemLocked(final String repositoryCode, final String extensionId) throws EasyCoreException {
+        EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        if (null != extension && extension.getRepository() instanceof EasySystemGitRepositoryModel
+                && configurationService.getConfiguration().getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true)) {
+            throw new EasyCoreException(String.format(
+                    "System extension '%s' cannot be uninstalled while system item locking is enabled.", extensionId));
+        }
     }
 
     public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
@@ -164,6 +208,14 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     public void setEasyEventProcessor(EasyEventProcessor easyEventProcessor) {
         this.easyEventProcessor = easyEventProcessor;
+    }
+
+    public void setConfigurationService(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
+    }
+
+    public void setModelService(ModelService modelService) {
+        this.modelService = modelService;
     }
 
 }

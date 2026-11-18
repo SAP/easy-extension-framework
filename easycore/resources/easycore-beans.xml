@@ -104,6 +104,12 @@
         <property name="login" type="String" equals="true">
             <description>Login id of the easy extension repository.</description>
         </property>
+        <property name="release" type="String" equals="true">
+            <description>Release tag/ref of a system (public git release) repository.</description>
+        </property>
+        <property name="system" type="boolean" equals="true">
+            <description>Indicates if this is a system repository (EasySystemGitRepository).</description>
+        </property>
     </bean>
 
     <bean class="com.sap.cx.boosters.easy.core.data.EasyExtension"
@@ -218,6 +224,14 @@
         <property name="configuration" type="Map&lt;String, Object>" equals="true">
             <description>Configuration of the extension</description>
             <annotations>@JsonProperty(value="installConfiguration", index=19)</annotations>
+        </property>
+        <property name="system" type="boolean" equals="true">
+            <description>Indicates if the extension belongs to a system repository (EasySystemGitRepository).</description>
+            <annotations>@JsonProperty(value="system", index=20)</annotations>
+        </property>
+        <property name="systemLocked" type="boolean" equals="true">
+            <description>True when the extension is a system extension and system item locking is enabled; drives UI hiding of destructive actions.</description>
+            <annotations>@JsonProperty(value="systemLocked", index=21)</annotations>
         </property>
     </bean>
 

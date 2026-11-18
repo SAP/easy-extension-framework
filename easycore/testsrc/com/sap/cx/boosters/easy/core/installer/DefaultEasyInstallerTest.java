@@ -3,6 +3,7 @@
  */
 package com.sap.cx.boosters.easy.core.installer;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
@@ -12,8 +13,12 @@ import com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.model.ModelService;
+import org.apache.commons.configuration2.Configuration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -51,7 +56,19 @@ class DefaultEasyInstallerTest {
     private EasyEventProcessor easyEventProcessor;
 
     @Mock
+    private ConfigurationService configurationService;
+
+    @Mock
+    private Configuration configuration;
+
+    @Mock
+    private ModelService modelService;
+
+    @Mock
     private EasyRepositoryModel repositoryModel;
+
+    @Mock
+    private EasySystemGitRepositoryModel systemRepositoryModel;
 
     @Mock
     private EasyExtensionModel extensionModel;
@@ -221,6 +238,63 @@ class DefaultEasyInstallerTest {
         } else {
             verify(easyEventProcessor).processSynchronously(eventModel);
         }
+    }
+
+    // ── system item locking ───────────────────────────────────────────────
+
+    @Test
+    void uninstall_systemExtension_lockingEnabled_throws() {
+        when(extensionModel.getRepository()).thenReturn(systemRepositoryModel);
+        when(configurationService.getConfiguration()).thenReturn(configuration);
+        when(configuration.getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true)).thenReturn(true);
+
+        assertThrows(EasyCoreException.class, () -> installer.uninstall(REPO_CODE, EXTENSION_ID));
+        verify(easyEventProcessor, never()).process(any());
+    }
+
+    @Test
+    void uninstall_systemExtension_lockingDisabled_succeeds() throws EasyCoreException {
+        when(extensionModel.getRepository()).thenReturn(systemRepositoryModel);
+        when(configurationService.getConfiguration()).thenReturn(configuration);
+        when(configuration.getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true)).thenReturn(false);
+        when(easyEventService.createEvent(extensionModel, EasyEventTypeEnum.UNINSTALL_EXTENSION))
+                .thenReturn(eventModel);
+
+        String result = installer.uninstall(REPO_CODE, EXTENSION_ID);
+
+        assertEquals(EVENT_CODE, result);
+        verify(easyEventProcessor).process(eventModel);
+    }
+
+    @Test
+    void install_systemExtension_alwaysAllowed() throws EasyCoreException {
+        when(extensionModel.getRepository()).thenReturn(systemRepositoryModel);
+        when(easyEventService.createEvent(extensionModel, EasyEventTypeEnum.INSTALL_EXTENSION))
+                .thenReturn(eventModel);
+
+        String result = installer.install(REPO_CODE, EXTENSION_ID);
+
+        assertEquals(EVENT_CODE, result);
+        verify(easyEventProcessor).process(eventModel);
+    }
+
+    @Test
+    void updateRepository_withRelease_systemRepo_setsReleaseAndUpdates() throws EasyCoreException {
+        when(easyRepositoryService.getRepositoryByCode(REPO_CODE)).thenReturn(systemRepositoryModel);
+        when(easyEventService.createEvent(systemRepositoryModel, EasyEventTypeEnum.UPDATE_REPOSITORY))
+                .thenReturn(eventModel);
+
+        String result = installer.updateRepository(REPO_CODE, "v1.2.0", true);
+
+        assertEquals(EVENT_CODE, result);
+        verify(systemRepositoryModel).setRelease("v1.2.0");
+        verify(modelService).save(systemRepositoryModel);
+        verify(easyEventProcessor).process(eventModel);
+    }
+
+    @Test
+    void updateRepository_withRelease_nonSystemRepo_throws() {
+        assertThrows(EasyCoreException.class, () -> installer.updateRepository(REPO_CODE, "v1.0.0", true));
     }
 }
 

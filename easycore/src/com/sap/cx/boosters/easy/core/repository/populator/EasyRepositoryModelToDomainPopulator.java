@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import de.hybris.platform.converters.Converters;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
@@ -29,6 +30,7 @@ public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepos
         domain.setName(model.getName());
         domain.setLocation(model.getLocation());
         domain.setValidated(model.getValidated());
+        domain.setSystem(model instanceof EasySystemGitRepositoryModel);
         if (CollectionUtils.isNotEmpty(model.getExtensions())) {
             domain.setExtensions(Converters.convertAll(model.getExtensions(), easyExtensionModelToDomainConverter));
         }else {

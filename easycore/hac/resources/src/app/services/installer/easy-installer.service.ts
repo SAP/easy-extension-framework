@@ -29,10 +29,11 @@ export class EasyInstallerService extends BaseService {
   /**
    * Create installer request payload
    */
-  private createRequest(eventType: string, repository: string, extension?: string, configuration?: Record<string, unknown>): string {
+  private createRequest(eventType: string, repository: string, extension?: string, configuration?: Record<string, unknown>, release?: string): string {
     const payload: Record<string, unknown> = { eventType, repository };
     if (extension) payload['extension'] = extension;
     if (configuration) payload['configuration'] = configuration;
+    if (release) payload['release'] = release;
     if (eventType === InstallerEventType.UPDATE_REPOSITORY) payload['async'] = false;
     return JSON.stringify(payload);
   }
@@ -42,6 +43,14 @@ export class EasyInstallerService extends BaseService {
    */
   updateRepository(repository: string, context: string, headers: Headers) {
     const requestEntity = this.createRequest(InstallerEventType.UPDATE_REPOSITORY, repository);
+    return this.easyHacApiService.postEntity(this.getUrl(context), headers, requestEntity);
+  }
+
+  /**
+   * Update a (system) repository to a specific release, then upgrade its extensions from that release.
+   */
+  updateRepositoryToRelease(repository: string, release: string | undefined, context: string, headers: Headers) {
+    const requestEntity = this.createRequest(InstallerEventType.UPDATE_REPOSITORY, repository, undefined, undefined, release);
     return this.easyHacApiService.postEntity(this.getUrl(context), headers, requestEntity);
   }
 

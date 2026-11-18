@@ -3,14 +3,19 @@
  */
 package com.sap.cx.boosters.easy.core.repository.interceptor;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.exception.EasyRepositoryWhenInstalledExtensionsInterceptorException;
+import com.sap.cx.boosters.easy.core.exception.EasySystemItemLockedInterceptorException;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.InterceptorException;
+import org.apache.commons.configuration2.Configuration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -35,6 +40,12 @@ class EasyRepositoryRemoveInterceptorTest {
 
     @Mock
     private EasyConfigurationHelper easyConfigurationHelper;
+
+    @Mock
+    private ConfigurationService configurationService;
+
+    @Mock
+    private Configuration configuration;
 
     @Mock
     private InterceptorContext interceptorContext;
@@ -99,6 +110,28 @@ class EasyRepositoryRemoveInterceptorTest {
         when(ext2.getInstalled()).thenReturn(false);
         when(repo.getExtensions()).thenReturn(Set.of(ext1, ext2));
         when(repo.getLocation()).thenReturn("/repo");
+
+        assertDoesNotThrow(() -> interceptor.onRemove(repo, interceptorContext));
+    }
+
+    @Test
+    void onRemove_systemRepository_lockingEnabled_throwsSystemItemLocked() {
+        EasySystemGitRepositoryModel repo = mock(EasySystemGitRepositoryModel.class);
+        when(repo.getCode()).thenReturn("sys-repo");
+        when(configurationService.getConfiguration()).thenReturn(configuration);
+        when(configuration.getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true)).thenReturn(true);
+
+        assertThrows(EasySystemItemLockedInterceptorException.class,
+                () -> interceptor.onRemove(repo, interceptorContext));
+    }
+
+    @Test
+    void onRemove_systemRepository_lockingDisabled_proceedsWithDeletion() {
+        EasySystemGitRepositoryModel repo = mock(EasySystemGitRepositoryModel.class);
+        when(repo.getExtensions()).thenReturn(Set.of());
+        when(repo.getLocation()).thenReturn("/sys-repo");
+        when(configurationService.getConfiguration()).thenReturn(configuration);
+        when(configuration.getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true)).thenReturn(false);
 
         assertDoesNotThrow(() -> interceptor.onRemove(repo, interceptorContext));
     }

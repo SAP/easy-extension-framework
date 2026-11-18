@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
@@ -19,6 +20,7 @@ import jakarta.annotation.Resource;
  */
 @RestController
 @RequestMapping(value = "/easyhac/event")
+@PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
 public class EasyEventController {
 
     /**
@@ -33,7 +35,6 @@ public class EasyEventController {
     private EasyLogger easyLogger;
 
     @GetMapping(path = {"/{code}"}, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<EasyEventLogData> getEventLogs(@PathVariable final String code) {
         LOG.debug("Retrieving the logs for event {}", code);
         EasyEventLogData eventData = easyLogger.getLogsForEvent(code);
@@ -46,7 +47,6 @@ public class EasyEventController {
     }
 
     @GetMapping(path = {"/latest/extension/{id}/repository/{repoCode}"}, produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public ResponseEntity<EasyEventLogData> getLatestEventDetailsForExtension(@PathVariable final String repoCode, @PathVariable final String id) {
         LOG.debug("Retrieving the logs of latest event for extension [{}:{}]", repoCode, id);
         EasyEventLogData eventData = easyLogger.getLatestEventDetails(repoCode, id);

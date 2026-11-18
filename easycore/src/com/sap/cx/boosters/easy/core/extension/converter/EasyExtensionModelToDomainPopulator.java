@@ -6,11 +6,14 @@ package com.sap.cx.boosters.easy.core.extension.converter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.configuration.service.EasyConfigurationSchemaService;
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import de.hybris.platform.converters.Populator;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import groovy.lang.Writable;
@@ -37,6 +40,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
 
     private EasyEventService easyEventService;
     private EasyConfigurationSchemaService easyConfigurationSchemaService;
+    private ConfigurationService configurationService;
 
     @Override
     public void populate(final EasyExtensionModel source, final EasyExtension prototype) throws ConversionException {
@@ -58,6 +62,10 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
                 .withInit(source.getInit()).withPath(source.getPath()).withRepoCode(source.getRepository().getCode())
                 .withOrphaned(BooleanUtils.isTrue(source.getOrphaned())).withDocumentation(source.getDocumentation())
                 .withVendor(source.getVendor()).withLocalRepo(source.getRepository() instanceof EasyLocalRepositoryModel);
+        boolean system = source.getRepository() instanceof EasySystemGitRepositoryModel;
+        boolean lockingEnabled = configurationService.getConfiguration()
+                .getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true);
+        prototype.withSystem(system).withSystemLocked(system && lockingEnabled);
         populateRequires(source, prototype);
         populateTags(source, prototype);
         populateAuthors(source, prototype);
@@ -142,6 +150,10 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
 
     public void setEasyConfigurationSchemaService(EasyConfigurationSchemaService easyConfigurationSchemaService) {
         this.easyConfigurationSchemaService = easyConfigurationSchemaService;
+    }
+
+    public void setConfigurationService(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
     }
 
 }

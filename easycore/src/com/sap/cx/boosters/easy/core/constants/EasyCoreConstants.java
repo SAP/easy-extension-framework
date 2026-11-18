@@ -43,19 +43,15 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String EASY_EXTENSIONS_DIR = "easy_extensions";
 
     /**
-     * The constant CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED.
-     */
-    public static final String CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_ENABLED = "easy.applicationcontext.include.enabled";
-
-    /**
-     * The constant CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_LIST.
-     */
-    public static final String CONFIG_EASY_APPLICATIONCONTEXT_INCLUDE_LIST = "easy.applicationcontext.include.list";
-
-    /**
      * The constant EASY_BASE_DATA_DIRECTORY.
      */
     public static final String CONFIG_EASY_BASE_DATA_DIRECTORY = "easy.baseDataDirectory";
+
+    /**
+     * The constant EASY_SYSTEM_ITEMS_LOCKING_ENABLED. When {@code true}, {@code EasySystemGitRepository}
+     * items and the extensions belonging to them are protected from deletion/uninstall.
+     */
+    public static final String EASY_SYSTEM_ITEMS_LOCKING_ENABLED = "easy.system.items.locking.enabled";
 
     /**
      * The constant EASY_BEANS_GROOVY.
@@ -86,11 +82,6 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
      * The constant EASY_PROPERTIES_FILENAME.
      */
     public static final String EASY_PROPERTIES_FILENAME = "easy.properties";
-
-    /**
-     * The constant EASY_IMPEX_FILENAME.
-     */
-    public static final String EASY_IMPEX_FILENAME = "easy.impex";
 
     /**
      * The constant OBJECTS.

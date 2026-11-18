@@ -35,6 +35,19 @@ public interface EasyInstaller {
      */
     String updateRepository(String code, boolean async) throws EasyCoreException;
 
+    /**
+     * Sets the target release on a system repository ({@code EasySystemGitRepository}) and then updates it to that
+     * release. Used by the UI release-version selection. For a non-system repository, or a blank release, this behaves
+     * like {@link #updateRepository(String, boolean)}.
+     *
+     * @param code    the repository code
+     * @param release the release tag/ref to update/upgrade to (may be blank)
+     * @param async   execute asynchronously
+     * @return the easy event id
+     * @throws EasyCoreException the easy core exception
+     */
+    String updateRepository(String code, String release, boolean async) throws EasyCoreException;
+
     String install(String repositoryCode, String extensionId) throws EasyCoreException;
 
     /**

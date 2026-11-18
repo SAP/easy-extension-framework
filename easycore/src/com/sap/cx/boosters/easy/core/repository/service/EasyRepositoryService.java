@@ -73,4 +73,14 @@ public interface EasyRepositoryService {
      */
     EasyRepository getRepositoryForCode(String code);
 
+    /**
+     * Gets the available release versions (git tags) that a repository can be updated/upgraded to. Only meaningful for
+     * an {@code EasySystemGitRepository}; other repository types return an empty list.
+     *
+     * @param code the repository code
+     * @return the available release tags, newest-name first (empty if not applicable)
+     * @throws EasyCoreException the easy core exception
+     */
+    List<String> getAvailableReleases(String code) throws EasyCoreException;
+
 }

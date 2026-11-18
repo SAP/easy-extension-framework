@@ -68,6 +68,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'extensionDetail.authors': 'Author(s)',
   'extensionDetail.tags': 'Tags',
   'extensionDetail.viewEventLogs': 'View Event Logs',
+  'extensionDetail.updateToRelease': 'Update to Release',
   'wizard.title': 'Wizard',
   'wizard.descriptionStep': 'Description',
   'wizard.configurationStep': 'Configuration',
