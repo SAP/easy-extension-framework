@@ -1,0 +1,54 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-panel accessible-role="Complementary" [attr.header-text]="'eventSummary.header' | translate" fixed>
+
+  <!-- Prominent status banner -->
+  <div class="ev-status-banner">
+    <ui5-tag size="L" [color-scheme]="colorSchemeByStatus[eventData.status]">
+      <ui5-icon [name]="badgeIconByStatus[eventData.status] ?? 'hint'" slot="icon"></ui5-icon>
+      {{ eventData.status }}
+    </ui5-tag>
+    <span class="ev-extension-name">{{ eventData.extensionId }}</span>
+    @if (eventData.extensionVersion) {
+      <span class="ev-version-badge">v{{ eventData.extensionVersion }}</span>
+    }
+  </div>
+
+  <!-- Detail grid -->
+  <div class="ev-summary-grid">
+    <span class="ev-label">{{ 'eventSummary.eventId' | translate }}</span>
+    <span class="ev-value ev-mono">{{ eventData.eventId }}</span>
+
+    <span class="ev-label">{{ 'eventSummary.typeOfEvent' | translate }}</span>
+    <span class="ev-value">{{ formatEventType(eventData.type) }}</span>
+
+    <span class="ev-label">{{ 'eventSummary.repository' | translate }}</span>
+    <span class="ev-value">{{ eventData.repository }}</span>
+
+    @if (eventData.repositoryRevision) {
+      <span class="ev-label">{{ 'eventSummary.repositoryRevision' | translate }}</span>
+      <span class="ev-value ev-mono">{{ eventData.repositoryRevision }}</span>
+    }
+
+    <span class="ev-label">{{ 'eventSummary.startTime' | translate }}</span>
+    <span class="ev-value">{{ formatDate(eventData.startedAt) }}</span>
+
+    <span class="ev-label">{{ 'eventSummary.endTime' | translate }}</span>
+    <span class="ev-value">{{ formatDate(eventData.finishedAt) }}</span>
+
+    @if (eventData.userId) {
+      <span class="ev-label">{{ 'eventSummary.userId' | translate }}</span>
+      <span class="ev-value">{{ eventData.userId }}</span>
+    }
+  </div>
+
+</ui5-panel>

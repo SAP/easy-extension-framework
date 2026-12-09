@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:util="http://www.springframework.org/schema/util"
+       xmlns:security="http://www.springframework.org/schema/security"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+		http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/security 
+		http://www.springframework.org/schema/security/spring-security.xsd
+        http://www.springframework.org/schema/util
+        http://www.springframework.org/schema/util/spring-util.xsd">
+
+    <bean id="customEasyRestAuthenticationRequestMatcher" parent="abstractAuthenticationRequestMatcher">
+        <constructor-arg name="authenticationMethods">
+            <list value-type="com.sap.cx.boosters.easyrest.enums.AuthenticationMethod">
+                <value>API_KEY</value>
+                <value>JWT</value>
+            </list>
+        </constructor-arg>
+    </bean>
+
+    <bean id="apiKeyDataResolver" class="com.sap.cx.boosters.easyrest.apikey.resources.impl.DefaultApiKeyDataResolver"/>
+
+    <bean id="apiKeyAuthenticationConverter" class="com.sap.cx.boosters.easyrest.apikey.authentication.ApiKeyAuthenticationConverter">
+        <constructor-arg name="requestHandler" ref="easyRestRequestHandler" />
+        <constructor-arg name="apiKeyDataResolver" ref="apiKeyDataResolver" />
+    </bean>
+
+    <bean id="easyJwtAuthenticationConverter" class="com.sap.cx.boosters.easyrest.jwt.authentication.JwtAuthenticationConverter">
+        <constructor-arg name="requestHandler" ref="easyRestRequestHandler" />
+    </bean>
+
+    <bean id="easyRestCustomAuthFilter" class="com.sap.cx.boosters.easyrest.security.filter.EasyRestCustomAuthenticationFilter">
+        <property name="authenticationManager" ref="easyRestAuthenticationManager"/>
+        <property name="authenticationEntryPoint" ref="easyRestAuthenticationEntryPoint"/>
+        <property name="authenticationConverters" >
+            <util:map key-type="com.sap.cx.boosters.easyrest.enums.AuthenticationMethod" value-type="org.springframework.security.web.authentication.AuthenticationConverter">
+                <entry key="#{T(com.sap.cx.boosters.easyrest.enums.AuthenticationMethod).API_KEY}" value-ref="apiKeyAuthenticationConverter"/>
+                <entry key="#{T(com.sap.cx.boosters.easyrest.enums.AuthenticationMethod).JWT}" value-ref="easyJwtAuthenticationConverter"/>
+            </util:map>
+        </property>
+        <property name="requestHandler" ref="easyRestRequestHandler"/>
+    </bean>
+
+    <!-- Security configuration for resources -->
+    <security:http request-matcher-ref="customEasyRestAuthenticationRequestMatcher" entry-point-ref="easyRestAuthenticationEntryPoint" use-authorization-manager="true" use-expressions="true">
+
+        <security:intercept-url pattern="/**" access="permitAll()"/>
+
+        <security:custom-filter ref="easyRestCustomAuthFilter" before="PRE_AUTH_FILTER"/>
+
+        <security:custom-filter ref="easyRestAuthorizationFilter" after="FILTER_SECURITY_INTERCEPTOR" />
+
+        <security:anonymous enabled="false"/>
+
+        <security:access-denied-handler ref="oAuth2AccessDeniedHandler"/>
+
+        <security:csrf disabled="true"/>
+    </security:http>
+
+</beans>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
+-->
+<!--
+	ATTENTION: This is just an example file. You have to edit it according to your needs.
+-->
+
+<items 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+			xsi:noNamespaceSchemaLocation="items.xsd">
+
+	<collectiontypes>
+		<collectiontype code="EasyBackofficeWidgetCollection" elementtype="EasyBackofficeWidget" type="set"/>
+	</collectiontypes>
+
+	<enumtypes>
+		<enumtype code="EasyExtensionTaskType" autocreate="false" generate="true">
+			<value code="BACKOFFICECONFIGUPDATE"/>
+			<value code="BACKOFFICECONFIGUNINSTALL"/>
+		</enumtype>
+	</enumtypes>
+
+	<relations>
+		<relation code="EasyBackofficeConfigurationPrincipalRel" localized="false">
+			<description>EasyBackofficeConfiguration and Principal relations</description>
+			<deployment table="easybackofficecprel" typecode="22004"/>
+			<sourceElement type="EasyBackofficeConfiguration" navigable="false" cardinality="many" collectiontype="set">
+				<modifiers read="false" write="false" search="false" />
+			</sourceElement>
+			<targetElement type="Principal" qualifier="principals" cardinality="many" collectiontype="set"></targetElement>
+		</relation>
+	</relations>
+
+	<itemtypes>
+		<itemtype code="EasyBackofficeConfiguration">
+			<description>Easy Backoffice Configuration</description>
+			<deployment table="easybackofficeconfigs" typecode="22001" />
+			<attributes>
+				<attribute qualifier="name" type="java.lang.String">
+					<description>Name</description>
+					<modifiers unique="true" />
+					<persistence type="property" />
+				</attribute>						
+				<attribute qualifier="priority" type="java.lang.Integer">
+					<description>Priority</description>
+					<modifiers optional="false"/>
+					<persistence type="property" />
+				</attribute>
+				<attribute qualifier="configuration" type="java.lang.String">
+					<description>Configuration</description>
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>
+			</attributes>
+		</itemtype>	
+			
+		<itemtype code="EasyBackofficeWidget">
+			<description>Easy Backoffice Widget</description>
+			<deployment table="easybackofficewidgets" typecode="22002" />
+			<attributes>
+				<attribute qualifier="code" type="java.lang.String">
+					<description>Code</description>
+					<modifiers unique="true" />
+					<persistence type="property" />
+				</attribute>
+				<attribute qualifier="name" type="java.lang.String">
+					<description>Name</description>
+					<persistence type="property" />
+				</attribute>								
+				<attribute qualifier="angularClass" type="java.lang.String">
+					<description>Angular Class</description>
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>
+				<attribute qualifier="angularTemplate" type="java.lang.String">
+					<description>Angular Template</description>
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>
+				<attribute qualifier="angularStyles" type="java.lang.String">
+					<description>Angular Styles</description>
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>				
+			</attributes>
+		</itemtype>
+		
+		<itemtype code="EasyBackofficePage">
+			<description>Easy Backoffice Page</description>
+			<deployment table="easybackofficepages" typecode="22003" />
+			<attributes>
+				<attribute qualifier="code" type="java.lang.String">
+					<description>Code</description>
+					<modifiers unique="true" />
+					<persistence type="property" />
+				</attribute>
+				<attribute qualifier="name" type="java.lang.String">
+					<description>Name</description>
+					<persistence type="property" />
+				</attribute>								
+				<attribute qualifier="template" type="java.lang.String">
+					<description>Angular Template</description>
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>
+				<attribute qualifier="styles" type="java.lang.String">
+					<description>Angular Styles</description>
+					<persistence type="property">
+						<columntype>
+							<value>HYBRIS.LONG_STRING</value>
+						</columntype>
+					</persistence>
+				</attribute>				
+				<attribute qualifier="widgets" type="EasyBackofficeWidgetCollection">
+					<description>Widgets</description>
+					<persistence type="property" />
+				</attribute>			
+			</attributes>
+		</itemtype>	
+	</itemtypes>
+</items>

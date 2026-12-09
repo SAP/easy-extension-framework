@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/mvc
+           http://www.springframework.org/schema/mvc/spring-mvc.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <context:component-scan base-package="com.sap.cx.boosters.easyrest.occ.controllers"/>
+
+    <alias alias="baseSiteMatchingFilter" name="defaultEasyRestBaseSiteMatchingFilter"/>
+    <bean id="defaultEasyRestBaseSiteMatchingFilter" parent="defaultBaseSiteMatchingFilter">
+        <property name="regexp" value="^/(?!(swagger)|(.*api-docs)|(csrf)|(webjars)|(easy))([^/]+)"/>
+    </bean>
+
+    <bean id="easyRestTokenRepository" class="org.springframework.security.web.csrf.CookieCsrfTokenRepository"/>
+
+    <bean id="easyRestCSRFTokenValidator" class="com.sap.cx.boosters.easyrest.security.EasyRestCSRFTokenValidator">
+        <property name="tokenRepository" ref="easyRestTokenRepository"/>
+    </bean>
+
+    <bean id="easyRestOccRequestValidatorFilter"
+          class="com.sap.cx.boosters.easyrest.occ.filter.EasyRestOccRequestValidatorFilter">
+        <property name="easyRestService" ref="easyRestService"/>
+        <property name="csrfTokenValidator" ref="easyRestCSRFTokenValidator"/>
+        <property name="requestHandler" ref="easyRestOccRequestHandler"/>
+    </bean>
+
+    <bean id="easyRestOccRequestValidatorFilterMergeDirective" depends-on="commerceWebServicesFilterChainListV2"
+          parent="listMergeDirective">
+        <property name="add" ref="easyRestOccRequestValidatorFilter"/>
+    </bean>
+
+
+    <!-- Orika : DataMapper -->
+
+    <alias alias="dataMapper" name="easyDataMapper"/>
+    <bean id="easyDataMapper" class="com.sap.cx.boosters.easyrest.occ.mapper.EasyDataMapper"
+          parent="defaultDataMapper"/>
+
+    <!-- message converters -->
+
+    <alias alias="fieldSetBuilder" name="easyFieldSetBuilder"/>
+    <bean id="easyFieldSetBuilder" class="com.sap.cx.boosters.easyrest.occ.mapping.impl.EasyFieldSetBuilder"
+          parent="defaultFieldSetBuilder">
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
+    <bean id="groovyMergingJsonHttpMessageConverter"
+          class="com.sap.cx.boosters.easyrest.occ.converters.GroovyAwareJsonHttpMessageConverter">
+        <constructor-arg ref="customJsonHttpMessageConverter"/>
+        <constructor-arg>
+            <bean class="com.fasterxml.jackson.databind.ObjectMapper">
+                <property name="serializationInclusion" value="NON_NULL"/>
+            </bean>
+        </constructor-arg>
+    </bean>
+
+    <bean depends-on="messageConvertersV2" parent="listMergeDirective">
+        <property name="add" ref="groovyMergingJsonHttpMessageConverter"/>
+        <property name="beforeBeanNames">
+            <list value-type="java.lang.String">
+                <value>customJsonHttpMessageConverter</value>
+            </list>
+        </property>
+    </bean>
+
+    <bean id="easyRestInterceptor" class="com.sap.cx.boosters.easyrest.occ.interceptors.EasyRestInterceptor">
+        <property name="easyRestService" ref="easyRestService"/>
+        <property name="easyRestRequestHandler" ref="easyRestRequestHandler"/>
+        <property name="easyRestResponseHandler" ref="easyRestResponseHandler"/>
+    </bean>
+
+    <mvc:interceptors>
+        <mvc:interceptor>
+            <mvc:mapping path="/**"/>
+            <ref bean="easyRestInterceptor"/>
+        </mvc:interceptor>
+    </mvc:interceptors>
+</beans>

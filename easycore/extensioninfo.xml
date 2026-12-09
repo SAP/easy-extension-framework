@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ -->
+<extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+    
+    <extension abstractclassprefix="Generated" 
+    	classprefix="EasyCore" 
+    	jaloLogicFree="true" 
+    	managername="EasyCoreManager" 
+    	managersuperclass="de.hybris.platform.jalo.extension.Extension" 
+    	name="easycore" 
+    	usemaven="true">
+
+		<requires-extension name="azurecloud"/>
+		<requires-extension name="backoffice"/>
+		<requires-extension name="azurecloud"/>
+		<requires-extension name="groovynature"/>
+		<requires-extension name="swaggerintegration"/>
+
+		<coremodule generated="true" manager="com.sap.cx.boosters.easy.core.jalo.EasyCoreManager"
+        packageroot="com.sap.cx.boosters.easy.core"/>
+ 
+        <meta key="hac-module" value="true"/>
+		<meta key="backoffice-module" value="true"/>
+    </extension>
+
+</extensioninfo>

@@ -1,0 +1,64 @@
+{
+  "itemtypes": [
+    {
+      "code": "Demo",
+      "name": [
+        {
+          "lang": "en",
+          "value": "Demo"
+        }
+      ],
+      "autocreate": "true",
+      "generate": "true",
+      "superType": "GenericItem",
+      "deployment": {
+        "table": "demos",
+        "typecode": "29000"
+      },
+      "attributes": [
+        {
+          "qualifier": "code",
+          "type": "java.lang.String",
+          "name": [
+            {
+              "lang": "en",
+              "value": "Code"
+            }
+          ],
+          "persistence": {
+            "type": "property",
+            "column": "p_code"
+          },
+          "modifiers": {
+            "unique": "true",
+            "initial": "true",
+            "optional": "false",
+            "write": "false",
+            "partof": "false"
+          }
+        },
+        {
+          "qualifier": "message",
+          "type": "java.lang.String",
+          "name": [
+            {
+              "lang": "en",
+              "value": "Message"
+            }
+          ],
+          "persistence": {
+            "type": "property",
+            "column": "p_message"
+          },
+          "modifiers": {
+            "unique": "false",
+            "initial": "false",
+            "optional": "true",
+            "write": "true",
+            "partof": "false"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
+package com.sap.cx.boosters.easytype.registry.impl;
+
+import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
+import com.sap.cx.boosters.easytype.model.converter.EasyTypeItemModelConverter;
+import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import de.hybris.platform.core.HybrisEnumValue;
+import de.hybris.platform.core.model.ItemModel;
+import de.hybris.platform.directpersistence.selfhealing.SelfHealingService;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.i18n.CommonI18NService;
+import de.hybris.platform.servicelayer.i18n.I18NService;
+import de.hybris.platform.servicelayer.internal.converter.ConverterRegistry;
+import de.hybris.platform.servicelayer.internal.converter.ModelConverter;
+import de.hybris.platform.servicelayer.internal.converter.impl.DefaultModelConverterRegistry;
+import de.hybris.platform.servicelayer.internal.converter.impl.EnumValueModelConverter;
+import de.hybris.platform.servicelayer.internal.converter.impl.ItemModelConverter;
+import de.hybris.platform.servicelayer.internal.model.impl.SourceTransformer;
+import de.hybris.platform.servicelayer.model.AbstractItemModel;
+import de.hybris.platform.servicelayer.model.ModelService;
+import de.hybris.platform.servicelayer.model.strategies.SerializationStrategy;
+import de.hybris.platform.jalo.JaloItemNotFoundException;
+import de.hybris.platform.servicelayer.type.TypeService;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * The type Default easy type registry.
+ */
+public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyTypesRegistry.class);
+
+    private static final String MODEL_CLASS_PROPERTY = "easytype.%s.modelClass";
+
+    private static final String MODEL_CLASS_CAN_HANDLE_PROPERTY = "%s.canHandle";
+
+    private static final String TRUE = "true";
+
+    private final Map<String,String> easyTypes = new ConcurrentHashMap<>();
+
+    private ConverterRegistry converterRegistry;
+
+    private TypeService typeService;
+
+    private ModelService modelService;
+
+    private I18NService i18nService;
+
+    private CommonI18NService commonI18NService;
+
+    private SerializationStrategy serializationStrategy;
+
+    private SourceTransformer sourceTransformer;
+
+    private SelfHealingService selfHealingService;
+
+    private ConfigurationService configurationService;
+
+    private EasyClassesRegistry easyClassesRegistry;
+
+    private final Map<String,String> groovyModelClassRegistry = new HashMap<>();
+
+    @Override
+    public Class<?> loadClass(String type, final ClassLoader loader) {
+        try {
+            return loader.loadClass(type);
+        } catch (final ClassNotFoundException exception) {
+            try {
+                return easyClassesRegistry.getGroovyClassLoader().loadClass(type);
+            } catch (final ClassNotFoundException classNotFoundException) {
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Could not resolve type: {}", type, classNotFoundException);
+                } else {
+                    LOG.warn("Could not resolve type: {}", type);
+                }
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void registerEasyType(String type) {
+
+        LOG.info("Registering the easy type '{}'", type);
+        String modelClassNameString = configurationService.getConfiguration().getString(String.format(MODEL_CLASS_PROPERTY, type));
+
+        if (StringUtils.isEmpty(modelClassNameString)) {
+            modelClassNameString = groovyModelClassRegistry.get(type);
+        }
+
+        ModelConverter existingModelConverter = null;
+        if (converterRegistry.hasModelConverterForSourceType(type)) {
+            existingModelConverter = converterRegistry.getModelConverterBySourceType(type);
+        }
+
+        if (StringUtils.isEmpty(modelClassNameString)) {
+
+            if (existingModelConverter instanceof ItemModelConverter itemModelConverter) {
+                LOG.warn("Model class is not defined for the easy type '{}'. Existing or parent's model class will be used", type);
+                EasyTypeItemModelConverter converter = new EasyTypeItemModelConverter(modelService, i18nService, commonI18NService, type, itemModelConverter.getModelClass(), serializationStrategy, sourceTransformer, selfHealingService, typeService);
+                ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, itemModelConverter.getModelClass(), converter);
+                modelClassNameString = converter.getModelClass().getName();
+            }
+
+        } else {
+
+            converterRegistry.removeModelConverterBySourceType(type);
+
+            Class<?> modelClass = loadClass(modelClassNameString, easyClassesRegistry.getGroovyClassLoader());
+            if (modelClass != null) {
+                ModelConverter converter = null;
+                if (HybrisEnumValue.class.isAssignableFrom(modelClass)) {
+                    converter = new EnumValueModelConverter(modelClass, sourceTransformer);
+                }
+                configurationService.getConfiguration().setProperty(String.format(MODEL_CLASS_CAN_HANDLE_PROPERTY, modelClassNameString), TRUE);
+                ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, converter);
+            } else {
+                LOG.warn("Unable to load model class defined for the easy type '{}'. Existing or parent's model class will be used", type);
+            }
+
+        }
+
+        easyTypes.put(type,modelClassNameString);
+        LOG.info("Registered the easy type '{}'", type);
+
+    }
+
+    /**
+     * Unregister easy type.
+     *
+     * @param type the type
+     */
+    @Override
+    public void unregisterEasyType(String type) {
+        LOG.info("Unregistering the easy type '{}'", type);
+        converterRegistry.removeModelConverterBySourceType(type);
+        easyTypes.remove(type);
+        LOG.info("Unregistered the easy type '{}'", type);
+    }
+
+    @Override
+    public void registerEasyType(String type, Class<? extends ItemModel> modelClass) {
+
+        ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, HybrisEnumValue.class.isAssignableFrom(modelClass) ? new EnumValueModelConverter(modelClass, sourceTransformer) : null);
+        easyTypes.put(type,modelClass.getName());
+
+    }
+
+    @Override
+    public void registerGroovyModelClass(String type, String modelClassName) {
+        groovyModelClassRegistry.put(type,modelClassName);
+    }
+
+    @Override
+    public void unregisterGroovyModelClass(String type) {
+        groovyModelClassRegistry.remove(type);
+    }
+
+    @Override
+    public Map<String,String> getEasyTypes() {
+        return this.easyTypes;
+    }
+
+    public void setConverterRegistry(ConverterRegistry converterRegistry) {
+        this.converterRegistry = converterRegistry;
+    }
+
+    @Override
+    public Class<? extends AbstractItemModel> getModelClass(String type) {
+        try {
+            var converter = this.converterRegistry.getModelConverterBySourceType(type);
+            if (converter == null) return null;
+            if (converter instanceof ItemModelConverter) {
+                return ((ItemModelConverter) converter).getModelClass();
+            } else {
+                return null;
+            }
+        } catch (JaloItemNotFoundException e) {
+            LOG.debug("No composed type found for code '{}', returning null", type);
+            return null;
+        }
+    }
+
+    public EasyClassesRegistry getEasyClassesRegistry() {
+        return easyClassesRegistry;
+    }
+
+    public void setTypeService(TypeService typeService) {
+        this.typeService = typeService;
+    }
+
+    public void setModelService(ModelService modelService) {
+        this.modelService = modelService;
+    }
+
+    public void setI18nService(I18NService i18nService) {
+        this.i18nService = i18nService;
+    }
+
+    public void setCommonI18NService(CommonI18NService commonI18NService) {
+        this.commonI18NService = commonI18NService;
+    }
+
+    public void setSerializationStrategy(SerializationStrategy serializationStrategy) {
+        this.serializationStrategy = serializationStrategy;
+    }
+
+    public void setSourceTransformer(SourceTransformer sourceTransformer) {
+        this.sourceTransformer = sourceTransformer;
+    }
+
+    public void setSelfHealingService(SelfHealingService selfHealingService) {
+        this.selfHealingService = selfHealingService;
+    }
+
+    public void setConfigurationService(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
+    }
+
+    public void setEasyClassesRegistry(EasyClassesRegistry easyClassesRegistry) {
+        this.easyClassesRegistry = easyClassesRegistry;
+    }
+
+}

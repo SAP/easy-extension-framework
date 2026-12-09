@@ -1,0 +1,172 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-dialog
+  [open]="open"
+  initial-focus="ext-detail-focus-anchor"
+  draggable
+  resizable
+  (close)="handleClose()"
+>
+  <ui5-bar slot="header" design="Header">
+    <span slot="startContent" style="font-weight:600; font-size:var(--sapFontHeader5Size)">{{ liveExtension.name }}</span>
+    <ui5-button
+      slot="endContent"
+      icon="decline"
+      icon-only=""
+      design="Emphasized"
+      [tooltip]="'common.close' | translate"
+      (click)="handleClose()"
+    ></ui5-button>
+  </ui5-bar>
+  <span id="ext-detail-focus-anchor" tabindex="-1" style="position:absolute;width:0;height:0;overflow:hidden"></span>
+  <div class="ext-detail-body">
+
+    <!-- Thumbnail -->
+    <div class="ext-detail-thumbnail">
+      <ui5-avatar shape="Square" size="XL">
+        <img [src]="liveExtension.thumbnail || '/static/img/easy.png'" alt="extension icon"
+             (error)="$any($event.target).src='/static/img/easy.png'" />
+      </ui5-avatar>
+    </div>
+
+    <!-- Details -->
+    <div class="ext-detail-content">
+
+      @if (liveExtension.description) {
+        <div class="ext-detail-row">
+          <span class="ext-detail-label">{{ 'extensionDetail.description' | translate }}</span>
+          <span class="ext-detail-value">{{ liveExtension.description }}</span>
+        </div>
+      }
+
+      <div class="ext-detail-row">
+        <span class="ext-detail-label">{{ 'extensionDetail.availableVersion' | translate }}</span>
+        <span class="ext-detail-value">{{ availableVersion }}</span>
+      </div>
+
+      <div class="ext-detail-row">
+        <span class="ext-detail-label">{{ 'extensionDetail.installedVersion' | translate }}</span>
+        <span class="ext-detail-value">{{ installedVersion }}</span>
+      </div>
+
+      <div class="ext-detail-row">
+        <span class="ext-detail-label">{{ 'extensionDetail.status' | translate }}</span>
+        <span class="ext-detail-value">
+          @if (liveExtension.installed) {
+            <ui5-tag design="Positive">{{ 'extensionDetail.installed' | translate }}</ui5-tag>
+          } @else {
+            <ui5-tag design="Information">{{ 'extensionDetail.notInstalled' | translate }}</ui5-tag>
+          }
+          @if (liveExtension.orphaned) {
+            &nbsp;<ui5-tag design="Critical">{{ 'extensionRow.orphaned' | translate }}</ui5-tag>
+          }
+        </span>
+      </div>
+
+      @if (liveExtension.lastEventStatus) {
+        <div class="ext-detail-row">
+          <span class="ext-detail-label">{{ 'extensionDetail.lastEvent' | translate }}</span>
+          <span class="ext-detail-value">{{ liveExtension.lastEventStatus }}</span>
+        </div>
+      }
+
+      <!-- Progress bar — visible while event is RUNNING -->
+      @if (isRunning) {
+        <ui5-progress-indicator
+          class="ext-detail-progress"
+          [value]="+(liveExtension.progressPercentage ?? 0)"
+          [valueState]="progressStyle"
+        ></ui5-progress-indicator>
+      }
+
+      @if (liveExtension.authors?.length) {
+        <div class="ext-detail-row">
+          <span class="ext-detail-label">{{ 'extensionDetail.authors' | translate }}</span>
+          <span class="ext-detail-value">{{ liveExtension.authors!.join(', ') }}</span>
+        </div>
+      }
+
+      @if (liveExtension.tags?.length) {
+        <div class="ext-detail-row">
+          <span class="ext-detail-label">{{ 'extensionDetail.tags' | translate }}</span>
+          <div class="ext-detail-tags">
+            @for (tag of liveExtension.tags; track tag) {
+              <ui5-tag>{{ tag }}</ui5-tag>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Actions — disabled when event is running -->
+      <div class="ext-detail-actions">
+        <ui5-busy-indicator [active]="isRunning || busy" size="S">
+          <div style="display:flex; gap:1rem; align-items:center">
+            @if (!liveExtension.installed || (!liveExtension.localRepo && liveExtension.revision?.installed !== liveExtension.revision?.available)) {
+              <ui5-button
+                [icon]="installIcon"
+                [tooltip]="installTooltip"
+                [disabled]="isRunning || liveExtension.orphaned === true"
+                [design]="installDesign"
+                (click)="handleInstallClick()"
+              >{{ liveExtension.installed ? ('common.update' | translate) : ('common.install' | translate) }}</ui5-button>
+            }
+
+            @if (liveExtension.installed) {
+              <ui5-button
+                icon="synchronize"
+                [tooltip]="'extensionRow.reloadTooltip' | translate"
+                design="Emphasized"
+                [disabled]="isRunning"
+                (click)="handleReloadClick()"
+              >{{ 'extensionRow.reloadTooltip' | translate }}</ui5-button>
+            }
+
+            @if (liveExtension.system && releases.length) {
+              <ui5-select (change)="handleReleaseChange($event)" [disabled]="isRunning || loadingReleases">
+                @for (rel of releases; track rel) {
+                  <ui5-option [value]="rel">{{ rel }}</ui5-option>
+                }
+              </ui5-select>
+              <ui5-button
+                icon="upload-to-cloud"
+                design="Attention"
+                [tooltip]="'extensionDetail.updateToRelease' | translate"
+                [disabled]="isRunning || !selectedRelease"
+                (click)="handleUpdateToReleaseClick()"
+              >{{ 'extensionDetail.updateToRelease' | translate }}</ui5-button>
+            }
+
+            @if (liveExtension.installed && !liveExtension.systemLocked) {
+              <ui5-button
+                icon="delete"
+                design="Negative"
+                [disabled]="isRunning"
+                (click)="handleUninstallClick()"
+              >{{ 'extensionRow.uninstallTooltip' | translate }}</ui5-button>
+            }
+          </div>
+        </ui5-busy-indicator>
+
+        @if (liveExtension.lastEventStatus) {
+          <ui5-button
+            icon="activities"
+            [design]="eventButtonDesign"
+            [tooltip]="'extensionDetail.viewEventLogs' | translate"
+            (click)="handleEventDetailsClick()"
+          >{{ 'extensionDetail.viewEventLogs' | translate }}</ui5-button>
+        }
+      </div>
+
+    </div>
+  </div>
+
+</ui5-dialog>

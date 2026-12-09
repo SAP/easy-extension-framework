@@ -1,0 +1,23 @@
+UPDATE EasyExtension; id[unique = true]; repository(code)[unique = true]; installed
+                    ; demo             ; easy-test-repository           ; false
+
+REMOVE EasyLocalEvent; code[unique = true]
+                     ; 000020JB-0
+                     ; 000020JC-0
+                     ; 000020JD-0
+                     ; 000020JE-0
+
+
+REMOVE EasyEvent; code[unique = true]
+                ; 000020JB
+                ; 000020JC
+                ; 000020JD
+                ; 000020JE
+
+REMOVE EasyExtension; id[unique = true]; repository(code)[unique = true]
+                    ; demo             ; easy-test-repository
+
+REMOVE EasyLocalRepository; code[unique = true]
+                          ; easy-test-repository
+                          ; easy-test-repository-error
+

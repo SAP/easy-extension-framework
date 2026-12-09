@@ -1,0 +1,3 @@
+INSERT_UPDATE EasyRest; name[unique = true]      ; path[unique = true] ; ssl   ; csrf  ; method(code); authenticationMethod(code); format(code); contentType(code); script
+                     ; it-dao-test-get          ; /it/dao/test        ; false ; false ; GET         ; NONE                      ; NONE        ; TEXT             ; "response.'body' = 'it-dao-ok'; return response"
+

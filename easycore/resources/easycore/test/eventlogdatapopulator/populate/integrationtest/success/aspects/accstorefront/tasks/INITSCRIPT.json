@@ -1,0 +1,6 @@
+[
+  "2023-09-12T12:00:11.000+01:00 - [INFO] - Starting to process task 'INITSCRIPT' for event '000020JD-2' at cluster node '2' ",
+  "2023-09-12T12:00:11.400+01:00 - [INFO] - Starting task for easy extension 'demo' of repository 'easy-test-repository'. ",
+  "2023-09-12T12:00:11.800+01:00 - [INFO] - Completed task for easy extension 'demo' of repository 'easy-test-repository'. ",
+  "2023-09-12T12:00:11.899+01:00 - [INFO] - Processed task 'INITSCRIPT' for event '000020JD-2' at cluster node '2' "
+]

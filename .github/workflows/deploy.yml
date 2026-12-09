@@ -1,0 +1,131 @@
+name: Build documentation
+
+on:
+  # Trigger only on full (non-pre-release) GitHub releases
+  release:
+    types: [released]
+
+  # Also allow manual runs from the Actions tab
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version label to deploy (e.g. v0.6). Leave empty to deploy all versions from .docs-versions.yml'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    name: Deploy versioned docs with mike
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout (full history required by mike)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git identity for mike commits
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pyyaml
+
+      - name: Stash MkDocs build assets from main
+        # Extract files directly from the main branch ref without switching checkout.
+        # This is needed because the release event checks out the tag commit, not main.
+        run: |
+          # Ensure main branch is available in the local repository
+          git fetch origin main --depth=1 2>/dev/null || git fetch origin main
+          
+          mkdir -p /tmp/mkdocs-assets/overrides
+          mkdir -p /tmp/mkdocs-assets/extra-css
+          mkdir -p /tmp/mkdocs-assets/extra-js
+
+          git show origin/main:mkdocs.yml       > /tmp/mkdocs-assets/mkdocs.yml       || { echo "Failed to get mkdocs.yml from origin/main"; exit 1; }
+          git show origin/main:requirements.txt > /tmp/mkdocs-assets/requirements.txt || { echo "Failed to get requirements.txt from origin/main"; exit 1; }
+          git show origin/main:hooks.py         > /tmp/mkdocs-assets/hooks.py         || { echo "Failed to get hooks.py from origin/main"; exit 1; }
+          git show origin/main:docs/versions.json > /tmp/mkdocs-assets/versions.json  2>/dev/null || true
+
+          # Extract overrides/ directory via git archive
+          git archive origin/main:overrides | tar -x -C /tmp/mkdocs-assets/overrides  2>/dev/null || true
+
+          # Extract CSS and JS assets
+          git archive origin/main:docs/assets/css | tar -x -C /tmp/mkdocs-assets/extra-css 2>/dev/null || true
+          git archive origin/main:docs/assets/js  | tar -x -C /tmp/mkdocs-assets/extra-js  2>/dev/null || true
+          
+          # Verify critical files were stashed
+          if [ ! -f /tmp/mkdocs-assets/mkdocs.yml ] || [ ! -s /tmp/mkdocs-assets/mkdocs.yml ]; then
+            echo "ERROR: mkdocs.yml not found or empty in stashed assets"
+            exit 1
+          fi
+
+      - name: Deploy single release version (release event)
+        if: github.event_name == 'release'
+        run: |
+          VERSION="${{ github.event.release.tag_name }}"
+          echo "Deploying docs for release: $VERSION"
+          git checkout "$VERSION"
+          # Restore build assets from main so mkdocs can build this tag
+          cp /tmp/mkdocs-assets/mkdocs.yml       . || { echo "Failed to copy mkdocs.yml"; exit 1; }
+          cp /tmp/mkdocs-assets/requirements.txt . || { echo "Failed to copy requirements.txt"; exit 1; }
+          cp /tmp/mkdocs-assets/hooks.py         . || { echo "Failed to copy hooks.py"; exit 1; }
+          cp -r /tmp/mkdocs-assets/overrides     . 2>/dev/null || true
+          mkdir -p docs/assets/css docs/assets/js
+          cp -r /tmp/mkdocs-assets/extra-css/. docs/assets/css/ 2>/dev/null || true
+          cp -r /tmp/mkdocs-assets/extra-js/.  docs/assets/js/  2>/dev/null || true
+          cp /tmp/mkdocs-assets/versions.json docs/ 2>/dev/null || true
+          # Verify mkdocs.yml is valid by running a test build
+          echo "Validating mkdocs configuration..."
+          mkdocs build -q 2>&1 | tee /tmp/mkdocs-build.log || { echo "mkdocs build failed"; cat /tmp/mkdocs-build.log; exit 1; }
+          if grep -q "Required configuration not provided\|Config value" /tmp/mkdocs-build.log; then
+            echo "ERROR: mkdocs configuration validation failed"
+            cat /tmp/mkdocs-build.log
+            exit 1
+          fi
+          echo "Configuration validated successfully"
+          # Proceed with deployment
+          mike deploy --push --update-aliases "$VERSION" latest
+          mike retitle --push "$VERSION" "$VERSION"
+          mike set-default --push latest
+
+      - name: Deploy single version (manual run with version input)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.version != ''
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          echo "Deploying docs for version: $VERSION"
+          git checkout "$VERSION"
+          cp /tmp/mkdocs-assets/mkdocs.yml       . || { echo "Failed to copy mkdocs.yml"; exit 1; }
+          cp /tmp/mkdocs-assets/requirements.txt . || { echo "Failed to copy requirements.txt"; exit 1; }
+          cp /tmp/mkdocs-assets/hooks.py         . || { echo "Failed to copy hooks.py"; exit 1; }
+          cp -r /tmp/mkdocs-assets/overrides     . 2>/dev/null || true
+          mkdir -p docs/assets/css docs/assets/js
+          cp -r /tmp/mkdocs-assets/extra-css/. docs/assets/css/ 2>/dev/null || true
+          cp -r /tmp/mkdocs-assets/extra-js/.  docs/assets/js/  2>/dev/null || true
+          cp /tmp/mkdocs-assets/versions.json docs/ 2>/dev/null || true
+          # Verify mkdocs.yml is valid by running a test build
+          echo "Validating mkdocs configuration..."
+          mkdocs build -q 2>&1 | tee /tmp/mkdocs-build.log || { echo "mkdocs build failed"; cat /tmp/mkdocs-build.log; exit 1; }
+          if grep -q "Required configuration not provided\|Config value" /tmp/mkdocs-build.log; then
+            echo "ERROR: mkdocs configuration validation failed"
+            cat /tmp/mkdocs-build.log
+            exit 1
+          fi
+          echo "Configuration validated successfully"
+          # Proceed with deployment
+          mike deploy --push --update-aliases "$VERSION" latest
+          mike retitle --push "$VERSION" "$VERSION"
+          mike set-default --push latest
+
+      - name: Deploy all configured versions (manual run, no version input)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.version == ''
+        run: python .github/scripts/deploy_docs.py

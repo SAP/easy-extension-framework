@@ -1,0 +1,5 @@
+INSERT_UPDATE EasyGitRepository; code[unique = true]  ; name                 ; url                                                       ; branch
+                               ; easy-test-repository ; Easy Test Repository ; https://github.com/SAP-samples/easy-extension-samples.git ; main
+
+INSERT_UPDATE Employee; uid[unique = true]
+                      ; test-user

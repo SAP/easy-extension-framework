@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
+-->
+<!-- <config xmlns="http://www.hybris.com/cockpit/config"> -->
+
+<config xmlns:y="http://www.hybris.com/cockpit/config/hybris"
+        xmlns:na="http://www.hybris.com/cockpitng/config/notifications"
+        xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config"
+        xmlns:list-view="http://www.hybris.com/cockpitng/component/listView"
+        xmlns:tree="http://www.hybris.com/cockpitng/component/treeCollection"
+        xmlns:as="http://www.hybris.com/cockpitng/config/advancedsearch"
+        xmlns:ss="http://www.hybris.com/cockpitng/config/simplesearch"
+        xmlns:cb="http://www.hybris.com/cockpitng/config/collectionbrowser"
+        xmlns="http://www.hybris.com/cockpit/config">
+
+    <context component="notification-area" merge-by="source">
+        <na:notification-area>
+            <na:notifications eventType="JustMessage" level="FAILURE">
+                <na:message>easyrest.notification.message</na:message>
+                <!-- Expected exception or any other displayable object -->
+                <na:references linksEnabled="false">
+                    <na:reference placeholder="0" label="#root instanceof T(java.lang.Throwable) ? @exceptionTranslationService.toString(#root) : #root"/>
+                </na:references>
+            </na:notifications>
+            <na:notifications eventType="JustMessage" level="SUCCESS">
+                <na:message>easyrest.notification.message</na:message>
+                <!-- Expected exception or any other displayable object -->
+                <na:references linksEnabled="false">
+                    <na:reference placeholder="0" label="#root instanceof T(java.lang.Throwable) ? @exceptionTranslationService.toString(#root) : #root"/>
+                </na:references>
+            </na:notifications>
+            <na:notifications eventType="JustMessage" level="INFO">
+                <na:message>easyrest.notification.message</na:message>
+                <!-- Expected exception or any other displayable object -->
+                <na:references linksEnabled="false">
+                    <na:reference placeholder="0" label="#root instanceof T(java.lang.Throwable) ? @exceptionTranslationService.toString(#root) : #root"/>
+                </na:references>
+            </na:notifications>
+            <na:notifications eventType="JustMessage" level="WARNING">
+                <na:message>easyrest.notification.message</na:message>
+                <!-- Expected exception or any other displayable object -->
+                <na:references linksEnabled="false">
+                    <na:reference placeholder="0" label="#root instanceof T(java.lang.Throwable) ? @exceptionTranslationService.toString(#root) : #root"/>
+                </na:references>
+            </na:notifications>
+        </na:notification-area>
+    </context>
+
+    <!-- Explorer Tree configuration -->
+    <context component="explorer-tree" merge-by="module">
+        <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
+            <n:navigation-node id="hmc_navnode_easy" merge-mode="append">
+                <n:navigation-node id="hmc_navnode_easyrest" merge-mode="append">
+                    <n:type-node id="hmc_typenode_easyrestservice" code="EasyRest"/>
+                    <n:type-node id="hmc_typenode_easyrestgroup" code="EasyRestGroup"/>
+                    <n:type-node id="hmc_typenode_easyapiclients" code="EasyRestApiClient"/>
+                </n:navigation-node>
+            </n:navigation-node>
+        </n:explorer-tree>
+    </context>
+
+    <context type="EasyRest">
+        <context component="create-wizard" type="EasyRest">
+            <wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="as-easyrest-create-wizard"
+                     title="create.easyrest.title">
+                <wz:prepare id="prepare">
+                    <wz:initialize property="newItem" type="ctx.TYPE_CODE"/>
+                </wz:prepare>
+                <wz:step id="step1" label="create.easyrest.essential.label"
+                         sublabel="create.easyrest.essential.sublabel">
+                    <wz:content id="step1.content">
+                        <wz:property-list root="newItem">
+                            <wz:property qualifier="Name"/>
+                            <wz:property qualifier="Path"/>
+                            <wz:property qualifier="SSL"/>
+                            <wz:property qualifier="Method"/>
+                            <wz:property qualifier="Format"/>
+                            <wz:property qualifier="Script"
+                                         editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+                                <wz:editor-parameter>
+                                    <wz:name>rows</wz:name>
+                                    <wz:value>10</wz:value>
+                                </wz:editor-parameter>
+                            </wz:property>
+                        </wz:property-list>
+                    </wz:content>
+                    <wz:navigation id="step1.navigation">
+                        <wz:cancel/>
+                        <wz:done visible="newItem.Name != null AND newItem.Path != null AND newItem.Method != null">
+                            <wz:save property="newItem"/>
+                        </wz:done>
+                    </wz:navigation>
+                </wz:step>
+            </wz:flow>
+        </context>
+
+        <!-- Simple Search -->
+        <context component="simple-search" merge-by="type" parent="GenericItem">
+            <ss:simple-search>
+                <ss:field name="Name"/>
+                <ss:field name="Path"/>
+            </ss:simple-search>
+        </context>
+
+        <!--Advanced Search-->
+        <context component="advanced-search" merge-by="type" parent="GenericItem">
+            <as:advanced-search>
+                <as:field-list>
+                    <as:field name="Name" selected="true"/>
+                    <as:field name="Path" selected="true"/>
+                    <as:field name="easyRestGroup"/>
+                    <as:field name="Method"/>
+                    <as:field name="AuthenticationMethod"/>
+                    <as:field name="Format"/>
+                </as:field-list>
+            </as:advanced-search>
+        </context>
+
+        <context component="collection-browser-tree" type="EasyRest" tree-context="EasyRestGroup.easyRestServices">
+            <tree:tree-collection-nodes>
+                <tree:node attribute="Name"/>
+            </tree:tree-collection-nodes>
+        </context>
+
+        <!-- Listview configuration -->
+        <context component="listview" parent="GenericItem" merge-by="type">
+            <list-view:list-view>
+                <list-view:column qualifier="Name" position="1"/>
+                <list-view:column qualifier="Path" position="2"/>
+                <list-view:column qualifier="Type" position="3"/>
+                <list-view:column qualifier="SSL" position="4"/>
+                <list-view:column qualifier="Method" position="5"/>
+                <list-view:column qualifier="AuthenticationMethod" position="6"/>
+            </list-view:list-view>
+        </context>
+
+        <context component="tree-view" parent="GenericItem" type="EasyRest"
+                 tree-context="EasyRestGroup.easyRestServices">
+            <tree:tree-collection-nodes>
+                <tree:node attribute="Name" position="1"/>
+                <tree:node attribute="Path" position="2"/>
+                <tree:node attribute="Type" position="3"/>
+                <tree:node attribute="SSL" position="4"/>
+                <tree:node attribute="Method" position="5"/>
+                <tree:node attribute="AuthenticationMethod" position="6"/>
+            </tree:tree-collection-nodes>
+        </context>
+
+        <context component="editor-area" merge-by="type" parent="GenericItem">
+            <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+                <editorArea:tab name="hmc.tab.easyrest.general">
+                    <editorArea:section name="hmc.section.easyrest">
+                        <editorArea:attribute qualifier="Name"/>
+                        <editorArea:attribute qualifier="easyRestGroup"/>
+                        <editorArea:attribute qualifier="Path"/>
+                        <editorArea:attribute qualifier="SSL"/>
+                        <editorArea:attribute qualifier="Method"/>
+                        <editorArea:attribute qualifier="AuthenticationMethod"/>
+                        <editorArea:attribute qualifier="Format"/>
+                        <editorArea:attribute qualifier="ContentType"/>
+                        <editorArea:attribute qualifier="Secret"/>
+                        <editorArea:attribute qualifier="CSRF" label="type.EasyRest.CSRF.name"/>
+                        <editorArea:attribute qualifier="Type"/>
+                    </editorArea:section>
+                </editorArea:tab>
+                <editorArea:tab name="hmc.tab.easyrest.script">
+                    <editorArea:section name="hmc.section.easyrest.springBean">
+                        <editorArea:attribute qualifier="SpringBean"/>
+                    </editorArea:section>
+                    <editorArea:section name="hmc.section.easyrest.script">
+                        <editorArea:panel name="hmc.panel.easyrest.script">
+                            <editorArea:attribute qualifier="Script"
+                                                  editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+                                <editorArea:editor-parameter>
+                                    <editorArea:name>rows</editorArea:name>
+                                    <editorArea:value>40</editorArea:value>
+                                </editorArea:editor-parameter>
+                            </editorArea:attribute>
+                        </editorArea:panel>
+                    </editorArea:section>
+                </editorArea:tab>
+                <editorArea:tab name="hmc.tab.easyrest.swagger">
+                    <editorArea:section name="hmc.section.easyrest.swagger.description">
+                        <editorArea:attribute qualifier="SwaggerSummary"/>
+                        <editorArea:attribute qualifier="SwaggerDescription"/>
+                    </editorArea:section>
+                    <editorArea:section name="hmc.section.easyrest.swagger">
+                        <editorArea:attribute qualifier="SwaggerParameters"
+                                              editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+                            <editorArea:editor-parameter>
+                                <editorArea:name>rows</editorArea:name>
+                                <editorArea:value>20</editorArea:value>
+                            </editorArea:editor-parameter>
+                        </editorArea:attribute>
+                        <editorArea:attribute qualifier="SwaggerRequestBody"
+                                              editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+                            <editorArea:editor-parameter>
+                                <editorArea:name>rows</editorArea:name>
+                                <editorArea:value>20</editorArea:value>
+                            </editorArea:editor-parameter>
+                        </editorArea:attribute>
+                        <editorArea:attribute qualifier="SwaggerResponses"
+                                              editor="com.sap.cx.boosters.easy.core.editor.easymultilinetext">
+                            <editorArea:editor-parameter>
+                                <editorArea:name>rows</editorArea:name>
+                                <editorArea:value>20</editorArea:value>
+                            </editorArea:editor-parameter>
+                        </editorArea:attribute>
+                    </editorArea:section>
+                </editorArea:tab>
+                <editorArea:tab name="hmc.tab.easyrest.cache">
+                    <editorArea:section name="hmc.section.easyrest.cache.client">
+                        <editorArea:attribute qualifier="CacheControl" label="type.EasyRest.CacheControl.name"
+                                              description="easyrest.cachecontrol.description"/>
+                        <editorArea:attribute qualifier="CacheControlMaxAge" label="type.EasyRest.CacheControl.maxage"
+                                              description="easyrest.cachecontrol.maxage.description"/>
+                    </editorArea:section>
+                    <editorArea:section name="hmc.section.easyrest.cache.server">
+                        <editorArea:attribute qualifier="CacheTTL" label="type.EasyRest.CacheTTL.name"
+                                              description="easyrest.cachettl.description"/>
+                    </editorArea:section>
+                </editorArea:tab>
+            </editorArea:editorArea>
+        </context>
+
+        <context component="base" merge-by="type" parent="GenericItem">
+            <y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:labels>
+                    <y:label>Name</y:label>
+                </y:labels>
+            </y:base>
+        </context>
+
+        <context merge-by="type" parent="GenericItem" component="editorareaactions">
+            <y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:group qualifier="common">
+                    <y:action action-id="com.sap.cx.boosters.easyrest.actions.export" property="currentObject"/>
+                    <y:action action-id="com.sap.cx.boosters.easyrest.actions.swagger" property="currentObject"/>
+                    <y:action action-id="com.sap.cx.boosters.easyrest.actions.secretgen" property="currentObject"/>
+                </y:group>
+            </y:actions>
+        </context>
+    </context>
+
+    <context type="EasyRestGroup">
+
+        <context component="create-wizard" parent="GenericItem">
+            <wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="as-easyrestgroup-create-wizard"
+                     title="create.easyrestgroup.title">
+                <wz:prepare id="prepare">
+                    <wz:initialize property="newItem" type="ctx.TYPE_CODE"/>
+                </wz:prepare>
+                <wz:step id="step1" label="create.easyrestgroup.essential.label"
+                         sublabel="create.easyrestgroup.essential.sublabel">
+                    <wz:content id="step1.content">
+                        <wz:property-list root="newItem">
+                            <wz:property qualifier="Name"/>
+                        </wz:property-list>
+                    </wz:content>
+                    <wz:navigation id="step1.navigation">
+                        <wz:cancel/>
+                        <wz:done visible="newItem.Name != null">
+                            <wz:save property="newItem"/>
+                        </wz:done>
+                    </wz:navigation>
+                </wz:step>
+            </wz:flow>
+        </context>
+
+        <context component="collection-browser" parent="GenericItem">
+            <cb:collection-browser>
+                <cb:available-molds>
+                    <cb:mold spring-bean="treeViewCollectionBrowserMoldStrategy"/>
+                </cb:available-molds>
+            </cb:collection-browser>
+        </context>
+
+        <context component="listview" parent="GenericItem" merge-by="type">
+            <list-view:list-view>
+                <list-view:column qualifier="Name" position="1" label="EasyRestGroup.Name"/>
+            </list-view:list-view>
+        </context>
+
+        <context component="collection-browser-tree" parent="GenericItem" tree-context="_root_">
+            <tree:tree-collection-nodes skip-only-attribute="true">
+                <tree:node attribute="easyRestServices"/>
+            </tree:tree-collection-nodes>
+        </context>
+
+        <context component="editor-area" merge-by="type" parent="GenericItem">
+            <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+                <editorArea:essentials>
+                <editorArea:essentialSection name="hmc.essential">
+                    <editorArea:attribute qualifier="Name" label="EasyRestGroup.Name"/>
+                </editorArea:essentialSection>
+                </editorArea:essentials>
+                <editorArea:tab name="hmc.tab.easyrest.general">
+                    <editorArea:section name="hmc.section.easyrest">
+                        <editorArea:attribute qualifier="EasyRestServices" label="EasyRestGroup.EasyRestServices"/>
+                    </editorArea:section>
+                </editorArea:tab>
+            </editorArea:editorArea>
+        </context>
+
+        <context principal="backofficeadministratorrole" component="editor-area" merge-by="principal" parent="GenericItem">
+            <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+                <editorArea:essentials>
+                    <editorArea:essentialSection name="hmc.essential">
+                        <editorArea:attribute qualifier="Name" label="EasyRestGroup.Name"/>
+                    </editorArea:essentialSection>
+                </editorArea:essentials>
+                <editorArea:tab name="hmc.tab.easyrest.general">
+                    <editorArea:section name="hmc.section.easyrest">
+                        <editorArea:attribute qualifier="EasyRestServices" label="EasyRestGroup.EasyRestServices"/>
+                    </editorArea:section>
+                </editorArea:tab>
+                <editorArea:tab name="hmc.tab.easyrestgroup.security">
+                    <editorArea:section name="hmc.section.easyrestgroup.security">
+                        <editorArea:attribute qualifier="allowedAuthorities"/>
+                        <editorArea:attribute qualifier="apiClients"/>
+                    </editorArea:section>
+                </editorArea:tab>
+            </editorArea:editorArea>
+        </context>
+
+        <context component="base" parent="GenericItem">
+            <y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:labels>
+                    <y:label>Name</y:label>
+                </y:labels>
+            </y:base>
+        </context>
+
+        <context merge-by="type" parent="GenericItem" component="listviewactions">
+            <y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:group position="30" qualifier="easy" show-group-header="false">
+                    <y:action action-id="com.sap.cx.boosters.easyrest.actions.export" property="selectedObjects"/>
+                </y:group>
+            </y:actions>
+        </context>
+    </context>
+
+    <context type="EasyRestApiClient">
+
+        <context component="create-wizard">
+            <wz:flow xmlns:wz="http://www.hybris.com/cockpitng/config/wizard-config" id="easyrestapiclient-create-wizard"
+                     title="create.easyapiclient.title">
+                <wz:prepare id="prepare">
+                    <wz:initialize property="newItem" type="ctx.TYPE_CODE"/>
+                </wz:prepare>
+                <wz:step id="step1" label="create.easyapiclient.essential.label"
+                         sublabel="create.easyapiclient.essential.sublabel">
+                    <wz:content id="step1.content">
+                        <wz:property-list root="newItem">
+                            <wz:property qualifier="id"/>
+                            <wz:property qualifier="active"/>
+                        </wz:property-list>
+                    </wz:content>
+                    <wz:navigation id="step1.navigation">
+                        <wz:next visible="newItem.id != null"/>
+                        <wz:cancel/>
+                    </wz:navigation>
+                </wz:step>
+                <wz:step id="step2" label="create.easyapiclient.additional.label"
+                         sublabel="create.easyapiclient.additional.sublabel">
+                    <wz:content id="step1.content">
+                        <wz:property-list root="newItem">
+                            <wz:property qualifier="user"/>
+                            <wz:property qualifier="easyRestGroups"/>
+                            <wz:property qualifier="description"/>
+                        </wz:property-list>
+                    </wz:content>
+                    <wz:navigation id="step2.navigation">
+                        <wz:back/>
+                        <wz:done visible="newItem.id != null">
+                            <wz:save property="newItem"/>
+                        </wz:done>
+                        <wz:cancel/>
+                    </wz:navigation>
+                </wz:step>
+            </wz:flow>
+        </context>
+
+        <!-- Simple Search -->
+        <context component="simple-search" merge-by="type" parent="GenericItem">
+            <ss:simple-search>
+                <ss:field name="id"/>
+            </ss:simple-search>
+        </context>
+
+        <!--Advanced Search-->
+        <context component="advanced-search" merge-by="type" parent="GenericItem">
+            <as:advanced-search>
+                <as:field-list>
+                    <as:field name="id" selected="true"/>
+                    <as:field name="active"  selected="true"/>
+                    <as:field name="default"/>
+                    <as:field name="user"/>
+                </as:field-list>
+            </as:advanced-search>
+        </context>
+
+        <context component="editor-area" merge-by="type" parent="GenericItem">
+            <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+                <editorArea:essentials>
+                    <editorArea:essentialSection name="hmc.essential">
+                        <editorArea:attribute qualifier="id"/>
+                        <editorArea:attribute qualifier="active"/>
+                    </editorArea:essentialSection>
+                </editorArea:essentials>
+                <editorArea:tab name="hmc.tab.easyrest.general">
+                    <editorArea:section name="hmc.section.easyrest">
+                        <editorArea:attribute qualifier="default" readonly="true"/>
+                        <editorArea:attribute qualifier="user"/>
+                        <editorArea:attribute qualifier="easyRestGroups"/>
+                    </editorArea:section>
+                </editorArea:tab>
+            </editorArea:editorArea>
+        </context>
+
+        <context component="listview" parent="GenericItem" merge-by="type">
+            <list-view:list-view>
+                <list-view:column qualifier="id" position="1"/>
+                <list-view:column qualifier="active" position="2"/>
+            </list-view:list-view>
+        </context>
+
+        <context component="base" parent="GenericItem">
+            <y:base xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:labels>
+                    <y:label>id</y:label>
+                </y:labels>
+            </y:base>
+        </context>
+
+        <context principal="backofficeadministratorrole" merge-by="principal" parent="GenericItem" component="editorareaactions">
+            <y:actions xmlns:y="http://www.hybris.com/cockpit/config/hybris">
+                <y:group qualifier="common">
+                    <y:action action-id="com.sap.cx.boosters.easyrest.actions.api.keys.view" property="currentObject"/>
+                </y:group>
+            </y:actions>
+        </context>
+    </context>
+
+</config>

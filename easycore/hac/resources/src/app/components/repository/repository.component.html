@@ -1,0 +1,63 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<div class="repo-ext-container">
+  <div class="repo-ext-toolbar">
+    <ui5-input
+      class="repo-ext-search"
+      [placeholder]="'extension.searchPlaceholder' | translate"
+      (change)="filterValueChanged($event)"
+    ></ui5-input>
+
+    <ui5-button
+      icon="list"
+      icon-only=""
+      [design]="viewMode === 'table' ? 'Emphasized' : 'Default'"
+      [tooltip]="'extension.tableView' | translate"
+      (click)="viewMode = 'table'"
+    ></ui5-button>
+    <ui5-button
+      icon="grid"
+      icon-only=""
+      [design]="viewMode === 'grid' ? 'Emphasized' : 'Default'"
+      [tooltip]="'extension.gridView' | translate"
+      (click)="viewMode = 'grid'"
+    ></ui5-button>
+
+    <ui5-busy-indicator [active]="repoUpdateBusy" size="Small">
+      <ui5-button
+        icon="download"
+        design="Emphasized"
+        [disabled]="!repoValidated"
+        [tooltip]="'repo.updateTooltip' | translate"
+        icon-end
+        (click)="update.emit()"
+        (keydown.enter)="update.emit()"
+      >{{ 'common.update' | translate }}</ui5-button>
+    </ui5-busy-indicator>
+  </div>
+
+  @if (viewMode === 'table') {
+    <app-extension-list
+      [extensions]="(filteredExtensions$ | async) ?? []"
+      [repoCode]="repoCode"
+      [busy]="busy"
+      (action)="performAction($event)"
+    ></app-extension-list>
+  } @else {
+    <app-extension-grid
+      [extensions]="(filteredExtensions$ | async) ?? []"
+      [repoCode]="repoCode"
+      [busy]="busy"
+      (action)="performAction($event)"
+    ></app-extension-grid>
+  }
+</div>

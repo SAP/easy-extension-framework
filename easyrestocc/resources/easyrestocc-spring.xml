@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+
+
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <context:annotation-config/>
+    <context:component-scan base-package="com.sap.cx.boosters.easyrest.occ"/>
+
+    <alias name="defaultEasyRestOccRequestHandler" alias="easyRestOccRequestHandler"/>
+    <bean id="defaultEasyRestOccRequestHandler"
+          class="com.sap.cx.boosters.easyrest.occ.util.http.EasyRestOccRequestHandler"
+          parent="defaultEasyRestRequestHandler">
+        <property name="easyRestServiceFilter" ref="easyRestOccServiceFilter"/>
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
+    <alias name="defaultEasyRestOccServiceFilter" alias="easyRestOccServiceFilter"/>
+    <bean id="defaultEasyRestOccServiceFilter"
+          class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyRestServiceContextPathFilter">
+        <property name="contextPath" value="#{configurationService.configuration.getProperty('commercewebservices.webroot')}"/>
+        <property name="endpointType" value="#{T(com.sap.cx.boosters.easyrest.enums.EndpointType).EASY_REST_OCC}"/>
+    </bean>
+
+    <alias name="defaultEasyRestOccOpenApiCustomizer" alias="easyRestOccOpenApiCustomizer"/>
+    <bean id="defaultEasyRestOccOpenApiCustomizer"
+          class="com.sap.cx.boosters.easyrest.occ.swaggerintegration.EasyRestOpenApiCustomizer">
+        <constructor-arg ref="easyRestService"/>
+        <constructor-arg ref="easyRestOccServiceFilter"/>
+    </bean>
+
+    <!-- Orika: Mappers -->
+    <bean id="groovyExtendedClassMapper" class="com.sap.cx.boosters.easyrest.occ.mapper.GroovyExtendedClassMapper"/>
+
+    <bean id="baseStoreEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.BaseStoreEasyConfigurationSchemaProvider">
+        <property name="baseStoreService" ref="baseStoreService"/>
+    </bean>
+
+    <bean id="currencyEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.CurrencyEasyConfigurationSchemaProvider">
+        <property name="commerceCommonI18NService" ref="commerceCommonI18NService"/>
+    </bean>
+
+    <bean id="languageEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.LanguageEasyConfigurationSchemaProvider">
+        <property name="commerceCommonI18NService" ref="commerceCommonI18NService"/>
+    </bean>
+
+    <bean id="websiteEasyConfigurationSchemaProvider" class="com.sap.cx.boosters.easyrest.occ.configuration.provider.impl.WebsiteEasyConfigurationSchemaProvider">
+        <property name="cmsSiteService" ref="cmsSiteService"/>
+    </bean>
+
+    <bean depends-on="easyConfigurationSchemaProviders" parent="listMergeDirective">
+        <property name="add" ref="baseStoreEasyConfigurationSchemaProvider"/>
+    </bean>
+
+    <bean depends-on="easyConfigurationSchemaProviders" parent="listMergeDirective">
+        <property name="add" ref="currencyEasyConfigurationSchemaProvider"/>
+    </bean>
+
+    <bean depends-on="easyConfigurationSchemaProviders" parent="listMergeDirective">
+        <property name="add" ref="languageEasyConfigurationSchemaProvider"/>
+    </bean>
+
+    <bean depends-on="easyConfigurationSchemaProviders" parent="listMergeDirective">
+        <property name="add" ref="websiteEasyConfigurationSchemaProvider"/>
+    </bean>
+
+</beans>

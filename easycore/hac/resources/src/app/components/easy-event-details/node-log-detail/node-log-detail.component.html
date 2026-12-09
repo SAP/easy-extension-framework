@@ -1,0 +1,39 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<div class="node-detail-grid">
+  <span class="node-label">{{ 'nodeLog.localEventId' | translate }}</span>
+  <span class="node-value node-mono">{{ logsByNode.localEventId }}</span>
+
+  <span class="node-label">{{ 'nodeLog.nodeId' | translate }}</span>
+  <span class="node-value node-mono">{{ logsByNode.nodeId }}</span>
+
+  @if (logsByNode.nodeName) {
+    <span class="node-label">{{ 'nodeLog.nodeName' | translate }}</span>
+    <span class="node-value">{{ logsByNode.nodeName }}</span>
+  }
+
+  <span class="node-label">{{ 'nodeLog.status' | translate }}</span>
+  <span class="node-value">
+    <ui5-tag [color-scheme]="colorSchemeByStatus[logsByNode.status]">
+      <ui5-icon [name]="badgeIconByStatus[logsByNode.status] ?? 'hint'" slot="icon"></ui5-icon>
+      {{ logsByNode.status }}
+    </ui5-tag>
+  </span>
+
+  <span class="node-label">{{ 'nodeLog.startTime' | translate }}</span>
+  <span class="node-value">{{ formatDate(logsByNode.startedAt) }}</span>
+
+  <span class="node-label">{{ 'nodeLog.endTime' | translate }}</span>
+  <span class="node-value">{{ formatDate(logsByNode.finishedAt) }}</span>
+</div>
+
+<app-task-log-tabs [taskLogs]="logsByNode.taskLogs"></app-task-log-tabs>

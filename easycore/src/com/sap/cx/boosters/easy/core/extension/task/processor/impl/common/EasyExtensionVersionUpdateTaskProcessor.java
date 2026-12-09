@@ -1,0 +1,80 @@
+/*
+ * Copyright (c) 2023 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
+package com.sap.cx.boosters.easy.core.extension.task.processor.impl.common;
+
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
+import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
+import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import de.hybris.platform.servicelayer.model.ModelService;
+import org.apache.commons.collections4.MapUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * The implementation of {@link EasyExtensionTaskProcessor} to update the
+ * installation status and installed version information after extension's installation/uninstallation.
+ */
+public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensionTaskProcessor {
+
+    /**
+     * The logger instance for {@link EasyExtensionVersionUpdateTaskProcessor}
+     */
+    private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionVersionUpdateTaskProcessor.class);
+
+    /**
+     * The instance of {@link ModelService}
+     */
+    @Override
+    protected void processTask(EasyExtensionTaskModel task) {
+        EasyExtensionModel extension = getExtension(task);
+        EasyRepositoryModel repository = getRepository(task);
+        LOG.info("Executing version update task for easy extension '{}' and repository '{}'", extension.getId(),
+                repository.getCode());
+        if (getEventType(task) == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
+            // From Uninstall process
+            extension.setInstalled(false);
+            getModelService().save(extension);
+        } else {
+            // Install/Upgrade extension scenario
+            // Resolve the target (available) phase BEFORE mutating the revision map. Once the AVAILABLE revision
+            // is copied into INSTALLED, getPhase() would see both revisions as equal and return the current
+            // (old) phase instead of the flipped one, causing currentPhase to point at the wrong flip/flop folder.
+            String targetPhase = getEasyHelper().getPhase(extension, ExtensionVersionType.AVAILABLE);
+            extension.setVersion(copyAvailableToInstalled(extension.getVersion()));
+            extension.setEasyVersion(copyAvailableToInstalled(extension.getEasyVersion()));
+            extension.setRevision(copyAvailableToInstalled(extension.getRevision()));
+            updateLastInstalledRevision(extension);
+            extension.setCurrentPhase(targetPhase);
+            extension.setHash(copyAvailableToInstalled(extension.getHash()));
+            getModelService().save(extension);
+        }
+        LOG.info("Executed version update task for easy extension '{}' and repository '{}'", extension.getId(),
+                repository.getCode());
+    }
+
+    /**
+     * Copies the AVAILABLE entry into the INSTALLED entry and returns a new mutable EnumMap.
+     * Never mutates the original map (which may be an unmodifiable view from the model).
+     */
+    private <V> Map<ExtensionVersionType, V> copyAvailableToInstalled(Map<ExtensionVersionType, V> map) {
+        Map<ExtensionVersionType, V> mutable = new EnumMap<>(map);
+        mutable.put(ExtensionVersionType.INSTALLED, mutable.get(ExtensionVersionType.AVAILABLE));
+        return mutable;
+    }
+
+    private void updateLastInstalledRevision(EasyExtensionModel extension) {
+        if (MapUtils.isNotEmpty(extension.getRevision()) && extension.getRevision().containsKey(ExtensionVersionType.INSTALLED)) {
+            extension.setLastInstalledRevision(extension.getRevision().get(ExtensionVersionType.INSTALLED));
+        }
+    }
+
+}

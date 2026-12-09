@@ -1,0 +1,17 @@
+[
+    {
+        "basePath": "/easyhac",
+        "mainTabLabel": "Easy",
+        "subTabs": [
+            {
+                "path": "/repositories/",
+                "label": "Repositories",
+                "roles": [
+                    "ROLE_HAC_CONSOLE_EASY_MANAGER",
+                    "ROLE_HAC_CONSOLE_EASY_VIEWER"
+                ],
+                "skipPrefix": false
+            }
+        ]
+    }
+]

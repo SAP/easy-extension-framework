@@ -1,0 +1,8 @@
+[
+  "2023-09-12T12:00:14.000+01:00 - [INFO] - Starting to process task 'IMPEXIMPORT' for event '00000RSE-1' at cluster node '1' ",
+  "2023-09-12T12:00:14.000+01:00 - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+  "2023-09-12T12:00:14.000+01:00 - [INFO] - Starting impex import for 'easy.impex' ",
+  "2023-09-12T12:00:29.000+01:00 - [INFO] - Finished impex import for 'easy.impex'. ",
+  "2023-09-12T12:00:29.000+01:00 - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+  "2023-09-12T12:00:29.000+01:00 - [INFO] - Processed task 'IMPEXIMPORT' for event '00000RSE-1' at cluster node '1' "
+]
