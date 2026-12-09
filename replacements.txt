@@ -1,2 +1,0 @@
-https://oauth2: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@github.tools.sap/cx-boosters/easy-extension-framework.git==>GIT_URL
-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==>TOKEN
