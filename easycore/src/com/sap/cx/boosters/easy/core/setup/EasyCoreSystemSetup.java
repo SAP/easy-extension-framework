@@ -47,17 +47,17 @@ public class EasyCoreSystemSetup {
      */
     @SystemSetup(process = SystemSetup.Process.INIT)
     public void setupLocalRepository() throws FileNotFoundException {
-        Path localRepositoryImpexPath = Path.of(Utilities.getPlatformConfig().getSystemConfig().getConfigDir().getAbsolutePath(), "local-repository.impex");
+        final Path localRepositoryImpexPath = Path.of(Utilities.getPlatformConfig().getSystemConfig().getConfigDir().getAbsolutePath(), "local-repository.impex");
         if (localRepositoryImpexPath.toFile().exists()) {
             ImpExManager.getInstance().importData(new FileInputStream(localRepositoryImpexPath.toFile()), "UTF-8", false);
         }
     }
 
-    public void setEasyAzureBlobStorageSynchronizer(CloudStorageSynchronizer easyAzureBlobStorageSynchronizer) {
+    public void setEasyAzureBlobStorageSynchronizer(final CloudStorageSynchronizer easyAzureBlobStorageSynchronizer) {
         this.easyAzureBlobStorageSynchronizer = easyAzureBlobStorageSynchronizer;
     }
 
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+    public void setEasyCoreHelper(final EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
 

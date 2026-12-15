@@ -23,7 +23,7 @@ public class DefaultEasyLocalEventConfigurer implements EasyLocalEventConfigurer
      * @param localEvent the local event to configure
      */
     @Override
-    public void configure(EasyLocalEventModel localEvent) {
+    public void configure(final EasyLocalEventModel localEvent) {
         validateParameterNotNull(localEvent, "local event can not be null");
         validateParameterNotNull(localEvent.getGlobalEvent(), "local event must belong to a global event.");
         this.preConfigure(localEvent);
@@ -40,10 +40,10 @@ public class DefaultEasyLocalEventConfigurer implements EasyLocalEventConfigurer
         }
     }
 
-    private void preConfigure(EasyLocalEventModel localEvent) {
+    private void preConfigure(final EasyLocalEventModel localEvent) {
         if (clusterService.isClusteringEnabled()) {
             localEvent.setNodeId(String.valueOf(clusterService.getClusterId()));
-            var groups = clusterService.getClusterGroups();
+            final var groups = clusterService.getClusterGroups();
             if (groups.contains(masterNodeGroup)) {
                 localEvent.setNodeType(masterNodeGroup);
             } else if (!groups.isEmpty()) {
@@ -59,35 +59,35 @@ public class DefaultEasyLocalEventConfigurer implements EasyLocalEventConfigurer
         localEvent.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, localEvent.getGlobalEvent().getCode(), localEvent.getNodeId()));
     }
 
-    protected void configureForUpdateRepository(EasyLocalEventModel localEvent) {
+    protected void configureForUpdateRepository(final EasyLocalEventModel localEvent) {
         LOG.debug("Configuring local event '{}' for update repository event...", localEvent.getCode());
         // Add any configurations for update repository event
         LOG.debug("Configured local event '{}' for update repository event.", localEvent.getCode());
     }
 
-    protected void configureForInstallation(EasyLocalEventModel localEvent) {
+    protected void configureForInstallation(final EasyLocalEventModel localEvent) {
         LOG.debug("Configuring local event '{}' for install extension...", localEvent.getCode());
         // Add any configurations for install event
         LOG.debug("Configured local event '{}' for install extension.", localEvent.getCode());
     }
 
-    protected void configureForReInstallation(EasyLocalEventModel localEvent) {
+    protected void configureForReInstallation(final EasyLocalEventModel localEvent) {
         LOG.debug("Configuring local event '{}' for reinstall extension...", localEvent.getCode());
         // Add any configurations for update event
         LOG.debug("Configured local event '{}' for reinstall extension.", localEvent.getCode());
     }
 
-    protected void configureForUnInstallation(EasyLocalEventModel localEvent) {
+    protected void configureForUnInstallation(final EasyLocalEventModel localEvent) {
         LOG.debug("Configuring local event '{}' for uninstall extension...", localEvent.getCode());
         // Add any configurations for uninstall event
         LOG.debug("Configured local event '{}' for uninstall extension.", localEvent.getCode());
     }
 
-    public void setClusterService(ClusterService clusterService) {
+    public void setClusterService(final ClusterService clusterService) {
         this.clusterService = clusterService;
     }
 
-    public void setMasterNodeGroup(String masterNodeGroup) {
+    public void setMasterNodeGroup(final String masterNodeGroup) {
         this.masterNodeGroup = masterNodeGroup;
     }
 

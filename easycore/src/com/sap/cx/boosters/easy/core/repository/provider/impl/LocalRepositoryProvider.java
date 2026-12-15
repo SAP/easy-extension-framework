@@ -23,14 +23,14 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider<EasyLocal
     private static final Logger LOG = LoggerFactory.getLogger(LocalRepositoryProvider.class);
 
     @Override
-    public void getLatestFromRepository(EasyLocalRepositoryModel repository) {
+    public void getLatestFromRepository(final EasyLocalRepositoryModel repository) {
         LOG.debug("Local Repository refers to the source location, no update required.");
     }
 
     @Override
-    public void repositoryExists(EasyLocalRepositoryModel repository) throws EasyCoreException {
+    public void repositoryExists(final EasyLocalRepositoryModel repository) throws EasyCoreException {
         LOG.debug("Validating local repository '{}'", repository.getCode());
-        var sourceDirectory = Path.of(repository.getSourceLocation());
+        final Path sourceDirectory = Path.of(repository.getSourceLocation());
         if (!sourceDirectory.toFile().exists()) {
             throw new EasyCoreException("Local repository validation failed. No repository found at given path.");
         }
@@ -38,17 +38,17 @@ public class LocalRepositoryProvider implements EasyRepositoryProvider<EasyLocal
     }
 
     @Override
-    public String getRepositoryVersion(EasyLocalRepositoryModel repository) {
+    public String getRepositoryVersion(final EasyLocalRepositoryModel repository) {
         return String.valueOf(Path.of(repository.getSourceLocation()).toFile().lastModified());
     }
 
     @Override
-    public String calculateRepositoryHash(EasyLocalRepositoryModel repository) {
+    public String calculateRepositoryHash(final EasyLocalRepositoryModel repository) {
         return StringUtils.EMPTY;
     }
 
     @Override
-    public void validateRepositoryHash(EasyLocalRepositoryModel repository) {
+    public void validateRepositoryHash(final EasyLocalRepositoryModel repository) {
         LOG.debug("Repository has validation is not applicable for local repository.");
     }
 

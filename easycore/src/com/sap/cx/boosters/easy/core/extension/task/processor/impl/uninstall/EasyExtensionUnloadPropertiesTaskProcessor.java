@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Map;
 
@@ -40,9 +41,9 @@ public class EasyExtensionUnloadPropertiesTaskProcessor extends AbstractEasyExte
     private PropertiesHistoryManager propertiesHistoryManager;
 
     @Override
-    public void processTask(EasyExtensionTaskModel task) {
-        EasyExtensionModel extension = getExtension(task);
-        EasyRepositoryModel repository = getRepository(task);
+    public void processTask(final EasyExtensionTaskModel task) {
+        final EasyExtensionModel extension = getExtension(task);
+        final EasyRepositoryModel repository = getRepository(task);
         LOG.info("Executing unload properties task for easy extension '{}' and repository '{}'", extension.getId(),
                 repository.getCode());
         final String groovyResourcePath = getGroovyResourcePath(task);
@@ -50,7 +51,7 @@ public class EasyExtensionUnloadPropertiesTaskProcessor extends AbstractEasyExte
             LOG.debug("groovyMainPath is not configured for extension '{}'; resolving '{}' directly under extension directory.", extension.getId(), EASY_PROPERTIES_FILENAME);
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("groovyMainPath not set for extension '%s'; unloading '%s' from extension root.", extension.getId(), EASY_PROPERTIES_FILENAME));
         }
-        final var propertiesFile = groovyResourcePath != null
+        final Path propertiesFile = groovyResourcePath != null
                 ? Paths.get(getExtensionDirectory(task), groovyResourcePath, EASY_PROPERTIES_FILENAME)
                 : Paths.get(getExtensionDirectory(task), EASY_PROPERTIES_FILENAME);
         if (!Files.exists(propertiesFile)) {
@@ -70,7 +71,7 @@ public class EasyExtensionUnloadPropertiesTaskProcessor extends AbstractEasyExte
      *
      * @param filePropertiesLoader the file properties loader
      */
-    public void setFilePropertiesLoader(FilePropertiesLoader filePropertiesLoader) {
+    public void setFilePropertiesLoader(final FilePropertiesLoader filePropertiesLoader) {
         this.filePropertiesLoader = filePropertiesLoader;
     }
 
@@ -79,7 +80,7 @@ public class EasyExtensionUnloadPropertiesTaskProcessor extends AbstractEasyExte
      *
      * @param propertiesHistoryManager the properties history manager
      */
-    public void setPropertiesHistoryManager(PropertiesHistoryManager propertiesHistoryManager) {
+    public void setPropertiesHistoryManager(final PropertiesHistoryManager propertiesHistoryManager) {
         this.propertiesHistoryManager = propertiesHistoryManager;
     }
 }

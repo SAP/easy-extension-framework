@@ -55,9 +55,9 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
     protected void onEvent(final EasyExtensionEvent event) {
         LOG.info("Processing event '{}' ", event.getEventId());
 
-        EasyEventModel easyEvent = getEvent(event.getEventId());
+        final EasyEventModel easyEvent = getEvent(event.getEventId());
 
-        EasyLocalEventModel localEvent = easyLocalEventService.createEvent(easyEvent);
+        final EasyLocalEventModel localEvent = easyLocalEventService.createEvent(easyEvent);
         try {
             LOG.info("Processing local event '{}' ", localEvent.getCode());
             easyLocalEventProcessor.process(localEvent);
@@ -72,7 +72,7 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         LOG.info("Processed event '{}' ", event.getEventId());
     }
 
-    private void logError(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, Throwable exception) {
+    private void logError(final EasyLocalEventModel localEvent, final EasyExtensionTaskType taskType, final Throwable exception) {
         if (null != localEvent.getCode()) {
             easyLogger.logStart(localEvent, taskType);
             easyLogger.logError(localEvent, taskType, exception);
@@ -80,26 +80,26 @@ public class EasyExtensionEventListener extends AbstractEventListener<EasyExtens
         }
     }
 
-    private EasyEventModel getEvent(String eventId) {
-        List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, eventId));
+    private EasyEventModel getEvent(final String eventId) {
+        final List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, eventId));
         ServicesUtil.validateIfSingleResult(events, String.format("No easy event found with id '%s'.", eventId), String.format("More than one events found with id '%s'.", eventId));
         return events.getFirst();
     }
 
-    public void setEasyEventGenericDao(GenericDao<EasyEventModel> easyEventGenericDao) {
+    public void setEasyEventGenericDao(final GenericDao<EasyEventModel> easyEventGenericDao) {
         this.easyEventGenericDao = easyEventGenericDao;
     }
 
 
-    public void setEasyLogger(EasyLogger easyLogger) {
+    public void setEasyLogger(final EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
     }
 
-    public void setEasyLocalEventService(EasyLocalEventService easyLocalEventService) {
+    public void setEasyLocalEventService(final EasyLocalEventService easyLocalEventService) {
         this.easyLocalEventService = easyLocalEventService;
     }
 
-    public void setEasyLocalEventProcessor(EasyLocalEventProcessor easyLocalEventProcessor) {
+    public void setEasyLocalEventProcessor(final EasyLocalEventProcessor easyLocalEventProcessor) {
         this.easyLocalEventProcessor = easyLocalEventProcessor;
     }
 }

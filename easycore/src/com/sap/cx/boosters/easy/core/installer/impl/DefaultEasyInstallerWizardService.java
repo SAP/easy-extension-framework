@@ -23,32 +23,40 @@ public class DefaultEasyInstallerWizardService implements EasyInstallerWizardSer
     private static final String EASY_INSTALLER_WIZARD_JSON_FILENAME = "easy-installer-wizard.json";
     private EasyCoreHelper easyCoreHelper;
 
-    public Map<String, Object> getConfigurationSchema(EasyExtensionModel extension) throws EasyCoreException {
-        String extensionDirectory = easyCoreHelper.getRepositoryDirectory(extension);
-        String groovyResourcePath = extension.getGroovyMainPath().replace("groovy", "resources");
+    public Map<String, Object> getConfigurationSchema(final EasyExtensionModel extension) throws EasyCoreException {
+        final String extensionDirectory = easyCoreHelper.getRepositoryDirectory(extension);
+        final String rawGroovyPath = extension.getGroovyMainPath();
+        final String groovyResourcePath;
+        if (rawGroovyPath == null) {
+            groovyResourcePath = "resources";
+        } else {
+            final Path groovyPath = Path.of(rawGroovyPath);
+            final Path parent = groovyPath.getParent();
+            groovyResourcePath = parent == null ? "resources" : parent.resolve("resources").toString();
+        }
 
-        Path pathToEasyInstallerWizard = Paths.get(extensionDirectory, groovyResourcePath, EASY_INSTALLER_WIZARD_JSON_FILENAME);
-        File fileEasyInstallerWizard = pathToEasyInstallerWizard.toFile();
+        final Path pathToEasyInstallerWizard = Paths.get(extensionDirectory, groovyResourcePath, EASY_INSTALLER_WIZARD_JSON_FILENAME);
+        final File fileEasyInstallerWizard = pathToEasyInstallerWizard.toFile();
         if (!fileEasyInstallerWizard.isFile())
             return Collections.emptyMap();
 
         Map<String, Object> configurationSchema;
 
         try {
-            EasyInstallerWizardData easyInstallerWizardData = parseFile(fileEasyInstallerWizard);
+            final EasyInstallerWizardData easyInstallerWizardData = parseFile(fileEasyInstallerWizard);
             configurationSchema = easyInstallerWizardData.getConfigurationSchema();
-        } catch (IOException e) {
-            throw new EasyCoreException("Error occurred while parsing " + EASY_INSTALLER_WIZARD_JSON_FILENAME + " for extension " + extension.getName(), e);
+        } catch (final IOException exception) {
+            throw new EasyCoreException("Error occurred while parsing " + EASY_INSTALLER_WIZARD_JSON_FILENAME + " for extension " + extension.getName(), exception);
         }
 
         return configurationSchema;
     }
 
-    private EasyInstallerWizardData parseFile(File fileEasyInstallerWizard) throws IOException {
+    private EasyInstallerWizardData parseFile(final File fileEasyInstallerWizard) throws IOException {
         return new ObjectMapper().readValue(fileEasyInstallerWizard, EasyInstallerWizardData.class);
     }
 
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+    public void setEasyCoreHelper(final EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
 }

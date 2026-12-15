@@ -1,6 +1,6 @@
 
 .easyrest-api-client-keys {
-    margin: 75px;
+    margin: 20px;
 }
 
 .easyrest-api-client-item-row {
@@ -25,16 +25,9 @@ button:hover {
     border: none;
 }
 
-.easyrest-api-client-key-label{
+.easyrest-api-client-key-label {
     min-width: 100px;
     font-weight: bold;
-}
-
-.container {
-    margin-top: 10px;
-    align-items: center;
-    display: flex;
-    gap: 10px;
 }
 
 .container {

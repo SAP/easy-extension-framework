@@ -18,13 +18,13 @@ public class EasyBeanFactoryPostProcessor implements BeanFactoryPostProcessor {
     private static final Logger LOG = LoggerFactory.getLogger(EasyBeanFactoryPostProcessor.class);
 
     @Override
-    public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
+    public void postProcessBeanFactory(final ConfigurableListableBeanFactory beanFactory) throws BeansException {
 
         final var beanDefinitionNames = beanFactory.getBeanDefinitionNames();
 
         Arrays.asList(beanDefinitionNames).forEach(beanName -> {
 
-            var beanDefinition = beanFactory.getBeanDefinition(beanName);
+            final var beanDefinition = beanFactory.getBeanDefinition(beanName);
 
             try {
 
@@ -40,8 +40,8 @@ public class EasyBeanFactoryPostProcessor implements BeanFactoryPostProcessor {
                     if (StringUtils.hasText(a.value())) beanFactory.registerAlias(beanName, a.value());
                 });
 
-            } catch (ClassNotFoundException ex) {
-                LOG.error("Error loading class for bean {}", beanName, ex);
+            } catch (ClassNotFoundException exception) {
+                LOG.error("Error loading class for bean {}", beanName, exception);
             }
 
         });

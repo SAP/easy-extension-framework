@@ -27,8 +27,8 @@ public class DefaultEasyConfigurationService implements EasyConfigurationService
      * @return Map that is a merge of all JSON configuration parameters
      */
     public Map<String, Object> getConfiguration() {
-        Map<String, Object> configuration = new HashMap<>();
-        List<EasyExtensionModel> extensions = easyExtensionService.getInstalledExtensions();
+        final Map<String, Object> configuration = new HashMap<>();
+        final List<EasyExtensionModel> extensions = easyExtensionService.getInstalledExtensions();
         extensions.forEach(easyExtension -> mergeConfiguration(configuration, easyExtension));
         return configuration;
     }
@@ -40,10 +40,10 @@ public class DefaultEasyConfigurationService implements EasyConfigurationService
      * @return Map that contains easy extension's JSON configuration parameters
      */
     @Override
-    public Map<String, Object> getConfigurationForExtension(EasyExtensionModel extension) {
+    public Map<String, Object> getConfigurationForExtension(final EasyExtensionModel extension) {
         Map<String, Object> configurations;
         try {
-            String extensionConfig = extension.getConfiguration();
+            final String extensionConfig = extension.getConfiguration();
             if (null == extensionConfig) {
                 configurations = Collections.emptyMap();
             } else {
@@ -56,8 +56,8 @@ public class DefaultEasyConfigurationService implements EasyConfigurationService
         return configurations;
     }
 
-    private void mergeConfiguration(Map<String, Object> configuration, EasyExtensionModel easyExtension) {
-        String sConfiguration = easyExtension.getConfiguration();
+    private void mergeConfiguration(final Map<String, Object> configuration, final EasyExtensionModel easyExtension) {
+        final String sConfiguration = easyExtension.getConfiguration();
         if (sConfiguration != null && !sConfiguration.isEmpty()) {
             configuration.putAll(this.getConfigurationForExtension(easyExtension));
         }
@@ -67,7 +67,7 @@ public class DefaultEasyConfigurationService implements EasyConfigurationService
         return easyExtensionService;
     }
 
-    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
+    public void setEasyExtensionService(final EasyExtensionService easyExtensionService) {
         this.easyExtensionService = easyExtensionService;
     }
 

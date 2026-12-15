@@ -23,7 +23,7 @@ public class EasyAutoLoadedCacheRegionsHolder extends AutoLoadedCacheRegionsHold
 
     @Override
     public Collection<CacheRegion> getRegions() {
-        Collection<CacheRegion> regions = new ArrayList<>(Collections2.transform(registrars.values(), CacheRegionRegistrar::getRegion));
+        final Collection<CacheRegion> regions = new ArrayList<>(Collections2.transform(registrars.values(), CacheRegionRegistrar::getRegion));
         return Collections.unmodifiableCollection(regions);
     }
 

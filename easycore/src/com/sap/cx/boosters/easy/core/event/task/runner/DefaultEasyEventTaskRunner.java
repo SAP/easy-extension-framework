@@ -47,20 +47,20 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
      * @throws RetryLaterException if execution fails
      */
     @Override
-    public void run(TaskService taskService, TaskModel task) throws RetryLaterException {
+    public void run(final TaskService taskService, final TaskModel task) throws RetryLaterException {
         LOG.info("Running Event Task executed for easy event.");
-        EasyEventModel event = (EasyEventModel) task.getContextItem();
+        final EasyEventModel event = (EasyEventModel) task.getContextItem();
         // Disable transactions if enabled and then execute task without transactions
         sessionService.executeInLocalView(new SessionExecutionBody() {
             @Override
             public void executeWithoutResult() {
                 EasyLocalEventModel localEvent = null;
-                Boolean transactionsEnabled = sessionService.getAttribute(ENABLE_TRANSACTIONAL_SAVES);
+                final Boolean transactionsEnabled = sessionService.getAttribute(ENABLE_TRANSACTIONAL_SAVES);
                 try {
                     if (BooleanUtils.isTrue(transactionsEnabled)) {
                         modelService.disableTransactions();
                     }
-                    EasyEventModel globalEvent = easyEventService.updateMasterNodeInfo(event);
+                    final EasyEventModel globalEvent = easyEventService.updateMasterNodeInfo(event);
                     localEvent = easyLocalEventService.createEvent(globalEvent);
                     LOG.info("Processing local event '{}' on current node.", localEvent.getCode());
                     easyLocalEventProcessor.process(localEvent);
@@ -85,7 +85,7 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
                 LOG.info("Finished running Event Task executed for easy event.");
             }
 
-            private void logError(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, Throwable exception) {
+            private void logError(final EasyLocalEventModel localEvent, final EasyExtensionTaskType taskType, final Throwable exception) {
                 if (null != localEvent.getCode()) {
                     easyLogger.logStart(localEvent, taskType);
                     easyLogger.logError(localEvent, taskType, exception);
@@ -102,36 +102,36 @@ public class DefaultEasyEventTaskRunner implements TaskRunner<TaskModel> {
      * @param throwable   error to handle
      */
     @Override
-    public void handleError(TaskService taskService, TaskModel task, Throwable throwable) {
-        EasyEventModel event = (EasyEventModel) task.getContextItem();
+    public void handleError(final TaskService taskService, final TaskModel task, final Throwable throwable) {
+        final EasyEventModel event = (EasyEventModel) task.getContextItem();
         LOG.error("Easy Event Task failed to execute for event: {}.", event.getCode(), throwable);
     }
 
-    public void setEasyExtensionEventProcessor(EasyEventProcessor easyExtensionEventProcessor) {
+    public void setEasyExtensionEventProcessor(final EasyEventProcessor easyExtensionEventProcessor) {
         this.easyExtensionEventProcessor = easyExtensionEventProcessor;
     }
 
-    public void setEasyLocalEventService(EasyLocalEventService easyLocalEventService) {
+    public void setEasyLocalEventService(final EasyLocalEventService easyLocalEventService) {
         this.easyLocalEventService = easyLocalEventService;
     }
 
-    public void setEasyLocalEventProcessor(EasyLocalEventProcessor easyLocalEventProcessor) {
+    public void setEasyLocalEventProcessor(final EasyLocalEventProcessor easyLocalEventProcessor) {
         this.easyLocalEventProcessor = easyLocalEventProcessor;
     }
 
-    public void setModelService(ModelService modelService) {
+    public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
     }
 
-    public void setEasyLogger(EasyLogger easyLogger) {
+    public void setEasyLogger(final EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
     }
 
-    public void setSessionService(SessionService sessionService) {
+    public void setSessionService(final SessionService sessionService) {
         this.sessionService = sessionService;
     }
 
-    public void setEasyEventService(EasyEventService easyEventService) {
+    public void setEasyEventService(final EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
     }
 }

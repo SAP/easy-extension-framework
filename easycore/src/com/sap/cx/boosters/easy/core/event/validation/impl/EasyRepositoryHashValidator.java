@@ -19,19 +19,19 @@ public class EasyRepositoryHashValidator extends AbstractEasyEventValidator {
      * @param easyEvent the easy
      */
     @Override
-    protected void validateEvent(EasyEventModel easyEvent) {
+    protected void validateEvent(final EasyEventModel easyEvent) {
         validateParameterNotNull(easyEvent.getRepository(), "event repository can not be null");
         LOG.debug("Validating repository for event '{}'", easyEvent.getCode());
-        EasyRepositoryModel repository = easyEvent.getRepository();
+        final EasyRepositoryModel repository = easyEvent.getRepository();
         if (null != repository) {
-            EasyRepositoryProvider<EasyRepositoryModel> repositoryProvider = easyRepositoryService.getRepositoryProvider(repository.getItemtype());
+            final EasyRepositoryProvider<EasyRepositoryModel> repositoryProvider = easyRepositoryService.getRepositoryProvider(repository.getItemtype());
 
             repositoryProvider.validateRepositoryHash(repository);
         }
         LOG.debug("Validated repository for event '{}' successfully.", easyEvent.getCode());
     }
 
-    public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
+    public void setEasyRepositoryService(final EasyRepositoryService easyRepositoryService) {
         this.easyRepositoryService = easyRepositoryService;
     }
 }

@@ -23,11 +23,9 @@ public class EasyCronJobValidateInterceptor implements ValidateInterceptor<EasyC
         final String jsonConfiguration = easyCronJob.getConfiguration();
 
         if (StringUtils.isNotBlank(jsonConfiguration)) {
-            ObjectMapper mapper = new ObjectMapper();
-            Map<String, Object> configurations;
+            final ObjectMapper mapper = new ObjectMapper();
             try {
-
-                configurations = mapper.readValue(jsonConfiguration, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, String.class, Object.class));
+                final Map<String, Object> configurations = mapper.readValue(jsonConfiguration, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, String.class, Object.class));
                 if (MapUtils.isEmpty(configurations)) {
                     throw new EasyCronJobValidationFailedInterceptorException(
                             "EasyCronjob.configuration couldn't be converted into a configuration object");

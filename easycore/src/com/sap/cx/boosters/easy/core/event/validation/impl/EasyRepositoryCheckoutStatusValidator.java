@@ -18,11 +18,11 @@ public class EasyRepositoryCheckoutStatusValidator extends EasyRepositoryHashVal
      * @param easyEvent the easy
      */
     @Override
-    protected void validateEvent(EasyEventModel easyEvent) {
+    protected void validateEvent(final EasyEventModel easyEvent) {
         super.validateEvent(easyEvent);
         LOG.debug("Validating repository checkout status for event '{}'", easyEvent.getCode());
         if (easyEvent.getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
-            EasyRepositoryModel repository = easyEvent.getRepository();
+            final EasyRepositoryModel repository = easyEvent.getRepository();
             if (null != repository && !(repository instanceof EasyLocalRepositoryModel) && !Path.of(easyCoreHelper.getRepositoryBaseDirectory(), easyEvent.getRepository().getLocation()).toFile().exists()) {
                 throw new ValidationException("The easy repository is not checked out. Please update the repository and try again.");
             }

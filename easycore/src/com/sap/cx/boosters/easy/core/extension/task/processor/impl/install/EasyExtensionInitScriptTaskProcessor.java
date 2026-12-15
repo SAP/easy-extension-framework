@@ -18,6 +18,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -47,9 +48,9 @@ public class EasyExtensionInitScriptTaskProcessor extends AbstractEasyExtensionG
     private long initScriptTimeoutSeconds = 0;
 
     @Override
-    public void processTask(EasyExtensionTaskModel task) {
-        EasyExtensionModel extension = getExtension(task);
-        EasyRepositoryModel repository = getRepository(task);
+    public void processTask(final EasyExtensionTaskModel task) {
+        final EasyExtensionModel extension = getExtension(task);
+        final EasyRepositoryModel repository = getRepository(task);
         LOG.info("Executing init script task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing init script task for easy extension '%s' and repository '%s'.", extension.getId(), repository.getCode()));
 
@@ -62,16 +63,16 @@ public class EasyExtensionInitScriptTaskProcessor extends AbstractEasyExtensionG
 
         final boolean startup = Boolean.TRUE.equals(task.getLocalEvent().getGlobalEvent().getStartup());
         final String extensionPath = this.getGroovySrcExtensionPath(extension, getEventType(task), startup);
-        final var initFile = Path.of(extensionPath, initRelativeFilePath).toFile();
+        final File initFile = Path.of(extensionPath, initRelativeFilePath).toFile();
         if (!initFile.exists()) {
             LOG.info("Init script is not available in the extension '{}'. Skipping...", extension.getName());
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Init script is not available in the extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));
         } else {
             LOG.debug("Initializing Easy Extension {} ...", extension.getName());
-            final var start = Instant.now();
+            final Instant start = Instant.now();
             try {
                 // Cache key includes the resolved path so it is always valid after a phase flip/flop
-                String cacheKey = extension.getId() + "-" + extensionPath;
+                final String cacheKey = extension.getId() + "-" + extensionPath;
                 GroovyScriptEngine engine;
                 if (groovyScriptEngineCache.containsKey(cacheKey)) {
                     engine = groovyScriptEngineCache.get(cacheKey);
@@ -81,13 +82,13 @@ public class EasyExtensionInitScriptTaskProcessor extends AbstractEasyExtensionG
                     groovyScriptEngineCache.put(cacheKey, engine);
                     LOG.info("EasyExtensionInitScriptTaskProcessor - Creating GroovyScriptEngine for path: {}", extensionPath);
                 }
-                final var binding = new Binding();
+                final Binding binding = new Binding();
                 binding.setVariable("spring", Registry.getCoreApplicationContext());
 
                 runWithTimeout(engine, initRelativeFilePath, binding, extension.getId());
 
-                final var end = Instant.now();
-                final var timeElapsed = Duration.between(start, end);
+                final Instant end = Instant.now();
+                final Duration timeElapsed = Duration.between(start, end);
                 LOG.debug("Easy Extension {} initialized in {} ms", extension.getId(), timeElapsed.toMillis());
             } catch (ScriptException | ResourceException | IOException exception) {
                 throw new EasyExtensionTaskProcessingException("Failed to execute Init script.", exception);
@@ -102,44 +103,44 @@ public class EasyExtensionInitScriptTaskProcessor extends AbstractEasyExtensionG
      * never blocked indefinitely. On timeout the script thread is interrupted and an
      * {@link EasyExtensionTaskProcessingException} is thrown.
      */
-    private void runWithTimeout(GroovyScriptEngine engine, String scriptPath, Binding binding, String extensionId)
+    private void runWithTimeout(final GroovyScriptEngine engine, final String scriptPath, final Binding binding, final String extensionId)
             throws ScriptException, ResourceException, IOException {
         if (initScriptTimeoutSeconds <= 0) {
             engine.run(scriptPath, binding);
             return;
         }
-        ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
-        Future<?> future = executor.submit(() -> {
+        final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+        final Future<?> future = executor.submit(() -> {
             try {
                 engine.run(scriptPath, binding);
-            } catch (ScriptException | ResourceException e) {
-                throw new RuntimeException(e);
+            } catch (ScriptException | ResourceException exception) {
+                throw new RuntimeException(exception);
             }
         });
         executor.shutdown();
         try {
             future.get(initScriptTimeoutSeconds, TimeUnit.SECONDS);
-        } catch (TimeoutException e) {
+        } catch (TimeoutException exception) {
             future.cancel(true);
             throw new EasyExtensionTaskProcessingException(
-                    String.format("Init script for extension '%s' timed out after %d seconds.", extensionId, initScriptTimeoutSeconds), e);
-        } catch (ExecutionException e) {
-            Throwable cause = e.getCause();
-            if (cause instanceof RuntimeException re && re.getCause() != null) {
-                cause = re.getCause();
+                    String.format("Init script for extension '%s' timed out after %d seconds.", extensionId, initScriptTimeoutSeconds), exception);
+        } catch (ExecutionException exception) {
+            Throwable cause = exception.getCause();
+            if (cause instanceof RuntimeException runtimeException && runtimeException.getCause() != null) {
+                cause = runtimeException.getCause();
             }
-            if (cause instanceof ScriptException se) throw se;
-            if (cause instanceof ResourceException re) throw re;
-            if (cause instanceof IOException ioe) throw ioe;
+            if (cause instanceof ScriptException scriptException) throw scriptException;
+            if (cause instanceof ResourceException resourceException) throw resourceException;
+            if (cause instanceof IOException ioException) throw ioException;
             throw new EasyExtensionTaskProcessingException("Init script execution failed.", cause);
-        } catch (InterruptedException e) {
+        } catch (InterruptedException exception) {
             future.cancel(true);
             Thread.currentThread().interrupt();
-            throw new EasyExtensionTaskProcessingException("Init script execution interrupted.", e);
+            throw new EasyExtensionTaskProcessingException("Init script execution interrupted.", exception);
         }
     }
 
-    public void setInitScriptTimeoutSeconds(long initScriptTimeoutSeconds) {
+    public void setInitScriptTimeoutSeconds(final long initScriptTimeoutSeconds) {
         this.initScriptTimeoutSeconds = initScriptTimeoutSeconds;
     }
 

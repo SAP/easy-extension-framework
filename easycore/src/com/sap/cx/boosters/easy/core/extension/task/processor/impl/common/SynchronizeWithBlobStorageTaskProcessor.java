@@ -32,13 +32,13 @@ public class SynchronizeWithBlobStorageTaskProcessor extends AbstractEasyExtensi
      * @param task the easy extension task
      */
     @Override
-    protected void processTask(EasyExtensionTaskModel task) {
-        EasyExtensionModel extension = getExtension(task);
-        EasyRepositoryModel repository = getRepository(task);
+    protected void processTask(final EasyExtensionTaskModel task) {
+        final EasyExtensionModel extension = getExtension(task);
+        final EasyRepositoryModel repository = getRepository(task);
         LOG.info("Executing synchronize with blob storage task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing synchronize with blob storage task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
 
-        String nodeType = task.getLocalEvent().getNodeType();
+        final String nodeType = task.getLocalEvent().getNodeType();
         try {
             if (forwardSyncNodeTypes.contains(nodeType)) {
                 getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Synchronizing to blob storage for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
@@ -61,7 +61,7 @@ public class SynchronizeWithBlobStorageTaskProcessor extends AbstractEasyExtensi
      *
      * @param configurationService the configuration service
      */
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 
@@ -70,7 +70,7 @@ public class SynchronizeWithBlobStorageTaskProcessor extends AbstractEasyExtensi
      *
      * @param easyConfigurationHelper the easy configuration helper
      */
-    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
+    public void setEasyConfigurationHelper(final EasyConfigurationHelper easyConfigurationHelper) {
         this.easyConfigurationHelper = easyConfigurationHelper;
     }
 
@@ -79,7 +79,7 @@ public class SynchronizeWithBlobStorageTaskProcessor extends AbstractEasyExtensi
      *
      * @param easyCloudStorageSynchronizer the easy cloud storage synchronizer
      */
-    public void setEasyCloudStorageSynchronizer(CloudStorageSynchronizer easyCloudStorageSynchronizer) {
+    public void setEasyCloudStorageSynchronizer(final CloudStorageSynchronizer easyCloudStorageSynchronizer) {
         this.easyCloudStorageSynchronizer = easyCloudStorageSynchronizer;
     }
 
@@ -89,7 +89,7 @@ public class SynchronizeWithBlobStorageTaskProcessor extends AbstractEasyExtensi
      *
      * @param forwardSyncNodeTypes the forward sync node types
      */
-    public void setForwardSyncNodeTypes(List<String> forwardSyncNodeTypes) {
+    public void setForwardSyncNodeTypes(final List<String> forwardSyncNodeTypes) {
         this.forwardSyncNodeTypes = forwardSyncNodeTypes;
     }
 }

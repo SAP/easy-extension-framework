@@ -28,7 +28,7 @@ public class EasyRepositoryPrepareInterceptor implements PrepareInterceptor<Easy
     private EasyHelper easyHelper;
 
     @Override
-    public void onPrepare(EasyRepositoryModel repository, InterceptorContext ctx) {
+    public void onPrepare(final EasyRepositoryModel repository, final InterceptorContext ctx) {
         if (StringUtils.isBlank(repository.getLocation())) {
             LOG.info("Repository location is blank. Setting it...");
             repository.setLocation(String.format("/%s", easyHelper.sanitize(repository.getCode())));
@@ -41,7 +41,7 @@ public class EasyRepositoryPrepareInterceptor implements PrepareInterceptor<Easy
      *
      * @param easyHelper the easy core helper
      */
-    public void setEasyHelper(EasyHelper easyHelper) {
+    public void setEasyHelper(final EasyHelper easyHelper) {
         this.easyHelper = easyHelper;
     }
 

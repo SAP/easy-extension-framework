@@ -16,7 +16,7 @@ import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 public class EasyGitRepositoryModelToDomainPopulator implements Populator<EasyRepositoryModel, EasyRepository> {
 
     @Override
-    public void populate(EasyRepositoryModel repository, EasyRepository domain) throws ConversionException {
+    public void populate(final EasyRepositoryModel repository, final EasyRepository domain) throws ConversionException {
         if (repository instanceof EasyGitRepositoryModel model) {
             domain.setUrl(model.getUrl());
             domain.setLogin(model.getLogin());

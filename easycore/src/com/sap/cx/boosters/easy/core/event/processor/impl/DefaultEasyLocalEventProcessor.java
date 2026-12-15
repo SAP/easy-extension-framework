@@ -42,7 +42,7 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
      * @param event the local event
      */
     @Override
-    public void process(EasyLocalEventModel event) throws EasyCoreException {
+    public void process(final EasyLocalEventModel event) throws EasyCoreException {
 
         this.validateEvent(event);
         try {
@@ -53,20 +53,20 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
                 easyExtensionTaskScheduler.schedule(event);
                 modelService.refresh(event);
-                Collection<EasyExtensionTaskModel> tasks = event.getTasks();
+                final Collection<EasyExtensionTaskModel> tasks = event.getTasks();
                 if (CollectionUtils.isNotEmpty(tasks)) {
                     boolean taskFailed = false;
-                    for (EasyExtensionTaskModel task : tasks) {
+                    for (final EasyExtensionTaskModel task : tasks) {
                         if (taskFailed) {
                             LOG.warn("Skipping task type '{}' because a prior task already failed — aborting pipeline.", task.getType());
                             continue;
                         }
-                        List<EasyExtensionTaskProcessor> processors = easyExtensionTaskProcessors.get(task.getType());
+                        final List<EasyExtensionTaskProcessor> processors = easyExtensionTaskProcessors.get(task.getType());
                         if (processors == null) {
                             LOG.error("No task processors registered for task type '{}' — skipping task.", task.getType());
                             continue;
                         }
-                        for (EasyExtensionTaskProcessor processor : processors) {
+                        for (final EasyExtensionTaskProcessor processor : processors) {
                             processor.process(task);
                             modelService.refresh(task);
                             if (task.getStatus() == EasyEventStatusType.FAILED) {
@@ -91,8 +91,8 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
         }
     }
 
-    private void validateEvent(EasyLocalEventModel localEvent) {
-        EasyEventModel event = localEvent.getGlobalEvent();
+    private void validateEvent(final EasyLocalEventModel localEvent) {
+        final EasyEventModel event = localEvent.getGlobalEvent();
         if (event.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
             easyRepositoryEventValidator.validate(event);
         } else {
@@ -100,27 +100,27 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
         }
     }
 
-    public void setEasyExtensionTaskScheduler(EasyExtensionTaskScheduler easyExtensionTaskScheduler) {
+    public void setEasyExtensionTaskScheduler(final EasyExtensionTaskScheduler easyExtensionTaskScheduler) {
         this.easyExtensionTaskScheduler = easyExtensionTaskScheduler;
     }
 
-    public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
+    public void setEasyRepositoryService(final EasyRepositoryService easyRepositoryService) {
         this.easyRepositoryService = easyRepositoryService;
     }
 
-    public void setEasyExtensionTaskProcessors(Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors) {
+    public void setEasyExtensionTaskProcessors(final Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors) {
         this.easyExtensionTaskProcessors = easyExtensionTaskProcessors;
     }
 
-    public void setModelService(ModelService modelService) {
+    public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
     }
 
-    public void setEasyExtensionEventValidator(EasyEventValidator easyExtensionEventValidator) {
+    public void setEasyExtensionEventValidator(final EasyEventValidator easyExtensionEventValidator) {
         this.easyExtensionEventValidator = easyExtensionEventValidator;
     }
 
-    public void setEasyRepositoryEventValidator(EasyEventValidator easyRepositoryEventValidator) {
+    public void setEasyRepositoryEventValidator(final EasyEventValidator easyRepositoryEventValidator) {
         this.easyRepositoryEventValidator = easyRepositoryEventValidator;
     }
 }

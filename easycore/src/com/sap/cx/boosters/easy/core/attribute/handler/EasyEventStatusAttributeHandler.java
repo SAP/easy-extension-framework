@@ -20,8 +20,8 @@ import java.util.Map;
 public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<EasyEventStatusType, EasyEventModel> {
 
     @Override
-    public EasyEventStatusType get(EasyEventModel model) {
-        Collection<EasyLocalEventModel> localEvents = model.getLocalEvents();
+    public EasyEventStatusType get(final EasyEventModel model) {
+        final Collection<EasyLocalEventModel> localEvents = model.getLocalEvents();
         if (CollectionUtils.isEmpty(localEvents)) {
             return EasyEventStatusType.RUNNING;
         }
@@ -47,23 +47,23 @@ public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<
         return EasyEventStatusType.SUCCESS;
     }
 
-    private boolean isValidationFailure(EasyLocalEventModel localEvent){
-        var logs = localEvent.getLogs();
+    private boolean isValidationFailure(final EasyLocalEventModel localEvent){
+        final var logs = localEvent.getLogs();
         if(StringUtils.isNotEmpty(logs)){
-            var mapper = new ObjectMapper();
+            final var mapper = new ObjectMapper();
             try {
-                Map<EasyExtensionTaskType, EasyTaskLogData>  eventLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
+                final Map<EasyExtensionTaskType, EasyTaskLogData>  eventLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
                 if(eventLogs.containsKey(EasyExtensionTaskType.VALIDATION)){
                     return EasyEventStatusType.FAILED.getCode().equals(eventLogs.get(EasyExtensionTaskType.VALIDATION).getStatus());
                 }
-            } catch (JsonProcessingException ignored) {
+            } catch (JsonProcessingException exception) {
                 return true;
             }
         }
         return false;
     }
 
-    private boolean shouldCheckForCluster(EasyEventModel event) {
+    private boolean shouldCheckForCluster(final EasyEventModel event) {
         if (event.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
             return false;
         } else {
@@ -72,7 +72,7 @@ public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<
     }
 
     @Override
-    public void set(EasyEventModel model, EasyEventStatusType easyEventStatusType) {
+    public void set(final EasyEventModel model, final EasyEventStatusType easyEventStatusType) {
         throw new UnsupportedOperationException("Status is a read only attribute");
     }
 

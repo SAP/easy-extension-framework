@@ -58,7 +58,7 @@ public class JwtUtils {
      * @param privateKey    the RSA private key (maybe null for verification only)
      * @return the resolved {@link Algorithm}
      */
-    private static Algorithm resolveAlgorithm(String algorithm, RSAPublicKey publicKey, RSAPrivateKey privateKey) {
+    private static Algorithm resolveAlgorithm(final String algorithm, final RSAPublicKey publicKey, final RSAPrivateKey privateKey) {
         if (algorithm == null) {
             return Algorithm.RSA512(publicKey, privateKey);
         }
@@ -144,10 +144,10 @@ public class JwtUtils {
                 key = keyFactory.generatePublic(keySpec);
             }
 
-        } catch (final NoSuchAlgorithmException e) {
-            LOG.error("The key given algorithm could not be found", e);
-        } catch (final InvalidKeySpecException e) {
-            LOG.error("Got exception while generating key", e);
+        } catch (final NoSuchAlgorithmException exception) {
+            LOG.error("The key given algorithm could not be found", exception);
+        } catch (final InvalidKeySpecException exception) {
+            LOG.error("Got exception while generating key", exception);
         }
 
         return key;
@@ -155,11 +155,11 @@ public class JwtUtils {
 
     private static Date generateExpireTime(final int expirySeconds) {
         final Date now = new Date();
-        final Calendar c = Calendar.getInstance();
-        c.setTime(now);
-        c.add(Calendar.SECOND, expirySeconds);
+        final Calendar cal = Calendar.getInstance();
+        cal.setTime(now);
+        cal.add(Calendar.SECOND, expirySeconds);
 
-        return c.getTime();
+        return cal.getTime();
     }
 
     /**

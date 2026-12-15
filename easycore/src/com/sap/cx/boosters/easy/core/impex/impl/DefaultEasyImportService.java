@@ -63,14 +63,14 @@ public class DefaultEasyImportService implements EasyImportService {
     private EasyConfigurationService easyConfigurationService;
 
     @Override
-    public void importImpexFile(final EasyExtensionTaskModel task, File file, final boolean legacyMode) {
+    public void importImpexFile(final EasyExtensionTaskModel task, final File file, final boolean legacyMode) {
         try (final InputStream stream = new FileInputStream(file)) {
             LOG.info("Importing [{}]...", file.getPath());
 
-            EasyLocalEventModel localEvent = task.getLocalEvent();
+            final EasyLocalEventModel localEvent = task.getLocalEvent();
             easyLogger.logMessage(localEvent, task.getType(),
                 String.format("Starting impex import for '%s'", file.getName()));
-            StringBuilder extensionHeader = new StringBuilder();
+            final StringBuilder extensionHeader = new StringBuilder();
             extensionHeader.append(
                 String.format("$extensionPath=file://%s %s", getExtensionDirectory(task), System.lineSeparator()));
             extensionHeader.append(getEasyConfigurationHeader(localEvent.getGlobalEvent().getExtension()))
@@ -78,16 +78,16 @@ public class DefaultEasyImportService implements EasyImportService {
 
             LOG.debug("extensionHeader: {}", extensionHeader);
 
-            InputStream headerInputStream =
+            final InputStream headerInputStream =
                 new ByteArrayInputStream(extensionHeader.toString().getBytes(StandardCharsets.UTF_8));
-            SequenceInputStream sequenceInputStream = new SequenceInputStream(headerInputStream, stream);
+            final SequenceInputStream sequenceInputStream = new SequenceInputStream(headerInputStream, stream);
 
             final var importConfig = new ImportConfig();
             importConfig.setScript(new StreamBasedImpExResource(sequenceInputStream, getFileEncoding()));
             importConfig.setLegacyMode(legacyMode);
             importConfig.setRemoveOnSuccess(false);
 
-            var numberExpression = configurationService.getConfiguration().getString("easy.impex.max-threads", "4");
+            final var numberExpression = configurationService.getConfiguration().getString("easy.impex.max-threads", "4");
             importConfig.setMaxThreads(ThreadUtilities.getNumberOfThreadsFromExpression(numberExpression, 4));
             final var importResult = getImportService().importData(importConfig);
             if (importResult.isError()) {
@@ -119,17 +119,17 @@ public class DefaultEasyImportService implements EasyImportService {
         }
     }
 
-    private String getEasyConfigurationHeader(EasyExtensionModel extension) {
-        StringBuilder extensionHeader = new StringBuilder();
+    private String getEasyConfigurationHeader(final EasyExtensionModel extension) {
+        final StringBuilder extensionHeader = new StringBuilder();
 
-        Map<String, Object> configurations = easyConfigurationService.getConfigurationForExtension(extension);
+        final Map<String, Object> configurations = easyConfigurationService.getConfigurationForExtension(extension);
         configurations.forEach((key, value) -> extensionHeader.append(
             String.format("$easy-config.%s=%s %s", key, value.toString(), System.lineSeparator())));
 
         return extensionHeader.toString();
     }
 
-    private String getExtensionDirectory(EasyExtensionTaskModel task) {
+    private String getExtensionDirectory(final EasyExtensionTaskModel task) {
         if (task.getLocalEvent().getGlobalEvent().getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
             return easyCoreHelper.getAvailableVersionDirectory(task.getLocalEvent().getGlobalEvent().getExtension());
         } else {
@@ -138,21 +138,21 @@ public class DefaultEasyImportService implements EasyImportService {
     }
 
     @Override
-    public void importImpExScripts(final EasyExtensionTaskModel task, File impExDirectory, final boolean legacyMode) {
+    public void importImpExScripts(final EasyExtensionTaskModel task, final File impExDirectory, final boolean legacyMode) {
         try (var pathStream = Files.list(impExDirectory.toPath())) {
-            List<Path> impexFilesOrSubDirectories =
+            final List<Path> impexFilesOrSubDirectories =
                 pathStream.sorted().filter(path -> Files.isDirectory(path) || path.toString().endsWith(".impex"))
                     .toList();
             impexFilesOrSubDirectories.forEach(path -> processImport(task, path, legacyMode));
 
-        } catch (final Exception e) {
-            easyLogger.logError(task.getLocalEvent(), task.getType(), e);
+        } catch (final Exception exception) {
+            easyLogger.logError(task.getLocalEvent(), task.getType(), exception);
             if (task.getStatus() == EasyEventStatusType.RUNNING) {
                 modelService.refresh(task);
                 task.setStatus(EasyEventStatusType.WARNING);
                 modelService.save(task);
             }
-            LOG.error("Import failed for impEx scripts from directory [{}]...", impExDirectory.getPath(), e);
+            LOG.error("Import failed for impEx scripts from directory [{}]...", impExDirectory.getPath(), exception);
         }
     }
 
@@ -166,7 +166,7 @@ public class DefaultEasyImportService implements EasyImportService {
      * @param legacyMode
      *     if the legacy more import to be used for impex import process
      */
-    private void processImport(final EasyExtensionTaskModel task, Path path, boolean legacyMode) {
+    private void processImport(final EasyExtensionTaskModel task, final Path path, final boolean legacyMode) {
         if (Files.isDirectory(path)) {
             this.importImpExScripts(task, path.toFile(), legacyMode);
         } else {
@@ -208,7 +208,7 @@ public class DefaultEasyImportService implements EasyImportService {
      * @param configurationService
      *     the configuration service
      */
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 
@@ -218,19 +218,19 @@ public class DefaultEasyImportService implements EasyImportService {
      * @param easyCoreHelper
      *     the easy core helper
      */
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+    public void setEasyCoreHelper(final EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
 
-    public void setEasyLogger(EasyLogger easyLogger) {
+    public void setEasyLogger(final EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
     }
 
-    public void setModelService(ModelService modelService) {
+    public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
     }
 
-    public void setEasyConfigurationService(EasyConfigurationService easyConfigurationService) {
+    public void setEasyConfigurationService(final EasyConfigurationService easyConfigurationService) {
         this.easyConfigurationService = easyConfigurationService;
     }
 }

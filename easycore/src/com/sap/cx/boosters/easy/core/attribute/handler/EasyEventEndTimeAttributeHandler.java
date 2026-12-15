@@ -11,8 +11,8 @@ import java.util.Date;
 
 public class EasyEventEndTimeAttributeHandler implements DynamicAttributeHandler<Date, EasyEventModel> {
     @Override
-    public Date get(EasyEventModel model) {
-        Collection<EasyLocalEventModel> localEvents = model.getLocalEvents();
+    public Date get(final EasyEventModel model) {
+        final Collection<EasyLocalEventModel> localEvents = model.getLocalEvents();
         if (null != model.getStatus() && model.getStatus() != EasyEventStatusType.RUNNING && CollectionUtils.isNotEmpty(localEvents)) {
             return localEvents.stream().map(EasyLocalEventModel::getEnd).max(Date::compareTo).orElse(null);
         }
@@ -20,7 +20,7 @@ public class EasyEventEndTimeAttributeHandler implements DynamicAttributeHandler
     }
 
     @Override
-    public void set(EasyEventModel model, Date endTime) {
+    public void set(final EasyEventModel model, final Date endTime) {
         throw new UnsupportedOperationException("End time is a read only attribute");
     }
 }

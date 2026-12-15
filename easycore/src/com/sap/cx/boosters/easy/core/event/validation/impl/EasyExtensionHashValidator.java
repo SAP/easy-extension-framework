@@ -19,11 +19,11 @@ public class EasyExtensionHashValidator extends EasyExtensionPrerequisitesValida
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionHashValidator.class);
 
     @Override
-    protected void validateEvent(EasyEventModel easyEvent) {
+    protected void validateEvent(final EasyEventModel easyEvent) {
         super.validateEvent(easyEvent);
         if (easyCoreHelper.isEasyExtensionCheckHashEnabled() && List.of(EasyEventTypeEnum.UNINSTALL_EXTENSION, EasyEventTypeEnum.REINSTALL_EXTENSION).contains(easyEvent.getType())) {
             LOG.debug("Validating easy extension installation prerequisites for event '{}'", easyEvent.getCode());
-            EasyExtensionModel extension = easyEvent.getExtension();
+            final EasyExtensionModel extension = easyEvent.getExtension();
             if (extension.getRepository() instanceof EasyLocalRepositoryModel) {
                 LOG.debug("Hash validation is not required for local repository");
             } else validateHashForExtension(extension);
@@ -31,15 +31,15 @@ public class EasyExtensionHashValidator extends EasyExtensionPrerequisitesValida
         }
     }
 
-    private void validateHashForExtension(EasyExtensionModel extension) {
-        String extensionDirectoryPath = easyCoreHelper.getInstallationDirectory(extension);
+    private void validateHashForExtension(final EasyExtensionModel extension) {
+        final String extensionDirectoryPath = easyCoreHelper.getInstallationDirectory(extension);
         if (!Path.of(extensionDirectoryPath).toFile().exists()) {
             throw new ValidationException("Easy extension '" + extension.getId() + "' is not found. Cannot proceed with action!");
         }
-        String calculatedInstalledVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
+        final String calculatedInstalledVersionHash = easyCoreHelper.getHashForDirectory(extensionDirectoryPath);
 
-        Map<ExtensionVersionType, String> hash = extension.getHash();
-        String storedInstalledVersionHash = (hash == null) ? null : hash.get(ExtensionVersionType.INSTALLED);
+        final Map<ExtensionVersionType, String> hash = extension.getHash();
+        final String storedInstalledVersionHash = (hash == null) ? null : hash.get(ExtensionVersionType.INSTALLED);
         if (!Objects.equals(storedInstalledVersionHash, calculatedInstalledVersionHash)) {
             throw new ValidationException("Invalid extension state. It seems unauthorised modification has been done to the extension files at file system.");
         }

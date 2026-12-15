@@ -7,31 +7,32 @@
 
     <style src="${wr}/apiKeyGeneratorStyles.css"/>
 
-    <div sclass="easyrest-api-client-keys">
-        <div id="keyTypeRadioGroupContainer" sclass="container">
-            <radiogroup id="apiKeyType">
-                <radio id="primaryApiKeyRadio" checked="true" label="${labels.easy.api.key.client.primary.key}"
-                       value="primary" selected="true"/>
-                <radio id="secondaryApiKeyRadio" value="secondary" label="${labels.easy.api.key.client.secondary.key}" />
-            </radiogroup>
+    <div id="generateFormContainer">
+        <div sclass="easyrest-api-client-keys">
+            <div sclass="container">
+                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.label.slot}"/>
+                <combobox id="lstKeySlot" readonly="true">
+                    <comboitem id="itemPrimary" label="${labels.easy.api.key.client.primary.key}" value="primary"/>
+                    <comboitem id="itemSecondary" label="${labels.easy.api.key.client.secondary.key}" value="secondary"/>
+                </combobox>
+            </div>
+            <div sclass="container">
+                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.label.expiry}"/>
+                <intbox id="txtExpiryValue" value="90"/>
+                <combobox id="lstExpiryUnit" readonly="true">
+                    <comboitem id="itemDays"   label="${labels.easy.api.key.client.expiry.unit.days}"/>
+                    <comboitem id="itemWeeks"  label="${labels.easy.api.key.client.expiry.unit.weeks}"/>
+                    <comboitem id="itemMonths" label="${labels.easy.api.key.client.expiry.unit.months}"/>
+                    <comboitem id="itemYears"  label="${labels.easy.api.key.client.expiry.unit.years}"/>
+                </combobox>
+            </div>
+            <div sclass="container">
+                <label sclass="easyrest-api-client-key-warning" value="${labels.easy.api.key.client.label.warning}"/>
+            </div>
         </div>
-        <div sclass="container">
-            <label id="lblApiKeyExpiry" sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.label.expiry}"/>
-            <intbox id="txtExpiryValue" value="0" visible="false"/>
-            <combobox id="lstExpiryUnit">
-                <comboitem id="itemNoExpiry" label="${labels.easy.api.key.client.expiry.none}" value="0" />
-                <comboitem id="itemDays" label="${labels.easy.api.key.client.expiry.unit.days}" value="1"/>
-                <comboitem id="itemWeeks" label="${labels.easy.api.key.client.expiry.unit.weeks}" value="2"/>
-                <comboitem id="itemMonths" label="${labels.easy.api.key.client.expiry.unit.months}" value="3"/>
-                <comboitem id="itemYears" label="${labels.easy.api.key.client.expiry.unit.years}" value="4"/>
-            </combobox>
+        <div sclass="generate-api-key">
+            <button id="btnGenerate" sclass="y-btn-primary"> ${labels.easy.api.key.generate.button.label} </button>
         </div>
-        <div sclass="container">
-            <label sclass="easyrest-api-client-key-warning" value="${labels.easy.api.key.client.label.warning}"/>
-        </div>
-    </div>
-    <div sclass="generate-api-key">
-        <button id="btnGenerate" sclass="y-btn-primary"> ${labels.easy.api.key.generate.button.label} </button>
     </div>
 
     <!-- Shown only after generation. Hidden on load and cleared on re-generation. -->
@@ -43,6 +44,9 @@
             <textbox id="generatedKeyTextbox" sclass="easyrest-api-client-keys-primary" readonly="true" width="100%"/>
             <button id="copyGeneratedKeyButton" sclass="easyrest-api-client-key-copy-button"
                     image="${wr}/images/copy-regular.svg" tooltip="${labels.easy.api.key.client.button.view.copy.tooltip}"/>
+        </div>
+        <div sclass="container">
+            <button id="doneGeneratedKeyButton" sclass="y-btn-primary"> ${labels.easy.api.key.done.button.label} </button>
         </div>
     </div>
 </widget>

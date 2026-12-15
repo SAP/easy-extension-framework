@@ -10,13 +10,13 @@ public class EasyInitializationEventListener extends AbstractEventListener<After
     private EventService eventService;
 
     @Override
-    protected void onEvent(AfterInitializationEndEvent event) {
+    protected void onEvent(final AfterInitializationEndEvent event) {
 
         eventService.publishEvent(new EasyStartupEvent());
 
     }
 
-    public void setEventService(EventService eventService) {
+    public void setEventService(final EventService eventService) {
         this.eventService = eventService;
     }
 }

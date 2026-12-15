@@ -11,6 +11,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
+import com.sap.cx.boosters.easy.core.registry.impl.EasyGroovyClassLoader;
 import de.hybris.platform.core.Registry;
 import groovy.lang.Binding;
 import groovy.lang.GroovyClassLoader;
@@ -53,19 +54,19 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
 
         private final ApplicationContext context;
 
-        public ApplicationContextAwareBinding(ApplicationContext context) {
+        public ApplicationContextAwareBinding(final ApplicationContext context) {
             this.context = context;
         }
 
         @Override
-        public Object getVariable(String name) {
+        public Object getVariable(final String name) {
 
             if (hasVariable(name)) {
                 return super.getVariable(name);
             } else {
                 try {
                     return context.getBean(name);
-                } catch (BeansException e) {
+                } catch (BeansException exception) {
                     throw new MissingPropertyException(name, this.getClass());
                 }
             }
@@ -75,9 +76,9 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     }
 
     @Override
-    public void processTask(EasyExtensionTaskModel task) {
-        EasyExtensionModel extension = getExtension(task);
-        EasyRepositoryModel repository = getRepository(task);
+    public void processTask(final EasyExtensionTaskModel task) {
+        final EasyExtensionModel extension = getExtension(task);
+        final EasyRepositoryModel repository = getRepository(task);
         LOG.info("Executing load beans task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing load beans task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
 
@@ -98,11 +99,11 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      * @param task the easy extension task
      */
     private void loadBeans(final EasyExtensionTaskModel task) {
-        EasyExtensionModel extension = getExtension(task);
-        EasyEventTypeEnum eventType = getEventType(task);
-        boolean startup = Boolean.TRUE.equals(task.getLocalEvent().getGlobalEvent().getStartup());
+        final EasyExtensionModel extension = getExtension(task);
+        final EasyEventTypeEnum eventType = getEventType(task);
+        final boolean startup = Boolean.TRUE.equals(task.getLocalEvent().getGlobalEvent().getStartup());
         // Compute the path once so the existence check and compilation always use the same slot.
-        String groovySrcExtensionPath = getGroovySrcExtensionPath(extension, eventType, startup);
+        final String groovySrcExtensionPath = getGroovySrcExtensionPath(extension, eventType, startup);
         if (!Files.exists(Path.of(groovySrcExtensionPath, EASY_BEANS_GROOVY))) {
             LOG.debug("Loading beans for Easy Extension '{}' skipped. File '{}' is missing in directory: {}", extension.getId(), EASY_BEANS_GROOVY, groovySrcExtensionPath);
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Loading beans for Easy Extension '%s' skipped. File '%s' is missing in directory: %s", extension.getId(), EASY_BEANS_GROOVY, groovySrcExtensionPath));
@@ -126,9 +127,9 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      * @param extensionPath the path to the extension's Groovy source directory
      * @return the compiled {@code EasyBeans.groovy} script class
      */
-    private Class<?> compileBeansScript(String extensionPath) {
+    private Class<?> compileBeansScript(final String extensionPath) {
 
-        GroovyClassLoader groovyClassLoader = easyClassesRegistry.getGroovyClassLoader();
+        final GroovyClassLoader groovyClassLoader = easyClassesRegistry.getGroovyClassLoader();
 
         // Synchronize on the shared class loader: addClasspath and parseClass both mutate its
         // internal URL list, and concurrent installs would race on that shared mutable state.
@@ -136,7 +137,7 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
             // On reinstall the old flip/flop slot path is still registered; leaving it active
             // means the class loader may resolve helper imports from the stale compiled classes
             // in the old slot rather than the new slot. Remove sibling slot entries first.
-            if (groovyClassLoader instanceof com.sap.cx.boosters.easy.core.registry.impl.EasyGroovyClassLoader easyGcl) {
+            if (groovyClassLoader instanceof EasyGroovyClassLoader easyGcl) {
                 easyGcl.removeStaleClasspaths(extensionPath);
             }
             groovyClassLoader.addClasspath(extensionPath);
@@ -147,12 +148,12 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
                 }
             }
 
-            File beansFile = Path.of(extensionPath, EASY_BEANS_GROOVY).toFile();
+            final File beansFile = Path.of(extensionPath, EASY_BEANS_GROOVY).toFile();
             try {
                 LOG.info("EasyExtensionLoadBeansTaskProcessor - Compiling {} with the shared Easy class loader for path: {}", EASY_BEANS_GROOVY, extensionPath);
                 return groovyClassLoader.parseClass(beansFile);
-            } catch (IOException e) {
-                throw new EasyExtensionTaskProcessingException("Failed to compile " + EASY_BEANS_GROOVY + " for path: " + extensionPath, e);
+            } catch (final IOException exception) {
+                throw new EasyExtensionTaskProcessingException("Failed to compile " + EASY_BEANS_GROOVY + " for path: " + extensionPath, exception);
             }
         }
     }
@@ -164,13 +165,13 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      */
     private void loadBeansWithGroovyEngine(final EasyExtensionTaskModel task, final String extensionPath) {
 
-        final var start = Instant.now();
+        final Instant start = Instant.now();
 
-        final var extension = getExtension(task);
+        final EasyExtensionModel extension = getExtension(task);
 
         try {
 
-            final var binding = new ApplicationContextAwareBinding(Registry.getCoreApplicationContext());
+            final ApplicationContextAwareBinding binding = new ApplicationContextAwareBinding(Registry.getCoreApplicationContext());
             binding.setVariable("spring", Registry.getCoreApplicationContext());
 
             // examples to retrieve the springWebContext in EasyBeans.groovy
@@ -178,19 +179,19 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
             //   springWeb['/occ/springmvc-v2']
 
             // LoadBeansService is a groovy class that is not visible here
-            var shell = new GroovyShell();
+            final GroovyShell shell = new GroovyShell();
             shell.setVariable("loadBeansService", Registry.getCoreApplicationContext().getBean("loadBeansService"));
             binding.setVariable("springWeb", shell.evaluate("loadBeansService.springWebContexts"));
 
             binding.setVariable("extension", extension);
             binding.setVariable("logger", LoggerFactory.getLogger("easy." + extension.getId()));
 
-            final var scriptClass = compileBeansScript(extensionPath);
+            final Class<?> scriptClass = compileBeansScript(extensionPath);
             final Script script = InvokerHelper.createScript(scriptClass, binding);
             script.run();
 
-            final var end = Instant.now();
-            final var timeElapsed = Duration.between(start, end);
+            final Instant end = Instant.now();
+            final Duration timeElapsed = Duration.between(start, end);
             LOG.debug("Easy Extension {} beans loaded in {} ms", extension.getName(), timeElapsed.toMillis());
 
         } catch (final Exception exception) {
@@ -200,16 +201,16 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
 
     }
 
-    public void setEasyClassesRegistry(EasyClassesRegistry easyClassesRegistry) {
+    public void setEasyClassesRegistry(final EasyClassesRegistry easyClassesRegistry) {
         this.easyClassesRegistry = easyClassesRegistry;
     }
 
     @Override
-    public void evictCacheForExtension(String extensionId) {
+    public void evictCacheForExtension(final String extensionId) {
         super.evictCacheForExtension(extensionId);
-        GroovyClassLoader groovyClassLoader = easyClassesRegistry.getGroovyClassLoader();
+        final GroovyClassLoader groovyClassLoader = easyClassesRegistry.getGroovyClassLoader();
         synchronized (groovyClassLoader) {
-            if (groovyClassLoader instanceof com.sap.cx.boosters.easy.core.registry.impl.EasyGroovyClassLoader easyGcl) {
+            if (groovyClassLoader instanceof EasyGroovyClassLoader easyGcl) {
                 easyGcl.removeClasspathsForExtension(extensionId);
             }
         }

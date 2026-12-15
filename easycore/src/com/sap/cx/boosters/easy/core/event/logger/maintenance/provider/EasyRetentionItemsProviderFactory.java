@@ -13,10 +13,10 @@ public class EasyRetentionItemsProviderFactory extends RetentionItemsProviderFac
     private FlexibleSearchService flexibleSearchService;
 
     @Override
-    public RetentionItemsProvider create(RetentionRequestParams request) {
+    public RetentionItemsProvider create(final RetentionRequestParams request) {
         final AbstractRetentionRuleModel rule = request.getRetentionRule();
         if(rule instanceof EasyEventRetentionRuleModel easyRetentionRule){
-            EasyEventRetentionItemsProvider provider = new EasyEventRetentionItemsProvider(easyRetentionRule);
+            final EasyEventRetentionItemsProvider provider = new EasyEventRetentionItemsProvider(easyRetentionRule);
             provider.setFlexibleSearchService(this.flexibleSearchService);
             provider.setBatchSize(request.getBatchSize());
             return provider;
@@ -26,7 +26,7 @@ public class EasyRetentionItemsProviderFactory extends RetentionItemsProviderFac
     }
 
     @Override
-    public void setFlexibleSearchService(FlexibleSearchService flexibleSearchService) {
+    public void setFlexibleSearchService(final FlexibleSearchService flexibleSearchService) {
         this.flexibleSearchService = flexibleSearchService;
         super.setFlexibleSearchService(flexibleSearchService);
     }

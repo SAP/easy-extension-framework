@@ -29,7 +29,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
     private EasyEventService easyEventService;
 
     @Override
-    public void populate(EasyEventModel source, EasyEventLogData target) throws ConversionException {
+    public void populate(final EasyEventModel source, final EasyEventLogData target) throws ConversionException {
         target.setEventId(source.getCode());
         target.setType(source.getType().getCode());
         target.setMasterNodeId(source.getMasterNodeId());
@@ -51,13 +51,13 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         target.setProgressPercentage(easyEventService.getCompletionProgress(source));
     }
 
-    private void populateVersionAndRevision(EasyEventModel source, EasyEventLogData target) {
+    private void populateVersionAndRevision(final EasyEventModel source, final EasyEventLogData target) {
         target.setRepositoryRevision(source.getRepositoryRevision());
         target.setExtensionVersion(source.getExtensionVersion());
     }
 
-    private void populateClusterEventLogData(EasyEventModel source, EasyEventLogData target) {
-        Collection<EasyLocalEventModel> localEvents = source.getLocalEvents();
+    private void populateClusterEventLogData(final EasyEventModel source, final EasyEventLogData target) {
+        final Collection<EasyLocalEventModel> localEvents = source.getLocalEvents();
         if (!CollectionUtils.isEmpty(localEvents)) {
             Map<String, List<EasyLocalEventLogData>> localEventLogs = target.getClusterLogData();
             if (MapUtils.isEmpty(localEventLogs)) {
@@ -65,7 +65,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
                 target.setClusterLogData(localEventLogs);
             }
 
-            for (EasyLocalEventModel event : localEvents.stream().sorted(Comparator.comparing(EasyLocalEventModel::getStart)).toList()) {
+            for (final EasyLocalEventModel event : localEvents.stream().sorted(Comparator.comparing(EasyLocalEventModel::getStart)).toList()) {
                 List<EasyLocalEventLogData> logs;
                 if (localEventLogs.containsKey(event.getNodeType())) {
                     logs = localEventLogs.get(event.getNodeType());
@@ -78,8 +78,8 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         }
     }
 
-    private void populateLogEvent(EasyLocalEventModel event, List<EasyLocalEventLogData> logs) {
-        EasyLocalEventLogData data = new EasyLocalEventLogData();
+    private void populateLogEvent(final EasyLocalEventModel event, final List<EasyLocalEventLogData> logs) {
+        final EasyLocalEventLogData data = new EasyLocalEventLogData();
         data.setLocalEventId(event.getCode());
         data.setNodeId(event.getNodeId());
         data.setNodeType(event.getNodeType());
@@ -93,7 +93,7 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
             data.setLogs(new LinkedHashMap<>());
         }
         if (StringUtils.isNotEmpty(event.getLogs())) {
-            ObjectMapper mapper = new ObjectMapper();
+            final ObjectMapper mapper = new ObjectMapper();
             try {
                 data.setLogs(mapper.readValue(event.getLogs(), mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class)));
             } catch (JsonProcessingException exception) {
@@ -106,15 +106,15 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
         logs.add(data);
     }
 
-    private void populateTaskLogs(EasyExtensionTaskModel task, Map<EasyExtensionTaskType, EasyTaskLogData> logs) {
+    private void populateTaskLogs(final EasyExtensionTaskModel task, final Map<EasyExtensionTaskType, EasyTaskLogData> logs) {
         logs.put(task.getType(), easyExtensionTaskLogDataConverter.convert(task));
     }
 
-    public void setEasyExtensionTaskLogDataConverter(Converter<EasyExtensionTaskModel, EasyTaskLogData> easyExtensionTaskLogDataConverter) {
+    public void setEasyExtensionTaskLogDataConverter(final Converter<EasyExtensionTaskModel, EasyTaskLogData> easyExtensionTaskLogDataConverter) {
         this.easyExtensionTaskLogDataConverter = easyExtensionTaskLogDataConverter;
     }
 
-    public void setEasyEventService(EasyEventService easyEventService) {
+    public void setEasyEventService(final EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
     }
 }

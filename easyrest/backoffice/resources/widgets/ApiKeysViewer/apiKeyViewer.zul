@@ -8,39 +8,29 @@
     <style src="${wr}/apiKeyViewerStyles.css"/>
 
     <div sclass="easyrest-api-client-keys">
-        <div id="keyTypeRadioGroupContainer" sclass="container">
-            <radiogroup id="apiKeyType">
-                <radio id="primaryApiKeyRadio" checked="true" label="${labels.easy.api.key.client.primary.key}"
-                       value="primary" selected="true"/>
-                <radio id="secondaryApiKeyRadio" value="secondary" label="${labels.easy.api.key.client.secondary.key}" />
-            </radiogroup>
+        <div sclass="container">
+            <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.id.label}"
+                   tooltiptext="${labels.easy.api.key.client.id.tooltip}"/>
+            <textbox id="clientIdTextbox" sclass="easyrest-api-client-keys-primary" readonly="true" width="100%"/>
+            <button id="copyClientIdButton" sclass="easyrest-api-client-key-copy-button"
+                    image="${wr}/images/copy-regular.svg" tooltip="${labels.easy.api.key.client.button.view.copy.tooltip}"/>
         </div>
-        <div id="primaryKeyContainer">
-            <div sclass="container">
-                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.key}"/>
-                <label id="primaryKeyStatusLabel" sclass="easyrest-api-client-key-status"/>
-            </div>
-            <div sclass="container">
-                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.expiry.date}"/>
-                <label id="primaryApiKeyExpiryDateLabel" sclass="easyrest-api-client-keys-expiry-date"/>
-            </div>
+
+        <div sclass="container">
+            <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.primary.key}"/>
+            <label id="primaryKeyStatusLabel" sclass="easyrest-api-client-key-status"/>
+            <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.expiry.date}"/>
+            <label id="primaryApiKeyExpiryDateLabel" sclass="easyrest-api-client-keys-expiry-date"/>
         </div>
-        <div id="secondaryKeyContainer" visible="false">
-            <div sclass="container">
-                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.key}"/>
-                <label id="secondaryKeyStatusLabel" sclass="easyrest-api-client-key-status"/>
-            </div>
-            <div sclass="container">
-                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.expiry.date}"/>
-                <label id="secondaryApiKeyExpiryDateLabel" sclass="easyrest-api-client-keys-expiry-date"/>
-            </div>
-        </div>
-        <div id="keyNotAvailable" visible="false">
-            <div sclass="container">
-                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.notavailable}"/>
-            </div>
+
+        <div sclass="container">
+            <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.secondary.key}"/>
+            <label id="secondaryKeyStatusLabel" sclass="easyrest-api-client-key-status"/>
+            <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.expiry.date}"/>
+            <label id="secondaryApiKeyExpiryDateLabel" sclass="easyrest-api-client-keys-expiry-date"/>
         </div>
     </div>
+
     <div sclass="generate-api-key">
         <button id="generateApiKeyButton" sclass="y-btn-primary"> ${labels.easy.api.key.generate.button.label} </button>
     </div>

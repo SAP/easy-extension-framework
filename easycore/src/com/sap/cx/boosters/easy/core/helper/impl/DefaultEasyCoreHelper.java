@@ -80,7 +80,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     private String easyCheckHashSalt;
 
     @Override
-    public String formatVersion(String repositoryVersion, String extensionVersion) {
+    public String formatVersion(final String repositoryVersion, final String extensionVersion) {
         String formattedVersion;
         if (Strings.CS.contains(extensionVersion, "@")) {
             formattedVersion = extensionVersion;
@@ -95,7 +95,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getInstallationDirectory(EasyExtensionModel extension) {
+    public String getInstallationDirectory(final EasyExtensionModel extension) {
         if (extension.getRepository() instanceof EasyLocalRepositoryModel localRepository) {
             return Path.of(localRepository.getSourceLocation(), extension.getPath()).toString();
         }
@@ -107,7 +107,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getPhase(EasyExtensionModel extension, ExtensionVersionType type) {
+    public String getPhase(final EasyExtensionModel extension, final ExtensionVersionType type) {
         if (type == ExtensionVersionType.INSTALLED) {
             if (!BooleanUtils.isTrue(extension.getInstalled())) {
                 throw new EasySystemException("Cannot get installed phase for extension '" + extension.getId() + "': extension is not installed.");
@@ -126,13 +126,13 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         return this.flipPhase(extension.getCurrentPhase());
     }
 
-    private String flipPhase(String currentPhase) {
+    private String flipPhase(final String currentPhase) {
         return (null == currentPhase || FLOP.equals(currentPhase)) ? FLIP : FLOP;
     }
 
 
     private String getBaseInstallationDir() {
-        String tenantId = Registry.getCurrentTenant().getTenantID();
+        final String tenantId = Registry.getCurrentTenant().getTenantID();
         if (tenantId.equals(MASTER)) {
             return EasyCoreConstants.BASE_INSTALLATION_DIR;
         } else {
@@ -145,34 +145,23 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getAvailableVersionDirectory(EasyExtensionModel extension) {
+    public String getAvailableVersionDirectory(final EasyExtensionModel extension) {
         if (extension.getRepository() instanceof EasyLocalRepositoryModel localRepository) {
             Assert.notNull(localRepository.getSourceLocation(), "Source location must be provided for local repository");
             Assert.notNull(extension.getPath(), "Path must be provided for extension.");
             return Path.of(localRepository.getSourceLocation(), extension.getPath()).toString();
         }
-        String targetDir = Path.of(this.getBaseDataDirectory(), this.getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                sanitize(extension.getRepository().getCode()), this.getExtensionPath(extension, this.getPhase(extension, ExtensionVersionType.AVAILABLE))).toString();
-        // When currentPhase is null (legacy/partially-migrated) and the target slot already exists,
-        // a prior install failed mid-way leaving stale files. Delete the stale slot so the new install
-        // starts clean and does not inherit partially-written content.
-        if (extension.getCurrentPhase() == null) {
-            java.io.File targetSlot = new java.io.File(targetDir);
-            if (targetSlot.exists()) {
-                LOG.warn("Extension '{}': currentPhase is null but target slot '{}' already exists — possible incomplete prior install. Deleting stale slot before overwrite.",
-                        extension.getId(), targetDir);
-                try {
-                    org.apache.commons.io.FileUtils.deleteDirectory(targetSlot);
-                } catch (java.io.IOException ex) {
-                    LOG.error("Extension '{}': failed to delete stale slot '{}' — proceeding, but content may be corrupted.",
-                            extension.getId(), targetDir, ex);
-                }
-            }
+        final String targetPhase = this.getPhase(extension, ExtensionVersionType.AVAILABLE);
+        final String targetDir = Path.of(this.getBaseDataDirectory(), this.getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
+                sanitize(extension.getRepository().getCode()), this.getExtensionPath(extension, targetPhase)).toString();
+        if (extension.getCurrentPhase() == null && new File(targetDir).exists()) {
+            LOG.warn("Extension '{}': currentPhase is null but '{}' slot already exists — possible incomplete prior install. Proceeding with overwrite.",
+                    extension.getId(), targetPhase);
         }
         return targetDir;
     }
 
-    private String getAvailableRevision(Object object) {
+    private String getAvailableRevision(final Object object) {
         switch (object) {
             case null -> {
                 return null;
@@ -196,11 +185,11 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getRepositoryDirectory(EasyExtensionModel extension) {
+    public String getRepositoryDirectory(final EasyExtensionModel extension) {
         if (extension.getRepository() instanceof EasyLocalRepositoryModel localRepository) {
             return localRepository.getSourceLocation();
         }
-        EasyRepositoryModel repository = extension.getRepository();
+        final EasyRepositoryModel repository = extension.getRepository();
         return Path.of(this.getRepositoryBaseDirectory(), repository.getLocation(), extension.getPath()).toString();
     }
 
@@ -221,12 +210,12 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public boolean isEasyExtension(File easyExtensionDir) {
+    public boolean isEasyExtension(final File easyExtensionDir) {
         if (easyExtensionDir.isHidden() || OBJECTS.equals(easyExtensionDir.getName())) {
             return false;
         }
 
-        final var easyExtensionJsonFile = new File(easyExtensionDir, EASY_JSON_FILENAME);
+        final File easyExtensionJsonFile = new File(easyExtensionDir, EASY_JSON_FILENAME);
         if (easyExtensionJsonFile.exists() && easyExtensionJsonFile.isFile()) {
             return true;
         }
@@ -237,13 +226,13 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public List<EasyExtension> parseEasyExtensions(final EasyRepositoryModel repository) throws EasyCoreException {
 
-        Path repositoryLocation = repository instanceof EasyLocalRepositoryModel localRepository ? Path.of(localRepository.getSourceLocation()) : Path.of(getRepositoryBaseDirectory(), repository.getLocation());
+        final Path repositoryLocation = repository instanceof EasyLocalRepositoryModel localRepository ? Path.of(localRepository.getSourceLocation()) : Path.of(getRepositoryBaseDirectory(), repository.getLocation());
         try (Stream<Path> paths = Files.list(repositoryLocation)) {
-            List<File> easyJSONList = paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).toList();
-            List<EasyExtension> easyExtensions = new ArrayList<>();
-            for (File file : easyJSONList) {
+            final List<File> easyJSONList = paths.filter(Files::isDirectory).map(Path::toFile).filter(this::isEasyExtension).toList();
+            final List<EasyExtension> easyExtensions = new ArrayList<>();
+            for (final File file : easyJSONList) {
                 this.easyExtensionManifestValidator.validate(file.toPath());
-                var extension = this.parseEasyExtension(file);
+                final EasyExtension extension = this.parseEasyExtension(file);
 
                 if (null != extension) {
                     easyExtensions.add(extension);
@@ -256,32 +245,32 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public EasyExtension parseEasyExtension(File easyExtensionDir) throws IOException {
-        EasyExtension extension = OBJECT_MAPPER.readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
+    public EasyExtension parseEasyExtension(final File easyExtensionDir) throws IOException {
+        final EasyExtension extension = OBJECT_MAPPER.readValue(Path.of(easyExtensionDir.getAbsolutePath(), EASY_JSON_FILENAME).toFile(), EasyExtension.class);
         extension.setPath(String.format("/%s", easyExtensionDir.getName()));
         return extension;
     }
 
     @Override
-    public boolean isExtensionSupportedWithDeployedEasyVersion(EasyExtension extension) {
+    public boolean isExtensionSupportedWithDeployedEasyVersion(final EasyExtension extension) {
         return this.isSupportedEasyVersion(this.getAvailableRevision(extension.getEasyVersion()));
     }
 
     @Override
-    public boolean isSupportedEasyVersion(Object easyVersion) {
+    public boolean isSupportedEasyVersion(final Object easyVersion) {
         if (!this.configurationService.getConfiguration().getBoolean(EASY_VALIDATE_EASY_VERSION, false)) {
             return true;
         }
-        String versionStr = this.getAvailableRevision(easyVersion);
+        final String versionStr = this.getAvailableRevision(easyVersion);
         if (StringUtils.isBlank(versionStr)) {
             return false;
         }
-        String minVersion = this.configurationService.getConfiguration().getString(EasyCoreConstants.MIN_SUPPORTED_EASY_VERSION, null);
+        final String minVersion = this.configurationService.getConfiguration().getString(EasyCoreConstants.MIN_SUPPORTED_EASY_VERSION, null);
         if (StringUtils.isNotBlank(minVersion)) {
             return compareVersions(versionStr, minVersion.trim()) >= 0;
         }
         // fall back to explicit list
-        String[] supportedEasyVersions = this.configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
+        final String[] supportedEasyVersions = this.configurationService.getConfiguration().getString(EasyCoreConstants.SUPPORTED_EASY_VERSIONS,
                 ConfigUtil.getPlatformConfig(Registry.class).getExtensionInfo(EXTENSIONNAME).getVersion()).split(",");
         return Arrays.stream(supportedEasyVersions).anyMatch(version -> version.trim().equals(versionStr));
     }
@@ -290,13 +279,13 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
      * Compares two version strings of the form MAJOR[.MINOR[.PATCH...]].
      * Returns negative if v1 < v2, zero if equal, positive if v1 > v2.
      */
-    private int compareVersions(String v1, String v2) {
-        String[] parts1 = v1.split("\\.");
-        String[] parts2 = v2.split("\\.");
-        int length = Math.max(parts1.length, parts2.length);
-        for (int i = 0; i < length; i++) {
-            int seg1 = i < parts1.length ? parseVersionSegment(parts1[i]) : 0;
-            int seg2 = i < parts2.length ? parseVersionSegment(parts2[i]) : 0;
+    private int compareVersions(final String v1, final String v2) {
+        final String[] parts1 = v1.split("\\.");
+        final String[] parts2 = v2.split("\\.");
+        final int length = Math.max(parts1.length, parts2.length);
+        for (int idx = 0; idx < length; idx++) {
+            final int seg1 = idx < parts1.length ? parseVersionSegment(parts1[idx]) : 0;
+            final int seg2 = idx < parts2.length ? parseVersionSegment(parts2[idx]) : 0;
             if (seg1 != seg2) {
                 return Integer.compare(seg1, seg2);
             }
@@ -304,17 +293,17 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         return 0;
     }
 
-    private int parseVersionSegment(String segment) {
+    private int parseVersionSegment(final String segment) {
         try {
             return Integer.parseInt(segment.trim());
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException exception) {
             return 0;
         }
     }
 
     @Override
     public File getInstalledBaseEasyDirectory() {
-        String baseDir = this.configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY);
+        final String baseDir = this.configurationService.getConfiguration().getString(EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY);
         if (StringUtils.isBlank(baseDir)) {
             throw new EasySystemException("Required configuration property '" + EasyCoreConstants.CONFIG_EASY_BASE_DATA_DIRECTORY + "' is not set.");
         }
@@ -323,7 +312,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
 
     @Override
     public boolean isAzureBlobMediaStorageStrategyUsed() {
-        String defaultMediaStorageStrategy = this.configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
+        final String defaultMediaStorageStrategy = this.configurationService.getConfiguration().getString(MEDIA_DEFAULT_STORAGE_STRATEGY);
         return Strings.CS.equals(defaultMediaStorageStrategy, CLOUD_AZURE_BLOB_STORAGE_STRATEGY);
     }
 
@@ -337,8 +326,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         return this.configurationService.getConfiguration().getBoolean(EASY_ENABLED, true);
     }
 
-    private String getInstallationRevision(EasyExtensionModel extension) {
-        Map<ExtensionVersionType, String> revMap = extension.getRevision();
+    private String getInstallationRevision(final EasyExtensionModel extension) {
+        final Map<ExtensionVersionType, String> revMap = extension.getRevision();
         if (revMap == null) {
             return null;
         }
@@ -347,7 +336,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
                 : revMap.get(ExtensionVersionType.AVAILABLE);
     }
 
-    private String getExtensionPath(EasyExtensionModel easyExtension, String revision) {
+    private String getExtensionPath(final EasyExtensionModel easyExtension, final String revision) {
         if (revision == null) {
             throw new EasySystemException("Cannot resolve extension path: revision is null for extension '" + easyExtension.getId() + "'");
         }
@@ -360,15 +349,15 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getHashForDirectory(String path) {
+    public String getHashForDirectory(final String path) {
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            final MessageDigest digest = MessageDigest.getInstance("SHA-256");
             this.traverseDirectory(path, digest);
             // Apply PBKDF2 on the SHA-256 digest bytes combined with the salt
-            byte[] digestBytes = digest.digest();
-            PBEKeySpec spec = new PBEKeySpec(bytesToHex(digestBytes).toCharArray(), this.easyCheckHashSalt.getBytes(StandardCharsets.UTF_8), 10000, 128);
-            SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-            byte[] hashBytes = skf.generateSecret(spec).getEncoded();
+            final byte[] digestBytes = digest.digest();
+            final PBEKeySpec spec = new PBEKeySpec(bytesToHex(digestBytes).toCharArray(), this.easyCheckHashSalt.getBytes(StandardCharsets.UTF_8), 10000, 128);
+            final SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            final byte[] hashBytes = skf.generateSecret(spec).getEncoded();
             return this.bytesToHex(hashBytes);
         } catch (IOException | NoSuchAlgorithmException | InvalidKeySpecException exception) {
             throw new EasySystemException("Failed to generate hash for directory", exception);
@@ -376,11 +365,11 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     }
 
     @Override
-    public String getHashForContent(String content) {
+    public String getHashForContent(final String content) {
         try {
-            PBEKeySpec spec = new PBEKeySpec(content.toCharArray(), this.easyCheckHashSalt.getBytes(), 10000, 128);
-            SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
-            byte[] hashBytes = skf.generateSecret(spec).getEncoded();
+            final PBEKeySpec spec = new PBEKeySpec(content.toCharArray(), this.easyCheckHashSalt.getBytes(), 10000, 128);
+            final SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+            final byte[] hashBytes = skf.generateSecret(spec).getEncoded();
             return this.bytesToHex(hashBytes);
         } catch (NoSuchAlgorithmException | InvalidKeySpecException exception) {
             throw new EasySystemException("Failed to generate hash for content", exception);
@@ -391,14 +380,14 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
      * Recursively traverses the directory in sorted order and feeds file content into the MessageDigest.
      * Sorting ensures deterministic hash results across different OS/file systems.
      */
-    private void traverseDirectory(String path, MessageDigest digest) throws IOException {
-        File file = new File(path);
+    private void traverseDirectory(final String path, final MessageDigest digest) throws IOException {
+        final File file = new File(path);
         if (!file.isHidden()) {
             if (file.isDirectory()) {
-                File[] files = file.listFiles();
+                final File[] files = file.listFiles();
                 if (files != null) {
                     Arrays.sort(files);
-                    for (File subFile : files) {
+                    for (final File subFile : files) {
                         this.traverseDirectory(subFile.getAbsolutePath(), digest);
                     }
                 }
@@ -408,9 +397,9 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         }
     }
 
-    private void processFile(File file, MessageDigest digest) throws IOException {
-        byte[] buffer = new byte[8192];
-        try (InputStream in = new FileInputStream(file)) {
+    private void processFile(final File file, final MessageDigest digest) throws IOException {
+        final byte[] buffer = new byte[8192];
+        try (final InputStream in = new FileInputStream(file)) {
             int bytesRead;
             while ((bytesRead = in.read(buffer)) != -1) {
                 digest.update(buffer, 0, bytesRead);
@@ -418,10 +407,10 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         }
     }
 
-    private String bytesToHex(byte[] bytes) {
-        StringBuilder result = new StringBuilder();
-        for (byte b : bytes) {
-            result.append(String.format("%02X", b));
+    private String bytesToHex(final byte[] bytes) {
+        final StringBuilder result = new StringBuilder();
+        for (final byte byt : bytes) {
+            result.append(String.format("%02X", byt));
         }
         return result.toString();
     }
@@ -436,15 +425,15 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
      *
      * @param configurationService the configuration service
      */
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 
-    public void setCcv2ExtensionIdentifier(String ccv2ExtensionIdentifier) {
+    public void setCcv2ExtensionIdentifier(final String ccv2ExtensionIdentifier) {
         this.ccv2ExtensionIdentifier = ccv2ExtensionIdentifier;
     }
 
-    public void setEasyRepositoryCheckHashEnabled(boolean easyRepositoryCheckHashEnabled) {
+    public void setEasyRepositoryCheckHashEnabled(final boolean easyRepositoryCheckHashEnabled) {
         this.easyRepositoryCheckHashEnabled = easyRepositoryCheckHashEnabled;
     }
 
@@ -461,8 +450,8 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
     @Override
     public String getDeployedEasyVersion() {
         try {
-            Properties props = new Properties();
-            InputStream input = this.getClass().getResourceAsStream(String.format("/%s.build.number", EXTENSIONNAME));
+            final Properties props = new Properties();
+            final InputStream input = this.getClass().getResourceAsStream(String.format("/%s.build.number", EXTENSIONNAME));
             if (input != null) {
                 props.load(input);
             }
@@ -473,15 +462,15 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         }
     }
 
-    public void setEasyExtensionCheckHashEnabled(boolean easyExtensionCheckHashEnabled) {
+    public void setEasyExtensionCheckHashEnabled(final boolean easyExtensionCheckHashEnabled) {
         this.easyExtensionCheckHashEnabled = easyExtensionCheckHashEnabled;
     }
 
-    public void setEasyExtensionManifestValidator(EasyExtensionManifestValidator easyExtensionManifestValidator) {
+    public void setEasyExtensionManifestValidator(final EasyExtensionManifestValidator easyExtensionManifestValidator) {
         this.easyExtensionManifestValidator = easyExtensionManifestValidator;
     }
 
-    public void setEasyCheckHashSalt(String easyCheckHashSalt) {
+    public void setEasyCheckHashSalt(final String easyCheckHashSalt) {
         this.easyCheckHashSalt = easyCheckHashSalt;
     }
 

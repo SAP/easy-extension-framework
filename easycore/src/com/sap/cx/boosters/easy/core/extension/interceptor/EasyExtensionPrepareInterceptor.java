@@ -19,7 +19,7 @@ import java.util.EnumMap;
 public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyExtensionModel> {
 
     @Override
-    public void onPrepare(EasyExtensionModel extension, InterceptorContext ctx) {
+    public void onPrepare(final EasyExtensionModel extension, final InterceptorContext ctx) {
         if (!ctx.isNew(extension) && ctx.isModified(extension, EasyExtensionModel.INSTALLED) && BooleanUtils.isFalse(extension.getInstalled())) {
             if (extension.getVersion() != null) {
                 extension.setVersion(new EnumMap<>(extension.getVersion()));
@@ -43,7 +43,7 @@ public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyE
         // the INSTALLED key.
     }
 
-    private void updateLastInstalledRevision(EasyExtensionModel extension) {
+    private void updateLastInstalledRevision(final EasyExtensionModel extension) {
         if(MapUtils.isNotEmpty(extension.getRevision()) && extension.getRevision().containsKey(ExtensionVersionType.INSTALLED)){
             extension.setLastInstalledRevision(extension.getRevision().get(ExtensionVersionType.INSTALLED));
         }

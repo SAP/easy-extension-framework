@@ -59,21 +59,21 @@ public class DefaultEasyInstaller implements EasyInstaller {
     private ModelService modelService;
 
     @Override
-    public String updateRepository(String code) {
+    public String updateRepository(final String code) {
         LOG.info("Submitting update repository request...");
-        EasyEventModel event = easyEventService.createEvent(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.UPDATE_REPOSITORY);
+        final EasyEventModel event = easyEventService.createEvent(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.UPDATE_REPOSITORY);
         easyEventProcessor.process(event);
         LOG.info("Submitted update repository request. Please track with event '{}'", event.getCode());
         return event.getCode();
     }
 
     @Override
-    public String updateRepository(String code, boolean async) {
+    public String updateRepository(final String code, final boolean async) {
         String eventId;
         if (async) {
             eventId = this.updateRepository(code);
         } else {
-            EasyEventModel event = easyEventService.createEvent(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.UPDATE_REPOSITORY);
+            final EasyEventModel event = easyEventService.createEvent(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.UPDATE_REPOSITORY);
             eventId = event.getCode();
             easyEventProcessor.processSynchronously(event);
         }
@@ -81,9 +81,9 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public String updateRepository(String code, String release, boolean async) throws EasyCoreException {
+    public String updateRepository(final String code, final String release, final boolean async) throws EasyCoreException {
         if (StringUtils.isNotBlank(release)) {
-            EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(code);
+            final EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(code);
             if (repository instanceof EasySystemGitRepositoryModel systemRepository) {
                 systemRepository.setRelease(release);
                 modelService.save(systemRepository);
@@ -96,25 +96,25 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public String install(String repositoryCode, String extensionId) throws EasyCoreException {
+    public String install(final String repositoryCode, final String extensionId) throws EasyCoreException {
         return install(repositoryCode, extensionId, null, true);
     }
 
     @Override
-    public String install(String repositoryCode, String extensionId, Map<String, Object> configuration) throws EasyCoreException {
+    public String install(final String repositoryCode, final String extensionId, final Map<String, Object> configuration) throws EasyCoreException {
         return install(repositoryCode, extensionId, configuration, true);
     }
 
     @Override
-    public String install(String repositoryCode, String extensionId, Map<String, Object> configuration, boolean async) throws EasyCoreException {
+    public String install(final String repositoryCode, final String extensionId, final Map<String, Object> configuration, final boolean async) throws EasyCoreException {
 
-        EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
         LOG.debug("extension {} - installed? {} - configuration {}", extension.getId(), extension.getInstalled(), configuration);
 
         if(MapUtils.isNotEmpty(configuration)) {
             easyExtensionService.saveExtensionConfiguration(extension, configuration);
         }
-        EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION);
+        final EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION);
 
         LOG.debug("Submitting install extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
         if (async) {
@@ -128,22 +128,22 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public String reinstall(String repositoryCode, String extensionId) {
+    public String reinstall(final String repositoryCode, final String extensionId) {
         LOG.info("Submitting reinstall extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
-        EasyEventModel event = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.REINSTALL_EXTENSION);
+        final EasyEventModel event = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.REINSTALL_EXTENSION);
         easyEventProcessor.process(event);
-        String eventId = event.getCode();
+        final String eventId = event.getCode();
         LOG.info("Submitted reinstall extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, eventId);
         return eventId;
     }
 
     @Override
-    public String reinstall(String repositoryCode, String extensionId, boolean async) {
+    public String reinstall(final String repositoryCode, final String extensionId, final boolean async) {
         String eventId;
         if (async) {
             eventId = this.reinstall(repositoryCode, extensionId);
         } else {
-            EasyEventModel easyEvent = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.REINSTALL_EXTENSION);
+            final EasyEventModel easyEvent = easyEventService.createEvent(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId), EasyEventTypeEnum.REINSTALL_EXTENSION);
             eventId = easyEvent.getCode();
             easyEventProcessor.processSynchronously(easyEvent);
         }
@@ -152,26 +152,26 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String uninstall(final String repositoryCode, final String extensionId) throws EasyCoreException {
-        EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
         assertNotSystemLocked(extension);
         LOG.info("Submitting uninstall extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
-        EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.UNINSTALL_EXTENSION);
+        final EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.UNINSTALL_EXTENSION);
         easyEventProcessor.process(easyEvent);
-        String eventId = easyEvent.getCode();
+        final String eventId = easyEvent.getCode();
         LOG.info("Submitted uninstall extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, eventId);
         return eventId;
     }
 
     @Override
-    public String uninstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException {
+    public String uninstall(final String repositoryCode, final String extensionId, final boolean async) throws EasyCoreException {
         String eventId;
         if (async) {
             eventId = this.uninstall(repositoryCode, extensionId);
         } else {
-            EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+            final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
             assertNotSystemLocked(extension);
             LOG.info("Processing uninstall extension request for repository '{}' and extension '{}' synchronously...", repositoryCode, extensionId);
-            EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.UNINSTALL_EXTENSION);
+            final EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.UNINSTALL_EXTENSION);
             easyEventProcessor.processSynchronously(easyEvent);
             eventId = easyEvent.getCode();
             LOG.info("Processed uninstall extension request for repository '{}' and extension '{}'.", repositoryCode, extensionId);
@@ -194,27 +194,27 @@ public class DefaultEasyInstaller implements EasyInstaller {
         }
     }
 
-    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
+    public void setEasyExtensionService(final EasyExtensionService easyExtensionService) {
         this.easyExtensionService = easyExtensionService;
     }
 
-    public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
+    public void setEasyRepositoryService(final EasyRepositoryService easyRepositoryService) {
         this.easyRepositoryService = easyRepositoryService;
     }
 
-    public void setEasyEventService(EasyEventService easyEventService) {
+    public void setEasyEventService(final EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
     }
 
-    public void setEasyEventProcessor(EasyEventProcessor easyEventProcessor) {
+    public void setEasyEventProcessor(final EasyEventProcessor easyEventProcessor) {
         this.easyEventProcessor = easyEventProcessor;
     }
 
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 
-    public void setModelService(ModelService modelService) {
+    public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
     }
 

@@ -37,7 +37,7 @@ public class DefaultPropertiesHistoryManager implements PropertiesHistoryManager
     private ConfigurationService configurationService;
 
     @Override
-    public void logToHistory(EasyExtensionModel easyExtension, String key, Object value) {
+    public void logToHistory(final EasyExtensionModel easyExtension, final String key, final Object value) {
 
         LOGGER.debug("Logging property value history for easy extension '{}'", easyExtension.getId());
 
@@ -45,9 +45,9 @@ public class DefaultPropertiesHistoryManager implements PropertiesHistoryManager
             EXTENSIONS_PROPERTIES_HISTORY.put(easyExtension.getId(), new ConcurrentHashMap<>());
         }
 
-        Map<String, Pair<Object, Object>> extensionPropertiesHistory = EXTENSIONS_PROPERTIES_HISTORY.get(easyExtension.getId());
+        final Map<String, Pair<Object, Object>> extensionPropertiesHistory = EXTENSIONS_PROPERTIES_HISTORY.get(easyExtension.getId());
 
-        Object existingValue = configurationService.getConfiguration().getProperty(key);
+        final Object existingValue = configurationService.getConfiguration().getProperty(key);
 
         if (existingValue != value) {
             extensionPropertiesHistory.put(key, Pair.of(value,
@@ -59,16 +59,16 @@ public class DefaultPropertiesHistoryManager implements PropertiesHistoryManager
     }
 
     @Override
-    public void restoreFromHistory(EasyExtensionModel easyExtension, String key) {
+    public void restoreFromHistory(final EasyExtensionModel easyExtension, final String key) {
         LOGGER.debug("Restoring property value history for easy extension '{}'", easyExtension.getId());
         if (EXTENSIONS_PROPERTIES_HISTORY.containsKey(easyExtension.getId())) {
-            Map<String, Pair<Object, Object>> extensionPropertiesHistory = EXTENSIONS_PROPERTIES_HISTORY.get(easyExtension.getId());
+            final Map<String, Pair<Object, Object>> extensionPropertiesHistory = EXTENSIONS_PROPERTIES_HISTORY.get(easyExtension.getId());
 
             if (extensionPropertiesHistory.containsKey(key)) {
-                Pair<Object, Object> historyPair = extensionPropertiesHistory.get(key);
-                Object oldValue = historyPair.getRight();
-                Object modifiedValue = historyPair.getLeft();
-                Object currentValue = configurationService.getConfiguration().getProperty(key);
+                final Pair<Object, Object> historyPair = extensionPropertiesHistory.get(key);
+                final Object oldValue = historyPair.getRight();
+                final Object modifiedValue = historyPair.getLeft();
+                final Object currentValue = configurationService.getConfiguration().getProperty(key);
                 if (Objects.equals(currentValue, modifiedValue)) {
                     configurationService.getConfiguration().setProperty(key, oldValue);
                 } else {
@@ -86,7 +86,7 @@ public class DefaultPropertiesHistoryManager implements PropertiesHistoryManager
      *
      * @param configurationService the configuration service
      */
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 }

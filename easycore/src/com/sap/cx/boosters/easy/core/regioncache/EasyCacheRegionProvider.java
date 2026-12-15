@@ -17,17 +17,17 @@ public class EasyCacheRegionProvider extends DefaultCacheRegionProvider {
 
     private CacheRegionsHolder cacheRegionsHolder;
 
-    public EasyCacheRegionProvider(Collection<CacheRegion> cacheRegions) {
+    public EasyCacheRegionProvider(final Collection<CacheRegion> cacheRegions) {
         super(cacheRegions);
     }
 
-    public EasyCacheRegionProvider(CacheRegionsHolder cacheRegionsHolder) {
+    public EasyCacheRegionProvider(final CacheRegionsHolder cacheRegionsHolder) {
         super(cacheRegionsHolder);
         this.cacheRegionsHolder = cacheRegionsHolder;
     }
 
     public void reloadCacheRegions() {
-        Collection<CacheRegion> cacheRegions = Optional.ofNullable(cacheRegionsHolder.getRegions())
+        final Collection<CacheRegion> cacheRegions = Optional.ofNullable(cacheRegionsHolder.getRegions())
                 .orElseGet(this::createDefaultRegion);
 
         final List<CacheRegion> reloadableRegions = new ArrayList<>(5);
@@ -57,14 +57,14 @@ public class EasyCacheRegionProvider extends DefaultCacheRegionProvider {
         queryTypeRegions = ImmutableList.copyOf(reloadableQueryTypeRegions);
     }
 
-    private void validateCacheRegion(CacheRegion cacheRegion) {
+    private void validateCacheRegion(final CacheRegion cacheRegion) {
         if (cacheRegion == null) {
             throw new IllegalArgumentException("NULL region found in configuration.");
         }
     }
 
-    private void categorizeCacheRegion(CacheRegion cacheRegion, Map<String, CacheRegion> reloadableManualRegions,
-                                       List<CacheRegion> reloadableRegularRegions, List<CacheRegion> reloadableQueryTypeRegions) {
+    private void categorizeCacheRegion(final CacheRegion cacheRegion, final Map<String, CacheRegion> reloadableManualRegions,
+                                       final List<CacheRegion> reloadableRegularRegions, final List<CacheRegion> reloadableQueryTypeRegions) {
         if (isManualRegion(cacheRegion)) {
             reloadableManualRegions.put(cacheRegion.getName(), cacheRegion);
         } else {
@@ -75,8 +75,8 @@ public class EasyCacheRegionProvider extends DefaultCacheRegionProvider {
         }
     }
 
-    private void categorizeCacheRegionTypes(CacheRegion cacheRegion, Map<String, CacheRegion> reloadableAllTypeRegions,
-                                            Map<String, List<CacheRegion>> reloadableRegionTypes) {
+    private void categorizeCacheRegionTypes(final CacheRegion cacheRegion, final Map<String, CacheRegion> reloadableAllTypeRegions,
+                                            final Map<String, List<CacheRegion>> reloadableRegionTypes) {
         final String[] types = cacheRegion.getHandledTypes();
         if (types != null) {
             for (final String type : types) {
@@ -93,7 +93,7 @@ public class EasyCacheRegionProvider extends DefaultCacheRegionProvider {
         }
     }
 
-    private void validateAllTypeRegions(Map<String, CacheRegion> reloadableAllTypeRegions) {
+    private void validateAllTypeRegions(final Map<String, CacheRegion> reloadableAllTypeRegions) {
         if (reloadableAllTypeRegions.size() > 1) {
             throw new IllegalArgumentException("Configuration error expected at most one ALL_TYPES region. Found "
                     + reloadableAllTypeRegions.size());

@@ -50,23 +50,23 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
      */
     @Override
     protected void onEvent(final EasyLogEvent event) {
-        EasyLocalEventModel localEvent = easyLocalEventService.getEventForCode(event.getEventId());
-        EasyExtensionTaskModel task = getTaskFromEvent(localEvent, event.getTask());
+        final EasyLocalEventModel localEvent = easyLocalEventService.getEventForCode(event.getEventId());
+        final EasyExtensionTaskModel task = getTaskFromEvent(localEvent, event.getTask());
         try {
             if (null == task) {
                 this.onEventForLocalEvent(event, localEvent);
             } else {
                 this.onEventForTask(task, event);
             }
-        } catch (JsonProcessingException | ParseException e) {
-            LOG.error("Parsing failed for easy task logs", e);
+        } catch (JsonProcessingException | ParseException exception) {
+            LOG.error("Parsing failed for easy task logs", exception);
         }
     }
 
-    private void onEventForTask(EasyExtensionTaskModel task, EasyLogEvent event) throws JsonProcessingException {
+    private void onEventForTask(final EasyExtensionTaskModel task, final EasyLogEvent event) throws JsonProcessingException {
 
-        List<String> taskLogs;
-        ObjectMapper mapper = new ObjectMapper();
+        final List<String> taskLogs;
+        final ObjectMapper mapper = new ObjectMapper();
 
         if (null == task.getLogs()) {
             taskLogs = new LinkedList<>();
@@ -80,7 +80,7 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
         modelService.save(task);
     }
 
-    private void updateLogs(EasyLogEvent event, List<String> taskLogs) {
+    private void updateLogs(final EasyLogEvent event, final List<String> taskLogs) {
         if (null != event.getMessage()) {
             taskLogs.add(formatInfoMessage(event.getMessage()));
         }
@@ -100,25 +100,25 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
         }
     }
 
-    private void onEventForLocalEvent(EasyLogEvent event, EasyLocalEventModel localEvent) throws JsonProcessingException, ParseException {
+    private void onEventForLocalEvent(final EasyLogEvent event, final EasyLocalEventModel localEvent) throws JsonProcessingException, ParseException {
 
-        String logs = localEvent.getLogs();
-        ObjectMapper mapper = new ObjectMapper();
-        Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs;
+        final String logs = localEvent.getLogs();
+        final ObjectMapper mapper = new ObjectMapper();
+        final Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs;
         if (null == logs) {
             eventLogs = new LinkedHashMap<>();
         } else {
             eventLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
         }
 
-        EasyTaskLogData taskLogData = eventLogs.computeIfAbsent(event.getTask(), this::createTaskLogData);
+        final EasyTaskLogData taskLogData = eventLogs.computeIfAbsent(event.getTask(), this::createTaskLogData);
         if (event.getTaskStatus() == EasyEventStatusType.SUCCESS) {
             if (EasyEventStatusType.RUNNING.getCode().equals(taskLogData.getStatus())) {
                 taskLogData.setStatus(EasyEventStatusType.SUCCESS.getCode());
             }
             taskLogData.setFinishedAt(DATE_FORMAT.format(new Date()));
-            Date finishedAt = DATE_FORMAT.parse(taskLogData.getFinishedAt());
-            Date startedAt = DATE_FORMAT.parse(taskLogData.getStartedAt());
+            final Date finishedAt = DATE_FORMAT.parse(taskLogData.getFinishedAt());
+            final Date startedAt = DATE_FORMAT.parse(taskLogData.getStartedAt());
             taskLogData.setDuration(String.format("%s ms", Math.abs(finishedAt.getTime() - startedAt.getTime())));
         }
 
@@ -130,42 +130,42 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
             taskLogData.setStatus(EasyEventStatusType.FAILED.getCode());
         }
 
-        List<String> taskLogs = taskLogData.getLogs();
+        final List<String> taskLogs = taskLogData.getLogs();
         updateLogs(event, taskLogs);
 
         localEvent.setLogs(mapper.writeValueAsString(eventLogs));
         modelService.save(localEvent);
     }
 
-    private EasyTaskLogData createTaskLogData(EasyExtensionTaskType taskType) {
-        EasyTaskLogData taskLogData = new EasyTaskLogData();
+    private EasyTaskLogData createTaskLogData(final EasyExtensionTaskType taskType) {
+        final EasyTaskLogData taskLogData = new EasyTaskLogData();
         taskLogData.setStartedAt(DATE_FORMAT.format(new Date()));
         taskLogData.setStatus(EasyEventStatusType.RUNNING.getCode());
         taskLogData.setLogs(new LinkedList<>());
         return taskLogData;
     }
 
-    private String formatInfoMessage(String message) {
+    private String formatInfoMessage(final String message) {
         return String.format("%s - [INFO] - %s ", DATE_FORMAT.format(new Date()), message);
     }
 
-    private String formatInfoMessage(Throwable throwable) {
+    private String formatInfoMessage(final Throwable throwable) {
         return String.format("%s - [INFO] - %s ", DATE_FORMAT.format(new Date()), ExceptionUtils.getStackTrace(throwable));
     }
 
-    private String formatWarnMessage(String message) {
+    private String formatWarnMessage(final String message) {
         return String.format("%s - [WARN] - %s ", DATE_FORMAT.format(new Date()), message);
     }
 
-    private String formatWarnMessage(Throwable throwable) {
+    private String formatWarnMessage(final Throwable throwable) {
         return String.format("%s - [WARN] - %s ", DATE_FORMAT.format(new Date()), ExceptionUtils.getStackTrace(throwable));
     }
 
-    private String formatErrorMessage(Throwable throwable) {
+    private String formatErrorMessage(final Throwable throwable) {
         return String.format("%s - [ERROR] - %s ", DATE_FORMAT.format(new Date()), ExceptionUtils.getStackTrace(throwable));
     }
 
-    private EasyExtensionTaskModel getTaskFromEvent(EasyLocalEventModel event, EasyExtensionTaskType type) {
+    private EasyExtensionTaskModel getTaskFromEvent(final EasyLocalEventModel event, final EasyExtensionTaskType type) {
         if (CollectionUtils.isEmpty(event.getTasks())) {
             return null;
         } else {
@@ -173,11 +173,11 @@ public class EasyLogEventListener extends AbstractEventListener<EasyLogEvent> {
         }
     }
 
-    public void setModelService(ModelService modelService) {
+    public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
     }
 
-    public void setEasyLocalEventService(EasyLocalEventService easyLocalEventService) {
+    public void setEasyLocalEventService(final EasyLocalEventService easyLocalEventService) {
         this.easyLocalEventService = easyLocalEventService;
     }
 }

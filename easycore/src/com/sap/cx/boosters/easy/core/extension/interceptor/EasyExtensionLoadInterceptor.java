@@ -25,7 +25,7 @@ public class EasyExtensionLoadInterceptor implements LoadInterceptor<EasyExtensi
     private ConfigurationService configurationService;
 
     @Override
-    public void onLoad(EasyExtensionModel extension, InterceptorContext ctx) throws InterceptorException {
+    public void onLoad(final EasyExtensionModel extension, final InterceptorContext ctx) throws InterceptorException {
         if (StringUtils.isBlank(extension.getIcon())) {
             extension.setIcon(String.format("%s%s", configurationService.getConfiguration().getString(HAC_WEBROOT, StringUtils.EMPTY), STATIC_IMG_EASY_PNG));
         }
@@ -34,7 +34,7 @@ public class EasyExtensionLoadInterceptor implements LoadInterceptor<EasyExtensi
         }
     }
 
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 }
