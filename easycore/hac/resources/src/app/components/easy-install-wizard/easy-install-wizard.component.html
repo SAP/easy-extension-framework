@@ -1,0 +1,103 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-dialog
+  id="easy-install-dialog"
+  header-heading="Wizard"
+  class="easy-dialog-medium"
+  [open]="isOpen"
+>
+  <ui5-wizard content-layout="SingleStep" id="easy-install-wizard">
+    <!-- Step 1: Description -->
+    <ui5-wizard-step
+      icon="hint"
+      [attr.title-text]="'wizard.descriptionStep' | translate"
+      [selected]="currentStep === 0"
+      [disabled]="currentStep !== 0"
+    >
+      <div class="container">
+        @if (extension?.thumbnail) {
+          <div>
+            <img width="240" height="180" alt="Extension thumbnail" [src]="extension.thumbnail" />
+          </div>
+        }
+
+        @if (extension?.tags?.length) {
+          <div>
+            @for (tag of extension.tags; track tag) {
+              <ui5-tag color-scheme="10">{{ tag }}</ui5-tag>
+            }
+          </div>
+        }
+
+        <div class="easy-wizard-section">
+          <ui5-title>{{ extension?.name || '' }}</ui5-title>
+        </div>
+
+        @if (extension?.version) {
+          <div class="easy-wizard-field">
+            <b>{{ 'wizard.version' | translate }}</b>
+            {{ extension.version?.available }}&#64;{{ extension.revision?.available }}
+          </div>
+        }
+
+        @if (extension?.authors?.length) {
+          <div class="easy-wizard-field">
+            <b>{{ 'wizard.authors' | translate }}</b> {{ extension.authors?.join(', ') }}
+          </div>
+        }
+
+        @if (extension?.description) {
+          <div class="easy-wizard-actions">
+            <div>
+              <b>{{ 'wizard.description' | translate }}</b>
+              <div>{{ extension.description }}</div>
+            </div>
+          </div>
+        }
+      </div>
+    </ui5-wizard-step>
+
+    <!-- Step 2: Configuration -->
+    <ui5-wizard-step
+      icon="save"
+      [attr.title-text]="'wizard.configurationStep' | translate"
+      [selected]="currentStep === 1"
+      [disabled]="currentStep !== 1"
+    >
+      <div id="editor_holder"></div>
+    </ui5-wizard-step>
+  </ui5-wizard>
+
+  <!-- Footer actions -->
+  <div slot="footer">
+    <ui5-bar design="Footer">
+      @if (currentStep > 0) {
+        <ui5-button slot="startContent" design="Transparent" (click)="back()">
+          {{ 'common.back' | translate }}
+        </ui5-button>
+      }
+      @if (currentStep < totalSteps - 1) {
+        <ui5-button slot="endContent" design="Emphasized" (click)="next()">
+          {{ 'common.next' | translate }}
+        </ui5-button>
+      }
+      @if (currentStep === totalSteps - 1) {
+        <ui5-button slot="endContent" design="Positive" (click)="install()">
+          {{ 'common.install' | translate }}
+        </ui5-button>
+      }
+      <ui5-button slot="endContent" design="Transparent" (click)="close()">
+        {{ 'common.cancel' | translate }}
+      </ui5-button>
+    </ui5-bar>
+  </div>
+</ui5-dialog>

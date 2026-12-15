@@ -1,0 +1,8 @@
+INSERT_UPDATE EasyLocalRepository; code[unique = true] ; name                   ; sourceLocation      ; location
+#% beforeEach: line.put(3, de.hybris.platform.util.Utilities.getPlatformConfig().getExtensionInfo("easycore").getExtensionDirectory().getAbsolutePath() + "/resources/easycore/test/repository/providers/local" + line.get(3))
+                                 ; it-cfg-svc-repo    ; IT Cfg Svc Repository  ; /localrepository    ; /it-cfg-svc-repo
+
+INSERT_UPDATE EasyExtension; id[unique = true]; repository(code)[unique = true]; name          ; version(key(code), value)[map-delimiter = ->]; easyVersion(key(code), value)[map-delimiter = ->]; revision(key(code), value)[map-delimiter = ->]; installed; hash(key(code), value)[map-delimiter = ->]              ; orphaned; priority; authors   ; vendor; tags; configuration
+                           ; it-cfg-ext-a     ; it-cfg-svc-repo                ; IT Config A   ; AVAILABLE\->1.0.0                            ; AVAILABLE\->1.0                                  ; AVAILABLE\->aaa1111                           ; true     ; AVAILABLE\->aaaabbbbccccddddaaaabbbbccccdddd ; false   ; 10      ; Test User ; SAP   ; it  ; {"cfgKey":"cfgValue"}
+                           ; it-cfg-ext-b     ; it-cfg-svc-repo                ; IT Config B   ; AVAILABLE\->1.0.0                            ; AVAILABLE\->1.0                                  ; AVAILABLE\->bbb2222                           ; true     ; AVAILABLE\->bbbbccccddddeeeebbbbccccddddeeee ; false   ; 20      ; Test User ; SAP   ; it  ;
+

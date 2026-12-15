@@ -1,0 +1,93 @@
+.ext-detail-body {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0.5rem 0;
+}
+
+.ext-detail-thumbnail {
+  flex-shrink: 0;
+}
+
+@media (max-width: 599px) {
+  .ext-detail-thumbnail {
+    display: none;
+  }
+
+  .ext-detail-body {
+    flex-direction: column;
+  }
+}
+
+.ext-detail-content {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  column-gap: 1rem;
+  row-gap: 0.35rem;
+  align-items: center;
+  align-content: start;
+}
+
+.ext-detail-row {
+  display: contents;
+}
+
+.ext-detail-label {
+  font-weight: normal;
+  font-size: var(--sapFontSize);
+  color: var(--sapContent_LabelColor);
+  white-space: nowrap;
+}
+
+.ext-detail-value {
+  font-size: var(--sapFontSize);
+  color: var(--sapTextColor);
+}
+
+.ext-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.ext-detail-release {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ext-detail-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.ext-detail-progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.ext-detail-info-icon {
+  font-size: 0.8rem;
+  color: var(--sapContent_LabelColor);
+  margin-left: 0.25rem;
+  opacity: 0.65;
+  cursor: pointer;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.ext-detail-info-icon:hover {
+  opacity: 1;
+}
+
+.ext-detail-tooltip-content {
+  display: block;
+  max-width: 280px;
+  font-size: var(--sapFontSmallSize);
+  line-height: 1.4;
+  color: var(--sapTextColor);
+}

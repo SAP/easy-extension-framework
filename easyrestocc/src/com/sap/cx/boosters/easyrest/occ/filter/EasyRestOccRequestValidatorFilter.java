@@ -1,0 +1,187 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
+package com.sap.cx.boosters.easyrest.occ.filter;
+
+import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
+import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+import com.sap.cx.boosters.easyrest.security.EasyRestCSRFTokenValidator;
+import com.sap.cx.boosters.easyrest.service.EasyRestPathMethod;
+import com.sap.cx.boosters.easyrest.service.EasyRestService;
+import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
+import org.apache.commons.lang3.BooleanUtils;
+import org.jspecify.annotations.NonNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.MediaType;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.Map;
+
+public class EasyRestOccRequestValidatorFilter extends OncePerRequestFilter {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestOccRequestValidatorFilter.class);
+    public static final String INVALID_CONTENT_TYPE = "Invalid content type";
+    private EasyRestService easyRestService;
+    private EasyRestCSRFTokenValidator csrfTokenValidator;
+    private EasyRestRequestHandler requestHandler;
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest httpServletRequest, @NonNull HttpServletResponse httpServletResponse, @NonNull FilterChain filterChain) throws ServletException, IOException {
+        final String pathInfo = httpServletRequest.getPathInfo();
+        if (pathInfo != null && pathInfo.matches(".*/easy/.*")) {
+            if (!checkServiceFound(httpServletResponse)) {
+                return;
+            }
+            if (!checkServiceForMethodFound(httpServletResponse)) {
+                return;
+            }
+            if (!checkValidCSRFToken(httpServletRequest, httpServletResponse)) {
+                return;
+            }
+            if (!checkValidRequestFormat(httpServletResponse)) {
+                return;
+            }
+            logResponse(httpServletResponse);
+        }
+
+        filterChain.doFilter(httpServletRequest, httpServletResponse);
+    }
+
+    private void logResponse(HttpServletResponse httpServletResponse) {
+        LOG.debug("Inspecting Servlet Response BEFORE.\n Status: {}\n Content-Type: {}\n Buffer Size: {}\n Header Names: {}\n", httpServletResponse.getStatus(), httpServletResponse.getContentType(), httpServletResponse.getBufferSize(), httpServletResponse.getHeaderNames());
+
+    }
+
+    private boolean checkServiceFound(HttpServletResponse httpServletResponse) throws IOException {
+        // Check if service exists
+        final Map<EasyRestPathMethod, Map<String, String>> easyRestByPath = requestHandler.findEasyRestByPath();
+
+        if (easyRestByPath.isEmpty()) {
+            LOG.debug("Service not found {}", requestHandler.getPath());
+            sendError(httpServletResponse, HttpStatus.NOT_FOUND.value(), "Service not found");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean checkServiceForMethodFound(HttpServletResponse httpServletResponse) throws IOException {
+        // Check if service can be invoked with the current HTTP method
+        final EasyRestModel easyrest = requestHandler.getEasyRest();
+        if (easyrest == null) {
+            LOG.debug("Invalid method");
+            sendError(httpServletResponse, HttpStatus.NOT_FOUND.value(), "Invalid method");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean checkValidCSRFToken(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws IOException {
+        // Check if CSRF is enabled for this service and if CSRF token is valid
+        Boolean isCSRFTokenValidForRequest = csrfTokenValidator.validate(httpServletRequest, httpServletResponse);
+        LOG.debug("CSRF token validation returned with {}", isCSRFTokenValidForRequest);
+
+        final EasyRestModel easyrest = requestHandler.getEasyRest();
+        if (easyrest.isCsrf() && BooleanUtils.isFalse(isCSRFTokenValidForRequest)) {
+            LOG.debug("Checking CSRF token for this request at {}", easyrest.getName());
+            sendError(httpServletResponse, HttpStatus.FORBIDDEN.value(), "Invalid CSRF token");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean checkValidRequestFormat(HttpServletResponse httpServletResponse) throws IOException {
+        final EasyRestModel easyrest = requestHandler.getEasyRest();
+        String formatError = checkValidRequestFormatInternal(easyrest, requestHandler.getContentType(), requestHandler.getMethod(), requestHandler.getBody());
+        if (formatError != null) {
+            sendError(httpServletResponse, HttpStatus.BAD_REQUEST.value(), formatError);
+            return false;
+        }
+        return true;
+    }
+
+    private String checkValidRequestFormatInternal(EasyRestModel easyrest, String contentType, String method, String body) {
+        if (contentType == null || contentType.isEmpty()) {
+            return null;
+        }
+
+        //Ignore if this is not “create” or “update” operations
+        if (!(method.equals(HttpMethod.POST.toString()) || method.equals(HttpMethod.PUT.toString()) || method.equals(HttpMethod.PATCH.toString()))) {
+            return null;
+        }
+
+        //check format
+        RequestDataFormat format = easyrest.getFormat();
+
+        return validateFormat(contentType, body, format);
+    }
+
+    private String validateFormat(String contentType, String body, RequestDataFormat format) {
+        String status = null;
+        if (format == RequestDataFormat.JSON) {
+            status = checkJSONRequestFormat(contentType, body);
+        } else if (format == RequestDataFormat.XML) {
+            status = checkXmlRequestFormat(contentType, body);
+        } else if ((format == RequestDataFormat.FORM && !contentType.startsWith(MediaType.APPLICATION_FORM_URLENCODED))
+                || (format == RequestDataFormat.MULTIPART && !contentType.startsWith(MediaType.MULTIPART_FORM_DATA))) {
+            LOG.debug(INVALID_CONTENT_TYPE);
+            status = INVALID_CONTENT_TYPE;
+        }
+        return status;
+    }
+
+    private String checkJSONRequestFormat(final String contentType, final String body) {
+        if (!contentType.startsWith(MediaType.APPLICATION_JSON)) {
+            LOG.debug(INVALID_CONTENT_TYPE);
+            return INVALID_CONTENT_TYPE;
+        }
+
+        //check JSON format — isValidJSON returns true for valid, false for invalid
+        if (!easyRestService.isValidJSON(body)) {
+            LOG.debug("Invalid JSON format");
+            return "Invalid JSON format";
+        }
+        return null;
+    }
+
+    private String checkXmlRequestFormat(final String contentType, final String body) {
+        if (!contentType.startsWith(MediaType.APPLICATION_XML)) {
+            LOG.debug(INVALID_CONTENT_TYPE);
+            return INVALID_CONTENT_TYPE;
+        }
+
+        if (!easyRestService.isValidXML(body)) {
+            LOG.debug("Invalid XML format");
+            return "Invalid XML format";
+        }
+        return null;
+    }
+
+    private void sendError(HttpServletResponse httpServletResponse, int httpCode, String message) throws IOException {
+        httpServletResponse.setStatus(httpCode);
+        final PrintWriter writer = httpServletResponse.getWriter();
+        writer.write(message);
+        writer.flush();
+    }
+
+    public void setEasyRestService(EasyRestService easyRestService) {
+        this.easyRestService = easyRestService;
+    }
+
+    public void setCsrfTokenValidator(EasyRestCSRFTokenValidator csrfTokenValidator) {
+        this.csrfTokenValidator = csrfTokenValidator;
+    }
+
+    public void setRequestHandler(EasyRestRequestHandler requestHandler) {
+        this.requestHandler = requestHandler;
+    }
+}

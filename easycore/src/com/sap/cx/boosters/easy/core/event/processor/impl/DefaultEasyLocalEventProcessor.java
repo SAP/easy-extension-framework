@@ -1,0 +1,126 @@
+package com.sap.cx.boosters.easy.core.event.processor.impl;
+
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
+import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
+import com.sap.cx.boosters.easy.core.event.validation.EasyEventValidator;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
+import com.sap.cx.boosters.easy.core.extension.task.scheduler.EasyExtensionTaskScheduler;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import de.hybris.platform.servicelayer.model.ModelService;
+import jakarta.validation.ValidationException;
+import org.apache.commons.collections4.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyLocalEventProcessor.class);
+
+    private EasyRepositoryService easyRepositoryService;
+
+    private EasyExtensionTaskScheduler easyExtensionTaskScheduler;
+
+    private ModelService modelService;
+
+    private Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors;
+
+    private EasyEventValidator easyExtensionEventValidator;
+
+    private EasyEventValidator easyRepositoryEventValidator;
+
+    /**
+     * @param event the local event
+     */
+    @Override
+    public void process(EasyLocalEventModel event) throws EasyCoreException {
+
+        this.validateEvent(event);
+        try {
+            if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+                easyRepositoryService.updateRepository(event.getGlobalEvent().getRepository(), event, true);
+            } else if (List.of(EasyEventTypeEnum.INSTALL_EXTENSION, EasyEventTypeEnum.REINSTALL_EXTENSION,
+                    EasyEventTypeEnum.UNINSTALL_EXTENSION).contains(event.getGlobalEvent().getType())) {
+
+                easyExtensionTaskScheduler.schedule(event);
+                modelService.refresh(event);
+                Collection<EasyExtensionTaskModel> tasks = event.getTasks();
+                if (CollectionUtils.isNotEmpty(tasks)) {
+                    boolean taskFailed = false;
+                    for (EasyExtensionTaskModel task : tasks) {
+                        if (taskFailed) {
+                            LOG.warn("Skipping task type '{}' because a prior task already failed — aborting pipeline.", task.getType());
+                            continue;
+                        }
+                        List<EasyExtensionTaskProcessor> processors = easyExtensionTaskProcessors.get(task.getType());
+                        if (processors == null) {
+                            LOG.error("No task processors registered for task type '{}' — skipping task.", task.getType());
+                            continue;
+                        }
+                        for (EasyExtensionTaskProcessor processor : processors) {
+                            processor.process(task);
+                            modelService.refresh(task);
+                            if (task.getStatus() == EasyEventStatusType.FAILED) {
+                                LOG.warn("Task type '{}' failed after processor '{}' — skipping remaining processors.",
+                                        task.getType(), processor.getClass().getSimpleName());
+                                taskFailed = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+            } else {
+                LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
+                throw new UnsupportedOperationException("Unknown event");
+            }
+        } catch (UnsupportedOperationException | ValidationException exception) {
+            // Rethrow domain/validation exceptions without wrapping so callers can handle them specifically
+            throw exception;
+        } catch (Exception exception) {
+            throw new EasyCoreException("Failed to process local event.", exception);
+        }
+    }
+
+    private void validateEvent(EasyLocalEventModel localEvent) {
+        EasyEventModel event = localEvent.getGlobalEvent();
+        if (event.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+            easyRepositoryEventValidator.validate(event);
+        } else {
+            easyExtensionEventValidator.validate(event);
+        }
+    }
+
+    public void setEasyExtensionTaskScheduler(EasyExtensionTaskScheduler easyExtensionTaskScheduler) {
+        this.easyExtensionTaskScheduler = easyExtensionTaskScheduler;
+    }
+
+    public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
+        this.easyRepositoryService = easyRepositoryService;
+    }
+
+    public void setEasyExtensionTaskProcessors(Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors) {
+        this.easyExtensionTaskProcessors = easyExtensionTaskProcessors;
+    }
+
+    public void setModelService(ModelService modelService) {
+        this.modelService = modelService;
+    }
+
+    public void setEasyExtensionEventValidator(EasyEventValidator easyExtensionEventValidator) {
+        this.easyExtensionEventValidator = easyExtensionEventValidator;
+    }
+
+    public void setEasyRepositoryEventValidator(EasyEventValidator easyRepositoryEventValidator) {
+        this.easyRepositoryEventValidator = easyRepositoryEventValidator;
+    }
+}

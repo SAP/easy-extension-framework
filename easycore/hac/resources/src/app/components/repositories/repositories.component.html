@@ -1,0 +1,33 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+@if (repoList.length === 0) {
+  <ui5-panel [fixed]="true" accessible-role="Complementary" class="full-width">
+    <h3 class="content-color">{{ 'repo.noRepository' | translate }}</h3>
+    <ui5-label wrapping-type="Normal">{{ 'repo.configureMessage' | translate }}</ui5-label>
+  </ui5-panel>
+} @else {
+  <ui5-tabcontainer id="repo-tabs-container">
+    @for (repo of repoList; track repo.code) {
+      <ui5-tab [text]="repo.name">
+        <app-repository
+          [repoCode]="repo.code"
+          [repoValidated]="repo.validated"
+          [repoUpdateBusy]="busy"
+          (update)="updateRepository(repo)"
+        ></app-repository>
+      </ui5-tab>
+    }
+  </ui5-tabcontainer>
+
+  <app-easy-install-wizard></app-easy-install-wizard>
+  <app-easy-event-details></app-easy-event-details>
+}

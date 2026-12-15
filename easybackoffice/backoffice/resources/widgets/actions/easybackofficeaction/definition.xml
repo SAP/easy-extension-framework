@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2021 SAP SE or an SAP affiliate company. All rights reserved
+-->
+<action-definition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   id="com.sap.cx.boosters.easy.easybackoffice.widgets.actions.easybackofficeaction"
+                   xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
+    <sockets>
+        <output id="actionData" type="java.util.Map"/>
+    </sockets>
+    <name>Easy Backoffice Action</name>
+    <description>Easy Backoffice Action</description>
+    <author>SAP</author>
+    <version>1.0</version>
+    <actionClassName>com.sap.cx.boosters.easy.easybackoffice.widgets.actions.EasyBackofficeAction</actionClassName>
+    <inputType>java.lang.Object</inputType>
+    <outputType>java.util.Map</outputType>
+</action-definition>

@@ -1,0 +1,33 @@
+$jarResource=jar:com.sap.cx.boosters.easyrest.constants.EasyRestConstants&/easyrest
+INSERT_UPDATE EasyRestGroup;Name[unique=true]
+;Test OCC
+
+INSERT_UPDATE EasyRest  ;Name[unique=true];easyRestGroup(name);Path[unique=true];CSRF;Method(code);AuthenticationMethod(code);Format(code);ContentType(code);CacheControl(code);CacheControlMaxAge;CacheTTL;Type(code);SwaggerSummary;SwaggerDescription;SwaggerParameters[allownull=true];SwaggerRequestBody[allownull=true];SwaggerResponses[allownull=true]
+;testOccGet;Test OCC;{baseSiteId}/easy/testGet;false;GET;NONE;NONE;TEXT;;;;EASY_REST_OCC;testGet summary;testGet description;"[
+    {
+      ""in"": ""path"",
+      ""name"": ""baseSiteId"",
+      ""description"": ""Base site identifier"",
+      ""required"": true,
+      ""type"": ""string""
+    },
+    {
+        ""in"":""query"",
+        ""name"":""firstname"",
+        ""description"":""Your firstname"",
+        ""required"":true,
+        ""type"":""string""
+    }
+]";;"{
+""200"":
+    {
+        ""description"" : ""Hello message"",
+        ""content"" : {
+            ""text/plain"" : {
+                ""schema"" : {
+                    ""type"" : ""string""
+                }
+            }
+        }
+    }
+}"

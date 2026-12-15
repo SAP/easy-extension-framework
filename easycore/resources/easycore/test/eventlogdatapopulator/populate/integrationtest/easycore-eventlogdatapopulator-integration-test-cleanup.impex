@@ -1,0 +1,17 @@
+REMOVE EasyExtensionTask[batchmode = true]; itemtype(code)[unique = true]
+; EasyExtensionTask
+
+REMOVE EasyLocalEvent[batchmode = true]; itemtype(code)[unique = true]
+; EasyLocalEvent
+
+REMOVE EasyEvent[batchmode = true]; itemtype(code)[unique = true]
+; EasyEvent
+
+UPDATE EasyExtension[batchmode = true]; itemtype(code)[unique = true]; installed
+; EasyExtension                ; false
+
+REMOVE EasyExtension[batchmode = true]; itemtype(code)[unique = true]
+; EasyExtension
+
+REMOVE EasyLocalRepository[batchmode = true]; itemtype(code)[unique = true]
+; EasyLocalRepository

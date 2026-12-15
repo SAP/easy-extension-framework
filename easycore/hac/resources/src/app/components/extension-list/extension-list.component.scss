@@ -1,0 +1,58 @@
+.ext-list {
+  border: 1px solid var(--sapList_BorderColor);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ext-list-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--sapList_HeaderBackground);
+  border-bottom: 2px solid var(--sapList_BorderColor);
+  font-size: var(--sapFontSmallSize);
+  font-weight: 700;
+  color: var(--sapList_HeaderTextColor);
+  flex-shrink: 0;
+}
+
+.ext-list-body {
+  overflow-y: auto;
+  max-height: 720px;
+}
+
+.ext-list--hidden {
+  display: none;
+}
+
+.ext-list-empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--sapContent_LabelColor);
+}
+
+.ext-list-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-top: 1px solid var(--sapList_BorderColor);
+  flex-shrink: 0;
+}
+
+.ext-list-col {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ext-list-col--thumb   { flex: 0 0 40px; }
+.ext-list-col--name    { flex: 0 0 160px; }
+.ext-list-col--desc    { flex: 1; }
+.ext-list-col--version { flex: 0 0 120px; text-align: center; }
+.ext-list-col--status  { flex: 0 0 160px; }
+.ext-list-col--chevron { flex: 0 0 24px; }

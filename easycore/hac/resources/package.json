@@ -1,0 +1,86 @@
+{
+  "name": "easy-hac",
+  "version": "2609.0.0",
+  "description": "Easy HAC implementation",
+  "author": "SAP SE",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SAP/easy-extension-framework.git"
+  },
+  "scripts": {
+    "ywatch": "node ../../node/platform.mjs",
+    "prettier": "npx prettier -w src/**/*.{ts,scss,html}",
+    "clean": "rimraf static/css/* static/*.js static/*.mjs static/chunk-* static/polyfills* static/main*",
+    "css:autoprefixer": "postcss -u autoprefixer -r static/css/*.css",
+    "css:scss": "sass --style=compressed src/styles:static/css",
+    "css:lint": "stylelint src/styles/*.scss --custom-syntax postcss-scss --fix",
+    "build:css": "npm run css:lint && npm run css:scss && npm run css:autoprefixer",
+    "build:js": "ng build --configuration=production",
+    "build": "npm run build:css && npm run build:js",
+    "serve": "ng serve",
+    "serve:mock": "npm run build:css && concurrently --kill-others \"node mock-api-server.mjs\" \"ng serve --configuration=mock\"",
+    "watch": "ng build --watch --configuration=development",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:ui": "vitest --ui",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:debug": "playwright test --debug",
+    "test:all": "vitest run --reporter=json --outputFile=.test-results/vitest-results.json; node test-summary.js",
+    "test:all:e2e": "npm run test:all && npm run test:e2e"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/elements": "^22.3.2",
+    "@angular/forms": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@json-editor/json-editor": "^2.17.4",
+    "@ui5/webcomponents": "^2.29.0",
+    "@ui5/webcomponents-fiori": "^2.29.0",
+    "@ui5/webcomponents-icons": "^2.29.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.9.1",
+    "zone.js": "~0.16.3"
+  },
+  "devDependencies": {
+    "@analogjs/vite-plugin-angular": "^3.0.1",
+    "@analogjs/vitest-angular": "^3.0.1",
+    "@angular-devkit/build-angular": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.2",
+    "@angular/platform-browser-dynamic": "^22.3.2",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@vitest/ui": "^4.1.12",
+    "autoprefixer": "^10.7.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "jsdom": "^29.0.2",
+    "msw": "^2.13.3",
+    "postcss": "^8.5.34",
+    "postcss-cli": "^11.0.1",
+    "postcss-scss": "^4.0.9",
+    "prettier": "^3.10.2",
+    "sass": "^1.109.0",
+    "stylelint": "^17.16.0",
+    "stylelint-config-standard": "^40.0.0",
+    "typescript": ">=6.0.0 <6.1.0",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "http-proxy-middleware": "^4.2.2",
+    "terser": "^5.51.3"
+  },
+  "msw": {
+    "workerDirectory": [
+      "static"
+    ]
+  }
+}

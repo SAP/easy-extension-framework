@@ -1,0 +1,80 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<div
+  class="ext-row"
+  role="button"
+  tabindex="0"
+  [attr.aria-label]="('extensionRow.openDetails' | translate) + ': ' + liveExtension.name"
+  [title]="'extensionRow.openDetails' | translate"
+  (click)="openDetail()"
+  (keydown.enter)="openDetail()"
+  (keydown.space)="openDetail()"
+>
+
+  <!-- Thumbnail -->
+  <div class="ext-row-thumbnail">
+    <ui5-avatar shape="Square" size="S">
+      <img [src]="liveExtension.thumbnail || '/static/img/easy.png'" alt="extension icon"
+           (error)="$any($event.target).src='/static/img/easy.png'" />
+    </ui5-avatar>
+  </div>
+
+  <!-- Name -->
+  <div class="ext-row-name">
+    <span class="ext-row-name-text">{{ liveExtension.name }}</span>
+    @if (liveExtension.orphaned) {
+      <ui5-icon name="broken-link" class="ext-row-orphan-icon" title="Orphaned"></ui5-icon>
+    }
+  </div>
+
+  <!-- Description -->
+  <div class="ext-row-description">{{ liveExtension.description }}</div>
+
+  <!-- Installed version -->
+  <div class="ext-row-version">{{ installedVersionLabel }}</div>
+
+  <!-- Status: badges when idle, progress bar when running -->
+  <div class="ext-row-status">
+    @if (isRunning) {
+      <ui5-progress-indicator
+        class="ext-row-progress"
+        [value]="+(liveExtension.progressPercentage ?? 0)"
+        [valueState]="progressStyle"
+      ></ui5-progress-indicator>
+    } @else {
+      <div class="ext-row-status-badges">
+        @if (liveExtension.installed) {
+          <ui5-tag design="Positive">{{ 'extensionDetail.installed' | translate }}</ui5-tag>
+        } @else {
+          <ui5-tag design="Information">{{ 'extensionDetail.notInstalled' | translate }}</ui5-tag>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Chevron — signals that the row opens a detail view -->
+  <div class="ext-row-chevron" aria-hidden="true">
+    <ui5-icon name="slim-arrow-right" class="ext-row-chevron-icon"></ui5-icon>
+  </div>
+
+</div>
+
+@if (showDetail) {
+  <app-extension-detail
+    [extension]="liveExtension"
+    [repoCode]="repoCode"
+    [busy]="busy"
+    [open]="showDetail"
+    (close)="closeDetail()"
+    (action)="action.emit($event)"
+  ></app-extension-detail>
+}

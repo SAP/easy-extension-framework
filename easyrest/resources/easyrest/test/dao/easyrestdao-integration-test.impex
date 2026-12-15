@@ -1,0 +1,3 @@
+INSERT_UPDATE EasyRest; name[unique = true]      ; path[unique = true] ; csrf  ; method(code); authenticationMethod(code); format(code); contentType(code)
+                     ; it-dao-test-get          ; /it/dao/test        ; false ; GET         ; NONE                      ; NONE        ; TEXT
+

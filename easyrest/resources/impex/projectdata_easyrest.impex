@@ -1,0 +1,314 @@
+$jarResource = jar:com.sap.cx.boosters.easyrest.constants.EasyrestConstants&/easyrest
+INSERT_UPDATE BaseSite; uid[unique = true];
+                      ; test-site
+
+INSERT_UPDATE EasyRestGroup; name[unique = true]
+                           ; Test
+
+INSERT_UPDATE EasyRest; name[unique = true]      ; easyRestGroup(name); path[unique = true]                       ; csrf  ; method(code); authenticationMethod(code); format(code); contentType(code); cacheControl(code); cacheControlMaxAge; cacheTTL; swaggerSummary    ; swaggerDescription  ; swaggerParameters[allownull = true]; swaggerRequestBody[allownull = true]; swaggerResponses[allownull = true]
+                      ; testGet                  ; Test               ; testGet                                   ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ; testGet summary   ; testGet description ; "[
+    {
+        ""in"":""query"",
+        ""name"":""firstname"",
+        ""description"":""Your firstname"",
+        ""required"":true,
+        ""type"":""string""
+    }
+]"                                 ;                                     ; "{
+""200"":
+    {
+        ""description"" : ""Hello message"",
+        ""content"" : {
+            ""text/plain"" : {
+                ""schema"" : {
+                    ""type"" : ""string""
+                }
+            }
+        }
+    }
+}"
+                      ; testPathParameters       ; Test               ; testPathParameters/{firstname}/{lastname} ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ;                   ;                     ; "[
+    {
+        ""in"":""path"",
+        ""name"":""firstname"",
+        ""description"":""Your firstname"",
+        ""required"":true,
+        ""type"":""string""
+    },
+    {
+        ""in"":""path"",
+        ""name"":""lastname"",
+        ""description"":""Your lastname"",
+        ""required"":true,
+        ""type"":""string""
+    }
+]"                                 ;                                     ; "{
+""200"":
+    {
+        ""description"" : ""Hello message"",
+        ""content"" : {
+            ""text/plain"" : {
+                ""schema"" : {
+                    ""type"" : ""string""
+                }
+            }
+        }
+    }
+}"
+                      ; testPostJSON             ; Test               ; testPostJSON                              ; false ; POST        ; NONE                      ; JSON        ; TEXT             ;                   ;                   ;         ;                   ;                     ;                                    ; "{
+   ""content"":{
+      ""application/json"":{
+         ""schema"":{
+            ""type"":""object"",
+            ""properties"":{
+               ""firstname"":{
+                  ""description"":""Your first name"",
+                  ""type"":""string""
+               }
+            },
+            ""required"":[
+               ""firstname""
+            ]
+         }
+      }
+   }
+}"                                  ;                                                                                                                                                                                                                                                                                                                                            ;
+                      ; testPostForm             ; Test               ; testPostForm                              ; false ; POST        ; NONE                      ; FORM        ; TEXT             ;                   ;                   ;         ;                   ;                     ;                                    ; "{
+    ""content"":{
+       ""application/x-www-form-urlencoded"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""firstname"":{
+                   ""description"":""Your first name"",
+                   ""type"":""string""
+                },
+                ""lastname"":{
+                   ""description"":""Your last name"",
+                   ""type"":""string""
+                }
+             },
+             ""required"":[
+                ""firstname""
+             ]
+          }
+       }
+    }
+ }"                                 ;    ;
+                      ; testPostFormCSRF         ; Test               ; testPostFormCSRF                          ; true  ; POST        ; NONE                      ; FORM        ; TEXT             ;                   ;                   ;         ;                   ;                     ; "[
+    {
+        ""in"":""cookie"",
+        ""name"":""XSRF-TOKEN"",
+        ""description"":""CSRF token"",
+        ""required"":true,
+        ""type"":""string""
+    }
+]"                                 ; "{
+    ""content"":{
+       ""application/x-www-form-urlencoded"":{
+           ""application/x-www-form-urlencoded"":{
+              ""schema"":{
+                 ""type"":""object"",
+                 ""properties"":{
+                    ""firstname"":{
+                       ""description"":""Your first name"",
+                       ""type"":""string""
+                    },
+                    ""lastname"":{
+                       ""description"":""Your last name"",
+                       ""type"":""string""
+                    },
+                    ""_csrf"":{
+                       ""description"":""CSRF token"",
+                       ""type"":""string""
+                    }
+                 },
+                 ""required"":[
+                    ""firstname""
+                 ]
+              }
+           }
+        }
+       }
+    }"                              ;    ;
+                      ; testOAuth                ; Test               ; testOAuth                                 ; false ; GET         ; OAUTH                     ; NONE        ; TEXT             ;                   ;
+                      ;                          ;                    ;                                           ;       ;             ;                           ;
+                      ; testGetCurrentUser       ; Test               ; testGetCurrentUser                        ; false ; GET         ; JWT                       ; NONE        ; TEXT             ;                   ;                   ;         ;                   ;                     ;                                    ;                                     ;    ;
+                      ; testHeadersParameters    ; Test               ; testHeadersParameters                     ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ;                   ;                     ; "[
+    {
+        ""in"":""header"",
+        ""name"":""key"",
+        ""description"":""key"",
+        ""required"":true,
+        ""type"":""string""
+    }
+]"                                 ;                                     ;    ;
+                      ; testHeadersResponse      ; Test               ; testHeadersResponse                       ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ;                   ;                     ;                                    ;                                     ; "{
+""200"":
+    {
+        ""description"" : ""Header with new <i>key</i> entry"",
+        ""content"" : {
+            ""text/plain"" : {}
+        }
+    }
+}" ;
+                      ; testFlexsearchtotalcount ; Test               ; testFlexsearchtotalcount                  ; false ; POST        ; NONE                      ; JSON        ; TEXT             ;                   ;                   ;         ;                   ;                     ;                                    ; "{
+    ""content"":{
+       ""application/json"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""query"":{
+                   ""description"":""Flexible search query"",
+                   ""type"":""string""
+                }
+             },
+             ""required"":[
+                ""query""
+             ]
+          }
+       }
+    }
+ }"                                 ; "{
+""200"":
+    {
+        ""description"" : ""Return the total count of the query"",
+        ""content"" : {
+            ""text/plain"" : {
+	            ""schema"" : {
+	                    ""type"" : ""string""
+	                }
+            }
+        }
+    }
+}" ;
+
+                      ; testBasicAuth            ; Test               ; testBasicAuth                             ; false ; GET         ; BASIC_AUTH                ; NONE        ; TEXT             ;                   ;                   ;         ;                   ;                     ;                                    ;                                     ;    ;
+
+                      ; testJwtAuth              ; Test               ; testJwtAuth                               ; false ; GET         ; JWT                       ; NONE        ; TEXT             ;                   ;                   ;         ;                   ;                     ;                                    ;                                     ;    ;
+                      ; testApiKeyAuth           ; Test               ; testApiKeyAuth                            ; false ; GET         ; API_KEY                   ; NONE        ; TEXT             ;                   ;                   ;         ;                   ;                     ;                                    ;                                     ;    ;
+
+                      ; testNoAuth               ; Test               ; testNoAuth                                ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ;                   ;                     ;                                    ;                                     ;    ;
+                      ; testCacheControl         ; Test               ; testCacheControl                          ; false ; GET         ; NONE                      ; NONE        ; TEXT             ; PUBLIC            ; 3600              ; -1      ;                   ;                     ;                                    ;                                     ;    ;
+                      ; testCacheTTL             ; Test               ; testCacheTTL                              ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ; 0                 ; 5       ;                   ;                     ;                                    ;                                     ;    ;
+                      ; testStream               ; Test               ; testStream                                ; false ; GET         ; NONE                      ; NONE        ; STREAM           ; NO_CACHE          ; 0                 ; -1      ; Test Stream       ; Test Stream         ; "[
+    {
+        ""in"":""query"",
+        ""name"":""media"",
+        ""description"":""Media Code"",
+        ""required"":true,
+        ""type"":""string""
+    }
+]"                                 ;                                     ; "{
+""200"":
+    {
+        ""description"" : ""Hello message"",
+        ""content"" : {
+            ""application/octet-stream"" : {
+                ""schema"" : {
+                    ""type"" : ""binary""
+                }
+            }
+        }
+    }
+}" ;
+
+                      ; testFileupload           ; Test               ; testFileupload                            ; false ; POST        ; NONE                      ; MULTIPART   ; TEXT             ; NO_CACHE          ; 0                 ; -1      ; fileupload test   ; fileupload test     ;                                    ; "{
+    ""content"":{
+       ""multipart/form-data"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""file"":{
+                   ""description"":""File to be uploaded"",
+                   ""type"":""string"",
+                   ""format"":""binary""
+                }
+             },
+             ""required"":[
+                ""file""
+             ]
+          }
+       }
+    }
+ }"                                 ;
+
+                      ; testCreatemedia          ; Test               ; testCreatemedia                           ; false ; POST        ; NONE                      ; MULTIPART   ; TEXT             ; NO_CACHE          ; 0                 ; -1      ; create media test ; create media test   ;                                    ; "{
+    ""content"":{
+       ""multipart/form-data"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""file"":{
+                   ""description"":""Media"",
+                   ""type"":""string"",
+                   ""format"":""binary""
+                }
+             },
+             ""required"":[
+                ""file""
+             ]
+          }
+       }
+    }
+ }"                                 ;
+INSERT_UPDATE EasyRest; name[unique = true]     ; easyRestGroup(name); path[unique = true]     ; csrf  ; method(code); authenticationMethod(code); format(code); contentType(code); cacheControl(code); cacheControlMaxAge; cacheTTL; swaggerSummary; swaggerDescription; swaggerParameters[allownull = true]; swaggerRequestBody[allownull = true]; swaggerResponses[allownull = true]
+                      ; testGetParametersValues ; Test               ; testGetParametersValues ; false ; GET         ; NONE                      ; NONE        ; TEXT             ;                   ;                   ;         ;               ;                   ; "[
+    {
+        ""in"":""query"",
+        ""name"":""name"",
+        ""description"":""Your names"",
+        ""required"":true,
+        ""schema"":{
+           ""type"":""array""
+        }
+    }
+]"                                 ;                                     ; "{
+""200"":
+    {
+        ""description"" : ""Hello message"",
+        ""content"" : {
+            ""text/plain"" : {
+                ""schema"" : {
+                    ""type"" : ""string""
+                }
+            }
+        }
+    }
+}" ;
+INSERT_UPDATE EasyRest; name[unique = true]          ; easyRestGroup(name); path[unique = true]          ; csrf  ; method(code); authenticationMethod(code); format(code); contentType(code); cacheControl(code); cacheControlMaxAge; cacheTTL; swaggerSummary; swaggerDescription; swaggerParameters[allownull = true]; swaggerRequestBody[allownull = true]; swaggerResponses[allownull = true]
+                      ; testPostFormParametersValues ; Test               ; testPostFormParametersValues ; false ; POST        ; NONE                      ; FORM        ; TEXT             ;                   ;                   ;         ;               ;                   ;                                    ; "{
+    ""content"":{
+       ""application/x-www-form-urlencoded"":{
+          ""schema"":{
+             ""type"":""object"",
+             ""properties"":{
+                ""name"":{
+                   ""description"":""Your  names"",
+                   ""type"":""array""
+                }
+             }
+          },
+          ""encoding"":{
+             ""name"":{
+                ""style"":""form""
+             }
+          }
+       }
+    }
+ }"                                 ; "{
+""200"":
+    {
+        ""description"" : ""Hello message"",
+        ""content"" : {
+            ""text/plain"" : {
+                ""schema"" : {
+                    ""type"" : ""string""
+                }
+            }
+        }
+    }
+}"
+
+INSERT_UPDATE CatalogUnawareMedia; code[unique = true]  ; mime      ; @media[translator = de.hybris.platform.impex.jalo.media.MediaDataTranslator][forceWrite = true]
+                                 ; test_stream_00000001 ; image/png ; $jarResource/sap-hybris-platform.png

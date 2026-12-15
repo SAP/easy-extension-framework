@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+  -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:cng="http://www.hybris.com/cockpitng/spring"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+            http://www.hybris.com/cockpitng/spring
+            http://www.hybris.com/cockpitng/spring/cng-spring.xsd">
+
+    <bean id="easycoreLabelLocator" class="com.hybris.cockpitng.util.labels.ResourcesLabelLocator" scope="singleton" init-method="init" lazy-init="false">
+        <property name="location" value="/easycore-backoffice-labels/"/>
+        <property name="name" value="labels"/>
+    </bean>
+
+    <alias name="defaultEasyExceptionTranslationExtender" alias="easyExceptionTranslationExtender"/>
+    <cng:list-extender id="defaultEasyExceptionTranslationExtender"
+                       property="exceptionHandlers"
+                       bean="exceptionTranslationService" sort="true">
+    <cng:add value-type="com.hybris.cockpitng.service.ExceptionTranslationHandler">
+        <bean class="de.hybris.platform.platformbackoffice.services.handlers.SimpleExceptionTranslationHandler">
+            <property name="labelKey" value="easy.repository.remove.installed.extensions.error"/>
+            <property name="exceptionClass"
+                      value="com.sap.cx.boosters.easy.core.exception.EasyRepositoryWhenInstalledExtensionsInterceptorException"/>
+        </bean>
+        <bean class="de.hybris.platform.platformbackoffice.services.handlers.SimpleExceptionTranslationHandler">
+            <property name="labelKey" value="easy.repository.remove.location.error"/>
+            <property name="exceptionClass"
+                      value="com.sap.cx.boosters.easy.core.exception.EasyRepositoryCannotRemoveDirectoryInterceptorException"/>
+        </bean>
+        <bean class="de.hybris.platform.platformbackoffice.services.handlers.SimpleExceptionTranslationHandler">
+            <property name="labelKey" value="easy.git.repository.unable.to.connect"/>
+            <property name="exceptionClass"
+                      value="com.sap.cx.boosters.easy.core.exception.EasyRepositoryUnableToConnectInterceptorException"/>
+        </bean>
+        <bean class="de.hybris.platform.platformbackoffice.services.handlers.SimpleExceptionTranslationHandler">
+            <property name="labelKey" value="easy.repository.validation.failed"/>
+            <property name="exceptionClass"
+                      value="com.sap.cx.boosters.easy.core.exception.EasyRepositoryValidationFailedInterceptorException"/>
+        </bean>
+        <bean class="de.hybris.platform.platformbackoffice.services.handlers.SimpleExceptionTranslationHandler">
+            <property name="labelKey" value="easy.cronjob.save.jsonvalidation.error"/>
+            <property name="exceptionClass"
+                      value="com.sap.cx.boosters.easy.core.exception.EasyCronJobValidationFailedInterceptorException"/>
+        </bean>        
+    </cng:add>
+    </cng:list-extender>
+
+
+</beans>
