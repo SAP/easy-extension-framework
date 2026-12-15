@@ -1,0 +1,30 @@
+INSERT_UPDATE CoverageConstraintGroup; id[unique = true]                     ; coverageDomainID; dedicatedTypes(code)             ; interfaceName
+                                     ; easyRepositoryCoverageConstraintGroup ; defaultDomain   ; EasyRepository,EasyGitRepository ; de.hybris.platform.validation.groupinterfaces.RepositoryCoverageConstraintGroup
+
+INSERT_UPDATE NotEmptyConstraint; descriptor(enclosingType(code), qualifier); id[unique = true, allownull = true]                 ; qualifier[allownull = true]; severity(code, itemtype(code)); target[allownull = true]                                     ; type(code)
+                                ; EasyRepository:code                       ; EasyRepositoryCodeNotEmptyConstraint                ; code                       ; ERROR:Severity                ; com.sap.cx.boosters.easy.core.model.EasyRepositoryModel      ; EasyRepository
+                                ; EasyRepository:name                       ; EasyRepositoryNameNotEmptyConstraint                ; name                       ; ERROR:Severity                ; com.sap.cx.boosters.easy.core.model.EasyRepositoryModel      ; EasyRepository
+                                ; EasyGitRepository:url                     ; EasyGitRepositoryUrlNotEmptyConstraint              ; url                        ; ERROR:Severity                ; com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel   ; EasyGitRepository
+                                ; EasyLocalRepository:sourceLocation        ; EasyLocalRepositorySourceLocationNotEmptyConstraint ; sourceLocation             ; ERROR:Severity                ; com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel ; EasyLocalRepository
+
+
+INSERT_UPDATE PatternConstraint; descriptor(enclosingType(code), qualifier); id[unique = true, allownull = true]   ; qualifier; severity(code, itemtype(code)); target                                                     ; type(code)        ; regexp                                                                                ; flags(code)
+                               ; EasyGitRepository:url                     ; EasyGitRepositoryUrlPatternConstraint ; url      ; WARN:Severity                 ; com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel ; EasyGitRepository ; "((git@|https:\/\/)([\w\.@]+)(\/|:))([\w,\-,\_]+)\/([\w,\-,\_]+)(.git){0,1}((\/){0,1})" ; CASE_INSENSITIVE
+                               ; EasyRepository:code                       ; EasyRepositoryCodePatternConstraint   ; code     ; ERROR:Severity                ; com.sap.cx.boosters.easy.core.model.EasyRepositoryModel    ; EasyRepository    ; "^[\w-]*$"                                                                              ; CASE_INSENSITIVE
+
+$de.hybris.platform.core.Registry.getApplicationContext().getBean(de.hybris.platform.validation.services.ValidationService.class).reloadValidationEngine()
+
+
+
+INSERT_UPDATE FlexibleSearchRetentionRule; code[unique = true]         ; searchQuery                                                                             ; actionReference
+                                         ; fsJwtBlacklistRetentionRule ; "SELECT {PK}, {itemtype} FROM {EasyJwtBlackList} WHERE {expiryDate} < ?JAVA_CURRENT_TIME" ; basicRemoveCleanupAction
+
+INSERT_UPDATE RetentionJob; code[unique = true]        ; retentionRule(code)         ; batchSize
+                          ; fsJwtBlacklistRetentionJob ; fsJwtBlacklistRetentionRule ; 100
+
+INSERT_UPDATE CronJob; code[unique = true]            ; job(code)                  ; sessionLanguage(isoCode)[default = en]
+                     ; fsJwtBlacklistRetentionCronJob ; fsJwtBlacklistRetentionJob ;
+
+
+INSERT_UPDATE Trigger; cronJob(code)[unique = true]   ; cronExpression    ; active
+                     ; fsJwtBlacklistRetentionCronJob ; "0 0 0/1 1/1 * ? *" ; true

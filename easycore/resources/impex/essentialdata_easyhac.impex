@@ -1,0 +1,7 @@
+INSERT_UPDATE Usergroup;uid[unique=true]
+                       ;hac_console_easy_admin
+                       ;hac_console_easy_viewer
+
+INSERT_UPDATE Employee;UID[unique=true];groups(uid)[mode=append]
+                       ;hac_easy_manager;"hac_console_easy_admin"
+                       ;hac_easy_viewer;"hac_console_easy_viewer"

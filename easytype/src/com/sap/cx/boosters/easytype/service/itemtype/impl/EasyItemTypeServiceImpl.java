@@ -1,0 +1,254 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
+package com.sap.cx.boosters.easytype.service.itemtype.impl;
+
+import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
+import com.sap.cx.boosters.easytype.constants.EasytypeConstants;
+import com.sap.cx.boosters.easytype.items.data.ItemType;
+import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
+import com.sap.cx.boosters.easytype.persistence.data.AttributeType;
+import com.sap.cx.boosters.easytype.persistence.data.DeploymentType;
+import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
+import com.sap.cx.boosters.easytype.service.AbstractPersistentEasyTypeService;
+import de.hybris.bootstrap.typesystem.dto.AttributeModifierDTO;
+import de.hybris.platform.core.Registry;
+import de.hybris.platform.core.model.type.AttributeDescriptorModel;
+import de.hybris.platform.core.model.type.ComposedTypeModel;
+import de.hybris.platform.persistence.property.TypeInfoMap;
+import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
+import javassist.CannotCompileException;
+import javassist.NotFoundException;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.BooleanUtils;
+import org.apache.ddlutils.model.Column;
+import org.apache.ddlutils.model.Database;
+import org.apache.ddlutils.model.Table;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.StringReader;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.GENERIC_ITEM;
+
+/**
+ * The composedTypeCode Easy item composedTypeCode service.
+ */
+public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<ItemType, ComposedTypeModel> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EasyItemTypeServiceImpl.class);
+
+    @Override
+    public ComposedTypeModel createOrUpdate(ItemType type) {
+
+        final String itemTypeCode = type.getCode();
+        ComposedTypeModel itemType;
+        try {
+
+            // NOTE: I don't know here if it's install or re-install event
+
+            itemType = typeService.getComposedTypeForCode(itemTypeCode);
+
+            updateExistingItemType(type, itemType);
+
+        } catch (UnknownIdentifierException exception) {
+
+            LOG.info("No existing Item composedTypeCode found with code '{}', creating new ...", itemTypeCode);
+            itemType = modelService.create(ComposedTypeModel.class);
+            itemType.setCode(itemTypeCode);
+
+            updateNameAndDescription(type, itemType, type.getCode());
+
+            itemType.setAutocreate(BooleanUtils.isTrue(type.getAutocreate()));
+            itemType.setGenerate(BooleanUtils.isTrue(type.getGenerate()));
+
+            String superTypeCode = GENERIC_ITEM;
+            if (null != type.getSuperType()) {
+                superTypeCode = type.getSuperType();
+            }
+            itemType.setSuperType(typeService.getComposedTypeForCode(superTypeCode));
+            itemType.setSingleton(false);
+            itemType.setCatalogItemType(false);
+            itemType.setExtensionName(EasytypeConstants.EXTENSIONNAME);
+
+            final Short deploymentTypeCode = getDeploymentTypeCode(type);
+
+            if (GENERIC_ITEM.equals(superTypeCode)) {
+                createDeployment(type, deploymentTypeCode.toString());
+            }
+
+            modelService.save(itemType);
+
+            if (GENERIC_ITEM.equals(superTypeCode)) {
+                associateTypeCodeAndTable(itemTypeCode, deploymentTypeCode.toString());
+            }
+
+            if (deploymentTypeCode != null) {
+                easyTypePersistenceService.updatePersistenceInfo(itemTypeCode, deploymentTypeCode);
+            }
+
+            easyTypesRegistry.registerEasyType(itemTypeCode);
+
+            LOG.info("Item composedTypeCode '{}'  created...", itemTypeCode);
+
+        } catch (NotFoundException | CannotCompileException e) {
+            throw new EasyExtensionTaskProcessingException(e.getMessage(), e);
+        }
+
+        LOG.debug("Creating attribute descriptors for item composedTypeCode '{}' ...", itemTypeCode);
+        createAttributes(type);
+        easyTypePersistenceService.clearComposedType(itemTypeCode);
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(itemTypeCode));
+        }
+        LOG.debug("Non existing attribute descriptors (if any) for composedTypeCode '{}' created ...", itemTypeCode);
+
+        return itemType;
+    }
+
+    public void createAttributes(ItemType type) {
+        if (CollectionUtils.isNotEmpty(type.getAttributes())) {
+            final List<Column> columns = new ArrayList<>();
+            final List<Column> localizedColumns = new ArrayList<>();
+            type.getAttributes().forEach(attribute -> this.createAttribute(type.getCode(), attribute, columns, localizedColumns));
+            if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
+                final TypeInfoMap persistenceInfo = Registry.getPersistenceManager().getPersistenceInfo(type.getCode());
+                final String itemTableName = persistenceInfo.getItemTableName();
+                final String lpTableName   = persistenceInfo.getTableName(true);
+
+                final Database liveSchema = easyPersistenceUtil.getPlatform().readModelFromDatabase(null);
+
+                columns.removeIf(col -> {
+                    final Table t = liveSchema.findTable(itemTableName, false);
+                    return t != null && t.findColumn(col.getName(), false) != null;
+                });
+                localizedColumns.removeIf(col -> {
+                    final Table t = liveSchema.findTable(lpTableName, false);
+                    return t != null && t.findColumn(col.getName(), false) != null;
+                });
+
+                if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
+                    final String alterTableSQL = prepareDDLForAttribute(type.getCode(), columns, localizedColumns);
+                    LOG.debug("Alter table SQL for adding columns is: {}", alterTableSQL);
+                    if (StringUtils.isNotEmpty(alterTableSQL)) {
+                        LOG.debug("Adding columns to table...");
+                        easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
+                        LOG.debug("Added columns to table...");
+                    }
+                }
+            }
+        }
+    }
+
+    protected void createAttribute(String itemTypeCode, AttributeType attribute, List<Column> columns, List<Column> localizedColumns) {
+
+        final String qualifier = attribute.getQualifier();
+
+        try {
+
+            var descriptor = typeService.getAttributeDescriptor(itemTypeCode, qualifier);
+            LOG.info("An attribute with qualifier '{}' for item composedTypeCode '{}' already exists, ignoring creation...", qualifier, itemTypeCode);
+
+            if (attribute.isRedeclare() && hasChanged(attribute.getModifiers(), new AttributeModifierDTO(descriptor.getModifiers()))) {
+                setModifiers(attribute, descriptor);
+                modelService.save(descriptor);
+            }
+
+        } catch (UnknownIdentifierException exception) {
+            LOG.debug("No existing attribute with qualifier '{}' for item composedTypeCode '{}' found, creating new...", qualifier, itemTypeCode);
+            AttributeDescriptorModel attributeDescriptor = modelService.create(AttributeDescriptorModel.class);
+            attributeDescriptor.setQualifier(qualifier);
+            attributeDescriptor.setEnclosingType(typeService.getComposedTypeForCode(itemTypeCode));
+            attributeDescriptor.setExtensionName(EasytypeConstants.EXTENSIONNAME);
+            attributeDescriptor.setAttributeType(typeService.getTypeForCode(attribute.getType()));
+
+            this.updateAttributeNameAndDescription(attribute, attributeDescriptor);
+
+            final String persistenceType;
+
+            persistenceType = setPersistenceInfoForAttribute(itemTypeCode, attribute, attributeDescriptor);
+
+            setModifiers(attribute, attributeDescriptor);
+
+            if (attribute.getPersistence() != null && StringUtils.isNotEmpty(attribute.getPersistence().getColumn())) {
+                attributeDescriptor.setDatabaseColumn(attribute.getPersistence().getColumn());
+            }
+
+            modelService.save(attributeDescriptor);
+            if (EasytypeConstants.PERSISTENCE_TYPE_PROPERTY.equals(persistenceType)) {
+                addColumnForAttribute(attributeDescriptor, attribute.getPersistence() != null ? attribute.getPersistence().getColumnType() : null, columns, localizedColumns);
+            }
+
+            LOG.info("Attribute with qualifier '{}' created for item composedTypeCode '{}'...", qualifier, itemTypeCode);
+
+        }
+
+    }
+
+    private boolean hasChanged(ModifiersType modifiers, AttributeModifierDTO existingModifiers) {
+        return modifiers.getOptional() != existingModifiers.isOptional() || modifiers.getInitial() != existingModifiers.isInitial() || modifiers.getPartof() != existingModifiers.isPartOf();
+    }
+
+    private static void setModifiers(AttributeType attribute, AttributeDescriptorModel descriptor) {
+        ModifiersType modifiers = attribute.getModifiers();
+        descriptor.setUnique(BooleanUtils.isTrue(modifiers.getUnique()));
+        descriptor.setInitial(BooleanUtils.isTrue(modifiers.getInitial()));
+        descriptor.setOptional(BooleanUtils.isNotFalse(modifiers.getOptional()));
+        descriptor.setWritable(BooleanUtils.isNotFalse(modifiers.getWrite()));
+        descriptor.setPartOf(BooleanUtils.isTrue(modifiers.getPartof()));
+        descriptor.setEncrypted(BooleanUtils.isTrue(modifiers.getEncrypted()));
+        // autocreate and generate are independent of writability; both default to true
+        // so that the attribute column is created and accessors are generated even for read-only attributes.
+        descriptor.setAutocreate(true);
+        descriptor.setGenerate(true);
+    }
+
+    private String setPersistenceInfoForAttribute(String itemTypeCode, AttributeType attribute, AttributeDescriptorModel attributeDescriptor) {
+        final String persistenceType;
+        if (null == attribute.getPersistence()) {
+            persistenceType = EasytypeConstants.PERSISTENCE_TYPE_PROPERTY;
+            attributeDescriptor.setProperty(true);
+        } else {
+            persistenceType = attribute.getPersistence().getType();
+            if (EasytypeConstants.PERSISTENCE_TYPE_PROPERTY.equals(persistenceType)) {
+                attributeDescriptor.setProperty(true);
+                String column = attribute.getPersistence().getColumn();
+                if (null != column) {
+                    attributeDescriptor.setDatabaseColumn(column);
+                }
+            } else if (EasytypeConstants.PERSISTENCE_TYPE_DYNAMIC.equals(persistenceType)) {
+                attributeDescriptor.setProperty(false);
+                attributeDescriptor.setAttributeHandler(attribute.getPersistence().getAttributeHandler());
+            } else {
+                throw new UnsupportedOperationException(String.format("Attribute [%s.%s] should either be a persistent property or a dynamic attribute.", itemTypeCode, attribute.getQualifier()));
+            }
+        }
+        return persistenceType;
+    }
+
+    @Override
+    protected void updatePackageAndSuperName(Map<String, String> valuesMap) {
+        valuesMap.put(EasySQLGenerator.PACKAGENAME, EasytypeConstants.DEFAULT_PERSISTENCE_PACKAGE);
+        valuesMap.put(EasySQLGenerator.SUPERNAME, EasytypeConstants.GENERIC_ITEM_PERSISTENCE_CLASS);
+    }
+
+    @Override
+    protected String prepareDDLForType(ItemType type, String deploymentTypeCode) {
+        DeploymentType deployment = type.getDeployment();
+        return easySQLGenerator.generateDDLForType(deployment.getTable(), deploymentTypeCode, type.getSuperType() == null ?
+                GENERIC_ITEM :
+                type.getSuperType(), deployment.getPropstable(), true);
+
+    }
+
+    @Override
+    protected void updateJNDIName(Map<String, String> valuesMap, String typeCode) {
+        valuesMap.put("ItemJNDIName", easyTypePersistenceService.getItemJNDIName(typeCode));
+    }
+
+}

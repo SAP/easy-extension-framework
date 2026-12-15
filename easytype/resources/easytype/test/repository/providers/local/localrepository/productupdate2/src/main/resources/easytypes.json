@@ -1,0 +1,16 @@
+{
+  "itemtypes": [
+    {
+      "code": "Product",
+      "modelClassName": "ExtendedProductModelB",
+      "superTypeModelClass": "de.hybris.platform.core.model.product.ProductModel",
+      "attributes": [
+        {
+          "qualifier": "technicalCategory", "type": "java.lang.String",
+          "name": [{"lang": "en", "value": "Technical Category"}],
+          "modifiers": {"write": "true", "unique": "false", "initial": "false", "optional": "true"}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "EXTENSIONCOPY": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-12T12:00:31.000+01:00",
+    "finishedAt": "2023-09-12T12:00:32.000+01:00",
+    "duration": "1000 ms",
+    "logs": [
+      "2023-09-12T12:00:31.000+01:00 - [INFO] - Starting to process task 'EXTENSIONCOPY' for event '00000RSE-3' at cluster node '1' ",
+      "2023-09-12T12:00:31.010+01:00 - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-12T12:00:32.000+01:00 - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-12T12:00:32.000+01:00 - [INFO] - Processed task 'EXTENSIONCOPY' for event '00000RSE-3' at cluster node '1' "
+    ]
+  },
+  "LOADPROPERTIES": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-12T12:00:32.000+01:00",
+    "finishedAt": "2023-09-12T12:00:34.000+01:00",
+    "duration": "2000 ms",
+    "logs": [
+      "2023-09-12T12:00:32.000+01:00 - [INFO] - Starting to process task 'LOADPROPERTIES' for event '00000RSE-3' at cluster node '1' ",
+      "2023-09-12T12:00:32.000+01:00 - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-12T12:00:34.000+01:00 - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-12T12:00:34.000+01:00 - [INFO] - Processed task 'LOADPROPERTIES' for event '00000RSE-3' at cluster node '1' "
+    ]
+  },
+  "LOADMODELCLASSES": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-12T12:00:34.000+01:00",
+    "finishedAt": "2023-09-12T12:00:38.000+01:00",
+    "duration": "4000 ms",
+    "logs": [
+      "2023-09-12T12:00:34.000+01:00 - [INFO] - Starting to process task 'LOADMODELCLASSES' for event '00000RSE-3' at cluster node '1' ",
+      "2023-09-12T12:00:34.000+01:00 - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-12T12:00:38.000+01:00 - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-12T12:00:38.000+01:00 - [INFO] - Processed task 'LOADMODELCLASSES' for event '00000RSE-3' at cluster node '1' "
+    ]
+  },
+  "EASYTYPE": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-12T12:00:38.000+01:00",
+    "finishedAt": "2023-09-12T12:00:42.000+01:00",
+    "duration": "4000 ms",
+    "logs": [
+      "2023-09-12T12:00:38.000+01:00 - [INFO] - Starting to process task 'EASYTYPE' for event '00000RSE-3' at cluster node '1' ",
+      "2023-09-12T12:00:38.000+01:00 - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-12T12:00:42.000+01:00 - [INFO] - Easy type(s) is/are configured for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. Skipping ... ",
+      "2023-09-12T12:00:42.000+01:00 - [INFO] - Processed easy type(s) for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. Skipping ... ",
+      "2023-09-12T12:00:42.000+01:00 - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-12T12:00:42.000+01:00 - [INFO] - Processed task 'EASYTYPE' for event '00000RSE-3' at cluster node '1' "
+    ]
+  },
+  "LOADBEANS": {
+    "status": "SUCCESS",
+    "startedAt": "2023-09-12T12:00:42.000+01:00",
+    "finishedAt": "2023-09-12T12:00:44.000+01:00",
+    "duration": "2000 ms",
+    "logs": [
+      "2023-09-12T12:00:42.000+01:00 - [INFO] - Starting to process task 'LOADBEANS' for event '00000RSE-3' at cluster node '1' ",
+      "2023-09-12T12:00:42.000+01:00 - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-12T12:00:42.200+01:00 - [INFO] - Loading beans for application '/occ' ",
+      "2023-09-12T12:00:43.000+01:00 - [INFO] - Loaded beans for application '/occ' ",
+      "2023-09-12T12:00:43.000+01:00 - [INFO] - Loading beans for application '/easyrest' ",
+      "2023-09-12T12:00:44.000+01:00 - [INFO] - Loaded beans for application '/easyrest' ",
+      "2023-09-12T12:00:44.000+01:00 - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+      "2023-09-12T12:00:44.000+01:00 - [INFO] - Processed task 'LOADBEANS' for event '00000RSE-3' at cluster node '1' "
+    ]
+  },
+  "INITSCRIPT": {
+    "status": "RUNNING",
+    "startedAt": "2023-09-12T12:00:44.000+01:00",
+    "logs": [
+      "2023-09-12T12:00:44.000+01:00 - [INFO] - Starting to process task 'INITSCRIPT' for event '00000RSE-3' at cluster node '1' ",
+      "2023-09-12T12:00:44.000+01:00 - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. "
+    ]
+  }
+}

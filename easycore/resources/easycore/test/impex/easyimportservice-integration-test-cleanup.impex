@@ -1,0 +1,15 @@
+REMOVE EasyExtensionTask; localEvent(code)[unique = true]
+                        ; IT-IMP-SVC-EV-0
+
+REMOVE EasyLocalEvent; code[unique = true]
+                     ; IT-IMP-SVC-EV-0
+
+REMOVE EasyEvent; code[unique = true]
+                ; IT-IMP-SVC-EV
+
+REMOVE EasyExtension; id[unique = true]; repository(code)[unique = true]
+                    ; demo       ; it-imp-svc-repo
+
+REMOVE EasyLocalRepository; code[unique = true]
+                          ; it-imp-svc-repo
+

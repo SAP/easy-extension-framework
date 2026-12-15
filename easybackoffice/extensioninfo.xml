@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved
+-->
+<extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+    <extension abstractclassprefix="Generated" classprefix="Easybackoffice" name="easybackoffice" usemaven="true">
+        <requires-extension name="backoffice"/>
+        <requires-extension name="basecommerce"/>
+        <requires-extension name="basecommercebackoffice"/>
+        <requires-extension name="commerceservices"/>
+        <requires-extension name="commercefacades"/>
+        <requires-extension name="easycore"/>
+
+        <!--PLACEHOLDER_FOR_SASS_REGISTRATION-->
+
+        <coremodule generated="true" manager="com.sap.cx.boosters.easy.easybackoffice.jalo.EasybackofficeManager"
+                    packageroot="com.sap.cx.boosters.easy.easybackoffice"/>
+
+
+        <meta key="backoffice-module" value="true"/>
+    </extension>
+</extensioninfo>

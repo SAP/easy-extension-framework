@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+  -->
+
+<config xmlns="http://www.hybris.com/cockpit/config">
+    <context component="explorer-tree" parent="auto" merge-by="module" >
+        <n:explorer-tree xmlns:n="http://www.hybris.com/cockpitng/config/explorertree">
+            <n:navigation-node id="hmc_navnode_easy" merge-mode="append">
+                    <n:type-node id="Demo" code="Demo"/>
+            </n:navigation-node>
+        </n:explorer-tree>
+    </context>
+
+    <context type="Demo">
+
+        <context component="listview" parent="GenericItem" merge-by="type">
+            <list-view:list-view xmlns:list-view="http://www.hybris.com/cockpitng/component/listView">
+                <list-view:column qualifier="code" position="1"/>
+                <list-view:column qualifier="message" position="2"/>
+            </list-view:list-view>
+        </context>
+
+        <context component="editor-area" merge-by="type" parent="GenericItem">
+            <editorArea:editorArea xmlns:editorArea="http://www.hybris.com/cockpitng/component/editorArea">
+                <editorArea:essentials>
+                    <editorArea:essentialSection name="hmc.essential">
+                        <editorArea:attribute qualifier="code" />
+                    </editorArea:essentialSection>
+                </editorArea:essentials>
+                <editorArea:tab name="hmc.tab.common">
+                    <editorArea:section name="hmc.properties">
+                        <editorArea:attribute qualifier="message"/>
+                    </editorArea:section>
+                </editorArea:tab>
+            </editorArea:editorArea>
+        </context>
+    </context>
+</config>

@@ -1,0 +1,46 @@
+.node-detail-grid {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 0.35rem 1rem;
+  align-items: center;
+  padding: 0.5rem 0 0.75rem;
+}
+
+.node-label {
+  font-weight: normal;
+  font-size: var(--sapFontSize);
+  color: var(--sapContent_LabelColor);
+  white-space: nowrap;
+}
+
+.node-value {
+  font-size: var(--sapFontSize);
+  color: var(--sapTextColor);
+  word-break: break-word;
+}
+
+.node-mono {
+  font-family: var(--sapCodeFontFamily, monospace);
+  font-size: var(--sapFontSmallSize);
+}
+
+.node-info-icon {
+  font-size: 0.8rem;
+  color: var(--sapContent_LabelColor);
+  margin-left: 0.25rem;
+  opacity: 0.65;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.node-info-icon:hover {
+  opacity: 1;
+}
+
+.node-tooltip-content {
+  display: block;
+  max-width: 280px;
+  font-size: var(--sapFontSmallSize);
+  line-height: 1.4;
+  color: var(--sapTextColor);
+}

@@ -1,0 +1,10 @@
+[
+  "2023-09-12T12:00:45.000+01:00 - [INFO] - Starting to process task 'BACKOFFICECONFIGUPDATE' for event '00000RSE-0' at cluster node '1' ",
+  "2023-09-12T12:00:45.000+01:00 - [INFO] - Starting task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+  "2023-09-12T12:00:45.000+01:00 - [INFO] - Initializing backoffice configuration update for extension 'Google Pay' ",
+  "2023-09-12T12:00:45.000+01:00 - [INFO] - Submitting backoffice configuration update for backoffice configuration. ",
+  "2023-09-12T12:00:46.000+01:00 - [INFO] - Submitted backoffice configuration update for backoffice configuration. ",
+  "2023-09-12T12:00:45.000+01:00 - [INFO] - Backoffice configuration update for extension 'Google Pay' completed. ",
+  "2023-09-12T12:00:46.000+01:00 - [INFO] - Completed task for easy extension 'googlepay' of repository 'cx-boosters-easy-extensions'. ",
+  "2023-09-12T12:00:46.000+01:00 - [INFO] - Processed task 'BACKOFFICECONFIGUPDATE' for event '00000RSE-0' at cluster node '1' "
+]

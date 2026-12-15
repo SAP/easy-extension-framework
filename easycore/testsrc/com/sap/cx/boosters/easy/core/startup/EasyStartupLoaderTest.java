@@ -1,0 +1,120 @@
+package com.sap.cx.boosters.easy.core.startup;
+
+import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
+import de.hybris.platform.servicelayer.event.EventSender;
+import de.hybris.platform.servicelayer.tenant.TenantService;
+import org.apache.catalina.LifecycleState;
+import org.apache.catalina.Server;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockedStatic;
+import org.mockito.MockitoAnnotations;
+
+import javax.management.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@UnitTest
+class EasyStartupLoaderTest {
+
+    @InjectMocks
+    private EasyStartupLoader loader;
+
+    @Mock
+    private EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder;
+    @Mock
+    private EventSender eventSender;
+    @Mock
+    private TenantService tenantService;
+    @Mock
+    private ClusterService clusterService;
+    @Mock
+    private MBeanServer mBeanServer;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        loader = new EasyStartupLoader();
+        loader.setActivateMasterTenant(false);
+        MockitoAnnotations.openMocks(this).close();
+    }
+
+    @Test
+    void load_alreadyExecuted_doesNotQueryMBeanServer() throws Exception {
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(true);
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            loader.load();
+            mocked.verifyNoInteractions();
+        }
+    }
+
+    @Test
+    void load_noMBeanServerFound_skipsReload() throws Exception {
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(false);
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            mocked.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(new ArrayList<>());
+            loader.load();
+            verify(mBeanServer, never()).queryNames(any(), any());
+        }
+    }
+
+    @Test
+    void load_catalinaServerMBeanNotFound_skipsReload() throws Exception {
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(false);
+        when(mBeanServer.queryNames(any(), any())).thenReturn(Set.of());
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            mocked.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(new ArrayList<>(List.of(mBeanServer)));
+            loader.load();
+            verify(mBeanServer, never()).getAttribute(any(), any());
+        }
+    }
+
+    @ParameterizedTest(name = "server in state {0} does not trigger reload")
+    @EnumSource(value = LifecycleState.class, names = {"STARTING", "INITIALIZED", "STOPPED", "STOPPING"})
+    void load_serverNotStarted_doesNotTriggerReload(LifecycleState state) throws Exception {
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(false);
+        ObjectName name = mock(ObjectName.class);
+        when(mBeanServer.queryNames(any(), any())).thenReturn(Set.of(name));
+        Server server = mock(Server.class);
+        when(mBeanServer.getAttribute(any(), any())).thenReturn(server);
+        when(server.getState()).thenReturn(state);
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            mocked.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(new ArrayList<>(List.of(mBeanServer)));
+            loader.load();
+            verify(easyStartupLoadingStatusHolder, never()).setEasyStartupLoadExecuted(true);
+            verify(eventSender, never()).sendEvent(any());
+        }
+    }
+
+    @Test
+    void load_serverStarted_marksExecutedAndPublishesEvent() throws Exception {
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(false);
+        ObjectName name = mock(ObjectName.class);
+        when(mBeanServer.queryNames(any(), any())).thenReturn(Set.of(name));
+        Server server = mock(Server.class);
+        when(mBeanServer.getAttribute(any(), any())).thenReturn(server);
+        when(server.getState()).thenReturn(LifecycleState.STARTED);
+        when(tenantService.getCurrentTenantId()).thenReturn("junit");
+        when(clusterService.getClusterId()).thenReturn(0);
+        when(clusterService.getClusterIslandId()).thenReturn(1L);
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            mocked.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(new ArrayList<>(List.of(mBeanServer)));
+            loader.load();
+            verify(easyStartupLoadingStatusHolder).setEasyStartupLoadExecuted(true);
+            verify(eventSender).sendEvent(any());
+        }
+    }
+}

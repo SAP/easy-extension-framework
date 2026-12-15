@@ -1,0 +1,40 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-panel width="100%" accessible-role="Complementary" [attr.header-text]="'clusterLog.header' | translate" class="full-width">
+  @if (clusterLogData == null) {
+    <ui5-label wrapping-type="Normal">{{ 'clusterLog.preparing' | translate }}</ui5-label>
+  } @else {
+    <ui5-tabcontainer tab-layout="Inline" fixed>
+      @for (nodeType of objectKeys(clusterLogData); track nodeType) {
+        <ui5-tab
+          [text]="nodeType"
+          [design]="designByStatus[getNodeTypeStatus(clusterLogData[nodeType])]"
+        >
+          <ui5-panel
+            width="100%"
+            accessible-role="Complementary"
+            [attr.header-text]="getNodeTypeHeaderText(nodeType)"
+            class="full-width"
+          >
+            <ui5-tabcontainer tab-layout="Inline" fixed>
+              @for (logsByNode of clusterLogData[nodeType]; track logsByNode.localEventId) {
+                <ui5-tab [text]="logsByNode.nodeName" [design]="designByStatus[logsByNode.status]">
+                  <app-node-log-detail [logsByNode]="logsByNode"></app-node-log-detail>
+                </ui5-tab>
+              }
+            </ui5-tabcontainer>
+          </ui5-panel>
+        </ui5-tab>
+      }
+    </ui5-tabcontainer>
+  }
+</ui5-panel>

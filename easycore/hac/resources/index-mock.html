@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Easy HAC - Mock Development</title>
+
+  <!-- CSRF Meta Tags (required by app) -->
+  <meta name="_csrf_header" content="X-CSRF-TOKEN">
+  <meta name="_csrf" content="mock-csrf-token-12345">
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .header {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status.active {
+      background: #d4edda;
+      color: #155724;
+    }
+    .status.inactive {
+      background: #f8d7da;
+      color: #721c24;
+    }
+    .controls {
+      margin-top: 15px;
+    }
+    button {
+      background: #0070f3;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 10px;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #0051cc;
+    }
+    button.secondary {
+      background: #6c757d;
+    }
+    button.secondary:hover {
+      background: #545b62;
+    }
+    .app-container {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    code {
+      background: #f4f4f4;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Monaco', 'Courier New', monospace;
+      font-size: 13px;
+    }
+    .info-box {
+      background: #e7f3ff;
+      border-left: 4px solid #0070f3;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Context Path Holder (required by app) -->
+  <div id="contextPathHolder" data-contextPath="/test-context" style="display: none;"></div>
+
+  <!-- Initialize hac.global (required by app) -->
+  <script>
+    hac = {
+      global: {
+        notify: function(message) {
+          console.log('[HAC Notify]', message);
+          alert('✅ ' + message);
+        },
+        error: function(message) {
+          console.error('[HAC Error]', message);
+          alert('❌ Error: ' + message);
+        }
+      }
+    };
+  </script>
+
+  <div class="header">
+    <h1>🎭 Easy HAC - Mock Development Mode</h1>
+    <p>
+      MSW Status: <span class="status" id="msw-status">Checking...</span>
+    </p>
+    <div class="controls">
+      <button onclick="enableMocks()">Enable Mocking</button>
+      <button onclick="disableMocks()" class="secondary">Disable Mocking</button>
+      <button onclick="testAPI()" class="secondary">Test API</button>
+    </div>
+
+    <div class="info-box">
+      <strong>ℹ️ How to use:</strong><br>
+      1. Click "Enable Mocking" to activate mock API responses<br>
+      2. Reload the page to see mocked data<br>
+      3. Open DevTools Console to see MSW logs<br>
+      4. Use <code>disableMocking()</code> in console to turn off mocks
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Your Web Components will render here -->
+    <div id="app-loading">
+      <p>Loading mock server...</p>
+    </div>
+    <easy-hac style="display: none;">
+      <repo-tabs></repo-tabs>
+    </easy-hac>
+  </div>
+
+  <!-- Initialize MSW first, then load app when ready -->
+  <script type="module">
+    // Check if mocking is enabled
+    const mockingEnabled = localStorage.getItem('msw:enabled') === 'true';
+
+    if (mockingEnabled) {
+      console.debug('[Mock Init] Mocking is enabled, starting MSW...');
+
+      // Import and start MSW
+      import('./static/mock-init.js')
+        .then(() => {
+          console.debug('[Mock Init] MSW module loaded, waiting for service worker...');
+          // Wait a bit for service worker to be ready
+          return new Promise(resolve => setTimeout(resolve, 1000));
+        })
+        .then(() => {
+          console.debug('[Mock Init] Loading application...');
+          // Load the main application bundle
+          const script = document.createElement('script');
+          script.src = '/static/bundle.js';
+          script.onload = () => {
+            document.getElementById('app-loading').remove();
+            document.querySelector('easy-hac').style.display = 'block';
+            console.debug('[Mock Init] Application loaded');
+          };
+          document.body.appendChild(script);
+        })
+        .catch(err => {
+          console.error('[Mock Init] Failed to initialize:', err);
+          document.getElementById('app-loading').innerHTML =
+            '<p style="color: red;">Failed to initialize mock server. Check console for errors.</p>';
+        });
+    } else {
+      console.debug('[Mock Init] Mocking is disabled');
+      // Load app directly without MSW
+      const script = document.createElement('script');
+      script.src = '/static/bundle.js';
+      script.onload = () => {
+        document.getElementById('app-loading').innerHTML =
+          '<p style="color: orange;">⚠️ Mocking is disabled. Click "Enable Mocking" and reload.</p>';
+      };
+      document.body.appendChild(script);
+    }
+  </script>
+
+  <!-- Mock control scripts -->
+  <script>
+    function checkMockStatus() {
+      const enabled = localStorage.getItem('msw:enabled') === 'true';
+      const statusEl = document.getElementById('msw-status');
+      if (enabled) {
+        statusEl.textContent = 'Active';
+        statusEl.className = 'status active';
+      } else {
+        statusEl.textContent = 'Inactive';
+        statusEl.className = 'status inactive';
+      }
+    }
+
+    function enableMocks() {
+      localStorage.setItem('msw:enabled', 'true');
+      alert('Mocking enabled! Reloading page...');
+      window.location.reload();
+    }
+
+    function disableMocks() {
+      localStorage.removeItem('msw:enabled');
+      alert('Mocking disabled! Reloading page...');
+      window.location.reload();
+    }
+
+    async function testAPI() {
+      try {
+        const response = await fetch('/test-context/easy/health');
+        const data = await response.json();
+        console.debug('API Test Response:', data);
+        console.info('API Test Successful! Check console for details.');
+      } catch (error) {
+        console.error('API Test Failed:', error);
+        console.error('API Test Failed! Check console for details.');
+      }
+    }
+
+    // Check status on load
+    checkMockStatus();
+
+    // Auto-enable on first visit
+    if (!localStorage.getItem('msw:visited')) {
+      localStorage.setItem('msw:visited', 'true');
+      console.debug('👋 First visit! Mocking is disabled by default.');
+      console.debug('💡 Click "Enable Mocking" button to see mock data.');
+    }
+  </script>
+</body>
+</html>

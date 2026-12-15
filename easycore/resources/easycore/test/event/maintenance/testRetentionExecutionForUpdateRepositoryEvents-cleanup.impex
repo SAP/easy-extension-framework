@@ -1,0 +1,5 @@
+REMOVE EasyLocalEvent[batchmode = true]; itemType(code)[unique = true];
+                                       ; EasyLocalEvent
+
+REMOVE EasyEvent[batchmode = true]; itemType(code)[unique = true];
+                                  ; EasyEvent

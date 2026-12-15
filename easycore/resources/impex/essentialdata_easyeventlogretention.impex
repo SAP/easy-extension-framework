@@ -1,0 +1,14 @@
+# Retention Rule for Easy Event (Keep only last 3 events)
+INSERT_UPDATE EasyEventRetentionRule; code[unique = true]                   ; actionReference          ; itemsToRetain
+                                       ; easy-event-retention-cleanup-rule ; basicRemoveCleanupAction ; 3
+# Retention Job for Easy Event Logs
+INSERT_UPDATE RetentionJob; code[unique = true]                  ; retentionRule(code)                   ; batchSize
+                          ; easy-event-log-retention-cleanup-job ; easy-event-retention-cleanup-rule ; 100
+
+# Retention Cron Job for Easy Event Logs
+INSERT_UPDATE CronJob; code[unique = true]                       ; job(code)                            ; sessionLanguage(isoCode)[default = en]
+                     ; easy-event-log-retention-cleanup-cron-job ; easy-event-log-retention-cleanup-job ;
+
+# Trigger run Retention Cron Job every midnight for Easy Event Logs
+INSERT_UPDATE Trigger; cronJob(code)[unique = true]              ; second; minute; hour; day; month; year; relative; active; maxAcceptableDelay
+                     ; easy-event-log-retention-cleanup-cron-job ; 0     ; 0     ; 0   ; -1 ; -1   ; -1  ; false   ; true  ; -1

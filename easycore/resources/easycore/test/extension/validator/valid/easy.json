@@ -1,0 +1,27 @@
+{
+  "groupId": "com.sap.cx.boosters.easy",
+  "id": "ValidExtension",
+  "name": "A Valid Extension",
+  "version": "0.0.2",
+  "easyVersion": "2608",
+  "description": "A Valid Extension Description",
+  "thumbnail": "https://somehost.org/icon.png",
+  "documentation": "https://somehost.org/README.md",
+  "authors": [
+    "An Author"
+  ],
+  "vendor": "A Vendor",
+  "tags": [
+    "tag1",
+    "tag2"
+  ],
+  "requires": {
+    "easy": [
+      "some-easy-extension"
+    ],
+    "commerce": [
+      "somecommerceextension",
+      "someothercomerceextension"
+    ]
+  }
+}

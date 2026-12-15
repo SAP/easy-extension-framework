@@ -1,0 +1,41 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Repositories [Mock]</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <base href="/">
+
+    <!-- Mock CSRF tokens — replaces values normally injected by JSP -->
+    <meta name="_csrf_header" content="X-CSRF-TOKEN">
+    <meta name="_csrf" content="mock-csrf-token-12345">
+
+    <!-- Easy HAC styles (built from src/styles/ by npm run build:css) -->
+    <link rel="stylesheet" type="text/css" href="static/css/index.css">
+    <!-- Note: bootstrap.min.css / sap_fiori_3.css / fundamental-styles.css are served
+         by the HAC server in production and are not available in mock-dev mode. -->
+    <!-- Angular CLI injects polyfills and main bundles here automatically -->
+  </head>
+  <body>
+    <!-- Context path set to /test-context to match MSW handler routes -->
+    <link id="contextPathHolder" data-contextPath="/test-context"/>
+
+    <div class="prepend-top span-17 colborder" id="content" data-firstFree="2">
+      <div class="marginLeft marginBottom">
+        <h2>Repositories</h2>
+        <easy-hac></easy-hac>
+      </div>
+    </div>
+  </body>
+</html>

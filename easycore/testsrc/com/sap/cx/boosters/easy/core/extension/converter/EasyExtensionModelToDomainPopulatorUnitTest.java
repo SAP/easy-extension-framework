@@ -1,0 +1,147 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
+package com.sap.cx.boosters.easy.core.extension.converter;
+
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
+import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.converters.Populator;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Map;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
+/**
+ * Unit tests for {@link EasyExtensionModelToDomainPopulator}.
+ */
+@UnitTest
+@ExtendWith(MockitoExtension.class)
+@DisplayName("EasyExtensionModelToDomainPopulator Tests")
+class EasyExtensionModelToDomainPopulatorUnitTest {
+
+    @Mock
+    private EasyEventService easyEventService;
+
+    // built manually so we can call the setter for easyEventService
+    private Populator<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainPopulator;
+
+    private EasyExtensionModel model;
+
+    @BeforeEach
+    void setUp() {
+        final EasyExtensionModelToDomainPopulator populator = new EasyExtensionModelToDomainPopulator();
+        populator.setEasyEventService(easyEventService);
+        easyExtensionModelToDomainPopulator = populator;
+
+        model = mock(EasyExtensionModel.class);
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        doReturn("testExtension").when(model).getId();
+        doReturn("Test Extension").when(model).getName();
+        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "4dg89hd", ExtensionVersionType.INSTALLED, "353kj6")).when(model).getRevision();
+        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.1",   ExtensionVersionType.INSTALLED, "0.0.1")).when(model).getVersion();
+        doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.1",     ExtensionVersionType.AVAILABLE, "0.2")).when(model).getEasyVersion();
+        doReturn("Test Extension Description").when(model).getDescription();
+        doReturn("Init.groovy").when(model).getInit();
+        doReturn("testIconPath").when(model).getIcon();
+        doReturn("src/main/groovy").when(model).getGroovyMainPath();
+        doReturn("src/test/groovy").when(model).getGroovyTestPath();
+        doReturn(repository).when(model).getRepository();
+        doReturn("test-repository").when(repository).getCode();
+    }
+
+    // =========================================================================
+    // Parameterized test arguments: (description, latestEvent or null)
+    // =========================================================================
+
+    static Stream<Arguments> latestEventScenarios() {
+        final EasyEventModel eventWithSuccess = mock(EasyEventModel.class);
+        doReturn(EasyEventStatusType.SUCCESS).when(eventWithSuccess).getStatus();
+
+        return Stream.of(
+                Arguments.of("no latest event (null)",    null),
+                Arguments.of("latest event with SUCCESS", eventWithSuccess)
+        );
+    }
+
+    // =========================================================================
+    // populate() — parameterized across event presence
+    // =========================================================================
+
+    @ParameterizedTest(name = "populate() correctly maps all fields — {0}")
+    @MethodSource("latestEventScenarios")
+    @DisplayName("populate() maps all model fields to the domain object regardless of latest event presence")
+    void populate_mapsAllFields(final String description, final EasyEventModel latestEvent) {
+        // Arrange event-service stubs
+        doReturn(latestEvent).when(easyEventService).getLatestEvent(anyString(), anyString());
+        if (latestEvent != null) {
+            doReturn(100).when(easyEventService).getCompletionProgress(latestEvent);
+        }
+
+        final EasyExtension extension = EasyExtension.instance();
+
+        // Act
+        easyExtensionModelToDomainPopulator.populate(model, extension);
+
+        // Assert — common fields always populated
+        assertNotNull(extension);
+        assertEquals(model.getId(),          extension.getId(),            "id mismatch");
+        assertEquals(model.getName(),        extension.getName(),          "name mismatch");
+        assertEquals(
+                model.getVersion().get(ExtensionVersionType.AVAILABLE),
+                getValue(extension.getVersion(), EasyCoreConstants.AVAILABLE),
+                "available version mismatch");
+        assertEquals(
+                model.getVersion().get(ExtensionVersionType.INSTALLED),
+                getValue(extension.getVersion(), EasyCoreConstants.INSTALLED),
+                "installed version mismatch");
+        assertEquals(model.getDescription(),    extension.getDescription(),    "description mismatch");
+        assertEquals(model.getInit(),           extension.getInit(),           "init mismatch");
+        assertEquals(model.getIcon(),           extension.getThumbnail(),      "thumbnail mismatch");
+        assertEquals(model.getGroovyMainPath(), extension.getGroovyMainPath(), "groovyMainPath mismatch");
+        assertEquals(model.getGroovyTestPath(), extension.getGroovyTestPath(), "groovyTestPath mismatch");
+
+        // Assert — event-related fields
+        verify(easyEventService, times(1)).getLatestEvent(anyString(), anyString());
+        if (latestEvent != null) {
+            assertEquals(EasyEventStatusType.SUCCESS.getCode(), extension.getLastEventStatus(),
+                    "lastEventStatus must reflect the latest event status");
+            assertEquals(100, extension.getProgressPercentage(),
+                    "progressPercentage must equal getCompletionProgress() result");
+            verify(easyEventService, times(1)).getCompletionProgress(latestEvent);
+        } else {
+            verify(easyEventService, never()).getCompletionProgress(any());
+        }
+    }
+
+    // =========================================================================
+    // Helper
+    // =========================================================================
+
+    private String getValue(final Object object, final String key) {
+        return switch (object) {
+            case String value -> value;
+            case Map<?, ?> map when map.containsKey(key) -> map.get(key).toString();
+            case null, default -> null;
+        };
+    }
+}

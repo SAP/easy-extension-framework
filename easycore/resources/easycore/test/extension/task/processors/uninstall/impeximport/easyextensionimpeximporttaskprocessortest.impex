@@ -1,0 +1,19 @@
+INSERT_UPDATE EasyLocalRepository; code[unique = true]  ; name                 ; sourceLocation
+#% beforeEach: line.put(3, de.hybris.platform.util.Utilities.getPlatformConfig().getExtensionInfo("easycore").getExtensionDirectory().getAbsolutePath() + "/resources/easycore/test/repository/providers/local" + line.get(3))
+                                 ; easy-test-repository ; Easy Test Repository ; /localrepository ; /easytestrepository
+
+INSERT_UPDATE EasyExtension; groupId[unique = true]   ; id[unique = true]; repository(code)[unique = true]; name
+                           ; com.sap.cx.boosters.easy ; demo             ; easy-test-repository           ; Demo
+
+INSERT_UPDATE Employee; uid[unique = true]          ; name
+                      ; test-user                   ; Test User
+                      ; easyImpExImportTaskTestUser ; Easy ImpEx Import Task TestUser
+
+INSERT_UPDATE EasyEvent; code[unique = true]; repository(code)     ; extension(id, repository(code)); type(code)          ; start[dateformat = 'yyyy-MM-dd HH:mm:ss']; user(uid) ; masterNodeId; masterNodeType; startup
+                       ; T00002             ; easy-test-repository ; demo:easy-test-repository      ; UNINSTALL_EXTENSION ; 2023-10-12 14:00:00                      ; test-user ; 0           ; local         ; false
+
+INSERT_UPDATE EasyLocalEvent; code[unique = true]; globalEvent(code); start[dateformat = 'yyyy-MM-dd HH:mm:ss']; nodeId; nodeType
+                            ; T00002-0           ; T00002           ; 2023-10-12 14:00:00                      ; 0     ; local
+
+INSERT_UPDATE EasyExtensionTask; localEvent(code)[unique = true]; type(code)[unique = true]
+                               ; T00002-0                       ; IMPEXIMPORT

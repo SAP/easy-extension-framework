@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:c="http://www.springframework.org/schema/c"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+			http://www.springframework.org/schema/beans/spring-beans.xsd
+			http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd"
+       default-lazy-init="true">
+
+    <context:annotation-config/>
+
+	<alias name="defaultEasyRestCacheRegion" alias="easyRestCacheRegion" />
+	<bean name="defaultEasyRestCacheRegion" class="de.hybris.platform.regioncache.region.impl.DefaultCacheRegion">
+		<constructor-arg name="name" value="easyRestCacheRegion" />
+		<constructor-arg name="maxEntries" value="${easyrest.cache.maxentries:5000}" />
+        <constructor-arg name="ttlSeconds" value="${easyrest.cache.ttl:0}"/>
+        <constructor-arg name="statsEnabled" value="${easyrest.cache.stats.enabled:true}" />
+        <constructor-arg name="exclusiveComputation" value="${easyrest.cache.exclusiveComputation:false}" />
+		<property name="handledTypes">
+			<array>
+				<value>21000</value>
+			</array>
+		</property>
+	</bean>
+
+	<bean id="easyRestCacheRegionRegistrar" class="de.hybris.platform.regioncache.region.CacheRegionRegistrar" c:region-ref="easyRestCacheRegion" />
+
+	<alias name="defaultEasyRestPathCacheRegion" alias="easyRestPathCacheRegion" />
+	<bean name="defaultEasyRestPathCacheRegion" class="de.hybris.platform.regioncache.region.impl.DefaultCacheRegion">
+		<constructor-arg name="name" value="easyRestPathCacheRegion" />
+		<constructor-arg name="maxEntries" value="${easyrestpath.cache.maxentries:5000}" />
+        <constructor-arg name="ttlSeconds" value="${easyrestpath.cache.ttl:0}"/>
+        <constructor-arg name="statsEnabled" value="${easyrestpath.cache.stats.enabled:true}" />
+        <constructor-arg name="exclusiveComputation" value="${easyrestpath.cache.exclusiveComputation:false}" />
+		<property name="handledTypes">
+			<array>
+			</array>
+		</property>
+	</bean>
+
+    <bean id="easyRestPathCacheRegionRegistrar" class="de.hybris.platform.regioncache.region.CacheRegionRegistrar" c:region-ref="easyRestPathCacheRegion" />
+
+</beans>

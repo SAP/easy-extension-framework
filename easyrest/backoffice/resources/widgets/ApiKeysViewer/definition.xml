@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+ Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<widget-definition xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/widget-definition.xsd"
+                   id="com.sap.cx.boosters.easyrest.widgets.api.key.viewer">
+    <name>API Keys Viewer</name>
+    <defaultTitle>API Keys</defaultTitle>
+    <author>SAP</author>
+    <version>1.0</version>
+
+    <sockets>
+        <input id="showApiKeys" type="com.sap.cx.boosters.easyrest.model.EasyRestApiClientModel" />
+        <output id="generateKey" type="com.sap.cx.boosters.easyrest.model.EasyRestApiClientModel" />
+    </sockets>
+
+    <view src="apiKeyViewer.zul"/>
+    <controller class="com.sap.cx.boosters.easyrest.widgets.EasyRestApiKeyViewerController"/>
+</widget-definition>

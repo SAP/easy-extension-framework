@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<editor-definition id="com.sap.cx.boosters.easy.core.editor.easymultilinetext"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/editor-definition.xsd">
+
+	<name>Easy Multiline Text Editor</name>
+	<description>Text Editor with multiline capabilities. Good for fields contain large amount of text</description>
+	<type>java.lang.String</type>
+	<editorClassName>com.sap.cx.boosters.easy.core.editor.easymultilinetext.EasyMultilineTextEditor</editorClassName>
+
+</editor-definition>

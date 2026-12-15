@@ -1,0 +1,41 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+
+package com.sap.cx.boosters.easytype.persistence;
+
+/**
+ * The interface Easy type persistence service.
+ */
+public interface EasyTypePersistenceService {
+
+    /**
+     * Update persistence info.
+     *
+     * @param typeCode       the type code
+     * @param deploymentTypeCode the deployment type code.
+     */
+    void updatePersistenceInfo(String typeCode, Short deploymentTypeCode);
+
+    /**
+     * Clear composed type.
+     *
+     * @param typeCode the type code
+     */
+    void clearComposedType(String typeCode);
+
+    /**
+     * @param typeCode item type code
+     * @return the itemJNDIName for an easy type code
+     */
+    String getItemJNDIName(String typeCode);
+
+    String getRelationJNDIName(String typeCode);
+
+    /**
+     * @param typeCode item type code
+     * @return the deployment type code for typeCode if already deployed or the next available deployment
+     * type code
+     */
+    short getDeploymentTypeCode(String typeCode);
+}

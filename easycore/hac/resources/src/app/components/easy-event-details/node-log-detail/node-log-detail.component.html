@@ -1,0 +1,48 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<div class="node-detail-grid">
+  <span class="node-label">{{ 'nodeLog.localEventId' | translate }}<ui5-icon name="hint" class="node-info-icon" interactive (click)="showFieldTooltip($event, 'nodeLog.localEventIdTooltip')"></ui5-icon></span>
+  <span class="node-value node-mono">{{ logsByNode.localEventId }}</span>
+
+  <span class="node-label">{{ 'nodeLog.nodeId' | translate }}<ui5-icon name="hint" class="node-info-icon" interactive (click)="showFieldTooltip($event, 'nodeLog.nodeIdTooltip')"></ui5-icon></span>
+  <span class="node-value node-mono">{{ logsByNode.nodeId }}</span>
+
+  @if (logsByNode.nodeType) {
+    <span class="node-label">{{ 'nodeLog.nodeType' | translate }}<ui5-icon name="hint" class="node-info-icon" interactive (click)="showFieldTooltip($event, 'nodeLog.nodeTypeTooltip')"></ui5-icon></span>
+    <span class="node-value">{{ logsByNode.nodeType }}</span>
+  }
+
+  @if (logsByNode.nodeName) {
+    <span class="node-label">{{ 'nodeLog.nodeName' | translate }}<ui5-icon name="hint" class="node-info-icon" interactive (click)="showFieldTooltip($event, 'nodeLog.nodeNameTooltip')"></ui5-icon></span>
+    <span class="node-value">{{ logsByNode.nodeName }}</span>
+  }
+
+  <span class="node-label">{{ 'nodeLog.status' | translate }}<ui5-icon name="hint" class="node-info-icon" interactive (click)="showFieldTooltip($event, 'nodeLog.statusTooltip')"></ui5-icon></span>
+  <span class="node-value">
+    <ui5-tag [color-scheme]="colorSchemeByStatus[logsByNode.status]">
+      <ui5-icon [name]="badgeIconByStatus[logsByNode.status] ?? 'hint'" slot="icon"></ui5-icon>
+      {{ logsByNode.status }}
+    </ui5-tag>
+  </span>
+
+  <span class="node-label">{{ 'nodeLog.startTime' | translate }}<ui5-icon name="hint" class="node-info-icon" interactive (click)="showFieldTooltip($event, 'nodeLog.startTimeTooltip')"></ui5-icon></span>
+  <span class="node-value">{{ formatDate(logsByNode.startedAt) }}</span>
+
+  <span class="node-label">{{ 'nodeLog.endTime' | translate }}<ui5-icon name="hint" class="node-info-icon" interactive (click)="showFieldTooltip($event, 'nodeLog.endTimeTooltip')"></ui5-icon></span>
+  <span class="node-value">{{ formatDate(logsByNode.finishedAt) }}</span>
+</div>
+
+<app-task-log-tabs [taskLogs]="logsByNode.taskLogs"></app-task-log-tabs>
+
+<ui5-popover id="node-info-popover" placement="Bottom" hide-arrow>
+  <span class="node-tooltip-content">{{ activeTooltip }}</span>
+</ui5-popover>

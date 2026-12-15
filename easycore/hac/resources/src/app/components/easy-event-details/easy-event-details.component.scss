@@ -1,0 +1,18 @@
+.event-detail-grid {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 0.4rem 1rem;
+  align-items: baseline;
+}
+
+.event-detail-label {
+  font-weight: normal;
+  font-size: var(--sapFontSize);
+  color: var(--sapContent_LabelColor);
+}
+
+.event-detail-value {
+  font-size: var(--sapFontSize);
+  color: var(--sapTextColor);
+  word-break: break-word;
+}

@@ -1,0 +1,69 @@
+.ev-status-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0 0.5rem;
+  border-bottom: 1px solid var(--sapGroup_TitleBorderColor, #e5e5e5);
+  margin-bottom: 0.75rem;
+}
+
+.ev-extension-name {
+  font-size: var(--sapFontHeader5Size);
+  font-weight: 600;
+  color: var(--sapTextColor);
+}
+
+.ev-version-badge {
+  font-size: var(--sapFontSmallSize);
+  color: var(--sapContent_LabelColor);
+  background: var(--sapNeutralBackground);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+.ev-summary-grid {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 0.35rem 1rem;
+  align-items: center;
+  padding-bottom: 0.25rem;
+}
+
+.ev-label {
+  font-weight: normal;
+  font-size: var(--sapFontSize);
+  color: var(--sapContent_LabelColor);
+  white-space: nowrap;
+}
+
+.ev-value {
+  font-size: var(--sapFontSize);
+  color: var(--sapTextColor);
+  word-break: break-word;
+}
+
+.ev-mono {
+  font-family: var(--sapCodeFontFamily, monospace);
+  font-size: var(--sapFontSmallSize);
+}
+
+.ev-info-icon {
+  font-size: 0.8rem;
+  color: var(--sapContent_LabelColor);
+  margin-left: 0.25rem;
+  opacity: 0.65;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.ev-info-icon:hover {
+  opacity: 1;
+}
+
+.ev-tooltip-content {
+  display: block;
+  max-width: 280px;
+  font-size: var(--sapFontSmallSize);
+  line-height: 1.4;
+  color: var(--sapTextColor);
+}

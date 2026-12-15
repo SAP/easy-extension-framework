@@ -1,0 +1,25 @@
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<action-definition id="com.sap.cx.boosters.easyrest.actions.api.keys.generate"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
+
+    <name>Generate Api Keys</name>
+    <description>Action to generate the Api Keys</description>
+    <version>1.0</version>
+
+    <actionClassName>com.sap.cx.boosters.easyrest.widgets.actions.EasyRestGenerateApiKeyAction</actionClassName>
+
+    <inputType>com.sap.cx.boosters.easyrest.model.EasyRestApiClientModel</inputType>
+    <outputType>com.sap.cx.boosters.easyrest.model.EasyRestApiClientModel</outputType>
+
+    <iconUri>/icons/api_key_default.png</iconUri>
+    <iconHoverUri>/icons/api_key_hover.png</iconHoverUri>
+    <iconDisabledUri>/icons/api_key_disabled.png</iconDisabledUri>
+
+    <sockets>
+        <output id="clientDetails" type="com.sap.cx.boosters.easyrest.model.EasyRestApiClientModel" />
+    </sockets>
+
+</action-definition>

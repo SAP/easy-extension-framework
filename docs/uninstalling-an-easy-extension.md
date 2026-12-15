@@ -1,0 +1,92 @@
+# Uninstalling an Easy Extension
+
+The term ***Uninstall*** refers to removing an easy extension from the active SAP Commerce Cloud runtime. Uninstallation removes the extension's runtime properties, reverses its uninstall data, updates its installation status, and removes its Backoffice configuration contributions.
+
+## Uninstallation Task Chain
+
+An uninstallation executes the following tasks in sequence. Tasks that change persistent state or import data run on the master node; runtime and Backoffice cleanup runs on every applicable node.
+
+*Table 1 — Uninstallation tasks and their applicability.*
+
+| # | Task | Master Node | Other Nodes | Local Repository |
+|---|---|:---:|:---:|:---:|
+| 1 | Synchronize with Blob Storage | ✔ | ✔ | — |
+| 2 | Uninstall Backoffice Configuration | ✔ | ✔ | ✔ |
+| 3 | ImpEx Import | ✔ | — | ✔ |
+| 4 | Unload Properties | ✔ | ✔ | ✔ |
+| 5 | Version Update | ✔ | — | ✔ |
+
+```mermaid
+%%{init: {'themeVariables': {'fontSize': '18px'}, 'flowchart': {'nodeSpacing': 55, 'rankSpacing': 75}}}%%
+flowchart TD
+	START(( )) --> SYNC_GW{Blob Storage<br/>enabled?}
+	SYNC_GW -- Yes --> SYNC[Synchronize from<br/>Blob Storage<br/>All non-local nodes]
+	SYNC_GW -- No --> BACKOFFICE[Uninstall Backoffice<br/>Configuration<br/>All nodes]
+	SYNC --> BACKOFFICE
+	BACKOFFICE --> IMPEX[ImpEx Import<br/>Master + Local only]
+	IMPEX --> PROPS[Unload Properties<br/>All nodes]
+	PROPS --> VERSION[Version Update<br/>Master + Local only]
+	VERSION --> END(( ))
+
+	style START fill:#000,color:#000,stroke:#000
+	style END fill:#000,color:#000,stroke:#000,stroke-width:4px
+	style SYNC_GW fill:#fff,stroke:#000,font-size:18px
+	style SYNC fill:#ddeeff,stroke:#336699,font-size:18px
+	style IMPEX fill:#ddeeff,stroke:#336699,font-size:18px
+	style PROPS fill:#ddeeff,stroke:#336699,font-size:18px
+	style VERSION fill:#ddeeff,stroke:#336699,font-size:18px
+	style BACKOFFICE fill:#ddeeff,stroke:#336699,font-size:18px
+```
+<p align="center"><u>Figure 1 — Uninstallation process.</u></p>
+
+### 1. Synchronize with Blob Storage
+
+When Azure Blob Media Storage is active, the framework synchronizes the installed extension directory from Blob Storage on non-local nodes before removing the extension. Uninstallation never pushes files to Blob Storage; the synchronization processor uses the backward, Blob-to-node direction for uninstall events. Local repositories skip this task.
+
+When Blob Storage is not configured, the task is skipped and the chain continues with the uninstall ImpEx import.
+
+### 2. Uninstall Backoffice Configuration
+
+Resets the current Backoffice configuration and rebuilds it from the remaining installed easy extensions. This removes the uninstalled extension's widgets and configuration contributions without requiring a Backoffice restart. The task runs before the uninstall ImpEx task on all applicable nodes.
+
+### 3. ImpEx Import
+
+Imports the scripts from the extension's uninstall ImpEx directory. The scripts can reverse the data setup performed during installation. This task runs only on the master node and local repositories to prevent duplicate data changes in a clustered environment. If the uninstall directory does not exist, the task completes without error.
+
+### 4. Unload Properties
+
+Reads the extension's `easy.properties` file and restores each property from the framework's properties history. This removes the values introduced by the extension while preserving values that were previously configured by another source. If the file does not exist, the task is skipped.
+
+### 5. Version Update
+
+Marks the extension as no longer installed by setting its installed status to `false` and saving the extension model. This task runs only on the master node and local repositories.
+
+## Prerequisites
+
+Before uninstallation begins, the framework verifies that no other installed easy extension depends on the selected extension. Dependent extensions must be uninstalled first. The extension's installation configuration is retained by the framework and is not requested again during uninstallation.
+
+## Uninstalling an Extension from HAC
+
+The management of extension deployments is done from the SAP Commerce Cloud Administration Console (HAC) under **Easy > Extensions**. Locate an installed extension and use its **Uninstall** action. Confirm the operation when HAC prompts for confirmation.
+
+### List View
+
+Click the **Uninstall** button on the installed extension's row. Review the confirmation dialog before proceeding, because the uninstall ImpEx scripts may change persistent data.
+
+<figure markdown="1" style="text-align:center">
+
+![Uninstall button in list view](assets/images/uninstall-button-list-view.png)
+
+<figcaption><u>Figure 2 — Uninstall button in list view.</u></figcaption>
+</figure>
+
+### Grid View
+
+Click the installed extension card to open its detail panel, then click the **Uninstall** button inside the panel. Confirm the operation in the dialog to start the uninstallation task chain.
+
+<figure markdown="1" style="text-align:center">
+
+![Uninstall button in grid view](assets/images/uninstall-button-grid-view.png)
+
+<figcaption><u>Figure 3 — Uninstall button in grid view.</u></figcaption>
+</figure>

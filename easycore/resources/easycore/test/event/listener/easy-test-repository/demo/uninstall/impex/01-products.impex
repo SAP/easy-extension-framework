@@ -1,0 +1,4 @@
+$catalogId = electronicsProductCatalog
+$catalogVersion = catalogVersion(catalog(id[default=$catalogId]),version[default=Staged])[default=$catalogId:Staged]
+REMOVE Product;code[unique=true];$catalogVersion[unique=true]
+;testProduct;

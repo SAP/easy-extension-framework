@@ -1,0 +1,21 @@
+<!--
+ Copyright (c) 2022 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<action-definition id="com.sap.cx.boosters.easyrest.actions.swagger" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:noNamespaceSchemaLocation="http://www.hybris.com/schema/cockpitng/action-definition.xsd">
+
+    <name>Go to Swagger</name>
+    <description>Opens Swagger link of the EasyRest service</description>
+    <author></author>
+    <version>0.1</version>
+
+    <actionClassName>com.sap.cx.boosters.easyrest.widgets.actions.EasyRestSwaggerAction</actionClassName>
+
+    <inputType>EasyRestModel</inputType>
+
+    <iconUri>icons/easyrest_swagger_default.png</iconUri>
+    <iconDisabledUri>icons/easyrest_swagger_disabled.png</iconDisabledUri>
+    <iconHoverUri>icons/easyrest_swagger_hover.png</iconHoverUri>
+
+</action-definition>
+

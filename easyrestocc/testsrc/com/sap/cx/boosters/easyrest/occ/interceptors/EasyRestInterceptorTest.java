@@ -1,0 +1,253 @@
+/*
+ * Copyright (c) 2022. SAP SE or an SAP affiliate company. All rights reserved.
+ */
+package com.sap.cx.boosters.easyrest.occ.interceptors;
+
+import com.sap.cx.boosters.easyrest.EasyRestContext;
+import com.sap.cx.boosters.easyrest.EasyRestResponse;
+import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
+import com.sap.cx.boosters.easyrest.model.EasyRestModel;
+import com.sap.cx.boosters.easyrest.service.EasyRestService;
+import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
+import com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler;
+import de.hybris.bootstrap.annotations.UnitTest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+/**
+ * Unit tests for {@link EasyRestInterceptor}.
+ */
+@UnitTest
+@ExtendWith(MockitoExtension.class)
+@DisplayName("EasyRestInterceptor Unit Tests")
+class EasyRestInterceptorTest {
+
+    private EasyRestInterceptor interceptor;
+
+    @Mock private EasyRestService easyRestService;
+    @Mock private EasyRestRequestHandler easyRestRequestHandler;
+    @Mock private EasyRestResponseHandler easyRestResponseHandler;
+    @Mock private EasyRestModel easyRestModel;
+
+    @BeforeEach
+    void setUp() {
+        interceptor = new EasyRestInterceptor();
+        interceptor.setEasyRestService(easyRestService);
+        interceptor.setEasyRestRequestHandler(easyRestRequestHandler);
+        interceptor.setEasyRestResponseHandler(easyRestResponseHandler);
+    }
+
+    // ── Path routing ──────────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Path routing")
+    class PathRouting {
+
+        @ParameterizedTest(name = "[{index}] URI=''{0}'' → not an easy URI, passes through")
+        @ValueSource(strings = {"/v2/products", "/v2/users/current", "/api/services", "/v2/easysomething"})
+        @DisplayName("non-easy URIs should return true without executing any service")
+        void nonEasyUri_returnsTrueWithoutExecution(String uri) throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("GET", uri);
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            final boolean result = interceptor.preHandle(request, response, new Object());
+
+            assertTrue(result, "Non-easy URI should pass through");
+            verify(easyRestRequestHandler, never()).getEasyRest();
+        }
+    }
+
+    // ── Null easyRest (defensive) ─────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Null easyRest guard")
+    class NullEasyRestGuard {
+
+        @Test
+        @DisplayName("null easyRest → returns false and responds 404")
+        void nullEasyRest_returns404() throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            when(easyRestRequestHandler.getEasyRest()).thenReturn(null);
+
+            final boolean result = interceptor.preHandle(request, response, new Object());
+
+            assertFalse(result, "Should stop processing when easyRest is null");
+            assertEquals(404, response.getStatus());
+        }
+    }
+
+    // ── Execution routing ─────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Execution routing")
+    class ExecutionRouting {
+
+        @Test
+        @DisplayName("non-empty springBean → executes via Spring and returns false")
+        void withSpringBean_executesViaSpring() throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            stubRequestHandler(null);
+            when(easyRestModel.getSpringBean()).thenReturn("mySpringBean");
+
+            final EasyRestResponse easyRestResponse = easyResponse("hello");
+            when(easyRestService.executeBySpring(eq("mySpringBean"), any(EasyRestContext.class)))
+                    .thenReturn(easyRestResponse);
+            when(easyRestResponseHandler.getResponse(eq(easyRestModel), eq(easyRestResponse)))
+                    .thenReturn(Map.of("body", "hello", "responseCode", 200));
+
+            final boolean result = interceptor.preHandle(request, response, new Object());
+
+            assertFalse(result, "Should stop further handling after easy execution");
+            verify(easyRestService).executeBySpring(eq("mySpringBean"), any(EasyRestContext.class));
+        }
+    }
+
+    // ── Context building ──────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("EasyRestContext building")
+    class ContextBuilding {
+
+        @Test
+        @DisplayName("parameter with empty values array should be skipped (no ArrayIndexOutOfBoundsException)")
+        void parametersWithEmptyValuesArray_skippedWithoutException() {
+            final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            final Map<String, String[]> params = new HashMap<>();
+            params.put("emptyParam", new String[0]);   // was ArrayIndexOutOfBoundsException
+            params.put("validParam", new String[]{"value"});
+
+            when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
+            when(easyRestRequestHandler.getPath()).thenReturn("easy/myService");
+            when(easyRestRequestHandler.getParameters()).thenReturn(params);
+            when(easyRestRequestHandler.getPathParameters()).thenReturn(Collections.emptyMap());
+            when(easyRestRequestHandler.getBody()).thenReturn(null);
+            when(easyRestRequestHandler.getHeaders()).thenReturn(Collections.emptyMap());
+            when(easyRestRequestHandler.getParts()).thenReturn(Collections.emptyList());
+            when(easyRestModel.getSpringBean()).thenReturn("myBean");
+
+            final ArgumentCaptor<EasyRestContext> ctxCaptor = ArgumentCaptor.forClass(EasyRestContext.class);
+            when(easyRestService.executeBySpring(eq("myBean"), ctxCaptor.capture()))
+                    .thenReturn(easyResponse(""));
+            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(Map.of());
+
+            assertDoesNotThrow(() -> interceptor.preHandle(request, response, new Object()));
+
+            final EasyRestContext ctx = ctxCaptor.getValue();
+            assertNotNull(ctx.getParameters());
+            assertNull(ctx.getParameters().get("emptyParam"),
+                    "Empty-array param should not be present in context");
+            assertEquals("value", ctx.getParameters().get("validParam"));
+        }
+
+        @Test
+        @DisplayName("JSON body should be parsed into a Map in context")
+        void jsonBody_isParsedIntoContext() throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("POST", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            stubRequestHandler("{\"key\":\"value\"}");
+            when(easyRestModel.getSpringBean()).thenReturn("myBean");
+            when(easyRestModel.getFormat()).thenReturn(RequestDataFormat.JSON);
+
+            final ArgumentCaptor<EasyRestContext> ctxCaptor = ArgumentCaptor.forClass(EasyRestContext.class);
+            when(easyRestService.executeBySpring(eq("myBean"), ctxCaptor.capture()))
+                    .thenReturn(easyResponse(""));
+            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(Map.of());
+
+            interceptor.preHandle(request, response, new Object());
+
+            final EasyRestContext ctx = ctxCaptor.getValue();
+            assertNotNull(ctx.getBody(), "JSON body should be parsed into context");
+            assertInstanceOf(Map.class, ctx.getBody(),
+                    "Groovy JsonSlurper returns a Map for JSON objects");
+        }
+
+        @Test
+        @DisplayName("XML body should be stored as a plain String in context")
+        void xmlBody_isSetAsStringInContext() throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("POST", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            stubRequestHandler("<root><item>1</item></root>");
+            when(easyRestModel.getSpringBean()).thenReturn("myBean");
+            when(easyRestModel.getFormat()).thenReturn(RequestDataFormat.XML);
+
+            final ArgumentCaptor<EasyRestContext> ctxCaptor = ArgumentCaptor.forClass(EasyRestContext.class);
+            when(easyRestService.executeBySpring(eq("myBean"), ctxCaptor.capture()))
+                    .thenReturn(easyResponse(""));
+            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(Map.of());
+
+            interceptor.preHandle(request, response, new Object());
+
+            final EasyRestContext ctx = ctxCaptor.getValue();
+            assertNotNull(ctx.getBody(), "XML body should be set as string in context");
+            assertEquals("<root><item>1</item></root>", ctx.getBody());
+        }
+
+        @Test
+        @DisplayName("null body should remain null in context")
+        void nullBody_remainsNullInContext() throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            stubRequestHandler(null);
+            when(easyRestModel.getSpringBean()).thenReturn("myBean");
+
+            final ArgumentCaptor<EasyRestContext> ctxCaptor = ArgumentCaptor.forClass(EasyRestContext.class);
+            when(easyRestService.executeBySpring(eq("myBean"), ctxCaptor.capture()))
+                    .thenReturn(easyResponse(""));
+            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(Map.of());
+
+            interceptor.preHandle(request, response, new Object());
+
+            assertNull(ctxCaptor.getValue().getBody(), "Null body should remain null in context");
+        }
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    /** Stubs the request handler with standard values and the given {@code body}. */
+    private void stubRequestHandler(String body) {
+        when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
+        when(easyRestRequestHandler.getPath()).thenReturn("easy/myService");
+        when(easyRestRequestHandler.getParameters()).thenReturn(Collections.emptyMap());
+        when(easyRestRequestHandler.getPathParameters()).thenReturn(Collections.emptyMap());
+        when(easyRestRequestHandler.getBody()).thenReturn(body);
+        when(easyRestRequestHandler.getHeaders()).thenReturn(Collections.emptyMap());
+        when(easyRestRequestHandler.getParts()).thenReturn(Collections.emptyList());
+    }
+
+    /** Builds a minimal {@link EasyRestResponse} with HTTP 200 and the given {@code body}. */
+    private static EasyRestResponse easyResponse(String body) {
+        final EasyRestResponse r = new EasyRestResponse();
+        r.setResponseCode(200);
+        r.setBody(body);
+        return r;
+    }
+}
+

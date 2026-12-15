@@ -1,0 +1,8 @@
+[
+  "2023-09-12T12:00:04.000+01:00 - [INFO] - Starting to process task 'IMPEXIMPORT' for event '000020JD-1' at cluster node '1' ",
+  "2023-09-12T12:00:04.200+01:00 - [INFO] - Starting task for easy extension 'demo' of repository 'easy-test-repository'. ",
+  "2023-09-12T12:00:04.400+01:00 - [INFO] - Starting impex import for '01-users.impex' ",
+  "2023-09-12T12:00:04.700+01:00 - [INFO] - Finished impex import for '01-users.impex'. ",
+  "2023-09-12T12:00:04.800+01:00 - [INFO] - Completed task for easy extension 'demo' of repository 'easy-test-repository'. ",
+  "2023-09-12T12:00:04.900+01:00 - [INFO] - Processed task 'IMPEXIMPORT' for event '000020JD-1' at cluster node '1' "
+]

@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["vitest/globals"],
+    "strict": false,
+    "esModuleInterop": true
+  },
+  "include": [
+    "src/test-setup.ts",
+    "vitest.setup.ts",
+    "src/app/**/*.ts",
+    "src/test-utils/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "src/main.ts"
+  ]
+}

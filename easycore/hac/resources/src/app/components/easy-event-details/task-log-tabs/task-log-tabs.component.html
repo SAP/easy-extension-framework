@@ -1,0 +1,31 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-tabcontainer tab-layout="Inline" fixed class="task-tabs">
+  @for (task of objectKeys(taskLogs); track task) {
+    <ui5-tab
+      icon="activities"
+      [additional-text]="taskLogs[task].duration || ''"
+      [text]="getTaskName(task)"
+      [design]="designByStatus[taskLogs[task].status]"
+    >
+      @if (taskLogs[task].logs == null) {
+        <div class="task-log-empty">
+          <ui5-icon name="hint"></ui5-icon>
+          <span>{{ 'taskLog.notStarted' | translate }}</span>
+        </div>
+      } @else {
+        <pre class="task-log-output">@for (line of taskLogs[task].logs; track $index) {<span [class]="getLineClass(line)">{{ line }}
+</span>}</pre>
+      }
+    </ui5-tab>
+  }
+</ui5-tabcontainer>

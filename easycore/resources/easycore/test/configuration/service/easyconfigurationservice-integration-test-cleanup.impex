@@ -1,0 +1,7 @@
+REMOVE EasyExtension; id[unique = true]; repository(code)[unique = true]
+                    ; it-cfg-ext-a     ; it-cfg-svc-repo
+                    ; it-cfg-ext-b     ; it-cfg-svc-repo
+
+REMOVE EasyLocalRepository; code[unique = true]
+                          ; it-cfg-svc-repo
+

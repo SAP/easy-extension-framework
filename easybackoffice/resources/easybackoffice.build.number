@@ -1,0 +1,11 @@
+#Ant properties
+#Tue Aug 20 12:00:00 UTC 2025
+version.api=2211-jdk21.0
+vendor=SAP
+group.id=com.sap.cx.boosters.easy
+name=easybackoffice
+description=easybackoffice
+builddate=20260331 1600
+releasedate=20260331 1600
+version=2608.0
+module.name=easy-extension-framework

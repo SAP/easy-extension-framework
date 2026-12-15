@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Repositories</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <base href="/">
+    <!-- Stylesheets (bootstrap, sap_fiori_3, fundamental-styles, index.css) are served
+         by the HAC server at runtime via the JSP template. -->
+    <link id="contextPathHolder" data-contextPath="/hac"/>
+        <!-- Angular CLI injects styles.css and main.js here automatically during build/serve -->
+  </head>
+
+  <body>
+    <div class="prepend-top span-17 colborder" id="content" data-firstFree="2">
+      <button id="toggleSidebarButton">&gt;</button>
+      <div class="marginLeft marginBottom">
+        <h2>Repositories</h2>
+        <repo-tabs></repo-tabs>
+      </div>
+    </div>
+  </body>
+</html>

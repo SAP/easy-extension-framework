@@ -1,0 +1,6 @@
+REMOVE EasyExtension; id[unique = true]; repository(code)[unique = true]
+                    ; it-demo          ; it-ext-svc-repo
+
+REMOVE EasyLocalRepository; code[unique = true]
+                          ; it-ext-svc-repo
+

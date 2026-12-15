@@ -1,0 +1,4 @@
+INSERT_UPDATE EasyBackofficeConfiguration; name[unique = true]    ; priority; configuration
+                                        ; it-bo-cfg-low          ; 10      ; {"itBoCfgKey":"itBoCfgValue","itSharedKey":"lowValue"}
+                                        ; it-bo-cfg-high         ; 20      ; {"itSharedKey":"highValue"}
+

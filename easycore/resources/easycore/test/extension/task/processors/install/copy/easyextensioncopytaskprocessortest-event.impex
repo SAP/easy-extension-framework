@@ -1,0 +1,11 @@
+INSERT_UPDATE Employee; uid[unique = true]
+                      ; test-user
+
+INSERT_UPDATE EasyEvent; code[unique = true]; repository(code)     ; extension(id, repository(code)); type(code)        ; start[dateformat = 'yyyy-MM-dd HH:mm:ss']; user(uid) ; masterNodeId; masterNodeType; startup
+                       ; T00001             ; easy-test-repository ; helloWorld:easy-test-repository      ; INSTALL_EXTENSION ; 2023-10-12 14:00:00                      ; test-user ; 0           ; local         ; false
+
+INSERT_UPDATE EasyLocalEvent; code[unique = true]; globalEvent(code); start[dateformat = 'yyyy-MM-dd HH:mm:ss']; nodeId; nodeType
+                            ; T00001-0           ; T00001           ; 2023-10-12 14:00:00                      ; 0     ; local
+
+INSERT_UPDATE EasyExtensionTask; localEvent(code)[unique = true]; type(code)[unique = true]
+                               ; T00001-0                       ; EXTENSIONCOPY

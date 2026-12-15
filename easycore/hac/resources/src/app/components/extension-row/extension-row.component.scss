@@ -1,0 +1,108 @@
+.ext-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--sapList_BorderColor);
+  background: var(--sapList_Background);
+  cursor: pointer;
+  transition: background 0.12s, border-left-color 0.12s;
+  border-left: 3px solid transparent;
+  outline: none;
+}
+
+.ext-row:hover {
+  background: var(--sapList_Hover_Background);
+  border-left-color: var(--sapSelectedColor);
+}
+
+.ext-row:focus-visible {
+  outline: 2px solid var(--sapContent_FocusColor);
+  outline-offset: -2px;
+}
+
+.ext-row:hover .ext-row-name-text {
+  color: var(--sapLinkColor);
+}
+
+.ext-row-thumbnail {
+  flex: 0 0 40px;
+}
+
+.ext-row-name {
+  flex: 0 0 160px;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow: hidden;
+}
+
+.ext-row-name-text {
+  font-weight: 600;
+  font-size: var(--sapFontSize);
+  color: var(--sapTextColor);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: 1;
+  transition: color 0.12s;
+}
+
+.ext-row-orphan-icon {
+  color: var(--sapCriticalColor);
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.ext-row-description {
+  flex: 1;
+  font-size: var(--sapFontSmallSize);
+  color: var(--sapContent_LabelColor);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ext-row-version {
+  flex: 0 0 120px;
+  font-size: var(--sapFontSmallSize);
+  color: var(--sapContent_LabelColor);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.ext-row-status {
+  flex: 0 0 160px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ext-row-status-badges {
+  display: flex;
+  align-items: center;
+}
+
+.ext-row-progress {
+  flex: 1;
+}
+
+.ext-row-chevron {
+  flex: 0 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ext-row-chevron-icon {
+  font-size: 14px;
+  color: var(--sapContent_LabelColor);
+  opacity: 0.25;
+  transition: opacity 0.12s, transform 0.12s;
+}
+
+.ext-row:hover .ext-row-chevron-icon,
+.ext-row:focus-visible .ext-row-chevron-icon {
+  opacity: 1;
+  transform: translateX(2px);
+}

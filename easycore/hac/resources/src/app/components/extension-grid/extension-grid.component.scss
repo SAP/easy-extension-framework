@@ -1,0 +1,21 @@
+.ext-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+  padding: 1rem 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 599px) {
+  .ext-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+}
+
+.ext-grid-no-data {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2rem;
+  color: var(--sapContent_LabelColor);
+}

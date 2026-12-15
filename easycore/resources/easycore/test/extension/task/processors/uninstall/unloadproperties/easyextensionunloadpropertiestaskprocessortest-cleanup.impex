@@ -1,0 +1,17 @@
+REMOVE EasyLocalEvent[batchmode = true]; itemtype(code)[unique = true]
+                                       ; EasyLocalEvent
+
+REMOVE EasyEvent[batchmode = true]; itemtype(code)[unique = true]
+                                  ; EasyLocalEvent
+
+INSERT_UPDATE Employee; uid[unique = true]
+                      ; test-user
+
+REMOVE EasyExtension[batchmode = true]; itemtype(code)[unique = true]
+                                      ; EasyExtension
+
+REMOVE EasyLocalRepository[batchmode = true]; itemtype(code)[unique = true]
+                                            ; EasyLocalRepository
+
+
+

@@ -1,0 +1,16 @@
+@import "cockpitng-globals.scss";
+
+div.yw-explorerTree .y-tree-icon {
+	@include setTreeIconGlyph("hmc_navnode_easy", "menu2");
+}
+
+
+.yw-sideNavigation {
+	.z-treerow.yw-navigationNode-level1 {
+		.z-treecell-content {
+			.yw-treeCellInner {
+				@include setSideNavigationIconGlyph("hmc_navnode_easy", "menu2");
+			}		
+		}	
+	}
+}

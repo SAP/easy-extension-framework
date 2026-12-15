@@ -1,0 +1,6 @@
+[
+  "2023-09-12T12:00:07.000+01:00 - [INFO] - Starting to process task 'SYNCHRONIZEWITHBLOBSTORAGE' for event '000020JD-1' at cluster node '1' ",
+  "2023-09-12T12:00:07.200+01:00 - [INFO] - Starting task for easy extension 'demo' of repository 'easy-test-repository'. ",
+  "2023-09-12T12:00:07.800+01:00 - [INFO] - Completed task for easy extension 'demo' of repository 'easy-test-repository'. ",
+  "2023-09-12T12:00:07.899+01:00 - [INFO] - Processed task 'SYNCHRONIZEWITHBLOBSTORAGE' for event '000020JD-1' at cluster node '1' "
+]

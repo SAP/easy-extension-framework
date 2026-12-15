@@ -1,0 +1,3 @@
+REMOVE EasyRest; name[unique = true]
+               ; it-dao-test-get
+

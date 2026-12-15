@@ -1,0 +1,56 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<div class="ext-list" [class.ext-list--hidden]="extensions.length === 0">
+
+  <!-- Header row -->
+  <div class="ext-list-header">
+    <div class="ext-list-col ext-list-col--thumb"></div>
+    <div class="ext-list-col ext-list-col--name">{{ 'extensionTable.name' | translate }}</div>
+    <div class="ext-list-col ext-list-col--desc">{{ 'extensionTable.description' | translate }}</div>
+    <div class="ext-list-col ext-list-col--version">{{ 'extensionTable.installedVersion' | translate }}</div>
+    <div class="ext-list-col ext-list-col--status">{{ 'extensionTable.status' | translate }}</div>
+    <div class="ext-list-col ext-list-col--chevron"></div>
+  </div>
+
+  <!-- Paged rows -->
+  <div class="ext-list-body">
+    @for (ext of pagedExtensions; track ext.id) {
+      <app-extension-row
+        [extension]="ext"
+        [repoCode]="repoCode"
+        [busy]="busy"
+        (action)="handleAction($event)"
+      ></app-extension-row>
+    }
+  </div>
+
+  @if (totalPages > 1) {
+    <div class="ext-list-pagination">
+      <ui5-button
+        design="Transparent"
+        [disabled]="currentPage === 0"
+        (click)="goToPage(currentPage - 1)"
+      >&#8249;</ui5-button>
+      <span>{{ currentPage + 1 }} / {{ totalPages }}</span>
+      <ui5-button
+        design="Transparent"
+        [disabled]="currentPage >= totalPages - 1"
+        (click)="goToPage(currentPage + 1)"
+      >&#8250;</ui5-button>
+    </div>
+  }
+
+</div>
+
+@if (extensions.length === 0) {
+  <div class="ext-list-empty">{{ 'common.noExtensions' | translate }}</div>
+}
