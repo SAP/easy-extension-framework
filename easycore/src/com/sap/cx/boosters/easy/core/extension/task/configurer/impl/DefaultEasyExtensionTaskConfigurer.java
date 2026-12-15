@@ -42,7 +42,7 @@ public class DefaultEasyExtensionTaskConfigurer implements EasyExtensionTaskConf
      * @return the configured task
      */
     @Override
-    public EasyExtensionTaskModel configure(EasyLocalEventModel event) throws EasyExtensionTaskConfigurationException {
+    public EasyExtensionTaskModel configure(final EasyLocalEventModel event) throws EasyExtensionTaskConfigurationException {
         if (!isEnabled()) {
             throw new EasyExtensionTaskConfigurationException("task not enabled.");
         }
@@ -74,34 +74,34 @@ public class DefaultEasyExtensionTaskConfigurer implements EasyExtensionTaskConf
         return this.createTask(event);
     }
 
-    protected EasyExtensionTaskModel createTask(EasyLocalEventModel event) {
-        EasyExtensionTaskModel task = modelService.create(EasyExtensionTaskModel.class);
+    protected EasyExtensionTaskModel createTask(final EasyLocalEventModel event) {
+        final EasyExtensionTaskModel task = modelService.create(EasyExtensionTaskModel.class);
         task.setType(taskType);
         task.setLocalEvent(event);
         return task;
     }
 
-    public void setTaskType(EasyExtensionTaskType taskType) {
+    public void setTaskType(final EasyExtensionTaskType taskType) {
         this.taskType = taskType;
     }
 
-    public void setModelService(ModelService modelService) {
+    public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
     }
 
-    public void setApplicableNodeTypes(List<String> applicableNodeTypes) {
+    public void setApplicableNodeTypes(final List<String> applicableNodeTypes) {
         this.applicableNodeTypes = applicableNodeTypes;
     }
 
-    public void setApplicableForStartup(boolean applicableForStartup) {
+    public void setApplicableForStartup(final boolean applicableForStartup) {
         this.applicableForStartup = applicableForStartup;
     }
 
-    public void setApplicableForReInstallation(boolean applicableForReInstallation) {
+    public void setApplicableForReInstallation(final boolean applicableForReInstallation) {
         this.applicableForReInstallation = applicableForReInstallation;
     }
 
-    public void setApplicableForUnInstallation(boolean applicableForUnInstallation) {
+    public void setApplicableForUnInstallation(final boolean applicableForUnInstallation) {
         this.applicableForUnInstallation = applicableForUnInstallation;
     }
 
@@ -113,15 +113,15 @@ public class DefaultEasyExtensionTaskConfigurer implements EasyExtensionTaskConf
         }
     }
 
-    public void setApplicableForInstallation(boolean applicableForInstallation) {
+    public void setApplicableForInstallation(final boolean applicableForInstallation) {
         this.applicableForInstallation = applicableForInstallation;
     }
 
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 
-    public void setApplicableForLocalRepository(boolean applicableForLocalRepository) {
+    public void setApplicableForLocalRepository(final boolean applicableForLocalRepository) {
         this.applicableForLocalRepository = applicableForLocalRepository;
     }
 }

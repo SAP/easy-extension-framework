@@ -56,9 +56,9 @@ public class DefaultEasyEventService implements EasyEventService {
      * @return the latest event for the extension
      */
     @Override
-    public EasyEventModel getLatestEventForExtension(EasyExtensionModel extension) {
+    public EasyEventModel getLatestEventForExtension(final EasyExtensionModel extension) {
         validateParameterNotNull(extension, EXTENSION_CAN_NOT_BE_NULL);
-        Collection<EasyEventModel> events = extension.getEvents();
+        final Collection<EasyEventModel> events = extension.getEvents();
         if (CollectionUtils.isEmpty(events)) {
             return null;
         } else {
@@ -73,9 +73,9 @@ public class DefaultEasyEventService implements EasyEventService {
      * @return the latest event for the repository
      */
     @Override
-    public EasyEventModel getLatestEventForRepository(EasyRepositoryModel repository) {
+    public EasyEventModel getLatestEventForRepository(final EasyRepositoryModel repository) {
         validateParameterNotNull(repository, "repository can not be null");
-        Collection<EasyEventModel> events = repository.getEvents();
+        final Collection<EasyEventModel> events = repository.getEvents();
         if (CollectionUtils.isEmpty(events)) {
             return null;
         } else {
@@ -90,15 +90,15 @@ public class DefaultEasyEventService implements EasyEventService {
      * @return the event
      */
     @Override
-    public EasyEventModel getEventForCode(String code) {
+    public EasyEventModel getEventForCode(final String code) {
         validateParameterNotNullStandardMessage(EasyEventModel.CODE, code);
-        List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, code));
+        final List<EasyEventModel> events = easyEventGenericDao.find(Map.of(EasyEventModel.CODE, code));
         validateIfSingleResult(events, EasyEventModel.class, EasyEventModel.CODE, code);
         return events.getFirst();
     }
 
     @Override
-    public EasyEventModel updateMasterNodeInfo(EasyEventModel event) {
+    public EasyEventModel updateMasterNodeInfo(final EasyEventModel event) {
         easyEventConfigurer.updateMasterNodeInfo(event);
         if (clusterService.isClusteringEnabled() && CollectionUtils.containsAny(clusterService.getClusterGroups(), event.getMasterNodeType())) {
             event.setMasterNodeId(String.valueOf(clusterService.getClusterId()));
@@ -116,7 +116,7 @@ public class DefaultEasyEventService implements EasyEventService {
      * @return the new easy event created based in the parameters
      */
     @Override
-    public EasyEventModel createEvent(EasyRepositoryModel repository, EasyEventTypeEnum type) {
+    public EasyEventModel createEvent(final EasyRepositoryModel repository, final EasyEventTypeEnum type) {
         validateParameterNotNull(repository, "repository can not be null");
         validateParameterNotNull(type, "event type can not be null");
 
@@ -131,7 +131,7 @@ public class DefaultEasyEventService implements EasyEventService {
      * @return the new easy event created based in the parameters
      */
     @Override
-    public EasyEventModel createEvent(EasyExtensionModel extension, EasyEventTypeEnum type) {
+    public EasyEventModel createEvent(final EasyExtensionModel extension, final EasyEventTypeEnum type) {
         validateParameterNotNull(extension, EXTENSION_CAN_NOT_BE_NULL);
         validateParameterNotNull(type, "event type can not be null");
         if (type == EasyEventTypeEnum.INSTALL_EXTENSION) {
@@ -142,32 +142,32 @@ public class DefaultEasyEventService implements EasyEventService {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    private void validateConfiguration(EasyExtensionModel extension) {
+    private void validateConfiguration(final EasyExtensionModel extension) {
         if (StringUtils.isNotEmpty(extension.getConfigurationSchema())) {
             if (StringUtils.isEmpty(extension.getConfiguration())) {
                 throw new IllegalArgumentException("Install configurations are required for this extension");
             } else {
                 try {
-                    JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
-                    JsonNode schemaNode = OBJECT_MAPPER.readTree(extension.getConfigurationSchema());
-                    JsonSchema schema = factory.getSchema(schemaNode);
+                    final JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
+                    final JsonNode schemaNode = OBJECT_MAPPER.readTree(extension.getConfigurationSchema());
+                    final JsonSchema schema = factory.getSchema(schemaNode);
 
-                    JsonNode configurationNode = OBJECT_MAPPER.readTree(extension.getConfiguration());
-                    Set<ValidationMessage> validationResult = schema.validate(configurationNode);
+                    final JsonNode configurationNode = OBJECT_MAPPER.readTree(extension.getConfiguration());
+                    final Set<ValidationMessage> validationResult = schema.validate(configurationNode);
 
                     if (!validationResult.isEmpty()) {
                         validationResult.stream().map(msg -> String.format("[Validation Error]: %s", msg)).forEach(LOG::error);
                         throw new IllegalArgumentException("Invalid install configuration. ");
                     }
-                } catch (IOException ex) {
-                    throw new IllegalArgumentException("Failed to parse configuration or schema JSON.", ex);
+                } catch (IOException exception) {
+                    throw new IllegalArgumentException("Failed to parse configuration or schema JSON.", exception);
                 }
             }
         }
 
     }
 
-    private EasyEventModel createStartupEvent(EasyExtensionModel extension) {
+    private EasyEventModel createStartupEvent(final EasyExtensionModel extension) {
         validateParameterNotNull(extension, EXTENSION_CAN_NOT_BE_NULL);
         return this.createEvent(extension.getRepository(), extension, EasyEventTypeEnum.REINSTALL_EXTENSION, true);
     }
@@ -179,13 +179,13 @@ public class DefaultEasyEventService implements EasyEventService {
      * @return the list of events for startup
      */
     @Override
-    public List<EasyEventModel> createStartupEvents(List<EasyExtensionModel> extensions) {
-        List<EasyEventModel> events = new ArrayList<>();
-        for (EasyExtensionModel extension : extensions) {
+    public List<EasyEventModel> createStartupEvents(final List<EasyExtensionModel> extensions) {
+        final List<EasyEventModel> events = new ArrayList<>();
+        for (final EasyExtensionModel extension : extensions) {
             try {
                 events.add(createStartupEvent(extension));
-            } catch (Exception ex) {
-                LOG.error("Failed to create startup event for extension '{}' — skipping.", extension.getId(), ex);
+            } catch (Exception exception) {
+                LOG.error("Failed to create startup event for extension '{}' — skipping.", extension.getId(), exception);
             }
         }
         return events;
@@ -199,10 +199,10 @@ public class DefaultEasyEventService implements EasyEventService {
      * @param type       type of the easy event
      * @return the new easy event created based in the parameters
      */
-    private EasyEventModel createEvent(EasyRepositoryModel repository, EasyExtensionModel extension, EasyEventTypeEnum type, boolean startup) {
-        String lockKey = repository.getCode() + ":" + (extension != null ? extension.getId() : "_repo");
-        Object lock = inFlightLocks.computeIfAbsent(lockKey, k -> new Object());
-        EasyEventModel easyEvent;
+    private EasyEventModel createEvent(final EasyRepositoryModel repository, final EasyExtensionModel extension, final EasyEventTypeEnum type, final boolean startup) {
+        final String lockKey = repository.getCode() + ":" + (extension != null ? extension.getId() : "_repo");
+        final Object lock = inFlightLocks.computeIfAbsent(lockKey, k -> new Object());
+        final EasyEventModel easyEvent;
         try {
             synchronized (lock) {
                 if (!startup) {
@@ -228,13 +228,13 @@ public class DefaultEasyEventService implements EasyEventService {
         return easyEvent;
     }
 
-    private void checkForExistingRunningEvents(EasyRepositoryModel repository, EasyExtensionModel extension) {
-        EasyEventModel latestEventForRepository = this.getLatestEventForRepository(repository);
+    private void checkForExistingRunningEvents(final EasyRepositoryModel repository, final EasyExtensionModel extension) {
+        final EasyEventModel latestEventForRepository = this.getLatestEventForRepository(repository);
         if (null != latestEventForRepository && latestEventForRepository.getStatus() == EasyEventStatusType.RUNNING) {
             throw new ItemLockedForProcessingException("An existing repository event is already running. Please try after some time.");
         }
         if (null != extension) {
-            EasyEventModel latestEventForExtension = this.getLatestEventForExtension(extension);
+            final EasyEventModel latestEventForExtension = this.getLatestEventForExtension(extension);
             if (null != latestEventForExtension && latestEventForExtension.getStatus() == EasyEventStatusType.RUNNING) {
                 throw new ItemLockedForProcessingException("An existing extension event is already running. Please try after some time.");
             }
@@ -242,13 +242,13 @@ public class DefaultEasyEventService implements EasyEventService {
     }
 
     @Override
-    public EasyEventModel getLatestEvent(String repositoryCode, String extensionId) {
-        EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+    public EasyEventModel getLatestEvent(final String repositoryCode, final String extensionId) {
+        final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
         return this.getLatestEventForExtension(extension);
     }
 
     @Override
-    public int getCompletionProgress(EasyEventModel source) {
+    public int getCompletionProgress(final EasyEventModel source) {
         if (source.getStatus() == EasyEventStatusType.SUCCESS) {
             // 1. if the event status is success then the progress is 100%
             return 100;
@@ -271,7 +271,7 @@ public class DefaultEasyEventService implements EasyEventService {
         }
     }
 
-    private int getStatusForLocalExtensionEvent(EasyLocalEventModel localEvent) {
+    private int getStatusForLocalExtensionEvent(final EasyLocalEventModel localEvent) {
         if (localEvent.getStatus() == EasyEventStatusType.SUCCESS) {
             // if local event status is success then the progress is 100%
             return 100;
@@ -284,7 +284,7 @@ public class DefaultEasyEventService implements EasyEventService {
         }
     }
 
-    private int getStatusForLocalRepositoryEvent(EasyLocalEventModel localEvent) {
+    private int getStatusForLocalRepositoryEvent(final EasyLocalEventModel localEvent) {
         if (localEvent.getStatus() == EasyEventStatusType.SUCCESS) {
             return 100;
         } else {
@@ -292,23 +292,23 @@ public class DefaultEasyEventService implements EasyEventService {
         }
     }
 
-    public void setModelService(ModelService modelService) {
+    public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
     }
 
-    public void setEasyEventConfigurer(EasyEventConfigurer easyEventConfigurer) {
+    public void setEasyEventConfigurer(final EasyEventConfigurer easyEventConfigurer) {
         this.easyEventConfigurer = easyEventConfigurer;
     }
 
-    public void setEasyEventGenericDao(GenericDao<EasyEventModel> easyEventGenericDao) {
+    public void setEasyEventGenericDao(final GenericDao<EasyEventModel> easyEventGenericDao) {
         this.easyEventGenericDao = easyEventGenericDao;
     }
 
-    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
+    public void setEasyExtensionService(final EasyExtensionService easyExtensionService) {
         this.easyExtensionService = easyExtensionService;
     }
 
-    public void setClusterService(ClusterService clusterService) {
+    public void setClusterService(final ClusterService clusterService) {
         this.clusterService = clusterService;
     }
 }

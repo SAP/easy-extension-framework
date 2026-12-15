@@ -22,7 +22,7 @@ import java.util.Set;
 
 public class EasyGroovyClassLoader extends GroovyClassLoader {
 
-    private Map<String,byte[]> byteCodeStore = new HashMap<>();
+    private final Map<String,byte[]> byteCodeStore = new HashMap<>();
 
     // Tracks the canonical classpath directories added via addClasspath/addURL.
     // Used by removeStaleClasspaths to identify which URLs belong to a given extension
@@ -32,26 +32,26 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
     private class ByteCodeStorer implements BytecodeProcessor {
 
         @Override
-        public byte[] processBytecode(String name, byte[] original) {
+        public byte[] processBytecode(final String name, final byte[] original) {
             byteCodeStore.put(toResourceName(name),original);
             return original;
         }
 
     }
 
-    public EasyGroovyClassLoader(ClassLoader loader, CompilerConfiguration config) {
+    public EasyGroovyClassLoader(final ClassLoader loader, final CompilerConfiguration config) {
         super(loader, config);
         config.setBytecodePostprocessor(new ByteCodeStorer());
     }
 
     @Override
-    public void addClasspath(String path) {
+    public void addClasspath(final String path) {
         registeredClasspaths.add(new File(path).getAbsolutePath());
         super.addClasspath(path);
     }
 
     @Override
-    public void addURL(URL url) {
+    public void addURL(final URL url) {
         if (url != null && "file".equals(url.getProtocol())) {
             registeredClasspaths.add(new File(url.getPath()).getAbsolutePath());
         }
@@ -65,9 +65,9 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
      *
      * @param extensionId the extension whose classpath entries should be removed
      */
-    public void removeClasspathsForExtension(String extensionId) {
-        String segment = File.separator + extensionId + File.separator;
-        boolean removed = registeredClasspaths.removeIf(registered -> registered.contains(segment));
+    public void removeClasspathsForExtension(final String extensionId) {
+        final String segment = File.separator + extensionId + File.separator;
+        final boolean removed = registeredClasspaths.removeIf(registered -> registered.contains(segment));
         if (removed) {
             byteCodeStore.clear();
             clearCache();
@@ -87,14 +87,14 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
      *
      * @param newPath the classpath directory that is about to be added
      */
-    public void removeStaleClasspaths(String newPath) {
-        File newFile = new File(newPath).getAbsoluteFile();
-        File parent = newFile.getParentFile();
+    public void removeStaleClasspaths(final String newPath) {
+        final File newFile = new File(newPath).getAbsoluteFile();
+        final File parent = newFile.getParentFile();
         if (parent == null) {
             return;
         }
-        boolean removed = registeredClasspaths.removeIf(registered -> {
-            File registeredFile = new File(registered).getAbsoluteFile();
+        final boolean removed = registeredClasspaths.removeIf(registered -> {
+            final File registeredFile = new File(registered).getAbsoluteFile();
             return parent.equals(registeredFile.getParentFile())
                     && !newFile.equals(registeredFile);
         });
@@ -107,23 +107,23 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
 
     private class BytecodeURLStreamHandler extends URLStreamHandler {
 
-        private byte[] byteCode;
+        private final byte[] byteCode;
 
-        public BytecodeURLStreamHandler(byte[] byteCode) {
+        public BytecodeURLStreamHandler(final byte[] byteCode) {
             this.byteCode = byteCode;
         }
 
-        protected URLConnection openConnection(final URL u) {
-            return new BytecodeURLConnection(u, byteCode);
+        protected URLConnection openConnection(final URL url) {
+            return new BytecodeURLConnection(url, byteCode);
         }
 
     }
 
     private class BytecodeURLConnection extends URLConnection {
 
-        private byte[] byteCode;
+        private final byte[] byteCode;
 
-        public BytecodeURLConnection(URL url, byte[] byteCode) {
+        public BytecodeURLConnection(final URL url, final byte[] byteCode) {
             super(url);
             this.byteCode = byteCode;
         }
@@ -144,7 +144,7 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
     }
 
     @Override
-    public InputStream getResourceAsStream(String name) {
+    public InputStream getResourceAsStream(final String name) {
         byte[] bytes;
         if ((bytes = byteCodeStore.get(name)) != null) {
             return new ByteArrayInputStream(bytes);
@@ -154,21 +154,21 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
     }
 
     @Override
-    public URL getResource(String name) {
+    public URL getResource(final String name) {
 
-        var url = super.getResource(name);
+        final var url = super.getResource(name);
 
         if (url == null) {
 
-            byte[] bytes = byteCodeStore.get(name);
+            final byte[] bytes = byteCodeStore.get(name);
             if (bytes == null) {
                 return null;
             }
 
             try {
                 return new URL(null, "file:/GroovyLoaderClassPath/" + toResourceName(name), new BytecodeURLStreamHandler(bytes));
-            } catch (MalformedURLException e) {
-                throw new EasySystemException(e.getMessage(),e);
+            } catch (final MalformedURLException exception) {
+                throw new EasySystemException(exception.getMessage(), exception);
             }
 
         }
@@ -177,7 +177,7 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
 
     }
 
-    private String toResourceName(String className) {
+    private String toResourceName(final String className) {
         return className.replace('.', '/') + ".class";
     }
 

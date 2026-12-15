@@ -12,12 +12,12 @@ public class EasyCacheConfiguration extends DefaultCacheConfiguration {
 
     private CacheRegionsHolder cacheRegionsHolder;
 
-    public EasyCacheConfiguration(CacheRegionsHolder cacheRegionsHolder, List<InvalidationFilter> invalidationFilters, List<CacheRegionResolver> resolvers) {
+    public EasyCacheConfiguration(final CacheRegionsHolder cacheRegionsHolder, final List<InvalidationFilter> invalidationFilters, final List<CacheRegionResolver> resolvers) {
         super(cacheRegionsHolder, invalidationFilters, resolvers);
         this.cacheRegionsHolder = cacheRegionsHolder;
     }
 
-    public EasyCacheConfiguration(List<CacheRegion> regions, List<InvalidationFilter> invalidationFilters, List<CacheRegionResolver> resolvers) {
+    public EasyCacheConfiguration(final List<CacheRegion> regions, final List<InvalidationFilter> invalidationFilters, final List<CacheRegionResolver> resolvers) {
         super(regions, invalidationFilters, resolvers);
     }
 

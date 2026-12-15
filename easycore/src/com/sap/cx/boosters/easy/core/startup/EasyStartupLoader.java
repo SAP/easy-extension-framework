@@ -36,13 +36,13 @@ public class EasyStartupLoader {
             return;
         }
 
-        MBeanServer mBeanServer = resolveMBeanServer();
+        final MBeanServer mBeanServer = resolveMBeanServer();
         if (mBeanServer == null) {
             return;
         }
 
-        ObjectName name = new ObjectName("Catalina", "type", "Server");
-        Server server = resolveServer(mBeanServer, name);
+        final ObjectName name = new ObjectName("Catalina", "type", "Server");
+        final Server server = resolveServer(mBeanServer, name);
         if (server == null) {
             return;
         }
@@ -62,7 +62,7 @@ public class EasyStartupLoader {
      * Returns the first available {@link MBeanServer}, or {@code null} if none is registered.
      */
     private MBeanServer resolveMBeanServer() {
-        List<MBeanServer> mBeanServers = MBeanServerFactory.findMBeanServer(null);
+        final List<MBeanServer> mBeanServers = MBeanServerFactory.findMBeanServer(null);
         if (mBeanServers.isEmpty()) {
             LOG.warn("No MBeanServer found. Skipping easy extensions reload.");
             return null;
@@ -74,8 +74,8 @@ public class EasyStartupLoader {
      * Returns the Catalina {@link Server} managed resource from the given {@link MBeanServer},
      * or {@code null} if the MBean is not present.
      */
-    private Server resolveServer(MBeanServer mBeanServer, ObjectName name) throws ReflectionException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
-        Set<ObjectName> foundObjectNames = mBeanServer.queryNames(name, null);
+    private Server resolveServer(final MBeanServer mBeanServer, final ObjectName name) throws ReflectionException, AttributeNotFoundException, InstanceNotFoundException, MBeanException {
+        final Set<ObjectName> foundObjectNames = mBeanServer.queryNames(name, null);
         if (foundObjectNames.isEmpty()) {
             LOG.warn("Catalina Server mbean is not found from Mbean Server. Skipping easy extensions reload..");
             return null;
@@ -97,7 +97,7 @@ public class EasyStartupLoader {
      * Builds and publishes an {@link EasyStartupEvent} scoped to the current tenant and cluster node.
      */
     private void publishStartupEvent() {
-        EasyStartupEvent event = new EasyStartupEvent();
+        final EasyStartupEvent event = new EasyStartupEvent();
         EventScope scope = event.getScope();
         if (scope == null) {
             scope = new EventScope();
@@ -109,23 +109,23 @@ public class EasyStartupLoader {
         this.eventSender.sendEvent(event);
     }
 
-    public void setEasyStartupLoadingStatusHolder(EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder) {
+    public void setEasyStartupLoadingStatusHolder(final EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder) {
         this.easyStartupLoadingStatusHolder = easyStartupLoadingStatusHolder;
     }
 
-    public void setEventSender(EventSender eventSender) {
+    public void setEventSender(final EventSender eventSender) {
         this.eventSender = eventSender;
     }
 
-    public void setTenantService(TenantService tenantService) {
+    public void setTenantService(final TenantService tenantService) {
         this.tenantService = tenantService;
     }
 
-    public void setClusterService(ClusterService clusterService) {
+    public void setClusterService(final ClusterService clusterService) {
         this.clusterService = clusterService;
     }
 
-    public void setActivateMasterTenant(boolean activateMasterTenant) {
+    public void setActivateMasterTenant(final boolean activateMasterTenant) {
         this.activateMasterTenant = activateMasterTenant;
     }
 }

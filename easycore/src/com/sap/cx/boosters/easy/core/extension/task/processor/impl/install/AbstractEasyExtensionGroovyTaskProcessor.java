@@ -32,26 +32,26 @@ public abstract class AbstractEasyExtensionGroovyTaskProcessor extends AbstractE
      * @param startup       whether this is a startup reinstall event
      * @return the groovy src extension path
      */
-    protected String getGroovySrcExtensionPath(EasyExtensionModel easyExtension, EasyEventTypeEnum eventType, boolean startup) {
+    protected String getGroovySrcExtensionPath(final EasyExtensionModel easyExtension, final EasyEventTypeEnum eventType, final boolean startup) {
 
-        String groovySrcExtensionPath;
+        final String baseExtensionPath;
 
         if (eventType == EasyEventTypeEnum.REINSTALL_EXTENSION && startup) {
             // Startup reinstall: the copy step was skipped, so files are already in the installed (live) slot.
-            groovySrcExtensionPath = getEasyHelper().getInstallationDirectory(easyExtension);
+            baseExtensionPath = getEasyHelper().getInstallationDirectory(easyExtension);
         } else {
             // Fresh install or non-startup reinstall: CopyTaskProcessor has just written files to the
             // inactive (available) slot — read from there, not from the still-live old slot.
-            groovySrcExtensionPath = getEasyHelper().getAvailableVersionDirectory(easyExtension);
+            baseExtensionPath = getEasyHelper().getAvailableVersionDirectory(easyExtension);
         }
 
-        final String gMainPath = Optional.ofNullable(easyExtension.getGroovyMainPath()).orElse(DEFAULT_GROOVY_MAIN_SRC);
+        final String groovyMainPath = Optional.ofNullable(easyExtension.getGroovyMainPath()).orElse(DEFAULT_GROOVY_MAIN_SRC);
 
-        if (StringUtils.isNotBlank(gMainPath)) {
-            groovySrcExtensionPath = Paths.get(groovySrcExtensionPath, gMainPath).toString();
+        if (StringUtils.isNotBlank(groovyMainPath)) {
+            return Paths.get(baseExtensionPath, groovyMainPath).toString();
         }
 
-        return groovySrcExtensionPath;
+        return baseExtensionPath;
 
     }
 
@@ -61,7 +61,7 @@ public abstract class AbstractEasyExtensionGroovyTaskProcessor extends AbstractE
      *
      * @param extensionId the extension id whose cache entries should be removed
      */
-    public void evictCacheForExtension(String extensionId) {
+    public void evictCacheForExtension(final String extensionId) {
         groovyScriptEngineCache.keySet().removeIf(key -> key.startsWith(extensionId + "-"));
     }
 

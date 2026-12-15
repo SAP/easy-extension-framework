@@ -29,7 +29,7 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
      * @param event the easy event
      */
     @Override
-    public void configure(EasyEventModel event) {
+    public void configure(final EasyEventModel event) {
         validateParameterNotNull(event, "event can not be null");
         validateParameterNotNull(event.getType(), "event type can not be null");
         validateParameterNotNull(event.getRepository(), "event must belong to an easy repository.");
@@ -38,8 +38,8 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
         updateMasterNodeInfo(event);
 
         if (clusterService.isClusteringEnabled()) {
-            var pingHandler = PingBroadcastHandler.getInstance();
-            var nodes = pingHandler.getNodes();
+            final var pingHandler = PingBroadcastHandler.getInstance();
+            final var nodes = pingHandler.getNodes();
             event.setClusterSizeOnEventCreation(CollectionUtils.size(nodes));
         }
 
@@ -51,7 +51,7 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
     }
 
     @Override
-    public void updateMasterNodeInfo(EasyEventModel event) {
+    public void updateMasterNodeInfo(final EasyEventModel event) {
         if (clusterService.isClusteringEnabled()) {
             event.setMasterNodeType(masterNodeGroup);
         } else {
@@ -60,7 +60,7 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
         }
     }
 
-    private void populateRevisionAndVersionForEvent(EasyEventModel easyEvent) {
+    private void populateRevisionAndVersionForEvent(final EasyEventModel easyEvent) {
         if (easyEvent.getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION || easyEvent.getType() == EasyEventTypeEnum.REINSTALL_EXTENSION) {
             easyEvent.setRepositoryRevision(easyEvent.getExtension().getRevision().get(ExtensionVersionType.INSTALLED));
             easyEvent.setExtensionVersion(easyEvent.getExtension().getVersion().get(ExtensionVersionType.INSTALLED));
@@ -70,19 +70,19 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
         }
     }
 
-    public void setClusterService(ClusterService clusterService) {
+    public void setClusterService(final ClusterService clusterService) {
         this.clusterService = clusterService;
     }
 
-    public void setUserService(UserService userService) {
+    public void setUserService(final UserService userService) {
         this.userService = userService;
     }
 
-    public void setEasyEventIdGenerator(KeyGenerator easyEventIdGenerator) {
+    public void setEasyEventIdGenerator(final KeyGenerator easyEventIdGenerator) {
         this.easyEventIdGenerator = easyEventIdGenerator;
     }
 
-    public void setMasterNodeGroup(String masterNodeGroup) {
+    public void setMasterNodeGroup(final String masterNodeGroup) {
         this.masterNodeGroup = masterNodeGroup;
     }
 }

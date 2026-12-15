@@ -120,8 +120,8 @@ public class DefaultEasyLoginService implements EasyLoginService {
                 effectiveClaims.putIfAbsent("uid", username);
                 jwt = generateEasyJwt(effectiveClaims);
             }
-        } catch (final EJBPasswordEncoderNotFoundException e) {
-            LOG.error("Unknown password encoder", e);
+        } catch (final EJBPasswordEncoderNotFoundException exception) {
+            LOG.error("Unknown password encoder", exception);
         }
 
         return jwt;

@@ -22,7 +22,7 @@ public class EasyExtensionRemoveInterceptor implements RemoveInterceptor<EasyExt
     private ConfigurationService configurationService;
 
     @Override
-    public void onRemove(EasyExtensionModel extension, InterceptorContext interceptorContext) throws InterceptorException {
+    public void onRemove(final EasyExtensionModel extension, final InterceptorContext interceptorContext) throws InterceptorException {
         if (extension.getRepository() instanceof EasySystemGitRepositoryModel && isSystemLockingEnabled()) {
             throw new EasySystemItemLockedInterceptorException(String.format(
                     "System extension '%s' cannot be removed while system item locking is enabled.", extension.getId()));
@@ -34,7 +34,7 @@ public class EasyExtensionRemoveInterceptor implements RemoveInterceptor<EasyExt
                 .getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true);
     }
 
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 }

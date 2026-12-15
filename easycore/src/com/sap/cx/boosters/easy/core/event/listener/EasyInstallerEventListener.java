@@ -58,7 +58,7 @@ public class EasyInstallerEventListener extends AbstractEventListener<EasyInstal
         EasyEventModel easyEvent = easyEventService.getEventForCode(event.getEventId());
         easyEvent = easyEventService.updateMasterNodeInfo(easyEvent);
 
-        EasyLocalEventModel localEvent = easyLocalEventService.createEvent(easyEvent);
+        final EasyLocalEventModel localEvent = easyLocalEventService.createEvent(easyEvent);
         try {
             LOG.info("Processing local event '{}' on current node.", localEvent.getCode());
             easyLocalEventProcessor.process(localEvent);
@@ -76,7 +76,7 @@ public class EasyInstallerEventListener extends AbstractEventListener<EasyInstal
         LOG.info("Processed installer event '{}' ", event.getEventId());
     }
 
-    private void logError(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, Throwable exception) {
+    private void logError(final EasyLocalEventModel localEvent, final EasyExtensionTaskType taskType, final Throwable exception) {
         if (null != localEvent.getCode()) {
             easyLogger.logStart(localEvent, taskType);
             easyLogger.logError(localEvent, taskType, exception);
@@ -84,23 +84,23 @@ public class EasyInstallerEventListener extends AbstractEventListener<EasyInstal
         }
     }
 
-    public void setEasyLogger(EasyLogger easyLogger) {
+    public void setEasyLogger(final EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
     }
 
-    public void setEasyLocalEventService(EasyLocalEventService easyLocalEventService) {
+    public void setEasyLocalEventService(final EasyLocalEventService easyLocalEventService) {
         this.easyLocalEventService = easyLocalEventService;
     }
 
-    public void setEasyLocalEventProcessor(EasyLocalEventProcessor easyLocalEventProcessor) {
+    public void setEasyLocalEventProcessor(final EasyLocalEventProcessor easyLocalEventProcessor) {
         this.easyLocalEventProcessor = easyLocalEventProcessor;
     }
 
-    public void setEasyEventService(EasyEventService easyEventService) {
+    public void setEasyEventService(final EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
     }
 
-    public void setEasyEventProcessor(EasyEventProcessor easyEventProcessor) {
+    public void setEasyEventProcessor(final EasyEventProcessor easyEventProcessor) {
         this.easyEventProcessor = easyEventProcessor;
     }
 }

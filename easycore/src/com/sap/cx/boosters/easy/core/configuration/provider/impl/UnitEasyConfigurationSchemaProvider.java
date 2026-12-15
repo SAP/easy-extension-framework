@@ -14,12 +14,12 @@ public class UnitEasyConfigurationSchemaProvider implements EasyConfigurationSch
 
     @Override
     public Map<String, String> getVariables() {
-        Map<String, String> variables = new HashMap<>();
+        final Map<String, String> variables = new HashMap<>();
 
-        Set<UnitModel> units = unitService.getAllUnits();
+        final Set<UnitModel> units = unitService.getAllUnits();
 
-        StringBuilder unitCodes = new StringBuilder();
-        StringBuilder unitNames = new StringBuilder();
+        final StringBuilder unitCodes = new StringBuilder();
+        final StringBuilder unitNames = new StringBuilder();
 
         units.forEach(unit -> {
             if (!unitCodes.isEmpty()) {
@@ -37,7 +37,7 @@ public class UnitEasyConfigurationSchemaProvider implements EasyConfigurationSch
         return variables;
     }
 
-    public void setUnitService(UnitService unitService) {
+    public void setUnitService(final UnitService unitService) {
         this.unitService = unitService;
     }
 }

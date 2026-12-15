@@ -17,7 +17,7 @@ public class EasyRepositoryChecksumHashAttributeHandler implements DynamicAttrib
     private EasyRepositoryService easyRepositoryService;
 
     @Override
-    public String get(EasyRepositoryModel model) {
+    public String get(final EasyRepositoryModel model) {
         if (BooleanUtils.isTrue(model.getValidated())) {
             return easyRepositoryService.getRepositoryProvider(model.getItemtype()).calculateRepositoryHash(model);
         }
@@ -25,11 +25,11 @@ public class EasyRepositoryChecksumHashAttributeHandler implements DynamicAttrib
     }
 
     @Override
-    public void set(EasyRepositoryModel model, String value) {
+    public void set(final EasyRepositoryModel model, final String value) {
         throw new UnsupportedOperationException("Checksum hash is not writable ...");
     }
 
-    public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
+    public void setEasyRepositoryService(final EasyRepositoryService easyRepositoryService) {
         this.easyRepositoryService = easyRepositoryService;
     }
 }

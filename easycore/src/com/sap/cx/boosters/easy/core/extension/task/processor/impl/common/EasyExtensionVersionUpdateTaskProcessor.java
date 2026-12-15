@@ -42,9 +42,9 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
      * The instance of {@link ModelService}
      */
     @Override
-    protected void processTask(EasyExtensionTaskModel task) {
-        EasyExtensionModel extension = getExtension(task);
-        EasyRepositoryModel repository = getRepository(task);
+    protected void processTask(final EasyExtensionTaskModel task) {
+        final EasyExtensionModel extension = getExtension(task);
+        final EasyRepositoryModel repository = getRepository(task);
         LOG.info("Executing version update task for easy extension '{}' and repository '{}'", extension.getId(),
                 repository.getCode());
         if (getEventType(task) == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
@@ -62,7 +62,7 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
             // Resolve the target (available) phase BEFORE mutating the revision map. Once the AVAILABLE revision
             // is copied into INSTALLED, getPhase() would see both revisions as equal and return the current
             // (old) phase instead of the flipped one, causing currentPhase to point at the wrong flip/flop folder.
-            String targetPhase = getEasyHelper().getPhase(extension, ExtensionVersionType.AVAILABLE);
+            final String targetPhase = getEasyHelper().getPhase(extension, ExtensionVersionType.AVAILABLE);
             extension.setVersion(copyAvailableToInstalled(extension.getVersion()));
             extension.setEasyVersion(copyAvailableToInstalled(extension.getEasyVersion()));
             extension.setRevision(copyAvailableToInstalled(extension.getRevision()));
@@ -85,22 +85,22 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
      * Copies the AVAILABLE entry into the INSTALLED entry and returns a new mutable EnumMap.
      * Never mutates the original map (which may be an unmodifiable view from the model).
      */
-    private <V> Map<ExtensionVersionType, V> copyAvailableToInstalled(Map<ExtensionVersionType, V> map) {
+    private <V> Map<ExtensionVersionType, V> copyAvailableToInstalled(final Map<ExtensionVersionType, V> map) {
         if (map == null) {
             return null;
         }
-        Map<ExtensionVersionType, V> mutable = new EnumMap<>(map);
+        final Map<ExtensionVersionType, V> mutable = new EnumMap<>(map);
         mutable.put(ExtensionVersionType.INSTALLED, mutable.get(ExtensionVersionType.AVAILABLE));
         return mutable;
     }
 
-    private void updateLastInstalledRevision(EasyExtensionModel extension) {
+    private void updateLastInstalledRevision(final EasyExtensionModel extension) {
         if (MapUtils.isNotEmpty(extension.getRevision()) && extension.getRevision().containsKey(ExtensionVersionType.INSTALLED)) {
             extension.setLastInstalledRevision(extension.getRevision().get(ExtensionVersionType.INSTALLED));
         }
     }
 
-    public void setGroovyTaskProcessors(List<AbstractEasyExtensionGroovyTaskProcessor> groovyTaskProcessors) {
+    public void setGroovyTaskProcessors(final List<AbstractEasyExtensionGroovyTaskProcessor> groovyTaskProcessors) {
         this.groovyTaskProcessors = groovyTaskProcessors != null ? groovyTaskProcessors : Collections.emptyList();
     }
 

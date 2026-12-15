@@ -17,10 +17,10 @@ public class DefaultEasyExtensionDao extends DefaultGenericDao<EasyExtensionMode
 
     @Override
     public Integer getMaxPriority() {
-        FlexibleSearchQuery query = new FlexibleSearchQuery("SELECT MAX({" + EasyExtensionModel.PRIORITY + "}) FROM {" + EasyExtensionModel._TYPECODE + "}");
+        final FlexibleSearchQuery query = new FlexibleSearchQuery("SELECT MAX({" + EasyExtensionModel.PRIORITY + "}) FROM {" + EasyExtensionModel._TYPECODE + "}");
         query.setResultClassList(List.of(Integer.class));
-        SearchResult<Integer> result = getFlexibleSearchService().search(query);
-        Integer maxPriority = result.getResult().stream().filter(Objects::nonNull).findAny().orElse(-1);
+        final SearchResult<Integer> result = getFlexibleSearchService().search(query);
+        final Integer maxPriority = result.getResult().stream().filter(Objects::nonNull).findAny().orElse(-1);
 
         if (maxPriority < 0) {
             return 0;

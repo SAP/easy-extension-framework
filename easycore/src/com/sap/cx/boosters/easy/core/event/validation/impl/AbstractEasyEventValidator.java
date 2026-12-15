@@ -13,7 +13,7 @@ public abstract class AbstractEasyEventValidator implements EasyEventValidator {
     protected EasyCoreHelper easyCoreHelper;
 
     @Override
-    public void validate(EasyEventModel easyEvent) {
+    public void validate(final EasyEventModel easyEvent) {
         validateParameterNotNull(easyEvent, "easy event can not be null");
         if (easyCoreHelper.easyEnabled()) {
             this.validateEvent(easyEvent);
@@ -22,9 +22,9 @@ public abstract class AbstractEasyEventValidator implements EasyEventValidator {
         }
     }
 
-    protected abstract void validateEvent(EasyEventModel easyEvent);
+    protected abstract void validateEvent(final EasyEventModel easyEvent);
 
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+    public void setEasyCoreHelper(final EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
 }

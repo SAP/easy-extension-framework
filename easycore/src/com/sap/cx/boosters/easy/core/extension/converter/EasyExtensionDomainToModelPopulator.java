@@ -79,7 +79,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         setHash(prototype);
     }
 
-    private void setHash(EasyExtensionModel prototype) {
+    private void setHash(final EasyExtensionModel prototype) {
         if (null == prototype.getHash() || prototype.getHash().isEmpty()) {
             prototype.setHash(new EnumMap<>(ExtensionVersionType.class));
         } else {
@@ -88,7 +88,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         prototype.getHash().put(ExtensionVersionType.AVAILABLE, easyCoreHelper.getHashForDirectory(easyCoreHelper.getRepositoryDirectory(prototype)));
     }
 
-    private void setVersion(EasyExtension source, EasyExtensionModel prototype) {
+    private void setVersion(final EasyExtension source, final EasyExtensionModel prototype) {
         if (null != source.getVersion()) {
             if (null == prototype.getVersion() || prototype.getVersion().isEmpty()) {
                 prototype.setVersion(new EnumMap<>(ExtensionVersionType.class));
@@ -103,7 +103,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
     }
 
-    private void setEasyVersion(EasyExtension source, EasyExtensionModel prototype) {
+    private void setEasyVersion(final EasyExtension source, final EasyExtensionModel prototype) {
 
         if (null != source.getEasyVersion()) {
             if (null == prototype.getEasyVersion() || prototype.getEasyVersion().isEmpty()) {
@@ -119,7 +119,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
     }
 
-    private void setRevision(EasyExtension source, EasyExtensionModel prototype) {
+    private void setRevision(final EasyExtension source, final EasyExtensionModel prototype) {
 
         if (null != source.getRevision()) {
             if (null == prototype.getRevision() || prototype.getRevision().isEmpty()) {
@@ -135,7 +135,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
     }
 
-    private void setRequires(EasyExtension source, EasyExtensionModel prototype) {
+    private void setRequires(final EasyExtension source, final EasyExtensionModel prototype) {
         if (null != source.getRequires()) {
             prototype.setRequires(new EnumMap<>(ExtensionDependencyType.class));
             source.getRequires().forEach((key, value) -> prototype.getRequires().put(ExtensionDependencyType.valueOf(key.toUpperCase()), value));
@@ -147,8 +147,8 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
           final ObjectWriter ow = new ObjectMapper().writerWithDefaultPrettyPrinter();
           try {
          	 prototype.setConfigurationSchema(ow.writeValueAsString(source.getConfigurationSchema()));
-          } catch (final JsonProcessingException e){
-         	 LOG.error("Couldn't convert install configuration into json '{}'", source.getId(), e);
+          } catch (final JsonProcessingException exception){
+         	 LOG.error("Couldn't convert install configuration into json '{}'", source.getId(), exception);
           }
    	 }
     }
@@ -158,17 +158,17 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             final ObjectWriter ow = new ObjectMapper().writerWithDefaultPrettyPrinter();
             try {
                 prototype.setConfiguration(ow.writeValueAsString(source.getConfiguration()));
-            } catch (final JsonProcessingException e) {
-                LOG.error("Couldn't convert install configuration into json '{}'", source.getId(), e);
+            } catch (final JsonProcessingException exception) {
+                LOG.error("Couldn't convert install configuration into json '{}'", source.getId(), exception);
             }
         }
     }
 
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+    public void setEasyCoreHelper(final EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
 
-    public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
+    public void setRepositoryGenericDao(final GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }
 }

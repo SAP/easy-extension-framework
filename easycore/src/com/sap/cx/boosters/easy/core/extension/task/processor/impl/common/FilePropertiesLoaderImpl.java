@@ -17,13 +17,13 @@ import java.util.Properties;
 public class FilePropertiesLoaderImpl implements FilePropertiesLoader {
 
     @Override
-    public Properties loadProperties(File resource) {
-        try (var reader = new FileInputStream(resource)) {
+    public Properties loadProperties(final File resource) {
+        try (final var reader = new FileInputStream(resource)) {
             final var props = new Properties();
             props.load(reader);
             return props;
-        } catch (final IOException e) {
-            throw new EasyExtensionTaskProcessingException("Can not load properties from " + resource.getAbsolutePath(), e);
+        } catch (final IOException exception) {
+            throw new EasyExtensionTaskProcessingException("Can not load properties from " + resource.getAbsolutePath(), exception);
         }
     }
 }

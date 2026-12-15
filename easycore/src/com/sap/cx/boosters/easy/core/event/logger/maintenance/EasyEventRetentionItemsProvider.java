@@ -43,7 +43,7 @@ public class EasyEventRetentionItemsProvider extends AbstractCleanupItemsProvide
     private List<ItemToCleanup> itemsToRetention = null;
     private int currentIndex = 0;
 
-    public EasyEventRetentionItemsProvider(EasyEventRetentionRuleModel retentionRule) {
+    public EasyEventRetentionItemsProvider(final EasyEventRetentionRuleModel retentionRule) {
         this.retentionRule = retentionRule;
     }
 
@@ -71,9 +71,9 @@ public class EasyEventRetentionItemsProvider extends AbstractCleanupItemsProvide
     }
 
     private void addItemsToRetentionForExtensions() {
-        List<EasyExtensionModel> extensions = flexibleSearchService.<EasyExtensionModel>search(EXTENSION_FROM_EVENTS_QUERY).getResult();
+        final List<EasyExtensionModel> extensions = flexibleSearchService.<EasyExtensionModel>search(EXTENSION_FROM_EVENTS_QUERY).getResult();
         if (CollectionUtils.isNotEmpty(extensions)) {
-            for (EasyExtensionModel extension : extensions) {
+            for (final EasyExtensionModel extension : extensions) {
                 final FlexibleSearchQuery searchQuery = new FlexibleSearchQuery(EXTENSION_EASY_EVENTS_QUERY);
                 searchQuery.setResultClassList(Arrays.asList(PK.class, ComposedTypeModel.class));
                 searchQuery.addQueryParameter(EasyEventModel.EXTENSION, extension);
@@ -83,9 +83,9 @@ public class EasyEventRetentionItemsProvider extends AbstractCleanupItemsProvide
     }
 
     private void addItemsToRetentionForRepositories() {
-        List<EasyRepositoryModel> repositories = flexibleSearchService.<EasyRepositoryModel>search(REPOSITORY_FROM_EVENTS_QUERY).getResult();
+        final List<EasyRepositoryModel> repositories = flexibleSearchService.<EasyRepositoryModel>search(REPOSITORY_FROM_EVENTS_QUERY).getResult();
         if (CollectionUtils.isNotEmpty(repositories)) {
-            for (EasyRepositoryModel repository : repositories) {
+            for (final EasyRepositoryModel repository : repositories) {
                 final FlexibleSearchQuery searchQuery = new FlexibleSearchQuery(REPOSITORY_EASY_EVENTS_QUERY);
                 searchQuery.setResultClassList(Arrays.asList(PK.class, ComposedTypeModel.class));
                 searchQuery.addQueryParameter(EasyEventModel.REPOSITORY, repository);
@@ -94,7 +94,7 @@ public class EasyEventRetentionItemsProvider extends AbstractCleanupItemsProvide
         }
     }
 
-    private void addItemsToCleanups(FlexibleSearchQuery searchQuery) {
+    private void addItemsToCleanups(final FlexibleSearchQuery searchQuery) {
         final SearchResult<List<Object>> queryResult = flexibleSearchService.search(searchQuery);
         final List<List<Object>> resultList = queryResult.getResult();
         if (CollectionUtils.isNotEmpty(resultList) && resultList.size() > retentionRule.getItemsToRetain()) {

@@ -44,7 +44,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
      * @param event the easy event to process
      */
     @Override
-    public void process(EasyEventModel event) {
+    public void process(final EasyEventModel event) {
         validateParameterNotNull(event, "event can not be null");
         if (clusterService.isClusteringEnabled()) {
             this.scheduleForClusterProcessing(event);
@@ -62,7 +62,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
     public void processSynchronously(EasyEventModel event) {
         validateParameterNotNull(event, "event can not be null");
         event = easyEventService.updateMasterNodeInfo(event);
-        EasyLocalEventModel localEvent = easyLocalEventService.createEvent(event);
+        final EasyLocalEventModel localEvent = easyLocalEventService.createEvent(event);
         boolean processingSucceeded = false;
         try {
             easyLocalEventProcessor.process(localEvent);
@@ -79,7 +79,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
         }
     }
 
-    private void logError(EasyLocalEventModel localEvent, EasyExtensionTaskType taskType, Throwable exception) {
+    private void logError(final EasyLocalEventModel localEvent, final EasyExtensionTaskType taskType, final Throwable exception) {
         if (null != localEvent.getCode()) {
             easyLogger.logStart(localEvent, taskType);
             easyLogger.logError(localEvent, taskType, exception);
@@ -94,7 +94,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
      * @param event the easy event to process
      */
     @Override
-    public void scheduleForClusterProcessing(EasyEventModel event) {
+    public void scheduleForClusterProcessing(final EasyEventModel event) {
         LOG.debug("Scheduling event '{}' to process in cluster.", event.getCode());
         easyEventTaskScheduler.schedule(event);
         LOG.debug("Scheduled event '{}' to process in cluster.", event.getCode());
@@ -107,9 +107,9 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
      * @param event the easy event to process
      */
     @Override
-    public void publishLocally(EasyEventModel event) {
+    public void publishLocally(final EasyEventModel event) {
         LOG.debug("Processing event '{}' to process locally in asynchronous mode.", event.getCode());
-        EasyExtensionEvent easyExtensionEvent = this.createEasyExtensionEvent(event.getCode(), true);
+        final EasyExtensionEvent easyExtensionEvent = this.createEasyExtensionEvent(event.getCode(), true);
         eventService.publishEvent(easyExtensionEvent);
         LOG.debug("Event '{}' submitted to process locally in asynchronous mode.", event.getCode());
     }
@@ -120,45 +120,45 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
      * @param easyEvent the easy event to process
      */
     @Override
-    public void publishOnRemainingNodes(EasyEventModel easyEvent) {
+    public void publishOnRemainingNodes(final EasyEventModel easyEvent) {
         LOG.info("Publishing event '{}' to process on remaining nodes.", easyEvent.getCode());
-        EasyExtensionEvent easyExtensionEvent = this.createEasyExtensionEvent(easyEvent.getCode(), false);
+        final EasyExtensionEvent easyExtensionEvent = this.createEasyExtensionEvent(easyEvent.getCode(), false);
         eventService.publishEvent(easyExtensionEvent);
         LOG.info("Published event '{}' to process on remaining nodes.", easyEvent.getCode());
     }
 
-    protected EasyExtensionEvent createEasyExtensionEvent(String eventId, boolean forLocalProcessing) {
-        EasyExtensionEvent easyExtensionEvent = new EasyExtensionEvent();
+    protected EasyExtensionEvent createEasyExtensionEvent(final String eventId, final boolean forLocalProcessing) {
+        final EasyExtensionEvent easyExtensionEvent = new EasyExtensionEvent();
         easyExtensionEvent.setEventId(eventId);
         easyExtensionEvent.setLocalNodeOnly(forLocalProcessing);
         return easyExtensionEvent;
     }
 
-    public void setClusterService(ClusterService clusterService) {
+    public void setClusterService(final ClusterService clusterService) {
         this.clusterService = clusterService;
     }
 
-    public void setEventService(EventService eventService) {
+    public void setEventService(final EventService eventService) {
         this.eventService = eventService;
     }
 
-    public void setEasyEventTaskScheduler(EasyEventTaskScheduler easyEventTaskScheduler) {
+    public void setEasyEventTaskScheduler(final EasyEventTaskScheduler easyEventTaskScheduler) {
         this.easyEventTaskScheduler = easyEventTaskScheduler;
     }
 
-    public void setEasyLocalEventProcessor(EasyLocalEventProcessor easyLocalEventProcessor) {
+    public void setEasyLocalEventProcessor(final EasyLocalEventProcessor easyLocalEventProcessor) {
         this.easyLocalEventProcessor = easyLocalEventProcessor;
     }
 
-    public void setEasyLocalEventService(EasyLocalEventService easyLocalEventService) {
+    public void setEasyLocalEventService(final EasyLocalEventService easyLocalEventService) {
         this.easyLocalEventService = easyLocalEventService;
     }
 
-    public void setEasyLogger(EasyLogger easyLogger) {
+    public void setEasyLogger(final EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
     }
 
-    public void setEasyEventService(EasyEventService easyEventService) {
+    public void setEasyEventService(final EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
     }
 }

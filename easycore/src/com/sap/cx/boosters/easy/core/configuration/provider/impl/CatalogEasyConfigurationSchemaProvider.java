@@ -17,10 +17,10 @@ public class CatalogEasyConfigurationSchemaProvider implements EasyConfiguration
     @Override
     public Map<String, String> getVariables() {
 
-        Collection<CatalogModel> catalogs = catalogService.getAllCatalogsOfType(CatalogModel.class);
+        final Collection<CatalogModel> catalogs = catalogService.getAllCatalogsOfType(CatalogModel.class);
 
-        StringBuilder catalogIds = new StringBuilder();
-        StringBuilder catalogNames = new StringBuilder();
+        final StringBuilder catalogIds = new StringBuilder();
+        final StringBuilder catalogNames = new StringBuilder();
 
         this.filterCatalogs(catalogs).forEach(catalog -> {
             if (!catalogIds.isEmpty()) {
@@ -35,8 +35,8 @@ public class CatalogEasyConfigurationSchemaProvider implements EasyConfiguration
         return this.getCatalogVariables(catalogIds.toString(), catalogNames.toString());
     }
 
-    protected Map<String, String> getCatalogVariables(String catalogIds, String catalogNames) {
-        Map<String, String> variables = new HashMap<>();
+    protected Map<String, String> getCatalogVariables(final String catalogIds, final String catalogNames) {
+        final Map<String, String> variables = new HashMap<>();
 
         variables.put("catalogIds", catalogIds);
         variables.put("catalogNames", catalogNames);
@@ -44,11 +44,11 @@ public class CatalogEasyConfigurationSchemaProvider implements EasyConfiguration
         return variables;
     }
 
-    protected Collection<CatalogModel> filterCatalogs(Collection<CatalogModel> catalogs) {
+    protected Collection<CatalogModel> filterCatalogs(final Collection<CatalogModel> catalogs) {
         return catalogs.stream().filter(catalog -> !(catalog instanceof ClassificationSystemModel) && !(catalog instanceof ContentCatalogModel)).toList();
     }
 
-    public void setCatalogService(CatalogService catalogService) {
+    public void setCatalogService(final CatalogService catalogService) {
         this.catalogService = catalogService;
     }
 }

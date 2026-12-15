@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easy.core.registry.impl;
 
+import com.sap.cx.boosters.easy.core.annotations.Model;
 import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import de.hybris.platform.core.Registry;
 import groovy.lang.GroovyClassLoader;
@@ -33,10 +34,10 @@ public class DefaultEasyClassesRegistry implements EasyClassesRegistry {
     public void init() {
 
         final CompilerConfiguration compilerConfig = new CompilerConfiguration();
-        var importCustomizer = new ImportCustomizer();
+        final var importCustomizer = new ImportCustomizer();
         importCustomizer.addStaticStars(DSL_STATIC_IMPORT);
         compilerConfig.addCompilationCustomizers(importCustomizer);
-        compilerConfig.addCompilationCustomizers(new ASTTransformationCustomizer(com.sap.cx.boosters.easy.core.annotations.Model.class));
+        compilerConfig.addCompilationCustomizers(new ASTTransformationCustomizer(Model.class));
         final EasyGroovyClassLoader groovyClassLoader = new EasyGroovyClassLoader(Registry.class.getClassLoader(), compilerConfig);
         this.classLoader = groovyClassLoader;
 

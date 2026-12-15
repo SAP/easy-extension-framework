@@ -72,24 +72,24 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     private ModelService modelService;
 
     @Override
-    public EasyExtension getExtensionByRepositoryCodeAndExtensionId(String repoCode, String extensionId) {
+    public EasyExtension getExtensionByRepositoryCodeAndExtensionId(final String repoCode, final String extensionId) {
         validateParameterNotNullStandardMessage(REPO_CODE, repoCode);
         validateParameterNotNullStandardMessage(EXTENSION_ID, extensionId);
         return extensionModelToEntityConverter.convert(this.getExtensionForRepositoryCodeAndExtensionId(repoCode, extensionId));
     }
 
     @Override
-    public EasyExtensionModel getExtensionForRepositoryCodeAndExtensionId(String repoCode, String extensionId) {
+    public EasyExtensionModel getExtensionForRepositoryCodeAndExtensionId(final String repoCode, final String extensionId) {
         validateParameterNotNullStandardMessage(REPO_CODE, repoCode);
         validateParameterNotNullStandardMessage(EXTENSION_ID, extensionId);
         LOG.debug("Retrieving easy extension by repository code '{}' and extension id '{}' ", repoCode, extensionId);
-        List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, repoCode));
+        final List<EasyRepositoryModel> repositories = repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, repoCode));
         ServicesUtil.validateIfSingleResult(repositories, String.format("No repository found with code '%s'",
                 repoCode), String.format("Multiple repositories found with code '%s'", repoCode));
-        Map<String, Object> parameters = new HashMap<>();
+        final Map<String, Object> parameters = new HashMap<>();
         parameters.put(EasyExtensionModel.REPOSITORY, repositories.getFirst());
         parameters.put(EasyExtensionModel.ID, extensionId);
-        List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(parameters);
+        final List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(parameters);
         ServicesUtil.validateIfSingleResult(extensions, String.format("No easy extension found with id '%s' in " +
                 "repository '%s'", extensionId, repoCode), String.format("Multiple extensions found with code" +
                 "'%s' in repository '%s'", extensionId, repoCode));
@@ -101,7 +101,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
     public List<EasyExtensionModel> getInstalledExtensions() {
         LOG.debug("Retrieving installed easy extension.");
 
-        List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(Map.of(EasyExtensionModel.INSTALLED,
+        final List<EasyExtensionModel> extensions = easyExtensionGenericDao.find(Map.of(EasyExtensionModel.INSTALLED,
                 Boolean.TRUE), SortParameters.singletonAscending(EasyExtensionModel.PRIORITY));
         LOG.debug("Found '{}' installed easy extension.", CollectionUtils.isEmpty(extensions) ? 0 : extensions.size());
 
@@ -121,33 +121,33 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      * @param extensions the installed extensions already sorted ascending by priority
      * @return the extensions ordered so that dependencies precede their dependents
      */
-    protected List<EasyExtensionModel> sortByEasyDependencies(List<EasyExtensionModel> extensions) {
+    protected List<EasyExtensionModel> sortByEasyDependencies(final List<EasyExtensionModel> extensions) {
         if (CollectionUtils.size(extensions) < 2) {
             return extensions;
         }
 
         // Index the installed extensions by their full "groupId:id" key and by their plain "id" so that
         // dependencies declared in either form can be resolved.
-        Map<String, EasyExtensionModel> byFullKey = new LinkedHashMap<>();
-        Map<String, EasyExtensionModel> byId = new LinkedHashMap<>();
-        for (EasyExtensionModel extension : extensions) {
+        final Map<String, EasyExtensionModel> byFullKey = new LinkedHashMap<>();
+        final Map<String, EasyExtensionModel> byId = new LinkedHashMap<>();
+        for (final EasyExtensionModel extension : extensions) {
             byFullKey.put(fullKey(extension), extension);
             byId.putIfAbsent(extension.getId(), extension);
         }
 
-        List<EasyExtensionModel> ordered = new ArrayList<>(extensions.size());
-        Set<String> visited = new HashSet<>();
-        Set<String> visiting = new HashSet<>();
-        for (EasyExtensionModel extension : extensions) {
+        final List<EasyExtensionModel> ordered = new ArrayList<>(extensions.size());
+        final Set<String> visited = new HashSet<>();
+        final Set<String> visiting = new HashSet<>();
+        for (final EasyExtensionModel extension : extensions) {
             visitEasyDependencies(extension, byFullKey, byId, visited, visiting, ordered);
         }
         return ordered;
     }
 
-    private void visitEasyDependencies(EasyExtensionModel extension, Map<String, EasyExtensionModel> byFullKey,
-            Map<String, EasyExtensionModel> byId, Set<String> visited, Set<String> visiting,
-            List<EasyExtensionModel> ordered) {
-        String key = fullKey(extension);
+    private void visitEasyDependencies(final EasyExtensionModel extension, final Map<String, EasyExtensionModel> byFullKey,
+            final Map<String, EasyExtensionModel> byId, final Set<String> visited, final Set<String> visiting,
+            final List<EasyExtensionModel> ordered) {
+        final String key = fullKey(extension);
         if (visited.contains(key)) {
             return;
         }
@@ -158,10 +158,10 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
             return;
         }
 
-        Map<ExtensionDependencyType, Set<String>> requires = extension.getRequires();
+        final Map<ExtensionDependencyType, Set<String>> requires = extension.getRequires();
         if (MapUtils.isNotEmpty(requires) && CollectionUtils.isNotEmpty(requires.get(ExtensionDependencyType.EASY))) {
-            for (String requiredExtension : requires.get(ExtensionDependencyType.EASY)) {
-                EasyExtensionModel dependency = resolveDependency(requiredExtension, byFullKey, byId);
+            for (final String requiredExtension : requires.get(ExtensionDependencyType.EASY)) {
+                final EasyExtensionModel dependency = resolveDependency(requiredExtension, byFullKey, byId);
                 if (dependency != null) {
                     visitEasyDependencies(dependency, byFullKey, byId, visited, visiting, ordered);
                 } else {
@@ -176,8 +176,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         }
     }
 
-    private EasyExtensionModel resolveDependency(String requiredExtension, Map<String, EasyExtensionModel> byFullKey,
-            Map<String, EasyExtensionModel> byId) {
+    private EasyExtensionModel resolveDependency(final String requiredExtension, final Map<String, EasyExtensionModel> byFullKey,
+            final Map<String, EasyExtensionModel> byId) {
         if (requiredExtension == null) {
             return null;
         }
@@ -187,17 +187,17 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         return byId.get(requiredExtension);
     }
 
-    private String fullKey(EasyExtensionModel extension) {
+    private String fullKey(final EasyExtensionModel extension) {
         return extension.getGroupId() + ":" + extension.getId();
     }
 
     @Override
-    public void saveExtensionConfiguration(EasyExtensionModel extension, Map<String, Object> configuration) throws EasyCoreException {
+    public void saveExtensionConfiguration(final EasyExtensionModel extension, final Map<String, Object> configuration) throws EasyCoreException {
         if (configuration != null) {
-            String jsonConfiguration;
+            final String jsonConfiguration;
             try {
                 jsonConfiguration = OBJECT_MAPPER.writeValueAsString(configuration);
-            } catch (JsonProcessingException e) {
+            } catch (JsonProcessingException exception) {
                 throw new EasyCoreException("Invalid JSON configuration");
             }
 
@@ -212,7 +212,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      *
      * @param easyExtensionGenericDao the easy extension generic dao
      */
-    public void setEasyExtensionGenericDao(EasyExtensionDao easyExtensionGenericDao) {
+    public void setEasyExtensionGenericDao(final EasyExtensionDao easyExtensionGenericDao) {
         this.easyExtensionGenericDao = easyExtensionGenericDao;
     }
 
@@ -221,7 +221,7 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      *
      * @param extensionModelToEntityConverter the extension model to entity converter
      */
-    public void setExtensionModelToEntityConverter(Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter) {
+    public void setExtensionModelToEntityConverter(final Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter) {
         this.extensionModelToEntityConverter = extensionModelToEntityConverter;
     }
 
@@ -230,11 +230,11 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      *
      * @param repositoryGenericDao the repository generic dao
      */
-    public void setRepositoryGenericDao(GenericDao<EasyRepositoryModel> repositoryGenericDao) {
+    public void setRepositoryGenericDao(final GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
     }
 
-    public void setModelService(ModelService modelService) {
+    public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
     }
 

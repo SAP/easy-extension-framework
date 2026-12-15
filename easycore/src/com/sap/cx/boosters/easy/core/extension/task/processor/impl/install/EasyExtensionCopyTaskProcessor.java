@@ -32,16 +32,16 @@ public class EasyExtensionCopyTaskProcessor extends AbstractEasyExtensionTaskPro
     static final String SLOT_READY_SENTINEL = ".slot-ready";
 
     @Override
-    protected void processTask(EasyExtensionTaskModel task) {
-        EasyExtensionModel extension = getExtension(task);
-        EasyRepositoryModel repository = getRepository(task);
+    protected void processTask(final EasyExtensionTaskModel task) {
+        final EasyExtensionModel extension = getExtension(task);
+        final EasyRepositoryModel repository = getRepository(task);
         LOG.info("Executing extension copy task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing extension copy task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
         // Startup reinstall events reload beans/scripts from files already on disk — there is no
         // source repository directory to copy from, so the copy step is intentionally skipped.
         if (Boolean.TRUE.equals(task.getLocalEvent().getGlobalEvent().getStartup())) {
-            String targetDir = getEasyHelper().getInstallationDirectory(extension);
-            File sentinelFile = new File(targetDir, SLOT_READY_SENTINEL);
+            final String targetDir = getEasyHelper().getInstallationDirectory(extension);
+            final File sentinelFile = new File(targetDir, SLOT_READY_SENTINEL);
             if (!sentinelFile.exists()) {
                 // Sentinel absent: either a legacy install (pre-sentinel) or a partially written slot.
                 // Log a warning so operators can detect corruption, but allow the reload to proceed
@@ -54,14 +54,28 @@ public class EasyExtensionCopyTaskProcessor extends AbstractEasyExtensionTaskPro
             return;
         }
         try {
-            File sourceDirectory = Path.of(getEasyHelper().getRepositoryDirectory(extension)).toFile();
+            final File sourceDirectory = Path.of(getEasyHelper().getRepositoryDirectory(extension)).toFile();
             if (!sourceDirectory.exists()) {
                 throw new EasySystemException("easy extension is not available in repository directory.");
             }
-            File targetDirectory = Path.of(getEasyHelper().getAvailableVersionDirectory(extension)).toFile();
+            final File targetDirectory = Path.of(getEasyHelper().getAvailableVersionDirectory(extension)).toFile();
+            // When currentPhase is null (legacy/partially-migrated) and the available slot already exists,
+            // a prior install failed mid-way. Delete the stale slot here — once, before the copy — so the
+            // new install starts clean. This guard runs only in CopyTask, not on every getAvailableVersionDirectory
+            // call, so subsequent pipeline tasks do not accidentally delete the freshly-written slot.
+            if (extension.getCurrentPhase() == null && targetDirectory.exists()) {
+                LOG.warn("Extension '{}': currentPhase is null but target slot '{}' already exists — possible incomplete prior install. Deleting stale slot before overwrite.",
+                        extension.getId(), targetDirectory.getAbsolutePath());
+                try {
+                    FileUtils.deleteDirectory(targetDirectory);
+                } catch (IOException exception) {
+                    LOG.error("Extension '{}': failed to delete stale slot '{}' — proceeding, but content may be corrupted.",
+                            extension.getId(), targetDirectory.getAbsolutePath(), exception);
+                }
+            }
             // Copy to a sibling temp directory first so the old slot is never destroyed before the
             // new content is confirmed complete. Only then swap temp into place atomically.
-            File tempDirectory = new File(targetDirectory.getParent(), targetDirectory.getName() + ".tmp");
+            final File tempDirectory = new File(targetDirectory.getParent(), targetDirectory.getName() + ".tmp");
             if (tempDirectory.exists()) {
                 FileUtils.deleteDirectory(tempDirectory);
             }
@@ -73,7 +87,7 @@ public class EasyExtensionCopyTaskProcessor extends AbstractEasyExtensionTaskPro
             FileUtils.copyDirectory(sourceDirectory, tempDirectory, true);
             // Write sentinel into the temp directory before the atomic move so it is present
             // from the moment the slot becomes visible.
-            File sentinel = new File(tempDirectory, SLOT_READY_SENTINEL);
+            final File sentinel = new File(tempDirectory, SLOT_READY_SENTINEL);
             if (!sentinel.createNewFile()) {
                 throw new EasySystemException("Could not write slot-ready sentinel file for easy extension copy.");
             }
@@ -85,7 +99,7 @@ public class EasyExtensionCopyTaskProcessor extends AbstractEasyExtensionTaskPro
             }
             try {
                 Files.move(tempDirectory.toPath(), targetDirectory.toPath(), StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException ex) {
+            } catch (AtomicMoveNotSupportedException exception) {
                 // Cross-filesystem fallback: target is already deleted above, so a plain move suffices.
                 Files.move(tempDirectory.toPath(), targetDirectory.toPath());
             }

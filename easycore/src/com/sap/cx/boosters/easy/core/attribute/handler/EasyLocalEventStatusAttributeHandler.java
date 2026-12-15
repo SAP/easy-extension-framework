@@ -21,11 +21,11 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
     private static final Logger LOG = LoggerFactory.getLogger(EasyLocalEventStatusAttributeHandler.class);
 
     @Override
-    public EasyEventStatusType get(EasyLocalEventModel event) {
+    public EasyEventStatusType get(final EasyLocalEventModel event) {
         if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
             return this.getEventStatusForRepositoryEvent(event);
         } else {
-            EasyEventStatusType status = this.getEventStatusForExtensionEvent(event);
+            final EasyEventStatusType status = this.getEventStatusForExtensionEvent(event);
             if (status == EasyEventStatusType.RUNNING && null != event.getLogs()) {
                 return this.getEventStatusForRepositoryEvent(event);
             }
@@ -34,15 +34,15 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
     }
 
 
-    private EasyEventStatusType getEventStatusForRepositoryEvent(EasyLocalEventModel event) {
-        String logs = event.getLogs();
+    private EasyEventStatusType getEventStatusForRepositoryEvent(final EasyLocalEventModel event) {
+        final String logs = event.getLogs();
         if (null != logs) {
             try {
-                ObjectMapper mapper = new ObjectMapper();
-                Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs = mapper.readValue(logs, mapper.getTypeFactory()
+                final ObjectMapper mapper = new ObjectMapper();
+                final Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs = mapper.readValue(logs, mapper.getTypeFactory()
                         .constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
                 if (MapUtils.isNotEmpty(eventLogs)) {
-                    List<EasyEventStatusType> statuses = eventLogs.values().stream().filter(Objects::nonNull)
+                    final List<EasyEventStatusType> statuses = eventLogs.values().stream().filter(Objects::nonNull)
                             .map(EasyTaskLogData::getStatus).map(EasyEventStatusType::valueOf).toList();
                     return getConsolidatedStatus(statuses);
                 }
@@ -54,7 +54,7 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
         return EasyEventStatusType.RUNNING;
     }
 
-    private EasyEventStatusType getConsolidatedStatus(List<EasyEventStatusType> statuses) {
+    private EasyEventStatusType getConsolidatedStatus(final List<EasyEventStatusType> statuses) {
         if (statuses.stream().anyMatch(status -> status == EasyEventStatusType.RUNNING)) {
             return EasyEventStatusType.RUNNING;
         }
@@ -71,8 +71,8 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
         return EasyEventStatusType.RUNNING;
     }
 
-    private EasyEventStatusType getEventStatusForExtensionEvent(EasyLocalEventModel event) {
-        Collection<EasyExtensionTaskModel> tasks = event.getTasks();
+    private EasyEventStatusType getEventStatusForExtensionEvent(final EasyLocalEventModel event) {
+        final Collection<EasyExtensionTaskModel> tasks = event.getTasks();
         if (CollectionUtils.isNotEmpty(tasks)) {
             return getConsolidatedStatus(tasks.stream().map(EasyExtensionTaskModel::getStatus).toList());
         } else {
@@ -81,7 +81,7 @@ public class EasyLocalEventStatusAttributeHandler implements DynamicAttributeHan
     }
 
     @Override
-    public void set(EasyLocalEventModel model, EasyEventStatusType easyEventStatusType) {
+    public void set(final EasyLocalEventModel model, final EasyEventStatusType easyEventStatusType) {
         throw new UnsupportedOperationException("Status is a read only attribute");
     }
 

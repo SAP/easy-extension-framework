@@ -41,9 +41,9 @@ public class EasyExtensionImpExImportTaskProcessor extends AbstractEasyExtension
     private String impexUnInstallDirectory;
 
     @Override
-    public void processTask(EasyExtensionTaskModel task) {
-        EasyExtensionModel extension = getExtension(task);
-        EasyRepositoryModel repository = getRepository(task);
+    public void processTask(final EasyExtensionTaskModel task) {
+        final EasyExtensionModel extension = getExtension(task);
+        final EasyRepositoryModel repository = getRepository(task);
 
         LOG.info("Executing impex import task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing impEx import task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
@@ -63,8 +63,8 @@ public class EasyExtensionImpExImportTaskProcessor extends AbstractEasyExtension
      *
      * @param task the easy extension task
      */
-    private void importImpExFolder(EasyExtensionTaskModel task) {
-        EasyExtensionModel extension = getExtension(task);
+    private void importImpExFolder(final EasyExtensionTaskModel task) {
+        final EasyExtensionModel extension = getExtension(task);
         final String groovyResourcePath = getGroovyResourcePath(task);
         final String impExDir = getImpExDirectory(task);
         if (groovyResourcePath == null) {
@@ -91,7 +91,7 @@ public class EasyExtensionImpExImportTaskProcessor extends AbstractEasyExtension
      *
      * @param easyImportService the easy import service
      */
-    public void setEasyImportService(EasyImportService easyImportService) {
+    public void setEasyImportService(final EasyImportService easyImportService) {
         this.easyImportService = easyImportService;
     }
 
@@ -100,7 +100,7 @@ public class EasyExtensionImpExImportTaskProcessor extends AbstractEasyExtension
      *
      * @return the imp ex directory
      */
-    public String getImpExDirectory(EasyExtensionTaskModel task) {
+    public String getImpExDirectory(final EasyExtensionTaskModel task) {
         if (getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION) {
             return impexInstallDirectory;
         }
@@ -110,11 +110,11 @@ public class EasyExtensionImpExImportTaskProcessor extends AbstractEasyExtension
         throw new UnsupportedOperationException("Impex import is not support for this event type.");
     }
 
-    public void setImpexInstallDirectory(String impexInstallDirectory) {
+    public void setImpexInstallDirectory(final String impexInstallDirectory) {
         this.impexInstallDirectory = impexInstallDirectory;
     }
 
-    public void setImpexUnInstallDirectory(String impexUnInstallDirectory) {
+    public void setImpexUnInstallDirectory(final String impexUnInstallDirectory) {
         this.impexUnInstallDirectory = impexUnInstallDirectory;
     }
 }

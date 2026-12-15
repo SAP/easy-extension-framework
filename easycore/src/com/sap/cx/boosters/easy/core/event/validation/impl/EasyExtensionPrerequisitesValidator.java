@@ -24,7 +24,7 @@ public class EasyExtensionPrerequisitesValidator extends EasyRepositoryCheckoutS
     private GenericDao<EasyExtensionModel> easyExtensionGenericDao;
 
     @Override
-    protected void validateEvent(EasyEventModel easyEvent) {
+    protected void validateEvent(final EasyEventModel easyEvent) {
         super.validateEvent(easyEvent);
         if (EasyEventTypeEnum.INSTALL_EXTENSION == easyEvent.getType()) {
             LOG.debug("Validating easy extension compatibility for event '{}'", easyEvent.getCode());
@@ -34,26 +34,26 @@ public class EasyExtensionPrerequisitesValidator extends EasyRepositoryCheckoutS
             LOG.debug("Validated easy extension compatibility for event '{}'", easyEvent.getCode());
 
             LOG.debug("Validating easy extension installation prerequisites for event '{}'", easyEvent.getCode());
-            EasyExtensionModel extension = easyEvent.getExtension();
-            this.validateEasyExtensionsDependencies(extension);
-            this.validateCommerceExtensionsDependencies(extension);
-            this.validateInstallConfigurations(extension);
+            final EasyExtensionModel installExtension = easyEvent.getExtension();
+            this.validateEasyExtensionsDependencies(installExtension);
+            this.validateCommerceExtensionsDependencies(installExtension);
+            this.validateInstallConfigurations(installExtension);
             LOG.debug("Validated easy extension installation prerequisites for event '{}'", easyEvent.getCode());
         } else if (EasyEventTypeEnum.UNINSTALL_EXTENSION == easyEvent.getType()) {
             LOG.debug("Validating easy extension uninstallation prerequisites for event '{}'", easyEvent.getCode());
-            EasyExtensionModel extension = easyEvent.getExtension();
+            final EasyExtensionModel extension = easyEvent.getExtension();
             this.validateDependentsInstallation(extension);
             LOG.debug("Validated easy extension uninstallation prerequisites for event '{}'", easyEvent.getCode());
         }
     }
 
-    private void validateInstallConfigurations(EasyExtensionModel extension) {
+    private void validateInstallConfigurations(final EasyExtensionModel extension) {
         if (StringUtils.isNotEmpty(extension.getConfigurationSchema()) && StringUtils.isEmpty(extension.getConfiguration())) {
             throw new ValidationException("This extension expects install configurations. Can't install it. Please configure the install configurations before installing it.");
         }
     }
 
-    private void validateDependentsInstallation(EasyExtensionModel extension) {
+    private void validateDependentsInstallation(final EasyExtensionModel extension) {
         if (this.easyExtensionGenericDao.find(Map.of(EasyExtensionModel.INSTALLED, Boolean.TRUE)).stream().map(EasyExtensionModel::getRequires).filter(MapUtils::isNotEmpty)
                 .filter(requires -> requires.containsKey(ExtensionDependencyType.EASY)).map(requires -> requires.get(ExtensionDependencyType.EASY))
                 .anyMatch(dependencies -> dependencies.contains(String.format("%s:%s", extension.getGroupId(), extension.getId())))) {
@@ -61,11 +61,11 @@ public class EasyExtensionPrerequisitesValidator extends EasyRepositoryCheckoutS
         }
     }
 
-    private void validateEasyExtensionsDependencies(EasyExtensionModel extension) {
+    private void validateEasyExtensionsDependencies(final EasyExtensionModel extension) {
         if (MapUtils.isNotEmpty(extension.getRequires()) && extension.getRequires().containsKey(ExtensionDependencyType.EASY)) {
-            for (String requiredExtension : extension.getRequires().get(ExtensionDependencyType.EASY)) {
-                Map<String, Object> params = getParameters(requiredExtension);
-                List<EasyExtensionModel> models = this.easyExtensionGenericDao.find(params);
+            for (final String requiredExtension : extension.getRequires().get(ExtensionDependencyType.EASY)) {
+                final Map<String, Object> params = getParameters(requiredExtension);
+                final List<EasyExtensionModel> models = this.easyExtensionGenericDao.find(params);
                 if (CollectionUtils.isEmpty(models)) {
                     throw new ValidationException("Required Easy extension '" + params.get(EasyExtensionModel.GROUPID) + ":" + params.get(EasyExtensionModel.ID) + "' in not installed. Please install dependency first.");
                 }
@@ -73,10 +73,10 @@ public class EasyExtensionPrerequisitesValidator extends EasyRepositoryCheckoutS
         }
     }
 
-    private void validateCommerceExtensionsDependencies(EasyExtensionModel extension) {
+    private void validateCommerceExtensionsDependencies(final EasyExtensionModel extension) {
         if (MapUtils.isNotEmpty(extension.getRequires()) && extension.getRequires().containsKey(ExtensionDependencyType.COMMERCE)) {
-            List<String> deployedCommerceExtensions = Registry.getCurrentTenant().getTenantSpecificExtensionNames();
-            for (String extName : extension.getRequires().get(ExtensionDependencyType.COMMERCE)) {
+            final List<String> deployedCommerceExtensions = Registry.getCurrentTenant().getTenantSpecificExtensionNames();
+            for (final String extName : extension.getRequires().get(ExtensionDependencyType.COMMERCE)) {
                 if (!deployedCommerceExtensions.contains(extName)) {
                     throw new ValidationException("Required Commerce extension '" + extName + "' not deployed. Please redeploy with required commerce extension first.");
                 }
@@ -84,15 +84,15 @@ public class EasyExtensionPrerequisitesValidator extends EasyRepositoryCheckoutS
         }
     }
 
-    protected Map<String, Object> getParameters(String requiredExtension) {
-        Map<String, Object> params = new HashMap<>();
+    protected Map<String, Object> getParameters(final String requiredExtension) {
+        final Map<String, Object> params = new HashMap<>();
         if (requiredExtension.contains(":")) {
-            String[] parts = requiredExtension.split(":", -1);
-            if (parts.length < 2 || StringUtils.isEmpty(parts[0]) || StringUtils.isEmpty(parts[1])) {
+            final String[] extensionParts = requiredExtension.split(":", -1);
+            if (extensionParts.length < 2 || StringUtils.isEmpty(extensionParts[0]) || StringUtils.isEmpty(extensionParts[1])) {
                 throw new ValidationException("Malformed dependency identifier '" + requiredExtension + "'. Expected format: 'groupId:extensionId'.");
             }
-            params.put(EasyExtensionModel.GROUPID, parts[0]);
-            params.put(EasyExtensionModel.ID, parts[1]);
+            params.put(EasyExtensionModel.GROUPID, extensionParts[0]);
+            params.put(EasyExtensionModel.ID, extensionParts[1]);
             params.put(EasyExtensionModel.INSTALLED, Boolean.TRUE);
         } else {
             params.put(EasyExtensionModel.ID, requiredExtension);
@@ -100,7 +100,7 @@ public class EasyExtensionPrerequisitesValidator extends EasyRepositoryCheckoutS
         return params;
     }
 
-    public void setEasyExtensionGenericDao(GenericDao<EasyExtensionModel> easyExtensionGenericDao) {
+    public void setEasyExtensionGenericDao(final GenericDao<EasyExtensionModel> easyExtensionGenericDao) {
         this.easyExtensionGenericDao = easyExtensionGenericDao;
     }
 }

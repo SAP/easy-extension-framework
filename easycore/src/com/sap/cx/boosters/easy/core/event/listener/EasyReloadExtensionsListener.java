@@ -12,6 +12,8 @@ import de.hybris.platform.servicelayer.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+
 public class EasyReloadExtensionsListener extends AbstractEventListener<EasyStartupEvent> {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyReloadExtensionsListener.class);
@@ -32,34 +34,34 @@ public class EasyReloadExtensionsListener extends AbstractEventListener<EasyStar
     private UserService userService;
 
     @Override
-    protected void onEvent(EasyStartupEvent easyStartupEvent) {
+    protected void onEvent(final EasyStartupEvent easyStartupEvent) {
         LOG.info("Reloading installed easy extensions on startup.");
-        var originalUser = userService.getCurrentUser();
+        final var originalUser = userService.getCurrentUser();
         userService.setCurrentUser(userService.getAdminUser());
         try {
             if (easyConfigurationHelper.isAzureBlobMediaStorageStrategyUsed()) {
                 try {
                     easyCloudStorageSynchronizer.synchronizeFromBlobStorage(easyConfigurationHelper.getInstalledBaseEasyDirectory());
-                } catch (Exception ex) {
-                    LOG.error("Startup blob sync failed — aborting extension reload to avoid running on stale or empty local files.", ex);
+                } catch (Exception exception) {
+                    LOG.error("Startup blob sync failed — aborting extension reload to avoid running on stale or empty local files.", exception);
                     return;
                 }
             }
             // Snapshot taken here: any extension installed concurrently between this fetch and
             // createStartupEvents will not receive a startup REINSTALL event and will not be reloaded.
-            var installedExtensions = easyExtensionService.getInstalledExtensions();
+            final var installedExtensions = easyExtensionService.getInstalledExtensions();
             LOG.info("Startup reload snapshot: {} installed extension(s) found. Extensions installed concurrently after this point will NOT be reloaded on this startup.", installedExtensions.size());
             // Filter out extensions whose on-disk directory is missing (e.g. blob sync incomplete or partial install).
-            var reloadableExtensions = installedExtensions.stream().filter(ext -> {
+            final var reloadableExtensions = installedExtensions.stream().filter(ext -> {
                 try {
-                    String dir = easyCoreHelper.getInstallationDirectory(ext);
-                    if (!new java.io.File(dir).exists()) {
+                    final String dir = easyCoreHelper.getInstallationDirectory(ext);
+                    if (!new File(dir).exists()) {
                         LOG.warn("Skipping startup reload of extension '{}': installation directory '{}' does not exist on disk.", ext.getId(), dir);
                         return false;
                     }
                     return true;
-                } catch (Exception ex) {
-                    LOG.warn("Skipping startup reload of extension '{}': could not resolve installation directory.", ext.getId(), ex);
+                } catch (Exception exception) {
+                    LOG.warn("Skipping startup reload of extension '{}': could not resolve installation directory.", ext.getId(), exception);
                     return false;
                 }
             }).toList();
@@ -67,9 +69,9 @@ public class EasyReloadExtensionsListener extends AbstractEventListener<EasyStar
             easyEventService.createStartupEvents(reloadableExtensions).forEach(event -> {
                 try {
                     easyEventProcessor.processSynchronously(event);
-                } catch (Exception ex) {
+                } catch (Exception exception) {
                     LOG.error("Failed to reload extension '{}' on startup — continuing with remaining extensions.",
-                            event.getExtension() != null ? event.getExtension().getId() : event.getCode(), ex);
+                            event.getExtension() != null ? event.getExtension().getId() : event.getCode(), exception);
                 }
             });
             LOG.info("Installed easy extensions reload complete on startup.");
@@ -78,31 +80,31 @@ public class EasyReloadExtensionsListener extends AbstractEventListener<EasyStar
         }
     }
 
-    public void setUserService(UserService userService) {
+    public void setUserService(final UserService userService) {
         this.userService = userService;
     }
 
-    public void setEasyCloudStorageSynchronizer(CloudStorageSynchronizer easyCloudStorageSynchronizer) {
+    public void setEasyCloudStorageSynchronizer(final CloudStorageSynchronizer easyCloudStorageSynchronizer) {
         this.easyCloudStorageSynchronizer = easyCloudStorageSynchronizer;
     }
 
-    public void setEasyExtensionService(EasyExtensionService easyExtensionService) {
+    public void setEasyExtensionService(final EasyExtensionService easyExtensionService) {
         this.easyExtensionService = easyExtensionService;
     }
 
-    public void setEasyEventProcessor(EasyEventProcessor easyEventProcessor) {
+    public void setEasyEventProcessor(final EasyEventProcessor easyEventProcessor) {
         this.easyEventProcessor = easyEventProcessor;
     }
 
-    public void setEasyEventService(EasyEventService easyEventService) {
+    public void setEasyEventService(final EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
     }
 
-    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
+    public void setEasyConfigurationHelper(final EasyConfigurationHelper easyConfigurationHelper) {
         this.easyConfigurationHelper = easyConfigurationHelper;
     }
 
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+    public void setEasyCoreHelper(final EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
 }

@@ -16,15 +16,15 @@ public class EasyExtensionPriorityUpdateTaskProcessor extends AbstractEasyExtens
     private EasyExtensionDao easyExtensionGenericDao;
 
     @Override
-    protected void processTask(EasyExtensionTaskModel task) {
+    protected void processTask(final EasyExtensionTaskModel task) {
         if (task.getLocalEvent().getGlobalEvent().getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
-            EasyExtensionModel extension = getExtension(task);
+            final EasyExtensionModel extension = getExtension(task);
             if (BooleanUtils.isFalse(extension.getInstalled())) {
                 LOG.info("Executing priority update. Existing priority: {}", extension.getPriority());
                 if (extension.getPriority() == null || extension.getPriority() == 0) {
                     extension.setPriority(100);
                 } else {
-                    int maxPriority = easyExtensionGenericDao.getMaxPriority();
+                    final int maxPriority = easyExtensionGenericDao.getMaxPriority();
                     extension.setPriority(maxPriority + 100);
                 }
                 getModelService().save(extension);
@@ -38,7 +38,7 @@ public class EasyExtensionPriorityUpdateTaskProcessor extends AbstractEasyExtens
 
     }
 
-    public void setEasyExtensionGenericDao(EasyExtensionDao easyExtensionGenericDao) {
+    public void setEasyExtensionGenericDao(final EasyExtensionDao easyExtensionGenericDao) {
         this.easyExtensionGenericDao = easyExtensionGenericDao;
     }
 

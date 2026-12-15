@@ -25,7 +25,7 @@ public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepos
     private Converter<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainConverter;
 
     @Override
-    public void populate(EasyRepositoryModel model, EasyRepository domain) throws ConversionException {
+    public void populate(final EasyRepositoryModel model, final EasyRepository domain) throws ConversionException {
         domain.setCode(model.getCode());
         domain.setName(model.getName());
         domain.setLocation(model.getLocation());
@@ -43,7 +43,7 @@ public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepos
      *
      * @param easyExtensionModelToDomainConverter the easy extension model to domain converter
      */
-    public void setEasyExtensionModelToDomainConverter(Converter<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainConverter) {
+    public void setEasyExtensionModelToDomainConverter(final Converter<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainConverter) {
         this.easyExtensionModelToDomainConverter = easyExtensionModelToDomainConverter;
     }
 }

@@ -31,12 +31,12 @@ public class DefaultEasyExtensionTaskScheduler implements EasyExtensionTaskSched
      * @param event the local event
      */
     @Override
-    public void schedule(EasyLocalEventModel event) {
-        List<EasyExtensionTaskModel> tasks = new LinkedList<>();
+    public void schedule(final EasyLocalEventModel event) {
+        final List<EasyExtensionTaskModel> tasks = new LinkedList<>();
 
-        for (EasyExtensionTaskConfigurer configurer : getConfigurers(event)) {
+        for (final EasyExtensionTaskConfigurer configurer : getConfigurers(event)) {
             try {
-                EasyExtensionTaskModel task = configurer.configure(event);
+                final EasyExtensionTaskModel task = configurer.configure(event);
                 if (!Strings.CS.equals(event.getNodeType(), event.getGlobalEvent().getMasterNodeType()) && task.getType() == EasyExtensionTaskType.SYNCHRONIZEWITHBLOBSTORAGE) {
                     // Synchronize from blob storage is the first task on non-primary nodes
                     tasks.addFirst(task);
@@ -51,8 +51,8 @@ public class DefaultEasyExtensionTaskScheduler implements EasyExtensionTaskSched
         modelService.save(event);
     }
 
-    private List<EasyExtensionTaskConfigurer> getConfigurers(EasyLocalEventModel event) {
-        List<EasyExtensionTaskConfigurer> configurers;
+    private List<EasyExtensionTaskConfigurer> getConfigurers(final EasyLocalEventModel event) {
+        final List<EasyExtensionTaskConfigurer> configurers;
         if (event.getGlobalEvent().getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
             configurers = easyExtensionInstallationTaskConfigurers;
         } else if (event.getGlobalEvent().getType() == EasyEventTypeEnum.REINSTALL_EXTENSION) {
@@ -66,19 +66,19 @@ public class DefaultEasyExtensionTaskScheduler implements EasyExtensionTaskSched
     }
 
 
-    public void setModelService(ModelService modelService) {
+    public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
     }
 
-    public void setEasyExtensionInstallationTaskConfigurers(List<EasyExtensionTaskConfigurer> easyExtensionInstallationTaskConfigurers) {
+    public void setEasyExtensionInstallationTaskConfigurers(final List<EasyExtensionTaskConfigurer> easyExtensionInstallationTaskConfigurers) {
         this.easyExtensionInstallationTaskConfigurers = easyExtensionInstallationTaskConfigurers;
     }
 
-    public void setEasyExtensionReInstallationTaskConfigurers(List<EasyExtensionTaskConfigurer> easyExtensionReInstallationTaskConfigurers) {
+    public void setEasyExtensionReInstallationTaskConfigurers(final List<EasyExtensionTaskConfigurer> easyExtensionReInstallationTaskConfigurers) {
         this.easyExtensionReInstallationTaskConfigurers = easyExtensionReInstallationTaskConfigurers;
     }
 
-    public void setEasyExtensionUnInstallationTaskConfigurers(List<EasyExtensionTaskConfigurer> easyExtensionUnInstallationTaskConfigurers) {
+    public void setEasyExtensionUnInstallationTaskConfigurers(final List<EasyExtensionTaskConfigurer> easyExtensionUnInstallationTaskConfigurers) {
         this.easyExtensionUnInstallationTaskConfigurers = easyExtensionUnInstallationTaskConfigurers;
     }
 }

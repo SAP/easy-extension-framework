@@ -15,7 +15,7 @@ public class EasyExtensionCacheTaskProcessor extends AbstractEasyExtensionTaskPr
     private List<CacheRegion> cacheRegions = List.of();
 
     @Override
-    public void processTask(EasyExtensionTaskModel task) {
+    public void processTask(final EasyExtensionTaskModel task) {
         LOG.info("Executing cache clear task for easy extension '{}' – clearing {} cache region(s).",
                 getExtension(task).getId(), cacheRegions.size());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(),
@@ -26,7 +26,7 @@ public class EasyExtensionCacheTaskProcessor extends AbstractEasyExtensionTaskPr
                 String.format("Cache cleared successfully for extension '%s'.", getExtension(task).getId()));
     }
 
-    public void setCacheRegions(List<CacheRegion> cacheRegions) {
+    public void setCacheRegions(final List<CacheRegion> cacheRegions) {
         this.cacheRegions = cacheRegions;
     }
 }

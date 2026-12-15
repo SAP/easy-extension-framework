@@ -28,13 +28,13 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
     private ConfigurationService configurationService;
 
     @Override
-    public void synchronizeToBlobStorage(File source) {
-        var containerClient = getContainerClient();
+    public void synchronizeToBlobStorage(final File source) {
+        final var containerClient = getContainerClient();
         uploadDirectory(containerClient, source.getAbsolutePath(), source.getAbsolutePath());
     }
 
-    private static void uploadDirectory(BlobContainerClient containerClient, String directory, String baseDirectory) {
-        String prefix = Paths.get(baseDirectory).toAbsolutePath().normalize().relativize(
+    private static void uploadDirectory(final BlobContainerClient containerClient, final String directory, final String baseDirectory) {
+        final String prefix = Paths.get(baseDirectory).toAbsolutePath().normalize().relativize(
                 Paths.get(directory).toAbsolutePath().normalize()
         ).toString().replace(File.separatorChar, '/');
 
@@ -47,11 +47,11 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
             backupDir = Files.createTempDirectory("easy-blob-backup-");
 
             // Step 1: Download existing blobs to temp directory
-            for (BlobItem blobItem : containerClient.listBlobsByHierarchy(prefix)) {
+            for (final BlobItem blobItem : containerClient.listBlobsByHierarchy(prefix)) {
                 hadExistingBlobs = true;
-                BlobClient blobClient = containerClient.getBlobClient(blobItem.getName());
+                final BlobClient blobClient = containerClient.getBlobClient(blobItem.getName());
                 if (blobClient.exists()) {
-                    Path backupFile = backupDir.resolve(blobItem.getName().replace('/', File.separatorChar));
+                    final Path backupFile = backupDir.resolve(blobItem.getName().replace('/', File.separatorChar));
                     Files.createDirectories(backupFile.getParent());
                     try (FileOutputStream fos = new FileOutputStream(backupFile.toFile())) {
                         blobClient.downloadStream(fos);
@@ -61,7 +61,7 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
 
             // Step 2: Delete existing blobs
             if (hadExistingBlobs) {
-                for (BlobItem blobItem : containerClient.listBlobsByHierarchy(prefix)) {
+                for (final BlobItem blobItem : containerClient.listBlobsByHierarchy(prefix)) {
                     containerClient.getBlobClient(blobItem.getName()).deleteIfExists();
                 }
             }
@@ -69,41 +69,41 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
             // Step 3: Upload new directory
             doUploadDirectory(containerClient, directory, baseDirectory);
 
-        } catch (Exception e) {
+        } catch (final Exception exception) {
             // Step 4: Restore backup blobs from temp directory if upload fails
             boolean restoreSucceeded = true;
             if (hadExistingBlobs && backupDir != null) {
                 try {
                     restoreFromBackupDir(containerClient, backupDir);
-                } catch (Exception restoreEx) {
+                } catch (final Exception restoreEx) {
                     restoreSucceeded = false;
                     LOG.error("Failed to fully restore blobs from backup after upload failure — container may be in an inconsistent state.", restoreEx);
                 }
             }
             throw new EasySystemException(
                     restoreSucceeded ? "Failed to upload directory to blob storage." : "Failed to upload directory to blob storage and restore backup — container state may be inconsistent.",
-                    e);
+                    exception);
         } finally {
             // Step 5: Clean up temp backup directory
             if (backupDir != null) {
                 try {
                     FileUtils.deleteDirectory(backupDir.toFile());
-                } catch (IOException cleanupEx) {
+                } catch (final IOException cleanupEx) {
                     LOG.warn("Failed to delete temp blob backup directory: {}", backupDir, cleanupEx);
                 }
             }
         }
     }
 
-    private static void restoreFromBackupDir(BlobContainerClient containerClient, Path backupDir) throws IOException {
-        List<String> failedBlobs = new ArrayList<>();
+    private static void restoreFromBackupDir(final BlobContainerClient containerClient, final Path backupDir) throws IOException {
+        final List<String> failedBlobs = new ArrayList<>();
         try (java.util.stream.Stream<Path> files = Files.walk(backupDir)) {
             files.filter(Files::isRegularFile).forEach(backupFile -> {
-                String relativePath = backupDir.relativize(backupFile).toString().replace(File.separatorChar, '/');
-                BlobClient blobClient = containerClient.getBlobClient(relativePath);
+                final String relativePath = backupDir.relativize(backupFile).toString().replace(File.separatorChar, '/');
+                final BlobClient blobClient = containerClient.getBlobClient(relativePath);
                 try (FileInputStream fis = new FileInputStream(backupFile.toFile())) {
                     blobClient.upload(fis, backupFile.toFile().length(), true);
-                } catch (IOException ex) {
+                } catch (final IOException ex) {
                     LOG.error("Failed to restore blob '{}' from backup.", relativePath, ex);
                     failedBlobs.add(relativePath);
                 }
@@ -114,19 +114,19 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
         }
     }
 
-    private static void doUploadDirectory(BlobContainerClient containerClient, String directory, String baseDirectory) throws IOException {
-        File[] filesInDirectory = new File(directory).listFiles();
+    private static void doUploadDirectory(final BlobContainerClient containerClient, final String directory, final String baseDirectory) throws IOException {
+        final File[] filesInDirectory = new File(directory).listFiles();
 
         if (filesInDirectory != null) {
-            for (File file : filesInDirectory) {
+            for (final File file : filesInDirectory) {
                 if (file.isDirectory()) {
                     doUploadDirectory(containerClient, file.getAbsolutePath(), baseDirectory);
                 } else {
-                    Path basePath = Paths.get(baseDirectory).toAbsolutePath().normalize();
-                    Path filePath = file.toPath().toAbsolutePath().normalize();
-                    String relativeBlobPath = basePath.relativize(filePath).toString().replace(File.separatorChar, '/');
+                    final Path basePath = Paths.get(baseDirectory).toAbsolutePath().normalize();
+                    final Path filePath = file.toPath().toAbsolutePath().normalize();
+                    final String relativeBlobPath = basePath.relativize(filePath).toString().replace(File.separatorChar, '/');
 
-                    BlobClient blobClient = containerClient.getBlobClient(relativeBlobPath);
+                    final BlobClient blobClient = containerClient.getBlobClient(relativeBlobPath);
 
                     try (FileInputStream fis = new FileInputStream(file)) {
                         blobClient.upload(fis, file.length(), true); // overwrite = true
@@ -138,21 +138,21 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
 
     @Override
     public void cleanUpEasyBlobContainer() {
-        var container = getContainerClient();
-        boolean status = container.deleteIfExists();
+        final var container = getContainerClient();
+        final boolean status = container.deleteIfExists();
 
         LOG.info("Deleted the easy container from Azure blob storage? {}", status);
     }
 
     @Override
-    public void synchronizeFromBlobStorage(File target) {
-        var containerClient = getContainerClient();
+    public void synchronizeFromBlobStorage(final File target) {
+        final var containerClient = getContainerClient();
         synchronizeFromBlob(containerClient, target.getAbsolutePath());
     }
 
-    private void synchronizeFromBlob(BlobContainerClient container, String targetPath) {
-        File targetDir = new File(targetPath);
-        File backupDir = new File(targetPath + "_backup_" + System.currentTimeMillis());
+    private void synchronizeFromBlob(final BlobContainerClient container, final String targetPath) {
+        final File targetDir = new File(targetPath);
+        final File backupDir = new File(targetPath + "_backup_" + System.currentTimeMillis());
 
         boolean backupCreated = false;
 
@@ -169,33 +169,33 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
             // Step 3: Perform sync from Blob Storage
             doSynchronizeFromBlob(container, StringUtils.EMPTY, targetPath);
 
-        } catch (Exception e) {
+        } catch (final Exception exception) {
             // Step 4: Restore backup if sync failed
             try {
                 if (backupCreated) {
                     FileUtils.copyDirectory(backupDir, targetDir);
                 }
-            } catch (IOException restoreException) {
+            } catch (final IOException restoreException) {
                 LOG.error("Failed to restore original directory from backup after sync failure.", restoreException);
             }
 
-            throw new EasySystemException("Failed to synchronize from blob and restore original directory.", e);
+            throw new EasySystemException("Failed to synchronize from blob and restore original directory.", exception);
         } finally {
             // Step 5: Cleanup backup directory
             if (backupCreated && backupDir.exists()) {
                 try {
                     FileUtils.deleteDirectory(backupDir);
-                } catch (IOException cleanupEx) {
+                } catch (final IOException cleanupEx) {
                     LOG.warn("Failed to delete temporary backup directory: {}", backupDir.getAbsolutePath(), cleanupEx);
                 }
             }
         }
     }
 
-    private void doSynchronizeFromBlob(BlobContainerClient container, String prefix, String targetPath) throws IOException {
-        for (BlobItem blobItem : container.listBlobsByHierarchy(prefix)) {
-            String relativePath = blobItem.getName();
-            File file = Paths.get(targetPath, relativePath).toFile();
+    private void doSynchronizeFromBlob(final BlobContainerClient container, final String prefix, final String targetPath) throws IOException {
+        for (final BlobItem blobItem : container.listBlobsByHierarchy(prefix)) {
+            final String relativePath = blobItem.getName();
+            final File file = Paths.get(targetPath, relativePath).toFile();
 
             if (Boolean.TRUE.equals(blobItem.isPrefix())) {
                 if (!file.exists()) {
@@ -203,7 +203,7 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
                 }
                 doSynchronizeFromBlob(container, blobItem.getName(), targetPath);
             } else {
-                BlobClient blobClient = container.getBlobClient(relativePath);
+                final BlobClient blobClient = container.getBlobClient(relativePath);
 
                 // Ensure parent directory exists
                 if (!file.getParentFile().exists()) {
@@ -220,8 +220,8 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
     }
 
     private BlobContainerClient getContainerClient() {
-        BlobServiceClient blobServiceClient = new BlobServiceClientBuilder().connectionString(getConnectionString()).buildClient();
-        BlobContainerClient containerClient = blobServiceClient.getBlobContainerClient(computeContainerAddress());
+        final BlobServiceClient blobServiceClient = new BlobServiceClientBuilder().connectionString(getConnectionString()).buildClient();
+        final BlobContainerClient containerClient = blobServiceClient.getBlobContainerClient(computeContainerAddress());
         containerClient.createIfNotExists();
         return containerClient;
     }
@@ -249,7 +249,7 @@ public class EasyAzureBlobStorageSynchronizer implements CloudStorageSynchronize
         return configurationService.getConfiguration().getString("media.globalSettings.cloudAzureBlobStorageStrategy.connection");
     }
 
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 

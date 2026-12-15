@@ -46,13 +46,13 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
     public void populate(final EasyExtensionModel source, final EasyExtension prototype) throws ConversionException {
         ServicesUtil.validateParameterNotNullStandardMessage("source", source);
         prototype.withGroupId(source.getGroupId()).withId(source.getId()).withName(source.getName());
-        Map<String, String> easyVersion = new HashMap<>();
+        final Map<String, String> easyVersion = new HashMap<>();
         source.getEasyVersion().forEach((k, v) -> easyVersion.put(k.getCode().toLowerCase(), v));
         prototype.withEasyVersion(easyVersion);
-        Map<String, String> version = new HashMap<>();
+        final Map<String, String> version = new HashMap<>();
         source.getVersion().forEach((k, v) -> version.put(k.getCode().toLowerCase(), v));
         prototype.withVersion(version);
-        Map<String, String> revision = new HashMap<>();
+        final Map<String, String> revision = new HashMap<>();
         source.getRevision().forEach((k, v) -> revision.put(k.getCode().toLowerCase(), v));
         prototype.withRevision(revision);
         prototype.withLastInstalledRevision(source.getLastInstalledRevision());
@@ -62,8 +62,8 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
                 .withInit(source.getInit()).withPath(source.getPath()).withRepoCode(source.getRepository().getCode())
                 .withOrphaned(BooleanUtils.isTrue(source.getOrphaned())).withDocumentation(source.getDocumentation())
                 .withVendor(source.getVendor()).withLocalRepo(source.getRepository() instanceof EasyLocalRepositoryModel);
-        boolean system = source.getRepository() instanceof EasySystemGitRepositoryModel;
-        boolean lockingEnabled = configurationService.getConfiguration()
+        final boolean system = source.getRepository() instanceof EasySystemGitRepositoryModel;
+        final boolean lockingEnabled = configurationService.getConfiguration()
                 .getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true);
         prototype.withSystem(system).withSystemLocked(system && lockingEnabled);
         populateRequires(source, prototype);
@@ -74,27 +74,27 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         populateConfiguration(source, prototype);
     }
 
-    private void populateLastEventStatus(EasyExtensionModel source, EasyExtension prototype) {
-        var event = easyEventService.getLatestEvent(source.getRepository().getCode(), source.getId());
+    private void populateLastEventStatus(final EasyExtensionModel source, final EasyExtension prototype) {
+        final var event = easyEventService.getLatestEvent(source.getRepository().getCode(), source.getId());
         if (null != event) {
             prototype.setLastEventStatus(event.getStatus().getCode());
             prototype.setProgressPercentage(easyEventService.getCompletionProgress(event));
         }
     }
 
-    private void populateAuthors(EasyExtensionModel source, EasyExtension prototype) {
+    private void populateAuthors(final EasyExtensionModel source, final EasyExtension prototype) {
         if (null != source.getAuthors()) {
             prototype.withAuthors(source.getAuthors());
         }
     }
 
-    private void populateTags(EasyExtensionModel source, EasyExtension prototype) {
+    private void populateTags(final EasyExtensionModel source, final EasyExtension prototype) {
         if (null != source.getTags()) {
             prototype.withTags(source.getTags());
         }
     }
 
-    private void populateRequires(EasyExtensionModel source, EasyExtension prototype) {
+    private void populateRequires(final EasyExtensionModel source, final EasyExtension prototype) {
         if (null != source.getRequires()) {
             prototype.setRequires(new HashMap<>());
             source.getRequires().forEach((key, value) -> prototype.getRequires().put(key.getCode().toLowerCase(), value));
@@ -107,27 +107,27 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
             try {
                 configurationSchema = configurationSchema.replace("\"${", "${").replace("}\"", "}");
 
-                Map<String, Object> binding = easyConfigurationSchemaService.getVariables();
-                Template template = new SimpleTemplateEngine().createTemplate(configurationSchema);
-                Writable writable = template.make(binding);
+                final Map<String, Object> binding = easyConfigurationSchemaService.getVariables();
+                final Template template = new SimpleTemplateEngine().createTemplate(configurationSchema);
+                final Writable writable = template.make(binding);
 
                 // Convert Writable to String
-                StringWriter stringWriter = new StringWriter();
+                final StringWriter stringWriter = new StringWriter();
                 writable.writeTo(stringWriter);
                 configurationSchema = stringWriter.toString();
-            } catch (groovy.lang.MissingPropertyException e) {
-                LOG.error("Missing property '{}'", source.getId(), e);
+            } catch (groovy.lang.MissingPropertyException exception) {
+                LOG.error("Missing property '{}'", source.getId(), exception);
                 //We should not throw an error to be able to recover
-            } catch (ClassNotFoundException | IOException e) {
-                LOG.error("Cannot convert '{}'", source.getId(), e);
+            } catch (ClassNotFoundException | IOException exception) {
+                LOG.error("Cannot convert '{}'", source.getId(), exception);
                 //We should not throw an error to be able to recover
             }
 
             final ObjectMapper mapper = new ObjectMapper();
             try {
                 prototype.withConfigurationSchema(mapper.readValue(configurationSchema, Map.class));
-            } catch (final JsonProcessingException e) {
-                LOG.error("Couldn't convert install configuration json into Map '{}'", source.getId(), e);
+            } catch (final JsonProcessingException exception) {
+                LOG.error("Couldn't convert install configuration json into Map '{}'", source.getId(), exception);
             }
         }
     }
@@ -138,21 +138,21 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
             try {
                 prototype.withConfiguration(mapper.readValue(source.getConfiguration(), mapper.getTypeFactory()
                         .constructParametricType(LinkedHashMap.class, String.class, Object.class)));
-            } catch (final JsonProcessingException e) {
-                LOG.error("Couldn't convert install configuration json into Map '{}'", source.getId(), e);
+            } catch (final JsonProcessingException exception) {
+                LOG.error("Couldn't convert install configuration json into Map '{}'", source.getId(), exception);
             }
         }
     }
 
-    public void setEasyEventService(EasyEventService easyEventService) {
+    public void setEasyEventService(final EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
     }
 
-    public void setEasyConfigurationSchemaService(EasyConfigurationSchemaService easyConfigurationSchemaService) {
+    public void setEasyConfigurationSchemaService(final EasyConfigurationSchemaService easyConfigurationSchemaService) {
         this.easyConfigurationSchemaService = easyConfigurationSchemaService;
     }
 
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 

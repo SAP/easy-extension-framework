@@ -57,7 +57,7 @@ public class EasySystemGitRepositoryProvider implements EasyRepositoryProvider<E
     private EasyCoreHelper easyCoreHelper;
 
     @Override
-    public void getLatestFromRepository(EasySystemGitRepositoryModel repository) throws EasyCoreException {
+    public void getLatestFromRepository(final EasySystemGitRepositoryModel repository) throws EasyCoreException {
         final EasyCoreConstants.GIT_STATUS result;
         if (StringUtils.isNotBlank(repository.getRelease())) {
             LOG.debug("Getting release '{}' for system repository '{}'.", repository.getRelease(), repository.getCode());
@@ -75,7 +75,7 @@ public class EasySystemGitRepositoryProvider implements EasyRepositoryProvider<E
     }
 
     @Override
-    public void repositoryExists(EasySystemGitRepositoryModel repository) throws EasyCoreException {
+    public void repositoryExists(final EasySystemGitRepositoryModel repository) throws EasyCoreException {
         LOG.debug("Validating system repository '{}'", repository.getCode());
         if (StringUtils.isNotBlank(repository.getRelease())) {
             final List<String> tags = easyGitService.listRemoteTags(repository.getUrl(), repository.getLogin(),
@@ -99,17 +99,17 @@ public class EasySystemGitRepositoryProvider implements EasyRepositoryProvider<E
     }
 
     @Override
-    public String getRepositoryVersion(EasySystemGitRepositoryModel repository) {
+    public String getRepositoryVersion(final EasySystemGitRepositoryModel repository) {
         return easyGitService.getCommitId(repository.getLocation());
     }
 
     @Override
-    public List<String> getAvailableReleases(EasySystemGitRepositoryModel repository) throws EasyCoreException {
+    public List<String> getAvailableReleases(final EasySystemGitRepositoryModel repository) throws EasyCoreException {
         return easyGitService.listRemoteTags(repository.getUrl(), repository.getLogin(), repository.getSecret());
     }
 
     @Override
-    public String calculateRepositoryHash(EasySystemGitRepositoryModel repository) {
+    public String calculateRepositoryHash(final EasySystemGitRepositoryModel repository) {
         if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
             return getHashForSystemRepositoryModel(repository);
         } else {
@@ -117,8 +117,8 @@ public class EasySystemGitRepositoryProvider implements EasyRepositoryProvider<E
         }
     }
 
-    private String getHashForSystemRepositoryModel(EasySystemGitRepositoryModel model) {
-        StringBuilder content = new StringBuilder();
+    private String getHashForSystemRepositoryModel(final EasySystemGitRepositoryModel model) {
+        final StringBuilder content = new StringBuilder();
         updateContent(content, model.getCode());
         updateContent(content, model.getName());
         updateContent(content, model.getUrl());
@@ -131,19 +131,19 @@ public class EasySystemGitRepositoryProvider implements EasyRepositoryProvider<E
         return easyCoreHelper.getHashForContent(content.toString());
     }
 
-    private void updateContent(StringBuilder content, String value) {
+    private void updateContent(final StringBuilder content, final String value) {
         if (null != value) {
             content.append(value);
         }
     }
 
     @Override
-    public void validateRepositoryHash(EasySystemGitRepositoryModel repository) {
+    public void validateRepositoryHash(final EasySystemGitRepositoryModel repository) {
         if (easyCoreHelper.isEasyRepositoryCheckHashEnabled()) {
-            String key = String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, repository.getCode());
+            final String key = String.format(REPOSITORY_HASH_PROPERTY_KEY_PATTERN, repository.getCode());
             if (CONFIGURED_REPOSITORY_HASHES.containsKey(key)) {
-                String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
-                String configuredRepositoryHash = CONFIGURED_REPOSITORY_HASHES.get(key);
+                final String calculatedRepositoryHash = this.calculateRepositoryHash(repository);
+                final String configuredRepositoryHash = CONFIGURED_REPOSITORY_HASHES.get(key);
                 if (configuredRepositoryHash == null) {
                     throw new ValidationException(String.format("Checksum hash property of the repository is missing. " +
                             "Update the property %s in SAP Commerce Cloud Portal.", key));
@@ -157,15 +157,15 @@ public class EasySystemGitRepositoryProvider implements EasyRepositoryProvider<E
         }
     }
 
-    public void setEasyGitService(EasyGitService easyGitService) {
+    public void setEasyGitService(final EasyGitService easyGitService) {
         this.easyGitService = easyGitService;
     }
 
-    public void setConfigurationService(ConfigurationService configurationService) {
+    public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
     }
 
-    public void setEasyCoreHelper(EasyCoreHelper easyCoreHelper) {
+    public void setEasyCoreHelper(final EasyCoreHelper easyCoreHelper) {
         this.easyCoreHelper = easyCoreHelper;
     }
 
@@ -174,9 +174,9 @@ public class EasySystemGitRepositoryProvider implements EasyRepositoryProvider<E
         if (!CONFIGURED_REPOSITORY_HASHES.isEmpty()) {
             CONFIGURED_REPOSITORY_HASHES.clear();
         }
-        Iterator<String> keysIterator = configurationService.getConfiguration().getKeys(REPOSITORY_HASH_PROPERTY_KEY_PREFIX);
+        final Iterator<String> keysIterator = configurationService.getConfiguration().getKeys(REPOSITORY_HASH_PROPERTY_KEY_PREFIX);
         while (keysIterator.hasNext()) {
-            String key = keysIterator.next();
+            final String key = keysIterator.next();
             CONFIGURED_REPOSITORY_HASHES.put(key, configurationService.getConfiguration().getString(key));
         }
     }

@@ -10,8 +10,8 @@ import java.util.Map;
 public class ContentCatalogEasyConfigurationSchemaProvider extends CatalogEasyConfigurationSchemaProvider {
 
     @Override
-    protected Map<String, String> getCatalogVariables(String catalogIds, String catalogNames) {
-        Map<String, String> variables = new HashMap<>();
+    protected Map<String, String> getCatalogVariables(final String catalogIds, final String catalogNames) {
+        final Map<String, String> variables = new HashMap<>();
 
         variables.put("contentCatalogIds", catalogIds);
         variables.put("contentCatalogNames", catalogNames);
@@ -20,7 +20,7 @@ public class ContentCatalogEasyConfigurationSchemaProvider extends CatalogEasyCo
     }
 
     @Override
-    protected Collection<CatalogModel> filterCatalogs(Collection<CatalogModel> catalogs) {
+    protected Collection<CatalogModel> filterCatalogs(final Collection<CatalogModel> catalogs) {
         return catalogs.stream().filter(ContentCatalogModel.class::isInstance).toList();
     }
 }

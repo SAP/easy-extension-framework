@@ -37,11 +37,11 @@ public class EasyRepositoryValidateInterceptor implements ValidateInterceptor<Ea
             throw new EasyRepositoryValidationFailedInterceptorException("Local repositories are not supported on SAP Commerce Cloud.");
         }
         try {
-            var provider = easyRepositoryService.getRepositoryProvider(model.getItemtype());
+            final var provider = easyRepositoryService.getRepositoryProvider(model.getItemtype());
             provider.repositoryExists(model);
             model.setValidated(true);
-        } catch (EasyCoreException e) {
-            throw new EasyRepositoryUnableToConnectInterceptorException(String.format(GIT_REPOSITORY_VALIDATION_FAILED, model.getCode(), e.getMessage()));
+        } catch (final EasyCoreException exception) {
+            throw new EasyRepositoryUnableToConnectInterceptorException(String.format(GIT_REPOSITORY_VALIDATION_FAILED, model.getCode(), exception.getMessage()));
         }
     }
 
@@ -50,11 +50,11 @@ public class EasyRepositoryValidateInterceptor implements ValidateInterceptor<Ea
      *
      * @param easyRepositoryService the easy repository service
      */
-    public void setEasyRepositoryService(EasyRepositoryService easyRepositoryService) {
+    public void setEasyRepositoryService(final EasyRepositoryService easyRepositoryService) {
         this.easyRepositoryService = easyRepositoryService;
     }
 
-    public void setEasyConfigurationHelper(EasyConfigurationHelper easyConfigurationHelper) {
+    public void setEasyConfigurationHelper(final EasyConfigurationHelper easyConfigurationHelper) {
         this.easyConfigurationHelper = easyConfigurationHelper;
     }
 }

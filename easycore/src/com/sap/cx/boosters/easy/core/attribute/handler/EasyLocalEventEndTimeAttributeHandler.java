@@ -24,8 +24,8 @@ public class EasyLocalEventEndTimeAttributeHandler implements DynamicAttributeHa
     private static final FastDateFormat DATE_FORMAT = FastDateFormat.getInstance("yyyy-MM-dd'T'HH:mm:ss.SSSZZ");
 
     @Override
-    public Date get(EasyLocalEventModel model) {
-        Collection<EasyExtensionTaskModel> tasks = model.getTasks();
+    public Date get(final EasyLocalEventModel model) {
+        final Collection<EasyExtensionTaskModel> tasks = model.getTasks();
         if (null != model.getStatus() && model.getStatus() != EasyEventStatusType.RUNNING) {
             if (model.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
                 return this.getForRepositoryEvent(model);
@@ -36,12 +36,12 @@ public class EasyLocalEventEndTimeAttributeHandler implements DynamicAttributeHa
         return null;
     }
 
-    private Date getForRepositoryEvent(EasyLocalEventModel event) {
-        String logs = event.getLogs();
+    private Date getForRepositoryEvent(final EasyLocalEventModel event) {
+        final String logs = event.getLogs();
         if (null != logs) {
             try {
-                ObjectMapper mapper = new ObjectMapper();
-                Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
+                final ObjectMapper mapper = new ObjectMapper();
+                final Map<EasyExtensionTaskType, EasyTaskLogData> eventLogs = mapper.readValue(logs, mapper.getTypeFactory().constructParametricType(LinkedHashMap.class, EasyExtensionTaskType.class, EasyTaskLogData.class));
                 if (MapUtils.isNotEmpty(eventLogs)) {
                     return eventLogs.values().stream().map(EasyTaskLogData::getFinishedAt).filter(Objects::nonNull).map(this::parseDate).filter(Objects::nonNull).max(Date::compareTo).orElse(null);
                 }
@@ -52,16 +52,16 @@ public class EasyLocalEventEndTimeAttributeHandler implements DynamicAttributeHa
         return null;
     }
 
-    private Date parseDate(String dateString) {
+    private Date parseDate(final String dateString) {
         try {
             return DATE_FORMAT.parse(dateString);
-        } catch (ParseException e) {
+        } catch (ParseException exception) {
             return null;
         }
     }
 
     @Override
-    public void set(EasyLocalEventModel model, Date endTime) {
+    public void set(final EasyLocalEventModel model, final Date endTime) {
         throw new UnsupportedOperationException("End time is a read only attribute");
     }
 }

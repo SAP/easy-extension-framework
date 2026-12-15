@@ -25,24 +25,24 @@ public class EasyExtensionTaskLogDataPopulator implements Populator<EasyExtensio
      * @param target the task log data
      */
     @Override
-    public void populate(EasyExtensionTaskModel source, EasyTaskLogData target) throws ConversionException {
-        EasyExtensionTaskType sourceType = source.getType();
+    public void populate(final EasyExtensionTaskModel source, final EasyTaskLogData target) throws ConversionException {
+        final EasyExtensionTaskType sourceType = source.getType();
         if (null == sourceType) {
             target.setStatus("UNKNOWN");
         } else {
             target.setStatus(sourceType.getCode());
         }
-        EasyEventStatusType sourceStatus = source.getStatus();
+        final EasyEventStatusType sourceStatus = source.getStatus();
         if (null == sourceStatus) {
             target.setStatus("CREATED");
         } else {
             target.setStatus(sourceStatus.getCode());
         }
-        Date startTime = source.getStartTime();
+        final Date startTime = source.getStartTime();
         if (null != startTime) {
             target.setStartedAt(DATE_FORMAT.format(startTime));
         }
-        Date endTime = source.getEndTime();
+        final Date endTime = source.getEndTime();
         if (null != endTime) {
             target.setFinishedAt(DATE_FORMAT.format(endTime));
             assert startTime != null;
@@ -51,7 +51,7 @@ public class EasyExtensionTaskLogDataPopulator implements Populator<EasyExtensio
 
         if (StringUtils.isNotEmpty(source.getLogs())) {
             try {
-                ObjectMapper mapper = new ObjectMapper();
+                final ObjectMapper mapper = new ObjectMapper();
                 target.setLogs(new ObjectMapper().readValue(source.getLogs(), mapper.getTypeFactory().constructParametricType(LinkedList.class, String.class)));
             } catch (JsonProcessingException exception) {
                 throw new ConversionException("Failed to process logs json.", exception);
