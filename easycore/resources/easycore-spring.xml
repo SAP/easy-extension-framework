@@ -40,6 +40,7 @@
           class="com.sap.cx.boosters.easy.core.extension.converter.EasyExtensionDomainToModelPopulator">
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
+        <property name="modelService" ref="modelService"/>
     </bean>
 
     <alias name="easyExtensionDomainToModelConverter" alias="easyExtensionDomainToModelConverter"/>
