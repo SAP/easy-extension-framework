@@ -288,9 +288,7 @@
     </bean>
 
     <bean id="easyExtensionLoadInterceptor"
-          class="com.sap.cx.boosters.easy.core.extension.interceptor.EasyExtensionLoadInterceptor">
-        <property name="configurationService" ref="configurationService"/>
-    </bean>
+          class="com.sap.cx.boosters.easy.core.extension.interceptor.EasyExtensionLoadInterceptor"/>
 
     <bean id="easyExtensionPrepareInterceptor"
           class="com.sap.cx.boosters.easy.core.extension.interceptor.EasyExtensionPrepareInterceptor"/>

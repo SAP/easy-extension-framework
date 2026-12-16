@@ -18,7 +18,7 @@ import de.hybris.platform.converters.Populator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
@@ -134,6 +134,22 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
         } else {
             verify(easyEventService, never()).getCompletionProgress(any());
         }
+    }
+
+    // =========================================================================
+    // Helper
+    // =========================================================================
+
+    @Test
+    @DisplayName("populate() uses default icon path when icon media is null")
+    void populate_usesDefaultIconWhenIconIsNull() {
+        doReturn(null).when(model).getIcon();
+        doReturn(null).when(easyEventService).getLatestEvent(anyString(), anyString());
+
+        final EasyExtension extension = EasyExtension.instance();
+        easyExtensionModelToDomainPopulator.populate(model, extension);
+
+        assertEquals(EasyCoreConstants.DEFAULT_EXTENSION_ICON, extension.getThumbnail(), "thumbnail must fall back to default icon");
     }
 
     // =========================================================================
