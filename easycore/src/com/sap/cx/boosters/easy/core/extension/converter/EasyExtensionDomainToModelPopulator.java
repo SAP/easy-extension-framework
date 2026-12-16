@@ -24,6 +24,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
@@ -103,11 +105,17 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         media.setCode(source.getId() + "_icon");
         if (thumbnail.startsWith("http://") || thumbnail.startsWith("https://")) {
             media.setURL(thumbnail);
+            modelService.save(media);
         } else {
-            media.setRealFileName(thumbnail);
+            final File thumbnailFile = new File(source.getPath(), thumbnail);
             mediaService.setFolderForMedia(media, mediaService.getFolder(IMAGES_FOLDER_QUALIFIER));
+            modelService.save(media);
+            try (final FileInputStream stream = new FileInputStream(thumbnailFile)) {
+                mediaService.setStreamForMedia(media, stream, thumbnail, "image/png");
+            } catch (final IOException e) {
+                LOG.error("Failed to upload thumbnail for extension '{}'", source.getId(), e);
+            }
         }
-        modelService.save(media);
         prototype.setIcon(media);
     }
 
