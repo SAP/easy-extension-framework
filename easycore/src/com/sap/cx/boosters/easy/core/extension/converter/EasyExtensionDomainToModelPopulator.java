@@ -95,9 +95,10 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         if (prototype.getIcon() != null) {
             return;
         }
+        final String extensionDir = easyCoreHelper.getRepositoryDirectory(prototype);
         String thumbnail = source.getThumbnail();
-        if (thumbnail == null && source.getPath() != null) {
-            final File defaultThumbnail = new File(source.getPath(), DEFAULT_THUMBNAIL_FILENAME);
+        if (thumbnail == null && extensionDir != null) {
+            final File defaultThumbnail = new File(extensionDir, DEFAULT_THUMBNAIL_FILENAME);
             if (defaultThumbnail.exists()) {
                 thumbnail = DEFAULT_THUMBNAIL_FILENAME;
             }
@@ -111,7 +112,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             media.setURL(thumbnail);
             modelService.save(media);
         } else {
-            final File thumbnailFile = new File(source.getPath(), thumbnail);
+            final File thumbnailFile = new File(extensionDir, thumbnail);
             media.setFolder(mediaService.getFolder(IMAGES_FOLDER_QUALIFIER));
             modelService.save(media);
             if (thumbnailFile.exists()) {
