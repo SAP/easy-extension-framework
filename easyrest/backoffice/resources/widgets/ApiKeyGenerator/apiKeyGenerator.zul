@@ -7,10 +7,10 @@
 
     <style src="${wr}/apiKeyGeneratorStyles.css"/>
 
-    <div sclass="easyrest-api-key-viewer-layout">
+    <!-- Generation form panel -->
+    <div id="generateFormContainer" sclass="easyrest-api-key-viewer-layout">
 
-        <!-- Generation form -->
-        <div id="generateFormContainer" sclass="easyrest-api-key-viewer">
+        <div sclass="easyrest-api-key-viewer">
 
             <div sclass="easyrest-field-block">
                 <div sclass="easyrest-field-label-row">
