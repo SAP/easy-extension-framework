@@ -114,10 +114,14 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             final File thumbnailFile = new File(source.getPath(), thumbnail);
             media.setFolder(mediaService.getFolder(IMAGES_FOLDER_QUALIFIER));
             modelService.save(media);
-            try (final FileInputStream stream = new FileInputStream(thumbnailFile)) {
-                mediaService.setStreamForMedia(media, stream, thumbnail, "image/png");
-            } catch (final IOException e) {
-                LOG.error("Failed to upload thumbnail for extension '{}'", source.getId(), e);
+            if (thumbnailFile.exists()) {
+                try (final FileInputStream stream = new FileInputStream(thumbnailFile)) {
+                    mediaService.setStreamForMedia(media, stream, thumbnail, "image/png");
+                } catch (final IOException e) {
+                    LOG.error("Failed to upload thumbnail for extension '{}'", source.getId(), e);
+                }
+            } else {
+                LOG.warn("Thumbnail file not found for extension '{}': {}", source.getId(), thumbnailFile.getAbsolutePath());
             }
         }
         prototype.setIcon(media);
