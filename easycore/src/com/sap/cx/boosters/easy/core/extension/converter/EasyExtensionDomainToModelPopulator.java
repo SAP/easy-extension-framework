@@ -16,6 +16,7 @@ import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.media.MediaService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.apache.commons.lang3.Strings;
@@ -23,6 +24,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.net.URI;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
@@ -46,6 +50,10 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
     private EasyCoreHelper easyCoreHelper;
 
     private ModelService modelService;
+    private MediaService mediaService;
+
+    private static final String DEFAULT_THUMBNAIL_FILENAME = "thumbnail.png";
+    private static final String IMAGES_FOLDER_QUALIFIER = "images";
 
     @Override
     public void populate(final EasyExtension source, final EasyExtensionModel prototype) throws ConversionException {
@@ -59,7 +67,6 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
         prototype.setName(source.getName());
         prototype.setDescription(source.getDescription());
-        setIcon(source, prototype);
         prototype.setPath(source.getPath());
         if (null != source.getInit() && !Strings.CS.equals(prototype.getInit(), source.getInit())) {
             prototype.setInit(source.getInit());
@@ -74,6 +81,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         if (null == prototype.getRepository()) {
             prototype.setRepository(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, source.getRepoCode())).getFirst());
         }
+        setIcon(source, prototype);
         setRequires(source, prototype);
         setVersion(source, prototype);
         setEasyVersion(source, prototype);
@@ -83,15 +91,14 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         setHash(prototype);
     }
 
-    private static final String DEFAULT_THUMBNAIL_FILENAME = "thumbnail.png";
-
     private void setIcon(final EasyExtension source, final EasyExtensionModel prototype) {
         if (prototype.getIcon() != null) {
             return;
         }
+        final String extensionDir = easyCoreHelper.getRepositoryDirectory(prototype);
         String thumbnail = source.getThumbnail();
-        if (thumbnail == null && source.getPath() != null) {
-            final File defaultThumbnail = new File(source.getPath(), DEFAULT_THUMBNAIL_FILENAME);
+        if (thumbnail == null && extensionDir != null) {
+            final File defaultThumbnail = new File(extensionDir, DEFAULT_THUMBNAIL_FILENAME);
             if (defaultThumbnail.exists()) {
                 thumbnail = DEFAULT_THUMBNAIL_FILENAME;
             }
@@ -100,13 +107,24 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             return;
         }
         final CatalogUnawareMediaModel media = modelService.create(CatalogUnawareMediaModel.class);
-        media.setCode(source.getId() + "_icon");
-        if (thumbnail.startsWith("http://") || thumbnail.startsWith("https://")) {
+        media.setCode("%s_icon".formatted(source.getId()));
+        if (URI.create(thumbnail).isAbsolute()) {
             media.setURL(thumbnail);
+            modelService.save(media);
         } else {
-            media.setRealFileName(thumbnail);
+            final File thumbnailFile = new File(extensionDir, thumbnail);
+            media.setFolder(mediaService.getFolder(IMAGES_FOLDER_QUALIFIER));
+            modelService.save(media);
+            if (thumbnailFile.exists()) {
+                try (final FileInputStream stream = new FileInputStream(thumbnailFile)) {
+                    mediaService.setStreamForMedia(media, stream, thumbnail, "image/png");
+                } catch (final IOException e) {
+                    LOG.error("Failed to upload thumbnail for extension '{}'", source.getId(), e);
+                }
+            } else {
+                LOG.warn("Thumbnail file not found for extension '{}': {}", source.getId(), thumbnailFile.getAbsolutePath());
+            }
         }
-        modelService.save(media);
         prototype.setIcon(media);
     }
 
@@ -205,5 +223,9 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
+    }
+
+    public void setMediaService(final MediaService mediaService) {
+        this.mediaService = mediaService;
     }
 }
