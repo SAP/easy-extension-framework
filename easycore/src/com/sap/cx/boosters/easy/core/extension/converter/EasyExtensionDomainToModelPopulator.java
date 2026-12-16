@@ -26,6 +26,7 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.net.URI;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
@@ -53,6 +54,9 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     private static final String DEFAULT_THUMBNAIL_FILENAME = "thumbnail.png";
     private static final String IMAGES_FOLDER_QUALIFIER = "images";
+
+    @Override
+    public void populate(final EasyExtension source, final EasyExtensionModel prototype) throws ConversionException {
         ServicesUtil.validateParameterNotNullStandardMessage("source", source);
         ServicesUtil.validateParameterNotNullStandardMessage("source.repoCode", source.getRepoCode());
         if (null == prototype.getGroupId() || !Strings.CS.equals(prototype.getGroupId(), source.getGroupId())) {
@@ -102,13 +106,13 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             return;
         }
         final CatalogUnawareMediaModel media = modelService.create(CatalogUnawareMediaModel.class);
-        media.setCode(source.getId() + "_icon");
-        if (thumbnail.startsWith("http://") || thumbnail.startsWith("https://")) {
+        media.setCode("%s_icon".formatted(source.getId()));
+        if (URI.create(thumbnail).isAbsolute()) {
             media.setURL(thumbnail);
             modelService.save(media);
         } else {
             final File thumbnailFile = new File(source.getPath(), thumbnail);
-            mediaService.setFolderForMedia(media, mediaService.getFolder(IMAGES_FOLDER_QUALIFIER));
+            media.setFolder(mediaService.getFolder(IMAGES_FOLDER_QUALIFIER));
             modelService.save(media);
             try (final FileInputStream stream = new FileInputStream(thumbnailFile)) {
                 mediaService.setStreamForMedia(media, stream, thumbnail, "image/png");
