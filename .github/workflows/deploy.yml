@@ -37,53 +37,48 @@ jobs:
         with:
           python-version: '3.x'
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt pyyaml
-
       - name: Stash MkDocs build assets from main
         # Extract files directly from the main branch ref without switching checkout.
         # This is needed because the release event checks out the tag commit, not main.
         run: |
-          # Ensure main branch is available in the local repository
-          git fetch origin main --depth=1 2>/dev/null || git fetch origin main
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main --depth=1
           
-          mkdir -p /tmp/mkdocs-assets/overrides
           mkdir -p /tmp/mkdocs-assets/extra-css
           mkdir -p /tmp/mkdocs-assets/extra-js
 
           git show origin/main:mkdocs.yml       > /tmp/mkdocs-assets/mkdocs.yml       || { echo "Failed to get mkdocs.yml from origin/main"; exit 1; }
           git show origin/main:requirements.txt > /tmp/mkdocs-assets/requirements.txt || { echo "Failed to get requirements.txt from origin/main"; exit 1; }
           git show origin/main:hooks.py         > /tmp/mkdocs-assets/hooks.py         || { echo "Failed to get hooks.py from origin/main"; exit 1; }
-          git show origin/main:docs/versions.json > /tmp/mkdocs-assets/versions.json  2>/dev/null || true
+          git show origin/main:versions.json    > /tmp/mkdocs-assets/versions.json || { echo "Failed to get versions.json from origin/main"; exit 1; }
 
-          # Extract overrides/ directory via git archive
-          git archive origin/main:overrides | tar -x -C /tmp/mkdocs-assets/overrides  2>/dev/null || true
-
-          # Extract CSS and JS assets
-          git archive origin/main:docs/assets/css | tar -x -C /tmp/mkdocs-assets/extra-css 2>/dev/null || true
-          git archive origin/main:docs/assets/js  | tar -x -C /tmp/mkdocs-assets/extra-js  2>/dev/null || true
+          # Extract build assets via git archive
+          git archive origin/main:docs/assets/css | tar -x -C /tmp/mkdocs-assets/extra-css
+          git archive origin/main:docs/assets/js  | tar -x -C /tmp/mkdocs-assets/extra-js
           
           # Verify critical files were stashed
-          if [ ! -f /tmp/mkdocs-assets/mkdocs.yml ] || [ ! -s /tmp/mkdocs-assets/mkdocs.yml ]; then
-            echo "ERROR: mkdocs.yml not found or empty in stashed assets"
-            exit 1
-          fi
+          test -s /tmp/mkdocs-assets/mkdocs.yml
+          test -s /tmp/mkdocs-assets/requirements.txt
+          test -s /tmp/mkdocs-assets/hooks.py
+          test -s /tmp/mkdocs-assets/versions.json
+
+      - name: Install dependencies
+        run: python -m pip install -r /tmp/mkdocs-assets/requirements.txt pyyaml
 
       - name: Deploy single release version (release event)
         if: github.event_name == 'release'
+        env:
+          VERSION: ${{ github.event.release.tag_name }}
         run: |
-          VERSION="${{ github.event.release.tag_name }}"
           echo "Deploying docs for release: $VERSION"
           git checkout "$VERSION"
           # Restore build assets from main so mkdocs can build this tag
           cp /tmp/mkdocs-assets/mkdocs.yml       . || { echo "Failed to copy mkdocs.yml"; exit 1; }
           cp /tmp/mkdocs-assets/requirements.txt . || { echo "Failed to copy requirements.txt"; exit 1; }
           cp /tmp/mkdocs-assets/hooks.py         . || { echo "Failed to copy hooks.py"; exit 1; }
-          cp -r /tmp/mkdocs-assets/overrides     . 2>/dev/null || true
           mkdir -p docs/assets/css docs/assets/js
-          cp -r /tmp/mkdocs-assets/extra-css/. docs/assets/css/ 2>/dev/null || true
-          cp -r /tmp/mkdocs-assets/extra-js/.  docs/assets/js/  2>/dev/null || true
-          cp /tmp/mkdocs-assets/versions.json docs/ 2>/dev/null || true
+          cp -r /tmp/mkdocs-assets/extra-css/. docs/assets/css/
+          cp -r /tmp/mkdocs-assets/extra-js/.  docs/assets/js/
+          cp /tmp/mkdocs-assets/versions.json docs/
           # Verify mkdocs.yml is valid by running a test build
           echo "Validating mkdocs configuration..."
           mkdocs build -q 2>&1 | tee /tmp/mkdocs-build.log || { echo "mkdocs build failed"; cat /tmp/mkdocs-build.log; exit 1; }
@@ -100,18 +95,18 @@ jobs:
 
       - name: Deploy single version (manual run with version input)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.version != ''
+        env:
+          VERSION: ${{ github.event.inputs.version }}
         run: |
-          VERSION="${{ github.event.inputs.version }}"
           echo "Deploying docs for version: $VERSION"
           git checkout "$VERSION"
           cp /tmp/mkdocs-assets/mkdocs.yml       . || { echo "Failed to copy mkdocs.yml"; exit 1; }
           cp /tmp/mkdocs-assets/requirements.txt . || { echo "Failed to copy requirements.txt"; exit 1; }
           cp /tmp/mkdocs-assets/hooks.py         . || { echo "Failed to copy hooks.py"; exit 1; }
-          cp -r /tmp/mkdocs-assets/overrides     . 2>/dev/null || true
           mkdir -p docs/assets/css docs/assets/js
-          cp -r /tmp/mkdocs-assets/extra-css/. docs/assets/css/ 2>/dev/null || true
-          cp -r /tmp/mkdocs-assets/extra-js/.  docs/assets/js/  2>/dev/null || true
-          cp /tmp/mkdocs-assets/versions.json docs/ 2>/dev/null || true
+          cp -r /tmp/mkdocs-assets/extra-css/. docs/assets/css/
+          cp -r /tmp/mkdocs-assets/extra-js/.  docs/assets/js/
+          cp /tmp/mkdocs-assets/versions.json docs/
           # Verify mkdocs.yml is valid by running a test build
           echo "Validating mkdocs configuration..."
           mkdocs build -q 2>&1 | tee /tmp/mkdocs-build.log || { echo "mkdocs build failed"; cat /tmp/mkdocs-build.log; exit 1; }
