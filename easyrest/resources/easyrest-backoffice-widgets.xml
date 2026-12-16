@@ -37,6 +37,7 @@
                     <all-incoming-events/>
                 </select>
             </instance-settings>
+            <setting key="_height" type="String">250px</setting>
             <virtual-sockets/>
         </widget>
         <widget id="easyRestApiKeyGenerator"
@@ -54,6 +55,7 @@
                     <all-incoming-events/>
                 </select>
             </instance-settings>
+            <setting key="_height" type="String">250px</setting>
             <virtual-sockets/>
         </widget>
     </widget-extension>
