@@ -1,11 +1,19 @@
 
-/* Widget wrapper: compact height (~2/3 of original) with flex column layout */
+/* Full-height outer container: flex column so footer sticks to the bottom */
+.easyrest-api-key-viewer-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Widget body: grows to fill available space above the footer */
 .easyrest-api-key-viewer {
     display: flex;
     flex-direction: column;
     padding: 12px 16px 4px 16px;
     gap: 10px;
     overflow: hidden;
+    flex: 1;
 }
 
 /* Footer: pinned to the bottom of the widget */
