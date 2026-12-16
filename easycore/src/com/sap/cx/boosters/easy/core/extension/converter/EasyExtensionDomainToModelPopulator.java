@@ -16,6 +16,7 @@ import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.media.MediaService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.apache.commons.lang3.Strings;
@@ -46,9 +47,10 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
     private EasyCoreHelper easyCoreHelper;
 
     private ModelService modelService;
+    private MediaService mediaService;
 
-    @Override
-    public void populate(final EasyExtension source, final EasyExtensionModel prototype) throws ConversionException {
+    private static final String DEFAULT_THUMBNAIL_FILENAME = "thumbnail.png";
+    private static final String IMAGES_FOLDER_QUALIFIER = "images";
         ServicesUtil.validateParameterNotNullStandardMessage("source", source);
         ServicesUtil.validateParameterNotNullStandardMessage("source.repoCode", source.getRepoCode());
         if (null == prototype.getGroupId() || !Strings.CS.equals(prototype.getGroupId(), source.getGroupId())) {
@@ -83,8 +85,6 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         setHash(prototype);
     }
 
-    private static final String DEFAULT_THUMBNAIL_FILENAME = "thumbnail.png";
-
     private void setIcon(final EasyExtension source, final EasyExtensionModel prototype) {
         if (prototype.getIcon() != null) {
             return;
@@ -105,6 +105,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             media.setURL(thumbnail);
         } else {
             media.setRealFileName(thumbnail);
+            mediaService.setFolderForMedia(media, mediaService.getFolder(IMAGES_FOLDER_QUALIFIER));
         }
         modelService.save(media);
         prototype.setIcon(media);
@@ -205,5 +206,9 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     public void setModelService(final ModelService modelService) {
         this.modelService = modelService;
+    }
+
+    public void setMediaService(final MediaService mediaService) {
+        this.mediaService = mediaService;
     }
 }

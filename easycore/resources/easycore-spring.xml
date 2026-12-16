@@ -41,6 +41,7 @@
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
         <property name="repositoryGenericDao" ref="repositoryGenericDao"/>
         <property name="modelService" ref="modelService"/>
+        <property name="mediaService" ref="mediaService"/>
     </bean>
 
     <alias name="easyExtensionDomainToModelConverter" alias="easyExtensionDomainToModelConverter"/>
