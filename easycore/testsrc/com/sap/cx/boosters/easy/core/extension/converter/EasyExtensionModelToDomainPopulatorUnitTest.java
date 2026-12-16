@@ -13,6 +13,7 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
 import de.hybris.platform.converters.Populator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -62,7 +63,9 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
         doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.1",     ExtensionVersionType.AVAILABLE, "0.2")).when(model).getEasyVersion();
         doReturn("Test Extension Description").when(model).getDescription();
         doReturn("Init.groovy").when(model).getInit();
-        doReturn("testIconPath").when(model).getIcon();
+        final CatalogUnawareMediaModel iconMedia = mock(CatalogUnawareMediaModel.class);
+        doReturn("testIconPath").when(iconMedia).getURL();
+        doReturn(iconMedia).when(model).getIcon();
         doReturn("src/main/groovy").when(model).getGroovyMainPath();
         doReturn("src/test/groovy").when(model).getGroovyTestPath();
         doReturn(repository).when(model).getRepository();
@@ -116,7 +119,7 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
                 "installed version mismatch");
         assertEquals(model.getDescription(),    extension.getDescription(),    "description mismatch");
         assertEquals(model.getInit(),           extension.getInit(),           "init mismatch");
-        assertEquals(model.getIcon(),           extension.getThumbnail(),      "thumbnail mismatch");
+        assertEquals(model.getIcon().getURL(), extension.getThumbnail(),      "thumbnail mismatch");
         assertEquals(model.getGroovyMainPath(), extension.getGroovyMainPath(), "groovyMainPath mismatch");
         assertEquals(model.getGroovyTestPath(), extension.getGroovyTestPath(), "groovyTestPath mismatch");
 
