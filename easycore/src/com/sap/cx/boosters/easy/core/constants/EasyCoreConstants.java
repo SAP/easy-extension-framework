@@ -68,6 +68,8 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
      */
     public static final String DEFAULT_GROOVY_TEST_SRC = "src/test/groovy";
 
+    public static final String DEFAULT_EXTENSION_ICON = "/static/img/easy.png";
+
     /**
      * The constant EASY_JSON_FILENAME.
      */
