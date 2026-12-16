@@ -7,46 +7,75 @@
 
     <style src="${wr}/apiKeyGeneratorStyles.css"/>
 
-    <div id="generateFormContainer">
-        <div sclass="easyrest-api-client-keys">
-            <div sclass="container">
-                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.label.slot}"/>
-                <combobox id="lstKeySlot" readonly="true">
+    <div sclass="easyrest-api-key-viewer-layout">
+
+        <!-- Generation form -->
+        <div id="generateFormContainer" sclass="easyrest-api-key-viewer">
+
+            <div sclass="easyrest-field-block">
+                <div sclass="easyrest-field-label-row">
+                    <label sclass="easyrest-field-label" value="${labels.easy.api.key.client.label.slot}"/>
+                </div>
+                <combobox id="lstKeySlot" readonly="true" width="100%">
                     <comboitem id="itemPrimary" label="${labels.easy.api.key.client.primary.key}" value="primary"/>
                     <comboitem id="itemSecondary" label="${labels.easy.api.key.client.secondary.key}" value="secondary"/>
                 </combobox>
             </div>
-            <div sclass="container">
-                <label sclass="easyrest-api-client-key-label" value="${labels.easy.api.key.client.label.expiry}"/>
-                <intbox id="txtExpiryValue" value="90"/>
-                <combobox id="lstExpiryUnit" readonly="true">
-                    <comboitem id="itemDays"   label="${labels.easy.api.key.client.expiry.unit.days}"/>
-                    <comboitem id="itemWeeks"  label="${labels.easy.api.key.client.expiry.unit.weeks}"/>
-                    <comboitem id="itemMonths" label="${labels.easy.api.key.client.expiry.unit.months}"/>
-                    <comboitem id="itemYears"  label="${labels.easy.api.key.client.expiry.unit.years}"/>
-                </combobox>
+
+            <div sclass="easyrest-field-block">
+                <div sclass="easyrest-field-label-row">
+                    <label sclass="easyrest-field-label" value="${labels.easy.api.key.client.label.expiry}"/>
+                </div>
+                <div sclass="easyrest-field-input-row">
+                    <intbox id="txtExpiryValue" value="90" width="80px"/>
+                    <combobox id="lstExpiryUnit" readonly="true">
+                        <comboitem id="itemDays"   label="${labels.easy.api.key.client.expiry.unit.days}"/>
+                        <comboitem id="itemWeeks"  label="${labels.easy.api.key.client.expiry.unit.weeks}"/>
+                        <comboitem id="itemMonths" label="${labels.easy.api.key.client.expiry.unit.months}"/>
+                        <comboitem id="itemYears"  label="${labels.easy.api.key.client.expiry.unit.years}"/>
+                    </combobox>
+                </div>
             </div>
-            <div sclass="container">
-                <label sclass="easyrest-api-client-key-warning" value="${labels.easy.api.key.client.label.warning}"/>
+
+            <div sclass="easyrest-field-block">
+                <label sclass="easyrest-warning-label" value="${labels.easy.api.key.client.label.warning}"/>
             </div>
+
         </div>
-        <div sclass="generate-api-key">
-            <button id="btnGenerate" sclass="y-btn-primary"> ${labels.easy.api.key.generate.button.label} </button>
+
+        <div sclass="easyrest-api-key-viewer-footer">
+            <button id="btnGenerate" sclass="y-btn-primary easyrest-action-button">
+                ${labels.easy.api.key.generate.button.label}
+            </button>
         </div>
+
     </div>
 
     <!-- Shown only after generation. Hidden on load and cleared on re-generation. -->
-    <div id="generatedKeyContainer" visible="false" sclass="easyrest-api-client-keys">
-        <div sclass="container">
-            <label sclass="easyrest-api-client-key-warning" value="${labels.easy.api.key.generated.once.notice}"/>
+    <div id="generatedKeyContainer" visible="false" sclass="easyrest-api-key-viewer-layout">
+
+        <div sclass="easyrest-api-key-viewer">
+
+            <div sclass="easyrest-field-block">
+                <label sclass="easyrest-warning-label" value="${labels.easy.api.key.generated.once.notice}"/>
+            </div>
+
+            <div sclass="easyrest-field-block">
+                <div sclass="easyrest-field-input-row">
+                    <textbox id="generatedKeyTextbox" sclass="easyrest-field-textbox" readonly="true" width="100%"/>
+                    <button id="copyGeneratedKeyButton" sclass="easyrest-copy-button"
+                            image="${wr}/images/copy-regular.svg" tooltip="${labels.easy.api.key.client.button.view.copy.tooltip}"/>
+                </div>
+            </div>
+
         </div>
-        <div sclass="container">
-            <textbox id="generatedKeyTextbox" sclass="easyrest-api-client-keys-primary" readonly="true" width="100%"/>
-            <button id="copyGeneratedKeyButton" sclass="easyrest-api-client-key-copy-button"
-                    image="${wr}/images/copy-regular.svg" tooltip="${labels.easy.api.key.client.button.view.copy.tooltip}"/>
+
+        <div sclass="easyrest-api-key-viewer-footer">
+            <button id="doneGeneratedKeyButton" sclass="y-btn-primary easyrest-action-button">
+                ${labels.easy.api.key.done.button.label}
+            </button>
         </div>
-        <div sclass="container">
-            <button id="doneGeneratedKeyButton" sclass="y-btn-primary"> ${labels.easy.api.key.done.button.label} </button>
-        </div>
+
     </div>
+
 </widget>

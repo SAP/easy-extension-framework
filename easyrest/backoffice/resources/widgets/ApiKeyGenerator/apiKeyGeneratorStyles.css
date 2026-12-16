@@ -1,13 +1,60 @@
+/* Shared easyrest widget design tokens — keep in sync with apiKeyViewerStyles.css */
 
-.easyrest-api-client-keys {
-    margin: 20px;
+.easyrest-api-key-viewer-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
-.easyrest-api-client-item-row {
-    vertical-align: middle;
+.easyrest-api-key-viewer {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px 4px 16px;
+    gap: 10px;
+    overflow: hidden;
+    flex: 1;
 }
 
-.easyrest-api-client-key-copy-button {
+.easyrest-api-key-viewer-footer {
+    padding: 8px 16px;
+    border-top: 1px solid var(--y-color-border, #e5e5e5);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.easyrest-action-button {
+    min-width: 90px;
+}
+
+.easyrest-field-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.easyrest-field-label-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.easyrest-field-label {
+    font-weight: bold;
+    font-size: 12px;
+    color: var(--y-color-text-secondary, #666);
+}
+
+.easyrest-field-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.easyrest-field-textbox {
+    flex: 1;
+}
+
+.easyrest-copy-button {
     background: none;
     border: none;
     cursor: pointer;
@@ -16,28 +63,16 @@
     transition: color 0.3s ease;
 }
 
-.z-button-image {
-    height: 20px;
+.easyrest-copy-button .z-button-image {
+    height: 16px;
 }
 
-button:hover {
+.easyrest-copy-button:hover {
     background: none;
     border: none;
 }
 
-.easyrest-api-client-key-label {
-    min-width: 100px;
-    font-weight: bold;
-}
-
-.container {
-    margin-top: 10px;
-    align-items: center;
-    display: flex;
-    gap: 10px;
-}
-
-.generate-api-key {
-    margin: auto;
-    width: 75%;
+.easyrest-warning-label {
+    font-size: 12px;
+    color: #c40000;
 }
