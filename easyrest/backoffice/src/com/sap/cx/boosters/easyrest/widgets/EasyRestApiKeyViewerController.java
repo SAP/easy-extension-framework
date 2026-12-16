@@ -16,6 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.zkoss.zk.ui.event.Events;
 import org.zkoss.zk.ui.select.annotation.Wire;
 import org.zkoss.zk.ui.util.Clients;
+import org.zkoss.zul.Button;
+import org.zkoss.zul.Div;
 import org.zkoss.zul.Label;
 import org.zkoss.zul.Textbox;
 
@@ -37,16 +39,22 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
     private Textbox clientIdTextbox;
 
     @Wire
-    private Label primaryKeyStatusLabel;
+    private Div noKeysContainer;
+
+    @Wire
+    private Div primaryKeyContainer;
 
     @Wire
     private Label primaryApiKeyExpiryDateLabel;
 
     @Wire
-    private Label secondaryKeyStatusLabel;
+    private Div secondaryKeyContainer;
 
     @Wire
     private Label secondaryApiKeyExpiryDateLabel;
+
+    @Wire
+    private Button generateApiKeyButton;
 
     private transient EasyRestApiClientModel client;
 
@@ -55,10 +63,7 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
         this.setWidgetTitle(this.getLabel("easy.view.api.keys.widget.title"));
         this.client = client;
         this.clientIdTextbox.setValue(client.getId());
-        this.primaryKeyStatusLabel.setValue(keyStatus(client.getPrimaryKey()));
-        this.primaryApiKeyExpiryDateLabel.setValue(expiryLabel(client.getPrimaryKeyExpiry()));
-        this.secondaryKeyStatusLabel.setValue(keyStatus(client.getSecondaryKey()));
-        this.secondaryApiKeyExpiryDateLabel.setValue(expiryLabel(client.getSecondaryKeyExpiry()));
+        refreshKeyDisplay();
     }
 
     @ViewEvent(componentID = GENERATE_API_KEY_BUTTON, eventName = Events.ON_CLICK)
@@ -68,22 +73,29 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
 
     @ViewEvent(componentID = COPY_CLIENT_ID_BUTTON, eventName = Events.ON_CLICK)
     public void copyClientId() {
-        final String clientId = this.clientIdTextbox.getValue();
-        if (clientId != null && !clientId.isBlank()) {
-            try {
-                final String jsonClientId = OBJECT_MAPPER.writeValueAsString(clientId);
-                Clients.evalJavaScript(String.format(COPY_TO_CLIPBOARD_JS, jsonClientId));
-                Clients.showNotification(this.getLabel("easy.api.key.client.message.copy"), Clients.NOTIFICATION_TYPE_INFO, null, null, 3000);
-            } catch (JsonProcessingException exception) {
-                LOG.warn("Failed to encode client ID for clipboard: {}", exception.getMessage());
-            }
-        }
+        copyToClipboard(this.clientIdTextbox.getValue());
     }
 
-    private String keyStatus(final String storedHash) {
-        return StringUtils.isNotEmpty(storedHash)
-                ? this.getLabel("easy.api.key.not.retrievable")
-                : this.getLabel("easy.api.key.notavailable");
+    private void refreshKeyDisplay() {
+        final boolean hasPrimary = StringUtils.isNotEmpty(this.client.getPrimaryKey());
+        final boolean hasSecondary = StringUtils.isNotEmpty(this.client.getSecondaryKey());
+        final boolean hasAnyKey = hasPrimary || hasSecondary;
+
+        this.noKeysContainer.setVisible(!hasAnyKey);
+        this.primaryKeyContainer.setVisible(hasPrimary);
+        this.secondaryKeyContainer.setVisible(hasSecondary);
+
+        if (hasPrimary) {
+            this.primaryApiKeyExpiryDateLabel.setValue(expiryLabel(this.client.getPrimaryKeyExpiry()));
+        }
+        if (hasSecondary) {
+            this.secondaryApiKeyExpiryDateLabel.setValue(expiryLabel(this.client.getSecondaryKeyExpiry()));
+        }
+
+        final String buttonLabel = hasAnyKey
+                ? this.getLabel("easy.api.key.rotate.button.label")
+                : this.getLabel("easy.api.key.generate.button.label");
+        this.generateApiKeyButton.setLabel(buttonLabel);
     }
 
     private String expiryLabel(final Date expiry) {
@@ -93,5 +105,17 @@ public class EasyRestApiKeyViewerController extends DefaultWidgetController {
         return expiry.before(new Date())
                 ? this.getLabel("easy.api.key.client.expiry.expired")
                 : expiry.toString();
+    }
+
+    private void copyToClipboard(final String value) {
+        if (value != null && !value.isBlank()) {
+            try {
+                final String jsonValue = OBJECT_MAPPER.writeValueAsString(value);
+                Clients.evalJavaScript(String.format(COPY_TO_CLIPBOARD_JS, jsonValue));
+                Clients.showNotification(this.getLabel("easy.api.key.client.message.copy"), Clients.NOTIFICATION_TYPE_INFO, null, null, 3000);
+            } catch (JsonProcessingException exception) {
+                LOG.warn("Failed to encode value for clipboard: {}", exception.getMessage());
+            }
+        }
     }
 }
