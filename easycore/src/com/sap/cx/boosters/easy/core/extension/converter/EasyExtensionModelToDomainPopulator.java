@@ -56,7 +56,7 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         source.getRevision().forEach((k, v) -> revision.put(k.getCode().toLowerCase(), v));
         prototype.withRevision(revision);
         prototype.withLastInstalledRevision(source.getLastInstalledRevision());
-        prototype.withThumbnail(source.getIcon() != null ? source.getIcon().getURL() : null).withDescription(source.getDescription())
+        prototype.withThumbnail(source.getIcon() != null ? source.getIcon().getURL() : EasyCoreConstants.DEFAULT_EXTENSION_ICON).withDescription(source.getDescription())
                 .withInstalled(BooleanUtils.isTrue(source.getInstalled()))
                 .withGroovyMainPath(source.getGroovyMainPath()).withGroovyTestPath(source.getGroovyTestPath())
                 .withInit(source.getInit()).withPath(source.getPath()).withRepoCode(source.getRepository().getCode())
