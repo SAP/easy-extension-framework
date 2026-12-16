@@ -12,9 +12,11 @@ import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
 import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
@@ -42,6 +44,8 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     private EasyCoreHelper easyCoreHelper;
 
+    private ModelService modelService;
+
     @Override
     public void populate(final EasyExtension source, final EasyExtensionModel prototype) throws ConversionException {
         ServicesUtil.validateParameterNotNullStandardMessage("source", source);
@@ -54,12 +58,11 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
         prototype.setName(source.getName());
         prototype.setDescription(source.getDescription());
-        prototype.setIcon(source.getThumbnail());
+        setIcon(source, prototype);
         prototype.setPath(source.getPath());
         if (null != source.getInit() && !Strings.CS.equals(prototype.getInit(), source.getInit())) {
             prototype.setInit(source.getInit());
         }
-        prototype.setIcon(source.getThumbnail());
         prototype.setGroovyMainPath(Objects.requireNonNullElse(source.getGroovyMainPath(), DEFAULT_GROOVY_MAIN_SRC));
         prototype.setGroovyTestPath(Objects.requireNonNullElse(source.getGroovyTestPath(), DEFAULT_GROOVY_TEST_SRC));
         prototype.setOrphaned(false);
@@ -77,6 +80,22 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         setConfigurationSchema(source, prototype);
         setInstallConfiguration(source, prototype);
         setHash(prototype);
+    }
+
+    private void setIcon(final EasyExtension source, final EasyExtensionModel prototype) {
+        final String thumbnail = source.getThumbnail();
+        if (thumbnail == null || prototype.getIcon() != null) {
+            return;
+        }
+        final CatalogUnawareMediaModel media = modelService.create(CatalogUnawareMediaModel.class);
+        media.setCode(source.getId() + "_icon");
+        if (thumbnail.startsWith("http://") || thumbnail.startsWith("https://")) {
+            media.setURL(thumbnail);
+        } else {
+            media.setRealFileName(thumbnail);
+        }
+        modelService.save(media);
+        prototype.setIcon(media);
     }
 
     private void setHash(final EasyExtensionModel prototype) {
@@ -170,5 +189,9 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     public void setRepositoryGenericDao(final GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
+    }
+
+    public void setModelService(final ModelService modelService) {
+        this.modelService = modelService;
     }
 }
