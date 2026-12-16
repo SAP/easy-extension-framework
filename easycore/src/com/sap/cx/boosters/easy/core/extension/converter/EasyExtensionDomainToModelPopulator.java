@@ -22,6 +22,7 @@ import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
@@ -82,9 +83,20 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         setHash(prototype);
     }
 
+    private static final String DEFAULT_THUMBNAIL_FILENAME = "thumbnail.png";
+
     private void setIcon(final EasyExtension source, final EasyExtensionModel prototype) {
-        final String thumbnail = source.getThumbnail();
-        if (thumbnail == null || prototype.getIcon() != null) {
+        if (prototype.getIcon() != null) {
+            return;
+        }
+        String thumbnail = source.getThumbnail();
+        if (thumbnail == null && source.getPath() != null) {
+            final File defaultThumbnail = new File(source.getPath(), DEFAULT_THUMBNAIL_FILENAME);
+            if (defaultThumbnail.exists()) {
+                thumbnail = DEFAULT_THUMBNAIL_FILENAME;
+            }
+        }
+        if (thumbnail == null) {
             return;
         }
         final CatalogUnawareMediaModel media = modelService.create(CatalogUnawareMediaModel.class);
