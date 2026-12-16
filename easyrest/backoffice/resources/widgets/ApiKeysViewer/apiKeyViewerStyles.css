@@ -1,13 +1,96 @@
 
-.easyrest-api-client-keys {
-    margin: 20px;
+/* Full-height outer container: flex column so footer sticks to the bottom */
+.easyrest-api-key-viewer-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
-.easyrest-api-client-item-row {
-    vertical-align: middle;
+/* Widget body: grows to fill available space above the footer */
+.easyrest-api-key-viewer {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px 4px 16px;
+    gap: 10px;
+    overflow: hidden;
+    flex: 1;
 }
 
-.easyrest-api-client-key-copy-button {
+/* Footer: pinned to the bottom of the widget */
+.easyrest-api-key-viewer-footer {
+    padding: 8px 16px;
+    border-top: 1px solid var(--y-color-border, #e5e5e5);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.easyrest-action-button {
+    min-width: 90px;
+}
+
+/* Field block: label row above, input row below */
+.easyrest-field-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.easyrest-field-label-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.easyrest-field-label {
+    font-weight: bold;
+    font-size: 14px;
+    color: var(--y-color-text-secondary, #666);
+}
+
+/* Tooltip icon: small circular button with question mark — opens popup on click */
+.easyrest-field-tooltip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--y-color-text-secondary, #999);
+    color: #fff;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+    border: none;
+}
+
+.easyrest-field-tooltip-icon:hover {
+    background: var(--y-color-text-primary, #666);
+}
+
+/* Popup shown when tooltip icon is clicked */
+.easyrest-tooltip-popup {
+    padding: 8px 10px;
+    max-width: 260px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.easyrest-field-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.easyrest-field-textbox {
+    flex: 1;
+}
+
+/* Copy icon button */
+.easyrest-copy-button {
     background: none;
     border: none;
     cursor: pointer;
@@ -16,32 +99,34 @@
     transition: color 0.3s ease;
 }
 
-.z-button-image {
-    height: 20px;
+.easyrest-copy-button .z-button-image {
+    height: 16px;
 }
 
-button:hover {
+.easyrest-copy-button:hover {
     background: none;
     border: none;
 }
 
-.easyrest-api-client-key-label {
-    min-width: 100px;
-    font-weight: bold;
+/* Expiry row */
+.easyrest-expiry-prefix-label {
+    font-size: 14px;
+    color: var(--y-color-text-secondary, #666);
 }
 
-.container {
-    margin-top: 10px;
-    align-items: center;
-    display: flex;
-    gap: 10px;
+.easyrest-expiry-value-label {
+    font-size: 14px;
 }
 
-.generate-api-key {
-    margin: auto;
-    width: 75%;
+/* No-key placeholder */
+.easyrest-no-keys-label {
+    font-size: 14px;
+    color: var(--y-color-text-secondary, #888);
+    font-style: italic;
 }
 
-.easyrest-api-client-key-warning {
-    color: red;
+/* One-time key notice */
+.easyrest-warning-label {
+    font-size: 14px;
+    color: #c40000;
 }
