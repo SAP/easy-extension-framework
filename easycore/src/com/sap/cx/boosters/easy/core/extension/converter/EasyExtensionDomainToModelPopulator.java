@@ -67,7 +67,6 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         }
         prototype.setName(source.getName());
         prototype.setDescription(source.getDescription());
-        setIcon(source, prototype);
         prototype.setPath(source.getPath());
         if (null != source.getInit() && !Strings.CS.equals(prototype.getInit(), source.getInit())) {
             prototype.setInit(source.getInit());
@@ -82,6 +81,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         if (null == prototype.getRepository()) {
             prototype.setRepository(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, source.getRepoCode())).getFirst());
         }
+        setIcon(source, prototype);
         setRequires(source, prototype);
         setVersion(source, prototype);
         setEasyVersion(source, prototype);
