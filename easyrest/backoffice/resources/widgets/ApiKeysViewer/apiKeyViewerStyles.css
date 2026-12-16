@@ -43,24 +43,40 @@
 
 .easyrest-field-label {
     font-weight: bold;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--y-color-text-secondary, #666);
 }
 
-/* Tooltip icon: small circular badge with question mark */
+/* Tooltip icon: small circular button with question mark — opens popup on click */
 .easyrest-field-tooltip-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
     border-radius: 50%;
     background: var(--y-color-text-secondary, #999);
     color: #fff;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: bold;
     cursor: pointer;
     line-height: 1;
+    border: none;
+}
+
+.easyrest-field-tooltip-icon:hover {
+    background: var(--y-color-text-primary, #666);
+}
+
+/* Popup shown when tooltip icon is clicked */
+.easyrest-tooltip-popup {
+    padding: 8px 10px;
+    max-width: 260px;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
 .easyrest-field-input-row {
@@ -94,23 +110,23 @@
 
 /* Expiry row */
 .easyrest-expiry-prefix-label {
-    font-size: 12px;
+    font-size: 14px;
     color: var(--y-color-text-secondary, #666);
 }
 
 .easyrest-expiry-value-label {
-    font-size: 12px;
+    font-size: 14px;
 }
 
 /* No-key placeholder */
 .easyrest-no-keys-label {
-    font-size: 12px;
+    font-size: 14px;
     color: var(--y-color-text-secondary, #888);
     font-style: italic;
 }
 
 /* One-time key notice */
 .easyrest-warning-label {
-    font-size: 12px;
+    font-size: 14px;
     color: #c40000;
 }

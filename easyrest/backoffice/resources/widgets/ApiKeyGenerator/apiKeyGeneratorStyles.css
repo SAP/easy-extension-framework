@@ -40,7 +40,7 @@
 
 .easyrest-field-label {
     font-weight: bold;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--y-color-text-secondary, #666);
 }
 
@@ -73,6 +73,6 @@
 }
 
 .easyrest-warning-label {
-    font-size: 12px;
+    font-size: 14px;
     color: #c40000;
 }
