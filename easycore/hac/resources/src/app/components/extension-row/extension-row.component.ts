@@ -27,12 +27,14 @@ import { Extension } from '../../models';
 import { ExtensionActionService, ExtensionDisplayService, RunningEventPollerService } from '../../services';
 import { TranslatePipe } from '../../i18n';
 import { createLogger } from '../../utils';
-import { ExtensionDetailComponent } from '../extension-detail/extension-detail.component';
+import { CoreExtensionDetailComponent } from '../extension-detail/core-extension-detail.component';
+import { LocalExtensionDetailComponent } from '../extension-detail/local-extension-detail.component';
+import { SystemExtensionDetailComponent } from '../extension-detail/system-extension-detail.component';
 
 @Component({
   selector: 'app-extension-row',
   standalone: true,
-  imports: [TranslatePipe, ExtensionDetailComponent],
+  imports: [TranslatePipe, CoreExtensionDetailComponent, LocalExtensionDetailComponent, SystemExtensionDetailComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './extension-row.component.html',
@@ -89,15 +91,6 @@ export class ExtensionRowComponent implements OnInit, OnChanges, OnDestroy {
 
   openDetail(): void { this.showDetail = true; }
   closeDetail(): void { this.showDetail = false; }
-
-  handleInstallClick(): void { this.actions.install(this.liveExtension, this.repoCode, this.action); }
-  handleReloadClick(): void { this.actions.reload(this.liveExtension, this.action); }
-  handleUninstallClick(): void { this.actions.uninstall(this.liveExtension, this.action); }
-
-  handleEventDetailsClick(): void {
-    this.logger.debug('Dispatching event-details event', { extensionId: this.liveExtension.id, repoCode: this.repoCode });
-    this.actions.openEventDetails(this.liveExtension, this.repoCode);
-  }
 
   private subscribeToPoller(): void {
     const id = this.extension.id;
