@@ -67,20 +67,30 @@ public class EasyEnumServiceImpl extends AbstractEasyTypeService<EnumType, Enume
             LOG.info("An enumeration value with code '{}' already exists for type '{}', ignoring creation...",
                     enumValueCode, enumTypeCode);
         } catch (UnknownIdentifierException exception) {
-            LOG.debug("No existing enumeration value with code '{}' found for type '{}', creating new ...",
-                    enumValueCode, enumTypeCode);
-            enumerationValue = modelService.create(enumTypeCode);
-            enumerationValue.setCode(enumValueCode);
-            enumerationValue.setCodeLowerCase(enumValueCode.toLowerCase());
+            // The value does not exist in this enum type, but it may already exist globally
+            // (i.e. the same code is used by a different enumeration). The platform enforces a
+            // global uniqueness constraint on enum value codes, so attempting to create a duplicate
+            // would trigger an interceptor exception. Check globally before creating.
+            try {
+                typeService.getEnumerationValue(EnumerationValueModel._TYPECODE, enumValueCode);
+                LOG.info("An enumeration value with code '{}' already exists in another enumeration type, ignoring creation for type '{}'...",
+                        enumValueCode, enumTypeCode);
+            } catch (UnknownIdentifierException notFoundGlobally) {
+                LOG.debug("No existing enumeration value with code '{}' found for type '{}', creating new ...",
+                        enumValueCode, enumTypeCode);
+                enumerationValue = modelService.create(enumTypeCode);
+                enumerationValue.setCode(enumValueCode);
+                enumerationValue.setCodeLowerCase(enumValueCode.toLowerCase());
 
-            enumValue.getName().forEach(nameConfig ->
-                    enumerationValue.setName(nameConfig.getValue(),
-                            commonI18NService.getLocaleForIsoCode(nameConfig.getLang())));
+                enumValue.getName().forEach(nameConfig ->
+                        enumerationValue.setName(nameConfig.getValue(),
+                                commonI18NService.getLocaleForIsoCode(nameConfig.getLang())));
 
-            enumerationValue.setExtensionName(EasytypeConstants.EXTENSIONNAME);
+                enumerationValue.setExtensionName(EasytypeConstants.EXTENSIONNAME);
 
-            modelService.save(enumerationValue);
-            LOG.info("Enumeration value '{}'  created for type '{}'.", enumValueCode, enumTypeCode);
+                modelService.save(enumerationValue);
+                LOG.info("Enumeration value '{}'  created for type '{}'.", enumValueCode, enumTypeCode);
+            }
         }
     }
 
