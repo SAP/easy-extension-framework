@@ -137,7 +137,7 @@ Easy Extension Framework is built to complement SAP Commerce Cloud and uses the 
 | Component | Technology |
 |---|---|
 | **SAP Commerce Core** | Java, Spring, Ant |
-| **Admin Console (hAC) UI** | Node.js, SAP UI5 Web Components, JavaScript |
+| **Admin Console (hAC) UI** | Angular |
 | **Easy Extensions** | Apache Groovy |
 | **Build System** | Gradle |
 
