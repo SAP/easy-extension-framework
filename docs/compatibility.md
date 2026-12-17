@@ -49,31 +49,9 @@ The Easy Extension Framework is compatible with all third-party libraries suppor
 
 ### Important Notice
 
-**This release is NOT backward compatible** with Easy Extensions developed for previous releases.
+This is the first public release of Easy Extension Framework. There is no prior public release to migrate from.
 
-### Migration Requirements
-
-If you have Easy Extensions built on previous releases, they must be migrated to the extension structure supported in this release before they can be used.
-
-### Why Migration is Required
-
-The Easy Extension Framework structure has evolved to provide:
-- Improved organization and clarity
-- Enhanced configuration management
-- Better dependency handling
-- Modern best practices
-
-### How to Migrate
-
-For detailed information about the compatible Easy Extension structure in this release, refer to the [Easy Extension](building-blocks/easy-core/easy-extension/index.md) documentation.
-
-### Key Changes
-
-When migrating from previous releases, pay special attention to:
-- Extension configuration file formats
-- Manifest structure and naming conventions
-- Resource organization and directory layouts
-- Dependency declarations
+If you developed Easy Extensions against a pre-release or internal build, verify that your extensions conform to the current extension structure before installing them. For guidance on the current structure, refer to the [Easy Extension](building-blocks/easy-core/easy-extension/index.md) documentation.
 
 ---
 

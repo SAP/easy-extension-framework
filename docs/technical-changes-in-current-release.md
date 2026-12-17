@@ -1,33 +1,40 @@
-# Technical Changes in Current Release
+# What's in This Release
 
-This document lists the changes introduced in current release of Easy Extension Framework
+This document describes the features and capabilities included in the first public release of Easy Extension Framework (version `2612`).
 
-## Upgrades
+## Platform
 
-### Upgrade to JDK 21
-This release of Easy Extension Framework has been upgraded to `JDK 21` compatible versions of SAP Commerce Cloud
+### JDK 21
+Easy Extension Framework `2612` is built on `JDK 21` compatible versions of SAP Commerce Cloud.
+
+### Angular-based Easy HAC
+The Easy HAC frontend is implemented using the Angular framework.
 
 ### Updated Swagger UI for Easy REST
-The Swagger UI bundled with the `easyrest` extension has been updated to the latest version.
+The Swagger UI bundled with the `easyrest` extension is the latest available version.
 
-## Migrations
-
-### Easy HAC Migrated to Angular
-The Easy HAC frontend has been rewritten using the Angular framework. The previous `Lit` based implementation has been replaced.
-
-## New features
+## Features
 
 ### Dependency-Aware Extension Class Loading
-Extensions are now loaded in dependency order. The framework performs a topological sort of installed extensions based on their declared EASY dependencies before class loading begins. This ensures that an extension declared as a dependency is always loaded before the extensions that depend on it, regardless of the configured priorities.
+Extensions are loaded in dependency order. The framework performs a topological sort of installed extensions based on their declared EASY dependencies before class loading begins. This ensures that an extension declared as a dependency is always loaded before the extensions that depend on it, regardless of the configured priorities.
 
 ### Grid View for Easy Extensions
-The Easy HAC extensions list now supports a grid view in addition to the existing list view.
+The Easy HAC extensions list supports a grid view in addition to the list view.
 
-## Bug Fixes
+### Icon Image for Easy Extensions
+Easy Extensions support an icon image, displayed in the Backoffice extensions list. The icon is configured via the `thumbnail` field in `easy.json` and accepts:
 
-### Fixed Inconsistent Flip/Flop Behaviour
-The target extension phase is now resolved before the revision map is mutated during an install or upgrade. Previously, once the available revision was copied into the installed revision, the phase lookup would see both revisions as equal and return the wrong phase, causing the extension to load from the incorrect flip/flop folder.
+- A **URL** pointing to a remote image (e.g. `https://example.com/icon.png`). The URL is stored directly on the media item.
+- A **local filename** relative to the extension directory (e.g. `thumbnail.png`). The file is uploaded to the SAP Commerce Cloud `images` media folder on first installation.
+- **Auto-detection**: if `thumbnail` is not set but a file named `thumbnail.png` exists in the extension directory, it is used automatically.
 
-### Fixed Potential Installation Failure on Empty ImpEx Error
-An installation could fail when an impEx import reported an error but contained no unresolved lines. This edge case is now handled correctly.
+Extensions without an icon fall back to a default icon.
 
+### API Key Status Widget in Backoffice
+The API Key Status widget provides a compact, context-aware UI for managing Easy REST API keys from Backoffice:
+
+- **No-key state**: when no primary or secondary key exists, a single "No key available. Generate a new key." message is shown.
+- **Key-set state**: only the expiry date is shown for each present key.
+- **Contextual action button**: labelled **Generate** when no keys exist, **Rotate** when at least one key is present.
+- The action button is pinned to the widget footer, right-aligned.
+- The Client ID label sits above the input field following SAP Commerce editor-area conventions, with a clickable tooltip icon.
