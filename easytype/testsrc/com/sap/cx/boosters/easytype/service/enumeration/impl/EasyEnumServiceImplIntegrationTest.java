@@ -3,22 +3,24 @@
  */
 package com.sap.cx.boosters.easytype.service.enumeration.impl;
 
+import java.util.Set;
+
+import org.junit.jupiter.api.Test;
+
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easytype.enums.data.EnumType;
 import com.sap.cx.boosters.easytype.enums.data.EnumValueType;
 import com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
+
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
 import de.hybris.platform.core.model.enumeration.EnumerationValueModel;
 import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
-import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.type.TypeService;
 import de.hybris.platform.testframework.Transactional;
 import jakarta.annotation.Resource;
-import org.junit.jupiter.api.Test;
-
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -50,12 +52,8 @@ public class EasyEnumServiceImplIntegrationTest extends ServicelayerJUnit5BaseTe
     @Resource
     private TypeService typeService;
 
-    @Resource
-    private ModelService modelService;
-
     /**
      * Issue #33 regression test.
-     *
      * Creating a new enumeration whose value codes overlap with codes already used in a
      * different platform enumeration must complete without any exception.  Before the fix,
      * this scenario triggered a uniqueness-interceptor exception on {@code modelService.save()}.
@@ -68,10 +66,9 @@ public class EasyEnumServiceImplIntegrationTest extends ServicelayerJUnit5BaseTe
                 .doesNotThrowAnyException();
 
         EnumType enumType = buildEnumTypeWithValue(
-                NEW_ENUM_TYPE_CODE,
-                EXISTING_PLATFORM_VALUE_CODE,
-                "Cancelled",
-                "en");
+            EXISTING_PLATFORM_VALUE_CODE,
+                "Cancelled"
+        );
 
         // Must not throw — specifically must not hit the platform uniqueness interceptor
         assertThatCode(() -> easyEnumService.createOrUpdate(enumType))
@@ -83,8 +80,8 @@ public class EasyEnumServiceImplIntegrationTest extends ServicelayerJUnit5BaseTe
      * After creating the enum type the meta-type record must be retrievable.
      */
     @Test
-    void createOrUpdate_newEnum_shouldPersistEnumerationType() {
-        EnumType enumType = buildEnumType(NEW_ENUM_TYPE_CODE);
+    void createOrUpdate_newEnum_shouldPersistEnumerationType() throws EasyCoreException {
+        EnumType enumType = buildEnumType();
 
         easyEnumService.createOrUpdate(enumType);
 
@@ -97,7 +94,7 @@ public class EasyEnumServiceImplIntegrationTest extends ServicelayerJUnit5BaseTe
      * A genuinely new value code (not shared by any other enum) must be created normally.
      */
     @Test
-    void createOrUpdate_newEnum_withTrulyNewValueCode_shouldCreateEnumValue() {
+    void createOrUpdate_newEnum_withTrulyNewValueCode_shouldCreateEnumValue() throws EasyCoreException {
         String uniqueValueCode = "EASY_TEST_UNIQUE_STATUS_VALUE";
 
         // Precondition: value must not already exist
@@ -105,7 +102,7 @@ public class EasyEnumServiceImplIntegrationTest extends ServicelayerJUnit5BaseTe
                 .as("Precondition: test value must not already exist globally")
                 .isInstanceOf(UnknownIdentifierException.class);
 
-        EnumType enumType = buildEnumTypeWithValue(NEW_ENUM_TYPE_CODE, uniqueValueCode, "Unique Status", "en");
+        EnumType enumType = buildEnumTypeWithValue(uniqueValueCode, "Unique Status");
 
         easyEnumService.createOrUpdate(enumType);
 
@@ -120,7 +117,7 @@ public class EasyEnumServiceImplIntegrationTest extends ServicelayerJUnit5BaseTe
      */
     @Test
     void createOrUpdate_calledTwice_shouldBeIdempotent() {
-        EnumType enumType = buildEnumType(NEW_ENUM_TYPE_CODE);
+        EnumType enumType = buildEnumType();
 
         assertThatCode(() -> {
             easyEnumService.createOrUpdate(enumType);
@@ -134,22 +131,22 @@ public class EasyEnumServiceImplIntegrationTest extends ServicelayerJUnit5BaseTe
     // Helpers
     // -----------------------------------------------------------------------
 
-    private static EnumType buildEnumType(String code) {
+    private static EnumType buildEnumType() {
         EnumType enumType = new EnumType();
-        enumType.setCode(code);
+        enumType.setCode(EasyEnumServiceImplIntegrationTest.NEW_ENUM_TYPE_CODE);
         LocalizedConfig name = new LocalizedConfig();
         name.setLang("en");
-        name.setValue(code);
+        name.setValue(EasyEnumServiceImplIntegrationTest.NEW_ENUM_TYPE_CODE);
         enumType.setName(Set.of(name));
         return enumType;
     }
 
-    private static EnumType buildEnumTypeWithValue(String enumCode, String valueCode, String valueName, String lang) {
-        EnumType enumType = buildEnumType(enumCode);
+    private static EnumType buildEnumTypeWithValue(String valueCode, String valueName) {
+        EnumType enumType = buildEnumType();
         EnumValueType valueType = new EnumValueType();
         valueType.setCode(valueCode);
         LocalizedConfig name = new LocalizedConfig();
-        name.setLang(lang);
+        name.setLang("en");
         name.setValue(valueName);
         valueType.setName(Set.of(name));
         enumType.setValues(Set.of(valueType));
