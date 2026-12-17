@@ -44,6 +44,7 @@ import { SystemExtensionDetailComponent } from '../extension-detail/system-exten
 export class ExtensionCardComponent implements OnInit, OnChanges, OnDestroy {
   @Input() extension!: Extension;
   @Input() repoCode = '';
+  @Input() repoSystem = false;
   @Input() busy = false;
 
   @Output() readonly action = new EventEmitter<CustomEvent>();

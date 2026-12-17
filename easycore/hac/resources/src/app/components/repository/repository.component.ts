@@ -48,6 +48,7 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   @Input() repoCode = '';
   @Input() repoValidated = true;
   @Input() repoUpdateBusy = false;
+  @Input() repoSystem = false;
 
   @Output() readonly update = new EventEmitter<void>();
   busy = false;
@@ -152,9 +153,10 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   ): Promise<any> {
     switch (eventType) {
       case InstallerEventType.UPDATE_REPOSITORY:
-        return this.easyInstallerService.updateRepositoryToRelease(
+        return this.easyInstallerService.changeExtensionRelease(
           this.repoCode,
-          release,
+          extensionId,
+          release!,
           getContextPath(),
           getCSRFHeaders()
         );

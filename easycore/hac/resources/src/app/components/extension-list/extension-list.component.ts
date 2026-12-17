@@ -44,6 +44,7 @@ const ROW_HEIGHT = 52;
 export class ExtensionListComponent implements OnChanges, OnInit, OnDestroy {
   @Input() extensions: Extension[] = [];
   @Input() repoCode = '';
+  @Input() repoSystem = false;
   @Input() busy = false;
 
   @Output() readonly action = new EventEmitter<CustomEvent>();
@@ -57,6 +58,10 @@ export class ExtensionListComponent implements OnChanges, OnInit, OnDestroy {
 
   get totalPages(): number {
     return Math.max(1, Math.ceil(this.extensions.length / this.pageSize));
+  }
+
+  get repoLocal(): boolean {
+    return this.extensions.length > 0 && (this.extensions[0].localRepo ?? false);
   }
 
   get pagedExtensions(): Extension[] {

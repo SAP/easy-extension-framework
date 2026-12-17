@@ -11,22 +11,6 @@
 
     <div sclass="easyrest-api-key-viewer">
 
-        <!-- Client ID: label above-left with click-to-show tooltip icon (SAP Commerce editor-area style) -->
-        <div sclass="easyrest-field-block">
-            <div sclass="easyrest-field-label-row">
-                <label sclass="easyrest-field-label" value="${labels.easy.api.key.client.id.label}"/>
-                <button sclass="easyrest-field-tooltip-icon" label="?" popup="clientIdTooltipPopup,position=after_start"/>
-            </div>
-            <div sclass="easyrest-field-input-row">
-                <textbox id="clientIdTextbox" sclass="easyrest-field-textbox" readonly="true" width="100%"/>
-                <button id="copyClientIdButton" sclass="easyrest-copy-button"
-                        image="${wr}/images/copy-regular.svg" tooltip="${labels.easy.api.key.client.button.view.copy.tooltip}"/>
-            </div>
-        </div>
-        <popup id="clientIdTooltipPopup" sclass="easyrest-tooltip-popup">
-            <label value="${labels.easy.api.key.client.id.tooltip}"/>
-        </popup>
-
         <!-- Shown when no keys are set at all -->
         <div id="noKeysContainer" visible="false" sclass="easyrest-field-block">
             <label sclass="easyrest-no-keys-label" value="${labels.easy.api.key.no.keys.available}"/>

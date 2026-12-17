@@ -31,8 +31,10 @@
   <!-- Name -->
   <div class="ext-tile-name">{{ liveExtension.name }}</div>
 
-  <!-- Version -->
-  <div class="ext-tile-version">{{ installedVersionLabel }}</div>
+  <!-- Version: hidden for local repos -->
+  @if (!liveExtension.localRepo) {
+    <div class="ext-tile-version">{{ installedVersionLabel }}</div>
+  }
 
   <!-- Progress bar — always rendered; hidden when not RUNNING so card height stays uniform -->
   <ui5-progress-indicator

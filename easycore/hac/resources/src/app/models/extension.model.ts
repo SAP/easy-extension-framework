@@ -17,7 +17,6 @@ export interface Extension {
   description?: string;
   version?: { available?: string; installed?: string };
   revision?: { available?: string; installed?: string };
-  installedVersion?: string;
   lastEventStatus?: EventStatus;
   lastEventId?: string;
   progressPercentage?: string;

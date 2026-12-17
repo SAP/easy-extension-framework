@@ -233,6 +233,10 @@
             <description>True when the extension is a system extension and system item locking is enabled; drives UI hiding of destructive actions.</description>
             <annotations>@JsonProperty(value="systemLocked", index=21)</annotations>
         </property>
+        <property name="installOnInit" type="boolean" equals="true">
+            <description>Indicates if the extension should be installed on system initialization.</description>
+            <annotations>@JsonProperty(value="installOnInit")</annotations>
+        </property>
     </bean>
 
     <bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">
