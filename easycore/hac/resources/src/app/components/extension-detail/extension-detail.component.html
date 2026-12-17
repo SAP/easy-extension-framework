@@ -68,6 +68,13 @@
                 [disabled]="isRunning"
                 (click)="loadReleases()"
               ></ui5-button>
+              <ui5-button
+                icon="download"
+                design="Emphasized"
+                [tooltip]="'extensionDetail.upgradeToReleaseTooltip' | translate"
+                [disabled]="isRunning || !selectedRelease"
+                (click)="handleUpdateToReleaseClick()"
+              >{{ 'extensionDetail.upgradeToRelease' | translate }}</ui5-button>
             }
           </div>
         </div>
