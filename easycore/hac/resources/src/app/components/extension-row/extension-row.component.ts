@@ -41,6 +41,7 @@ import { ExtensionDetailComponent } from '../extension-detail/extension-detail.c
 export class ExtensionRowComponent implements OnInit, OnChanges, OnDestroy {
   @Input() extension!: Extension;
   @Input() repoCode = '';
+  @Input() repoRelease = '';
   @Input() busy = false;
 
   @Output() readonly action = new EventEmitter<CustomEvent>();
@@ -58,7 +59,7 @@ export class ExtensionRowComponent implements OnInit, OnChanges, OnDestroy {
   get installTooltip(): string { return this.display.installTooltip(this.liveExtension); }
   get installIcon(): string { return this.display.installIcon(this.liveExtension); }
   get installDesign(): string { return this.display.installDesign(this.liveExtension); }
-  get installedVersionLabel(): string { return this.display.installedVersionLabel(this.liveExtension); }
+  get installedVersionLabel(): string { return this.display.installedVersionLabel(this.liveExtension, this.repoRelease); }
   get progressStyle(): string { return this.display.progressStyle(this.liveExtension); }
   get eventButtonDesign(): string { return this.display.eventButtonDesign(this.liveExtension); }
   get isRunning(): boolean { return this.display.isRunning(this.liveExtension); }

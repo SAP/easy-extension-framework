@@ -20,6 +20,7 @@
       <ui5-tab [text]="repo.name">
         <app-repository
           [repoCode]="repo.code"
+          [repoRelease]="repo.release ?? ''"
           [repoValidated]="repo.validated"
           [repoUpdateBusy]="busy"
           (update)="updateRepository(repo)"

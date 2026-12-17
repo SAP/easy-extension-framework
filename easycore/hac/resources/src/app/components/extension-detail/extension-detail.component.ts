@@ -40,6 +40,7 @@ import { getCSRFHeaders, getContextPath, handleApiError } from '../../utils';
 export class ExtensionDetailComponent implements OnChanges, OnDestroy {
   @Input() extension!: Extension;
   @Input() repoCode = '';
+  @Input() repoRelease = '';
   @Input() busy = false;
   @Input() open = false;
 
@@ -73,7 +74,7 @@ export class ExtensionDetailComponent implements OnChanges, OnDestroy {
   get installIcon(): string { return this.display.installIcon(this.liveExtension); }
   get installDesign(): string { return this.display.installDesign(this.liveExtension); }
   get availableVersion(): string { return this.display.availableVersionLabel(this.liveExtension); }
-  get installedVersion(): string { return this.display.installedVersionLabel(this.liveExtension); }
+  get installedVersion(): string { return this.display.installedVersionLabel(this.liveExtension, this.repoRelease); }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['extension'] && this.extension) {

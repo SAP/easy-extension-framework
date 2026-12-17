@@ -115,6 +115,24 @@ describe('ExtensionDetailComponent', () => {
       setExt({ localRepo: false, installed: false });
       expect(component.installedVersion).toBe('-');
     });
+
+    it('should return release tag for system repo when repoRelease is set', () => {
+      setExt({ localRepo: false, installed: true, system: true, version: { installed: '1.0.0' }, revision: { installed: '3' } });
+      component.repoRelease = 'v2.5.0';
+      expect(component.installedVersion).toBe('v2.5.0');
+    });
+
+    it('should return version@revision for system repo when repoRelease is empty', () => {
+      setExt({ localRepo: false, installed: true, system: true, version: { installed: '1.0.0' }, revision: { installed: '3' } });
+      component.repoRelease = '';
+      expect(component.installedVersion).toBe('1.0.0@3');
+    });
+
+    it('should return version@revision for non-system repo even when repoRelease is set', () => {
+      setExt({ localRepo: false, installed: true, system: false, version: { installed: '1.0.0' }, revision: { installed: '3' } });
+      component.repoRelease = 'v2.5.0';
+      expect(component.installedVersion).toBe('1.0.0@3');
+    });
   });
 
   it('should emit close event on handleClose', () => {

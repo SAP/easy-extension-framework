@@ -105,6 +105,26 @@ describe('ExtensionDisplayService', () => {
     it('returns "-" when not installed', () => {
       expect(service.installedVersionLabel(createMockExtension({ localRepo: false, installed: false }))).toBe('-');
     });
+
+    it('returns release tag for system repo with repoRelease', () => {
+      const ext = createMockExtension({ localRepo: false, installed: true, system: true, version: { installed: '1.0.0' }, revision: { installed: '3' } });
+      expect(service.installedVersionLabel(ext, 'v2.5.0')).toBe('v2.5.0');
+    });
+
+    it('falls back to version@revision for system repo without repoRelease', () => {
+      const ext = createMockExtension({ localRepo: false, installed: true, system: true, version: { installed: '1.0.0' }, revision: { installed: '3' } });
+      expect(service.installedVersionLabel(ext)).toBe('1.0.0@3');
+    });
+
+    it('falls back to version@revision for system repo with empty repoRelease', () => {
+      const ext = createMockExtension({ localRepo: false, installed: true, system: true, version: { installed: '1.0.0' }, revision: { installed: '3' } });
+      expect(service.installedVersionLabel(ext, '')).toBe('1.0.0@3');
+    });
+
+    it('returns version@revision for non-system repo even when repoRelease is provided', () => {
+      const ext = createMockExtension({ localRepo: false, installed: true, system: false, version: { installed: '1.0.0' }, revision: { installed: '3' } });
+      expect(service.installedVersionLabel(ext, 'v2.5.0')).toBe('1.0.0@3');
+    });
   });
 
   describe('availableVersionLabel', () => {
