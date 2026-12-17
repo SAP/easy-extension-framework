@@ -28,12 +28,14 @@ import { DESIGN_BY_STATUS, PROGRESS_STYLE_BY_STATUS } from '../../ui';
 import { TranslatePipe } from '../../i18n';
 import { TranslationService } from '../../i18n/translation.service';
 import { ExtensionDisplayService, RunningEventPollerService } from '../../services';
-import { ExtensionDetailComponent } from '../extension-detail/extension-detail.component';
+import { CoreExtensionDetailComponent } from '../extension-detail/core-extension-detail.component';
+import { LocalExtensionDetailComponent } from '../extension-detail/local-extension-detail.component';
+import { SystemExtensionDetailComponent } from '../extension-detail/system-extension-detail.component';
 
 @Component({
   selector: 'app-extension-card',
   standalone: true,
-  imports: [TranslatePipe, ExtensionDetailComponent],
+  imports: [TranslatePipe, CoreExtensionDetailComponent, LocalExtensionDetailComponent, SystemExtensionDetailComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './extension-card.component.html',
@@ -48,11 +50,6 @@ export class ExtensionCardComponent implements OnInit, OnChanges, OnDestroy {
 
   showDetail = false;
 
-  /**
-   * liveExtension is the @Input() extension by default.
-   * The poller may override it with a more recent snapshot while RUNNING.
-   * When a fresh extension input arrives (after getExtensions()), it resets.
-   */
   liveExtension!: Extension;
 
   private readonly translationService = inject(TranslationService);
@@ -71,9 +68,7 @@ export class ExtensionCardComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['extension'] && this.extension) {
-      // Fresh data from parent (after getExtensions()) — always reset liveExtension
       this.liveExtension = { ...this.extension };
-      // Start polling if now RUNNING
       if (this.extension.lastEventStatus === 'RUNNING') {
         this.poller.startPolling(this.extension.id, this.repoCode);
       }

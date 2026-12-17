@@ -15,7 +15,6 @@ import { ExtensionRowComponent } from './extension-row.component';
 import { RunningEventPollerService } from '../../services';
 import { Extension } from '../../models';
 import { createMockExtension } from '../../../test-utils';
-import { InstallerEventType } from '../../services';
 
 describe('ExtensionRowComponent', () => {
   let component: ExtensionRowComponent;
@@ -125,82 +124,6 @@ describe('ExtensionRowComponent', () => {
     it('should return Default when status is undefined', () => {
       setExt(createMockExtension({ lastEventStatus: undefined }));
       expect(component.eventButtonDesign).toBe('Default');
-    });
-  });
-
-  describe('handleInstallClick', () => {
-    it('should emit an action event when no configurationSchema is set', () => {
-      setExt(createMockExtension({ configurationSchema: null }));
-      const emitted: CustomEvent[] = [];
-      component.action.subscribe((e) => emitted.push(e));
-
-      component.handleInstallClick();
-
-      expect(emitted).toHaveLength(1);
-      expect(emitted[0].detail.eventType).toBe(InstallerEventType.INSTALL_EXTENSION);
-    });
-
-    it('should dispatch easy-installwizard-open document event when configurationSchema is set', () => {
-      setExt(createMockExtension({ configurationSchema: { type: 'object' } }));
-      const dispatchSpy = vi.spyOn(document, 'dispatchEvent');
-
-      component.handleInstallClick();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ type: 'easy-installwizard-open' })
-      );
-    });
-  });
-
-  describe('handleReloadClick', () => {
-    it('should emit action event with RELOAD_EXTENSION type', () => {
-      const emitted: CustomEvent[] = [];
-      component.action.subscribe((e) => emitted.push(e));
-
-      component.handleReloadClick();
-
-      expect(emitted[0].detail.eventType).toBe(InstallerEventType.RELOAD_EXTENSION);
-    });
-  });
-
-  describe('handleUninstallClick', () => {
-    it('should emit action event with UNINSTALL_EXTENSION type', () => {
-      const emitted: CustomEvent[] = [];
-      component.action.subscribe((e) => emitted.push(e));
-
-      component.handleUninstallClick();
-
-      expect(emitted[0].detail.eventType).toBe(InstallerEventType.UNINSTALL_EXTENSION);
-    });
-  });
-
-  describe('handleEventDetailsClick', () => {
-    it('should dispatch open-easy-event-details document event with correct detail', () => {
-      const dispatchSpy = vi.spyOn(document, 'dispatchEvent');
-      setExt(createMockExtension({ id: 'my-ext' }));
-      component.repoCode = 'my-repo';
-
-      component.handleEventDetailsClick();
-
-      const dispatched = dispatchSpy.mock.calls[0][0] as CustomEvent;
-      expect(dispatched.type).toBe('open-easy-event-details');
-      expect((dispatched as any).detail).toEqual({ extensionId: 'my-ext', repoCode: 'my-repo' });
-    });
-  });
-
-  describe('keyboard handlers', () => {
-    it('handleInstallClick should be called when Enter is pressed', () => {
-      const installSpy = vi.spyOn(component, 'handleInstallClick');
-      const event = new KeyboardEvent('keydown', { key: 'Enter' });
-      if (event.key === 'Enter') component.handleInstallClick();
-      expect(installSpy).toHaveBeenCalled();
-    });
-
-    it('handleInstallClick should not be called for non-Enter keys', () => {
-      const installSpy = vi.spyOn(component, 'handleInstallClick');
-      const event = new KeyboardEvent('keydown', { key: 'Space' });
-      if (event.key === 'Enter') component.handleInstallClick();
-      expect(installSpy).not.toHaveBeenCalled();
     });
   });
 });

@@ -10,15 +10,15 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ExtensionDetailComponent } from './extension-detail.component';
+import { CoreExtensionDetailComponent } from './core-extension-detail.component';
 import { createMockExtension } from '../../../test-utils';
 import { EasyExtensionService, InstallerEventType, RunningEventPollerService } from '../../services';
 import { ExtensionStoreService } from '../../stores';
 import { BehaviorSubject, Subject } from 'rxjs';
 
-describe('ExtensionDetailComponent', () => {
-  let component: ExtensionDetailComponent;
-  let fixture: ComponentFixture<ExtensionDetailComponent>;
+describe('CoreExtensionDetailComponent', () => {
+  let component: CoreExtensionDetailComponent;
+  let fixture: ComponentFixture<CoreExtensionDetailComponent>;
 
   function triggerChanges() {
     component.ngOnChanges({
@@ -30,7 +30,7 @@ describe('ExtensionDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ExtensionDetailComponent],
+      imports: [CoreExtensionDetailComponent],
       providers: [
         { provide: EasyExtensionService, useValue: { getExtensionsForRepository: vi.fn().mockResolvedValue([]) } },
         { provide: ExtensionStoreService, useValue: {
@@ -48,7 +48,7 @@ describe('ExtensionDetailComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ExtensionDetailComponent);
+    fixture = TestBed.createComponent(CoreExtensionDetailComponent);
     component = fixture.componentInstance;
     component.extension = createMockExtension();
     component.repoCode = 'test-repo';
@@ -84,34 +84,39 @@ describe('ExtensionDetailComponent', () => {
   });
 
   describe('availableVersion', () => {
-    it('should return "Local" for local repo', () => {
+    it('returns "Local" for local repo', () => {
       setExt({ localRepo: true });
       expect(component.availableVersion).toBe('Local');
     });
 
-    it('should return version@revision for remote extension', () => {
+    it('returns version@revision for remote extension', () => {
       setExt({ localRepo: false, version: { available: '2.0.0' }, revision: { available: '5' } });
       expect(component.availableVersion).toBe('2.0.0@5');
     });
 
-    it('should return "-" when no version available', () => {
+    it('returns "-" when no version available', () => {
       setExt({ localRepo: false, version: undefined, revision: undefined });
       expect(component.availableVersion).toBe('-');
+    });
+
+    it('returns version without revision when revision is undefined', () => {
+      setExt({ localRepo: false, version: { available: '3.0.0' }, revision: undefined });
+      expect(component.availableVersion).toContain('3.0.0');
     });
   });
 
   describe('installedVersion', () => {
-    it('should return "Local" for local repo', () => {
+    it('returns "Local" for local repo', () => {
       setExt({ localRepo: true, installed: true });
       expect(component.installedVersion).toBe('Local');
     });
 
-    it('should return version@revision when installed', () => {
+    it('returns version@revision when installed', () => {
       setExt({ localRepo: false, installed: true, version: { installed: '1.0.0' }, revision: { installed: '3' } });
       expect(component.installedVersion).toBe('1.0.0@3');
     });
 
-    it('should return "-" when not installed', () => {
+    it('returns "-" when not installed', () => {
       setExt({ localRepo: false, installed: false });
       expect(component.installedVersion).toBe('-');
     });
@@ -125,7 +130,7 @@ describe('ExtensionDetailComponent', () => {
   });
 
   describe('handleInstallClick', () => {
-    it('should emit action with INSTALL_EXTENSION when no schema', () => {
+    it('emits action with INSTALL_EXTENSION when no schema', () => {
       setExt({ configurationSchema: null });
       const emitted: CustomEvent[] = [];
       component.action.subscribe(e => emitted.push(e));
@@ -133,7 +138,7 @@ describe('ExtensionDetailComponent', () => {
       expect(emitted[0].detail.eventType).toBe(InstallerEventType.INSTALL_EXTENSION);
     });
 
-    it('should dispatch easy-installwizard-open when schema present', () => {
+    it('dispatches easy-installwizard-open when schema present', () => {
       setExt({ configurationSchema: { type: 'object' } });
       const dispatchSpy = vi.spyOn(document, 'dispatchEvent');
       component.handleInstallClick();
@@ -142,7 +147,7 @@ describe('ExtensionDetailComponent', () => {
       );
     });
 
-    it('should NOT close dialog after install (dialog stays open to show progress)', () => {
+    it('does NOT close dialog after install (dialog stays open to show progress)', () => {
       setExt({ configurationSchema: null });
       const closeSpy = vi.fn();
       component.close.subscribe(closeSpy);
@@ -151,10 +156,7 @@ describe('ExtensionDetailComponent', () => {
     });
   });
 
-  // ---------------------------------------------------------------------------
-  // handleReloadClick
-  // ---------------------------------------------------------------------------
-  it('should emit RELOAD_EXTENSION action and NOT close (dialog stays open)', () => {
+  it('emits RELOAD_EXTENSION action and does NOT close', () => {
     const emitted: CustomEvent[] = [];
     component.action.subscribe(e => emitted.push(e));
     const closeSpy = vi.fn();
@@ -164,7 +166,7 @@ describe('ExtensionDetailComponent', () => {
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
-  it('should emit UNINSTALL_EXTENSION action and NOT close (dialog stays open)', () => {
+  it('emits UNINSTALL_EXTENSION action and does NOT close', () => {
     const emitted: CustomEvent[] = [];
     component.action.subscribe(e => emitted.push(e));
     const closeSpy = vi.fn();
@@ -174,26 +176,7 @@ describe('ExtensionDetailComponent', () => {
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
-  describe('handleUpdateToReleaseClick', () => {
-    it('should emit UPDATE_REPOSITORY action with the selected release', () => {
-      const emitted: CustomEvent[] = [];
-      component.action.subscribe(e => emitted.push(e));
-      component.selectedRelease = 'v2.0.0';
-      component.handleUpdateToReleaseClick();
-      expect(emitted[0].detail.eventType).toBe(InstallerEventType.UPDATE_REPOSITORY);
-      expect(emitted[0].detail.release).toBe('v2.0.0');
-    });
-
-    it('should not emit when no release is selected', () => {
-      const emitted: CustomEvent[] = [];
-      component.action.subscribe(e => emitted.push(e));
-      component.selectedRelease = '';
-      component.handleUpdateToReleaseClick();
-      expect(emitted).toHaveLength(0);
-    });
-  });
-
-  it('handleEventDetailsClick should dispatch EVENT_DETAILS_OPEN without closing dialog', () => {
+  it('handleEventDetailsClick dispatches EVENT_DETAILS_OPEN without closing dialog', () => {
     const dispatchSpy = vi.spyOn(document, 'dispatchEvent');
     const closeSpy = vi.fn();
     component.close.subscribe(closeSpy);
@@ -202,12 +185,5 @@ describe('ExtensionDetailComponent', () => {
     component.handleEventDetailsClick();
     expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({ type: 'open-easy-event-details' }));
     expect(closeSpy).not.toHaveBeenCalled();
-  });
-
-  describe('availableVersion with no revision', () => {
-    it('should return version without revision when revision is undefined', () => {
-      setExt({ localRepo: false, version: { available: '3.0.0' }, revision: undefined });
-      expect(component.availableVersion).toContain('3.0.0');
-    });
   });
 });
