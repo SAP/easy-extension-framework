@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -73,7 +74,7 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
             }
             itemType.setSuperType(typeService.getComposedTypeForCode(superTypeCode));
             itemType.setSingleton(false);
-            itemType.setCatalogItemType(false);
+            itemType.setCatalogItemType(BooleanUtils.isTrue(type.getCatalogAware()));
             itemType.setExtensionName(EasytypeConstants.EXTENSIONNAME);
 
             final Short deploymentTypeCode = getDeploymentTypeCode(type);
@@ -102,6 +103,7 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
 
         LOG.debug("Creating attribute descriptors for item composedTypeCode '{}' ...", itemTypeCode);
         createAttributes(type);
+        applyCatalogSettings(type, itemType);
         easyTypePersistenceService.clearComposedType(itemTypeCode);
         if (LOG.isDebugEnabled()) {
             LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(itemTypeCode));
@@ -141,6 +143,27 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
                         LOG.debug("Added columns to table...");
                     }
                 }
+            }
+        }
+    }
+
+    protected void applyCatalogSettings(ItemType type, ComposedTypeModel itemType) {
+        if (StringUtils.isNotEmpty(type.getCatalogVersionAttributeQualifier())) {
+            try {
+                AttributeDescriptorModel cvAttr = typeService.getAttributeDescriptor(type.getCode(), type.getCatalogVersionAttributeQualifier());
+                itemType.setCatalogVersionAttribute(cvAttr);
+                modelService.save(itemType);
+            } catch (UnknownIdentifierException e) {
+                LOG.warn("catalogVersionAttributeQualifier '{}' not found on type '{}', skipping.", type.getCatalogVersionAttributeQualifier(), type.getCode());
+            }
+        }
+        if (StringUtils.isNotEmpty(type.getUniqueKeyAttributeQualifier())) {
+            try {
+                AttributeDescriptorModel ukAttr = typeService.getAttributeDescriptor(type.getCode(), type.getUniqueKeyAttributeQualifier());
+                itemType.setUniqueKeyAttributes(Collections.singletonList(ukAttr));
+                modelService.save(itemType);
+            } catch (UnknownIdentifierException e) {
+                LOG.warn("uniqueKeyAttributeQualifier '{}' not found on type '{}', skipping.", type.getUniqueKeyAttributeQualifier(), type.getCode());
             }
         }
     }

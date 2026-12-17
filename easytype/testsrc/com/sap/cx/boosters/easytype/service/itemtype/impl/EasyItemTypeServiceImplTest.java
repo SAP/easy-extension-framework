@@ -245,6 +245,89 @@ public class EasyItemTypeServiceImplTest {
         verify(descriptorModel).setAttributeHandler("myCustomAttributeHandler");
     }
 
+    @Test
+    void createOrUpdate_catalogAwareTrue_shouldSetCatalogItemTypeTrue() {
+        when(typeService.getComposedTypeForCode(ITEM_CODE))
+                .thenThrow(new UnknownIdentifierException("not found"));
+        when(typeService.getComposedTypeForCode(EasytypeConstants.GENERIC_ITEM))
+                .thenReturn(mock(ComposedTypeModel.class));
+
+        ComposedTypeModel newModel = mock(ComposedTypeModel.class);
+        when(modelService.create(ComposedTypeModel.class)).thenReturn(newModel);
+        when(easyTypePersistenceService.getDeploymentTypeCode(ITEM_CODE)).thenReturn((short) 14001);
+        when(easySQLGenerator.generateYDeploymentsInsertSQL(any())).thenReturn("INSERT INTO ydeployments ...");
+        when(easySQLGenerator.generateDDLForType(anyString(), anyString(), anyString(), nullable(String.class), anyBoolean()))
+                .thenReturn("CREATE TABLE ...");
+        when(easySQLGenerator.generateTypeUpdateSQL(any())).thenReturn("UPDATE composedtypes ...");
+        HybrisDbScriptsExecutor executor = mock(HybrisDbScriptsExecutor.class);
+        when(easyPersistenceUtil.getDBScriptExecutor()).thenReturn(executor);
+
+        ItemType itemType = buildItemType(ITEM_CODE, null);
+        itemType.setCatalogAware(true);
+
+        service.createOrUpdate(itemType);
+
+        verify(newModel).setCatalogItemType(true);
+    }
+
+    @Test
+    void createOrUpdate_catalogAwareFalseOrNull_shouldSetCatalogItemTypeFalse() {
+        when(typeService.getComposedTypeForCode(ITEM_CODE))
+                .thenThrow(new UnknownIdentifierException("not found"));
+        when(typeService.getComposedTypeForCode(EasytypeConstants.GENERIC_ITEM))
+                .thenReturn(mock(ComposedTypeModel.class));
+
+        ComposedTypeModel newModel = mock(ComposedTypeModel.class);
+        when(modelService.create(ComposedTypeModel.class)).thenReturn(newModel);
+        when(easyTypePersistenceService.getDeploymentTypeCode(ITEM_CODE)).thenReturn((short) 14001);
+        when(easySQLGenerator.generateYDeploymentsInsertSQL(any())).thenReturn("INSERT INTO ydeployments ...");
+        when(easySQLGenerator.generateDDLForType(anyString(), anyString(), anyString(), nullable(String.class), anyBoolean()))
+                .thenReturn("CREATE TABLE ...");
+        when(easySQLGenerator.generateTypeUpdateSQL(any())).thenReturn("UPDATE composedtypes ...");
+        HybrisDbScriptsExecutor executor = mock(HybrisDbScriptsExecutor.class);
+        when(easyPersistenceUtil.getDBScriptExecutor()).thenReturn(executor);
+
+        ItemType itemType = buildItemType(ITEM_CODE, null);
+        // catalogAware left null (default from buildItemType)
+
+        service.createOrUpdate(itemType);
+
+        verify(newModel).setCatalogItemType(false);
+    }
+
+    @Test
+    void createOrUpdate_withCatalogVersionAndUniqueKeyQualifiers_shouldWireAttributeDescriptors() {
+        when(typeService.getComposedTypeForCode(ITEM_CODE))
+                .thenThrow(new UnknownIdentifierException("not found"));
+        when(typeService.getComposedTypeForCode(EasytypeConstants.GENERIC_ITEM))
+                .thenReturn(mock(ComposedTypeModel.class));
+
+        ComposedTypeModel newModel = mock(ComposedTypeModel.class);
+        when(modelService.create(ComposedTypeModel.class)).thenReturn(newModel);
+        when(easyTypePersistenceService.getDeploymentTypeCode(ITEM_CODE)).thenReturn((short) 14001);
+        when(easySQLGenerator.generateYDeploymentsInsertSQL(any())).thenReturn("INSERT ...");
+        when(easySQLGenerator.generateDDLForType(anyString(), anyString(), anyString(), nullable(String.class), anyBoolean()))
+                .thenReturn("CREATE TABLE ...");
+        when(easySQLGenerator.generateTypeUpdateSQL(any())).thenReturn("UPDATE ...");
+        HybrisDbScriptsExecutor executor = mock(HybrisDbScriptsExecutor.class);
+        when(easyPersistenceUtil.getDBScriptExecutor()).thenReturn(executor);
+
+        AttributeDescriptorModel cvDescriptor = mock(AttributeDescriptorModel.class);
+        AttributeDescriptorModel ukDescriptor = mock(AttributeDescriptorModel.class);
+        when(typeService.getAttributeDescriptor(ITEM_CODE, "catalogVersion")).thenReturn(cvDescriptor);
+        when(typeService.getAttributeDescriptor(ITEM_CODE, "id")).thenReturn(ukDescriptor);
+
+        ItemType itemType = buildItemType(ITEM_CODE, null);
+        itemType.setCatalogAware(true);
+        itemType.setCatalogVersionAttributeQualifier("catalogVersion");
+        itemType.setUniqueKeyAttributeQualifier("id");
+
+        service.createOrUpdate(itemType);
+
+        verify(newModel).setCatalogVersionAttribute(cvDescriptor);
+        verify(newModel).setUniqueKeyAttributes(java.util.Collections.singletonList(ukDescriptor));
+    }
+
     private static ItemType buildItemType(final String code, final String superType) {
         ItemType itemType = new ItemType();
         itemType.setCode(code);
