@@ -55,7 +55,7 @@ The structure of an Easy Extension looks as:
 | **name**             | Yes       | No value                 | The name of the *Easy extension*                                                            |
 | **version**          | Yes       | No value                 | The version of the *Easy extension*                                                         |
 | **easyVersion**      | Yes       | No value                 | The easy version the *Easy extension* built on                                              |
-| **thumbnail**        | Yes       | No value                 | The url of the thumbnail of the *Easy extension*                                            |
+| **thumbnail**        | No        | Auto-detected            | URL or local filename of the icon image. If omitted, `thumbnail.png` in the extension directory is used automatically. See [Icon image](#icon-image). |
 | **description**      | No        | No value                 | The description of the *Easy extension*                                                     |
 | **authors**          | No        | No value                 | List of *Easy extension* authors                                                            |
 | **vendor**           | No        | No value                 | Vendor of *Easy extension*                                                                  |
@@ -82,6 +82,21 @@ Below is an example of an Easy Extension Manifest (`easy.json`):
     ]
 }
 ```
+
+### Icon image
+
+The `thumbnail` field in `easy.json` configures the icon displayed in the Backoffice extensions list.
+
+| Value | Behaviour |
+|---|---|
+| A URL (e.g. `https://cdn.example.com/icon.png`) | Stored as an external media URL |
+| A filename (e.g. `thumbnail.png`) | Uploaded from the extension directory to the SAP Commerce Cloud `images` media folder |
+| Omitted | `thumbnail.png` in the extension directory is used automatically, if it exists |
+
+If no thumbnail can be resolved, the framework falls back to a default icon.
+
+!!! note
+    The icon is set only once, on first installation of the extension. Subsequent installs do not replace an existing icon.
 
 ### Easy installation wizard
 In `easy-installer-wizard.json`, you indicate the configuration of the schema for the wizard.
