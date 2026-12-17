@@ -40,10 +40,9 @@ export class ExtensionDisplayService {
     });
   }
 
-  installedVersionLabel(extension: Extension, repoRelease?: string): string {
+  installedVersionLabel(extension: Extension): string {
     if (extension.localRepo) return this.t.translate('common.local');
     if (extension.installed) {
-      if (extension.system && repoRelease) return repoRelease;
       return `${extension.version?.installed}@${extension.revision?.installed}`;
     }
     return '-';

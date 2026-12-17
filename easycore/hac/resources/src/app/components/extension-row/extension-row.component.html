@@ -69,13 +69,32 @@
 </div>
 
 @if (showDetail) {
-  <app-extension-detail
-    [extension]="liveExtension"
-    [repoCode]="repoCode"
-    [repoRelease]="repoRelease"
-    [busy]="busy"
-    [open]="showDetail"
-    (close)="closeDetail()"
-    (action)="action.emit($event)"
-  ></app-extension-detail>
+  @if (liveExtension.system) {
+    <app-system-extension-detail
+      [extension]="liveExtension"
+      [repoCode]="repoCode"
+      [busy]="busy"
+      [open]="showDetail"
+      (close)="closeDetail()"
+      (action)="action.emit($event)"
+    ></app-system-extension-detail>
+  } @else if (liveExtension.localRepo) {
+    <app-local-extension-detail
+      [extension]="liveExtension"
+      [repoCode]="repoCode"
+      [busy]="busy"
+      [open]="showDetail"
+      (close)="closeDetail()"
+      (action)="action.emit($event)"
+    ></app-local-extension-detail>
+  } @else {
+    <app-core-extension-detail
+      [extension]="liveExtension"
+      [repoCode]="repoCode"
+      [busy]="busy"
+      [open]="showDetail"
+      (close)="closeDetail()"
+      (action)="action.emit($event)"
+    ></app-core-extension-detail>
+  }
 }
