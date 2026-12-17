@@ -76,7 +76,7 @@ Adds the extension's generated Groovy model classes (from the `gensrc`-equivalen
 
 ### 4. Load Easy Types
 
-Reads the `easy-types.json` file from the extension resources and creates or updates Easy Type definitions in the type system. The type system cache is invalidated after this step to ensure the new types are immediately visible. If no `easy-types.json` is present, the task is skipped.
+Reads the `easytypes.json` file from the extension resources and creates or updates Easy Type definitions in the type system. The type system cache is invalidated after this step to ensure the new types are immediately visible. If no `easy-types.json` is present, the task is skipped.
 
 ### 5. Load Beans
 
