@@ -21,8 +21,8 @@ import java.nio.file.Path;
 public class EasyCoreSystemSetup {
 
     private CloudStorageSynchronizer easyAzureBlobStorageSynchronizer;
-
     private EasyCoreHelper easyCoreHelper;
+    private EasySystemRepositoryInitializer easySystemRepositoryInitializer;
 
     /**
      * Create essential data.
@@ -53,6 +53,18 @@ public class EasyCoreSystemSetup {
         }
     }
 
+    /**
+     * Import system repositories from classpath impex, then update each to its configured
+     * release and install extensions marked with installOnInit=true.
+     */
+    @SystemSetup(process = SystemSetup.Process.INIT, type = SystemSetup.Type.PROJECT)
+    public void setupSystemRepositories() {
+        ImpExManager.getInstance().importData(
+                getClass().getResourceAsStream("/easycore/system/repositories/system_repositories.impex"),
+                "UTF-8", false);
+        easySystemRepositoryInitializer.initializeSystemRepositories();
+    }
+
     public void setEasyAzureBlobStorageSynchronizer(final CloudStorageSynchronizer easyAzureBlobStorageSynchronizer) {
         this.easyAzureBlobStorageSynchronizer = easyAzureBlobStorageSynchronizer;
     }
@@ -61,4 +73,7 @@ public class EasyCoreSystemSetup {
         this.easyCoreHelper = easyCoreHelper;
     }
 
+    public void setEasySystemRepositoryInitializer(final EasySystemRepositoryInitializer easySystemRepositoryInitializer) {
+        this.easySystemRepositoryInitializer = easySystemRepositoryInitializer;
+    }
 }

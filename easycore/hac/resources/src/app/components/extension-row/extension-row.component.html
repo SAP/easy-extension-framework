@@ -39,8 +39,12 @@
   <!-- Description -->
   <div class="ext-row-description">{{ liveExtension.description }}</div>
 
-  <!-- Installed version -->
-  <div class="ext-row-version">{{ installedVersionLabel }}</div>
+  <!-- Installed version: hidden for local repos -->
+  @if (!liveExtension.localRepo) {
+    <div class="ext-row-version">{{ installedVersionLabel }}</div>
+  } @else {
+    <div class="ext-row-version"></div>
+  }
 
   <!-- Status: badges when idle, progress bar when running -->
   <div class="ext-row-status">

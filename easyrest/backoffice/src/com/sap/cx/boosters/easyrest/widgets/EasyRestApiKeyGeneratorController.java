@@ -102,7 +102,7 @@ public class EasyRestApiKeyGeneratorController extends DefaultWidgetController {
                             return;
                         }
                         final Date expiry = computeExpiry();
-                        final String apiKey = this.easyApiKeyService.generateApiKey();
+                        final String apiKey = this.easyApiKeyService.generateApiKey(this.client.getId());
                         final String hashedKey = this.easyApiKeyService.hashApiKey(apiKey);
                         final boolean isPrimary = this.lstKeySlot.getSelectedIndex() == 0;
                         if (isPrimary) {

@@ -106,9 +106,14 @@ describe('ExtensionDisplayService', () => {
       expect(service.installedVersionLabel(createMockExtension({ localRepo: false, installed: false }))).toBe('-');
     });
 
-    it('returns version@revision for system repo (release tag handled by SystemExtensionDetailComponent)', () => {
-      const ext = createMockExtension({ localRepo: false, installed: true, system: true, version: { installed: '1.0.0' }, revision: { installed: '3' } });
-      expect(service.installedVersionLabel(ext)).toBe('1.0.0@3');
+    it('returns release tag for system repo (revision.installed holds the release)', () => {
+      const ext = createMockExtension({ localRepo: false, installed: true, system: true, revision: { installed: 'v2612.0.0.0' } });
+      expect(service.installedVersionLabel(ext)).toBe('v2612.0.0.0');
+    });
+
+    it('returns "-" for system repo when no revision.installed', () => {
+      const ext = createMockExtension({ localRepo: false, installed: true, system: true });
+      expect(service.installedVersionLabel(ext)).toBe('-');
     });
   });
 

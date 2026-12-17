@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.configuration.service.EasyConfigurationSchemaService;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
@@ -52,9 +53,6 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         final Map<String, String> version = new HashMap<>();
         source.getVersion().forEach((k, v) -> version.put(k.getCode().toLowerCase(), v));
         prototype.withVersion(version);
-        final Map<String, String> revision = new HashMap<>();
-        source.getRevision().forEach((k, v) -> revision.put(k.getCode().toLowerCase(), v));
-        prototype.withRevision(revision);
         prototype.withLastInstalledRevision(source.getLastInstalledRevision());
         prototype.withThumbnail(source.getIcon() != null ? source.getIcon().getURL() : EasyCoreConstants.DEFAULT_EXTENSION_ICON).withDescription(source.getDescription())
                 .withInstalled(BooleanUtils.isTrue(source.getInstalled()))
@@ -65,7 +63,18 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         final boolean system = source.getRepository() instanceof EasySystemGitRepositoryModel;
         final boolean lockingEnabled = configurationService.getConfiguration()
                 .getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true);
-        prototype.withSystem(system).withSystemLocked(system && lockingEnabled);
+        prototype.withSystem(system).withSystemLocked(system && lockingEnabled)
+                .withInstallOnInit(BooleanUtils.isTrue(source.getInstallOnInit()));
+        final Map<String, String> revision = new HashMap<>();
+        if (system) {
+            final String release = ((EasySystemGitRepositoryModel) source.getRepository()).getRelease();
+            if (StringUtils.isNotEmpty(release)) {
+                revision.put(ExtensionVersionType.INSTALLED.getCode().toLowerCase(), release);
+            }
+        }else {
+            source.getRevision().forEach((k, v) -> revision.put(k.getCode().toLowerCase(), v));
+        }
+        prototype.withRevision(revision);
         populateRequires(source, prototype);
         populateTags(source, prototype);
         populateAuthors(source, prototype);

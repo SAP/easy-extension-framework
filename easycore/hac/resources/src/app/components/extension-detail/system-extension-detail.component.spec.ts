@@ -80,9 +80,15 @@ describe('SystemExtensionDetailComponent', () => {
   });
 
   describe('loadReleases', () => {
-    it('populates releases and sets selectedRelease to first entry', async () => {
+    it('populates releases and sets selectedRelease to releases[0] (newest)', async () => {
       await component.loadReleases();
       expect(component.releases).toEqual(['v3.0.0', 'v2.0.0', 'v1.0.0']);
+      expect(component.selectedRelease).toBe('v3.0.0');
+    });
+
+    it('sets selectedRelease to releases[0] regardless of currentRepoRelease', async () => {
+      repositoryServiceMock.getRepositories.mockResolvedValue([{ code: 'sys-repo', release: 'v2.0.0' }]);
+      await component.loadReleases();
       expect(component.selectedRelease).toBe('v3.0.0');
     });
 
@@ -117,6 +123,50 @@ describe('SystemExtensionDetailComponent', () => {
       setExt({ installed: false });
       component.currentRepoRelease = '';
       expect(component.installedVersion).toBe('-');
+    });
+  });
+
+  describe('releaseAction', () => {
+    beforeEach(() => {
+      component.releases = ['v3.0.0', 'v2.0.0', 'v1.0.0'];
+      component.currentRepoRelease = 'v2.0.0';
+    });
+
+    it('returns null when selectedRelease equals currentRepoRelease', () => {
+      component.selectedRelease = 'v2.0.0';
+      expect(component.releaseAction).toBeNull();
+    });
+
+    it('returns null when currentRepoRelease is empty', () => {
+      component.currentRepoRelease = '';
+      component.selectedRelease = 'v3.0.0';
+      expect(component.releaseAction).toBeNull();
+    });
+
+    it('returns null when selectedRelease is empty', () => {
+      component.selectedRelease = '';
+      expect(component.releaseAction).toBeNull();
+    });
+
+    it('returns "upgrade" when selectedRelease is newer (lower index)', () => {
+      component.selectedRelease = 'v3.0.0'; // index 0, current is index 1
+      expect(component.releaseAction).toBe('upgrade');
+    });
+
+    it('returns "downgrade" when selectedRelease is older (higher index)', () => {
+      component.selectedRelease = 'v1.0.0'; // index 2, current is index 1
+      expect(component.releaseAction).toBe('downgrade');
+    });
+
+    it('returns null when selectedRelease is not in releases list', () => {
+      component.selectedRelease = 'v4.0.0';
+      expect(component.releaseAction).toBeNull();
+    });
+
+    it('returns null when currentRepoRelease is not in releases list', () => {
+      component.currentRepoRelease = 'v0.9.0';
+      component.selectedRelease = 'v3.0.0';
+      expect(component.releaseAction).toBeNull();
     });
   });
 

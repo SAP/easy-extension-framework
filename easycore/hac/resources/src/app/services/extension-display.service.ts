@@ -43,6 +43,7 @@ export class ExtensionDisplayService {
   installedVersionLabel(extension: Extension): string {
     if (extension.localRepo) return this.t.translate('common.local');
     if (extension.installed) {
+      if (extension.system) return extension.revision?.installed ?? '-';
       return `${extension.version?.installed}@${extension.revision?.installed}`;
     }
     return '-';

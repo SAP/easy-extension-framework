@@ -82,6 +82,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'extensionDetail.refreshReleasesTooltip': 'Refresh available releases',
   'extensionDetail.upgradeToRelease': 'Upgrade',
   'extensionDetail.upgradeToReleaseTooltip': 'Upgrade the system repository to the selected release',
+  'extensionDetail.downgradeToRelease': 'Downgrade',
+  'extensionDetail.downgradeToReleaseTooltip': 'Downgrade the system repository to the selected release',
   'wizard.title': 'Wizard',
   'wizard.descriptionStep': 'Description',
   'wizard.configurationStep': 'Configuration',

@@ -74,6 +74,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         prototype.setGroovyMainPath(Objects.requireNonNullElse(source.getGroovyMainPath(), DEFAULT_GROOVY_MAIN_SRC));
         prototype.setGroovyTestPath(Objects.requireNonNullElse(source.getGroovyTestPath(), DEFAULT_GROOVY_TEST_SRC));
         prototype.setOrphaned(false);
+        prototype.setInstallOnInit(source.isInstallOnInit());
         prototype.setTags(source.getTags());
         prototype.setAuthors(source.getAuthors());
         prototype.setVendor(source.getVendor());

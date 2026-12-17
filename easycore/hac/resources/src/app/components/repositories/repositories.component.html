@@ -22,6 +22,7 @@
           [repoCode]="repo.code"
           [repoValidated]="repo.validated"
           [repoUpdateBusy]="busy"
+          [repoSystem]="repo.system ?? false"
           (update)="updateRepository(repo)"
         ></app-repository>
       </ui5-tab>
