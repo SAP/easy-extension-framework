@@ -174,6 +174,25 @@ describe('ExtensionDetailComponent', () => {
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
+  describe('handleUpdateToReleaseClick', () => {
+    it('should emit UPDATE_REPOSITORY action with the selected release', () => {
+      const emitted: CustomEvent[] = [];
+      component.action.subscribe(e => emitted.push(e));
+      component.selectedRelease = 'v2.0.0';
+      component.handleUpdateToReleaseClick();
+      expect(emitted[0].detail.eventType).toBe(InstallerEventType.UPDATE_REPOSITORY);
+      expect(emitted[0].detail.release).toBe('v2.0.0');
+    });
+
+    it('should not emit when no release is selected', () => {
+      const emitted: CustomEvent[] = [];
+      component.action.subscribe(e => emitted.push(e));
+      component.selectedRelease = '';
+      component.handleUpdateToReleaseClick();
+      expect(emitted).toHaveLength(0);
+    });
+  });
+
   it('handleEventDetailsClick should dispatch EVENT_DETAILS_OPEN without closing dialog', () => {
     const dispatchSpy = vi.spyOn(document, 'dispatchEvent');
     const closeSpy = vi.fn();

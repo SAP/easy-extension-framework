@@ -80,6 +80,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'extensionDetail.availableReleasesTooltip': 'Releases available in the system repository. Click Refresh to reload the list if the expected release is not shown yet.',
   'extensionDetail.refreshReleases': 'Refresh',
   'extensionDetail.refreshReleasesTooltip': 'Refresh available releases',
+  'extensionDetail.upgradeToRelease': 'Upgrade',
+  'extensionDetail.upgradeToReleaseTooltip': 'Upgrade the system repository to the selected release',
   'wizard.title': 'Wizard',
   'wizard.descriptionStep': 'Description',
   'wizard.configurationStep': 'Configuration',
