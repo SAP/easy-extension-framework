@@ -157,6 +157,33 @@ public class EasyEnumServiceImplTest {
     }
 
     @Test
+    void createOrUpdate_newEnum_withValueExistingInAnotherEnumType_shouldSkipValueCreation() {
+        // Enum type itself is new
+        when(typeService.getEnumerationTypeForCode(ENUM_CODE))
+                .thenThrow(new UnknownIdentifierException("not found"));
+        // Value does NOT exist in this enum type ...
+        when(typeService.getEnumerationValue(ENUM_CODE, VALUE_CODE_EXISTING))
+                .thenThrow(new UnknownIdentifierException("not found in this type"));
+        // ... but DOES exist globally (same code used by another enumeration type)
+        when(typeService.getEnumerationValue(EnumerationValueModel._TYPECODE, VALUE_CODE_EXISTING))
+                .thenReturn(mock(EnumerationValueModel.class));
+
+        EnumerationMetaTypeModel newModel = mock(EnumerationMetaTypeModel.class);
+        when(modelService.create(EnumerationMetaTypeModel.class)).thenReturn(newModel);
+        de.hybris.platform.core.model.type.ComposedTypeModel valueType =
+                mock(de.hybris.platform.core.model.type.ComposedTypeModel.class);
+        when(typeService.getComposedTypeForCode(anyString())).thenReturn(valueType);
+
+        EnumType enumType = buildEnumTypeWithValue(ENUM_CODE, VALUE_CODE_EXISTING, "Cancelled", "en");
+
+        service.createOrUpdate(enumType);
+
+        // modelService.create should NOT be called for the value that exists in another enum type
+        verify(modelService, never()).create(eq(ENUM_CODE));
+        verify(easyTypesRegistry).registerEasyType(ENUM_CODE);
+    }
+
+    @Test
     void createOrUpdate_existingEnum_noValues_shouldNotCallCreateForValues() {
         EnumerationMetaTypeModel existingModel = mock(EnumerationMetaTypeModel.class);
         when(typeService.getEnumerationTypeForCode(ENUM_CODE)).thenReturn(existingModel);
