@@ -44,6 +44,7 @@ const ROW_HEIGHT = 52;
 export class ExtensionListComponent implements OnChanges, OnInit, OnDestroy {
   @Input() extensions: Extension[] = [];
   @Input() repoCode = '';
+  @Input() repoRelease = '';
   @Input() busy = false;
 
   @Output() readonly action = new EventEmitter<CustomEvent>();

@@ -42,6 +42,7 @@ import { ExtensionDetailComponent } from '../extension-detail/extension-detail.c
 export class ExtensionCardComponent implements OnInit, OnChanges, OnDestroy {
   @Input() extension!: Extension;
   @Input() repoCode = '';
+  @Input() repoRelease = '';
   @Input() busy = false;
 
   @Output() readonly action = new EventEmitter<CustomEvent>();
@@ -119,5 +120,5 @@ export class ExtensionCardComponent implements OnInit, OnChanges, OnDestroy {
   get installTooltip(): string { return this.display.installTooltip(this.liveExtension); }
   get installIcon(): string { return this.display.installIcon(this.liveExtension); }
   get progressStyle(): string { return this.display.progressStyle(this.liveExtension); }
-  get installedVersionLabel(): string { return this.display.installedVersionLabel(this.liveExtension); }
+  get installedVersionLabel(): string { return this.display.installedVersionLabel(this.liveExtension, this.repoRelease); }
 }

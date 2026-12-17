@@ -49,6 +49,7 @@
     <app-extension-list
       [extensions]="(filteredExtensions$ | async) ?? []"
       [repoCode]="repoCode"
+      [repoRelease]="repoRelease"
       [busy]="busy"
       (action)="performAction($event)"
     ></app-extension-list>
@@ -56,6 +57,7 @@
     <app-extension-grid
       [extensions]="(filteredExtensions$ | async) ?? []"
       [repoCode]="repoCode"
+      [repoRelease]="repoRelease"
       [busy]="busy"
       (action)="performAction($event)"
     ></app-extension-grid>
