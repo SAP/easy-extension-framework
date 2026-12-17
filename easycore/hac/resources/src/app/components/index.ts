@@ -17,4 +17,7 @@ export { ExtensionRowComponent } from './extension-row/extension-row.component';
 export { ExtensionGridComponent } from './extension-grid/extension-grid.component';
 export { ExtensionCardComponent } from './extension-card/extension-card.component';
 export { EasyInstallWizardComponent } from './easy-install-wizard/easy-install-wizard.component';
-export { ExtensionDetailComponent } from './extension-detail/extension-detail.component';
+export { AbstractExtensionDetailComponent } from './extension-detail/abstract-extension-detail.component';
+export { CoreExtensionDetailComponent } from './extension-detail/core-extension-detail.component';
+export { LocalExtensionDetailComponent } from './extension-detail/local-extension-detail.component';
+export { SystemExtensionDetailComponent } from './extension-detail/system-extension-detail.component';

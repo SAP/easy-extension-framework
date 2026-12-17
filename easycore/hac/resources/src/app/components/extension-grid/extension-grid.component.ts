@@ -32,7 +32,6 @@ import { TranslatePipe } from '../../i18n';
 export class ExtensionGridComponent {
   @Input() extensions: Extension[] = [];
   @Input() repoCode = '';
-  @Input() repoRelease = '';
   @Input() busy = false;
 
   @Output() readonly action = new EventEmitter<CustomEvent>();

@@ -46,7 +46,6 @@ import { TranslatePipe } from '../../i18n';
 })
 export class RepositoryComponent implements OnInit, OnDestroy {
   @Input() repoCode = '';
-  @Input() repoRelease = '';
   @Input() repoValidated = true;
   @Input() repoUpdateBusy = false;
 
