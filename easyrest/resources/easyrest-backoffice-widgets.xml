@@ -55,7 +55,7 @@
                     <all-incoming-events/>
                 </select>
             </instance-settings>
-            <setting key="_height" type="String">275px</setting>
+            <setting key="_height" type="String">350px</setting>
             <virtual-sockets/>
         </widget>
     </widget-extension>

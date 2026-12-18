@@ -31,8 +31,11 @@ public class EasyRestApiKeyGeneratorController extends DefaultWidgetController {
     private static final String SOCKET_GENERATE_API_KEY = "generateKey";
     private static final String BUTTON_GENERATE_KEY = "btnGenerate";
     private static final String COPY_GENERATED_KEY_BUTTON = "copyGeneratedKeyButton";
+    private static final String COPY_GENERATED_SECONDARY_KEY_BUTTON = "copyGeneratedSecondaryKeyButton";
     private static final String DONE_GENERATED_KEY_BUTTON = "doneGeneratedKeyButton";
     protected static final String CLIENT_DETAILS = "clientDetails";
+
+    private static final String SLOT_VALUE_BOTH = "both";
 
     private static final String COPY_TO_CLIPBOARD_JS = "navigator.clipboard.writeText(%s);";
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -61,7 +64,16 @@ public class EasyRestApiKeyGeneratorController extends DefaultWidgetController {
     private Div generateFormContainer;
 
     @Wire
+    private Div generatedPrimaryKeyBlock;
+
+    @Wire
+    private Div generatedSecondaryKeyBlock;
+
+    @Wire
     private Textbox generatedKeyTextbox;
+
+    @Wire
+    private Textbox generatedSecondaryKeyTextbox;
 
     @SocketEvent(socketId = SOCKET_GENERATE_API_KEY)
     public void load(final EasyRestApiClientModel client) {
@@ -73,12 +85,15 @@ public class EasyRestApiKeyGeneratorController extends DefaultWidgetController {
         this.generateFormContainer.setVisible(true);
         this.generatedKeyContainer.setVisible(false);
         this.generatedKeyTextbox.setValue("");
+        this.generatedSecondaryKeyTextbox.setValue("");
+        this.generatedSecondaryKeyBlock.setVisible(false);
     }
 
     @ViewEvent(componentID = BUTTON_GENERATE_KEY, eventName = Events.ON_CLICK)
     public void generateApiKey() {
         this.generatedKeyContainer.setVisible(false);
         this.generatedKeyTextbox.setValue("");
+        this.generatedSecondaryKeyTextbox.setValue("");
 
         if (this.lstKeySlot.getSelectedItem() == null) {
             Clients.showNotification(this.getLabel("easy.api.key.client.slot.required"), Clients.NOTIFICATION_TYPE_ERROR, null, null, -1);
@@ -102,16 +117,25 @@ public class EasyRestApiKeyGeneratorController extends DefaultWidgetController {
                             return;
                         }
                         final Date expiry = computeExpiry();
-                        final String apiKey = this.easyApiKeyService.generateApiKey(this.client.getId());
-                        final String hashedKey = this.easyApiKeyService.hashApiKey(apiKey);
-                        final boolean isPrimary = this.lstKeySlot.getSelectedIndex() == 0;
+                        final String slotValue = (String) this.lstKeySlot.getSelectedItem().getValue();
+                        final boolean generateBoth = SLOT_VALUE_BOTH.equals(slotValue);
+                        final boolean isPrimary = "primary".equals(slotValue) || generateBoth;
+                        final boolean isSecondary = "secondary".equals(slotValue) || generateBoth;
+
+                        String primaryApiKey = null;
+                        String secondaryApiKey = null;
+
                         if (isPrimary) {
-                            this.client.setPrimaryKey(hashedKey);
+                            primaryApiKey = this.easyApiKeyService.generateApiKey(this.client.getId());
+                            this.client.setPrimaryKey(this.easyApiKeyService.hashApiKey(primaryApiKey));
                             this.client.setPrimaryKeyExpiry(expiry);
-                        } else {
-                            this.client.setSecondaryKey(hashedKey);
+                        }
+                        if (isSecondary) {
+                            secondaryApiKey = this.easyApiKeyService.generateApiKey(this.client.getId());
+                            this.client.setSecondaryKey(this.easyApiKeyService.hashApiKey(secondaryApiKey));
                             this.client.setSecondaryKeyExpiry(expiry);
                         }
+
                         try {
                             this.modelService.save(this.client);
                             this.modelService.refresh(this.client);
@@ -120,8 +144,16 @@ public class EasyRestApiKeyGeneratorController extends DefaultWidgetController {
                             Clients.showNotification(this.getLabel("easy.api.key.client.save.error"), Clients.NOTIFICATION_TYPE_ERROR, null, null, -1);
                             return;
                         }
+
                         this.generateFormContainer.setVisible(false);
-                        this.generatedKeyTextbox.setValue(apiKey);
+
+                        // primary block is always shown; label is relevant only when both are shown
+                        this.generatedPrimaryKeyBlock.setVisible(isPrimary);
+                        this.generatedKeyTextbox.setValue(isPrimary ? primaryApiKey : "");
+
+                        this.generatedSecondaryKeyBlock.setVisible(isSecondary);
+                        this.generatedSecondaryKeyTextbox.setValue(isSecondary ? secondaryApiKey : "");
+
                         this.generatedKeyContainer.setVisible(true);
                     }
                 });
@@ -129,24 +161,34 @@ public class EasyRestApiKeyGeneratorController extends DefaultWidgetController {
 
     @ViewEvent(componentID = COPY_GENERATED_KEY_BUTTON, eventName = Events.ON_CLICK)
     public void copyGeneratedKey() {
-        final String key = this.generatedKeyTextbox.getValue();
-        if (key != null && !key.isBlank()) {
+        copyToClipboard(this.generatedKeyTextbox.getValue());
+    }
+
+    @ViewEvent(componentID = COPY_GENERATED_SECONDARY_KEY_BUTTON, eventName = Events.ON_CLICK)
+    public void copyGeneratedSecondaryKey() {
+        copyToClipboard(this.generatedSecondaryKeyTextbox.getValue());
+    }
+
+    @ViewEvent(componentID = DONE_GENERATED_KEY_BUTTON, eventName = Events.ON_CLICK)
+    public void doneGeneratedKey() {
+        this.generatedKeyTextbox.setValue("");
+        this.generatedSecondaryKeyTextbox.setValue("");
+        this.generatedSecondaryKeyBlock.setVisible(false);
+        this.generatedKeyContainer.setVisible(false);
+        this.generateFormContainer.setVisible(true);
+        this.sendOutput(CLIENT_DETAILS, this.client);
+    }
+
+    private void copyToClipboard(final String value) {
+        if (value != null && !value.isBlank()) {
             try {
-                final String jsonKey = OBJECT_MAPPER.writeValueAsString(key);
+                final String jsonKey = OBJECT_MAPPER.writeValueAsString(value);
                 Clients.evalJavaScript(String.format(COPY_TO_CLIPBOARD_JS, jsonKey));
                 Clients.showNotification(this.getLabel("easy.api.key.client.message.copy"), Clients.NOTIFICATION_TYPE_INFO, null, null, 3000);
             } catch (JsonProcessingException exception) {
                 LOG.warn("Failed to encode API key for clipboard: {}", exception.getMessage());
             }
         }
-    }
-
-    @ViewEvent(componentID = DONE_GENERATED_KEY_BUTTON, eventName = Events.ON_CLICK)
-    public void doneGeneratedKey() {
-        this.generatedKeyTextbox.setValue("");
-        this.generatedKeyContainer.setVisible(false);
-        this.generateFormContainer.setVisible(true);
-        this.sendOutput(CLIENT_DETAILS, this.client);
     }
 
     private Date computeExpiry() {
