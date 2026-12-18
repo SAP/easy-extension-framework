@@ -16,7 +16,11 @@
     <div class="ext-list-col ext-list-col--thumb"></div>
     <div class="ext-list-col ext-list-col--name">{{ 'extensionTable.name' | translate }}</div>
     <div class="ext-list-col ext-list-col--desc">{{ 'extensionTable.description' | translate }}</div>
-    <div class="ext-list-col ext-list-col--version">{{ 'extensionTable.installedVersion' | translate }}</div>
+    @if (!repoLocal) {
+      <div class="ext-list-col ext-list-col--version">{{ 'extensionTable.installedVersion' | translate }}</div>
+    } @else {
+      <div class="ext-list-col ext-list-col--version"></div>
+    }
     <div class="ext-list-col ext-list-col--status">{{ 'extensionTable.status' | translate }}</div>
     <div class="ext-list-col ext-list-col--chevron"></div>
   </div>
@@ -27,6 +31,7 @@
       <app-extension-row
         [extension]="ext"
         [repoCode]="repoCode"
+        [repoSystem]="repoSystem"
         [busy]="busy"
         (action)="handleAction($event)"
       ></app-extension-row>

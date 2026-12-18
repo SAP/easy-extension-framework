@@ -38,3 +38,15 @@ The API Key Status widget provides a compact, context-aware UI for managing Easy
 - **Contextual action button**: labelled **Generate** when no keys exist, **Rotate** when at least one key is present.
 - The action button is pinned to the widget footer, right-aligned.
 - The Client ID label sits above the input field following SAP Commerce editor-area conventions, with a clickable tooltip icon.
+
+### Installed Version Display for System Repository Extensions
+Extensions sourced from a system repository now show the currently installed release tag in the Easy HAC UI — in the extension card, row, grid, list, and detail views.
+
+### Auto-Install Extensions on System Initialization
+System repository extensions can be flagged with `installOnInit: true` in `easy.json`. Extensions with this flag are automatically installed when the SAP Commerce system is initialized or updated, removing the need for manual installation after a fresh setup.
+
+### Extension Validation Interceptor
+A new `EasyExtensionValidateInterceptor` runs on every save of an `EasyExtensionModel` to enforce invariants before the model is persisted, preventing invalid extension state from reaching the database.
+
+### API Key Generation Scoped to Client ID
+The `generateApiKey` method in `EasyApiKeyService` now accepts the client ID as a parameter, allowing the generated key to be deterministically scoped to a specific API client.

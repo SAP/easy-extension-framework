@@ -65,13 +65,6 @@
               [disabled]="isRunning"
               (click)="loadReleases()"
             ></ui5-button>
-            <ui5-button
-              icon="download"
-              design="Emphasized"
-              [tooltip]="'extensionDetail.upgradeToReleaseTooltip' | translate"
-              [disabled]="isRunning || !selectedRelease"
-              (click)="handleUpdateToReleaseClick()"
-            >{{ 'extensionDetail.upgradeToRelease' | translate }}</ui5-button>
           }
         </div>
       </div>
@@ -132,13 +125,23 @@
         <ui5-busy-indicator [active]="isRunning || busy" size="S">
           <div style="display:flex; gap:1rem; align-items:center">
             @if (liveExtension.installed) {
-              <ui5-button
-                icon="synchronize"
-                [tooltip]="'extensionRow.reloadTooltip' | translate"
-                design="Emphasized"
-                [disabled]="isRunning"
-                (click)="handleReinstallClick()"
-              >{{ 'extensionRow.reloadTooltip' | translate }}</ui5-button>
+              @if (releaseAction === 'upgrade' || releaseAction === 'downgrade') {
+                <ui5-button
+                  [icon]="releaseAction === 'upgrade' ? 'upload' : 'download'"
+                  [design]="releaseAction === 'upgrade' ? 'Emphasized' : 'Attention'"
+                  [tooltip]="(releaseAction === 'upgrade' ? 'extensionDetail.upgradeToReleaseTooltip' : 'extensionDetail.downgradeToReleaseTooltip') | translate"
+                  [disabled]="isRunning"
+                  (click)="handleUpdateToReleaseClick()"
+                >{{ (releaseAction === 'upgrade' ? 'extensionDetail.upgradeToRelease' : 'extensionDetail.downgradeToRelease') | translate }}</ui5-button>
+              } @else {
+                <ui5-button
+                  icon="synchronize"
+                  [tooltip]="'extensionRow.reloadTooltip' | translate"
+                  design="Emphasized"
+                  [disabled]="isRunning"
+                  (click)="handleReinstallClick()"
+                >{{ 'extensionRow.reloadTooltip' | translate }}</ui5-button>
+              }
             }
 
             @if (liveExtension.installed && !liveExtension.systemLocked) {

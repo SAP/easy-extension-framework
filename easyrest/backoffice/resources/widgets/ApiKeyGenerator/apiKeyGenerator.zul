@@ -19,6 +19,7 @@
                 <combobox id="lstKeySlot" readonly="true" width="100%">
                     <comboitem id="itemPrimary" label="${labels.easy.api.key.client.primary.key}" value="primary"/>
                     <comboitem id="itemSecondary" label="${labels.easy.api.key.client.secondary.key}" value="secondary"/>
+                    <comboitem id="itemBoth" label="${labels.easy.api.key.client.both.keys}" value="both"/>
                 </combobox>
             </div>
 
@@ -60,10 +61,24 @@
                 <label sclass="easyrest-warning-label" value="${labels.easy.api.key.generated.once.notice}"/>
             </div>
 
-            <div sclass="easyrest-field-block">
+            <div id="generatedPrimaryKeyBlock" sclass="easyrest-field-block">
+                <div sclass="easyrest-field-label-row">
+                    <label sclass="easyrest-field-label" value="${labels.easy.api.key.client.primary.key}"/>
+                </div>
                 <div sclass="easyrest-field-input-row">
                     <textbox id="generatedKeyTextbox" sclass="easyrest-field-textbox" readonly="true" width="100%"/>
                     <button id="copyGeneratedKeyButton" sclass="easyrest-copy-button"
+                            image="${wr}/images/copy-regular.svg" tooltip="${labels.easy.api.key.client.button.view.copy.tooltip}"/>
+                </div>
+            </div>
+
+            <div id="generatedSecondaryKeyBlock" visible="false" sclass="easyrest-field-block">
+                <div sclass="easyrest-field-label-row">
+                    <label sclass="easyrest-field-label" value="${labels.easy.api.key.client.secondary.key}"/>
+                </div>
+                <div sclass="easyrest-field-input-row">
+                    <textbox id="generatedSecondaryKeyTextbox" sclass="easyrest-field-textbox" readonly="true" width="100%"/>
+                    <button id="copyGeneratedSecondaryKeyButton" sclass="easyrest-copy-button"
                             image="${wr}/images/copy-regular.svg" tooltip="${labels.easy.api.key.client.button.view.copy.tooltip}"/>
                 </div>
             </div>

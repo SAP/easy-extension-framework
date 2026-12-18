@@ -42,6 +42,16 @@ export class SystemExtensionDetailComponent extends AbstractExtensionDetailCompo
     return this.currentRepoRelease || this.display.installedVersionLabel(this.liveExtension);
   }
 
+  get releaseAction(): 'upgrade' | 'downgrade' | null {
+    if (!this.selectedRelease || !this.currentRepoRelease) return null;
+    if (this.selectedRelease === this.currentRepoRelease) return null;
+    const selectedIdx = this.releases.indexOf(this.selectedRelease);
+    const currentIdx = this.releases.indexOf(this.currentRepoRelease);
+    if (selectedIdx === -1 || currentIdx === -1) return null;
+    // releases[0] is newest; lower index = newer = upgrade
+    return selectedIdx < currentIdx ? 'upgrade' : 'downgrade';
+  }
+
   protected override onOpen(): void {
     this.loadReleases();
   }
@@ -54,9 +64,9 @@ export class SystemExtensionDetailComponent extends AbstractExtensionDetailCompo
         this.repositoryService.getRepositories(getContextPath(), getCSRFHeaders()),
       ]);
       this.releases = Array.isArray(releases) ? (releases as string[]) : [];
-      this.selectedRelease = this.releases[0] ?? '';
       const repo = (Array.isArray(repos) ? repos as Repository[] : []).find(r => r.code === this.repoCode);
       this.currentRepoRelease = repo?.release ?? '';
+      this.selectedRelease = this.releases[0] ?? '';
     } catch (error: any) {
       handleApiError(error, 'SystemExtensionDetail', 'Failed to retrieve releases');
       this.releases = [];

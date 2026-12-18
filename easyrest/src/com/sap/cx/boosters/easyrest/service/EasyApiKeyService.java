@@ -14,7 +14,12 @@ public interface EasyApiKeyService {
      */
     UserModel validateApiKey(EasyRestModel easyRest, ApiKeyData apiKey) throws AuthenticationException;
 
-    String generateApiKey();
+    /**
+     * Generates a new API key token that embeds the client ID, in the format
+     * {@code <clientId>.<rawKey>}. Only the raw key portion is stored (hashed);
+     * the full token is shown to the user once and never stored.
+     */
+    String generateApiKey(String clientId);
 
     /**
      * Hashes a plaintext API key for secure storage using the platform DelegatingPasswordEncoder.
