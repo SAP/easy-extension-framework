@@ -107,6 +107,9 @@
         <import type="com.sap.cx.boosters.easytype.persistence.data.AttributeType"/>
         <property name="autocreate" type="java.lang.Boolean"/>
         <property name="generate" type="java.lang.Boolean"/>
+        <property name="catalogAware" type="java.lang.Boolean"/>
+        <property name="catalogVersionAttributeQualifier" type="java.lang.String"/>
+        <property name="uniqueKeyAttributeQualifier" type="java.lang.String"/>
         <property name="attributes" type="java.util.Set&lt;AttributeType>"/>
         <property name="modelClassName" type="java.lang.String"/>
         <property name="superTypeModelClass" type="java.lang.String"/>
