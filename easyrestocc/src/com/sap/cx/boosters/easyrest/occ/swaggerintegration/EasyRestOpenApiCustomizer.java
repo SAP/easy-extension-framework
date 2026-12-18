@@ -95,14 +95,19 @@ public class EasyRestOpenApiCustomizer implements OpenApiCustomizer {
 
         //Add EasyRest paths
         for (EasyRestModel easyRest : easyRests) {
-            final PathItem pathItem = new PathItem();
             // Avoid double leading slash if path already starts with /
             final String servicePath = easyRest.getPath().startsWith("/")
                     ? easyRest.getPath()
                     : PATH_PREFIX + easyRest.getPath();
-            paths.addPathItem(servicePath, pathItem);
+            // Reuse an existing PathItem so that multiple endpoints sharing the same path
+            // but using different HTTP methods are not merged/overwritten (issue #44)
+            PathItem pathItem = paths.get(servicePath);
+            if (pathItem == null) {
+                pathItem = new PathItem();
+                paths.addPathItem(servicePath, pathItem);
+            }
             final Operation operation = new Operation() //
-                    .operationId(easyRest.getPath()) //
+                    .operationId(easyRest.getMethod().name().toLowerCase() + "_" + easyRest.getPath()) //
                     .summary(easyRest.getSwaggerSummary()) //
                     .description(easyRest.getSwaggerDescription());
             if (easyRest.getEasyRestGroup() != null) {
