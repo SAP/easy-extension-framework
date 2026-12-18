@@ -7,9 +7,13 @@ package com.sap.cx.boosters.easytype.persistence.impl;
 import static org.springframework.util.ReflectionUtils.findField;
 
 import com.sap.cx.boosters.easytype.event.EasyClearComposedTypeEvent;
+import de.hybris.platform.cache.Cache;
+import de.hybris.platform.cache.InvalidationManager;
+import de.hybris.platform.cache.InvalidationTopic;
 import de.hybris.platform.core.ItemDeployment;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
+import de.hybris.platform.persistence.hjmp.HJMPFindInvalidationListener;
 import de.hybris.platform.persistence.property.DBPersistenceManager;
 import de.hybris.platform.persistence.property.PersistenceManager;
 import de.hybris.platform.persistence.property.internal.LoadDeploymentInfoResult;
@@ -123,6 +127,7 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 
 			typesystemCacheRegion.clearCache();
 			clearComposedType(typeCode);
+			registerEntityCacheInvalidationTopic(deploymentTypeCode);
 			updateLastDeployedTypeCode(deploymentTypeCode);
 
 		}
@@ -233,6 +238,29 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 	protected short getDeploymentTypeCodeMin()
 	{
 		return configurationService.getConfiguration().getShort(EasytypeConstants.DEPLOYMENT_TYPECODE_MIN, (short) 14000);
+	}
+
+	/**
+	 * Registers the HJMP entity-cache invalidation topic for the given deployment typeCode so that
+	 * entity-cache entries for items of this new EasyType are properly invalidated after a save.
+	 * Without this, the platform logs: "got no topic for local invalidation Invalidation[[hjmp,entity,<typeCode>,<pk>]]"
+	 * and stale cache entries are never evicted until a server restart (issue #338).
+	 */
+	protected void registerEntityCacheInvalidationTopic(final short deploymentTypeCode)
+	{
+		final String typeCodeStr = String.valueOf(deploymentTypeCode);
+		try
+		{
+			final InvalidationManager invalidationManager = getTenant().getInvalidationManager();
+			final InvalidationTopic entityTopic = invalidationManager.getOrCreateInvalidationTopic(
+					new String[]{ Cache.CACHEKEY_HJMP, Cache.CACHEKEY_ENTITY, typeCodeStr });
+			entityTopic.addInvalidationListener(new HJMPFindInvalidationListener(typeCodeStr));
+			LOG.info("Registered entity cache invalidation topic for EasyType deployment typeCode {}", deploymentTypeCode);
+		}
+		catch (final Exception e)
+		{
+			LOG.warn("Could not register entity cache invalidation topic for deployment typeCode {}; cache invalidation may not work until restart.", deploymentTypeCode, e);
+		}
 	}
 
 	@Override
