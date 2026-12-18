@@ -55,6 +55,15 @@ export class EasyInstallerService extends BaseService {
   }
 
   /**
+   * Change a system repository extension to a specific release (upgrade or downgrade).
+   * Checks out the repository to the given release, then reinstalls the extension from it.
+   */
+  async changeExtensionRelease(repository: string, extension: string, release: string, context: string, headers: Headers): Promise<any> {
+    await this.updateRepositoryToRelease(repository, release, context, headers);
+    return this.reinstallExtension(repository, extension, context, headers);
+  }
+
+  /**
    * Install an extension
    */
   installExtension(repository: string, extension: string, configuration: Record<string, unknown> | undefined, context: string, headers: Headers) {

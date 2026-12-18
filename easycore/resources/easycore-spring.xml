@@ -21,6 +21,18 @@
     <bean id="easyCoreSystemSetup" class="com.sap.cx.boosters.easy.core.setup.EasyCoreSystemSetup">
         <property name="easyAzureBlobStorageSynchronizer" ref="easyAzureBlobStorageSynchronizer"/>
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easySystemRepositoryInitializer" ref="easySystemRepositoryInitializer"/>
+    </bean>
+
+    <bean id="easySystemRepositoryInitializer"
+          class="com.sap.cx.boosters.easy.core.setup.EasySystemRepositoryInitializer">
+        <property name="easyInstaller" ref="easyInstaller"/>
+        <property name="systemRepositoryGenericDao" ref="systemRepositoryGenericDao"/>
+        <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
+    </bean>
+
+    <bean name="systemRepositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
+        <constructor-arg value="#{ T(com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel)._TYPECODE }"/>
     </bean>
 
     <alias name="defaultEasyGitService" alias="easyGitService"/>
@@ -311,6 +323,14 @@
 
     <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
         <property name="interceptor" ref="easyExtensionRemoveInterceptor"/>
+        <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyExtensionModel)._TYPECODE }"/>
+    </bean>
+
+    <bean id="easyExtensionValidateInterceptor"
+          class="com.sap.cx.boosters.easy.core.extension.interceptor.EasyExtensionValidateInterceptor"/>
+
+    <bean class="de.hybris.platform.servicelayer.interceptor.impl.InterceptorMapping">
+        <property name="interceptor" ref="easyExtensionValidateInterceptor"/>
         <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyExtensionModel)._TYPECODE }"/>
     </bean>
 

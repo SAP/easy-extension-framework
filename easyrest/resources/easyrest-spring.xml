@@ -64,6 +64,8 @@
 	<alias name="defaultEasyApiKeyService" alias="easyApiKeyService" />
 	<bean id="defaultEasyApiKeyService" class="com.sap.cx.boosters.easyrest.service.impl.DefaultEasyApiKeyService">
 		<property name="oAuthClientSecretEncoderProvider" ref="oAuthClientSecretEncoderProvider"/>
+		<property name="clientIdEncryptionKeyBase64"
+		          value="#{configurationService.configuration.getString('easyrest.apikey.encryption.secret')}"/>
 	</bean>
 
 </beans>
