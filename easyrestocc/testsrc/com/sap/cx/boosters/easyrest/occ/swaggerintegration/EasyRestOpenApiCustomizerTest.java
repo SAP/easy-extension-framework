@@ -118,6 +118,23 @@ class EasyRestOpenApiCustomizerTest {
         }
 
         @Test
+        @DisplayName("two endpoints on the same path with different HTTP methods are both registered (issue #44)")
+        void samePath_differentMethods_bothRegistered() {
+            when(easyRestService.getAllEasyRests()).thenReturn(List.of(
+                    buildModel("getItems",  "/easy/items", HTTPMethods.GET),
+                    buildModel("postItems", "/easy/items", HTTPMethods.POST)
+            ));
+            final OpenAPI openApi = openApiWithPaths();
+
+            customizer.customise(openApi);
+
+            final PathItem pathItem = openApi.getPaths().get("/easy/items");
+            assertNotNull(pathItem, "PathItem must exist for /easy/items");
+            assertNotNull(pathItem.getGet(),  "GET operation must be registered");
+            assertNotNull(pathItem.getPost(), "POST operation must be registered");
+        }
+
+        @Test
         @DisplayName("GET model should not populate the POST slot")
         void getMethod_doesNotRegisterPost() {
             when(easyRestService.getAllEasyRests())
