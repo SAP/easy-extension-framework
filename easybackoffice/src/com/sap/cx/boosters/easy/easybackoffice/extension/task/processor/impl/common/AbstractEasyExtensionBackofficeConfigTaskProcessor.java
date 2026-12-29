@@ -104,7 +104,7 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
         if (getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION) {
             extensionDirectory = getEasyHelper().getAvailableVersionDirectory(extension);
         } else {
-            extensionDirectory = getEasyHelper().getInstallationDirectory(extension);
+            extensionDirectory = getEasyHelper().getInstallationDirectory(task.getLocalEvent().getGlobalEvent());
         }
 
         return Paths.get(extensionDirectory, extension.getGroovyMainPath().replace("groovy", "resources"), BackofficeConstants.EXTENSIONNAME);

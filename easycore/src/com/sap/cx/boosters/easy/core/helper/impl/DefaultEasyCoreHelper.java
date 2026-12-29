@@ -7,11 +7,13 @@ package com.sap.cx.boosters.easy.core.helper.impl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.validator.EasyExtensionManifestValidator;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -101,9 +103,23 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         }
 
 
+        return this.getDirectoryForPhase(extension, this.getPhase(extension, ExtensionVersionType.INSTALLED));
+    }
+
+    @Override
+    public String getInstallationDirectory(final EasyEventModel event) {
+        final EasyExtensionModel extension = event.getExtension();
+        if (event.getType() != EasyEventTypeEnum.UNINSTALL_EXTENSION || StringUtils.isEmpty(event.getInstalledPhase())
+                || extension.getRepository() instanceof EasyLocalRepositoryModel) {
+            return this.getInstallationDirectory(extension);
+        }
+        // The extension itself has no phase any more as soon as the first node is done
+        return this.getDirectoryForPhase(extension, event.getInstalledPhase());
+    }
+
+    private String getDirectoryForPhase(final EasyExtensionModel extension, final String phase) {
         return Path.of(this.getBaseDataDirectory(), this.getBaseInstallationDir(), EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                sanitize(extension.getRepository().getCode()),
-                this.getExtensionPath(extension, this.getPhase(extension, ExtensionVersionType.INSTALLED))).toString();
+                sanitize(extension.getRepository().getCode()), this.getExtensionPath(extension, phase)).toString();
     }
 
     @Override

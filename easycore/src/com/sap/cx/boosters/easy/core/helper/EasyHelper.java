@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.helper;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 
@@ -35,6 +36,15 @@ public interface EasyHelper {
      * @return the installation directory
      */
     String getInstallationDirectory(EasyExtensionModel extension);
+
+    /**
+     * Gets the installation directory for an event. While a cluster uninstalls an extension, one node can already have
+     * marked it as not installed when another node starts. The other node still needs the directory.
+     *
+     * @param event the event of an easy extension
+     * @return the directory where the extension is installed, or was installed before this uninstallation
+     */
+    String getInstallationDirectory(EasyEventModel event);
 
     /**
      * Gets available version directory.
