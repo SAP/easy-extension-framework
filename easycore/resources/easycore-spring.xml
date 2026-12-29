@@ -576,6 +576,13 @@
         <property name="sessionService" ref="sessionService"/>
     </bean>
 
+    <!-- The task engine chooses the strategy by the exact class of the runner, so an own easyEventTaskRunner is found as well -->
+    <bean id="easyEventTaskExecutionStrategy"
+          class="com.sap.cx.boosters.easy.core.event.task.runner.EasyEventTaskExecutionStrategy"
+          parent="defaultTaskExecutionStrategy">
+        <property name="runnerClass" value="#{easyEventTaskRunner.getClass()}"/>
+    </bean>
+
     <alias name="defaultEasyEventService" alias="easyEventService"/>
     <bean id="defaultEasyEventService" class="com.sap.cx.boosters.easy.core.event.service.impl.DefaultEasyEventService">
         <property name="modelService" ref="modelService"/>
