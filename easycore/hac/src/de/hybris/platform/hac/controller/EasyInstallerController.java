@@ -4,13 +4,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.enums.EasyEventType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
+import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
 import de.hybris.platform.hac.data.InstallerRequestWsDto;
 import de.hybris.platform.hac.data.InstallerResponseWsDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,7 +27,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping(value = "/easyhac/installer")
-@PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_ADMINGROUP')")
+@Secured({EasyConsoleRoles.ADMIN, EasyConsoleRoles.EASY_ADMIN, EasyConsoleRoles.EASY_MANAGER})
 public class EasyInstallerController {
 
     /**
@@ -46,7 +47,6 @@ public class EasyInstallerController {
      * @param requestData the installer request data provided in body
      * @return the result of repository update with event id (if available) and message to the user
      */
-    @PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_ADMINGROUP')")
     @PostMapping(value = "/process", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<InstallerResponseWsDto> process(@RequestBody final InstallerRequestWsDto requestData) {
         LOG.debug("Processing requestData: {}", requestData);

@@ -7,6 +7,7 @@
                 "path": "/repositories/",
                 "label": "Repositories",
                 "roles": [
+                    "ROLE_HAC_CONSOLE_EASY_ADMIN",
                     "ROLE_HAC_CONSOLE_EASY_MANAGER",
                     "ROLE_HAC_CONSOLE_EASY_VIEWER"
                 ],

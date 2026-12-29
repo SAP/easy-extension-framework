@@ -1,0 +1,66 @@
+/*
+ * Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+ */
+package com.sap.cx.boosters.easy.core.security;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.lang.NonNull;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Set;
+
+/**
+ * Checks the roles in the annotation {@link Secured} of the Easy controllers of the administration console.
+ * <p>
+ * The administration console evaluates security annotations only for the beans of its root context. Controllers are in
+ * the context of the servlet, where such an annotation alone has no effect. Without an annotation, only administrators
+ * may call a controller.
+ */
+public class EasyConsoleRoleInterceptor implements HandlerInterceptor {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EasyConsoleRoleInterceptor.class);
+    private static final String BASE_PATH = "/easyhac";
+
+    @Override
+    public boolean preHandle(@NonNull final HttpServletRequest request, @NonNull final HttpServletResponse response,
+                             @NonNull final Object handler) throws IOException {
+        if (!(handler instanceof HandlerMethod method) || !isEasyController(method.getBeanType())
+                || hasOneOf(rolesFor(method))) {
+            return true;
+        }
+        LOG.warn("Refused a call of {}: the user has none of the roles for it.", method.getShortLogMessage());
+        response.sendError(HttpServletResponse.SC_FORBIDDEN);
+        return false;
+    }
+
+    private static boolean isEasyController(final Class<?> controller) {
+        final RequestMapping mapping = AnnotatedElementUtils.findMergedAnnotation(controller, RequestMapping.class);
+        return mapping != null && Arrays.stream(mapping.path())
+                .anyMatch(path -> path.equals(BASE_PATH) || path.startsWith(BASE_PATH + "/"));
+    }
+
+    private static Set<String> rolesFor(final HandlerMethod method) {
+        Secured secured = method.getMethodAnnotation(Secured.class);
+        if (secured == null) {
+            secured = AnnotatedElementUtils.findMergedAnnotation(method.getBeanType(), Secured.class);
+        }
+        return secured == null ? Set.of(EasyConsoleRoles.ADMIN) : Set.of(secured.value());
+    }
+
+    private static boolean hasOneOf(final Set<String> roles) {
+        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.isAuthenticated()
+                && authentication.getAuthorities().stream().anyMatch(authority -> roles.contains(authority.getAuthority()));
+    }
+}
