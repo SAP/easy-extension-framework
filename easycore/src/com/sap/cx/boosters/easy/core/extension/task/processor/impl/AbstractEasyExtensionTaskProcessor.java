@@ -105,13 +105,12 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
     }
 
     protected String getExtensionDirectory(final EasyExtensionTaskModel task) {
-        final boolean startup = Boolean.TRUE.equals(task.getLocalEvent().getGlobalEvent().getStartup());
         final EasyEventTypeEnum eventType = getEventType(task);
-        if (eventType == EasyEventTypeEnum.REINSTALL_EXTENSION && startup) {
-            // Startup reinstall: files already on disk in the live (installed) slot
+        if (eventType == EasyEventTypeEnum.REINSTALL_EXTENSION) {
+            // A reload copies nothing, at the startup or later: it reads the live (installed) slot again
             return getEasyHelper().getInstallationDirectory(getExtension(task));
-        } else if (eventType == EasyEventTypeEnum.REINSTALL_EXTENSION || eventType == EasyEventTypeEnum.INSTALL_EXTENSION) {
-            // Non-startup install/reinstall: new content is in the inactive (available) slot
+        } else if (eventType == EasyEventTypeEnum.INSTALL_EXTENSION) {
+            // Install: the copy task has written the new content to the inactive (available) slot
             final EasyExtensionModel extension = getExtension(task);
             final String availableDir = getEasyHelper().getAvailableVersionDirectory(task.getLocalEvent().getGlobalEvent());
             // Surface the stale-slot warning (SLF4J-only in DefaultEasyCoreHelper) to the event log
