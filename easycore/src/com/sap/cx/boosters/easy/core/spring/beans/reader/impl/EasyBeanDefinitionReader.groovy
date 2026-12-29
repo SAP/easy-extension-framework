@@ -17,7 +17,8 @@ class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
     @Override
     Object invokeMethod(String name, Object arg) {
 
-        def args = (Object[]) ((Object[]) arg)
+        // Groovy passes an array, but callers from code may pass a single value
+        def args = arg instanceof Object[] ? (Object[]) arg : [arg] as Object[]
 
         if ('registerAlias' == name) {
             MetaClass mc = DefaultGroovyMethods.getMetaClass(this.getRegistry())
@@ -37,7 +38,7 @@ class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
 
         }
 
-        return super.invokeMethod(name, arg)
+        return super.invokeMethod(name, args)
 
     }
 }
