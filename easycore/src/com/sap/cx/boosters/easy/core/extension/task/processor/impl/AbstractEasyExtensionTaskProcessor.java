@@ -123,7 +123,7 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
             }
             return availableDir;
         } else {
-            return getEasyHelper().getInstallationDirectory(getExtension(task));
+            return getEasyHelper().getInstallationDirectory(task.getLocalEvent().getGlobalEvent());
         }
     }
 

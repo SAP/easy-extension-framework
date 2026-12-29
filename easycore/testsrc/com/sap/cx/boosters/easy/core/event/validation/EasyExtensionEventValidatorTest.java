@@ -331,7 +331,7 @@ class EasyExtensionEventValidatorTest {
             Files.createDirectories(installDir.toPath());
         }
 
-        doReturn(INSTALL_DIR_PATH).when(easyCoreHelper).getInstallationDirectory(s.extension());
+        doReturn(INSTALL_DIR_PATH).when(easyCoreHelper).getInstallationDirectory(s.event());
         doReturn(true).when(easyCoreHelper).isEasyExtensionCheckHashEnabled();
         doReturn("calculatedHash_DIFFERENT").when(easyCoreHelper).getHashForDirectory(INSTALL_DIR_PATH);
         doReturn(Map.of(ExtensionVersionType.INSTALLED, "storedHash_ORIGINAL"))
@@ -376,7 +376,7 @@ class EasyExtensionEventValidatorTest {
             Files.createDirectories(installDir.toPath());
         }
 
-        doReturn(INSTALL_DIR_PATH).when(easyCoreHelper).getInstallationDirectory(s.extension());
+        doReturn(INSTALL_DIR_PATH).when(easyCoreHelper).getInstallationDirectory(s.event());
         doReturn(true).when(easyCoreHelper).isEasyExtensionCheckHashEnabled();
 
         final String matchingHash = "sameHash_abc123";

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -211,5 +212,26 @@ class EasyEventConfigurerTest {
             verify(event, atMostOnce()).setMasterNodeId("0");
             verify(event, atMostOnce()).setMasterNodeType(EasyCoreConstants.LOCAL);
         }
+    }
+
+    // -----------------------------------------------------------------------
+    // The phase that the extension loses when it is uninstalled
+    // -----------------------------------------------------------------------
+
+    @ParameterizedTest(name = "phase [{0}] → {1}")
+    @CsvSource({"flip,flip", "flop,flop", ",rev-inst"})
+    void configureForUninstall_keepsInstalledPhase(String currentPhase, String expectedPhase) {
+        EasyEventModel event = mock(EasyEventModel.class);
+        doReturn(repository).when(event).getRepository();
+        doReturn(extension).when(event).getExtension();
+        doReturn(EasyEventTypeEnum.UNINSTALL_EXTENSION).when(event).getType();
+        doReturn(currentPhase).when(extension).getCurrentPhase();
+        doReturn(Map.of(ExtensionVersionType.INSTALLED, "rev-inst")).when(extension).getRevision();
+        doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.0.1")).when(extension).getVersion();
+        doReturn("0000001").when(easyEventIdGenerator).generate();
+
+        easyEventConfigurer.configure(event);
+
+        verify(event).setInstalledPhase(expectedPhase);
     }
 }
