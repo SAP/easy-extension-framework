@@ -11,6 +11,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import com.sap.cx.boosters.easy.core.registry.impl.EasyGroovyClassLoader;
+import com.sap.cx.boosters.easy.core.spring.beans.ExtensionBeansHandler;
 import de.hybris.platform.core.Registry;
 import groovy.lang.Binding;
 import groovy.lang.GroovyClassLoader;
@@ -30,6 +31,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.EASY_BEANS_GROOVY;
 
@@ -45,6 +47,8 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionLoadBeansTaskProcessor.class);
 
     private EasyClassesRegistry easyClassesRegistry;
+
+    private List<ExtensionBeansHandler> extensionBeansHandlers = List.of();
 
     /**
      * Simple extension of groovy.lang.Binding to resolve spring beans names and aliases
@@ -81,10 +85,17 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
         LOG.info("Executing load beans task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing load beans task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
 
+        extensionBeansHandlers.forEach(handler -> handler.startLoading(extension.getId()));
+        boolean successful = false;
         try {
             loadBeans(task);
+            successful = true;
         } catch (MultipleCompilationErrorsException exception) {
             throw new EasyExtensionTaskProcessingException("Groovy compilation error occurred", exception);
+        } finally {
+            for (final ExtensionBeansHandler handler : extensionBeansHandlers) {
+                handler.finishLoading(extension.getId(), successful);
+            }
         }
 
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executed load beans task for easy extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
@@ -194,6 +205,10 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
 
     public void setEasyClassesRegistry(final EasyClassesRegistry easyClassesRegistry) {
         this.easyClassesRegistry = easyClassesRegistry;
+    }
+
+    public void setExtensionBeansHandlers(final List<ExtensionBeansHandler> extensionBeansHandlers) {
+        this.extensionBeansHandlers = extensionBeansHandlers;
     }
 
     @Override
