@@ -8,10 +8,12 @@ import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.startup.EasyStartupLoadingStatusHolder;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.user.EmployeeModel;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -24,6 +26,7 @@ import java.io.File;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.Mockito.*;
 
@@ -51,6 +54,9 @@ class EasyReloadExtensionsListenerTest {
 
     @Mock
     private UserService userService;
+
+    @Mock
+    private EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder;
 
     @BeforeEach
     void setUp() {
@@ -105,5 +111,16 @@ class EasyReloadExtensionsListenerTest {
             verify(easyCloudStorageSynchronizer, never())
                     .synchronizeFromBlobStorage(any());
         }
+
+        verify(easyStartupLoadingStatusHolder).setEasyStartupLoadFinished();
+    }
+
+    @Test
+    void onEvent_failure_doesNotKeepTheServerWaiting() {
+        doThrow(new IllegalStateException("no database")).when(easyExtensionService).getInstalledExtensions();
+
+        assertThrows(IllegalStateException.class, () -> listener.onEvent(mock(EasyStartupEvent.class)));
+
+        verify(easyStartupLoadingStatusHolder).setEasyStartupLoadFinished();
     }
 }

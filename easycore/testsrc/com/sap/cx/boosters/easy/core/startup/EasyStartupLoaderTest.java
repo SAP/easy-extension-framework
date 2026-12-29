@@ -4,12 +4,17 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventSender;
 import de.hybris.platform.servicelayer.tenant.TenantService;
+import org.apache.catalina.Lifecycle;
+import org.apache.catalina.LifecycleEvent;
+import org.apache.catalina.LifecycleListener;
 import org.apache.catalina.LifecycleState;
 import org.apache.catalina.Server;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -20,6 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -39,6 +46,8 @@ class EasyStartupLoaderTest {
     private ClusterService clusterService;
     @Mock
     private MBeanServer mBeanServer;
+    @Mock
+    private Lifecycle engine;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -116,5 +125,63 @@ class EasyStartupLoaderTest {
             verify(easyStartupLoadingStatusHolder).setEasyStartupLoadExecuted(true);
             verify(eventSender).sendEvent(any());
         }
+    }
+
+    // ── loading before the first request ──────────────────────────────────
+
+    @Test
+    void loadBeforeRequests_loadsWhenAllWebApplicationsAreStarted_andWaits() throws Exception {
+        final LifecycleListener listener = this.registerListener(LifecycleState.STARTING_PREP);
+
+        listener.lifecycleEvent(new LifecycleEvent(engine, Lifecycle.START_EVENT, null));
+        verify(eventSender, never()).sendEvent(any());
+
+        listener.lifecycleEvent(new LifecycleEvent(engine, Lifecycle.AFTER_START_EVENT, null));
+        final InOrder order = inOrder(easyStartupLoadingStatusHolder, eventSender);
+        order.verify(easyStartupLoadingStatusHolder).setEasyStartupLoadExecuted(true);
+        order.verify(eventSender).sendEvent(any());
+        order.verify(easyStartupLoadingStatusHolder).awaitEasyStartupLoadFinished(60);
+    }
+
+    @Test
+    void loadBeforeRequests_failure_doesNotStopTheServer() {
+        final LifecycleListener listener = this.registerListener(LifecycleState.STARTING_PREP);
+        doThrow(new IllegalStateException("no database")).when(eventSender).sendEvent(any());
+
+        assertDoesNotThrow(() -> listener.lifecycleEvent(new LifecycleEvent(engine, Lifecycle.AFTER_START_EVENT, null)));
+    }
+
+    @Test
+    void loadBeforeRequests_alreadyLoaded_doesNotLoadAgain() {
+        final LifecycleListener listener = this.registerListener(LifecycleState.STARTING_PREP);
+        when(easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()).thenReturn(true);
+
+        listener.lifecycleEvent(new LifecycleEvent(engine, Lifecycle.AFTER_START_EVENT, null));
+
+        verify(eventSender, never()).sendEvent(any());
+    }
+
+    @Test
+    void loadBeforeRequests_serverAlreadyRunning_leavesItToTheSchedule() {
+        assertNull(this.registerListener(LifecycleState.STARTED));
+    }
+
+    @Test
+    void loadBeforeRequests_switchedOff_doesNothing() {
+        loader.setLoadTimeoutSeconds(0);
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            loader.loadBeforeRequests();
+            mocked.verifyNoInteractions();
+        }
+    }
+
+    private LifecycleListener registerListener(final LifecycleState engineState) {
+        loader.setLoadTimeoutSeconds(60);
+        when(engine.getState()).thenReturn(engineState);
+        loader.loadAfterStartOf(engine);
+        final ArgumentCaptor<LifecycleListener> captor = ArgumentCaptor.forClass(LifecycleListener.class);
+        verify(engine, atMostOnce()).addLifecycleListener(captor.capture());
+        return captor.getAllValues().isEmpty() ? null : captor.getValue();
     }
 }
