@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
 import com.sap.cx.boosters.easy.core.event.validation.EasyEventValidator;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
+import com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.AbstractEasyExtensionGroovyTaskProcessor;
 import com.sap.cx.boosters.easy.core.extension.task.scheduler.EasyExtensionTaskScheduler;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
@@ -34,6 +35,8 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
     private Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors;
 
+    private List<AbstractEasyExtensionGroovyTaskProcessor> groovyTaskProcessors = List.of();
+
     private EasyEventValidator easyExtensionEventValidator;
 
     private EasyEventValidator easyRepositoryEventValidator;
@@ -51,6 +54,11 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
             } else if (List.of(EasyEventTypeEnum.INSTALL_EXTENSION, EasyEventTypeEnum.REINSTALL_EXTENSION,
                     EasyEventTypeEnum.UNINSTALL_EXTENSION).contains(event.getGlobalEvent().getType())) {
 
+                final boolean uninstall = event.getGlobalEvent().getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION;
+                if (!uninstall) {
+                    // Before the first task, because the tasks for the models and for the beans share their classes
+                    this.evictGroovyCaches(event);
+                }
                 easyExtensionTaskScheduler.schedule(event);
                 modelService.refresh(event);
                 final Collection<EasyExtensionTaskModel> tasks = event.getTasks();
@@ -78,6 +86,9 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
                         }
                     }
                 }
+                if (uninstall) {
+                    this.evictGroovyCaches(event);
+                }
 
             } else {
                 LOG.error("Cannot recognize the Easy Extension Event '{}'", event);
@@ -89,6 +100,14 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
         } catch (Exception exception) {
             throw new EasyCoreException("Failed to process local event.", exception);
         }
+    }
+
+    /**
+     * Every node has its own classes, so this is not part of a task that only runs on the master node.
+     */
+    private void evictGroovyCaches(final EasyLocalEventModel event) {
+        final String extensionId = event.getGlobalEvent().getExtension().getId();
+        groovyTaskProcessors.forEach(processor -> processor.evictCacheForExtension(extensionId));
     }
 
     private void validateEvent(final EasyLocalEventModel localEvent) {
@@ -110,6 +129,10 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
     public void setEasyExtensionTaskProcessors(final Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors) {
         this.easyExtensionTaskProcessors = easyExtensionTaskProcessors;
+    }
+
+    public void setGroovyTaskProcessors(final List<AbstractEasyExtensionGroovyTaskProcessor> groovyTaskProcessors) {
+        this.groovyTaskProcessors = groovyTaskProcessors;
     }
 
     public void setModelService(final ModelService modelService) {

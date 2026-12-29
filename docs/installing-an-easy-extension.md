@@ -82,6 +82,8 @@ Reads the `easytypes.json` file from the extension resources and creates or upda
 
 Executes `EasyBeans.groovy` to register Spring beans dynamically into the SAP Commerce application context. The binding exposes all existing Spring beans by name, so the script can reference and wire them directly. The Groovy class loader used for this step is shared across all installed extensions.
 
+When an extension is installed again or updated, every node compiles its classes again. Another installed extension that uses these classes keeps the old ones until it is installed again or the node is restarted.
+
 ### 6. ImpEx Import
 
 Imports ImpEx scripts from the extension's install impex directory. This task is restricted to the master node and local repositories to avoid duplicate data imports in a clustered environment. If the impex directory does not exist, the task completes without error.

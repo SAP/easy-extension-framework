@@ -9,8 +9,10 @@ import com.sap.cx.boosters.easy.core.event.processor.impl.DefaultEasyLocalEventP
 import com.sap.cx.boosters.easy.core.event.validation.EasyEventValidator;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
+import com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.AbstractEasyExtensionGroovyTaskProcessor;
 import com.sap.cx.boosters.easy.core.extension.task.scheduler.EasyExtensionTaskScheduler;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
@@ -21,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
@@ -54,6 +57,11 @@ class DefaultEasyLocalEventProcessorTest {
     @Mock
     private EasyEventModel globalEvent;
 
+    @Mock
+    private EasyExtensionModel extension;
+    @Mock
+    private AbstractEasyExtensionGroovyTaskProcessor groovyTaskProcessor;
+
     private EasyExtensionTaskProcessor taskProcessor;
 
     @BeforeEach
@@ -66,6 +74,9 @@ class DefaultEasyLocalEventProcessorTest {
                 Map.of(EasyExtensionTaskType.EXTENSIONCOPY, List.of(taskProcessor));
         localProcessor.setEasyExtensionTaskProcessors(processors);
 
+        localProcessor.setGroovyTaskProcessors(List.of(groovyTaskProcessor));
+        when(globalEvent.getExtension()).thenReturn(extension);
+        when(extension.getId()).thenReturn("demo");
         when(localEvent.getGlobalEvent()).thenReturn(globalEvent);
         doNothing().when(modelService).refresh(any());
     }
@@ -125,6 +136,28 @@ class DefaultEasyLocalEventProcessorTest {
         localProcessor.process(localEvent);
 
         verify(taskProcessor, never()).process(any());
+    }
+
+    @ParameterizedTest(name = "event type {0} clears the Groovy caches of the extension on every node")
+    @EnumSource(value = EasyEventTypeEnum.class, names = {"INSTALL_EXTENSION", "REINSTALL_EXTENSION", "UNINSTALL_EXTENSION"})
+    void process_extensionEvent_evictsGroovyCaches(EasyEventTypeEnum type) throws EasyCoreException {
+        when(globalEvent.getType()).thenReturn(type);
+        EasyExtensionTaskModel task = mock(EasyExtensionTaskModel.class);
+        when(task.getType()).thenReturn(EasyExtensionTaskType.EXTENSIONCOPY);
+        when(localEvent.getTasks()).thenReturn(Set.of(task));
+
+        localProcessor.process(localEvent);
+
+        // Not between the tasks: the models and the beans of one installation must share their classes
+        final InOrder order = inOrder(groovyTaskProcessor, taskProcessor);
+        if (type == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
+            order.verify(taskProcessor).process(task);
+            order.verify(groovyTaskProcessor).evictCacheForExtension("demo");
+        } else {
+            order.verify(groovyTaskProcessor).evictCacheForExtension("demo");
+            order.verify(taskProcessor).process(task);
+        }
+        verify(groovyTaskProcessor, times(1)).evictCacheForExtension("demo");
     }
 
     // ── error handling ────────────────────────────────────────────────────
