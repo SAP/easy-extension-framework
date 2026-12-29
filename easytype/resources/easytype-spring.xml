@@ -67,6 +67,13 @@
         <property name="easyItemTypeService" ref="easyItemTypeService"/>
         <property name="easyMapTypeService" ref="easyMapTypeService"/>
         <property name="easyRelationsService" ref="easyRelationService"/>
+    </bean>
+
+    <bean depends-on="easyExtensionContentValidators" parent="listMergeDirective">
+        <property name="add" ref="easyTypesContentValidator"/>
+    </bean>
+    <bean id="easyTypesContentValidator" class="com.sap.cx.boosters.easytype.event.validation.EasyTypesContentValidator">
+        <property name="easyTypeSystemService" ref="easyTypeSystemService"/>
         <property name="easyTypeCodeValidator" ref="easyTypeCodeValidator"/>
     </bean>
 

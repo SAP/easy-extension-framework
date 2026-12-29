@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easytype.service.types.impl;
 
-import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easytype.items.data.ItemType;
 import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
 import com.sap.cx.boosters.easytype.persistence.data.AbstractPersistentEasyType;
@@ -15,6 +14,7 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.type.TypeService;
+import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,8 +34,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -87,8 +85,7 @@ class EasyTypeCodeValidatorImplTest {
     }
 
     @Test
-    void codeOfTheSameTypeIsAccepted() {
-        // Another node has written the deployment, but this node does not see the type yet
+    void newVersionWithTheSameCodeIsAccepted() {
         used.put(25000, "de.persistence.easytype_One");
 
         assertDoesNotThrow(() -> this.validate(item("One", 25000)));
@@ -119,12 +116,48 @@ class EasyTypeCodeValidatorImplTest {
     }
 
     @Test
-    void existingTypeIsNotChecked() {
-        doReturn(mock(TypeModel.class)).when(typeService).getTypeForCode("Old");
+    void existingTypeKeepsItsReservedCode() {
+        // Installed before this check existed
+        used.put(26000, "de.persistence.easytype_Old");
 
-        assertDoesNotThrow(() -> this.validate(item("Old", 45)));
+        assertDoesNotThrow(() -> this.validate(item("Old", 26000)));
+    }
 
-        verify(persistenceService, never()).getUsedTypeCodes();
+    @Test
+    void newVersionWithAnotherCodeForAnExistingTypeIsRefused() {
+        used.put(25000, "de.persistence.easytype_One");
+        used.put(25001, "de.persistence.link.easytype_One2Two");
+
+        final String message = this.failure(item("One", 25010), relation("One2Two", 25011));
+
+        assertTrue(message.contains("25010 of type 'One' can't replace its code 25000"), message);
+        assertTrue(message.contains("25011 of type 'One2Two' can't replace its code 25001"), message);
+    }
+
+    @Test
+    void newVersionWithANewTypeIsChecked() {
+        used.put(25000, "de.persistence.easytype_One");
+
+        final String message = this.failure(item("One", 25000), item("Two", 45));
+
+        assertTrue(message.contains("45 of type 'Two' is reserved by SAP"), message);
+        assertFalse(message.contains("'One'"), message);
+    }
+
+    @Test
+    void newTypeWithTheCodeOfAnExistingOneIsRefused() {
+        used.put(25000, "de.persistence.easytype_One");
+
+        final String message = this.failure(item("One", 25000), item("Two", 25000));
+
+        assertTrue(message.contains("25000 of type 'Two' is already used by 'easytype_One'"), message);
+    }
+
+    @Test
+    void typeOfSapCommerceIsNotChecked() {
+        doReturn(mock(TypeModel.class)).when(typeService).getTypeForCode("Order");
+
+        assertDoesNotThrow(() -> this.validate(item("Order", 45)));
     }
 
     @Test
@@ -144,7 +177,7 @@ class EasyTypeCodeValidatorImplTest {
     }
 
     private String failure(final AbstractPersistentEasyType... types) {
-        return assertThrows(EasyExtensionTaskProcessingException.class, () -> this.validate(types)).getMessage();
+        return assertThrows(ValidationException.class, () -> this.validate(types)).getMessage();
     }
 
     private void validate(final AbstractPersistentEasyType... types) {

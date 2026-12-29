@@ -11,7 +11,6 @@ import com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig;
 import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
 import com.sap.cx.boosters.easytype.relations.data.Relation;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
-import com.sap.cx.boosters.easytype.service.types.EasyTypeCodeValidator;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
 import de.hybris.platform.core.model.type.CollectionTypeModel;
@@ -54,9 +53,6 @@ public class EasyTypeSystemServiceImplUnitTest {
 
     @Mock
     private EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService;
-
-    @Mock
-    private EasyTypeCodeValidator easyTypeCodeValidator;
 
     @Test
     void getDefinition_ItemType() throws IOException {
@@ -224,13 +220,6 @@ public class EasyTypeSystemServiceImplUnitTest {
         verify(easyRelationsService, never()).createOrUpdate(any());
     }
 
-    @Test
-    void createOrUpdateEasyTypes_wrongTypeCode_shouldCreateNothing() {
-        final String path = Objects.requireNonNull(this.getClass().getResource("/easytype/test/parseeasytypes/getDefinition_ItemType.json")).getPath();
-        org.mockito.Mockito.doThrow(new IllegalArgumentException("wrong code")).when(easyTypeCodeValidator).validate(org.mockito.ArgumentMatchers.any());
-
-        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> easyTypeSystemService.createOrUpdateEasyTypes(Path.of(path)));
-
-        org.mockito.Mockito.verifyNoInteractions(easyEnumService, easyCollectionService, easyMapTypeService, easyItemTypeService, easyRelationsService);
-    }
 }
+
+
