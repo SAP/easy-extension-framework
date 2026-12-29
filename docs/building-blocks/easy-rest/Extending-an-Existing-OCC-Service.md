@@ -107,9 +107,12 @@ Finally, register the new populator as a Spring bean in the `EasyBeans.groovy` f
     easyCoreBeans {
         productMarketingCategoryPopulator(ProductMarketingCategoryPopulator)
 
-        addPopulator('productConverter', 'productMarketingCategoryPopulator')
+        addPopulator('cwsProductConverter', 'productMarketingCategoryPopulator')
     }
     ```
+
+!!! note
+    OCC reads the details of a product with the bean `cwsProductFacade`, which has a converter of its own: `cwsProductConverter`. A populator in `productConverter` is used by the other facades only, for example in carts. Add your populator to both converters if you need the attribute in both.
 
 ### Step 7: Include the newly added attribute in the OCC Service field sets
 To include the newly added attribute in the OCC service field sets, you need to modify the corresponding field set configuration. This is typically done in the `EasyBeans.groovy` file as:
