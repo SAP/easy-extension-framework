@@ -25,6 +25,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
@@ -101,7 +102,10 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
 
     protected Path getBackofficeDirectory(final EasyExtensionTaskModel task, final EasyExtensionModel extension) {
         String extensionDirectory;
-        if (getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION) {
+        if (!Objects.equals(getExtension(task), extension)) {
+            // Not the extension of the event, for example the others that stay after an uninstallation
+            extensionDirectory = getEasyHelper().getInstallationDirectory(extension);
+        } else if (getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION) {
             extensionDirectory = getEasyHelper().getAvailableVersionDirectory(task.getLocalEvent().getGlobalEvent());
         } else {
             extensionDirectory = getEasyHelper().getInstallationDirectory(task.getLocalEvent().getGlobalEvent());
