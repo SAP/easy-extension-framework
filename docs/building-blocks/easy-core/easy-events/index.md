@@ -115,6 +115,8 @@ flowchart TD
 
 In a cluster, a synchronous **installation** is only possible on a node of the master node group (`easy.master.nodegroup`). On another node, `easyInstaller.install` with `async` = `false` starts the installation asynchronously on the master node, with a warning in the log. It returns the event code before the installation has ended. The reason is that only the master node copies the files of the extension, and a synchronous call is processed first on the node where it was made. Initializations and the reload after a start are not affected.
 
+An event is never processed in one database transaction, neither as an event of the platform (`easy.installer.legacy.mode=true`, the default) nor as a task of the task engine (`false`). So an ImpEx script of an extension can start work in other threads and wait for it, for example a catalog synchronization. It also means that nothing is rolled back if a step fails: what was imported before stays.
+
 ### Processing Steps
 
 1. **Event Creation** - Global Easy Event is created from user action
