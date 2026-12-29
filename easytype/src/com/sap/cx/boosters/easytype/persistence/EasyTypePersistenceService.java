@@ -18,6 +18,14 @@ public interface EasyTypePersistenceService {
     void updatePersistenceInfo(String typeCode, Short deploymentTypeCode);
 
     /**
+     * Tells if this node knows the table of a type.
+     *
+     * @param typeCode the code of an existing type
+     * @return false if the type was created by another node after this one has started
+     */
+    boolean isTableKnown(String typeCode);
+
+    /**
      * Clear composed type.
      *
      * @param typeCode the type code

@@ -39,7 +39,16 @@
     <alias name="easyItemTypeServiceImpl" alias="easyItemTypeService"/>
     <bean id="easyItemTypeServiceImpl"
           class="com.sap.cx.boosters.easytype.service.itemtype.impl.EasyItemTypeServiceImpl"
-          parent="abstractPersistentEasyTypeService"/>
+          parent="abstractPersistentEasyTypeService">
+        <property name="easyIndexService" ref="easyIndexService"/>
+    </bean>
+
+    <alias name="easyIndexServiceImpl" alias="easyIndexService"/>
+    <bean id="easyIndexServiceImpl" class="com.sap.cx.boosters.easytype.service.itemtype.impl.EasyIndexServiceImpl">
+        <property name="typeService" ref="typeService"/>
+        <property name="easySQLGenerator" ref="easySQLGenerator"/>
+        <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
+    </bean>
 
     <alias name="easyMapTypeServiceImpl" alias="easyMapTypeService"/>
     <bean id="easyMapTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.maps.impl.EasyMapTypeServiceImpl"

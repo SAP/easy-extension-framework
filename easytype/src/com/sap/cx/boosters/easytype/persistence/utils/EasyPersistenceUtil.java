@@ -13,8 +13,11 @@ import de.hybris.platform.core.Tenant;
 import de.hybris.platform.core.model.type.TypeModel;
 import org.apache.ddlutils.Platform;
 import org.apache.ddlutils.model.Column;
+import org.apache.ddlutils.model.Index;
 import org.apache.ddlutils.model.NonUniqueIndex;
 import org.apache.ddlutils.model.Table;
+
+import java.util.List;
 
 
 /**
@@ -130,4 +133,31 @@ public interface EasyPersistenceUtil {
      */
     Column createColumn(String colName, JdbcType columnDetails, boolean optional,
                         boolean primaryKey);
+
+    /**
+     * Creates the description of an index, not the index itself.
+     *
+     * @param name    the name of the index
+     * @param unique  if the index is unique
+     * @param columns the columns in their order
+     * @return the index
+     */
+    Index createIndex(String name, boolean unique, List<Column> columns);
+
+    /**
+     * Reads the indexes of one table from the database.
+     *
+     * @param tableName the name of the table, upper and lower case do not matter
+     * @return the indexes with their columns
+     */
+    List<Index> readIndexes(String tableName);
+
+    /**
+     * Counts the values that would violate a unique index.
+     *
+     * @param tableName the name of the table
+     * @param columns   the names of the columns
+     * @return the number of values that exist more than once
+     */
+    long countDuplicates(String tableName, List<String> columns);
 }
