@@ -41,7 +41,8 @@ public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<
             return EasyEventStatusType.FAILED;
         }
 
-        if (this.shouldCheckForCluster(model) && null != model.getClusterSizeOnEventCreation() && model.getClusterSizeOnEventCreation() != localEvents.size()) {
+        // More local events than expected are fine: soon after a start, a node may not know all other nodes yet
+        if (this.shouldCheckForCluster(model) && null != model.getClusterSizeOnEventCreation() && localEvents.size() < model.getClusterSizeOnEventCreation()) {
             return EasyEventStatusType.RUNNING;
         }
         return EasyEventStatusType.SUCCESS;
