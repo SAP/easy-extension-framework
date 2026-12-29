@@ -66,7 +66,7 @@ Extension records that are no longer present in the updated repository are clean
 
 ### 7. Persist and Report the Result
 
-The refreshed extension models are saved to the database. On success, the event log records that the repository was updated successfully. If fetching, parsing, or persistence fails, the event records the error and the update request fails.
+The refreshed extension models are saved to the database. On success, the event log records that the repository was updated successfully. If fetching, parsing, or persistence fails, the event gets the status `FAILED` with the error, for example the extension whose `easy.json` is not valid. No extension of the repository is updated then. Correct the repository and run the update again.
 
 ## Updating a Repository from HAC
 

@@ -50,3 +50,12 @@ A new `EasyExtensionValidateInterceptor` runs on every save of an `EasyExtension
 
 ### API Key Generation Scoped to Client ID
 The `generateApiKey` method in `EasyApiKeyService` now accepts the client ID as a parameter, allowing the generated key to be deterministically scoped to a specific API client.
+
+### Roles in the Easy HAC
+Users who are not in `admingroup` can use the Easy tab with the groups `hac_console_easy_viewer` and `hac_console_easy_admin`. See [Users of the Easy tab](building-blocks/easy-core/easy-installer/index.md#users-of-the-easy-tab). An existing system needs a system update to get them.
+
+### Changes for Easy REST services
+- The server cache stores an answer for each user and for the complete request. See [Caching](building-blocks/easy-rest/index.md#caching).
+- An exception in a controller is answered with a fixed text. See [Error management](building-blocks/easy-rest/index.md#error-management).
+- A service without an authentication method in a service group with allowed groups is closed. See [Allowed groups](building-blocks/easy-rest/index.md#allowed-groups).
+- A JSON Web Token of a user who may no longer sign in is refused.
