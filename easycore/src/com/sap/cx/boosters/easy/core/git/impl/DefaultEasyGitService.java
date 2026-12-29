@@ -25,6 +25,8 @@ import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 import org.eclipse.jgit.transport.CredentialsProvider;
+import org.eclipse.jgit.transport.FetchResult;
+import org.eclipse.jgit.transport.RefSpec;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
@@ -94,10 +96,13 @@ public class DefaultEasyGitService implements EasyGitService {
             } else {
                 // Wrap in try-with-resources to guarantee the Git resource is closed after use
                 try (git) {
-                    git.reset().setMode(ResetCommand.ResetType.HARD).call();
-                    final PullResult result =
-                            git.pull().setCredentialsProvider(authentication).setRemote(REMOTE).setRemoteBranchName(repoBranch).call();
-                    LOG.info("Pull repository result: {}", result);
+                    // Not a pull: the checkout has no own changes, and a merge fails if the history of the branch is new
+                    final String remoteBranch = Constants.R_REMOTES + REMOTE + "/" + myRepoBranch;
+                    final FetchResult result = git.fetch().setCredentialsProvider(authentication).setRemote(REMOTE)
+                            .setRefSpecs(new RefSpec("+" + Constants.R_HEADS + myRepoBranch + ":" + remoteBranch)).call();
+                    git.reset().setMode(ResetCommand.ResetType.HARD).setRef(remoteBranch).call();
+                    LOG.info("Repository in {} is now at {}, updated refs: {}", destFolder, getObjectId(git.getRepository()),
+                            result.getTrackingRefUpdates().size());
                 }
             }
         } catch (final InvalidRemoteException ire) {
@@ -126,7 +131,7 @@ public class DefaultEasyGitService implements EasyGitService {
         if (msg.contains("Authentication is required")) {
             return GIT_STATUS.AUTHENTICATION_REQUIRED;
         }
-        if (msg.contains("not found in upstream")) {
+        if (msg.contains("not found in upstream") || msg.contains("available for fetch")) {
             return GIT_STATUS.BRANCH_NOT_FOUND;
         }
         if (msg.contains("not authorized")) {

@@ -50,7 +50,7 @@ The event validation chain checks the repository event before processing begins.
 
 ### 3. Fetch the Latest Content
 
-The repository provider retrieves the latest content from the configured source. For a Git repository, this updates the local checkout from the configured remote repository. The update must complete successfully before extension metadata is refreshed.
+The repository provider retrieves the latest content from the configured source. For a Git repository, the local checkout takes the state of the configured branch, also if the history of the branch was rewritten. Changes made in the checkout itself are lost. The update must complete successfully before extension metadata is refreshed.
 
 ### 4. Parse Easy Extensions
 

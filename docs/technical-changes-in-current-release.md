@@ -64,6 +64,9 @@ Users who are not in `admingroup` can use the Easy tab with the groups `hac_cons
 - With `easyrestocc`, SAP Commerce reads the requests and writes the answers as without the framework. Only the attributes that easy extensions add to a WsDTO are added to the JSON.
 - An attribute that is added to a WsDTO is also in objects that appear several times in one answer.
 
+### Repositories with a rewritten history
+An update of a Git repository takes the state of the branch as it is, also after a force push. Before, both histories were merged, which could leave conflicts in the files.
+
 ### Several extensions for the same Backoffice page
 Several easy extensions can configure the same page of the Backoffice. Their entries are merged. See [Several extensions for the same page](building-blocks/easy-backoffice.md#several-extensions-for-the-same-page).
 
