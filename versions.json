@@ -1,19 +1,9 @@
 [
   {
-    "version": "2612.0",
-    "title": "2612.0",
-    "aliases": []
-  },
-  {
     "version": "v2612.0",
     "title": "v2612.0",
     "aliases": [
       "latest"
     ]
-  },
-  {
-    "version": "v26.0",
-    "title": "v26.0",
-    "aliases": []
   }
 ]
