@@ -71,6 +71,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'extensionDetail.notInstalled': 'Not Installed',
   'extensionDetail.lastEvent': 'Last Event',
   'extensionDetail.lastEventTooltip': 'The outcome of the last action performed on this extension.',
+  'extensionDetail.nodeStatus': 'Node Status',
+  'extensionDetail.nodeStatusTooltip': 'The status of the last event on each running cluster node.',
   'extensionDetail.authors': 'Author(s)',
   'extensionDetail.authorsTooltip': 'The developer(s) who created and maintain this extension.',
   'extensionDetail.tags': 'Tags',

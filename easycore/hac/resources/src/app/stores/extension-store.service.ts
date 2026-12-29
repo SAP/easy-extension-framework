@@ -15,6 +15,8 @@ import { createLogger } from '../utils';
 
 const logger = createLogger('ExtensionStore');
 
+const byName = (a: Extension, b: Extension) => a.name.localeCompare(b.name);
+
 @Injectable({ providedIn: 'root' })
 export class ExtensionStoreService {
   private readonly _extensions = new BehaviorSubject<Extension[]>([]);
@@ -46,13 +48,14 @@ export class ExtensionStoreService {
 
     if (!repo) {
       logger.debug('No repoCode found, replacing entire store');
-      this._extensions.next(extensions);
+      this._extensions.next([...extensions].sort(byName));
       return;
     }
 
     const otherRepoExts = existing.filter((ext) => ext.repoCode !== repo);
     const extensionsWithRepo = extensions.map((ext) => ({ ...ext, repoCode: repo }));
-    this._extensions.next([...otherRepoExts, ...extensionsWithRepo]);
+    const merged = [...otherRepoExts, ...extensionsWithRepo];
+    this._extensions.next(merged.sort(byName));
   }
 
   /**

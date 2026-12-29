@@ -1,7 +1,9 @@
 package de.hybris.platform.hac.controller;
 
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
+import com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
+import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -10,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.annotation.Resource;
+import java.util.List;
 
 /**
  * The controller implementation responsible for:
@@ -34,6 +37,9 @@ public class EasyEventController {
     @Resource
     private EasyLogger easyLogger;
 
+    @Resource
+    private EasyEventService easyEventService;
+
     @GetMapping(path = {"/{code}"}, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EasyEventLogData> getEventLogs(@PathVariable final String code) {
         LOG.debug("Retrieving the logs for event {}", code);
@@ -56,5 +62,12 @@ public class EasyEventController {
         }
         LOG.debug("logs of latest event for extension [{}:{}]: {}", id, repoCode, eventData);
         return ResponseEntity.ok(eventData);
+    }
+
+    @GetMapping(path = {"/node-status/extension/{id}/repository/{repoCode}"}, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EasyLocalEventLogData>> getNodeStatusForExtension(@PathVariable final String repoCode, @PathVariable final String id) {
+        LOG.debug("Retrieving per-node event status for extension [{}:{}]", repoCode, id);
+        final List<EasyLocalEventLogData> nodeStatus = easyEventService.getLatestNodeStatusForExtension(repoCode, id);
+        return ResponseEntity.ok(nodeStatus);
     }
 }

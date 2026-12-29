@@ -28,4 +28,9 @@ export class EasyEventService extends BaseService {
     const url = `${context}/easyhac/event/latest/extension/${extension}/repository/${repository}`;
     return this.easyHacApiService.get(url, headers);
   }
+
+  getNodeStatusForExtension(repository: string, extension: string, context: string, headers: Headers) {
+    const url = `${context}/easyhac/event/node-status/extension/${extension}/repository/${repository}`;
+    return this.easyHacApiService.get(url, headers);
+  }
 }
