@@ -55,6 +55,15 @@ public interface EasyHelper {
     String getAvailableVersionDirectory(EasyExtensionModel extension);
 
     /**
+     * Gets the directory of the version that an event installs. While a cluster installs an extension, the master node
+     * can already have changed its phase when another node starts. The other node still needs the same directory.
+     *
+     * @param event the event of an easy extension
+     * @return the directory of the version that is installed by this event
+     */
+    String getAvailableVersionDirectory(EasyEventModel event);
+
+    /**
      * Gets repository directory.
      *
      * @param extension the easy extension

@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easy.core.extension.task.processor.impl.install;
 
-import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -100,10 +99,8 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
      */
     private void loadBeans(final EasyExtensionTaskModel task) {
         final EasyExtensionModel extension = getExtension(task);
-        final EasyEventTypeEnum eventType = getEventType(task);
-        final boolean startup = Boolean.TRUE.equals(task.getLocalEvent().getGlobalEvent().getStartup());
         // Compute the path once so the existence check and compilation always use the same slot.
-        final String groovySrcExtensionPath = getGroovySrcExtensionPath(extension, eventType, startup);
+        final String groovySrcExtensionPath = getGroovySrcExtensionPath(task);
         if (!Files.exists(Path.of(groovySrcExtensionPath, EASY_BEANS_GROOVY))) {
             LOG.debug("Loading beans for Easy Extension '{}' skipped. File '{}' is missing in directory: {}", extension.getId(), EASY_BEANS_GROOVY, groovySrcExtensionPath);
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Loading beans for Easy Extension '%s' skipped. File '%s' is missing in directory: %s", extension.getId(), EASY_BEANS_GROOVY, groovySrcExtensionPath));

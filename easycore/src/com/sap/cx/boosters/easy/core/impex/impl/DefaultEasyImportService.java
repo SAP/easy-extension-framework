@@ -131,7 +131,7 @@ public class DefaultEasyImportService implements EasyImportService {
 
     private String getExtensionDirectory(final EasyExtensionTaskModel task) {
         if (task.getLocalEvent().getGlobalEvent().getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
-            return easyCoreHelper.getAvailableVersionDirectory(task.getLocalEvent().getGlobalEvent().getExtension());
+            return easyCoreHelper.getAvailableVersionDirectory(task.getLocalEvent().getGlobalEvent());
         } else {
             return easyCoreHelper.getInstallationDirectory(task.getLocalEvent().getGlobalEvent());
         }

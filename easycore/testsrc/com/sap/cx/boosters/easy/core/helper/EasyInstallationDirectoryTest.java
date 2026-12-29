@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
@@ -113,4 +114,23 @@ class EasyInstallationDirectoryTest {
 
         assertEquals(Path.of("/work", "demo").toString(), helper.getInstallationDirectory(event));
     }
+
+    @ParameterizedTest(name = "phase = \"{0}\" → \"{1}\"")
+    @CsvSource({",flip", "flop,flip", "flip,flop"})
+    @DisplayName("Install: the directory is the same before and after the master node has finished")
+    void installDoesNotDependOnOtherNodes(final String installedPhase, final String targetPhase) {
+        doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(event).getType();
+        doReturn(installedPhase).when(event).getInstalledPhase();
+        doReturn(installedPhase).when(extension).getCurrentPhase();
+        final String before = helper.getAvailableVersionDirectory(event);
+        assertEquals(helper.getAvailableVersionDirectory(extension), before);
+
+        // What EasyExtensionVersionUpdateTaskProcessor does on the master node
+        doReturn(true).when(extension).getInstalled();
+        doReturn(targetPhase).when(extension).getCurrentPhase();
+
+        assertEquals(before, helper.getAvailableVersionDirectory(event));
+        assertTrue(before.endsWith(Path.of("repo", targetPhase, "demo").toString()), before);
+    }
+
 }

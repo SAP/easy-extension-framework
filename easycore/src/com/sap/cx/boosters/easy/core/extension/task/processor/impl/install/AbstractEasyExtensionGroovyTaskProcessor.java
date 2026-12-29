@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.extension.task.processor.impl.install;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import groovy.util.GroovyScriptEngine;
 import org.apache.commons.lang3.StringUtils;
 
@@ -27,22 +28,23 @@ public abstract class AbstractEasyExtensionGroovyTaskProcessor extends AbstractE
     /**
      * Gets groovy src extension path.
      *
-     * @param easyExtension the easy extension
-     * @param eventType     the event type
-     * @param startup       whether this is a startup reinstall event
+     * @param task the easy extension task
      * @return the groovy src extension path
      */
-    protected String getGroovySrcExtensionPath(final EasyExtensionModel easyExtension, final EasyEventTypeEnum eventType, final boolean startup) {
+    protected String getGroovySrcExtensionPath(final EasyExtensionTaskModel task) {
+
+        final EasyExtensionModel easyExtension = getExtension(task);
+        final boolean startup = Boolean.TRUE.equals(task.getLocalEvent().getGlobalEvent().getStartup());
 
         final String baseExtensionPath;
 
-        if (eventType == EasyEventTypeEnum.REINSTALL_EXTENSION && startup) {
+        if (getEventType(task) == EasyEventTypeEnum.REINSTALL_EXTENSION && startup) {
             // Startup reinstall: the copy step was skipped, so files are already in the installed (live) slot.
             baseExtensionPath = getEasyHelper().getInstallationDirectory(easyExtension);
         } else {
             // Fresh install or non-startup reinstall: CopyTaskProcessor has just written files to the
             // inactive (available) slot — read from there, not from the still-live old slot.
-            baseExtensionPath = getEasyHelper().getAvailableVersionDirectory(easyExtension);
+            baseExtensionPath = getEasyHelper().getAvailableVersionDirectory(task.getLocalEvent().getGlobalEvent());
         }
 
         final String groovyMainPath = Optional.ofNullable(easyExtension.getGroovyMainPath()).orElse(DEFAULT_GROOVY_MAIN_SRC);
