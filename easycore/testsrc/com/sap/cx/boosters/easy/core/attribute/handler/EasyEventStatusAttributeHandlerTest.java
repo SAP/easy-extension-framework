@@ -62,6 +62,35 @@ class EasyEventStatusAttributeHandlerTest {
         assertEquals(expected, handler.get(event));
     }
 
+    /**
+     * Provides (cluster size saved in the event, local-event statuses[], expected aggregate status) tuples.
+     */
+    static Stream<Arguments> clusterSizeCases() {
+        return Stream.of(
+            // A node that has just started may only know itself
+            arguments(1, new EasyEventStatusType[]{EasyEventStatusType.SUCCESS, EasyEventStatusType.SUCCESS}, EasyEventStatusType.SUCCESS),
+            arguments(1, new EasyEventStatusType[]{EasyEventStatusType.SUCCESS, EasyEventStatusType.RUNNING}, EasyEventStatusType.RUNNING),
+            arguments(1, new EasyEventStatusType[]{EasyEventStatusType.SUCCESS, EasyEventStatusType.FAILED},  EasyEventStatusType.FAILED),
+            arguments(2, new EasyEventStatusType[]{EasyEventStatusType.SUCCESS},                              EasyEventStatusType.RUNNING)
+        );
+    }
+
+    @ParameterizedTest(name = "cluster size {0}, local statuses {1} → aggregate {2}")
+    @MethodSource("clusterSizeCases")
+    void get_comparesLocalEventsWithClusterSize(int clusterSize, EasyEventStatusType[] localStatuses, EasyEventStatusType expected) {
+        EasyEventModel event = mock(EasyEventModel.class);
+        given(event.getClusterSizeOnEventCreation()).willReturn(clusterSize);
+
+        List<EasyLocalEventModel> locals = Stream.of(localStatuses).map(s -> {
+            EasyLocalEventModel le = mock(EasyLocalEventModel.class);
+            given(le.getStatus()).willReturn(s);
+            return le;
+        }).toList();
+        given(event.getLocalEvents()).willReturn(locals);
+
+        assertEquals(expected, handler.get(event));
+    }
+
     @Test
     void get_noLocalEvents_returnsRunning() {
         EasyEventModel event = mock(EasyEventModel.class);
