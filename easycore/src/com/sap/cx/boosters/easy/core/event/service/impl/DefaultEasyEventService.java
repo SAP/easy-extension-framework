@@ -312,7 +312,7 @@ public class DefaultEasyEventService implements EasyEventService {
 
             } else {
                 // 3.3 for extension events the status should be the average of all the local events created at the time of main event creation
-                return source.getLocalEvents().stream().mapToInt(this::getStatusForLocalExtensionEvent).sum() / Math.max(1, source.getClusterSizeOnEventCreation());
+                return source.getLocalEvents().stream().mapToInt(this::getStatusForLocalExtensionEvent).sum() / Math.max(source.getLocalEvents().size(), source.getClusterSizeOnEventCreation());
             }
         }
     }

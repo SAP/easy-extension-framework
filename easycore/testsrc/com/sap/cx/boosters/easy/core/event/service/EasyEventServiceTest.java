@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.event.configurer.EasyEventConfigurer;
 import com.sap.cx.boosters.easy.core.event.service.impl.DefaultEasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.locking.ItemLockedForProcessingException;
@@ -378,6 +379,27 @@ class EasyEventServiceTest {
         final List<EasyEventModel> result = easyEventService.createStartupEvents(Collections.emptyList());
         assertNotNull(result);
         assertTrue(result.isEmpty());
+    }
+
+    // =========================================================================
+    // getCompletionProgress
+    // =========================================================================
+
+    @Test
+    @DisplayName("getCompletionProgress stays below 100 if more nodes take part than were known at creation")
+    void getCompletionProgressMoreNodesThanKnown() {
+        final EasyLocalEventModel done = mock(EasyLocalEventModel.class);
+        doReturn(EasyEventStatusType.SUCCESS).when(done).getStatus();
+        final EasyLocalEventModel running = mock(EasyLocalEventModel.class);
+        doReturn(EasyEventStatusType.RUNNING).when(running).getStatus();
+
+        final EasyEventModel event = mock(EasyEventModel.class);
+        doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(event).getType();
+        doReturn(EasyEventStatusType.RUNNING).when(event).getStatus();
+        doReturn(List.of(done, running)).when(event).getLocalEvents();
+        doReturn(1).when(event).getClusterSizeOnEventCreation();
+
+        assertEquals(50, easyEventService.getCompletionProgress(event));
     }
 
 }
