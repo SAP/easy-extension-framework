@@ -4,6 +4,8 @@
 
 package com.sap.cx.boosters.easytype.persistence;
 
+import java.util.Map;
+
 /**
  * The interface Easy type persistence service.
  */
@@ -46,4 +48,9 @@ public interface EasyTypePersistenceService {
      * type code
      */
     short getDeploymentTypeCode(String typeCode);
+
+    /**
+     * @return the type codes of all types in the database, each with the JNDI name of its type
+     */
+    Map<Integer, String> getUsedTypeCodes();
 }

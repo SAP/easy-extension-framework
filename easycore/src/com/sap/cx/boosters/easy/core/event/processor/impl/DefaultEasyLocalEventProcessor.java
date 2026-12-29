@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easy.core.event.processor.impl;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
@@ -23,6 +24,7 @@ import org.slf4j.LoggerFactory;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
@@ -43,6 +45,8 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
     private EasyEventValidator easyExtensionEventValidator;
 
     private EasyEventValidator easyRepositoryEventValidator;
+
+    private EasyEventValidator easyExtensionContentEventValidator;
 
     /**
      * @param event the local event
@@ -131,7 +135,17 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
             easyRepositoryEventValidator.validate(event);
         } else {
             easyExtensionEventValidator.validate(event);
+            if (isMasterNode(localEvent)) {
+                // If this fails, the other nodes do not get the event
+                easyExtensionContentEventValidator.validate(event);
+            }
         }
+    }
+
+    private static boolean isMasterNode(final EasyLocalEventModel localEvent) {
+        final String masterNodeType = localEvent.getGlobalEvent().getMasterNodeType();
+        // Without a cluster there is only one node, also during an initialization, where it has another type
+        return EasyCoreConstants.LOCAL.equals(masterNodeType) || Objects.equals(localEvent.getNodeType(), masterNodeType);
     }
 
     public void setEasyExtensionTaskScheduler(final EasyExtensionTaskScheduler easyExtensionTaskScheduler) {
@@ -160,6 +174,10 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
     public void setEasyExtensionEventValidator(final EasyEventValidator easyExtensionEventValidator) {
         this.easyExtensionEventValidator = easyExtensionEventValidator;
+    }
+
+    public void setEasyExtensionContentEventValidator(final EasyEventValidator easyExtensionContentEventValidator) {
+        this.easyExtensionContentEventValidator = easyExtensionContentEventValidator;
     }
 
     public void setEasyRepositoryEventValidator(final EasyEventValidator easyRepositoryEventValidator) {
