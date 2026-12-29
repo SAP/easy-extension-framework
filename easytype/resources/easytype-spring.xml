@@ -67,6 +67,13 @@
         <property name="easyItemTypeService" ref="easyItemTypeService"/>
         <property name="easyMapTypeService" ref="easyMapTypeService"/>
         <property name="easyRelationsService" ref="easyRelationService"/>
+        <property name="easyTypeCodeValidator" ref="easyTypeCodeValidator"/>
+    </bean>
+
+    <alias name="easyTypeCodeValidatorImpl" alias="easyTypeCodeValidator"/>
+    <bean id="easyTypeCodeValidatorImpl" class="com.sap.cx.boosters.easytype.service.types.impl.EasyTypeCodeValidatorImpl">
+        <property name="typeService" ref="typeService"/>
+        <property name="easyTypePersistenceService" ref="easyTypePersistenceService"/>
     </bean>
 
     <alias name="defaultEasyTypesRegistry" alias="easyTypesRegistry"/>

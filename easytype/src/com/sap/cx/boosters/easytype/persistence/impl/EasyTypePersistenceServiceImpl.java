@@ -76,6 +76,12 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 	}
 
 	@Override
+	public Map<Integer, String> getUsedTypeCodes()
+	{
+		return getLoadDeploymentInfoResult().getTypeCode2JndiMappings();
+	}
+
+	@Override
 	public boolean isTableKnown(String typeCode)
 	{
 		return Registry.getPersistenceManager().getPersistenceInfo(typeCode).getItemTableName() != null;

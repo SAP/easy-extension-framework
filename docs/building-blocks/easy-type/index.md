@@ -66,6 +66,18 @@ The complete structure of `easytypes.json` is organized into five primary sectio
 | `relations` | Defines relationships between types | Type association and cardinality rules |
 | `itemtypes` | Defines item type definitions | Easy Item Type configurations with attributes |
 
+### Type codes
+
+Every new item type with its own table and every relation needs a type code, the `typecode` of its `deployment`. Choose it with care, because it can't be changed later:
+
+- It must be from **10001 to 32767**. SAP reserves all codes up to 10000.
+- SAP also reserves some higher codes, for example 26000 to 26006. They are in the file `core/unittest/reservedTypecodes.txt` of the platform extension `core`.
+- No other type may use it, neither in this file, nor in another easy extension or a standard extension. The codes in use are in the database table `ydeployments`.
+
+The codes of new types are checked before the first type is created. If one can't be used, nothing is created and the installation fails. The message names all wrong codes. Types that already exist are not checked again.
+
+If you leave out the `typecode`, the framework takes the next one from its own range, 14000 to 15000 (`easytype.deploymentTypeCode.min` and `easytype.deploymentTypeCode.max`). So do not use codes of this range yourself. Do not mix both ways: after a type with a code above this range, the framework can't find a next code any more.
+
 ### Deployment
 
 Once you have defined or modified the `easytypes.json` file in your Easy Extension, you must install or reinstall the extension to deploy your type changes. The installation process processes the manifest and registers all defined types within your SAP Commerce Cloud instance.
