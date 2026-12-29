@@ -159,6 +159,23 @@ public class EasyRestRequestHandler {
         return easyRest;
     }
 
+    /**
+     * Gets the service for the path of the request and another method than the one of the request. A browser asks with
+     * the method OPTIONS first and names the method that it wants to use in a header. The result is not kept in the
+     * request: it is not the service that the request calls.
+     *
+     * @param method the HTTP method
+     * @return the service, or null if there is none
+     */
+    public EasyRestModel getEasyRestForMethod(final String method) {
+        for (final EasyRestPathMethod easyRest : findEasyRestByPath().keySet()) {
+            if (easyRest.getMethod().toString().equalsIgnoreCase(method)) {
+                return modelService.get(easyRest.getPk());
+            }
+        }
+        return null;
+    }
+
     protected HttpServletRequest getRequest() {
         return ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
     }
