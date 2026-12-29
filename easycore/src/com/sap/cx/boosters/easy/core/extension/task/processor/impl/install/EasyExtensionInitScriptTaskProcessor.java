@@ -61,8 +61,7 @@ public class EasyExtensionInitScriptTaskProcessor extends AbstractEasyExtensionG
             return;
         }
 
-        final boolean startup = Boolean.TRUE.equals(task.getLocalEvent().getGlobalEvent().getStartup());
-        final String extensionPath = this.getGroovySrcExtensionPath(extension, getEventType(task), startup);
+        final String extensionPath = this.getGroovySrcExtensionPath(task);
         final File initFile = Path.of(extensionPath, initRelativeFilePath).toFile();
         if (!initFile.exists()) {
             LOG.info("Init script is not available in the extension '{}'. Skipping...", extension.getName());

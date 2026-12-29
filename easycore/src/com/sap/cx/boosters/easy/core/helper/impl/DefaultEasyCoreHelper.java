@@ -177,6 +177,16 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
         return targetDir;
     }
 
+    @Override
+    public String getAvailableVersionDirectory(final EasyEventModel event) {
+        final EasyExtensionModel extension = event.getExtension();
+        if (event.getType() != EasyEventTypeEnum.INSTALL_EXTENSION || extension.getRepository() instanceof EasyLocalRepositoryModel) {
+            return this.getAvailableVersionDirectory(extension);
+        }
+        // Without a phase in the event, the extension was not installed when the event was created
+        return this.getDirectoryForPhase(extension, this.flipPhase(event.getInstalledPhase()));
+    }
+
     private String getAvailableRevision(final Object object) {
         switch (object) {
             case null -> {

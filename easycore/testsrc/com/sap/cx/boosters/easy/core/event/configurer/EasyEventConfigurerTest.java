@@ -234,4 +234,21 @@ class EasyEventConfigurerTest {
 
         verify(event).setInstalledPhase(expectedPhase);
     }
+
+    @ParameterizedTest(name = "phase [{0}]")
+    @CsvSource({"flip", "flop", ","})
+    void configureForInstall_keepsPhaseOfOldVersion(String currentPhase) {
+        EasyEventModel event = mock(EasyEventModel.class);
+        doReturn(repository).when(event).getRepository();
+        doReturn(extension).when(event).getExtension();
+        doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(event).getType();
+        doReturn(currentPhase).when(extension).getCurrentPhase();
+        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "rev-avail")).when(extension).getRevision();
+        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.2")).when(extension).getVersion();
+        doReturn("0000001").when(easyEventIdGenerator).generate();
+
+        easyEventConfigurer.configure(event);
+
+        verify(event).setInstalledPhase(currentPhase);
+    }
 }

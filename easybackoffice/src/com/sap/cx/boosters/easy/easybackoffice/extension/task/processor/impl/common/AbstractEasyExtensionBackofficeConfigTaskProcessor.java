@@ -102,7 +102,7 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
     protected Path getBackofficeDirectory(final EasyExtensionTaskModel task, final EasyExtensionModel extension) {
         String extensionDirectory;
         if (getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION) {
-            extensionDirectory = getEasyHelper().getAvailableVersionDirectory(extension);
+            extensionDirectory = getEasyHelper().getAvailableVersionDirectory(task.getLocalEvent().getGlobalEvent());
         } else {
             extensionDirectory = getEasyHelper().getInstallationDirectory(task.getLocalEvent().getGlobalEvent());
         }
