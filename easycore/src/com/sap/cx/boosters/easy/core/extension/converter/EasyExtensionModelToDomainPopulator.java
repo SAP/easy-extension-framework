@@ -59,7 +59,8 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         final boolean lockingEnabled = configurationService.getConfiguration()
                 .getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true);
         prototype.withSystem(system).withSystemLocked(system && lockingEnabled)
-                .withInstallOnInit(BooleanUtils.isTrue(source.getInstallOnInit()));
+                .withInstallOnInit(BooleanUtils.isTrue(source.getInstallOnInit()))
+                .withRequiredForStartup(BooleanUtils.isTrue(source.getRequiredForStartup()));
         final Map<String, String> revision = new HashMap<>();
         if (system) {
             final String release = ((EasySystemGitRepositoryModel) source.getRepository()).getRelease();

@@ -51,9 +51,27 @@ All installed easy extensions are automatically reloaded every time the SAP Comm
 
 The server waits no longer than `easy.startup.load.timeout.seconds` (default `300`). After this time it accepts requests, and an error is written to the log. With `0` it does not wait, and the extensions are loaded up to 30 seconds after the server has started.
 
-An extension that fails to load does not stop the server. The node then runs without this extension, and the error is in the log. This is also so for all extensions if the synchronization from Blob Storage fails.
+If an extension fails to load, or the synchronization from Blob Storage fails, the framework tries it again: `easy.startup.load.attempts` times in all (default `3`), with a longer pause after each attempt. If it still fails, the node runs without this extension, and the error is in the log. If the synchronization fails, it runs without any extension.
 
 When Azure Blob Media Storage is configured, the framework synchronizes the installed extensions from Blob Storage as the first step of the reload, ensuring the runtime always reflects the latest persisted state.
+
+### Extensions that are required for the startup
+
+For some extensions, a node without them is worse than no node, for example if they replace a service for payments. Such an extension can say so in its `easy.json`:
+
+```json
+{
+    "id": "refunds",
+    "requiredForStartup": true
+}
+```
+
+If the extension is still not loaded after the last attempt, or when the time limit is reached, the node stays out of service: Tomcat runs, but its ports are closed. The log names the extensions that are missing. HAC of this node can't be reached either, so use the log, or HAC of another node.
+
+- The value is read from `easy.json` when the repository is updated, and is used for the installed extension from the next start of a node.
+- If all nodes start at the same time and the extension fails on each of them, no node goes into service. To start them without the extension, for example to repair or uninstall it, set `easy.startup.required.enabled=false`.
+- A node can only stay out of service if it waits for the extensions. With `easy.startup.load.timeout.seconds=0`, the value has no effect.
+- After an update to a version of the framework that has this value, run a system update.
 
 The table below summarises how a startup reload differs from a manual reload triggered from HAC.
 

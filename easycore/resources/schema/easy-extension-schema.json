@@ -35,6 +35,9 @@
     "name": {
       "type": "string"
     },
+    "requiredForStartup": {
+      "type": "boolean"
+    },
     "requires": {
       "type": "object"
     },

@@ -1,5 +1,7 @@
 package com.sap.cx.boosters.easy.core.startup;
 
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.event.EasyStartupEvent;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.jalo.JaloSession;
@@ -8,9 +10,12 @@ import de.hybris.platform.servicelayer.event.EventSender;
 import de.hybris.platform.servicelayer.event.impl.EventScope;
 import de.hybris.platform.servicelayer.tenant.TenantService;
 import org.apache.catalina.Lifecycle;
+import org.apache.catalina.LifecycleException;
 import org.apache.catalina.LifecycleState;
 import org.apache.catalina.Server;
 import org.apache.catalina.Service;
+import org.apache.catalina.connector.Connector;
+import org.apache.commons.lang3.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,6 +41,10 @@ public class EasyStartupLoader {
 
     private long loadTimeoutSeconds;
 
+    private boolean requiredEnabled = true;
+
+    private EasyExtensionService easyExtensionService;
+
     /**
      * Makes Tomcat load the extensions before it accepts requests. Tomcat starts its engine with all web applications first, and
      * its connectors afterwards. So the extensions are loaded as soon as the engine has started, and the connectors wait for it.
@@ -52,18 +61,21 @@ public class EasyStartupLoader {
                 return;
             }
             for (final Service service : server.findServices()) {
-                loadAfterStartOf(service.getContainer());
+                loadAfterStartOf(service.getContainer(), () -> closeConnectors(server));
             }
         } catch (final JMException exception) {
             LOG.warn("Easy extensions can't be loaded before the first request, they are loaded after the startup of the server.", exception);
         }
     }
 
-    void loadAfterStartOf(final Lifecycle engine) {
+    /**
+     * @param stayOutOfService called if a required extension is not loaded
+     */
+    void loadAfterStartOf(final Lifecycle engine, final Runnable stayOutOfService) {
         if (engine != null && engine.getState() != LifecycleState.STARTED) {
             engine.addLifecycleListener(event -> {
                 if (Lifecycle.AFTER_START_EVENT.equals(event.getType())) {
-                    this.loadAndWait();
+                    this.loadAndWait(stayOutOfService);
                 }
             });
         }
@@ -72,7 +84,7 @@ public class EasyStartupLoader {
     /**
      * Runs in the thread that starts Tomcat, so nothing may be thrown from here.
      */
-    private void loadAndWait() {
+    private void loadAndWait(final Runnable stayOutOfService) {
         if (easyStartupLoadingStatusHolder.isEasyStartupLoadExecuted()) {
             return;
         }
@@ -83,11 +95,15 @@ public class EasyStartupLoader {
         thread.setContextClassLoader(EasyStartupLoader.class.getClassLoader());
         try {
             activateTenantIfRequired();
-            publishStartupEvent();
-            if (easyStartupLoadingStatusHolder.awaitEasyStartupLoadFinished(loadTimeoutSeconds)) {
-                LOG.info("Loading of easy extensions has ended. The server can accept requests.");
+            publishStartupEventAndWait();
+            final List<String> missingExtensions = findMissingRequiredExtensions();
+            if (missingExtensions.isEmpty()) {
+                LOG.info("The server can accept requests.");
             } else {
-                LOG.error("Easy extensions are not loaded after {} seconds. The server accepts requests without waiting any longer.", loadTimeoutSeconds);
+                LOG.error("This node stays out of service and accepts no requests, because required easy extensions are not loaded: {}. "
+                        + "The reason is in the log above. Restart the node when it is fixed. "
+                        + "To start it without them, set easy.startup.required.enabled=false.", missingExtensions);
+                stayOutOfService.run();
             }
         } catch (final InterruptedException exception) {
             thread.interrupt();
@@ -99,6 +115,57 @@ public class EasyStartupLoader {
                 Registry.unsetCurrentTenant();
             }
             thread.setContextClassLoader(originalClassLoader);
+        }
+    }
+
+    private void publishStartupEventAndWait() throws InterruptedException {
+        try {
+            publishStartupEvent();
+        } catch (final RuntimeException exception) {
+            LOG.error("The loading of easy extensions could not be started.", exception);
+            return;
+        }
+        if (easyStartupLoadingStatusHolder.awaitEasyStartupLoadFinished(loadTimeoutSeconds)) {
+            LOG.info("Loading of easy extensions has ended.");
+        } else {
+            LOG.error("Easy extensions are not loaded after {} seconds. The server does not wait any longer.", loadTimeoutSeconds);
+        }
+    }
+
+    /**
+     * If the extensions can't be read, the system is not initialized or not updated yet. It must start then, or it could not be
+     * initialized or updated in HAC.
+     */
+    private List<String> findMissingRequiredExtensions() {
+        if (!requiredEnabled) {
+            return List.of();
+        }
+        try {
+            return easyExtensionService.getInstalledExtensions().stream()
+                    .filter(extension -> BooleanUtils.isTrue(extension.getRequiredForStartup()))
+                    .filter(extension -> !easyStartupLoadingStatusHolder.isExtensionLoaded(extension))
+                    .map(EasyExtensionModel::getId).toList();
+        } catch (final RuntimeException exception) {
+            LOG.error("Can't check if the required easy extensions are loaded. The server accepts requests.", exception);
+            return List.of();
+        }
+    }
+
+    /**
+     * The connectors have their ports already, but do not answer yet. Without them, the ports are closed: a client is refused
+     * and does not wait for an answer.
+     */
+    private static void closeConnectors(final Server server) {
+        for (final Service service : server.findServices()) {
+            for (final Connector connector : service.findConnectors()) {
+                try {
+                    connector.destroy();
+                } catch (final LifecycleException exception) {
+                    LOG.error("Failed to close {}", connector, exception);
+                } finally {
+                    service.removeConnector(connector);
+                }
+            }
         }
     }
 
@@ -201,6 +268,17 @@ public class EasyStartupLoader {
      */
     public void setLoadTimeoutSeconds(final long loadTimeoutSeconds) {
         this.loadTimeoutSeconds = loadTimeoutSeconds;
+    }
+
+    /**
+     * @param requiredEnabled false to accept requests also if a required extension is not loaded
+     */
+    public void setRequiredEnabled(final boolean requiredEnabled) {
+        this.requiredEnabled = requiredEnabled;
+    }
+
+    public void setEasyExtensionService(final EasyExtensionService easyExtensionService) {
+        this.easyExtensionService = easyExtensionService;
     }
 
     public void setActivateMasterTenant(final boolean activateMasterTenant) {

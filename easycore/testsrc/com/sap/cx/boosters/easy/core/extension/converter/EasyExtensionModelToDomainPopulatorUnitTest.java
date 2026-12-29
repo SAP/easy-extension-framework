@@ -32,6 +32,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -206,5 +207,15 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
             case Map<?, ?> map when map.containsKey(key) -> map.get(key).toString();
             case null, default -> null;
         };
+    }
+
+    @Test
+    void requiredForStartup_isPopulated() {
+        doReturn(true).when(model).getRequiredForStartup();
+        final EasyExtension extension = new EasyExtension();
+
+        easyExtensionModelToDomainPopulator.populate(model, extension);
+
+        assertTrue(extension.isRequiredForStartup());
     }
 }

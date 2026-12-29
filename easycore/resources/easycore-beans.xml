@@ -233,6 +233,10 @@
             <description>True when the extension is a system extension and system item locking is enabled; drives UI hiding of destructive actions.</description>
             <annotations>@JsonProperty(value="systemLocked", index=21)</annotations>
         </property>
+        <property name="requiredForStartup" type="boolean" equals="true">
+            <description>Indicates if a node must stay out of service if the extension can't be loaded on startup.</description>
+            <annotations>@JsonProperty(value="requiredForStartup")</annotations>
+        </property>
         <property name="installOnInit" type="boolean" equals="true">
             <description>Indicates if the extension should be installed on system initialization.</description>
             <annotations>@JsonProperty(value="installOnInit")</annotations>
