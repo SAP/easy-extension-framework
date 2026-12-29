@@ -8,14 +8,15 @@ import de.hybris.platform.servicelayer.session.SessionService;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.AuthenticationException;
 
@@ -47,8 +48,11 @@ class EasyBackofficeAuthenticationFailureHandlerTest {
     private AuthenticationException authenticationException;
 
     @BeforeEach
-    void setUp() throws Exception {
-        MockitoAnnotations.openMocks(this).close();
+    void setUp() {
+        lenient().when(request.getSession()).thenReturn(mock(HttpSession.class));
+        lenient().when(request.getCookies()).thenReturn(new Cookie[0]);
+        lenient().when(request.getContextPath()).thenReturn("/backoffice");
+        lenient().when(response.encodeRedirectURL(any())).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     // -----------------------------------------------------------------------
@@ -148,22 +152,14 @@ class EasyBackofficeAuthenticationFailureHandlerTest {
 
     @Test
     @DisplayName("onAuthenticationFailure() should add cookie BEFORE delegating to super")
-    void testOnAuthenticationFailure_addsCookieBeforeCallingSuperWhenSuperThrows() throws Exception {
-        // Arrange: super call throws to let us verify cookie was added first
-        doCallRealMethod().when(handler).onAuthenticationFailure(any(), any(), any());
+    void testOnAuthenticationFailure_addsCookieBeforeCallingSuper() throws Exception {
+        handler.onAuthenticationFailure(request, response, authenticationException);
 
-        // Reset to real implementation for this test — we rely on the fact
-        // that addCookie happens before super; so even if super would throw in a
-        // real environment, the cookie must already have been written.
-        // Here we just ensure both addCookie and removeAttribute are invoked.
-        try {
-            handler.onAuthenticationFailure(request, response, authenticationException);
-        } catch (Exception ignored) {
-            // super may throw in unit test without Spring context — that's acceptable
-        }
-
-        verify(response, atLeastOnce()).addCookie(any(Cookie.class));
-        verify(sessionService, atLeastOnce()).removeAttribute("jwtToken-backoffice");
+        // the super class reads the cookies of the request
+        final InOrder order = inOrder(response, sessionService, request);
+        order.verify(response).addCookie(any(Cookie.class));
+        order.verify(sessionService).removeAttribute("jwtToken-backoffice");
+        order.verify(request, atLeastOnce()).getCookies();
     }
 }
 

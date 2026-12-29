@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easy.core.helper;
 
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
@@ -18,6 +19,7 @@ import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.util.Utilities;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInstance;
@@ -138,13 +140,6 @@ class EasyHelperTest extends ServicelayerJUnit5BaseTest {
                                 Map.of(ExtensionVersionType.INSTALLED, REVISION_A, ExtensionVersionType.AVAILABLE, REVISION_A), EXT_PATH),
                         Path.of(dataDir, JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
                                 REPO_CODE, "flip", "demo").toString()
-                ),
-                Arguments.of(
-                        "not installed extension → uses flip as default phase segment",
-                        buildExtension(REPO_CODE, REPO_LOCATION, false, null,
-                                Map.of(ExtensionVersionType.AVAILABLE, REVISION_A), EXT_PATH),
-                        Path.of(dataDir, JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                                REPO_CODE, "flip", "demo").toString()
                 )
         );
     }
@@ -156,6 +151,14 @@ class EasyHelperTest extends ServicelayerJUnit5BaseTest {
                                          final String expectedDirectory) {
         assertEquals(expectedDirectory, easyHelper.getInstallationDirectory(extension),
                 "Installation directory must match expected for: " + description);
+    }
+
+    @Test
+    void getInstallationDirectory_ofAnExtensionThatIsNotInstalled_isRefused() {
+        final EasyExtensionModel extension = buildExtension(REPO_CODE, REPO_LOCATION, false, null,
+                Map.of(ExtensionVersionType.AVAILABLE, REVISION_A), EXT_PATH);
+
+        assertThrows(EasySystemException.class, () -> easyHelper.getInstallationDirectory(extension));
     }
 
     // -------------------------------------------------------------------------
@@ -201,11 +204,11 @@ class EasyHelperTest extends ServicelayerJUnit5BaseTest {
                                 REPO_CODE, "flip", "demo").toString()
                 ),
                 Arguments.of(
-                        "currentPhase=flop, installed with same revisions → flop",
+                        "currentPhase=flop, installed with same revisions → flip, never the directory in use",
                         buildExtension(REPO_CODE, null, true, "flop",
                                 Map.of(ExtensionVersionType.AVAILABLE, REVISION_A, ExtensionVersionType.INSTALLED, REVISION_A), EXT_PATH),
                         Path.of(dataDir, JUNIT_BASE_INSTALLATION_DIR, EasyCoreConstants.EASY_EXTENSIONS_DIR,
-                                REPO_CODE, "flop", "demo").toString()
+                                REPO_CODE, "flip", "demo").toString()
                 )
         );
     }

@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easyrest.TestSetupUtils;
 import de.hybris.bootstrap.annotations.IntegrationTest;
 import de.hybris.platform.servicelayer.ServicelayerJUnit5BaseTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.util.Config;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
@@ -41,6 +42,7 @@ import static io.restassured.RestAssured.when;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 @IntegrationTest
 public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
@@ -75,6 +77,8 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     @BeforeEach
     public void setUp() {
         RestAssured.useRelaxedHTTPSValidation();
+        assumeTrue(isServerOfTestTenant(), "No server with the tenant of the tests at " + https("")
+                + ". Set easyrest.tests.embedded.server.enabled=true to start one");
     }
 
     // ── Simple GET requests – parameterized ──────────────────────────────────
@@ -84,39 +88,39 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     static Stream<Arguments> simpleGetCases() {
         return Stream.of(
                 Arguments.of("valid GET with query param",
-                        "https://localhost:9002/easyrest_junit/testGet?firstname={firstname}",
+                        https("/testGet?firstname={firstname}"),
                         new Object[]{"Yannick"},
                         equalTo("hello Yannick"), 200),
                 Arguments.of("service not found",
-                        "http://localhost:9001/easyrest_junit/testGet2",
+                        http("/testGet2"),
                         new Object[0],
                         startsWith("Service not found"), 404),
                 Arguments.of("should be secured",
-                        "http://localhost:9001/easyrest_junit/testGet",
+                        http("/testGet"),
                         new Object[0],
                         equalTo("Should be secured"), 400),
                 Arguments.of("invalid HTTP method",
-                        "http://localhost:9001/easyrest_junit/testPostJSON",
+                        http("/testPostJSON"),
                         new Object[0],
                         equalTo("Invalid method"), 404),
                 Arguments.of("not authenticated",
-                        "https://localhost:9002/easyrest_junit/testOAuth?firstname=Yannick",
+                        https("/testOAuth?firstname=Yannick"),
                         new Object[0],
                         anything(), 401),
                 Arguments.of("no auth required",
-                        "https://localhost:9002/easyrest_junit/testNoAuth?firstname={firstname}",
+                        https("/testNoAuth?firstname={firstname}"),
                         new Object[]{"Yannick"},
                         equalTo("hello Yannick"), 200),
                 Arguments.of("path parameters",
-                        "https://localhost:9002/easyrest_junit/testPathParameters/{firstname}/{lastname}",
+                        https("/testPathParameters/{firstname}/{lastname}"),
                         new Object[]{"Yannick", "Robin"},
                         equalTo("hello Yannick Robin"), 200),
                 Arguments.of("multi-value query parameters",
-                        "https://localhost:9002/easyrest_junit/testGetParametersValues?name={name1}&name={name2}",
+                        https("/testGetParametersValues?name={name1}&name={name2}"),
                         new Object[]{"Yannick", "Robin"},
                         equalTo("hello Yannick Robin"), 200),
                 Arguments.of("header echo",
-                        "https://localhost:9002/easyrest_junit/testHeadersParameters",
+                        https("/testHeadersParameters"),
                         new Object[0],
                         equalTo("key: value"), 200)
         );
@@ -156,7 +160,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .contentType(ContentType.JSON)
                 .body(body)
                 .when()
-                .post("https://localhost:9002/easyrest_junit/testPostJSON")
+                .post(https("/testPostJSON"))
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
@@ -171,7 +175,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .formParam("firstname", "Yannick")
                 .formParam("lastname", "Robin")
                 .when()
-                .post("https://localhost:9002/easyrest_junit/testPostForm")
+                .post(https("/testPostForm"))
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
@@ -189,7 +193,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .formParam("lastname", "Robin")
                 .formParam("_csrf", uuid)
                 .when()
-                .post("https://localhost:9002/easyrest_junit/testPostFormCSRF")
+                .post(https("/testPostFormCSRF"))
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
@@ -205,7 +209,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .formParam("lastname", "Robin")
                 .formParam("_csrf", "1234abcd-0000-1111-2222-1234567890ab")
                 .when()
-                .post("https://localhost:9002/easyrest_junit/testPostFormCSRF")
+                .post(https("/testPostFormCSRF"))
                 .then()
                 .body(equalTo("Invalid CSRF token"))
                 .statusCode(403);
@@ -218,7 +222,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         given()
                 .contentType(ContentType.URLENC)
                 .when()
-                .post("https://localhost:9002/easyrest_junit/testPostJSON")
+                .post(https("/testPostJSON"))
                 .then()
                 .body(equalTo("Invalid content type"))
                 .statusCode(400);
@@ -232,7 +236,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .contentType(ContentType.JSON)
                 .body(malformedJson)
                 .when()
-                .post("https://localhost:9002/easyrest_junit/testPostJSON")
+                .post(https("/testPostJSON"))
                 .then()
                 .body(equalTo("Invalid JSON format"))
                 .statusCode(400);
@@ -247,7 +251,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .formParam("name", "Yannick")
                 .formParam("name", "Robin")
                 .when()
-                .post("https://localhost:9002/easyrest_junit/testPostFormParametersValues")
+                .post(https("/testPostFormParametersValues"))
                 .then()
                 .body(equalTo("hello Yannick Robin"))
                 .statusCode(200);
@@ -264,7 +268,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .contentType(ContentType.JSON)
                 .body(query)
                 .when()
-                .post("https://localhost:9002/easyrest_junit/testFlexsearchtotalcount")
+                .post(https("/testFlexsearchtotalcount"))
                 .then()
                 .body(equalTo("0"))
                 .statusCode(200);
@@ -276,7 +280,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     @Test
     public void test_headers_response() {
         when()
-                .get("https://localhost:9002/easyrest_junit/testHeadersResponse")
+                .get(https("/testHeadersResponse"))
                 .then()
                 .header("key", "value");
     }
@@ -291,7 +295,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .formParam("client_secret", CLIENT_SECRET)
                 .formParam("grant_type", "client_credentials")
                 .when()
-                .post("https://localhost:9002/authorizationserver_junit/oauth/token")
+                .post(server("https", "embeddedserver.ssl.port") + "/authorizationserver_junit/oauth/token")
                 .then()
                 .body("access_token", not(emptyOrNullString()))
                 .header(HttpHeaders.CACHE_CONTROL, equalTo("no-cache, no-store, max-age=0, must-revalidate"))
@@ -306,7 +310,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .formParam("client_secret", CLIENT_SECRET)
                 .formParam("grant_type", "client_credentials")
                 .when()
-                .post("https://localhost:9002/authorizationserver_junit/oauth/token");
+                .post(server("https", "embeddedserver.ssl.port") + "/authorizationserver_junit/oauth/token");
 
         final String accessToken = response.path("access_token");
         assertNotNull(accessToken);
@@ -314,7 +318,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         given()
                 .auth().preemptive().oauth2(accessToken)
                 .when()
-                .get("https://localhost:9002/easyrest_junit/testOAuth?firstname=Yannick")
+                .get(https("/testOAuth?firstname=Yannick"))
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
@@ -330,7 +334,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         given()
                 .header("Authorization", "Bearer " + jwtToken)
                 .when()
-                .get("https://localhost:9002/easyrest_junit/testGetCurrentUser")
+                .get(https("/testGetCurrentUser"))
                 .then()
                 .body(equalTo("Current user name: " + USERNAME))
                 .statusCode(200);
@@ -341,7 +345,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     @Test
     public void test_basic_auth() {
         when()
-                .get("https://localhost:9002/easyrest_junit/testBasicAuth?firstname={firstname}", "Yannick")
+                .get(https("/testBasicAuth?firstname={firstname}"), "Yannick")
                 .then()
                 .body(equalTo("Basic Auth Required"))
                 .statusCode(401);
@@ -349,7 +353,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         given()
                 .auth().preemptive().basic(USERNAME, PASSWORD)
                 .when()
-                .get("https://localhost:9002/easyrest_junit/testBasicAuth?firstname={firstname}", "Yannick")
+                .get(https("/testBasicAuth?firstname={firstname}"), "Yannick")
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
@@ -360,7 +364,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     @Test
     public void test_jwt_auth() {
         when()
-                .get("https://localhost:9002/easyrest_junit/testJwtAuth")
+                .get(https("/testJwtAuth"))
                 .then()
                 .body(equalTo("JWT token is required."))
                 .statusCode(401);
@@ -371,7 +375,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         given()
                 .header("Authorization", "Bearer " + jwtToken)
                 .when()
-                .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
+                .get(https("/testJwtAuth?firstname={firstname}"), "Yannick")
                 .then()
                 .body(equalTo("hello Yannick"))
                 .statusCode(200);
@@ -380,7 +384,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     @Test
     public void test_jwt_auth_expired() {
         when()
-                .get("https://localhost:9002/easyrest_junit/testJwtAuth")
+                .get(https("/testJwtAuth"))
                 .then()
                 .body(equalTo("JWT token is required."))
                 .statusCode(401);
@@ -398,7 +402,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .untilAsserted(() -> given()
                         .header("Authorization", "Bearer " + jwtToken)
                         .when()
-                        .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
+                        .get(https("/testJwtAuth?firstname={firstname}"), "Yannick")
                         .then()
                         .body(equalTo("Token expired"))
                         .statusCode(401));
@@ -414,7 +418,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         given()
                 .header("Authorization", "Bearer " + jwtToken)
                 .when()
-                .get("https://localhost:9002/easyrest_junit/testJwtAuth?firstname={firstname}", "Yannick")
+                .get(https("/testJwtAuth?firstname={firstname}"), "Yannick")
                 .then()
                 .body(equalTo("Invalid token"))
                 .statusCode(401);
@@ -425,7 +429,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     @Test
     public void test_cache_control() {
         when()
-                .get("https://localhost:9002/easyrest_junit/testCacheControl")
+                .get(https("/testCacheControl"))
                 .then()
                 .body(startsWith("Date:"))
                 .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600");
@@ -434,11 +438,11 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     @Test
     public void test_cache_ttl() {
         final String body = when()
-                .get("https://localhost:9002/easyrest_junit/testCacheTTL")
+                .get(https("/testCacheTTL"))
                 .body().asString();
 
         when()
-                .get("https://localhost:9002/easyrest_junit/testCacheTTL")
+                .get(https("/testCacheTTL"))
                 .then()
                 .body(startsWith("Date:"))
                 .body(equalTo(body));
@@ -447,14 +451,14 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     @Test
     public void test_cache_over_ttl() {
         final String initialBody = when()
-                .get("https://localhost:9002/easyrest_junit/testCacheTTL")
+                .get(https("/testCacheTTL"))
                 .body().asString();
 
         await()
                 .atMost(6, TimeUnit.SECONDS)
                 .pollInterval(1, TimeUnit.SECONDS)
                 .untilAsserted(() -> when()
-                        .get("https://localhost:9002/easyrest_junit/testCacheTTL")
+                        .get(https("/testCacheTTL"))
                         .then()
                         .body(startsWith("Date:"))
                         .body(not(equalTo(initialBody))));
@@ -468,7 +472,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         assertNotNull(file, "Temp file must be created");
 
         given().multiPart("file", file, "text/plain")
-                .when().post("https://localhost:9002/easyrest_junit/testFileupload")
+                .when().post(https("/testFileupload"))
                 .then()
                 .statusCode(200)
                 .body(startsWith(file.getName()));
@@ -477,11 +481,11 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     @Test
     public void test_stream() {
         final Response response = when()
-                .get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001");
+                .get(https("/testStream?media={mediaCode}"), "test_stream_00000001");
         try (InputStream inputStream = response.asInputStream()) {
             final byte[] fileContent = inputStream.readAllBytes();
             when()
-                    .get("https://localhost:9002/easyrest_junit/testStream?media={mediaCode}", "test_stream_00000001")
+                    .get(https("/testStream?media={mediaCode}"), "test_stream_00000001")
                     .then()
                     .statusCode(200)
                     .body(equalTo(new String(fileContent)))
@@ -497,7 +501,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         final File file = uploadFile();
 
         given().multiPart("file", file, "text/plain")
-                .when().post("https://localhost:9002/easyrest_junit/testCreatemedia")
+                .when().post(https("/testCreatemedia"))
                 .then()
                 .statusCode(200)
                 .body(equalTo("OK"));
@@ -518,14 +522,14 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
             given()
                     .header("Origin", "https://invalid-origin")
                     .when()
-                    .get("https://localhost:9002/easyrest_junit/testGet?firstname={firstname}", "Yannick")
+                    .get(https("/testGet?firstname={firstname}"), "Yannick")
                     .then()
                     .statusCode(403);
 
             given()
                     .header("Origin", "https://origin.serviceGroup")
                     .when()
-                    .get("https://localhost:9002/easyrest_junit/testGet?firstname={firstname}", "Yannick")
+                    .get(https("/testGet?firstname={firstname}"), "Yannick")
                     .then()
                     .statusCode(200);
 
@@ -535,6 +539,28 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
             restoreConfig("corsfilter.easyrest.allowedOrigins",    originalEasyRest);
             restoreConfig("corsfilter.easyrest-test.allowedOrigins", originalEasyRestGroup);
         }
+    }
+
+    private static boolean isServerOfTestTenant() {
+        try {
+            return when().get(https("/noSuchService")).asString().startsWith("Service not found");
+        } catch (final Exception e) {
+            LOG.debug("No answer from the server", e);
+            return false;
+        }
+    }
+
+    /** Address of a service of the web application that runs with the tenant of the tests */
+    private static String https(final String path) {
+        return server("https", "embeddedserver.ssl.port") + Config.getParameter("easyrest.webroot") + path;
+    }
+
+    private static String http(final String path) {
+        return server("http", "embeddedserver.http.port") + Config.getParameter("easyrest.webroot") + path;
+    }
+
+    private static String server(final String protocol, final String port) {
+        return protocol + "://localhost:" + Config.getParameter(port);
     }
 
     // ── helpers ───────────────────────────────────────────────────────────────
