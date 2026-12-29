@@ -21,9 +21,11 @@ import {
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Extension } from '../../models';
-import { ExtensionActionService, ExtensionDisplayService, RunningEventPollerService } from '../../services';
+import { EasyEventService, ExtensionActionService, ExtensionDisplayService, RunningEventPollerService } from '../../services';
 import { ExtensionStoreService } from '../../stores';
 import { TranslationService } from '../../i18n/translation.service';
+import { DESIGN_BY_STATUS } from '../../ui';
+import { getCSRFHeaders, getContextPath } from '../../utils';
 
 @Directive()
 export abstract class AbstractExtensionDetailComponent implements OnChanges, OnDestroy {
@@ -37,6 +39,9 @@ export abstract class AbstractExtensionDetailComponent implements OnChanges, OnD
 
   liveExtension: Extension = {} as Extension;
   activeTooltip = '';
+  nodeStatusEntries: { nodeName: string; status: string; design: string }[] = [];
+
+  readonly designByStatus = DESIGN_BY_STATUS;
 
   protected readonly display = inject(ExtensionDisplayService);
   protected readonly actions = inject(ExtensionActionService);
@@ -44,6 +49,7 @@ export abstract class AbstractExtensionDetailComponent implements OnChanges, OnD
   protected readonly poller = inject(RunningEventPollerService);
   protected readonly translationService = inject(TranslationService);
   protected readonly cdr = inject(ChangeDetectorRef);
+  protected readonly easyEventService = inject(EasyEventService);
 
   private storeSub: Subscription | undefined;
   private pollerSub: Subscription | undefined;
@@ -65,11 +71,13 @@ export abstract class AbstractExtensionDetailComponent implements OnChanges, OnD
         this.subscribeToPoller();
         this.subscribeToStore();
         this.onOpen();
+        this.loadNodeStatus();
         if (this.isRunning) {
           this.poller.startPolling(this.liveExtension.id, this.repoCode);
         }
       } else {
         this.unsubscribe();
+        this.nodeStatusEntries = [];
       }
     }
   }
@@ -105,6 +113,31 @@ export abstract class AbstractExtensionDetailComponent implements OnChanges, OnD
     if (popover) {
       popover.opener = event.currentTarget as HTMLElement;
       popover.open = true;
+    }
+  }
+
+  private async loadNodeStatus(): Promise<void> {
+    if (!this.liveExtension.id || !this.repoCode) {
+      return;
+    }
+    try {
+      const nodes: any[] = await this.easyEventService.getNodeStatusForExtension(
+        this.repoCode,
+        this.liveExtension.id,
+        getContextPath(),
+        getCSRFHeaders()
+      );
+      if (!Array.isArray(nodes) || nodes.length === 0) {
+        return;
+      }
+      this.nodeStatusEntries = nodes.map(node => ({
+        nodeName: node.nodeName,
+        status: node.status,
+        design: (this.designByStatus as any)[node.status] ?? 'Default',
+      }));
+      this.cdr.markForCheck();
+    } catch {
+      // non-critical — node status is a best-effort indicator
     }
   }
 
