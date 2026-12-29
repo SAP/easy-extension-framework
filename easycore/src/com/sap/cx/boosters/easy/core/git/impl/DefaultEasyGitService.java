@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.git.EasyGitService;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.repository.RepositoryLocation;
 import de.hybris.platform.util.Utilities;
 import jakarta.annotation.Nonnull;
 import org.apache.commons.io.FileUtils;
@@ -111,7 +112,7 @@ public class DefaultEasyGitService implements EasyGitService {
     }
 
     private String getDestFolder(final String repoLocation) {
-        return Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(), repoLocation).toString();
+        return RepositoryLocation.resolve(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory()), repoLocation).toString();
     }
 
     /**
