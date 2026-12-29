@@ -9,6 +9,7 @@ import com.networknt.schema.ValidationMessage;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.configurer.EasyEventConfigurer;
+import com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
@@ -245,6 +246,40 @@ public class DefaultEasyEventService implements EasyEventService {
     public EasyEventModel getLatestEvent(final String repositoryCode, final String extensionId) {
         final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
         return this.getLatestEventForExtension(extension);
+    }
+
+    @Override
+    public List<EasyLocalEventLogData> getLatestNodeStatusForExtension(final String repositoryCode, final String extensionId) {
+        final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        final Collection<EasyEventModel> events = extension.getEvents();
+        if (CollectionUtils.isEmpty(events)) {
+            return Collections.emptyList();
+        }
+        final Map<String, EasyLocalEventModel> latestByNodeId = new LinkedHashMap<>();
+        for (final EasyEventModel event : events) {
+            final Collection<EasyLocalEventModel> localEvents = event.getLocalEvents();
+            if (CollectionUtils.isEmpty(localEvents)) {
+                continue;
+            }
+            for (final EasyLocalEventModel local : localEvents) {
+                final String nodeId = local.getNodeId();
+                final EasyLocalEventModel existing = latestByNodeId.get(nodeId);
+                if (existing == null || local.getStart().after(existing.getStart())) {
+                    latestByNodeId.put(nodeId, local);
+                }
+            }
+        }
+        return latestByNodeId.values().stream().map(this::toLocalEventLogData).toList();
+    }
+
+    private EasyLocalEventLogData toLocalEventLogData(final EasyLocalEventModel local) {
+        final EasyLocalEventLogData data = new EasyLocalEventLogData();
+        data.setLocalEventId(local.getCode());
+        data.setNodeId(local.getNodeId());
+        data.setNodeType(local.getNodeType());
+        data.setNodeName(String.format("%s-%s", local.getNodeType(), local.getNodeId()));
+        data.setStatus(local.getStatus().getCode());
+        return data;
     }
 
     @Override
