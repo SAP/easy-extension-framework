@@ -354,6 +354,12 @@
                     <modifiers initial="true" optional="false" write="false"/>
                     <defaultvalue>Boolean.FALSE</defaultvalue>
                 </attribute>
+                <attribute qualifier="init" type="java.lang.Boolean">
+                    <description>True when the event was triggered during system initialization</description>
+                    <persistence type="property"/>
+                    <modifiers optional="false"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
+                </attribute>
                 <attribute qualifier="user" type="User">
                     <description>The user responsible</description>
                     <persistence type="property"/>
