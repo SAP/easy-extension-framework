@@ -113,9 +113,6 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String install(final String repositoryCode, final String extensionId, final Map<String, Object> configuration, final boolean async) throws EasyCoreException {
-        if (!async) {
-            assertSynchronousInstallationAllowed(extensionId);
-        }
 
         final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
         LOG.debug("extension {} - installed? {} - configuration {}", extension.getId(), extension.getInstalled(), configuration);
@@ -126,7 +123,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
         final EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION);
 
         LOG.debug("Submitting install extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
-        if (async) {
+        final boolean startOnMasterNode = !async && isMasterNodeNeeded();
+        if (startOnMasterNode) {
+            LOG.warn("Easy extension '{}' is installed asynchronously, because this node is not in the master node group '{}'. Please track with event '{}'", extensionId, masterNodeGroup, easyEvent.getCode());
+        }
+        if (async || startOnMasterNode) {
             easyEventProcessor.process(easyEvent);
             LOG.debug("Submitted install extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, easyEvent.getCode());
         } else {
@@ -189,26 +190,24 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     /**
-     * Prevents uninstalling an extension that belongs to a system repository ({@link EasySystemGitRepositoryModel}) while
-     * system item locking is enabled. Install/reinstall/version-update remain allowed.
-     *
-     * @param extension the extension model (already fetched by the caller)
-     * @throws EasyCoreException if the extension is system-locked
+     * Only the master node copies the files. Another node would load the old ones, because it runs first in a synchronous call.
+     * During an initialization there may be no other node.
      */
-    private void assertSynchronousInstallationAllowed(final String extensionId) throws EasyCoreException {
-        // Only the master node copies the files. Another node would load the old ones, because it runs first in a synchronous call.
-        // During an initialization there may be no other node.
-        if (clusterService.isClusteringEnabled() && !clusterService.getClusterGroups().contains(masterNodeGroup) && !isInitializing()) {
-            throw new EasyCoreException(String.format(
-                    "Easy extension '%s' can't be installed synchronously on this node, because the node is not in the master node group '%s'. Install it asynchronously, or on a node of this group.",
-                    extensionId, masterNodeGroup));
-        }
+    private boolean isMasterNodeNeeded() {
+        return clusterService.isClusteringEnabled() && !clusterService.getClusterGroups().contains(masterNodeGroup) && !isInitializing();
     }
 
     protected boolean isInitializing() {
         return Initialization.isCurrentTenantInitializing();
     }
 
+    /**
+     * Prevents uninstalling an extension that belongs to a system repository ({@link EasySystemGitRepositoryModel}) while
+     * system item locking is enabled. Install/reinstall/version-update remain allowed.
+     *
+     * @param extension the extension model (already fetched by the caller)
+     * @throws EasyCoreException if the extension is system-locked
+     */
     private void assertNotSystemLocked(final EasyExtensionModel extension) throws EasyCoreException {
         if (null != extension && extension.getRepository() instanceof EasySystemGitRepositoryModel
                 && configurationService.getConfiguration().getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true)) {
