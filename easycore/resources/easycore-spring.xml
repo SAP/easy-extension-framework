@@ -570,6 +570,7 @@
         <property name="easyEventGenericDao" ref="easyEventGenericDao"/>
         <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="clusterService" ref="clusterService"/>
+        <property name="easyConfigurationSchemaService" ref="easyConfigurationSchemaService"/>
     </bean>
 
 

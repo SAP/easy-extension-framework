@@ -134,6 +134,10 @@ Below is an example on how to use these providers.
     }
     ```
 
+Only these placeholders are replaced, and only in the form `${name}`. All other text stays as it is, so you can use `$` and `\` as usual, for example in a `pattern`. Expressions are not evaluated.
+
+The answers are checked against the same schema that the wizard shows, with the values of the placeholders.
+
 ## Easy Configuration Service
 
 The service `easyConfigurationService` gives access to Easy configuration.
