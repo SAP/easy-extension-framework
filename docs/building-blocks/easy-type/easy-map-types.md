@@ -131,6 +131,13 @@ _For example:_ the blow definition defines a new easy item type _EasyItem_ havin
                     "persistence" : {
                         "type" : "property",
                         "column" : "p_usage"
+                    },
+                    "modifiers" : {
+                        "unique" : "false",
+                        "initial" : "false",
+                        "optional" : "true",
+                        "write" : "true",
+                        "partof" : "false"
                     }
                     },
                     {
@@ -145,6 +152,13 @@ _For example:_ the blow definition defines a new easy item type _EasyItem_ havin
                     "persistence" : {
                         "type" : "property",
                         "column" : "p_mapAttribute"
+                    },
+                    "modifiers" : {
+                        "unique" : "false",
+                        "initial" : "false",
+                        "optional" : "true",
+                        "write" : "true",
+                        "partof" : "false"
                     }
                     }
                 ]
