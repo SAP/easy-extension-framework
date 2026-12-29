@@ -5,12 +5,16 @@ package com.sap.cx.boosters.easyrest.occ.interceptors;
 
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
+import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
+import com.sap.cx.boosters.easyrest.model.EasyRestGroupModel;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler;
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.core.model.user.UserGroupModel;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -23,10 +27,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -54,6 +61,11 @@ class EasyRestInterceptorTest {
         interceptor.setEasyRestService(easyRestService);
         interceptor.setEasyRestRequestHandler(easyRestRequestHandler);
         interceptor.setEasyRestResponseHandler(easyRestResponseHandler);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     // ── Path routing ──────────────────────────────────────────────────────────
@@ -142,6 +154,8 @@ class EasyRestInterceptorTest {
             params.put("validParam", new String[]{"value"});
 
             when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
+            when(easyRestModel.getAuthenticationMethod()).thenReturn(AuthenticationMethod.NONE);
+            when(easyRestModel.getEasyRestGroup()).thenReturn(null);
             when(easyRestRequestHandler.getPath()).thenReturn("easy/myService");
             when(easyRestRequestHandler.getParameters()).thenReturn(params);
             when(easyRestRequestHandler.getPathParameters()).thenReturn(Collections.emptyMap());
@@ -229,11 +243,122 @@ class EasyRestInterceptorTest {
         }
     }
 
+    // ── Authorization check ───────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Authorization check")
+    class AuthorizationCheck {
+
+        @Mock private EasyRestGroupModel group;
+
+        @Test
+        @DisplayName("no authenticated principal → returns false and responds 401")
+        void unauthenticated_returns401() throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
+            when(easyRestModel.getAuthenticationMethod()).thenReturn(AuthenticationMethod.OAUTH);
+            // SecurityContext has no authentication (default after clearContext)
+
+            final boolean result = interceptor.preHandle(request, response, new Object());
+
+            assertFalse(result);
+            assertEquals(401, response.getStatus());
+            verify(easyRestService, never()).executeBySpring(any(), any());
+        }
+
+        @Test
+        @DisplayName("authenticated but not in allowed group → returns false and responds 403")
+        void authenticatedWrongGroup_returns403() throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            final UserGroupModel allowedGroup = mock(UserGroupModel.class);
+            when(allowedGroup.getUid()).thenReturn("admingroup");
+
+            when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
+            when(easyRestModel.getAuthenticationMethod()).thenReturn(AuthenticationMethod.OAUTH);
+            when(easyRestModel.getEasyRestGroup()).thenReturn(group);
+            when(group.getAllowedAuthorities()).thenReturn(Set.of(allowedGroup));
+
+            // authenticated as a user that only holds ROLE_CUSTOMERGROUP
+            final var auth = new TestingAuthenticationToken("user", "creds", "ROLE_CUSTOMERGROUP");
+            SecurityContextHolder.getContext().setAuthentication(auth);
+
+            final boolean result = interceptor.preHandle(request, response, new Object());
+
+            assertFalse(result);
+            assertEquals(403, response.getStatus());
+            verify(easyRestService, never()).executeBySpring(any(), any());
+        }
+
+        @Test
+        @DisplayName("authenticated with correct group → executes service and returns false")
+        void authenticatedCorrectGroup_executesService() throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            final UserGroupModel allowedGroup = mock(UserGroupModel.class);
+            when(allowedGroup.getUid()).thenReturn("admingroup");
+
+            when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
+            when(easyRestModel.getAuthenticationMethod()).thenReturn(AuthenticationMethod.OAUTH);
+            when(easyRestModel.getEasyRestGroup()).thenReturn(group);
+            when(group.getAllowedAuthorities()).thenReturn(Set.of(allowedGroup));
+            when(easyRestRequestHandler.getPath()).thenReturn("easy/myService");
+            when(easyRestRequestHandler.getParameters()).thenReturn(Collections.emptyMap());
+            when(easyRestRequestHandler.getPathParameters()).thenReturn(Collections.emptyMap());
+            when(easyRestRequestHandler.getBody()).thenReturn(null);
+            when(easyRestRequestHandler.getHeaders()).thenReturn(Collections.emptyMap());
+            when(easyRestRequestHandler.getParts()).thenReturn(Collections.emptyList());
+            when(easyRestModel.getSpringBean()).thenReturn("myBean");
+
+            // authenticated as a user that holds the matching role
+            final var auth = new TestingAuthenticationToken("admin", "creds", "ROLE_ADMINGROUP");
+            SecurityContextHolder.getContext().setAuthentication(auth);
+
+            when(easyRestService.executeBySpring(eq("myBean"), any(EasyRestContext.class)))
+                    .thenReturn(easyResponse("ok"));
+            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(Map.of());
+
+            final boolean result = interceptor.preHandle(request, response, new Object());
+
+            assertFalse(result);
+            assertNotEquals(401, response.getStatus());
+            assertNotEquals(403, response.getStatus());
+            verify(easyRestService).executeBySpring(eq("myBean"), any(EasyRestContext.class));
+        }
+
+        @Test
+        @DisplayName("NONE auth method with allowedAuthorities defined → returns false and responds 403 (misconfiguration)")
+        void noneAuthMethodWithAllowedAuthorities_returns403() throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            final UserGroupModel allowedGroup = mock(UserGroupModel.class);
+            when(allowedGroup.getUid()).thenReturn("admingroup");
+
+            when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
+            when(easyRestModel.getAuthenticationMethod()).thenReturn(AuthenticationMethod.NONE);
+            when(easyRestModel.getEasyRestGroup()).thenReturn(group);
+            when(group.getAllowedAuthorities()).thenReturn(Set.of(allowedGroup));
+
+            final boolean result = interceptor.preHandle(request, response, new Object());
+
+            assertFalse(result);
+            assertEquals(403, response.getStatus());
+            verify(easyRestService, never()).executeBySpring(any(), any());
+        }
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     /** Stubs the request handler with standard values and the given {@code body}. */
     private void stubRequestHandler(String body) {
         when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
+        when(easyRestModel.getAuthenticationMethod()).thenReturn(AuthenticationMethod.NONE);
+        when(easyRestModel.getEasyRestGroup()).thenReturn(null);
         when(easyRestRequestHandler.getPath()).thenReturn("easy/myService");
         when(easyRestRequestHandler.getParameters()).thenReturn(Collections.emptyMap());
         when(easyRestRequestHandler.getPathParameters()).thenReturn(Collections.emptyMap());

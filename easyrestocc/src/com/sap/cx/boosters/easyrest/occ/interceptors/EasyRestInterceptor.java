@@ -3,7 +3,9 @@ package com.sap.cx.boosters.easyrest.occ.interceptors;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
+import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
+import com.sap.cx.boosters.easyrest.model.EasyRestGroupModel;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
@@ -14,15 +16,28 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
 
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.NonNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class EasyRestInterceptor implements HandlerInterceptor {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestInterceptor.class);
+
+    private static final String ROLE_PREFIX = "ROLE_%s";
 
     private EasyRestService easyRestService;
     private EasyRestRequestHandler easyRestRequestHandler;
@@ -51,6 +66,10 @@ public class EasyRestInterceptor implements HandlerInterceptor {
                 // The validator filter should already have blocked this; defensive check
                 response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND);
                 response.getWriter().write("Service not found");
+                return false;
+            }
+
+            if (!checkAuthorization(response, easyrest)) {
                 return false;
             }
 
@@ -120,5 +139,40 @@ public class EasyRestInterceptor implements HandlerInterceptor {
         ctx.setEasyRest(easyrest);
         ctx.setParts(parts);
         return ctx;
+    }
+
+    private boolean checkAuthorization(HttpServletResponse response, EasyRestModel easyrest) throws Exception {
+        if (easyrest.getAuthenticationMethod() != AuthenticationMethod.NONE) {
+            final Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null || !auth.isAuthenticated()) {
+                LOG.debug("[checkAuthorization] Not authenticated");
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Not authenticated.");
+                return false;
+            }
+            if (!isAuthorized(auth, easyrest.getEasyRestGroup())) {
+                LOG.debug("[checkAuthorization] No access.");
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "No access.");
+                return false;
+            }
+        } else if (easyrest.getEasyRestGroup() != null
+                && CollectionUtils.isNotEmpty(easyrest.getEasyRestGroup().getAllowedAuthorities())) {
+            // Allowed authorities require an authentication method; refuse by default
+            LOG.debug("[checkAuthorization] No access to '{}': allowed authorities defined but no authentication method set.", easyrest.getName());
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "No access.");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean isAuthorized(Authentication auth, EasyRestGroupModel group) {
+        if (group == null || CollectionUtils.isEmpty(group.getAllowedAuthorities())) {
+            return true;
+        }
+        final Set<String> allowed = group.getAllowedAuthorities().stream()
+                .map(g -> String.format(ROLE_PREFIX, StringUtils.upperCase(g.getUid())))
+                .collect(Collectors.toSet());
+        return auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(allowed::contains);
     }
 }
