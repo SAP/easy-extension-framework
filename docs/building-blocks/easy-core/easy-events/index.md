@@ -113,6 +113,8 @@ flowchart TD
 | **Synchronous** | Event processes immediately, blocks until completion | Single node or immediate results required |
 | **Asynchronous** | Event processing scheduled for background execution | Clustered setup or non-blocking operation needed |
 
+In a cluster, a synchronous **installation** is only allowed on a node of the master node group (`easy.master.nodegroup`). On another node, `easyInstaller.install` with `async` = `false` throws an exception and no event is created. The reason is that only the master node copies the files of the extension, and a synchronous call is processed first on the node where it was made. Initializations and the reload after a start are not affected.
+
 ### Processing Steps
 
 1. **Event Creation** - Global Easy Event is created from user action
