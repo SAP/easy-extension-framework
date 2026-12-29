@@ -198,22 +198,10 @@ class DefaultEasyInstallerTest {
 
     // ── reinstall ─────────────────────────────────────────────────────────
 
-    @Test
-    void install_sync_onOtherNodeOfCluster_isRefusedBeforeAnythingIsSaved() throws EasyCoreException {
-        when(clusterService.isClusteringEnabled()).thenReturn(true);
-        when(clusterService.getClusterGroups()).thenReturn(Set.of("worker"));
-
-        final String message = assertThrows(EasyCoreException.class,
-                () -> installer.install(REPO_CODE, EXTENSION_ID, Map.of("key", "value"), false)).getMessage();
-
-        assertTrue(message.contains("not in the master node group 'integration'"), message);
-        verifyNoInteractions(easyEventService, easyEventProcessor);
-        verify(easyExtensionService, never()).saveExtensionConfiguration(any(), any());
-    }
-
-    @ParameterizedTest(name = "cluster {0}, group {1}, initializing {2}, async {3}")
-    @CsvSource({"true, integration, false, false", "true, worker, true, false", "true, worker, false, true", "false, worker, false, false"})
-    void install_isAllowed(boolean cluster, String group, boolean initialization, boolean async) throws EasyCoreException {
+    @ParameterizedTest(name = "cluster {0}, group {1}, initializing {2}, async {3}: done asynchronously = {4}")
+    @CsvSource({"true, worker, false, false, true", "true, worker, false, true, true", "true, integration, false, true, true",
+            "true, integration, false, false, false", "true, worker, true, false, false", "false, worker, false, false, false"})
+    void install_startsOnMasterNode(boolean cluster, String group, boolean initialization, boolean async, boolean expectedAsync) throws EasyCoreException {
         when(clusterService.isClusteringEnabled()).thenReturn(cluster);
         when(clusterService.getClusterGroups()).thenReturn(Set.of("other", group));
         initializing = initialization;
@@ -221,8 +209,8 @@ class DefaultEasyInstallerTest {
 
         assertEquals(EVENT_CODE, installer.install(REPO_CODE, EXTENSION_ID, null, async));
 
-        verify(easyEventProcessor, times(async ? 1 : 0)).process(eventModel);
-        verify(easyEventProcessor, times(async ? 0 : 1)).processSynchronously(eventModel);
+        verify(easyEventProcessor, times(expectedAsync ? 1 : 0)).process(eventModel);
+        verify(easyEventProcessor, times(expectedAsync ? 0 : 1)).processSynchronously(eventModel);
     }
 
     @Test
