@@ -13,10 +13,13 @@ import org.slf4j.LoggerFactory;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.dao.EasyExtensionDao;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import de.hybris.platform.servicelayer.model.ModelService;
 
 /**
  * Responsible for updating all system repositories to their configured release and installing extensions that are
@@ -29,6 +32,8 @@ public class EasySystemRepositoryInitializer {
     private EasyInstaller easyInstaller;
     private GenericDao<EasySystemGitRepositoryModel> systemRepositoryGenericDao;
     private EasyExtensionDao easyExtensionGenericDao;
+    private EasyEventService easyEventService;
+    private ModelService modelService;
 
     /**
      * Updates all system repositories to their configured release, then installs every extension that has
@@ -45,7 +50,8 @@ public class EasySystemRepositoryInitializer {
         for (final EasySystemGitRepositoryModel repo : repos) {
             try {
                 LOG.info("Updating system repository: {}", repo.getCode());
-                easyInstaller.updateRepository(repo.getCode(), false);
+                final String eventCode = easyInstaller.updateRepository(repo.getCode(), false);
+                markEventAsInit(eventCode);
             } catch (final EasyCoreException e) {
                 LOG.error("Failed to update system repository '{}': {}", repo.getCode(), e.getMessage(), e);
             }
@@ -60,10 +66,24 @@ public class EasySystemRepositoryInitializer {
             try {
                 final String repoCode = extension.getRepository().getCode();
                 LOG.info("Installing extension on init: {} from repository: {}", extension.getId(), repoCode);
-                easyInstaller.install(repoCode, extension.getId(), null, false);
+                final String eventCode = easyInstaller.install(repoCode, extension.getId(), null, false);
+                markEventAsInit(eventCode);
             } catch (final EasyCoreException e) {
                 LOG.error("Failed to install extension '{}' on init: {}", extension.getId(), e.getMessage(), e);
             }
+        }
+    }
+
+    private void markEventAsInit(final String eventCode) {
+        if (eventCode == null) {
+            return;
+        }
+        try {
+            final EasyEventModel event = easyEventService.getEventForCode(eventCode);
+            event.setInit(Boolean.TRUE);
+            modelService.save(event);
+        } catch (final Exception e) {
+            LOG.warn("Could not mark event '{}' as init-triggered: {}", eventCode, e.getMessage());
         }
     }
 
@@ -77,5 +97,13 @@ public class EasySystemRepositoryInitializer {
 
     public void setEasyExtensionGenericDao(final EasyExtensionDao easyExtensionGenericDao) {
         this.easyExtensionGenericDao = easyExtensionGenericDao;
+    }
+
+    public void setEasyEventService(final EasyEventService easyEventService) {
+        this.easyEventService = easyEventService;
+    }
+
+    public void setModelService(final ModelService modelService) {
+        this.modelService = modelService;
     }
 }
