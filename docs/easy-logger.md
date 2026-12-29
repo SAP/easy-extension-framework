@@ -16,7 +16,23 @@ The Easy Extension Framework provides a pre-configured logger for each Easy Exte
 
 ### Automatic Logger Binding
 
-Inside any Groovy script within an Easy Extension (including `EasyBeans.groovy` and `Init.groovy`), a `logger` variable is automatically bound and ready to use. No initialization or configuration is required.
+Inside `EasyBeans.groovy`, a `logger` variable is automatically bound and ready to use. No initialization or configuration is required.
+
+The following table shows which variables are automatically bound in each script type:
+
+| Script | `logger` | `extension` | `spring` |
+|--------|----------|-------------|---------|
+| `EasyBeans.groovy` | ✓ | ✓ | — |
+| `Init.groovy` | — | — | ✓ |
+
+In `Init.groovy`, use `LoggerFactory.getLogger()` to obtain a logger explicitly:
+
+```groovy
+// Init.groovy
+import org.slf4j.LoggerFactory
+def log = LoggerFactory.getLogger('easy.myextension')
+log.info "Init.groovy executing"
+```
 
 ### Logger Naming Convention
 

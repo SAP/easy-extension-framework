@@ -36,7 +36,7 @@ Execute the following pre-requisites.
 In this example, we will create an easy local repository `easy-sample-repo` that represents a by a local directory in `Easy Extension Framework`:
 - `mkdir easy-sample-repo`
 - `cd easy-sample-repo`
-- Configure the easy repository in SAP Commerce Cloud backoffice as per instructions in [Configuring a Local Repository Documentation](https://sap.github.io/easy-extension-framework/configuring-an-easy-repository-in-backoffice/#configuring-a-local-repository)
+- Configure the easy repository in SAP Commerce Cloud backoffice as per instructions in [Configuring a Local Repository Documentation](https://sap.github.io/easy-extension-framework/building-blocks/easy-core/configuring-an-easy-repository-in-backoffice/#configuring-a-local-repository)
 - Run the command `gradle init --type basic --dsl groovy --no-incubating --project-name easy-sample-repo`
 - If you are running the local setup of the plugin and not the published one. Add the following content in `settings.gradle` file as the **_first line_**
 
@@ -63,19 +63,17 @@ In this example, we will create an easy local repository `easy-sample-repo` that
 ??? example "gradle.properties"
     ```Generic
   
-    # The easy version deployed on your SAP Commerce Cloud instance
-    sap.commerce.easy.extension.easy.version = 2608
-    
     # Base package for your easy extension
     sap.commerce.easy.extension.base.package=com.sap.cx.boosters.easy.extension
     
     # The value of code attribute of the easy repository configured in your SAP Commerce Cloud instance
     sap.commerce.easy.repository.code=easy-sample-repo
     ```
+  > **Note:** The Easy framework version used by your extension is configured via the `easyVersion` field in the extension's `easy.json` descriptor, not in `gradle.properties`.
 - Alternatively, you can create your repository using [Easy Repository Template](https://github.com/apanwar/easy-repository-template) on GitHub by clicking [Here](https://github.com/new?template_name=easy-repository-template&template_owner=apanwar&name=easy-repo-local&description=easy-repo-local) and updating the `rootProject.name` property in `settings.gradle` and `sap.commerce.easy.repository.code` property in `gradle.properties`
 ## Generate an Easy Extension
 In this example, we will generate an easy extension `helloworld` in local repository `easy-sample-repo`:
-- Run the command `./gradlew easy-ext-gen -PeasyExtensionId=helloworld --noninteractive`
+- Run the command `./gradlew easy-ext-gen --extensionId=helloworld --basePackage=com.mycompany.easy --extensionDescription="Hello World" --authors="Jane Doe" --noninteractive`
   ```
   > Task :easy-ext-gen
   Generating new easy extension in current directory
@@ -86,10 +84,10 @@ In this example, we will generate an easy extension `helloworld` in local reposi
 - Change the current director to your extension `cd helloworld`
 - Run the command `gradle wrapper` to generate Gradle wrapper files
 - Execute tests `./gradlew test` to check your extension is correctly setup
-> You can now implement the extension as per the instructions available at [Easy Extension Documentation](https://sap.github.io/easy-extension-framework/easy-extension)
+> You can now implement the extension as per the instructions available at [Easy Extension Documentation](https://sap.github.io/easy-extension-framework/building-blocks/easy-core/easy-extension)
 
 ## Update Repository
-- Run the command `./gradlew easy-update-repo` to list all available extensions in the repository
+- Run the command `./gradlew easy-update-repo` to trigger an update of the repository from its configured remote location
   ```
   > Task :easy-update-repo
   API executed successfully. HTTP status: 200
@@ -130,10 +128,10 @@ In this example, we will generate an easy extension `helloworld` in local reposi
   1 actionable task: 1 executed
   ```
 
-## Reload Extension
-- Run the command `./gradlew easy-ext-reload -PextensionId=helloworld` to reload `helloworld` extension of the repository
+## Reinstall Extension
+- Run the command `./gradlew easy-ext-reinstall -PextensionId=helloworld` to reinstall `helloworld` extension of the repository
   ```
-  > Task :easy-ext-reload
+  > Task :easy-ext-reinstall
   API executed successfully. HTTP status: 200
   {
   "eventId": "00000003",
@@ -265,7 +263,7 @@ In this example, we will generate an easy extension `helloworld` in local reposi
     easy-ext-gen - Generates an easy extension in current directory
     easy-ext-install - Installs an easy extension
     easy-ext-list - Lists the easy extensions of a repository
-    easy-ext-reiload - Reloads an easy extension
+    easy-ext-reinstall - Reinstalls an easy extension
     easy-ext-uninstall - Uninstalls an easy extension
     easy-update-repo - Updates the repository from remote location
   ```
