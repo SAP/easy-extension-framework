@@ -10,6 +10,8 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -20,6 +22,7 @@ import java.io.IOException;
 
 public class EasyRestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRestAuthenticationEntryPoint.class);
     private static final String BASIC_AUTH_REALM = "EasyRest";
     private static final String DEFAULT_CONTENT_TYPE = MediaType.APPLICATION_JSON_VALUE;
 
@@ -32,7 +35,10 @@ public class EasyRestAuthenticationEntryPoint implements AuthenticationEntryPoin
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
         }
 
-        String message = authException != null ? authException.getMessage() : "Authentication required";
+        if (authException != null) {
+            LOG.debug("[EasyRestAuthenticationEntryPoint] Authentication failed: {}", authException.getMessage());
+        }
+        String message = "Authentication required";
         String contentType = DEFAULT_CONTENT_TYPE;
 
         if (requestHandler != null) {
