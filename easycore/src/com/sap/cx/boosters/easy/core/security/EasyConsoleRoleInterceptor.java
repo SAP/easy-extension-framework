@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.http.MediaType;
 import org.springframework.lang.NonNull;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.core.Authentication;
@@ -40,7 +41,10 @@ public class EasyConsoleRoleInterceptor implements HandlerInterceptor {
             return true;
         }
         LOG.warn("Refused a call of {}: the user has none of the roles for it.", method.getShortLogMessage());
-        response.sendError(HttpServletResponse.SC_FORBIDDEN);
+        // Not sendError: the console forwards errors to its sign-in page, which answers a POST with 405
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.getWriter().write("{\"message\":\"You do not have the role for this action.\"}");
         return false;
     }
 
