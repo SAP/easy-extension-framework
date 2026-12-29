@@ -514,7 +514,10 @@
     <bean id="easyEventApplicableTasksHandler"
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventApplicableTasksHandler"/>
 
-    <bean id="easyStartupLoader" class="com.sap.cx.boosters.easy.core.startup.EasyStartupLoader">
+    <bean id="easyStartupLoader" class="com.sap.cx.boosters.easy.core.startup.EasyStartupLoader"
+          init-method="loadBeforeRequests">
+        <property name="loadTimeoutSeconds"
+                  value="#{configurationService.configuration.getInt('easy.startup.load.timeout.seconds', 300)}"/>
         <property name="easyStartupLoadingStatusHolder" ref="easyStartupLoadingStatusHolder"/>
         <property name="eventSender" ref="platformClusterEventSender"/>
         <property name="tenantService" ref="tenantService"/>
@@ -530,8 +533,10 @@
         <property name="easyCloudStorageSynchronizer" ref="easyAzureBlobStorageSynchronizer"/>
         <property name="easyConfigurationHelper" ref="easyConfigurationHelper"/>
         <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="easyStartupLoadingStatusHolder" ref="easyStartupLoadingStatusHolder"/>
     </bean>
 
+    <!-- Only needed if the extensions could not be loaded before the server accepts requests -->
     <task:scheduled-tasks>
         <task:scheduled ref="easyStartupLoader" method="load" fixed-rate="30000"/>
     </task:scheduled-tasks>

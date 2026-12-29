@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import com.sap.cx.boosters.easy.core.startup.EasyStartupLoadingStatusHolder;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.slf4j.Logger;
@@ -33,8 +34,19 @@ public class EasyReloadExtensionsListener extends AbstractEventListener<EasyStar
 
     private UserService userService;
 
+    private EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder;
+
     @Override
     protected void onEvent(final EasyStartupEvent easyStartupEvent) {
+        try {
+            this.reloadExtensions();
+        } finally {
+            // The server waits for this before it accepts requests
+            easyStartupLoadingStatusHolder.setEasyStartupLoadFinished();
+        }
+    }
+
+    private void reloadExtensions() {
         LOG.info("Reloading installed easy extensions on startup.");
         final var originalUser = userService.getCurrentUser();
         userService.setCurrentUser(userService.getAdminUser());
@@ -78,6 +90,10 @@ public class EasyReloadExtensionsListener extends AbstractEventListener<EasyStar
         } finally {
             userService.setCurrentUser(originalUser);
         }
+    }
+
+    public void setEasyStartupLoadingStatusHolder(final EasyStartupLoadingStatusHolder easyStartupLoadingStatusHolder) {
+        this.easyStartupLoadingStatusHolder = easyStartupLoadingStatusHolder;
     }
 
     public void setUserService(final UserService userService) {

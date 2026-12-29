@@ -31,6 +31,15 @@ class EasyStartupLoadingStatusHolderTest {
         assertFalse(holder.isEasyStartupLoadExecuted());
     }
 
+    @Test
+    void await_endsWhenLoadingHasFinished() throws InterruptedException {
+        assertFalse(holder.awaitEasyStartupLoadFinished(0));
+
+        holder.setEasyStartupLoadFinished();
+
+        assertTrue(holder.awaitEasyStartupLoadFinished(0));
+    }
+
     @ParameterizedTest(name = "set({0}) reflects the expected value")
     @ValueSource(booleans = {true, false})
     void set_reflectsExpectedValue(boolean value) {
