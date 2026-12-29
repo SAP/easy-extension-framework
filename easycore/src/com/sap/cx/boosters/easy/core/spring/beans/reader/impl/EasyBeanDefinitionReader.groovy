@@ -9,9 +9,20 @@ class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
 
     final LoadBeansService loadBeansService
 
+    private String extensionId
+
     EasyBeanDefinitionReader(DefaultListableBeanFactory registry, LoadBeansService loadBeansService) {
         super(registry)
         this.loadBeansService = loadBeansService
+    }
+
+    /**
+     * Call this method and do not set the property, which the superclass takes for a property of a bean.
+     *
+     * @param extensionId the extension that the beans belong to, its aliases are taken back when it is uninstalled
+     */
+    void setExtensionId(String extensionId) {
+        this.@extensionId = extensionId
     }
 
     @Override
@@ -25,16 +36,9 @@ class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
             if (mc.respondsTo(this.registry, name, args).isEmpty()) {
                 return this
             }
-            def alias = args[1] as String
-            def beanFactory = this.registry as DefaultListableBeanFactory
-            loadBeansService.registerDependentBeansProperties(beanFactory, alias)
-            loadBeansService.backupBeanValue(beanFactory, alias)
+            loadBeansService.replaceBean(this.registry as DefaultListableBeanFactory, args[0] as String, args[1] as String, this.@extensionId)
 
-            def result = mc.invokeMethod(this.registry, name, args)
-
-            loadBeansService.injectBeanToDependentBeansProperty(beanFactory, alias)
-
-            return result
+            return null
 
         }
 

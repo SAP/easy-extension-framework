@@ -380,6 +380,11 @@
     <bean id="easyExtensionLoadBeansTaskProcessor"
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionLoadBeansTaskProcessor"
           parent="abstractEasyExtensionGroovyTaskProcessor">
+        <property name="extensionBeansHandlers">
+            <list>
+                <ref bean="loadBeansService"/>
+            </list>
+        </property>
         <property name="easyClassesRegistry" ref="easyClassesRegistry"/>
     </bean>
 
@@ -644,6 +649,11 @@
         <property name="modelService" ref="modelService"/>
         <property name="easyExtensionTaskScheduler" ref="easyExtensionTaskScheduler"/>
         <property name="easyExtensionTaskProcessors" ref="easyExtensionTaskProcessors"/>
+        <property name="extensionBeansHandlers">
+            <list>
+                <ref bean="loadBeansService"/>
+            </list>
+        </property>
         <property name="groovyTaskProcessors">
             <list>
                 <ref bean="easyExtensionLoadBeansTaskProcessor"/>

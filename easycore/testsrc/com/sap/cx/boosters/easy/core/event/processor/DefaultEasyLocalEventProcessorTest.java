@@ -16,12 +16,15 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import com.sap.cx.boosters.easy.core.spring.beans.ExtensionBeansHandler;
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.model.ModelService;
 import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
@@ -158,6 +161,33 @@ class DefaultEasyLocalEventProcessorTest {
             order.verify(taskProcessor).process(task);
         }
         verify(groovyTaskProcessor, times(1)).evictCacheForExtension("demo");
+    }
+
+    @ParameterizedTest(name = "task {0}: the beans of the extension are taken back = {1}")
+    @CsvSource({"SUCCESS, true", "FAILED, false"})
+    void process_uninstall_takesBeansBack(EasyEventStatusType status, boolean expected) throws EasyCoreException {
+        final ExtensionBeansHandler handler = mock(ExtensionBeansHandler.class);
+        localProcessor.setExtensionBeansHandlers(List.of(handler));
+        when(globalEvent.getType()).thenReturn(EasyEventTypeEnum.UNINSTALL_EXTENSION);
+        EasyExtensionTaskModel task = mock(EasyExtensionTaskModel.class);
+        when(task.getType()).thenReturn(EasyExtensionTaskType.EXTENSIONCOPY);
+        when(task.getStatus()).thenReturn(status);
+        when(localEvent.getTasks()).thenReturn(Set.of(task));
+
+        localProcessor.process(localEvent);
+
+        verify(handler, times(expected ? 1 : 0)).unload("demo");
+    }
+
+    @Test
+    void process_uninstallWithoutTasksOnThisNode_takesBeansBack() throws EasyCoreException {
+        final ExtensionBeansHandler handler = mock(ExtensionBeansHandler.class);
+        localProcessor.setExtensionBeansHandlers(List.of(handler));
+        when(globalEvent.getType()).thenReturn(EasyEventTypeEnum.UNINSTALL_EXTENSION);
+
+        localProcessor.process(localEvent);
+
+        verify(handler).unload("demo");
     }
 
     // ── error handling ────────────────────────────────────────────────────

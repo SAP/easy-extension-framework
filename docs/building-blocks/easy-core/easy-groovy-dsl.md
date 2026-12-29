@@ -90,3 +90,80 @@ To define Spring beans in the web application context, use the `easyWebBeans` bl
     
     logger.info "[${extension.id}] - Registered spring beans."
     ```
+
+## Replacing an existing bean
+With `registerAlias(name, alias)` a bean of the extension takes the place of an existing bean.
+
+??? example "EasyBeans.groovy"
+    ```groovy
+    import com.sap.cx.boosters.easy.extension.helloworld.service.HelloWorldCartService
+
+    easyCoreBeans{
+        helloWorldCartService(HelloWorldCartService) {
+            // Optional: the bean that is replaced, to call it
+            originalCartService = ref('cartService')
+        }
+
+        registerAlias('helloWorldCartService', 'cartService')
+    }
+    ```
+
+All beans that already exist and hold the old bean get the new one. It does not matter how they got it: through a property, a constructor or an annotation, alone or in a list, a map or an array. Beans that are created later get the new one from Spring.
+
+The same is done in the web application contexts of the property `easy.core.beans.inject.<extension id>.applicationcontext.include.list`, or if it is not set, of `easy.core.beans.inject.default.applicationcontext.include.list`.
+
+### If a bean can't be replaced
+Some beans can't take the new bean. For example, a field has the type of the old class and the new bean does not extend it, or a constructor has read a value from the old bean and has not kept the bean. Then the installation fails, the message names these beans, and nothing is replaced.
+
+To replace the bean only where it is possible, set this property. The other beans keep the old bean, and the log has a warning with their names.
+
+```properties
+easy.beans.alias.unsupported=warn
+```
+
+### Several extensions and uninstallation
+Several extensions can replace the same bean. The one that was loaded last is in use.
+
+- When an extension is **uninstalled**, its bean is taken back on every node. The bean that was there before is in use again. If another extension has replaced the bean later, then that one stays in use.
+- When an extension is **installed again**, its new bean takes the place of its old one, at the same position.
+- If a new version of the extension no longer calls `registerAlias`, the bean is taken back too.
+
+## Adding a bean to a list, a map or a converter
+SAP Commerce offers many lists to extend, such as the hooks of the checkout, and populators of converters. In an `*-spring.xml` file, a `ListMergeDirective` or `modifyPopulatorList` adds a bean to them. An easy extension uses these functions:
+
+??? example "EasyBeans.groovy"
+    ```groovy
+    easyCoreBeans{
+        helloWorldPlaceOrderHook(HelloWorldPlaceOrderHook)
+        helloWorldProductPopulator(HelloWorldProductPopulator)
+        helloWorldCommandFactory(HelloWorldCommandFactory)
+
+        // A list that is a bean
+        addToList('commercePlaceOrderMethodHooks', 'helloWorldPlaceOrderHook')
+
+        // A list in a property of a bean
+        addToList('commandFactoryRegistry.commandFactoryList', 'helloWorldCommandFactory')
+
+        // The populators of a converter
+        addPopulator('productConverter', 'helloWorldProductPopulator')
+
+        // A map
+        addToMap('helloWorldStrategies', 'express', 'helloWorldExpressStrategy')
+    }
+    ```
+
+| Function | What it does |
+|---|---|
+| `addToList(target, bean)` | Adds the bean at the end of the list |
+| `addToList(target, bean, before: 'other')` | Adds it before another bean of the list, or with `after:` after it |
+| `addToMap(target, key, bean)` | Adds the bean to the map. It fails if the map already has another value for the key: to replace that bean, use `registerAlias` |
+| `addPopulator(converter, populator)` | The same as `addToList('converter.populators', populator)`, also with `before:` and `after:` |
+
+The target is the name of a bean that is a list or a map, or `<bean>.<property>`.
+
+- When the extension is **installed again** or the server starts again, the bean is in the list once. The new bean takes the place of the old one.
+- When the extension is **uninstalled**, exactly this bean is removed, on every node. So is a bean that a new version of the extension no longer adds.
+- Other threads can use the list at the same time, for example to place an order. They see the list without the bean or with it.
+
+!!! warning
+    Do not call `add` on such a list yourself. The bean would be there twice after the extension is installed again, and would stay after it is uninstalled.
