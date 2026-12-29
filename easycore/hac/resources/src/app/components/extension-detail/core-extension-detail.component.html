@@ -77,6 +77,17 @@
         </div>
       }
 
+      @if (nodeStatusEntries.length) {
+        <div class="ext-detail-row">
+          <span class="ext-detail-label">{{ 'extensionDetail.nodeStatus' | translate }}<ui5-icon name="hint" class="ext-detail-info-icon" interactive (click)="showFieldTooltip($event, 'extensionDetail.nodeStatusTooltip')"></ui5-icon></span>
+          <span class="ext-detail-value ext-detail-node-status">
+            @for (entry of nodeStatusEntries; track entry.nodeName) {
+              <ui5-tag [design]="entry.design">{{ entry.nodeName }}: {{ entry.status }}</ui5-tag>
+            }
+          </span>
+        </div>
+      }
+
       @if (isRunning) {
         <ui5-progress-indicator
           class="ext-detail-progress"
