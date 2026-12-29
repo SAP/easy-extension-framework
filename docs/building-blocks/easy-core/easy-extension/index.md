@@ -60,6 +60,7 @@ The structure of an Easy Extension looks as:
 | **authors**          | No        | No value                 | List of *Easy extension* authors                                                            |
 | **vendor**           | No        | No value                 | Vendor of *Easy extension*                                                                  |
 | **requires**         | No        | No value                 | Dependencies (easy extensions, commerce extensions) of *Easy extension*                     |
+| **requiredForStartup** | No      | false                    | If `true`, a node stays out of service if it can't load the *Easy extension* on startup. See [Extensions that are required for the startup](../../../reloading-an-easy-extension.md#extensions-that-are-required-for-the-startup). |
 
 Below is an example of an Easy Extension Manifest (`easy.json`):
 ```json
