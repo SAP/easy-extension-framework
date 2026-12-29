@@ -31,7 +31,11 @@ flowchart LR
     EP -->|No| LET
     EP -->|Yes| EH{Extension\nHash Valid?}
     EH -->|No| LET
-    EH -->|Yes| PE[Process Event]
+    EH -->|Yes| MN{Installation on\nMaster Node?}
+    MN -->|No| PE[Process Event]
+    MN -->|Yes| EC{Extension\nFiles Valid?}
+    EC -->|No| LET
+    EC -->|Yes| PE
     PE --> End(["◎"])
     LET --> End
 ```
@@ -66,3 +70,10 @@ There are prerequisites for each of the extension event. So, it becomes necessar
 
 ### Validate if Extension Hash is valid
 This validation evaluates the security of Easy Extension files at the file system if these are maliciously modified during the reloading or uninstallation of Easy Extension. If the checksum hash calculated at run time matches with the precalculated hash at installation of Easy Extension then the validation passes otherwise this validation fails. The validator class `EasyExtensionHashValidator` represents this validation.
+
+### Validate if the Extension Files are valid
+This validation is only done for the `INSTALL_EXTENSION` event, which is also used for an update, and only on the master node. It checks the files of the new version in the checked out repository, before anything is copied or loaded. If it fails, the other nodes do not get the event. The validator class `EasyExtensionContentEventValidator` represents this validation. It checks:
+
+- **Easy types**: `easytypes.json` must be readable, and the [type codes](../../easy-type/index.md#type-codes) must be allowed
+
+A Commerce extension can add its own checks. Implement `EasyExtensionContentValidator` and add the bean to the list `easyExtensionContentValidators` with a `listMergeDirective`. Throw a `ValidationException` if the extension can't be installed.

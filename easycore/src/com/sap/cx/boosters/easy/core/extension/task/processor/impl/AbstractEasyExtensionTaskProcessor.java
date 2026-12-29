@@ -128,7 +128,15 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
     }
 
     protected String getGroovyResourcePath(final EasyExtensionTaskModel task) {
-        final String groovyMainPath = getExtension(task).getGroovyMainPath();
+        return getResourcePath(getExtension(task));
+    }
+
+    /**
+     * @param extension the extension
+     * @return the path of its resources, relative to its directory, or null if it has no Groovy source path
+     */
+    public static String getResourcePath(final EasyExtensionModel extension) {
+        final String groovyMainPath = extension.getGroovyMainPath();
         if (groovyMainPath == null) {
             return null;
         }

@@ -624,6 +624,17 @@
         <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
     </bean>
 
+    <alias name="defaultEasyExtensionContentEventValidator" alias="easyExtensionContentEventValidator"/>
+    <bean id="defaultEasyExtensionContentEventValidator"
+          class="com.sap.cx.boosters.easy.core.event.validation.impl.EasyExtensionContentEventValidator"
+          parent="abstractEasyEventValidator">
+        <property name="easyExtensionContentValidators" ref="easyExtensionContentValidators"/>
+    </bean>
+
+    <!-- Checks of the files of an extension before its installation, other extensions add theirs with a listMergeDirective -->
+    <util:list id="easyExtensionContentValidators" list-class="java.util.LinkedList"
+               value-type="com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentValidator"/>
+
     <alias name="defaultEasyExtensionHashValidator" alias="easyExtensionEventValidator"/>
     <alias name="defaultEasyExtensionHashValidator" alias="easyExtensionHashValidator"/>
     <bean id="defaultEasyExtensionHashValidator"
@@ -662,6 +673,7 @@
         </property>
         <property name="easyExtensionEventValidator" ref="easyExtensionEventValidator"/>
         <property name="easyRepositoryEventValidator" ref="easyRepositoryEventValidator"/>
+        <property name="easyExtensionContentEventValidator" ref="easyExtensionContentEventValidator"/>
     </bean>
 
     <bean id="abstractEasyExtensionTaskConfigurer"

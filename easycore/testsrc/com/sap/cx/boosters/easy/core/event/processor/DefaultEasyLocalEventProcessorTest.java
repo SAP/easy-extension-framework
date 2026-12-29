@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -55,6 +56,8 @@ class DefaultEasyLocalEventProcessorTest {
     private EasyEventValidator easyExtensionEventValidator;
     @Mock
     private EasyEventValidator easyRepositoryEventValidator;
+    @Mock
+    private EasyEventValidator easyExtensionContentEventValidator;
     @Mock
     private EasyLocalEventModel localEvent;
     @Mock
@@ -110,6 +113,30 @@ class DefaultEasyLocalEventProcessorTest {
 
         verify(easyExtensionEventValidator).validate(globalEvent);
         verify(easyRepositoryEventValidator, never()).validate(any());
+    }
+
+    @ParameterizedTest(name = "master {0}, this node {1}: the files are checked = {2}")
+    @CsvSource({"integration, integration, true", "integration, backgroundProcessing, false", "local, local, true", "local, init, true"})
+    void process_filesAreCheckedOnMasterNodeOnly(String masterNodeType, String nodeType, boolean expected) throws EasyCoreException {
+        when(globalEvent.getType()).thenReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
+        when(globalEvent.getMasterNodeType()).thenReturn(masterNodeType);
+        when(localEvent.getNodeType()).thenReturn(nodeType);
+
+        localProcessor.process(localEvent);
+
+        verify(easyExtensionContentEventValidator, times(expected ? 1 : 0)).validate(globalEvent);
+    }
+
+    @Test
+    void process_wrongFiles_startsNoTask() {
+        when(globalEvent.getType()).thenReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
+        final ValidationException wrongFiles = new ValidationException("wrong files");
+        doThrow(wrongFiles).when(easyExtensionContentEventValidator).validate(globalEvent);
+
+        // Not wrapped: the callers then log a failed validation and do not notify the other nodes
+        assertSame(wrongFiles, assertThrows(ValidationException.class, () -> localProcessor.process(localEvent)));
+
+        verifyNoInteractions(easyExtensionTaskScheduler, groovyTaskProcessor, taskProcessor);
     }
 
     // ── extension task execution ──────────────────────────────────────────
