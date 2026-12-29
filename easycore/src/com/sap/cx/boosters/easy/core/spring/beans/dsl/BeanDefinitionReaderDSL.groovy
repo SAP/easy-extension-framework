@@ -93,14 +93,14 @@ class BeanDefinitionReaderDSL {
     // org.springframework.core.AliasRegistry
 
     void registerAlias(String name, String alias) {
+        def extensionId = currentExtensionId
+        (reader as EasyBeanDefinitionReader).setExtensionId(extensionId)
         reader.registerAlias(name, alias)
 
-        def extensionId = context.getBean('sessionService').getAttribute('extensionId')
         def configurationService = context.getBean('configurationService') as ConfigurationService
         def includedWebContextsForExtensionString = configurationService.getConfiguration().getString("easy.core.beans.inject.${extensionId}.applicationcontext.include.list", configurationService.getConfiguration().getString('easy.core.beans.inject.default.applicationcontext.include.list'))
         if (StringUtils.isNotEmpty(includedWebContextsForExtensionString)) {
             def includedWebContextsForExtensions = includedWebContextsForExtensionString.split(',')
-            def loadBeansService = ((EasyBeanDefinitionReader) reader).loadBeansService
             includedWebContextsForExtensions.each {
                 def webAppCtx = loadBeansService.getWebApplicationContext(it) as ConfigurableApplicationContext
                 if(null!= webAppCtx) {
@@ -108,10 +108,50 @@ class BeanDefinitionReaderDSL {
                             webAppCtx.getBeanFactory() as DefaultListableBeanFactory,
                             loadBeansService
                     )
+                    webBeanDefReader.setExtensionId(extensionId)
                     webBeanDefReader.registerAlias(name, alias)
                 }
             }
         }
+    }
+
+    /**
+     * Adds a bean to a list, and removes it when the extension is uninstalled.
+     *
+     * @param position optional, <code>before: 'beanName'</code> or <code>after: 'beanName'</code>
+     * @param target the name of a bean that is a list, or <code>beanName.property</code>
+     * @param beanName the bean to add
+     */
+    void addToList(Map<String, String> position = [:], String target, String beanName) {
+        def unknown = position.keySet() - ['before', 'after']
+        if (unknown) {
+            throw new IllegalArgumentException("addToList knows 'before' and 'after', but not ${unknown}")
+        }
+        loadBeansService.addToList(beanFactory as DefaultListableBeanFactory, target, beanName, position.before, position.after, currentExtensionId)
+    }
+
+    /**
+     * Adds a bean to a map, and removes it when the extension is uninstalled.
+     *
+     * @param target the name of a bean that is a map, or <code>beanName.property</code>
+     */
+    void addToMap(String target, Object key, String beanName) {
+        loadBeansService.addToMap(beanFactory as DefaultListableBeanFactory, target, key, beanName, currentExtensionId)
+    }
+
+    /**
+     * Adds a populator to a converter, and removes it when the extension is uninstalled.
+     */
+    void addPopulator(Map<String, String> position = [:], String converter, String populator) {
+        addToList(position, "${converter}.populators".toString(), populator)
+    }
+
+    private LoadBeansService getLoadBeansService() {
+        (reader as EasyBeanDefinitionReader).loadBeansService
+    }
+
+    private String getCurrentExtensionId() {
+        context.getBean('sessionService').getAttribute('extensionId') as String
     }
 
     void removeAlias(String alias) {

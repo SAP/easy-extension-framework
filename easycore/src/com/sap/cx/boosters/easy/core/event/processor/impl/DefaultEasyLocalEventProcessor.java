@@ -13,6 +13,7 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import com.sap.cx.boosters.easy.core.spring.beans.ExtensionBeansHandler;
 import de.hybris.platform.servicelayer.model.ModelService;
 import jakarta.validation.ValidationException;
 import org.apache.commons.collections4.CollectionUtils;
@@ -36,6 +37,8 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
     private Map<EasyExtensionTaskType, List<EasyExtensionTaskProcessor>> easyExtensionTaskProcessors;
 
     private List<AbstractEasyExtensionGroovyTaskProcessor> groovyTaskProcessors = List.of();
+
+    private List<ExtensionBeansHandler> extensionBeansHandlers = List.of();
 
     private EasyEventValidator easyExtensionEventValidator;
 
@@ -87,6 +90,7 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
                     }
                 }
                 if (uninstall) {
+                    this.unloadBeans(event);
                     this.evictGroovyCaches(event);
                 }
 
@@ -108,6 +112,17 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
     private void evictGroovyCaches(final EasyLocalEventModel event) {
         final String extensionId = event.getGlobalEvent().getExtension().getId();
         groovyTaskProcessors.forEach(processor -> processor.evictCacheForExtension(extensionId));
+    }
+
+    /**
+     * Every node has its own beans. If a task has failed, then the extension is still installed and keeps them.
+     */
+    private void unloadBeans(final EasyLocalEventModel event) {
+        final boolean failed = CollectionUtils.emptyIfNull(event.getTasks()).stream().anyMatch(task -> task.getStatus() == EasyEventStatusType.FAILED);
+        if (!failed) {
+            final String extensionId = event.getGlobalEvent().getExtension().getId();
+            extensionBeansHandlers.forEach(handler -> handler.unload(extensionId));
+        }
     }
 
     private void validateEvent(final EasyLocalEventModel localEvent) {
@@ -133,6 +148,10 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
     public void setGroovyTaskProcessors(final List<AbstractEasyExtensionGroovyTaskProcessor> groovyTaskProcessors) {
         this.groovyTaskProcessors = groovyTaskProcessors;
+    }
+
+    public void setExtensionBeansHandlers(final List<ExtensionBeansHandler> extensionBeansHandlers) {
+        this.extensionBeansHandlers = extensionBeansHandlers;
     }
 
     public void setModelService(final ModelService modelService) {
