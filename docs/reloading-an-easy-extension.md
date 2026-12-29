@@ -47,7 +47,11 @@ flowchart LR
 
 ## Reload on Server Startup
 
-All installed easy extensions are automatically reloaded every time the SAP Commerce Cloud server starts. The framework monitors the Catalina server lifecycle and waits until the server reaches the `STARTED` state before triggering the reload sequence. This guarantees that extensions are fully operational by the time the server begins handling requests.
+All installed easy extensions are automatically reloaded every time the SAP Commerce Cloud server starts. Tomcat first starts all web applications, and after them the connectors that accept requests. The framework loads the extensions in between, so no request is answered before the loading has ended. For a load balancer, the node is still starting.
+
+The server waits no longer than `easy.startup.load.timeout.seconds` (default `300`). After this time it accepts requests, and an error is written to the log. With `0` it does not wait, and the extensions are loaded up to 30 seconds after the server has started.
+
+An extension that fails to load does not stop the server. The node then runs without this extension, and the error is in the log. This is also so for all extensions if the synchronization from Blob Storage fails.
 
 When Azure Blob Media Storage is configured, the framework synchronizes the installed extensions from Blob Storage as the first step of the reload, ensuring the runtime always reflects the latest persisted state.
 
@@ -57,7 +61,7 @@ The table below summarises how a startup reload differs from a manual reload tri
 
 | | Startup Reload | Manual Reload |
 |---|---|---|
-| **Trigger** | Automatic — fires when the Catalina server reaches `STARTED` state | User-initiated from **Easy > Extensions** in HAC |
+| **Trigger** | Automatic — fires when all web applications are started, before the server accepts requests | User-initiated from **Easy > Extensions** in HAC |
 | **Scope** | All installed easy extensions, in dependency order | Single selected extension |
 | **Timing** | Once per server start; skipped if already executed in this JVM lifetime | On demand at any time |
 | **Cluster** | Each node reloads independently on its own startup | Targeted at the node that processes the HAC request |
