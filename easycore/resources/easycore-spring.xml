@@ -518,6 +518,9 @@
           init-method="loadBeforeRequests">
         <property name="loadTimeoutSeconds"
                   value="#{configurationService.configuration.getInt('easy.startup.load.timeout.seconds', 300)}"/>
+        <property name="requiredEnabled"
+                  value="#{configurationService.configuration.getBoolean('easy.startup.required.enabled', true)}"/>
+        <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="easyStartupLoadingStatusHolder" ref="easyStartupLoadingStatusHolder"/>
         <property name="eventSender" ref="platformClusterEventSender"/>
         <property name="tenantService" ref="tenantService"/>
@@ -526,6 +529,9 @@
 
     <bean class="com.sap.cx.boosters.easy.core.event.listener.EasyReloadExtensionsListener"
           parent="abstractEventListener">
+        <property name="loadAttempts"
+                  value="#{configurationService.configuration.getInt('easy.startup.load.attempts', 3)}"/>
+        <property name="modelService" ref="modelService"/>
         <property name="userService" ref="userService"/>
         <property name="easyEventProcessor" ref="easyEventProcessor"/>
         <property name="easyExtensionService" ref="easyExtensionService"/>

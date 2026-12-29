@@ -1,5 +1,7 @@
 package com.sap.cx.boosters.easy.core.startup;
 
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventSender;
@@ -12,7 +14,9 @@ import org.apache.catalina.Server;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
@@ -24,9 +28,11 @@ import javax.management.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -48,6 +54,10 @@ class EasyStartupLoaderTest {
     private MBeanServer mBeanServer;
     @Mock
     private Lifecycle engine;
+    @Mock
+    private EasyExtensionService easyExtensionService;
+    @Mock
+    private Runnable stayOutOfService;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -176,10 +186,75 @@ class EasyStartupLoaderTest {
         }
     }
 
+    // ── required extensions ───────────────────────────────────────────────
+
+    static Stream<Arguments> requiredCases() {
+        return Stream.of(
+                arguments("required, loaded", true, true, true, false),
+                arguments("required, not loaded", true, false, true, true),
+                arguments("required, not loaded, but switched off", true, false, false, false),
+                arguments("not required, not loaded", false, false, true, false),
+                arguments("older definition without the attribute", null, false, true, false)
+        );
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("requiredCases")
+    void required(final String description, final Boolean required, final boolean loaded, final boolean enabled, final boolean outOfService) throws Exception {
+        this.installedExtension(required, loaded);
+        when(easyStartupLoadingStatusHolder.awaitEasyStartupLoadFinished(60)).thenReturn(true);
+        loader.setRequiredEnabled(enabled);
+
+        this.startEngine();
+
+        verify(stayOutOfService, times(outOfService ? 1 : 0)).run();
+    }
+
+    @Test
+    void required_timeLimitReached_staysOutOfService() throws Exception {
+        this.installedExtension(true, false);
+        when(easyStartupLoadingStatusHolder.awaitEasyStartupLoadFinished(60)).thenReturn(false);
+
+        this.startEngine();
+
+        verify(stayOutOfService).run();
+    }
+
+    @Test
+    void required_loadingCouldNotBeStarted_staysOutOfService() {
+        this.installedExtension(true, false);
+        doThrow(new IllegalStateException("no event service")).when(eventSender).sendEvent(any());
+
+        this.startEngine();
+
+        verify(stayOutOfService).run();
+    }
+
+    @Test
+    void required_systemNotInitialized_startsTheServer() {
+        when(easyExtensionService.getInstalledExtensions()).thenThrow(new IllegalStateException("no tables"));
+
+        this.startEngine();
+
+        verify(stayOutOfService, never()).run();
+    }
+
+    private void installedExtension(final Boolean required, final boolean loaded) {
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
+        when(extension.getId()).thenReturn("refunds");
+        when(extension.getRequiredForStartup()).thenReturn(required);
+        when(easyExtensionService.getInstalledExtensions()).thenReturn(List.of(extension));
+        when(easyStartupLoadingStatusHolder.isExtensionLoaded(extension)).thenReturn(loaded);
+    }
+
+    private void startEngine() {
+        this.registerListener(LifecycleState.STARTING_PREP).lifecycleEvent(new LifecycleEvent(engine, Lifecycle.AFTER_START_EVENT, null));
+    }
+
     private LifecycleListener registerListener(final LifecycleState engineState) {
         loader.setLoadTimeoutSeconds(60);
         when(engine.getState()).thenReturn(engineState);
-        loader.loadAfterStartOf(engine);
+        loader.loadAfterStartOf(engine, stayOutOfService);
         final ArgumentCaptor<LifecycleListener> captor = ArgumentCaptor.forClass(LifecycleListener.class);
         verify(engine, atMostOnce()).addLifecycleListener(captor.capture());
         return captor.getAllValues().isEmpty() ? null : captor.getValue();
