@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easytype.persistence.data.AttributeType;
 import com.sap.cx.boosters.easytype.persistence.data.DeploymentType;
 import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
 import com.sap.cx.boosters.easytype.service.AbstractPersistentEasyTypeService;
+import com.sap.cx.boosters.easytype.service.itemtype.EasyIndexService;
 import de.hybris.bootstrap.typesystem.dto.AttributeModifierDTO;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
@@ -44,6 +45,8 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyItemTypeServiceImpl.class);
 
+    private EasyIndexService easyIndexService;
+
     @Override
     public ComposedTypeModel createOrUpdate(ItemType type) {
 
@@ -56,6 +59,7 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
             itemType = typeService.getComposedTypeForCode(itemTypeCode);
 
             updateExistingItemType(type, itemType);
+            learnTable(type);
 
         } catch (UnknownIdentifierException exception) {
 
@@ -105,12 +109,29 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
         createAttributes(type);
         applyCatalogSettings(type, itemType);
         easyTypePersistenceService.clearComposedType(itemTypeCode);
+        // Not before, because only now the platform knows the table of a new type, and the model must be read again to
+        // have the new attributes. Also for a type that already exists, a new version can have a new index.
+        modelService.refresh(itemType);
+        easyIndexService.createIndexes(type);
         if (LOG.isDebugEnabled()) {
             LOG.debug("Type Info after creation of attributes: {}", Registry.getPersistenceManager().getPersistenceInfo(itemTypeCode));
         }
         LOG.debug("Non existing attribute descriptors (if any) for composedTypeCode '{}' created ...", itemTypeCode);
 
         return itemType;
+    }
+
+    /**
+     * Only the node that creates a type knows its table at once. Without this, all other nodes can't save items of the type
+     * before their next start.
+     */
+    private void learnTable(final ItemType type) {
+        if (type.getDeployment() == null || easyTypePersistenceService.isTableKnown(type.getCode())) {
+            return;
+        }
+        final Short deploymentTypeCode = getDeploymentTypeCode(type);
+        LOG.info("The table of type '{}' was created by another node, reading its deployment.", type.getCode());
+        easyTypePersistenceService.updatePersistenceInfo(type.getCode(), deploymentTypeCode);
     }
 
     public void createAttributes(ItemType type) {
@@ -272,6 +293,15 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
     @Override
     protected void updateJNDIName(Map<String, String> valuesMap, String typeCode) {
         valuesMap.put("ItemJNDIName", easyTypePersistenceService.getItemJNDIName(typeCode));
+    }
+
+    /**
+     * Sets easy index service.
+     *
+     * @param easyIndexService the easy index service
+     */
+    public void setEasyIndexService(final EasyIndexService easyIndexService) {
+        this.easyIndexService = easyIndexService;
     }
 
 }

@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easytype.persistence;
 
 import org.apache.ddlutils.model.Column;
+import org.apache.ddlutils.model.Index;
 
 import java.util.List;
 import java.util.Map;
@@ -124,4 +125,13 @@ public interface EasySQLGenerator {
      */
     String generateDDLForAttribute(String tableName, String lpTableName, List<Column> columns,
                                    List<Column> localizedColumns);
+
+    /**
+     * Generates the statement that creates an index.
+     *
+     * @param tableName the name of the table
+     * @param index     the index
+     * @return the statement for the database in use
+     */
+    String generateDDLForIndex(String tableName, Index index);
 }
