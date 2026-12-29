@@ -29,6 +29,8 @@
         <property name="easyInstaller" ref="easyInstaller"/>
         <property name="systemRepositoryGenericDao" ref="systemRepositoryGenericDao"/>
         <property name="easyExtensionGenericDao" ref="easyExtensionGenericDao"/>
+        <property name="easyEventService" ref="easyEventService"/>
+        <property name="modelService" ref="modelService"/>
     </bean>
 
     <bean name="systemRepositoryGenericDao" class="de.hybris.platform.servicelayer.internal.dao.DefaultGenericDao">
