@@ -49,7 +49,7 @@ class BeanDefinitionReaderDSL {
     }
 
     RuntimeBeanReference ref(String beanName) {
-        reader.invokeMethod('ref', beanName)
+        reader.invokeMethod('ref', [beanName] as Object[]) as RuntimeBeanReference
     }
 
     // new bean definitions
