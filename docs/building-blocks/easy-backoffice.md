@@ -22,6 +22,14 @@ src/
                 └── labels_<LANGUAGE_ISO_CODE>.properties
 ```
 
+### Several extensions for the same page
+
+Two extensions, or two files of one extension, can configure the same page, for example the list of products. The framework marks each entry with the extension and the file that it comes from:
+
+* The entries of all extensions are kept, and the Backoffice merges them in the way that `merge-by` says.
+* When an extension is installed again, its own entries are replaced. Entries that its file no longer has are removed.
+* When an extension is uninstalled, the entries of the other extensions stay.
+
 ## Adding Backoffice Labels in an Easy Extension
 You may need to configure backoffice labels for your backoffice configurations. This can also be done via an Easy Extension. Add backoffice labels using the following steps:
 * In your Easy Extension, create a directory `src/main/resources/backoffice`.

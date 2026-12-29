@@ -5,13 +5,9 @@
 package com.sap.cx.boosters.easy.easybackoffice.services.impl;
 
 import com.hybris.cockpitng.core.config.CockpitConfigurationException;
+import com.hybris.cockpitng.core.config.impl.DefaultCockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.jaxb.Config;
 import com.hybris.cockpitng.core.config.impl.jaxb.Context;
-import com.hybris.cockpitng.core.config.impl.jaxb.hybris.advancedsearch.AdvancedSearch;
-import com.hybris.cockpitng.core.config.impl.jaxb.hybris.advancedsearch.FieldListType;
-import com.hybris.cockpitng.core.config.impl.jaxb.hybris.advancedsearch.FieldType;
-import com.hybris.cockpitng.core.config.impl.jaxb.hybris.simplesearch.Field;
-import com.hybris.cockpitng.core.config.impl.jaxb.hybris.simplesearch.SimpleSearch;
 import de.hybris.bootstrap.annotations.UnitTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,13 +18,25 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
 import java.io.StringWriter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 @UnitTest
 @DisplayName("DefaultBackofficeConfigUpdateService Unit Tests")
@@ -69,40 +77,21 @@ class DefaultBackofficeConfigUpdateServiceUnitTest {
         }
 
         @Test
-        @DisplayName("first child context should deserialise to SimpleSearch")
-        void testFirstContextIsSimpleSearch() throws JAXBException {
-            final Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
-            assertInstanceOf(SimpleSearch.class, config.getContext().getFirst().getContext().getFirst().getAny());
-        }
-
-        @Test
-        @DisplayName("second child context should deserialise to AdvancedSearch")
-        void testSecondContextIsAdvancedSearch() throws JAXBException {
-            final Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
-            assertInstanceOf(AdvancedSearch.class, config.getContext().getFirst().getContext().get(1).getAny());
-        }
-
-        @Test
-        @DisplayName("SimpleSearch should contain exactly 3 fields with correct names")
+        @DisplayName("the fields of the simple search are in their order")
         void testSimpleSearchFieldsAreParsedCorrectly() throws JAXBException {
             final Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
-            final SimpleSearch simpleSearch = (SimpleSearch) config.getContext().getFirst().getContext().getFirst().getAny();
 
-            assertEquals(3, simpleSearch.getField().size());
-            assertEquals("name",       simpleSearch.getField().getFirst().getName());
-            assertEquals("springBean", simpleSearch.getField().get(1).getName());
-            assertEquals("path",       simpleSearch.getField().get(2).getName());
+            assertEquals(List.of("name", "springBean", "path"), namesOf(config.getContext().getFirst().getContext().getFirst()));
         }
 
         @Test
-        @DisplayName("AdvancedSearch should contain exactly 2 fields; first field should be 'Name' and selected=true")
+        @DisplayName("the fields of the advanced search keep their attributes")
         void testAdvancedSearchFieldsAreParsedCorrectly() throws JAXBException {
             final Config config = backofficeConfigUpdateService.parseConfiguration(getConfig());
-            final AdvancedSearch advancedSearch = (AdvancedSearch) config.getContext().getFirst().getContext().get(1).getAny();
+            final Context advancedSearch = config.getContext().getFirst().getContext().get(1);
 
-            assertEquals(2, advancedSearch.getFieldList().getField().size());
-            assertEquals("name", advancedSearch.getFieldList().getField().getFirst().getName());
-            assertTrue(advancedSearch.getFieldList().getField().getFirst().isSelected());
+            assertEquals(List.of("name", "springBean"), namesOf(advancedSearch));
+            assertEquals("true", fieldsOf(advancedSearch).getFirst().getAttribute("selected"));
         }
     }
 
@@ -144,85 +133,171 @@ class DefaultBackofficeConfigUpdateServiceUnitTest {
     @Test
     @DisplayName("updateConfiguration(xml) should return true for valid Config XML")
     void testUpdateConfigurationFromXml() throws JAXBException, CockpitConfigurationException {
+        backofficeConfigUpdateService.setCockpitConfigurationService(configurationService(new Config()));
         final String configXml = getConfig();
         LOG.info("Converted config XML: {}", configXml);
         assertTrue(backofficeConfigUpdateService.updateConfiguration(configXml));
     }
 
-    @Test
-    @DisplayName("getConfig() helper should produce a non-null XML string")
-    void testConvertConfigToXML() throws JAXBException {
-        final String configXml = getConfig();
-        assertNotNull(configXml);
+    // -----------------------------------------------------------------------
+    // updateConfiguration of extensions
+    // -----------------------------------------------------------------------
+
+    @Nested
+    @DisplayName("updateConfiguration – files of extensions")
+    class UpdateConfigurationOfExtensions {
+
+        private static final String FILE = "test-backoffice-config.xml";
+
+        private final Config stored = new Config();
+
+        @BeforeEach
+        void setUp() throws CockpitConfigurationException {
+            backofficeConfigUpdateService.setCockpitConfigurationService(configurationService(stored));
+        }
+
+        @Test
+        @DisplayName("keeps the entries of other extensions for the same context")
+        void keepsOtherExtensions() throws CockpitConfigurationException {
+            assertTrue(backofficeConfigUpdateService.updateConfiguration("first", FILE, searchBy("Title", "one")));
+            assertTrue(backofficeConfigUpdateService.updateConfiguration("second", FILE, searchBy("Title", "two")));
+
+            assertEquals(List.of("one", "two"), fields());
+        }
+
+        @Test
+        @DisplayName("replaces the entries of an earlier installation, also those that the file no longer has")
+        void replacesOwnEntries() throws CockpitConfigurationException {
+            backofficeConfigUpdateService.updateConfiguration("other", FILE, searchBy("Title", "other"));
+            backofficeConfigUpdateService.updateConfiguration("first", FILE, searchBy("Title", "old", "Media", "gone"));
+            backofficeConfigUpdateService.updateConfiguration("first", FILE, searchBy("Title", "new"));
+
+            assertEquals(List.of("other", "new"), fields());
+        }
+
+        @Test
+        @DisplayName("keeps the entries of the other files of the same extension")
+        void keepsOtherFiles() throws CockpitConfigurationException {
+            backofficeConfigUpdateService.updateConfiguration("first", FILE, searchBy("Title", "one"));
+            backofficeConfigUpdateService.updateConfiguration("first", "more-backoffice-config.xml", searchBy("Title", "two"));
+
+            assertEquals(List.of("one", "two"), fields());
+        }
+
+        @Test
+        @DisplayName("replaces an entry that no extension has marked, as before")
+        void replacesUnmarkedEntry() throws CockpitConfigurationException {
+            backofficeConfigUpdateService.updateConfiguration(searchBy("Title", "unmarked"));
+            backofficeConfigUpdateService.updateConfiguration("first", FILE, searchBy("Title", "one"));
+
+            assertEquals(List.of("one"), fields());
+        }
+
+        @Test
+        @DisplayName("the mark is still known after the configuration was stored, and has no value")
+        void markSurvivesStoring() throws JAXBException, CockpitConfigurationException {
+            backofficeConfigUpdateService.updateConfiguration("1. extension", FILE, searchBy("Title", "one"));
+            final StringWriter writer = new StringWriter();
+            createMarshaller().marshal(stored, writer);
+            final Config loaded = backofficeConfigUpdateService.parseConfiguration(writer.toString());
+            assertTrue(loaded.getContext().getFirst().getOtherAttributes().values().stream().allMatch(value -> value.toString().isEmpty()));
+
+            backofficeConfigUpdateService.setCockpitConfigurationService(configurationService(loaded));
+            backofficeConfigUpdateService.updateConfiguration("1. extension", FILE, searchBy("Title", "new"));
+
+            assertEquals(List.of("new"), fields(loaded));
+        }
+
+        private List<String> fields() {
+            return fields(stored);
+        }
+
+        private List<String> fields(final Config config) {
+            return config.getContext().stream().flatMap(context -> namesOf(context).stream()).toList();
+        }
+
+        /** Pairs of a type and the name of the field to search in */
+        private String searchBy(final String... typesAndFields) {
+            final StringBuilder contexts = new StringBuilder();
+            for (int i = 0; i < typesAndFields.length; i += 2) {
+                contexts.append("""
+                        <context type="%s" component="simple-search" merge-by="type" parent="GenericItem">
+                          <s:simple-search xmlns:s="http://www.hybris.com/cockpitng/config/simplesearch"><s:field name="%s"/></s:simple-search>
+                        </context>""".formatted(typesAndFields[i], typesAndFields[i + 1]));
+            }
+            return "<config xmlns=\"http://www.hybris.com/cockpit/config\">" + contexts + "</config>";
+        }
     }
 
     // -----------------------------------------------------------------------
     // Helpers
     // -----------------------------------------------------------------------
 
-    private String getConfig() throws JAXBException {
-        final Config config = new Config();
-        final Context rootContext = new Context();
-        config.getContext().add(rootContext);
-        rootContext.setType("EasyRest");
-
-        addSimpleSearch(rootContext);
-        addAdvancedSearch(rootContext);
-
-        final Marshaller jaxbMarshaller = createMarshaller();
-        jaxbMarshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-
-        final StringWriter configurationStringWriter = new StringWriter();
-        jaxbMarshaller.marshal(config, configurationStringWriter);
-        return configurationStringWriter.toString();
+    /** Finds entries as the real service does: by their attributes that have a value */
+    private static DefaultCockpitConfigurationService configurationService(final Config stored) throws CockpitConfigurationException {
+        final DefaultCockpitConfigurationService service = mock(DefaultCockpitConfigurationService.class);
+        when(service.loadRootConfiguration()).thenReturn(stored);
+        when(service.getContext(any(Context.class))).thenAnswer(invocation -> attributes(invocation.getArgument(0)));
+        when(service.findContext(any(Config.class), anyMap(), anyBoolean(), anyBoolean())).thenAnswer(invocation ->
+                stored.getContext().stream().filter(context -> attributes(context).equals(invocation.getArgument(1))).toList());
+        doAnswer(invocation -> {
+            final Context context = invocation.getArgument(0);
+            final Map<String, String> attributes = invocation.getArgument(1);
+            context.setType(attributes.get("type"));
+            context.setComponent(attributes.get("component"));
+            return null;
+        }).when(service).setContext(any(Context.class), anyMap());
+        return service;
     }
 
-    private Marshaller createMarshaller() throws JAXBException {
-        final Marshaller marshaller = getJAXBContext().createMarshaller();
-        marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, Boolean.TRUE);
-        return marshaller;
+    private static Map<String, String> attributes(final Context context) {
+        final Map<String, String> attributes = new HashMap<>();
+        for (Context current = context; current != null; current = current.getParentContext()) {
+            if (current.getType() != null) {
+                attributes.putIfAbsent("type", current.getType());
+            }
+            if (current.getComponent() != null) {
+                attributes.putIfAbsent("component", current.getComponent());
+            }
+        }
+        return attributes;
     }
 
-    private JAXBContext getJAXBContext() throws JAXBException {
-        return JAXBContext.newInstance(Config.class);
+    private static String getConfig() {
+        return """
+                <config xmlns="http://www.hybris.com/cockpit/config" xmlns:s="http://www.hybris.com/cockpitng/config/simplesearch"
+                        xmlns:a="http://www.hybris.com/cockpitng/config/advancedsearch">
+                  <context type="EasyRest">
+                    <context component="simple-search" merge-by="type" parent="GenericItem">
+                      <s:simple-search>
+                        <s:field name="name"/>
+                        <s:field name="springBean"/>
+                        <s:field name="path"/>
+                      </s:simple-search>
+                    </context>
+                    <context component="advanced-search" merge-by="type" parent="GenericItem">
+                      <a:advanced-search>
+                        <a:field-list>
+                          <a:field name="name" selected="true"/>
+                          <a:field name="springBean"/>
+                        </a:field-list>
+                      </a:advanced-search>
+                    </context>
+                  </context>
+                </config>""";
     }
 
-    private void addAdvancedSearch(final Context rootContext) {
-        final Context advancedSearchContext = new Context();
-        rootContext.getContext().add(advancedSearchContext);
-        advancedSearchContext.setComponent("advanced-search");
-        advancedSearchContext.setMergeBy("type");
-        advancedSearchContext.setParent("GenericItem");
-
-        final AdvancedSearch advancedSearch = new AdvancedSearch();
-        advancedSearchContext.setAny(advancedSearch);
-        final FieldType nameField = new FieldType();
-        nameField.setName("name");
-        nameField.setSelected(true);
-        advancedSearch.setFieldList(new FieldListType());
-        advancedSearch.getFieldList().getField().add(nameField);
-        final FieldType springBeanField = new FieldType();
-        springBeanField.setName("springBean");
-        advancedSearch.getFieldList().getField().add(springBeanField);
+    private static Marshaller createMarshaller() throws JAXBException {
+        return JAXBContext.newInstance(Config.class).createMarshaller();
     }
 
-    private void addSimpleSearch(final Context rootContext) {
-        final Context simpleSearchContext = new Context();
-        rootContext.getContext().add(simpleSearchContext);
-        simpleSearchContext.setComponent("simple-search");
-        simpleSearchContext.setMergeBy("type");
-        simpleSearchContext.setParent("GenericItem");
+    /** The content of a context stays an XML element, each component of the Backoffice reads its own */
+    private static List<Element> fieldsOf(final Context context) {
+        final NodeList fields = assertInstanceOf(Element.class, context.getAny()).getElementsByTagNameNS("*", "field");
+        return IntStream.range(0, fields.getLength()).mapToObj(fields::item).map(Element.class::cast).toList();
+    }
 
-        final SimpleSearch simpleSearch = new SimpleSearch();
-        simpleSearchContext.setAny(simpleSearch);
-        final Field name = new Field();
-        name.setName("name");
-        simpleSearch.getField().add(name);
-        final Field springBean = new Field();
-        springBean.setName("springBean");
-        simpleSearch.getField().add(springBean);
-        final Field path = new Field();
-        path.setName("path");
-        simpleSearch.getField().add(path);
+    private static List<String> namesOf(final Context context) {
+        return fieldsOf(context).stream().map(field -> field.getAttribute("name")).toList();
     }
 }
