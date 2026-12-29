@@ -1,12 +1,12 @@
 # Easy Relations
 
 ## Defining an easy relation
-An easy relation definition can be created in `easytypes.json` manifest file. The manifest allows to define the following for an easy relation:
+An easy relation definition can be created in `easytypes.json` manifest file. Easy relations support **many-to-many** cardinality only. The manifest allows to define the following for an easy relation:
 
 - Code of the easy relation
 - Localized name of easy relation
 - Super type of the easy relation
-- Deployment information for many-to-many easy relation
+- Deployment information (required for many-to-many relations)
     - Deployment table name
     - Deployment type code
     - Props table name
@@ -54,7 +54,33 @@ An easy relation definition can be created in `easytypes.json` manifest file. Th
 ```
 
 ### 1:m or n:1 relations
-It is advised to define the attribute in the item type for such scenarios at one side and a dynamic attribute with attribute handler to query the items belonging to the other side.
+Easy types do not support 1:m or n:1 relations. To model these, define the foreign-key attribute directly on the item type at the "many" side, and add a dynamic attribute with an attribute handler on the "one" side to query the related items.
+
+**Example — one Customer to many EasyItems:**
+
+1. Add a `customer` attribute (FK) to `EasyItem` in `easytypes.json`:
+```json
+{
+  "qualifier": "customer",
+  "type": "Customer",
+  "name": [{ "lang": "en", "value": "Customer" }],
+  "persistence": { "type": "property", "column": "p_customer" },
+  "modifiers": { "unique": "false", "initial": "false", "optional": "true", "write": "true", "partof": "false" }
+}
+```
+
+2. Add a dynamic attribute `easyItems` to `Customer` in `easytypes.json`:
+```json
+{
+  "qualifier": "easyItems",
+  "type": "java.util.List",
+  "name": [{ "lang": "en", "value": "Easy Items" }],
+  "persistence": { "type": "dynamic", "attributeHandler": "customerEasyItemsAttributeHandler" },
+  "modifiers": { "write": "false" }
+}
+```
+
+3. Implement `customerEasyItemsAttributeHandler` in `EasyBeans.groovy` to query `{EasyItem}` where `{customer}` matches.
 
 ## Limitations with Easy Relations
 While the Easy relations can be defined at runtime, following points must be of the consideration while creating the Easy relations:

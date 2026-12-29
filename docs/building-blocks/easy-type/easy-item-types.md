@@ -19,7 +19,12 @@ An easy item type definition can be created in `easytypes.json` manifest file. T
             - `dynamic` for the dynamic attribute
         - Name of the `column` for database persistence (`property`)
         - Bean reference for `dynamic` attribute's `attributeHandler`
-    - Attribute modifiers
+    - Attribute modifiers (required for every attribute)
+        - `unique`: whether the attribute value is unique across all instances
+        - `initial`: whether the attribute can only be set once (at creation)
+        - `optional`: whether the attribute value can be `null`
+        - `write`: whether the attribute value can be changed after creation
+        - `partof`: whether the item owning this attribute is a part of the referenced item
 
 
 ### Example definition for a new easy item type

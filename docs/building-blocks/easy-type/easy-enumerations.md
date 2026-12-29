@@ -52,7 +52,7 @@ _For example:_ The easy enumeration type _EasyUsageEnum_ defined below is an eas
 ```
 
 ## Using an easy enumeration type in an easy item type
-While defining the easy item type definition for the easy item type, the attribute (of type easy enumeration type) definition must use the code of the easy enumeration type as the type of the attribute.
+While defining the easy item type definition for the easy item type, the attribute (of type easy enumeration type) definition must use the code of the easy enumeration type as the type of the attribute. Each attribute definition must include a `modifiers` block. Each enumeration value must have at least one localized `name` entry.
 
 _For example:_ the blow definition defines a new easy item type _EasyItem_ and an attribute as _usage_ of type as _EasyUsageEnum_ easy enumeration type. This means that the _EasyItem_ item holds either the value as _TEST_ or _LIVE_ in the attribute _usage_ as defined in the easy enumeration type _EasyUsageEnum_.
 ```json
@@ -150,6 +150,13 @@ _For example:_ the blow definition defines a new easy item type _EasyItem_ and a
                     "persistence" : {
                         "type" : "property",
                         "column" : "p_usage"
+                    },
+                    "modifiers" : {
+                        "unique" : "false",
+                        "initial" : "false",
+                        "optional" : "true",
+                        "write" : "true",
+                        "partof" : "false"
                     }
                     }
                 ]

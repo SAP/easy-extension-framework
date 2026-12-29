@@ -5,14 +5,27 @@ This document describes the process of configuring the backoffice using an Easy 
 ## Adding Backoffice Configurations in an Easy Extension
 Add the backoffice configurations in the Easy extension using the following steps:
 * Create a new Easy extension or utilize any existing Easy extension for the configuration
-* Create a directory as `backoffice` in the Easy extension's root directory.
-* Create a backoffice configuration file in the `backoffice` directory with the naming convention as `xxxx-backoffice-config.xml`
+* Create a directory `src/main/resources/backoffice` in the Easy extension.
+* Create a backoffice configuration file in the `backoffice` directory with the naming convention as `xxxx-backoffice-config.xml`. This file is required even if the extension only adds labels.
 * Add the backoffice configuration to the backoffice configuration file the same way as it's done in the regular backoffice configurations
+
+The expected directory structure is:
+
+```
+src/
+└── main/
+    └── resources/
+        └── backoffice/
+            ├── <extension-id>-backoffice-config.xml
+            └── labels/
+                ├── labels.properties
+                └── labels_<LANGUAGE_ISO_CODE>.properties
+```
 
 ## Adding Backoffice Labels in an Easy Extension
 You may need to configure backoffice labels for your backoffice configurations. This can also be done via an Easy Extension. Add backoffice labels using the following steps:
-* In your Easy Extension, create a directory named `backoffice` in the Easy Extension's root directory.
-* Create a directory as `labels` inside the `backoffice` directory.
+* In your Easy Extension, create a directory `src/main/resources/backoffice`.
+* Create a directory `labels` inside the `backoffice` directory.
 * Create the files `labels.properties` and `labels_<LANGUAGE_ISO_CODE>.properties`
 * Add the backoffice labels in the property files for the languages of your needs.
 
