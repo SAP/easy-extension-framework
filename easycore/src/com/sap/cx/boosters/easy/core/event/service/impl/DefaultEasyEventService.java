@@ -6,6 +6,7 @@ import com.networknt.schema.JsonSchema;
 import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SpecVersion;
 import com.networknt.schema.ValidationMessage;
+import com.sap.cx.boosters.easy.core.configuration.service.EasyConfigurationSchemaService;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.configurer.EasyEventConfigurer;
@@ -29,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 import static de.hybris.platform.servicelayer.util.ServicesUtil.*;
 
@@ -49,6 +51,8 @@ public class DefaultEasyEventService implements EasyEventService {
     private EasyExtensionService easyExtensionService;
 
     private ClusterService clusterService;
+
+    private EasyConfigurationSchemaService easyConfigurationSchemaService;
 
     /**
      * finds the latest easy event for the extension
@@ -150,7 +154,7 @@ public class DefaultEasyEventService implements EasyEventService {
             } else {
                 try {
                     final JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
-                    final JsonNode schemaNode = OBJECT_MAPPER.readTree(extension.getConfigurationSchema());
+                    final JsonNode schemaNode = OBJECT_MAPPER.valueToTree(easyConfigurationSchemaService.getResolvedSchema(extension));
                     final JsonSchema schema = factory.getSchema(schemaNode);
 
                     final JsonNode configurationNode = OBJECT_MAPPER.readTree(extension.getConfiguration());
@@ -158,7 +162,8 @@ public class DefaultEasyEventService implements EasyEventService {
 
                     if (!validationResult.isEmpty()) {
                         validationResult.stream().map(msg -> String.format("[Validation Error]: %s", msg)).forEach(LOG::error);
-                        throw new IllegalArgumentException("Invalid install configuration. ");
+                        throw new IllegalArgumentException("Invalid install configuration: "
+                                + validationResult.stream().map(ValidationMessage::getMessage).sorted().collect(Collectors.joining("; ")));
                     }
                 } catch (IOException exception) {
                     throw new IllegalArgumentException("Failed to parse configuration or schema JSON.", exception);
@@ -345,5 +350,9 @@ public class DefaultEasyEventService implements EasyEventService {
 
     public void setClusterService(final ClusterService clusterService) {
         this.clusterService = clusterService;
+    }
+
+    public void setEasyConfigurationSchemaService(final EasyConfigurationSchemaService easyConfigurationSchemaService) {
+        this.easyConfigurationSchemaService = easyConfigurationSchemaService;
     }
 }
