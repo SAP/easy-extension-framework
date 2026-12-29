@@ -18,6 +18,7 @@ import org.apache.commons.text.TextStringBuilder
 import org.apache.ddlutils.Platform
 import org.apache.ddlutils.model.Column
 import org.apache.ddlutils.model.Database
+import org.apache.ddlutils.model.Index
 import org.apache.ddlutils.model.Table
 import org.apache.ddlutils.platform.DatabaseMetaDataWrapper
 import org.apache.ddlutils.platform.SqlBuilder
@@ -183,6 +184,28 @@ class EasySQLGeneratorImpl implements EasySQLGenerator {
         LOG.debug("Generated the DDL for attributes ...")
 
         return ddlSQLStatement
+    }
+
+    @Override
+    String generateDDLForIndex(String tableName, Index index) {
+        SqlBuilder sqlBuilder = easyPersistenceUtil.getPlatform().getSqlBuilder()
+        // The index is the only difference between both, so nothing else is changed
+        try (Writer writer = new StringWriter()) {
+            sqlBuilder.setWriter(writer)
+            sqlBuilder.alterDatabase(createDatabaseForIndex(tableName, index, false), createDatabaseForIndex(tableName, index, true), null)
+            return writer.toString()
+        } finally {
+            sqlBuilder.setWriter(null)
+        }
+    }
+
+    private static Database createDatabaseForIndex(String tableName, Index index, boolean withIndex) {
+        Database database = new Database()
+        updateDatabase(database, tableName, index.columns*.column)
+        if (withIndex) {
+            database.getTable(0).addIndex(index)
+        }
+        return database
     }
 
     private void updateColumnsForTable(String table, Platform platform, List<Column> columns, Database oldDatabase, Database newDatabase) {

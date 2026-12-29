@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easytype.persistence.utils.impl;
 
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import de.hybris.bootstrap.config.ConfigUtil;
 import de.hybris.bootstrap.config.PlatformConfig;
@@ -21,13 +22,28 @@ import de.hybris.platform.core.model.type.TypeModel;
 import org.apache.commons.lang3.Strings;
 import org.apache.ddlutils.Platform;
 import org.apache.ddlutils.model.Column;
+import org.apache.ddlutils.model.Index;
 import org.apache.ddlutils.model.IndexColumn;
 import org.apache.ddlutils.model.NonUniqueIndex;
 import org.apache.ddlutils.model.Table;
+import org.apache.ddlutils.model.UniqueIndex;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * The type Easy persistence util.
@@ -295,6 +311,76 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
         nonUniqueIndex.addColumn(indexColumn);
 
         return nonUniqueIndex;
+    }
+
+    @Override
+    public Index createIndex(final String name, final boolean unique, final List<Column> columns) {
+        final Index index = unique ? new UniqueIndex() : new NonUniqueIndex();
+        index.setName(name);
+        for (final Column column : columns) {
+            final IndexColumn indexColumn = new IndexColumn(column);
+            indexColumn.setSize(column.getSize());
+            index.addColumn(indexColumn);
+        }
+        return index;
+    }
+
+    @Override
+    public List<Index> readIndexes(final String tableName) {
+        final Platform platform = this.getPlatform();
+        final Connection connection = platform.borrowConnection();
+        try {
+            final DatabaseMetaData metaData = connection.getMetaData();
+            final String storedName;
+            if (metaData.storesUpperCaseIdentifiers()) {
+                storedName = tableName.toUpperCase(Locale.ROOT);
+            } else {
+                storedName = metaData.storesLowerCaseIdentifiers() ? tableName.toLowerCase(Locale.ROOT) : tableName;
+            }
+            final Map<String, SortedMap<Integer, String>> columns = new LinkedHashMap<>();
+            final Map<String, Boolean> unique = new HashMap<>();
+            try (ResultSet result = metaData.getIndexInfo(platform.getModelReader().getDefaultCatalogPattern(), platform.getModelReader().getDefaultSchemaPattern(), storedName, false, true)) {
+                while (result.next()) {
+                    final String name = result.getString("INDEX_NAME");
+                    final String column = result.getString("COLUMN_NAME");
+                    // Some databases also return statistics of the table, without a name
+                    if (name != null && column != null) {
+                        unique.put(name, !result.getBoolean("NON_UNIQUE"));
+                        columns.computeIfAbsent(name, key -> new TreeMap<>()).put(result.getInt("ORDINAL_POSITION"), column);
+                    }
+                }
+            }
+            return columns.entrySet().stream().map(entry -> {
+                final Index index = unique.get(entry.getKey()) ? new UniqueIndex() : new NonUniqueIndex();
+                index.setName(entry.getKey());
+                entry.getValue().values().forEach(column -> index.addColumn(new IndexColumn(column)));
+                return index;
+            }).toList();
+        } catch (final SQLException exception) {
+            throw new EasySystemException("The indexes of table '" + tableName + "' could not be read.", exception);
+        } finally {
+            platform.returnConnection(connection);
+        }
+    }
+
+    @Override
+    public long countDuplicates(final String tableName, final List<String> columns) {
+        final String names = String.join(", ", columns);
+        // For SQL Server an empty value is a value as any other. Elsewhere, rows with an empty value are never duplicates.
+        final String condition = this.getDatabaseSettings().getDataBaseProvider() == DataBaseProvider.MSSQL ? ""
+                : columns.stream().map(column -> column + " IS NOT NULL").collect(Collectors.joining(" AND ", " WHERE ", ""));
+        final String sql = String.format("SELECT COUNT(*) FROM (SELECT %s FROM %s%s GROUP BY %s HAVING COUNT(*) > 1) duplicates", names, tableName, condition, names);
+        final Platform platform = this.getPlatform();
+        final Connection connection = platform.borrowConnection();
+        // The names come from the type system, not from a request
+        try (Statement statement = connection.createStatement(); ResultSet result = statement.executeQuery(sql)) {
+            result.next();
+            return result.getLong(1);
+        } catch (final SQLException exception) {
+            throw new EasySystemException("The values of table '" + tableName + "' could not be checked.", exception);
+        } finally {
+            platform.returnConnection(connection);
+        }
     }
 
     @Override

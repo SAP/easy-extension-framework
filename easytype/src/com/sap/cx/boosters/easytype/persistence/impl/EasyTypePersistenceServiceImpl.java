@@ -75,6 +75,12 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 		updatePersistenceInfoInternal(typeCode, deploymentTypeCode, true);
 	}
 
+	@Override
+	public boolean isTableKnown(String typeCode)
+	{
+		return Registry.getPersistenceManager().getPersistenceInfo(typeCode).getItemTableName() != null;
+	}
+
 	/**
 	 * Update persistence info internal.
 	 *

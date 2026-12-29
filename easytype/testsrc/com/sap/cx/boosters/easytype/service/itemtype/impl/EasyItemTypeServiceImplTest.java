@@ -8,10 +8,12 @@ import com.sap.cx.boosters.easytype.items.data.ItemType;
 import com.sap.cx.boosters.easytype.persistence.EasySQLGenerator;
 import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
 import com.sap.cx.boosters.easytype.persistence.data.AttributeType;
+import com.sap.cx.boosters.easytype.persistence.data.DeploymentType;
 import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
 import com.sap.cx.boosters.easytype.persistence.data.PersistenceType;
 import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import com.sap.cx.boosters.easytype.service.itemtype.EasyIndexService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.bootstrap.ddl.HybrisDbScriptsExecutor;
 import de.hybris.bootstrap.ddl.jdbc.JdbcType;
@@ -24,6 +26,7 @@ import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.ddlutils.model.Column;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -75,6 +78,9 @@ public class EasyItemTypeServiceImplTest {
     @Mock
     private EasyPersistenceUtil easyPersistenceUtil;
 
+    @Mock
+    private EasyIndexService easyIndexService;
+
     @InjectMocks
     private EasyItemTypeServiceImpl service;
 
@@ -109,6 +115,10 @@ public class EasyItemTypeServiceImplTest {
         verify(newModel).setExtensionName("easytype");
         verify(modelService).save(newModel);
         verify(easyTypesRegistry).registerEasyType(ITEM_CODE);
+        // The platform must know the table of the new type before
+        final InOrder order = inOrder(easyTypePersistenceService, easyIndexService);
+        order.verify(easyTypePersistenceService).clearComposedType(ITEM_CODE);
+        order.verify(easyIndexService).createIndexes(itemType);
     }
 
     @Test
@@ -365,5 +375,42 @@ public class EasyItemTypeServiceImplTest {
 
         return attribute;
     }
-}
 
+    @Test
+    void createOrUpdate_typeOfOtherNode_shouldLearnTable() {
+        final ComposedTypeModel existing = mock(ComposedTypeModel.class);
+        when(existing.getExtensionName()).thenReturn("easytype");
+        when(typeService.getComposedTypeForCode(ITEM_CODE)).thenReturn(existing);
+        final ItemType itemType = typeWithDeployment();
+        when(easyTypePersistenceService.isTableKnown(ITEM_CODE)).thenReturn(false);
+
+        service.createOrUpdate(itemType);
+
+        final InOrder order = inOrder(easyTypePersistenceService, modelService, easyIndexService);
+        order.verify(easyTypePersistenceService).updatePersistenceInfo(ITEM_CODE, (short) 14001);
+        order.verify(modelService).refresh(existing);
+        order.verify(easyIndexService).createIndexes(itemType);
+    }
+
+    @Test
+    void createOrUpdate_knownType_shouldNotReadDeployment() {
+        final ComposedTypeModel existing = mock(ComposedTypeModel.class);
+        when(existing.getExtensionName()).thenReturn("easytype");
+        when(typeService.getComposedTypeForCode(ITEM_CODE)).thenReturn(existing);
+        when(easyTypePersistenceService.isTableKnown(ITEM_CODE)).thenReturn(true);
+
+        service.createOrUpdate(typeWithDeployment());
+
+        verify(easyTypePersistenceService, never()).updatePersistenceInfo(any(), any());
+    }
+
+    private static ItemType typeWithDeployment() {
+        final ItemType itemType = new ItemType();
+        itemType.setCode(ITEM_CODE);
+        final DeploymentType deployment = new DeploymentType();
+        deployment.setTable("items");
+        deployment.setTypecode(14001);
+        itemType.setDeployment(deployment);
+        return itemType;
+    }
+}
