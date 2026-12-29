@@ -26,6 +26,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.function.Executable
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 
@@ -90,7 +91,7 @@ class EasyIndexServiceImplTest {
                 beforeStatement.run()
                 execute(dataSource, read(invocation.getArgument(0)))
                 null
-            }).when(executor).executeDDl(any(Reader))
+            }).when(executor).executeDDl((Reader) any(Reader))
             executor
         }
     }
@@ -235,7 +236,7 @@ class EasyIndexServiceImplTest {
         def other = createService(new TestPersistenceUtil(dataSource))
         persistenceUtil.beforeStatement = { other.createIndexes(type(UNIQUE)) }
 
-        assertDoesNotThrow { service.createIndexes(type(UNIQUE)) }
+        assertDoesNotThrow({ service.createIndexes(type(UNIQUE)) } as Executable)
         assertTrue(find("keyIdx_25000").isUnique())
     }
 
@@ -276,8 +277,7 @@ class EasyIndexServiceImplTest {
             no attribute | {'name': 'i', 'keys': [{'attribute': 'unknown'}]}
             twice | {'name': 'i', 'keys': [{'attribute': 'code'}, {'attribute': 'code'}]}
             no name | {'keys': [{'attribute': 'code'}]}
-            no name or no keys | {'name': 'i'}
-            """, quoteCharacter = '#')
+            no name or no keys | {'name': 'i'}""", quoteCharacter = '#')
     @DisplayName("refuses a wrong definition before it creates another index")
     void mistakes(String message, String definition) {
         when(attribute("localized", "p_localized", null).getLocalized()).thenReturn(true)

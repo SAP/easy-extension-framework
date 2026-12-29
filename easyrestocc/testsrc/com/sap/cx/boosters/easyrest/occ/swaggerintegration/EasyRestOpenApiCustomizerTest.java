@@ -49,25 +49,26 @@ class EasyRestOpenApiCustomizerTest {
     @BeforeEach
     void setUp() {
         customizer = new EasyRestOpenApiCustomizer(easyRestService, easyRestServiceFilter);
-        when(easyRestServiceFilter.test(any())).thenReturn(true);
+        lenient().when(easyRestServiceFilter.test(any())).thenReturn(true);
     }
 
     // ── Null / empty paths ────────────────────────────────────────────────────
 
+    // The platform only runs a test class that has a test outside of the nested classes
+    @Test
+    @DisplayName("null paths on OpenAPI → Paths object is created")
+    void nullPaths_createsPathsObject() {
+        when(easyRestService.getAllEasyRests()).thenReturn(List.of());
+        final OpenAPI openApi = new OpenAPI(); // paths are null by default
+
+        customizer.customise(openApi);
+
+        assertNotNull(openApi.getPaths(), "Paths should be initialised even when null");
+    }
+
     @Nested
     @DisplayName("Paths initialisation")
     class PathsInitialisation {
-
-        @Test
-        @DisplayName("null paths on OpenAPI → Paths object is created")
-        void nullPaths_createsPathsObject() {
-            when(easyRestService.getAllEasyRests()).thenReturn(List.of());
-            final OpenAPI openApi = new OpenAPI(); // paths are null by default
-
-            customizer.customise(openApi);
-
-            assertNotNull(openApi.getPaths(), "Paths should be initialised even when null");
-        }
 
         @Test
         @DisplayName("empty service list → paths remain empty")

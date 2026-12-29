@@ -59,24 +59,25 @@ class DefaultBackofficeEasyExtensionTaskUtilTest {
     // isBackofficeContextAvailable
     // -----------------------------------------------------------------------
 
+    // The platform only runs a test class that has a test outside of the nested classes
+    @Test
+    @DisplayName("should return false when backoffice extension webroot is '<disabled>'")
+    void shouldReturnFalse_whenWebrootIsDisabledSentinel() {
+        // given
+        final ExtensionInfo backofficeExt = extensionDataWithName(BackofficeConstants.EXTENSIONNAME);
+        when(hacExtensionsFacade.getTenantSpecificExtensions()).thenReturn(List.of(backofficeExt));
+        when(hacExtensionsFacade.getWebrootForExtension(backofficeExt)).thenReturn("<disabled>");
+
+        // when
+        final boolean result = util.isBackofficeContextAvailable();
+
+        // then
+        assertFalse(result, "Backoffice context should be unavailable when webroot is '<disabled>'");
+    }
+
     @Nested
     @DisplayName("isBackofficeContextAvailable()")
     class IsBackofficeContextAvailable {
-
-        @Test
-        @DisplayName("should return false when backoffice extension webroot is '<disabled>'")
-        void shouldReturnFalse_whenWebrootIsDisabledSentinel() {
-            // given
-            final ExtensionInfo backofficeExt = extensionDataWithName(BackofficeConstants.EXTENSIONNAME);
-            when(hacExtensionsFacade.getTenantSpecificExtensions()).thenReturn(List.of(backofficeExt));
-            when(hacExtensionsFacade.getWebrootForExtension(backofficeExt)).thenReturn("<disabled>");
-
-            // when
-            final boolean result = util.isBackofficeContextAvailable();
-
-            // then
-            assertFalse(result, "Backoffice context should be unavailable when webroot is '<disabled>'");
-        }
 
         @Test
         @DisplayName("should return false when backoffice extension webroot is '<DISABLED>' (case-insensitive)")

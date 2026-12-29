@@ -80,7 +80,7 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
         doReturn("Init.groovy").when(model).getInit();
         final CatalogUnawareMediaModel iconMedia = mock(CatalogUnawareMediaModel.class);
         lenient().doReturn("testIconPath").when(iconMedia).getURL();
-        doReturn(iconMedia).when(model).getIcon();
+        lenient().doReturn(iconMedia).when(model).getIcon();
         doReturn("src/main/groovy").when(model).getGroovyMainPath();
         doReturn("src/test/groovy").when(model).getGroovyTestPath();
         doReturn(repository).when(model).getRepository();

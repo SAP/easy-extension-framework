@@ -39,7 +39,7 @@ class EasyTypeUtilsTest {
     @Test
     void loadClass_shouldDelegateToRegistry() {
         final String type = "MyCustomType";
-        final var customTypeClass = mock(Class.class);
+        final Class customTypeClass = String.class;
         final ClassLoader loader = Thread.currentThread().getContextClassLoader();
         when(easyTypesRegistry.loadClass(type, loader)).thenReturn(customTypeClass);
 
@@ -64,7 +64,7 @@ class EasyTypeUtilsTest {
     @Test
     void loadClass_withNullLoader_shouldForwardNullToRegistry() {
         final String type = "MyCustomType";
-        final var customTypeClass = mock(Class.class);
+        final Class customTypeClass = String.class;
         when(easyTypesRegistry.loadClass(type, null)).thenReturn(customTypeClass);
 
         Class<?> result = easyTypeUtils.loadClass(type, null);
@@ -91,7 +91,7 @@ class EasyTypeUtilsTest {
     @Test
     void setEasyTypesRegistry_shouldWireRegistryUsedByLoadClass() {
         final String type = "AnotherType";
-        final var customTypeClass = mock(Class.class);
+        final Class customTypeClass = String.class;
         final ClassLoader loader = ClassLoader.getSystemClassLoader();
         when(easyTypesRegistry.loadClass(type, loader)).thenReturn(customTypeClass);
 

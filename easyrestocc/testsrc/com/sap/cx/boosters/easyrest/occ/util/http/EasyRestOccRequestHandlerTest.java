@@ -10,6 +10,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -54,6 +55,14 @@ class EasyRestOccRequestHandlerTest {
     }
 
     // ── OCC context path ──────────────────────────────────────────────────────
+
+    // The platform only runs a test class that has a test outside of the nested classes
+    @Test
+    @DisplayName("getPath() should keep a path of several parts")
+    void getPath_severalParts() {
+        setUpRequest(OCC_WEB_ROOT, "/easy/myService/part", "/easy/myService/part");
+        assertEquals("easy/myService/part", handler.getPath());
+    }
 
     @Nested
     @DisplayName("OCC context path (uses pathInfo)")
