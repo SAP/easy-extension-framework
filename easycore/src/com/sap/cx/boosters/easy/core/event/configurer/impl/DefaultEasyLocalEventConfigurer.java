@@ -8,6 +8,7 @@ import de.hybris.platform.servicelayer.cluster.ClusterService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.INIT;
 import static com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.LOCAL;
 import static de.hybris.platform.servicelayer.util.ServicesUtil.validateParameterNotNull;
 
@@ -54,7 +55,7 @@ public class DefaultEasyLocalEventConfigurer implements EasyLocalEventConfigurer
             }
         } else {
             localEvent.setNodeId(String.valueOf(0));
-            localEvent.setNodeType(LOCAL);
+            localEvent.setNodeType(Boolean.TRUE.equals(localEvent.getGlobalEvent().getInit()) ? INIT : LOCAL);
         }
         localEvent.setCode(String.format(EasyCoreConstants.LOCAL_EVENT_CODE_FORMAT, localEvent.getGlobalEvent().getCode(), localEvent.getNodeId()));
     }

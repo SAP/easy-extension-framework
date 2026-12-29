@@ -104,6 +104,7 @@ public final class EasyCoreConstants extends GeneratedEasyCoreConstants {
     public static final String MIN_SUPPORTED_EASY_VERSION = "easy.min.supported.version";
     public static final String LOCAL_EVENT_CODE_FORMAT = "%s-%s";
     public static final String LOCAL = "local";
+    public static final String INIT = "init";
     public static final String GENERATED_SRC_PREFIX = "gen%s";
 
     private EasyCoreConstants() {
