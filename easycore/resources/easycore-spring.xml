@@ -403,12 +403,6 @@
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.common.EasyExtensionVersionUpdateTaskProcessor"
           parent="abstractEasyExtensionTaskProcessor">
         <property name="modelService" ref="modelService"/>
-        <property name="groovyTaskProcessors">
-            <list>
-                <ref bean="easyExtensionLoadBeansTaskProcessor"/>
-                <ref bean="easyExtensionInitScriptTaskProcessor"/>
-            </list>
-        </property>
     </bean>
 
     <bean id="easyExtensionCopyTaskProcessor"
@@ -650,6 +644,12 @@
         <property name="modelService" ref="modelService"/>
         <property name="easyExtensionTaskScheduler" ref="easyExtensionTaskScheduler"/>
         <property name="easyExtensionTaskProcessors" ref="easyExtensionTaskProcessors"/>
+        <property name="groovyTaskProcessors">
+            <list>
+                <ref bean="easyExtensionLoadBeansTaskProcessor"/>
+                <ref bean="easyExtensionInitScriptTaskProcessor"/>
+            </list>
+        </property>
         <property name="easyExtensionEventValidator" ref="easyExtensionEventValidator"/>
         <property name="easyRepositoryEventValidator" ref="easyRepositoryEventValidator"/>
     </bean>

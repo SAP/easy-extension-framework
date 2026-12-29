@@ -8,7 +8,6 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.extension.task.processor.EasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
-import com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.AbstractEasyExtensionGroovyTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
@@ -17,9 +16,7 @@ import org.apache.commons.collections4.MapUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Collections;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -34,11 +31,6 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
     private static final Logger LOG = LoggerFactory.getLogger(EasyExtensionVersionUpdateTaskProcessor.class);
 
     /**
-     * Groovy task processors whose script-engine caches must be evicted on uninstall.
-     */
-    private List<AbstractEasyExtensionGroovyTaskProcessor> groovyTaskProcessors = Collections.emptyList();
-
-    /**
      * The instance of {@link ModelService}
      */
     @Override
@@ -48,17 +40,10 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
         LOG.info("Executing version update task for easy extension '{}' and repository '{}'", extension.getId(),
                 repository.getCode());
         if (getEventType(task) == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
-            // Evict stale GroovyScriptEngine caches so the uninstalled extension's scripts
-            // are released from memory and do not interfere with a future reinstall.
-            groovyTaskProcessors.forEach(p -> p.evictCacheForExtension(extension.getId()));
             extension.setInstalled(false);
             getModelService().save(extension);
         } else {
             // Install/Upgrade extension scenario
-            // Evict caches from the previous slot before promoting to the new one.
-            // Without this, the next startup reinstall would reuse a GroovyScriptEngine
-            // pointing at the now-inactive (old) flip/flop directory.
-            groovyTaskProcessors.forEach(p -> p.evictCacheForExtension(extension.getId()));
             // Resolve the target (available) phase BEFORE mutating the revision map. Once the AVAILABLE revision
             // is copied into INSTALLED, getPhase() would see both revisions as equal and return the current
             // (old) phase instead of the flipped one, causing currentPhase to point at the wrong flip/flop folder.
@@ -98,10 +83,6 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
         if (MapUtils.isNotEmpty(extension.getRevision()) && extension.getRevision().containsKey(ExtensionVersionType.INSTALLED)) {
             extension.setLastInstalledRevision(extension.getRevision().get(ExtensionVersionType.INSTALLED));
         }
-    }
-
-    public void setGroovyTaskProcessors(final List<AbstractEasyExtensionGroovyTaskProcessor> groovyTaskProcessors) {
-        this.groovyTaskProcessors = groovyTaskProcessors != null ? groovyTaskProcessors : Collections.emptyList();
     }
 
 }
