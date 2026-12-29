@@ -71,6 +71,7 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
         } else {
             easyEvent.setRepositoryRevision(easyEvent.getExtension().getRevision().get(ExtensionVersionType.AVAILABLE));
             easyEvent.setExtensionVersion(easyEvent.getExtension().getVersion().get(ExtensionVersionType.AVAILABLE));
+            easyEvent.setInstalledPhase(easyEvent.getExtension().getCurrentPhase());
         }
     }
 

@@ -113,7 +113,7 @@ public abstract class AbstractEasyExtensionTaskProcessor implements EasyExtensio
         } else if (eventType == EasyEventTypeEnum.REINSTALL_EXTENSION || eventType == EasyEventTypeEnum.INSTALL_EXTENSION) {
             // Non-startup install/reinstall: new content is in the inactive (available) slot
             final EasyExtensionModel extension = getExtension(task);
-            final String availableDir = getEasyHelper().getAvailableVersionDirectory(extension);
+            final String availableDir = getEasyHelper().getAvailableVersionDirectory(task.getLocalEvent().getGlobalEvent());
             // Surface the stale-slot warning (SLF4J-only in DefaultEasyCoreHelper) to the event log
             // so operators watching the event UI can see that a prior install may have failed mid-way.
             if (extension.getCurrentPhase() == null && new File(availableDir).exists()) {
