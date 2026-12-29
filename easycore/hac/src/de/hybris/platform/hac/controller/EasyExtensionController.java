@@ -48,7 +48,7 @@ public class EasyExtensionController {
         EasyExtension extension = easyExtensionService.getExtensionByRepositoryCodeAndExtensionId(code, id);
         if (null == extension) {
             LOG.debug("Extension [{}:{}]: not found", code, id);
-            ResponseEntity.notFound().build();
+            return ResponseEntity.notFound().build();
         }
         LOG.debug("Retrieved details for extension [{}:{}]: {}", code, id, extension);
         return ResponseEntity.ok(extension);

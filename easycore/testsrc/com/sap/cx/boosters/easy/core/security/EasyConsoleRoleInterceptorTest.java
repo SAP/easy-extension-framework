@@ -18,6 +18,7 @@ import org.springframework.web.method.HandlerMethod;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @UnitTest
@@ -45,6 +46,9 @@ class EasyConsoleRoleInterceptorTest {
 
         assertEquals(allowed, call(new EasyController(), method));
         assertEquals(allowed ? 200 : 403, response.getStatus());
+        // An error page of the console would answer a POST with another status
+        assertNull(response.getErrorMessage());
+        assertEquals(allowed, response.getContentAsString().isEmpty());
     }
 
     @Test
