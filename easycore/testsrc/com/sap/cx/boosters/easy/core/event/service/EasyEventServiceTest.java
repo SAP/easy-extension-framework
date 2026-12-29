@@ -222,6 +222,7 @@ class EasyEventServiceTest {
     @DisplayName("createEvent(extension, <type>) throws ItemLockedForProcessingException when extension event is RUNNING")
     void createEventExtensionRunningEventExists(final EasyEventTypeEnum eventType) {
         final EasyExtensionModel extension = mock(EasyExtensionModel.class);
+        lenient().doReturn(true).when(extension).getInstalled();
         final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn(repository).when(extension).getRepository();
 
@@ -268,6 +269,7 @@ class EasyEventServiceTest {
     void createEventForExtension(final EasyEventTypeEnum eventType) {
         final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         final EasyExtensionModel extension = mock(EasyExtensionModel.class);
+        lenient().doReturn(true).when(extension).getInstalled();
         doReturn(repository).when(extension).getRepository();
 
         // Neither repository nor extension has running events
@@ -290,6 +292,17 @@ class EasyEventServiceTest {
         verify(newEvent, times(1)).setType(eventType);
         verify(easyEventConfigurer, times(1)).configure(newEvent);
         verify(modelService, times(1)).save(newEvent);
+    }
+
+    @Test
+    @DisplayName("createEvent refuses to uninstall an extension that is not installed")
+    void createUninstallEventNotInstalled() {
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
+        doReturn(false).when(extension).getInstalled();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> easyEventService.createEvent(extension, EasyEventTypeEnum.UNINSTALL_EXTENSION));
+        verify(modelService, never()).create(EasyEventModel.class);
     }
 
     // =========================================================================

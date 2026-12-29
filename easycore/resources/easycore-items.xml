@@ -382,6 +382,10 @@
                     <description>The version of extension on what this event was triggered.</description>
                     <persistence type="property"/>
                 </attribute>
+                <attribute qualifier="installedPhase" type="java.lang.String">
+                    <description>The phase in which the extension was installed when this event was triggered. The extension loses its phase when it is uninstalled.</description>
+                    <persistence type="property"/>
+                </attribute>
                 <attribute qualifier="masterNodeType" type="java.lang.String">
                     <description>The node type for cluster node where event was triggered.</description>
                     <persistence type="property"/>

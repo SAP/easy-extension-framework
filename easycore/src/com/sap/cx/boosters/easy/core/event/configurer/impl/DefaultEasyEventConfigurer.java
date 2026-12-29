@@ -10,6 +10,7 @@ import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.Date;
 
@@ -64,6 +65,9 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
         if (easyEvent.getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION || easyEvent.getType() == EasyEventTypeEnum.REINSTALL_EXTENSION) {
             easyEvent.setRepositoryRevision(easyEvent.getExtension().getRevision().get(ExtensionVersionType.INSTALLED));
             easyEvent.setExtensionVersion(easyEvent.getExtension().getVersion().get(ExtensionVersionType.INSTALLED));
+            // In legacy mode there is no phase, and the revision is the name of the directory
+            easyEvent.setInstalledPhase(StringUtils.defaultIfEmpty(easyEvent.getExtension().getCurrentPhase(),
+                    easyEvent.getExtension().getRevision().get(ExtensionVersionType.INSTALLED)));
         } else {
             easyEvent.setRepositoryRevision(easyEvent.getExtension().getRevision().get(ExtensionVersionType.AVAILABLE));
             easyEvent.setExtensionVersion(easyEvent.getExtension().getVersion().get(ExtensionVersionType.AVAILABLE));
