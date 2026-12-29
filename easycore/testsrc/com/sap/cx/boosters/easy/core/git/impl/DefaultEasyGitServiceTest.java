@@ -96,6 +96,53 @@ class DefaultEasyGitServiceTest {
     }
 
     @Test
+    void branchCanBeChangedAndChangedBack() throws Exception {
+        try (Git git = Git.open(remote.toFile())) {
+            git.checkout().setCreateBranch(true).setName("next").call();
+            commit(git, "next");
+            git.checkout().setName("main").call();
+            commit(git, "second");
+        }
+
+        when(repository.getBranch()).thenReturn("next");
+        assertEquals(GIT_STATUS.DONE, service.pullRepo(repository));
+        assertEquals("next", Files.readString(checkout.resolve(FILE)));
+
+        when(repository.getBranch()).thenReturn("main");
+        assertEquals(GIT_STATUS.DONE, service.pullRepo(repository));
+        assertEquals("second", Files.readString(checkout.resolve(FILE)));
+        assertEquals(headOfRemote(), service.getCommitId("shop"));
+    }
+
+    @Test
+    void branchReplacesARelease() throws Exception {
+        try (Git git = Git.open(remote.toFile())) {
+            git.tag().setName("v1").setAnnotated(false).call();
+            commit(git, "second");
+        }
+        assertEquals(GIT_STATUS.DONE, service.pullRelease(remote.toUri().toString(), "v1", "shop", null, null));
+        assertEquals("first", Files.readString(checkout.resolve(FILE)));
+
+        assertEquals(GIT_STATUS.DONE, service.pullRepo(repository));
+        assertEquals("second", Files.readString(checkout.resolve(FILE)));
+    }
+
+    @Test
+    void newAddressIsUsedAlsoWhenTheOldOneIsGone() throws Exception {
+        FileUtils.deleteDirectory(remote.toFile());
+        remote = directory.resolve("moved");
+        newRemote("moved");
+        try (Git git = Git.open(remote.toFile())) {
+            git.branchRename().setNewName("next").call();
+        }
+        when(repository.getUrl()).thenReturn(remote.toUri().toString());
+        when(repository.getBranch()).thenReturn("next");
+
+        assertEquals(GIT_STATUS.DONE, service.pullRepo(repository));
+        assertEquals("moved", Files.readString(checkout.resolve(FILE)));
+    }
+
+    @Test
     void missingBranchIsReported() throws Exception {
         try (Git git = Git.open(remote.toFile())) {
             git.branchRename().setNewName("renamed").call();

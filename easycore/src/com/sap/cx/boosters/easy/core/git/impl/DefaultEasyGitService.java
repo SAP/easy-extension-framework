@@ -25,7 +25,6 @@ import org.eclipse.jgit.lib.Ref;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 import org.eclipse.jgit.transport.CredentialsProvider;
-import org.eclipse.jgit.transport.FetchResult;
 import org.eclipse.jgit.transport.RefSpec;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
@@ -83,7 +82,7 @@ public class DefaultEasyGitService implements EasyGitService {
         final String destFolder = getDestFolder(repoLocation);
 
         try {
-            final Git git = getRepo(repoURL, myRepoBranch, destFolder, authentication);
+            final Git git = findRepo(repoURL, destFolder);
             // If no git
             if (git == null) {
                 final var directory = new File(destFolder);
@@ -96,13 +95,8 @@ public class DefaultEasyGitService implements EasyGitService {
             } else {
                 // Wrap in try-with-resources to guarantee the Git resource is closed after use
                 try (git) {
-                    // Not a pull: the checkout has no own changes, and a merge fails if the history of the branch is new
-                    final String remoteBranch = Constants.R_REMOTES + REMOTE + "/" + myRepoBranch;
-                    final FetchResult result = git.fetch().setCredentialsProvider(authentication).setRemote(REMOTE)
-                            .setRefSpecs(new RefSpec("+" + Constants.R_HEADS + myRepoBranch + ":" + remoteBranch)).call();
-                    git.reset().setMode(ResetCommand.ResetType.HARD).setRef(remoteBranch).call();
-                    LOG.info("Repository in {} is now at {}, updated refs: {}", destFolder, getObjectId(git.getRepository()),
-                            result.getTrackingRefUpdates().size());
+                    switchTo(git, myRepoBranch, authentication);
+                    LOG.info("Repository in {} is now at {}", destFolder, getObjectId(git.getRepository()));
                 }
             }
         } catch (final InvalidRemoteException ire) {
@@ -151,28 +145,54 @@ public class DefaultEasyGitService implements EasyGitService {
      */
     @Override
     public Git getRepo(final String repoURL, final String branch, final String destFolder, final CredentialsProvider authentication) throws EasyCoreException {
+        final Git git = findRepo(repoURL, destFolder);
+        try {
+            if (git != null && !Strings.CI.equals(branch, git.getRepository().getBranch())) {
+                switchTo(git, branch, authentication);
+            }
+            return git;
+        } catch (IOException | GitAPIException exception) {
+            throw new EasyCoreException("Exception while retrieving the repository.", exception);
+        }
+    }
+
+    /**
+     * Opens the checkout in a directory, or returns null if there is none for this URL.
+     */
+    private Git findRepo(final String repoURL, final String destFolder) throws EasyCoreException {
         final var directory = Paths.get(destFolder).toFile();
         if (!directory.exists()) {
             return null;
         }
         try (final var git = open(directory)) {
-            if (null == git.getRepository().getBranch()) {
-                return null;
-            }
-            if (!Strings.CI.equals(branch, git.getRepository().getBranch())) {
-                git.fetch().setRemote(REMOTE).setCredentialsProvider(authentication).call();
-                git.checkout().setName(branch).setCreateBranch(true).setUpstreamMode(CreateBranchCommand.SetupUpstreamMode.TRACK).setStartPoint(String.format("%s/%s", REMOTE, branch)).call();
-            }
-            //Check URI
-            if (doesRemoteURIMatch(repoURL, git.remoteList().call(), destFolder)) {
+            if (null != git.getRepository().getBranch() && doesRemoteURIMatch(repoURL, git.remoteList().call(), destFolder)) {
                 return git;
             }
-        } catch (RepositoryNotFoundException exception) {            LOG.info("No existing checked out repository available. Cloning repository...");
+            return null;
+        } catch (RepositoryNotFoundException exception) {
+            LOG.info("No existing checked out repository available. Cloning repository...");
             return null;
         } catch (IOException | GitAPIException exception) {
             throw new EasyCoreException("Exception while retrieving the repository.", exception);
         }
-        return null;
+    }
+
+    /**
+     * Brings the checkout to the state of a branch of the remote repository. This is not a pull: the checkout has no own
+     * changes, and a merge fails if the history of the branch is new.
+     */
+    private void switchTo(final Git git, final String branch, final CredentialsProvider authentication) throws IOException, GitAPIException {
+        final String remoteBranch = Constants.R_REMOTES + REMOTE + "/" + branch;
+        git.fetch().setCredentialsProvider(authentication).setRemote(REMOTE)
+                .setRefSpecs(new RefSpec("+" + Constants.R_HEADS + branch + ":" + remoteBranch)).call();
+        git.reset().setMode(ResetCommand.ResetType.HARD).call();
+        if (!branch.equals(git.getRepository().getBranch())) {
+            // The branch exists already if the repository used it before
+            final boolean isNew = git.getRepository().findRef(Constants.R_HEADS + branch) == null;
+            git.checkout().setName(branch).setCreateBranch(isNew)
+                    .setUpstreamMode(CreateBranchCommand.SetupUpstreamMode.TRACK).setStartPoint(remoteBranch).call();
+        }
+        git.reset().setMode(ResetCommand.ResetType.HARD).setRef(remoteBranch).call();
     }
 
     @Override
