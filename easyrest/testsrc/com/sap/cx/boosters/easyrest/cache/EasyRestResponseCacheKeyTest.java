@@ -12,11 +12,13 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests for {@link EasyRestResponseCacheKey}.
@@ -36,31 +38,66 @@ class EasyRestResponseCacheKeyTest {
 
     // ── getKey() / toString() ────────────────────────────────────────────────
 
-    static Stream<Arguments> getKeyCases() {
-        final EasyRestContext ctxWithParams = contextWithService("myService");
-        ctxWithParams.setParameters(Map.of("foo", "bar"));
+    @Test
+    void getKey_withoutContext_isAFixedText() {
+        assertEquals("null-context", new EasyRestResponseCacheKey(null, "user").getKey());
+    }
 
+    @Test
+    void getKey_sameRequest_isTheSameKeyAndShowsOnlyTheService() {
+        final String key = key(contextWithService("service"));
+
+        assertEquals(key, key(contextWithService("service")));
+        assertTrue(key.matches("service#[0-9a-f]{64}"), key);
+    }
+
+    @Test
+    void getKey_otherUser_isAnotherKey() {
+        final EasyRestContext ctx = contextWithService("service");
+
+        assertNotEquals(new EasyRestResponseCacheKey(ctx, "first").getKey(), new EasyRestResponseCacheKey(ctx, "second").getKey());
+    }
+
+    static Stream<Arguments> differences() {
         return Stream.of(
-                // null context → literal sentinel
-                Arguments.of("null context",                        null,              "null-context"),
-                // context with null easyRest and no parameters → empty string
-                Arguments.of("empty context (no easyRest, no params)", new EasyRestContext(), ""),
-                // context with service name, no parameters → "name#"
-                Arguments.of("service name only",                   contextWithService("service"), "service#"),
-                // context with service name and one parameter → "name#key:value#"
-                Arguments.of("service name + parameter",            ctxWithParams,    "myService#foo:bar#")
-        );
+                difference("path", ctx -> ctx.setPath("orders/1"), ctx -> ctx.setPath("orders/2")),
+                difference("path parameters", ctx -> ctx.setPathParameters(Map.of("id", "1")), ctx -> ctx.setPathParameters(Map.of("id", "2"))),
+                difference("first value", ctx -> ctx.setParameters(Map.of("a", "1")), ctx -> ctx.setParameters(Map.of("a", "2"))),
+                difference("second value", ctx -> ctx.setParametersValues(Map.of("a", new String[]{"1", "2"})), ctx -> ctx.setParametersValues(Map.of("a", new String[]{"1", "3"}))),
+                difference("separators in a value", ctx -> ctx.setParameters(Map.of("a", "1#b:2")), ctx -> ctx.setParameters(Map.of("a", "1", "b", "2"))),
+                difference("body", ctx -> ctx.setBody(Map.of("a", 1)), ctx -> ctx.setBody(Map.of("a", 2))),
+                difference("separators in the body", ctx -> ctx.setBody(new TreeMap<>(Map.of("a", "1, b=2"))), ctx -> ctx.setBody(new TreeMap<>(Map.of("a", "1", "b", "2")))),
+                difference("language", ctx -> ctx.setRequestHeaders(Map.of("Accept-Language", "de")), ctx -> ctx.setRequestHeaders(Map.of("Accept-Language", "en"))),
+                difference("credentials", ctx -> ctx.setRequestHeaders(Map.of("Authorization", "a")), ctx -> ctx.setRequestHeaders(Map.of("Authorization", "b"))));
+    }
+
+    private static Arguments difference(final String label, final Consumer<EasyRestContext> first, final Consumer<EasyRestContext> second) {
+        return Arguments.of(label, first, second);
     }
 
     @ParameterizedTest(name = "[{index}] {0}")
-    @MethodSource("getKeyCases")
-    void getKey_returnsExpectedString(final String label,
-            final EasyRestContext ctx,
-            final String expectedKey) {
-        final EasyRestResponseCacheKey key = new EasyRestResponseCacheKey(ctx);
-        final String result = key.getKey();
-        assertNotNull(result, label + ": key must not be null");
-        assertEquals(expectedKey, result, label);
+    @MethodSource("differences")
+    void getKey_otherRequest_isAnotherKey(final String label, final Consumer<EasyRestContext> first, final Consumer<EasyRestContext> second) {
+        final EasyRestContext firstContext = contextWithService("service");
+        first.accept(firstContext);
+        final EasyRestContext secondContext = contextWithService("service");
+        second.accept(secondContext);
+
+        assertNotEquals(key(firstContext), key(secondContext), label);
+    }
+
+    @Test
+    void getKey_headersThatDoNotMatter_areIgnored() {
+        final EasyRestContext first = contextWithService("service");
+        first.setRequestHeaders(Map.of("User-Agent", "a", "ACCEPT", "application/json"));
+        final EasyRestContext second = contextWithService("service");
+        second.setRequestHeaders(Map.of("User-Agent", "b", "accept", "application/json"));
+
+        assertEquals(key(first), key(second));
+    }
+
+    private static String key(final EasyRestContext ctx) {
+        return new EasyRestResponseCacheKey(ctx, "user").getKey();
     }
 
     // ── equals() ─────────────────────────────────────────────────────────────
@@ -93,8 +130,8 @@ class EasyRestResponseCacheKeyTest {
             final EasyRestContext ctx1,
             final EasyRestContext ctx2,
             final boolean expectedEqual) {
-        final EasyRestResponseCacheKey key1 = new EasyRestResponseCacheKey(ctx1);
-        final EasyRestResponseCacheKey key2 = new EasyRestResponseCacheKey(ctx2);
+        final EasyRestResponseCacheKey key1 = new EasyRestResponseCacheKey(ctx1, "user");
+        final EasyRestResponseCacheKey key2 = new EasyRestResponseCacheKey(ctx2, "user");
         if (expectedEqual) {
             assertEquals(key1, key2, label);
         } else {
@@ -114,8 +151,8 @@ class EasyRestResponseCacheKeyTest {
         ctx2.setPath("same");
 
         assertEquals(
-                new EasyRestResponseCacheKey(ctx1).hashCode(),
-                new EasyRestResponseCacheKey(ctx2).hashCode()
+                new EasyRestResponseCacheKey(ctx1, "user").hashCode(),
+                new EasyRestResponseCacheKey(ctx2, "user").hashCode()
         );
     }
 }

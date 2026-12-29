@@ -195,6 +195,8 @@ You can activate Cross-Site Request Forgery protection from Easy REST service co
 === "Server caching"
     Set a time-to-live (TTL) in seconds. Set TTL to `-1` to disable server caching.
 
+    An answer is stored for the user, the method, the path, all parameters, the body and the request headers `Accept`, `Accept-Language` and `Authorization`. If the answer of your service depends on something else, for example on the session or on another header, do not use server caching. Answers with a stream, answers to uploads and errors are not stored.
+
 ## Export to ImpEx
 
 With a simple click from the Backoffice, you can export the Easy REST services definition:

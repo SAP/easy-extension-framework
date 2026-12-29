@@ -75,6 +75,7 @@ class EasyRestServiceUnitTest {
         return Stream.of(
                 Arguments.of("null (no content to validate)", null,                              true),
                 Arguments.of("well-formed XML",               "<root><child>text</child></root>", true),
+                Arguments.of("document type",                 "<!DOCTYPE root [<!ENTITY a \"b\">]><root>&a;</root>", false),
                 Arguments.of("malformed XML",                 "<root><unclosed>",                false),
                 Arguments.of("empty string",                  "",                                false)
         );
@@ -105,6 +106,7 @@ class EasyRestServiceUnitTest {
 
         assertNotNull(response, "Response must not be null");
         assertEquals(500, response.getResponseCode(), "Should return 500 when bean not found");
+        assertEquals("Internal server error", response.getBody(), "The reason is only in the log");
     }
 
     // ── getAllEasyRests ──────────────────────────────────────────────────────
