@@ -16,6 +16,8 @@
     <security:http pattern="/**" entry-point-ref="noAuthEntryPoint" use-expressions="true">
         <security:intercept-url pattern="/**" access="permitAll()"/>
         <security:csrf disabled="true"/>
+        <!-- Refuses services that name allowed groups but no authentication method -->
+        <security:custom-filter ref="easyRestAuthorizationFilter" after="FILTER_SECURITY_INTERCEPTOR"/>
     </security:http>
 
 </beans>
