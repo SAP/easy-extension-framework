@@ -1,6 +1,10 @@
+# The administration console lets only members of its own groups sign in. This one gives the least: a look at the memory.
 INSERT_UPDATE Usergroup;uid[unique=true]
-                       ;hac_console_easy_admin
-                       ;hac_console_easy_viewer
+                       ;hac_monitoring_memory_limited
+
+INSERT_UPDATE Usergroup;uid[unique=true];groups(uid)[mode=append]
+                       ;hac_console_easy_admin;hac_monitoring_memory_limited
+                       ;hac_console_easy_viewer;hac_monitoring_memory_limited
 
 INSERT_UPDATE Employee;UID[unique=true];groups(uid)[mode=append]
                        ;hac_easy_manager;"hac_console_easy_admin"
