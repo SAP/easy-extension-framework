@@ -144,6 +144,7 @@ public class TestSetupUtils {
             LOG.info("Data are already loaded");
         }
         createTestUserAndOAuthClient();
+        EasyRestTestServices.register();
     }
 
     public static void startServer() {

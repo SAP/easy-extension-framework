@@ -55,6 +55,9 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
     @Resource
     private EasyLoginService easyLoginService;
 
+    /** The answer does not tell the caller why a token was refused */
+    private static final String AUTHENTICATION_REQUIRED = "Authentication required";
+
     public static final String USERNAME = UUID.randomUUID().toString();
     public static final String PASSWORD = UUID.randomUUID().toString();
     public static final String CLIENT_ID = UUID.randomUUID().toString();
@@ -95,10 +98,10 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                         http("/testGet2"),
                         new Object[0],
                         startsWith("Service not found"), 404),
-                Arguments.of("should be secured",
-                        http("/testGet"),
-                        new Object[0],
-                        equalTo("Should be secured"), 400),
+                Arguments.of("valid GET without TLS",
+                        http("/testGet?firstname={firstname}"),
+                        new Object[]{"Yannick"},
+                        equalTo("hello Yannick"), 200),
                 Arguments.of("invalid HTTP method",
                         http("/testPostJSON"),
                         new Object[0],
@@ -366,7 +369,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         when()
                 .get(https("/testJwtAuth"))
                 .then()
-                .body(equalTo("JWT token is required."))
+                .body(equalTo(AUTHENTICATION_REQUIRED))
                 .statusCode(401);
 
         final String jwtToken = authenticateWithJwt();
@@ -386,7 +389,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         when()
                 .get(https("/testJwtAuth"))
                 .then()
-                .body(equalTo("JWT token is required."))
+                .body(equalTo(AUTHENTICATION_REQUIRED))
                 .statusCode(401);
 
         final String originalExpiry = configurationService.getConfiguration().getString("easycore.jwt.token.expiry");
@@ -397,6 +400,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         assertNotNull(jwtToken);
 
         await()
+                .pollInSameThread()
                 .atMost(10, TimeUnit.SECONDS)
                 .pollInterval(1, TimeUnit.SECONDS)
                 .untilAsserted(() -> given()
@@ -404,7 +408,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                         .when()
                         .get(https("/testJwtAuth?firstname={firstname}"), "Yannick")
                         .then()
-                        .body(equalTo("Token expired"))
+                        .body(equalTo(AUTHENTICATION_REQUIRED))
                         .statusCode(401));
     }
 
@@ -413,6 +417,13 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
         final String jwtToken = authenticateWithJwt();
         assertNotNull(jwtToken);
 
+        given()
+                .header("Authorization", "Bearer " + jwtToken)
+                .when()
+                .get(https("/testJwtAuth?firstname={firstname}"), "Yannick")
+                .then()
+                .statusCode(200);
+
         easyLoginService.addJwtToBlacklist(jwtToken);
 
         given()
@@ -420,7 +431,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .when()
                 .get(https("/testJwtAuth?firstname={firstname}"), "Yannick")
                 .then()
-                .body(equalTo("Invalid token"))
+                .body(equalTo(AUTHENTICATION_REQUIRED))
                 .statusCode(401);
     }
 
@@ -455,6 +466,7 @@ public class EasyRestServiceTest extends ServicelayerJUnit5BaseTest {
                 .body().asString();
 
         await()
+                .pollInSameThread()
                 .atMost(6, TimeUnit.SECONDS)
                 .pollInterval(1, TimeUnit.SECONDS)
                 .untilAsserted(() -> when()
