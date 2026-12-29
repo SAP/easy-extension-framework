@@ -12,15 +12,9 @@ Easy comes to the rescue with its primary goal of boosting development productiv
 The same approach can be applied to deploy changes on SAP Commerce Cloud, enabling the deployment of an Easy extension in a matter of minutes.
 Imagine the freedom and agility of being able to swiftly deploy small changes to your production environment on SAP Commerce Cloud.
 
-## Private Preview
-
-At this stage, this project is still in Private Preview for Early Adopters so we can collect internal feedback and mature the solution. The project is not released Open Source yet. DO NOT SHARE THIS LINK EXTERNALLY.
-
-This repository is only available to SAP employees who have linked their github.com personal account with their SAP identity and joined the SAP organizations on GitHub. See https://wiki.one.int.sap/wiki/display/ospodocs/Self-Service+for+Joining+an+SAP+GitHub+Organization.
-
 ## Documentation
 
-The official public documentation of Easy can be found here: https://sap.github.io/easy-extension-framework/.
+The public documentation of Easy Extension Framework can be found at: https://sap.github.io/easy-extension-framework/.
 
 ## Getting started
 
