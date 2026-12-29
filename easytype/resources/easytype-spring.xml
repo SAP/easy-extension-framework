@@ -29,7 +29,9 @@
 
     <alias name="easyEnumServiceImpl" alias="easyEnumService"/>
     <bean id="easyEnumServiceImpl" class="com.sap.cx.boosters.easytype.service.enumeration.impl.EasyEnumServiceImpl"
-          parent="abstractEasyTypeService"/>
+          parent="abstractEasyTypeService">
+        <property name="sessionService" ref="sessionService"/>
+    </bean>
 
     <alias name="easyCollectionServiceImpl" alias="easyCollectionService"/>
     <bean id="easyCollectionServiceImpl"
