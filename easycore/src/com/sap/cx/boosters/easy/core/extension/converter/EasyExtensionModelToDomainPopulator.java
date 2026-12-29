@@ -17,16 +17,11 @@ import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
-import groovy.lang.Writable;
-import groovy.text.SimpleTemplateEngine;
-import groovy.text.Template;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
-import java.io.StringWriter;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -111,32 +106,12 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
     }
 
     private void populateConfigurationSchema(final EasyExtensionModel source, final EasyExtension prototype) {
-        String configurationSchema = source.getConfigurationSchema();
-        if (StringUtils.isNotEmpty(configurationSchema)) {
+        if (StringUtils.isNotEmpty(source.getConfigurationSchema())) {
             try {
-                configurationSchema = configurationSchema.replace("\"${", "${").replace("}\"", "}");
-
-                final Map<String, Object> binding = easyConfigurationSchemaService.getVariables();
-                final Template template = new SimpleTemplateEngine().createTemplate(configurationSchema);
-                final Writable writable = template.make(binding);
-
-                // Convert Writable to String
-                final StringWriter stringWriter = new StringWriter();
-                writable.writeTo(stringWriter);
-                configurationSchema = stringWriter.toString();
-            } catch (groovy.lang.MissingPropertyException exception) {
-                LOG.error("Missing property '{}'", source.getId(), exception);
-                //We should not throw an error to be able to recover
-            } catch (ClassNotFoundException | IOException exception) {
-                LOG.error("Cannot convert '{}'", source.getId(), exception);
-                //We should not throw an error to be able to recover
-            }
-
-            final ObjectMapper mapper = new ObjectMapper();
-            try {
-                prototype.withConfigurationSchema(mapper.readValue(configurationSchema, Map.class));
-            } catch (final JsonProcessingException exception) {
-                LOG.error("Couldn't convert install configuration json into Map '{}'", source.getId(), exception);
+                prototype.withConfigurationSchema(easyConfigurationSchemaService.getResolvedSchema(source));
+            } catch (final Exception exception) {
+                // A mistake in one extension must not break the list of all extensions
+                LOG.error("Couldn't prepare the configuration schema of extension '{}'", source.getId(), exception);
             }
         }
     }

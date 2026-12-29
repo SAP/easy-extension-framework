@@ -4,6 +4,10 @@
 
 package com.sap.cx.boosters.easy.core.extension.converter;
 
+import java.util.List;
+import org.apache.commons.configuration2.BaseConfiguration;
+import de.hybris.platform.servicelayer.config.ConfigurationService;
+import com.sap.cx.boosters.easy.core.configuration.service.EasyConfigurationSchemaService;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
@@ -28,8 +32,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -44,6 +50,9 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
     @Mock
     private EasyEventService easyEventService;
 
+    @Mock
+    private EasyConfigurationSchemaService easyConfigurationSchemaService;
+
     // built manually so we can call the setter for easyEventService
     private Populator<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainPopulator;
 
@@ -53,6 +62,10 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
     void setUp() {
         final EasyExtensionModelToDomainPopulator populator = new EasyExtensionModelToDomainPopulator();
         populator.setEasyEventService(easyEventService);
+        populator.setEasyConfigurationSchemaService(easyConfigurationSchemaService);
+        final ConfigurationService configurationService = mock(ConfigurationService.class);
+        doReturn(new BaseConfiguration()).when(configurationService).getConfiguration();
+        populator.setConfigurationService(configurationService);
         easyExtensionModelToDomainPopulator = populator;
 
         model = mock(EasyExtensionModel.class);
@@ -65,7 +78,7 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
         doReturn("Test Extension Description").when(model).getDescription();
         doReturn("Init.groovy").when(model).getInit();
         final CatalogUnawareMediaModel iconMedia = mock(CatalogUnawareMediaModel.class);
-        doReturn("testIconPath").when(iconMedia).getURL();
+        lenient().doReturn("testIconPath").when(iconMedia).getURL();
         doReturn(iconMedia).when(model).getIcon();
         doReturn("src/main/groovy").when(model).getGroovyMainPath();
         doReturn("src/test/groovy").when(model).getGroovyTestPath();
@@ -151,6 +164,36 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
         easyExtensionModelToDomainPopulator.populate(model, extension);
 
         assertEquals(EasyCoreConstants.DEFAULT_EXTENSION_ICON, extension.getThumbnail(), "thumbnail must fall back to default icon");
+    }
+
+    // =========================================================================
+    // Configuration schema
+    // =========================================================================
+
+    @Test
+    @DisplayName("populate() sets the schema with the values of the placeholders")
+    void populate_setsResolvedSchema() throws Exception {
+        final Map<String, Object> schema = Map.of("enum", List.of("electronics"));
+        doReturn("{}").when(model).getConfigurationSchema();
+        doReturn(schema).when(easyConfigurationSchemaService).getResolvedSchema(model);
+
+        final EasyExtension extension = EasyExtension.instance();
+        easyExtensionModelToDomainPopulator.populate(model, extension);
+
+        assertEquals(schema, extension.getConfigurationSchema());
+    }
+
+    @Test
+    @DisplayName("populate() goes on if the schema cannot be prepared, so the list of extensions still works")
+    void populate_continuesWithBrokenSchema() throws Exception {
+        doReturn("{}").when(model).getConfigurationSchema();
+        doThrow(new IllegalStateException("broken")).when(easyConfigurationSchemaService).getResolvedSchema(model);
+
+        final EasyExtension extension = EasyExtension.instance();
+        assertDoesNotThrow(() -> easyExtensionModelToDomainPopulator.populate(model, extension));
+
+        assertEquals("testExtension", extension.getId());
+        assertNull(extension.getConfigurationSchema());
     }
 
     // =========================================================================

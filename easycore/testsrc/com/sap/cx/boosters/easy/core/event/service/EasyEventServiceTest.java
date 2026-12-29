@@ -1,5 +1,6 @@
 package com.sap.cx.boosters.easy.core.event.service;
 
+import com.sap.cx.boosters.easy.core.configuration.service.EasyConfigurationSchemaService;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.configurer.EasyEventConfigurer;
@@ -22,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -39,6 +41,9 @@ class EasyEventServiceTest {
 
     @Mock
     private EasyEventConfigurer easyEventConfigurer;
+
+    @Mock
+    private EasyConfigurationSchemaService easyConfigurationSchemaService;
 
     // =========================================================================
     // getLatestEventForExtension
@@ -302,6 +307,42 @@ class EasyEventServiceTest {
 
         assertThrows(IllegalArgumentException.class,
                 () -> easyEventService.createEvent(extension, EasyEventTypeEnum.UNINSTALL_EXTENSION));
+        verify(modelService, never()).create(EasyEventModel.class);
+    }
+
+    // =========================================================================
+    // createEvent — check of the install configuration
+    // =========================================================================
+
+    private EasyExtensionModel extensionWithSite(final String site) throws Exception {
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
+        doReturn("{\"properties\":{\"site\":{\"enum\":[\"${websiteUids}\"]}}}").when(extension).getConfigurationSchema();
+        doReturn("{\"site\":\"" + site + "\"}").when(extension).getConfiguration();
+        doReturn(Map.of("properties", Map.of("site", Map.of("enum", List.of("electronics", "apparel")))))
+                .when(easyConfigurationSchemaService).getResolvedSchema(extension);
+        return extension;
+    }
+
+    @Test
+    @DisplayName("createEvent accepts a value that the wizard offered from a provider")
+    void createInstallEventAcceptsProviderValue() throws Exception {
+        final EasyExtensionModel extension = extensionWithSite("electronics");
+        doReturn(mock(EasyRepositoryModel.class)).when(extension).getRepository();
+        doReturn(mock(EasyEventModel.class)).when(modelService).create(EasyEventModel.class);
+
+        assertNotNull(easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION));
+    }
+
+    @Test
+    @DisplayName("createEvent refuses another value and says why")
+    void createInstallEventRefusesOtherValue() throws Exception {
+        final EasyExtensionModel extension = extensionWithSite("other");
+
+        final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION));
+
+        assertTrue(exception.getMessage().contains("site"), exception.getMessage());
+        assertTrue(exception.getMessage().contains("electronics"), exception.getMessage());
         verify(modelService, never()).create(EasyEventModel.class);
     }
 
