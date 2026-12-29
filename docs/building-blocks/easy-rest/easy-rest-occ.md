@@ -36,7 +36,7 @@ Below is an example of an Easy REST OCC Service controller written in Groovy :
     ```groovy
     import com.sap.cx.boosters.easyrest.controller.EasyRestServiceController
     
-    import javax.annotation.Resource
+    import jakarta.annotation.Resource
     
     import HelloWorldService
     
@@ -49,7 +49,7 @@ Below is an example of an Easy REST OCC Service controller written in Groovy :
         Map execute(Map ctx) {
             def response = [:]
             response.'responseCode' = 200
-            response.'body' = groovy.json.JsonOutput.toJson([message: helloWorldService.sayHello(ctx.parameters.firstname)])
+            response.'body' = [message: helloWorldService.sayHello(ctx.parameters.firstname)]
             return response
         }
     
@@ -75,7 +75,7 @@ Easy REST OCC Service Beans are registered as an [Easy Core Beans](../easy-core/
 Easy REST OCC Service are configured the same way as for [standard Easy REST Services](index.md#easy-rest-service-definition)
 with the `Type` attribute equal to `EASY_REST_OCC`.
 
-Additionally, the `Path` should match against the `*/easy/*` pattern to be recognized as an Easy REST OCC endpoint.
+Additionally, the `Path` should match against the `*/easy/*` pattern to be recognized as an Easy REST OCC endpoint. The path must contain at least one path segment after `/easy/` (e.g. `/easy/details`); a path ending with just `/easy` will not be matched.
 
 ![backoffice-easy-rest-occ.png](../../assets/images/backoffice-easy-rest-occ.png)
 
@@ -140,7 +140,7 @@ The Groovy class below relies on the following components :
       import de.hybris.platform.commercewebservicescommons.dto.order.CartWsDTO
       import de.hybris.platform.webservicescommons.mapping.DataMapper
     
-    import javax.annotation.Resource
+    import jakarta.annotation.Resource
     
     class EasyGetCartController implements EasyRestServiceController {
     
@@ -158,7 +158,7 @@ The Groovy class below relies on the following components :
                   cartData.description = "Description from EasyRest OCC service"
                   def fields = ctx.parameters.fields
                   def cartDTO = dataMapper.map(cartData, CartWsDTO.class, fields)
-                  response.'body' = groovy.json.JsonOutput.toJson(cartDTO)
+                  response.'body' = cartDTO
           
                   return response
               }
@@ -169,13 +169,13 @@ The Groovy class below relies on the following components :
 ### Easy Cart Service Definition
 
 The following ImpEx is used to configure the Easy REST OCC Cart Service. Notice how the service path is
-defined (`{baseSiteId}/users/{userId}/carts/{cartId}/easy`) to support required path parameters and use the `easy` suffix to
-specify it is an Easy REST OCC service.
+defined (`{baseSiteId}/users/{userId}/carts/{cartId}/easy/details`) to support required path parameters and use the `easy/<segment>` pattern
+to specify it is an Easy REST OCC service.
 
 ??? example "01-easyrest.impex"
     ```
         INSERT_UPDATE EasyRest  ;name[unique=true];easyRestGroup(name);path[unique=true];method(code);authenticationMethod(code);format(code);contentType(code);springBean;swaggerSummary;swaggerDescription;swaggerParameters[allownull=true];swaggerRequestBody[allownull=true];swaggerResponses[allownull=true];csrf;type(code)
-        ; easyGetCart ;helloworld;{baseSiteId}/users/{userId}/carts/{cartId}/easy;GET;NONE;NONE;JSON;easyGetCartController;;;"[
+        ; easyGetCart ;helloworld;{baseSiteId}/users/{userId}/carts/{cartId}/easy/details;GET;NONE;NONE;JSON;easyGetCartController;;;"[
         {
           ""in"": ""path"",
           ""name"": ""baseSiteId"",

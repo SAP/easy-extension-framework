@@ -23,7 +23,7 @@ All EasyCronJobs use the same default type which is `EasyCronJobModel`. The `Eas
 }
 ```
 
-So unlike standard CronJob feature, you do not extend `CronJobModel` for your configuration requirements. You only need to provide your required cronjob configuration as a JSON object to `EasyCronJobModel.configuration`. Please note that the `EasyCronJobModel.configuration` only allows valid JSON objects (not JSON array) or empty value.
+So unlike standard CronJob feature, you do not extend `CronJobModel` for your configuration requirements. You only need to provide your required cronjob configuration as a non-empty JSON object to `EasyCronJobModel.configuration`. Please note that the `EasyCronJobModel.configuration` requires a valid, non-empty JSON object (not a JSON array).
 
 
 ### 1. Create a Groovy class which extends EasyJobPerformable
@@ -36,8 +36,9 @@ package com.sap.cx.boosters.easycronjobsample.cronjob
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
+import jakarta.annotation.Resource
 import com.sap.cx.boosters.easy.core.cronjob.EasyJobPerformable
-import com.sap.cx.boosters.easy.core.model.`EasyCronJobModel`
+import com.sap.cx.boosters.easy.core.model.EasyCronJobModel
 
 import de.hybris.platform.cronjob.enums.CronJobResult
 import de.hybris.platform.cronjob.enums.CronJobStatus
@@ -48,11 +49,11 @@ class SampleEasyCronJobPerformable extends EasyJobPerformable {
 
     private static final Logger LOG = LoggerFactory.getLogger('samplecronjob')
 	
-	@Resources
+	@Resource
 	UserService userService
 	
 	@Override
-	PerformResult performInternal(`EasyCronJobModel` cronJob, Map configuration) {
+	PerformResult performInternal(EasyCronJobModel cronJob, Map configuration) {
 		LOG.info("myTextParameter: ${configuration.myTextParameter}")
 		LOG.info("myNumberParameter: ${configuration.myNumberParameter}")
 		LOG.info("myBooleanParameter: ${configuration.myBooleanParameter}")
@@ -100,10 +101,10 @@ In your Easy extension, define `EasyCronJobPerformable` in `EasyBeans.groovy` fi
 		}
 	}
 	
-    logger.info "[${extension.id}] registering Spring beans for core context"}
+    logger.info "[${extension.id}] registered Spring beans for core context"
 ```
 
-The `EasyBeanPerformable` bean should be defined only as a . That is why we are checking the application name because Core Context has no name.
+The `EasyJobPerformable` bean should be defined only as a core bean, inside `easyCoreBeans`.
 
 ### 3. Create your EasyCronJob items using Easy ImpEx
 Create a ServiceLayer item for your `EasyCronJobPerformable` and a CronJob item for your EasyCronJob. You can create these items within your Easy extension using Easy ImpEx.
