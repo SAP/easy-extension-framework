@@ -16,18 +16,21 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.configuration2.Configuration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -65,6 +68,11 @@ class DefaultEasyInstallerTest {
     private ModelService modelService;
 
     @Mock
+    private ClusterService clusterService;
+
+    private boolean initializing;
+
+    @Mock
     private EasyRepositoryModel repositoryModel;
 
     @Mock
@@ -78,7 +86,13 @@ class DefaultEasyInstallerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        installer = new DefaultEasyInstaller();
+        installer = new DefaultEasyInstaller() {
+            @Override
+            protected boolean isInitializing() {
+                return initializing;
+            }
+        };
+        installer.setMasterNodeGroup("integration");
         MockitoAnnotations.openMocks(this).close();
         when(eventModel.getCode()).thenReturn(EVENT_CODE);
         when(repositoryModel.getCode()).thenReturn(REPO_CODE);
@@ -183,6 +197,33 @@ class DefaultEasyInstallerTest {
     }
 
     // ── reinstall ─────────────────────────────────────────────────────────
+
+    @Test
+    void install_sync_onOtherNodeOfCluster_isRefusedBeforeAnythingIsSaved() throws EasyCoreException {
+        when(clusterService.isClusteringEnabled()).thenReturn(true);
+        when(clusterService.getClusterGroups()).thenReturn(Set.of("worker"));
+
+        final String message = assertThrows(EasyCoreException.class,
+                () -> installer.install(REPO_CODE, EXTENSION_ID, Map.of("key", "value"), false)).getMessage();
+
+        assertTrue(message.contains("not in the master node group 'integration'"), message);
+        verifyNoInteractions(easyEventService, easyEventProcessor);
+        verify(easyExtensionService, never()).saveExtensionConfiguration(any(), any());
+    }
+
+    @ParameterizedTest(name = "cluster {0}, group {1}, initializing {2}, async {3}")
+    @CsvSource({"true, integration, false, false", "true, worker, true, false", "true, worker, false, true", "false, worker, false, false"})
+    void install_isAllowed(boolean cluster, String group, boolean initialization, boolean async) throws EasyCoreException {
+        when(clusterService.isClusteringEnabled()).thenReturn(cluster);
+        when(clusterService.getClusterGroups()).thenReturn(Set.of("other", group));
+        initializing = initialization;
+        when(easyEventService.createEvent(extensionModel, EasyEventTypeEnum.INSTALL_EXTENSION)).thenReturn(eventModel);
+
+        assertEquals(EVENT_CODE, installer.install(REPO_CODE, EXTENSION_ID, null, async));
+
+        verify(easyEventProcessor, times(async ? 1 : 0)).process(eventModel);
+        verify(easyEventProcessor, times(async ? 0 : 1)).processSynchronously(eventModel);
+    }
 
     @Test
     void reinstall_async_submitsReinstallEventAndReturnsCode() {

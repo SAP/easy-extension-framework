@@ -16,6 +16,8 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import de.hybris.platform.core.Initialization;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.collections4.MapUtils;
@@ -57,6 +59,10 @@ public class DefaultEasyInstaller implements EasyInstaller {
     private ConfigurationService configurationService;
 
     private ModelService modelService;
+
+    private ClusterService clusterService;
+
+    private String masterNodeGroup;
 
     @Override
     public String updateRepository(final String code) {
@@ -107,6 +113,9 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     @Override
     public String install(final String repositoryCode, final String extensionId, final Map<String, Object> configuration, final boolean async) throws EasyCoreException {
+        if (!async) {
+            assertSynchronousInstallationAllowed(extensionId);
+        }
 
         final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
         LOG.debug("extension {} - installed? {} - configuration {}", extension.getId(), extension.getInstalled(), configuration);
@@ -186,6 +195,20 @@ public class DefaultEasyInstaller implements EasyInstaller {
      * @param extension the extension model (already fetched by the caller)
      * @throws EasyCoreException if the extension is system-locked
      */
+    private void assertSynchronousInstallationAllowed(final String extensionId) throws EasyCoreException {
+        // Only the master node copies the files. Another node would load the old ones, because it runs first in a synchronous call.
+        // During an initialization there may be no other node.
+        if (clusterService.isClusteringEnabled() && !clusterService.getClusterGroups().contains(masterNodeGroup) && !isInitializing()) {
+            throw new EasyCoreException(String.format(
+                    "Easy extension '%s' can't be installed synchronously on this node, because the node is not in the master node group '%s'. Install it asynchronously, or on a node of this group.",
+                    extensionId, masterNodeGroup));
+        }
+    }
+
+    protected boolean isInitializing() {
+        return Initialization.isCurrentTenantInitializing();
+    }
+
     private void assertNotSystemLocked(final EasyExtensionModel extension) throws EasyCoreException {
         if (null != extension && extension.getRepository() instanceof EasySystemGitRepositoryModel
                 && configurationService.getConfiguration().getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true)) {
@@ -212,6 +235,14 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
+    }
+
+    public void setClusterService(final ClusterService clusterService) {
+        this.clusterService = clusterService;
+    }
+
+    public void setMasterNodeGroup(final String masterNodeGroup) {
+        this.masterNodeGroup = masterNodeGroup;
     }
 
     public void setModelService(final ModelService modelService) {
