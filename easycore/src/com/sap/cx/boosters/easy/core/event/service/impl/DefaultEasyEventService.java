@@ -15,6 +15,7 @@ import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.core.locking.ItemLockedForProcessingException;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
@@ -137,6 +138,11 @@ public class DefaultEasyEventService implements EasyEventService {
         validateParameterNotNull(type, "event type can not be null");
         if (type == EasyEventTypeEnum.INSTALL_EXTENSION) {
             this.validateConfiguration(extension);
+        }
+        // Checked only here: while the event runs, the first node that is done sets the flag for all nodes
+        if (type == EasyEventTypeEnum.UNINSTALL_EXTENSION && !BooleanUtils.isTrue(extension.getInstalled())
+                && !(extension.getRepository() instanceof EasyLocalRepositoryModel)) {
+            throw new IllegalArgumentException("Extension '" + extension.getId() + "' is not installed.");
         }
         return this.createEvent(extension.getRepository(), extension, type, false);
     }

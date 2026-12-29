@@ -26,13 +26,14 @@ public class EasyExtensionHashValidator extends EasyExtensionPrerequisitesValida
             final EasyExtensionModel extension = easyEvent.getExtension();
             if (extension.getRepository() instanceof EasyLocalRepositoryModel) {
                 LOG.debug("Hash validation is not required for local repository");
-            } else validateHashForExtension(extension);
+            } else validateHashForExtension(easyEvent);
             LOG.debug("Validated easy extension installation prerequisites for event '{}'", easyEvent.getCode());
         }
     }
 
-    private void validateHashForExtension(final EasyExtensionModel extension) {
-        final String extensionDirectoryPath = easyCoreHelper.getInstallationDirectory(extension);
+    private void validateHashForExtension(final EasyEventModel easyEvent) {
+        final EasyExtensionModel extension = easyEvent.getExtension();
+        final String extensionDirectoryPath = easyCoreHelper.getInstallationDirectory(easyEvent);
         if (!Path.of(extensionDirectoryPath).toFile().exists()) {
             throw new ValidationException("Easy extension '" + extension.getId() + "' is not found. Cannot proceed with action!");
         }
