@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easytype.extension.tasks.processors.impl;
 
+import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
@@ -52,12 +53,12 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
                 getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Processed easy type(s) for easy extension '%s' of repository '%s'. Skipping ...", extension.getId(), repository.getCode()));
 
             } catch (Exception exception) {
-                getEasyLogger().logError(task.getLocalEvent(), task.getType(), exception);
-                LOG.error("Error occurred while creating/updating easy types for easy extension {}",
-                        extension.getName(), exception);
                 LOG.error("Error occurred while creating/updating easy types for easy extension {}.", extension.getName());
+                // The task must fail, it is logged there
+                throw new EasyExtensionTaskProcessingException(exception.getMessage(), exception);
+            } finally {
+                typesystemCacheRegion.clearCache();
             }
-            typesystemCacheRegion.clearCache();
 
         } else {
              LOG.info("No easy type configured for easy extension '{}' and repository '{}'. Skipping..", extension.getId(), repository.getCode());
