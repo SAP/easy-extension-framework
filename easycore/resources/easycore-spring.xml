@@ -344,6 +344,9 @@
         <property name="easyEventProcessor" ref="easyEventProcessor"/>
         <property name="configurationService" ref="configurationService"/>
         <property name="modelService" ref="modelService"/>
+        <property name="clusterService" ref="clusterService"/>
+        <property name="masterNodeGroup"
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
     </bean>
 
     <alias name="filePropertiesLoaderImpl" alias="easyFilePropertiesLoader"/>
