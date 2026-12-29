@@ -134,12 +134,6 @@ public class EasyExtensionLoadBeansTaskProcessor extends AbstractEasyExtensionGr
         // Synchronize on the shared class loader: addClasspath and parseClass both mutate its
         // internal URL list, and concurrent installs would race on that shared mutable state.
         synchronized (groovyClassLoader) {
-            // On reinstall the old flip/flop slot path is still registered; leaving it active
-            // means the class loader may resolve helper imports from the stale compiled classes
-            // in the old slot rather than the new slot. Remove sibling slot entries first.
-            if (groovyClassLoader instanceof EasyGroovyClassLoader easyGcl) {
-                easyGcl.removeStaleClasspaths(extensionPath);
-            }
             groovyClassLoader.addClasspath(extensionPath);
 
             if (LOG.isDebugEnabled()) {

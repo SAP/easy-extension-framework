@@ -2,6 +2,7 @@ package com.sap.cx.boosters.easy.core.registry.impl;
 
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import groovy.lang.GroovyClassLoader;
+import org.apache.commons.lang3.StringUtils;
 import org.codehaus.groovy.control.BytecodeProcessor;
 import org.codehaus.groovy.control.CompilerConfiguration;
 
@@ -10,24 +11,31 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLStreamHandler;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.CodeSource;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 // https://stackoverflow.com/questions/38866473/can-a-class-declared-in-groovy-script-be-accessed-in-javassist
 
 public class EasyGroovyClassLoader extends GroovyClassLoader {
 
-    private final Map<String,byte[]> byteCodeStore = new HashMap<>();
+    private final Map<String,byte[]> byteCodeStore = new ConcurrentHashMap<>();
 
-    // Tracks the canonical classpath directories added via addClasspath/addURL.
-    // Used by removeStaleClasspaths to identify which URLs belong to a given extension
-    // so we can close and recreate when swapping flip/flop slots.
-    private final Set<String> registeredClasspaths = new LinkedHashSet<>();
+    // All directories that were ever added. A URLClassLoader can't remove a URL, so they stay in its list.
+    private final Set<Path> classpaths = ConcurrentHashMap.newKeySet();
+
+    // Those of them that belong to a version that is not used any more, see getResource
+    private final Set<Path> inactiveClasspaths = ConcurrentHashMap.newKeySet();
 
     private class ByteCodeStorer implements BytecodeProcessor {
 
@@ -46,62 +54,97 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
 
     @Override
     public void addClasspath(final String path) {
-        registeredClasspaths.add(new File(path).getAbsolutePath());
+        this.activate(new File(path).toPath());
         super.addClasspath(path);
     }
 
     @Override
     public void addURL(final URL url) {
-        if (url != null && "file".equals(url.getProtocol())) {
-            registeredClasspaths.add(new File(url.getPath()).getAbsolutePath());
+        final Path path = toPath(url);
+        if (path != null) {
+            this.activate(path);
         }
         super.addURL(url);
     }
 
-    /**
-     * Removes from the tracked classpath registry all entries whose path contains the given
-     * extension ID as a path segment, and clears the bytecode store and compiled class cache.
-     * Called on uninstall to prevent stale bytecode accumulating across install/uninstall cycles.
-     *
-     * @param extensionId the extension whose classpath entries should be removed
-     */
-    public void removeClasspathsForExtension(final String extensionId) {
-        final String segment = File.separator + extensionId + File.separator;
-        final boolean removed = registeredClasspaths.removeIf(registered -> registered.contains(segment));
-        if (removed) {
-            byteCodeStore.clear();
-            clearCache();
-        }
+    private void activate(final Path path) {
+        final Path classpath = path.toAbsolutePath().normalize();
+        classpaths.add(classpath);
+        inactiveClasspaths.remove(classpath);
     }
 
     /**
-     * Removes from the tracked classpath registry all entries whose canonical path shares the
-     * same parent directory as {@code newPath} (i.e. the sibling flip/flop slot), then calls
-     * {@link GroovyClassLoader#clearCache()} so that any compiled classes loaded from those
-     * stale paths are discarded before the new path is added.
+     * Forgets the compiled classes of an extension, so that they are compiled again from the directory that is added
+     * next. The classes of other extensions are kept: their beans and models use them, and a class that is loaded
+     * twice is not the same class.
+     * <p>
+     * The directories of the extension become inactive until they are added again.
      *
-     * <p>Note: {@link java.net.URLClassLoader} provides no public API to remove URLs from its
-     * internal list; the URLs remain registered. However, after {@code clearCache()} the class
-     * loader will re-resolve imports from files on disk rather than returning a cached class,
-     * so it will compile from {@code newPath} rather than the stale sibling.
-     *
-     * @param newPath the classpath directory that is about to be added
+     * @param extensionId the extension, which is also a segment of the paths of its directories
      */
-    public void removeStaleClasspaths(final String newPath) {
-        final File newFile = new File(newPath).getAbsoluteFile();
-        final File parent = newFile.getParentFile();
-        if (parent == null) {
+    public synchronized void removeClasspathsForExtension(final String extensionId) {
+        final Path segment = Path.of(extensionId);
+        final Set<Path> directories = classpaths.stream()
+                .filter(classpath -> StreamSupport.stream(classpath.spliterator(), false).anyMatch(segment::equals))
+                .collect(Collectors.toSet());
+        if (directories.isEmpty()) {
             return;
         }
-        final boolean removed = registeredClasspaths.removeIf(registered -> {
-            final File registeredFile = new File(registered).getAbsoluteFile();
-            return parent.equals(registeredFile.getParentFile())
-                    && !newFile.equals(registeredFile);
-        });
-        if (removed) {
-            // Discard all compiled classes so the classloader re-resolves from the new path
-            // rather than returning a cached class compiled from the stale slot.
-            clearCache();
+        inactiveClasspaths.addAll(directories);
+        for (final Class<?> clazz : getLoadedClasses()) {
+            if (isLoadedFrom(clazz, directories)) {
+                removeClassCacheEntry(clazz.getName());
+                byteCodeStore.remove(toResourceName(clazz.getName()));
+            }
+        }
+        // Only the scripts, such as EasyBeans.groovy. They are parsed once for each installation.
+        sourceCache.clear();
+    }
+
+    private boolean isLoadedFrom(final Class<?> clazz, final Set<Path> directories) {
+        final CodeSource codeSource = clazz.getProtectionDomain().getCodeSource();
+        final Path location = codeSource == null ? null : toPath(codeSource.getLocation());
+        if (location != null && directories.stream().anyMatch(location::startsWith)) {
+            return true;
+        }
+        // A class that was compiled together with the script of another extension has the location of that script
+        final String source = StringUtils.substringBefore(clazz.getName(), "$").replace('.', '/') + ".groovy";
+        return directories.stream().anyMatch(directory -> Files.exists(directory.resolve(source)));
+    }
+
+    private static Path toPath(final URL url) {
+        if (url == null || !"file".equals(url.getProtocol())) {
+            return null;
+        }
+        try {
+            return Path.of(url.toURI()).toAbsolutePath().normalize();
+        } catch (final URISyntaxException | IllegalArgumentException exception) {
+            return new File(url.getPath()).toPath().toAbsolutePath().normalize();
+        }
+    }
+
+    private boolean isInactive(final URL url) {
+        if (inactiveClasspaths.isEmpty()) {
+            return false;
+        }
+        final Path path = toPath(url);
+        return path != null && inactiveClasspaths.stream().anyMatch(path::startsWith);
+    }
+
+    /**
+     * Finds a resource, and prefers active directories. The old directory of an updated extension comes first in the
+     * list of the URLs. It is still used for what no active directory has, because the old version stays in use if the
+     * update fails.
+     */
+    private URL findPreferredResource(final String name) {
+        final URL first = super.getResource(name);
+        if (!isInactive(first)) {
+            return first;
+        }
+        try {
+            return Collections.list(super.getResources(name)).stream().filter(url -> !isInactive(url)).findFirst().orElse(first);
+        } catch (final IOException exception) {
+            throw new EasySystemException(exception.getMessage(), exception);
         }
     }
 
@@ -156,7 +199,7 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
     @Override
     public URL getResource(final String name) {
 
-        final var url = super.getResource(name);
+        final var url = this.findPreferredResource(name);
 
         if (url == null) {
 
