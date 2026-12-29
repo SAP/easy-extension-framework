@@ -48,7 +48,7 @@ Below is the data model of Easy Rest service.
 | Method                | HTTP Method such as GET/POST/PUT/PATCH/DELETE                                                                                                                                                                                                                                                                |
 | Request format        | Services can accept requests in different formats such as JSON(application/json), XML (application/xml), FORM (application/x-www-form-urlencoded) of the request. Note that format only affects operations with a request body, such as POST, PUT and PATCH. It is ignored for bodiless operations like GET. |
 | Response content-type | Services can return response in different formats such as TEXT (text/plain), JSON (application/json), JSON (application/xml), HTML (text/html)                                                                                                                                                               |
-| Permission scope      | NONE (default), OAuth, Basic Auth                                                                                                                                                                                                                                                                            |
+| Permission scope      | NONE (default), OAuth, Basic Auth, JWT                                                                                                                                                                                                                                                                            |
 | Type                  | The Easy REST service endpoint type. The default is `EASY_REST`. Additional endpoint types can be provided by additional extensions (e.g. `EASY_REST_OCC` for [Easy REST OCC Service](easy-rest-occ.md)).                                                                                                   |
 
 ## Spring Controller Contract
@@ -106,9 +106,15 @@ The framework validates requests based on the service configuration and checks f
 | Error | HTTP Response Code |
 |---|---|
 | Invalid data format | 400 Bad Request |
-| Invalid HTTP method | 400 Bad Request |
+| Invalid HTTP method | 404 Not Found |
+| Not authenticated | 401 Unauthorized |
 | Permission denied | 403 Forbidden |
 | Service not found | 404 Not Found |
+| Exception in the controller | 500 Internal Server Error |
+
+The answer for an exception has the fixed text `Internal server error`. The message of the exception and its stack trace are in the log only. If the caller needs a reason, catch the exception in your controller and return a text for it.
+
+An XML body must not have a document type (`<!DOCTYPE`). It is answered with the status 400.
 
 You can also return your own applicative error by setting `responseCode` to a non-2xx value in the response map returned by the controller.
 
@@ -173,11 +179,29 @@ On SAP Commerce Cloud, you can configure the whitelisting of the endpoint where 
     ```
 
 === "JWT"
-    JSON Web Token authentication.
+    JSON Web Token authentication. A token is only accepted while its user may sign in: not with **Login disabled**, and not after the deactivation date.
 
     ```
     Scope: JWT
     ```
+
+### Allowed groups
+
+A service group can name the user groups that may call its services (`allowedAuthorities`). Users in none of these groups get the status 403.
+
+The groups need a user, so each service in such a service group needs an authentication method. A service with the method `NONE` in it is closed: all calls get the status 403.
+
+### CORS
+
+A browser asks for permission before it calls a service from a page of another site. Set the allowed sites for all services with the properties `corsfilter.easyrest.*`, or for one service group with its name in lower case:
+
+```properties
+corsfilter.easyrest-<service group>.allowedOrigins=https://shop.example.com
+corsfilter.easyrest-<service group>.allowedMethods=GET POST
+corsfilter.easyrest-<service group>.allowedHeaders=origin content-type accept authorization
+```
+
+The properties of the group replace those for all services, also for the first question of the browser (`OPTIONS`).
 
 ### CSRF
 

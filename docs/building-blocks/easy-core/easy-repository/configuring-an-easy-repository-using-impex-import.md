@@ -40,6 +40,10 @@ Easy Repositories can be configured by importing an ImpEx script having the requ
 | **Git Branch** | Yes      | Git repository branch, which will be cloned        |
 | **Login**      | No       | Git repository credential, login field             |
 | **Secret**     | No       | Git repository credential, secret field            |
+| **Location**   | No       | Directory of the checked out files, below the directory of all repositories. Without a value, it is made from the code |
+
+!!! warning
+    Each repository needs a location of its own. The framework replaces this directory on an update and removes it together with the repository. A location outside of the directory of the repositories, such as `/../other`, is refused.
 
 The following ImpEx header can be used to setup an Easy Git Repository.
 ```sql

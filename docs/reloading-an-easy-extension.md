@@ -4,7 +4,10 @@ The term ***Reload*** refers to re-applying the runtime configuration of an alre
 
 ## What Reload Does
 
-Unlike a full installation, a reload does not copy extension code, execute ImpEx scripts, update type system definitions, or modify Backoffice configuration. It only re-applies the parts of the extension that can safely be refreshed at runtime: properties, Spring beans, and the init script. This makes a reload significantly faster than a full reinstall and safe to trigger on a running system.
+Unlike a full installation, a reload does not copy extension files and does not execute ImpEx scripts. It reads the files of the *installed* version again, from `HYBRIS_DATA_DIR`, and applies the properties, the types, the Spring beans, the init script and the Backoffice configuration in them. It is faster than a full reinstall.
+
+!!! note
+    A reload never brings a new version. If the repository has a newer version of the extension, the reload still uses the installed one. To get the new version, update the repository and install the extension.
 
 *Table 1 — Task comparison between a full installation and a reload.*
 
@@ -12,14 +15,14 @@ Unlike a full installation, a reload does not copy extension code, execute ImpEx
 |---|:---:|:---:|
 | Copy Extension | ✔ | — |
 | Load Properties | ✔ | ✔ |
-| Load Type Models | ✔ | — |
-| Load Easy Types | ✔ | — |
+| Load Type Models | ✔ | ✔ |
+| Load Easy Types | ✔ | ✔ |
 | Load Beans | ✔ | ✔ |
 | ImpEx Import | ✔ | — |
 | Load Init Script | ✔ | ✔ |
 | Synchronize with Blob Storage | ✔ | ✔ |
 | Version Update | ✔ | — |
-| Update Backoffice Configuration | ✔ | — |
+| Update Backoffice Configuration | ✔ | ✔ |
 
 The diagram below illustrates the sequence of tasks executed during a reload. When Azure Blob Media Storage is the active media strategy, the framework first pulls the latest extension files from Blob Storage before proceeding with the runtime refresh steps.
 
@@ -31,17 +34,21 @@ flowchart LR
     SYNC_GW -- No --> PROPS
     SYNC --> PROPS[Load\nProperties]
 
-    PROPS --> BEANS[Load\nBeans]
+    PROPS --> TYPES[Load Type Models\nand Easy Types]
+    TYPES --> BEANS[Load\nBeans]
     BEANS --> INIT[Load\nInit Script]
-    INIT --> END(( ))
+    INIT --> BACKOFFICE[Update Backoffice\nConfiguration]
+    BACKOFFICE --> END(( ))
 
     style START fill:#000,color:#000,stroke:#000
     style END fill:#000,color:#000,stroke:#000,stroke-width:4px
     style SYNC_GW fill:#fff,stroke:#000
     style SYNC fill:#ddeeff,stroke:#336699
     style PROPS fill:#ddeeff,stroke:#336699
+    style TYPES fill:#ddeeff,stroke:#336699
     style BEANS fill:#ddeeff,stroke:#336699
     style INIT fill:#ddeeff,stroke:#336699
+    style BACKOFFICE fill:#ddeeff,stroke:#336699
 ```
 <p align="center"><u>Figure 1 — Reload process flow.</u></p>
 
@@ -83,7 +90,7 @@ The table below summarises how a startup reload differs from a manual reload tri
 | **Scope** | All installed easy extensions, in dependency order | Single selected extension |
 | **Timing** | Once per server start; skipped if already executed in this JVM lifetime | On demand at any time |
 | **Cluster** | Each node reloads independently on its own startup | Targeted at the node that processes the HAC request |
-| **Tasks executed** | Load Properties → Load Beans → Load Init Script (+ Blob sync if configured) | Load Properties → Load Beans → Load Init Script (+ Blob sync if configured) |
+| **Tasks executed** | The tasks in Figure 1. For Backoffice, only the labels are loaded: the configuration is still stored | The tasks in Figure 1 |
 
 ## Reloading an Extension from HAC
 

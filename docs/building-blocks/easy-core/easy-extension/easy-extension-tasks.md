@@ -13,7 +13,7 @@ The Copy Task copies an Easy Extension from the checked out repository directory
 The Load Properties task loads the properties defined in the `easy.properties` into SAP Commerce Cloud properties configurations. This ensures to update the history of the property value updated by a property defined in the `easy.properties` resource bundle. The processor `EasyExtensionLoadPropertiesTaskProcessor` is responsible for performing the execution for the Load Properties Task.
 
 ### Unload Properties
-The Unload Properties task restores the historical value of the properties defined in `easy.properties`. The processor `EasyExtensionUnloadPropertiesTaskProcessor` is responsible for performing the execution for Unload Properties Task.
+The Unload Properties task restores the value that each property in `easy.properties` had before the first installation of the extension, also if the extension was installed again or updated since then. A property that did not exist before is removed. A property that somebody else changed after the installation keeps its value. The processor `EasyExtensionUnloadPropertiesTaskProcessor` is responsible for performing the execution for Unload Properties Task.
 
 ### Load Type Models
 The Load Type Models task loads the model classes defined for the [Easy Types](../../easy-type/index.md) in an Easy Extension. The processor `EasyExtensionLoadModelClassesTaskProcessor` is responsible for performing the execution for Load Type Models Task.
