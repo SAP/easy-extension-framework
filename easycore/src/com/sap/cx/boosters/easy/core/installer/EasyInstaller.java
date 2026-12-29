@@ -62,13 +62,14 @@ public interface EasyInstaller {
     String install(String repositoryCode, String extensionId, Map<String, Object> configuration) throws EasyCoreException;
 
     /**
-     * Installs an easy extension.
+     * Installs an easy extension. In a cluster, a synchronous installation is only possible on a node of the master node group.
+     * On another node it is done asynchronously, except during an initialization.
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
      * @param configuration    the configuration for installation
      * @param async          execute asynchronously
-     * @return the event id
+     * @return the event id, the installation can still be running
      * @throws EasyCoreException the easy core exception
      */
     String install(String repositoryCode, String extensionId, Map<String, Object> configuration, boolean async) throws EasyCoreException;

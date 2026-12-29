@@ -16,6 +16,8 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import de.hybris.platform.core.Initialization;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.collections4.MapUtils;
@@ -57,6 +59,10 @@ public class DefaultEasyInstaller implements EasyInstaller {
     private ConfigurationService configurationService;
 
     private ModelService modelService;
+
+    private ClusterService clusterService;
+
+    private String masterNodeGroup;
 
     @Override
     public String updateRepository(final String code) {
@@ -117,7 +123,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
         final EasyEventModel easyEvent = easyEventService.createEvent(extension, EasyEventTypeEnum.INSTALL_EXTENSION);
 
         LOG.debug("Submitting install extension request for repository '{}' and extension '{}'...", repositoryCode, extensionId);
-        if (async) {
+        final boolean startOnMasterNode = !async && isMasterNodeNeeded();
+        if (startOnMasterNode) {
+            LOG.warn("Easy extension '{}' is installed asynchronously, because this node is not in the master node group '{}'. Please track with event '{}'", extensionId, masterNodeGroup, easyEvent.getCode());
+        }
+        if (async || startOnMasterNode) {
             easyEventProcessor.process(easyEvent);
             LOG.debug("Submitted install extension request for repository '{}' and extension '{}'. Please track with event '{}'", repositoryCode, extensionId, easyEvent.getCode());
         } else {
@@ -180,6 +190,18 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     /**
+     * Only the master node copies the files. Another node would load the old ones, because it runs first in a synchronous call.
+     * During an initialization there may be no other node.
+     */
+    private boolean isMasterNodeNeeded() {
+        return clusterService.isClusteringEnabled() && !clusterService.getClusterGroups().contains(masterNodeGroup) && !isInitializing();
+    }
+
+    protected boolean isInitializing() {
+        return Initialization.isCurrentTenantInitializing();
+    }
+
+    /**
      * Prevents uninstalling an extension that belongs to a system repository ({@link EasySystemGitRepositoryModel}) while
      * system item locking is enabled. Install/reinstall/version-update remain allowed.
      *
@@ -212,6 +234,14 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     public void setConfigurationService(final ConfigurationService configurationService) {
         this.configurationService = configurationService;
+    }
+
+    public void setClusterService(final ClusterService clusterService) {
+        this.clusterService = clusterService;
+    }
+
+    public void setMasterNodeGroup(final String masterNodeGroup) {
+        this.masterNodeGroup = masterNodeGroup;
     }
 
     public void setModelService(final ModelService modelService) {
