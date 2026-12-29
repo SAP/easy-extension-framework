@@ -4,7 +4,6 @@
 
 package com.sap.cx.boosters.easytype.service.types.impl;
 
-import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easytype.items.data.ItemType;
 import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
 import com.sap.cx.boosters.easytype.persistence.data.AbstractPersistentEasyType;
@@ -13,6 +12,7 @@ import com.sap.cx.boosters.easytype.relations.data.Relation;
 import com.sap.cx.boosters.easytype.service.types.EasyTypeCodeValidator;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.type.TypeService;
+import jakarta.validation.ValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -54,10 +54,10 @@ public class EasyTypeCodeValidatorImpl implements EasyTypeCodeValidator {
         // The key is the name that the type gets in the table ydeployments
         final Map<String, AbstractPersistentEasyType> types = new LinkedHashMap<>();
         Objects.requireNonNullElse(definition.getItemtypes(), Collections.<ItemType>emptySet()).stream()
-                .filter(type -> hasOwnTypeCode(type) && hasOwnTable(type) && this.isNew(type))
+                .filter(type -> hasOwnTypeCode(type) && hasOwnTable(type))
                 .forEach(type -> types.put(easyTypePersistenceService.getItemJNDIName(type.getCode()), type));
         Objects.requireNonNullElse(definition.getRelations(), Collections.<Relation>emptySet()).stream()
-                .filter(relation -> hasOwnTypeCode(relation) && this.isNew(relation))
+                .filter(EasyTypeCodeValidatorImpl::hasOwnTypeCode)
                 .forEach(relation -> types.put(easyTypePersistenceService.getRelationJNDIName(relation.getCode()), relation));
         if (types.isEmpty()) {
             return;
@@ -69,8 +69,18 @@ public class EasyTypeCodeValidatorImpl implements EasyTypeCodeValidator {
         final List<String> problems = new ArrayList<>();
         types.forEach((name, type) -> {
             final int typeCode = type.getDeployment().getTypecode();
-            final String problem = findProblem(typeCode, name, reserved, used);
+            final Integer current = findTypeCode(name, used);
+            if (current == null && this.exists(type)) {
+                // Not an easy type, its deployment in the file has no effect
+                return;
+            }
             final String other = inThisFile.putIfAbsent(typeCode, type.getCode());
+            final String problem;
+            if (current == null) {
+                problem = findProblem(typeCode, reserved, used);
+            } else {
+                problem = current == typeCode ? null : String.format("can't replace its code %d, the type already exists and its code can't be changed", current);
+            }
             if (problem != null) {
                 problems.add(String.format("%d of type '%s' %s", typeCode, type.getCode(), problem));
             } else if (other != null) {
@@ -78,12 +88,16 @@ public class EasyTypeCodeValidatorImpl implements EasyTypeCodeValidator {
             }
         });
         if (!problems.isEmpty()) {
-            throw new EasyExtensionTaskProcessingException(String.format("No easy type was created, because these type codes can't be used: %s. Choose codes from %d to %d that SAP has not reserved and that no other type uses.",
+            throw new ValidationException(String.format("The extension can't be installed, because these type codes can't be used: %s. New types need a code from %d to %d that SAP has not reserved and that no other type uses.",
                     String.join("; ", problems), LAST_RESERVED + 1, HIGHEST));
         }
     }
 
-    private static String findProblem(final int typeCode, final String name, final Properties reserved, final Map<Integer, String> used) {
+    private static Integer findTypeCode(final String name, final Map<Integer, String> used) {
+        return used.entrySet().stream().filter(entry -> name.equals(entry.getValue())).map(Map.Entry::getKey).findFirst().orElse(null);
+    }
+
+    private static String findProblem(final int typeCode, final Properties reserved, final Map<Integer, String> used) {
         if (typeCode <= LAST_RESERVED) {
             return String.format("is reserved by SAP, as all codes up to %d", LAST_RESERVED);
         }
@@ -91,8 +105,7 @@ public class EasyTypeCodeValidatorImpl implements EasyTypeCodeValidator {
             return String.format("is higher than %d", HIGHEST);
         }
         final String owner = used.get(typeCode);
-        // Another node can be creating the same type right now
-        if (owner != null && !owner.equals(name)) {
+        if (owner != null) {
             return String.format("is already used by '%s'", owner.substring(owner.lastIndexOf('.') + 1));
         }
         final String reservedFor = reserved.getProperty(String.valueOf(typeCode));
@@ -108,12 +121,12 @@ public class EasyTypeCodeValidatorImpl implements EasyTypeCodeValidator {
         return type.getSuperType() == null || GENERIC_ITEM.equals(type.getSuperType());
     }
 
-    private boolean isNew(final AbstractPersistentEasyType type) {
+    private boolean exists(final AbstractPersistentEasyType type) {
         try {
             typeService.getTypeForCode(type.getCode());
-            return false;
-        } catch (final UnknownIdentifierException exception) {
             return true;
+        } catch (final UnknownIdentifierException exception) {
+            return false;
         }
     }
 

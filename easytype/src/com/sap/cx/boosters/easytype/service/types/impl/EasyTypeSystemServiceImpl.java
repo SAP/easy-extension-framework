@@ -15,7 +15,6 @@ import com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType;
 import com.sap.cx.boosters.easytype.persistence.data.EasyTypeDefinition;
 import com.sap.cx.boosters.easytype.relations.data.Relation;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
-import com.sap.cx.boosters.easytype.service.types.EasyTypeCodeValidator;
 import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
 import de.hybris.platform.core.model.type.*;
@@ -51,13 +50,11 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
     private EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService;
 
-    private EasyTypeCodeValidator easyTypeCodeValidator;
 
     @Override
     public void createOrUpdateEasyTypes(Path easyTypesJSONPath) {
         try {
             EasyTypeDefinition definition = getDefinition(easyTypesJSONPath);
-            easyTypeCodeValidator.validate(definition);
 
             Objects.requireNonNullElse(definition.getEnumtypes(), Collections.<EnumType>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyEnumService));
             Objects.requireNonNullElse(definition.getCollectiontypes(), Collections.<Collection>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyCollectionService));
@@ -116,9 +113,5 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
     public void setEasyRelationsService(EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService) {
         this.easyRelationsService = easyRelationsService;
-    }
-
-    public void setEasyTypeCodeValidator(EasyTypeCodeValidator easyTypeCodeValidator) {
-        this.easyTypeCodeValidator = easyTypeCodeValidator;
     }
 }

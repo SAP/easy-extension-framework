@@ -7,16 +7,15 @@ package com.sap.cx.boosters.easytype.service.types;
 import com.sap.cx.boosters.easytype.persistence.data.EasyTypeDefinition;
 
 /**
- * Checks the type codes of easy types before the types are created.
+ * Checks the type codes of easy types before an extension is installed or updated.
  */
 public interface EasyTypeCodeValidator {
 
     /**
-     * Checks the type codes of all item types and relations that do not exist yet.
+     * Checks the type codes of all item types and relations. New types need a free one, and an existing easy type must keep its own.
      *
      * @param definition the content of an easytypes.json file
-     * @throws com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException if a code can't be used,
-     *                                                                                                     the message names all of them
+     * @throws jakarta.validation.ValidationException if a code can't be used, the message names all of them
      */
     void validate(EasyTypeDefinition definition);
 

@@ -74,7 +74,9 @@ Every new item type with its own table and every relation needs a type code, the
 - SAP also reserves some higher codes, for example 26000 to 26006. They are in the file `core/unittest/reservedTypecodes.txt` of the platform extension `core`.
 - No other type may use it, neither in this file, nor in another easy extension or a standard extension. The codes in use are in the database table `ydeployments`.
 
-The codes of new types are checked before the first type is created. If one can't be used, nothing is created and the installation fails. The message names all wrong codes. Types that already exist are not checked again.
+The master node checks the codes when the event is validated, before an installation or an update starts. If one can't be used, nothing is copied, loaded or created, the other nodes do nothing, and an installed version stays as it is. The message names all wrong codes.
+
+A new version of an extension can add types, their codes are checked in the same way. It can't change the code of a type that already exists, the update is then refused. This is also so if the extension was uninstalled before, because its types stay in the database.
 
 If you leave out the `typecode`, the framework takes the next one from its own range, 14000 to 15000 (`easytype.deploymentTypeCode.min` and `easytype.deploymentTypeCode.max`). So do not use codes of this range yourself. Do not mix both ways: after a type with a code above this range, the framework can't find a next code any more.
 
