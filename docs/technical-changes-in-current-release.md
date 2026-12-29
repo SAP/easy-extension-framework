@@ -59,3 +59,13 @@ Users who are not in `admingroup` can use the Easy tab with the groups `hac_cons
 - An exception in a controller is answered with a fixed text. See [Error management](building-blocks/easy-rest/index.md#error-management).
 - A service without an authentication method in a service group with allowed groups is closed. See [Allowed groups](building-blocks/easy-rest/index.md#allowed-groups).
 - A JSON Web Token of a user who may no longer sign in is refused.
+
+### Changes for OCC services
+- With `easyrestocc`, SAP Commerce reads the requests and writes the answers as without the framework. Only the attributes that easy extensions add to a WsDTO are added to the JSON.
+- An attribute that is added to a WsDTO is also in objects that appear several times in one answer.
+
+### Several extensions for the same Backoffice page
+Several easy extensions can configure the same page of the Backoffice. Their entries are merged. See [Several extensions for the same page](building-blocks/easy-backoffice.md#several-extensions-for-the-same-page).
+
+### Values of easy enumerations
+A value of an easy enumeration can have the same code as a value of another enumeration.

@@ -4,6 +4,14 @@ This is the first public release of Easy Extension Framework (version `2612`). T
 
 If you are upgrading from a pre-release or internal build, refer to the [Easy Extension](building-blocks/easy-core/easy-extension/index.md) documentation for the current extension structure requirements. Because the extension manifest format and directory layout may have changed, verify that all Easy Extensions in your repository conform to the current structure before installing them on a system running this release.
 
+Check these points when you come from an internal build of `2612`:
+
+- Run a system update with the essential data of `easycore`. It creates the groups for the [users of the Easy tab](building-blocks/easy-core/easy-installer/index.md#users-of-the-easy-tab).
+- An Easy REST service in a service group with [allowed groups](building-blocks/easy-rest/index.md#allowed-groups) needs an authentication method. Without one it is closed.
+- Clients must not read the message of an exception from an answer with status `500`. The text is always the same, the details are in the log.
+- With `easyrestocc`, the JSON of all OCC services is now written by the converter of SAP Commerce. Dates are texts such as `2026-12-29T10:15:30+0000`, no longer numbers, and `serialVersionUID` is gone.
+- A populator for the product details of OCC belongs in `cwsProductConverter`, see [Extending an Existing OCC Service](building-blocks/easy-rest/Extending-an-Existing-OCC-Service.md#step-6-register-the-populator).
+
 For upgrade guidance in future releases, this page will be updated with step-by-step instructions covering:
 
 - Changes to the Easy Extension Framework installation
