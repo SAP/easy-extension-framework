@@ -102,6 +102,43 @@ class BeanReplacements implements ExtensionBeansHandler {
     }
 
     /**
+     * Called before an extension defines a bean again that others have replaced. Their beans were made for the old one and can have
+     * its old classes, so they give the name back. They replace the new bean when they are loaded again, which follows. If the
+     * extension can't be loaded, they get the name back at the end.
+     */
+    synchronized void giveBack(final DefaultListableBeanFactory beanFactory, final String beanName, final String extensionId) {
+        final Stack stack = this.getStack(beanFactory, beanName);
+        if (stack == null || !stack.entries().getFirst().beanName().equals(beanName)) {
+            return;
+        }
+        final Loading loading = loadings.get(extensionId);
+        // Also in the web contexts, where the original bean is the one of the core context
+        for (final Map.Entry<DefaultListableBeanFactory, Map<String, Stack>> stacks : List.copyOf(replacements.entrySet())) {
+            final Stack other = stacks.getValue().get(beanName);
+            if (other != stack && (other == null || other.parent() != stack)) {
+                continue;
+            }
+            final List<Replacement> entries = List.copyOf(other.entries());
+            for (final Replacement replacement : entries.subList(1, entries.size()).reversed()) {
+                if (!replacement.extensionId().equals(extensionId)) {
+                    this.restore(stacks.getKey(), beanName, replacement.extensionId());
+                    if (loading != null) {
+                        loading.givenBack.addFirst(new GivenBack(stacks.getKey(), beanName, replacement.beanName(), replacement.extensionId()));
+                    }
+                }
+            }
+        }
+    }
+
+    private void takeAgain(final GivenBack given) {
+        try {
+            this.replace(given.beanFactory(), given.beanName(), given.alias(), given.extensionId());
+        } catch (final RuntimeException exception) {
+            LOG.error("Bean '{}' of extension '{}' can't replace bean '{}' any more. Reload the extension.", given.beanName(), given.extensionId(), given.alias(), exception);
+        }
+    }
+
+    /**
      * Takes back the replacement that is in use.
      */
     synchronized void restore(final DefaultListableBeanFactory beanFactory, final String alias) {
@@ -146,7 +183,7 @@ class BeanReplacements implements ExtensionBeansHandler {
 
     @Override
     public synchronized void startLoading(final String extensionId) {
-        loadings.put(extensionId, new Loading(new HashSet<>(), new HashSet<>()));
+        loadings.put(extensionId, new Loading(new HashSet<>(), new HashSet<>(), new ArrayList<>()));
     }
 
     @Override
@@ -154,6 +191,9 @@ class BeanReplacements implements ExtensionBeansHandler {
         final Loading loading = loadings.remove(extensionId);
         if (loading != null) {
             this.restoreAll(extensionId, key -> successful ? !loading.used.contains(key) : loading.added.contains(key));
+            if (!successful) {
+                loading.givenBack.forEach(this::takeAgain);
+            }
         }
     }
 
@@ -331,7 +371,10 @@ class BeanReplacements implements ExtensionBeansHandler {
     private record Key(DefaultListableBeanFactory beanFactory, String alias) {
     }
 
-    private record Loading(Set<Key> used, Set<Key> added) {
+    private record Loading(Set<Key> used, Set<Key> added, List<GivenBack> givenBack) {
+    }
+
+    private record GivenBack(DefaultListableBeanFactory beanFactory, String alias, String beanName, String extensionId) {
     }
 
 }

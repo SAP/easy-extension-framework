@@ -13,6 +13,12 @@ public interface LoadBeansService extends ExtensionBeansHandler {
 
     void replaceBean(DefaultListableBeanFactory beanFactory, String beanName, String alias, String extensionId);
 
+    /**
+     * Called before an extension defines a bean. If the bean is already there and other extensions have replaced it, then they
+     * give it back until they are loaded again.
+     */
+    void prepareDefinition(DefaultListableBeanFactory beanFactory, String beanName, String extensionId);
+
     void restoreBeanValue(DefaultListableBeanFactory beanFactory, String alias);
 
     void restoreBeanValue(DefaultListableBeanFactory beanFactory, String alias, String extensionId);

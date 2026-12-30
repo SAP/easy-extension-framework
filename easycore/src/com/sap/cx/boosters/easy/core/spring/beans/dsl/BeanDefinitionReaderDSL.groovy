@@ -99,11 +99,15 @@ class BeanDefinitionReaderDSL {
 
         def configurationService = context.getBean('configurationService') as ConfigurationService
         def includedWebContextsForExtensionString = configurationService.getConfiguration().getString("easy.core.beans.inject.${extensionId}.applicationcontext.include.list", configurationService.getConfiguration().getString('easy.core.beans.inject.default.applicationcontext.include.list'))
+        def defaultWebContexts = (configurationService.getConfiguration().getString('easy.core.beans.inject.default.applicationcontext.include.list') ?: '').split(',')*.trim()
         if (StringUtils.isNotEmpty(includedWebContextsForExtensionString)) {
             def includedWebContextsForExtensions = includedWebContextsForExtensionString.split(',')
             includedWebContextsForExtensions.each {
                 def webAppCtx = loadBeansService.getWebApplicationContext(it) as ConfigurableApplicationContext
-                if(null!= webAppCtx) {
+                // The definitions run again for each default web context. Until then, its own bean is still the one of the last
+                // installation, which has old classes.
+                def comesLater = null != webAppCtx && !webAppCtx.is(context) && defaultWebContexts.contains(it.trim()) && webAppCtx.containsBeanDefinition(name)
+                if (null != webAppCtx && !comesLater) {
                     def webBeanDefReader = new EasyBeanDefinitionReader(
                             webAppCtx.getBeanFactory() as DefaultListableBeanFactory,
                             loadBeansService
@@ -175,7 +179,13 @@ class BeanDefinitionReaderDSL {
     }
 
     def methodMissing(String name, def args) {
-        return reader.invokeMethod(name, args)
+        // Another extension can have replaced this bean, but its replacement does not fit to the new one
+        loadBeansService.prepareDefinition(beanFactory as DefaultListableBeanFactory, name,
+                context.containsBean('sessionService') ? currentExtensionId : null)
+        def result = reader.invokeMethod(name, args)
+        // At once and not at the end, because addToList() or a getBean() may create the bean on the next line
+        (reader as EasyBeanDefinitionReader).applyListsAndMaps()
+        return result
     }
 
 }
