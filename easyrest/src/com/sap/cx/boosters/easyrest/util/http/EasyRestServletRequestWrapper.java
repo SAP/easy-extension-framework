@@ -19,8 +19,24 @@ public class EasyRestServletRequestWrapper extends HttpServletRequestWrapper {
 	private final String body;
     
     public EasyRestServletRequestWrapper(HttpServletRequest request) throws IOException {
+        this(request, 0);
+    }
+
+    /**
+     * @param maxSize the largest body in bytes, 0 for no limit
+     * @throws RequestBodyTooLargeException if the body is larger. No more than the limit is read.
+     */
+    public EasyRestServletRequestWrapper(final HttpServletRequest request, final int maxSize) throws IOException {
         super(request);
-        body = new String(request.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        if (maxSize > 0 && request.getContentLengthLong() > maxSize) {
+            throw new RequestBodyTooLargeException(maxSize);
+        }
+        // A request without a length can also be too large
+        final byte[] content = maxSize > 0 ? request.getInputStream().readNBytes(maxSize) : request.getInputStream().readAllBytes();
+        if (maxSize > 0 && content.length == maxSize && request.getInputStream().read() != -1) {
+            throw new RequestBodyTooLargeException(maxSize);
+        }
+        body = new String(content, StandardCharsets.UTF_8);
     }
 
     @Override

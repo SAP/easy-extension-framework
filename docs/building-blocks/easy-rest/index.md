@@ -185,6 +185,16 @@ On SAP Commerce Cloud, you can configure the whitelisting of the endpoint where 
     Scope: JWT
     ```
 
+A service with one of these methods answers a call without a valid sign-in with the status 401. This is also true for the services of Easy REST OCC. For a service that guests may call, use `NONE`.
+
+### Size of a request
+
+The body of a request can have 10 MB, a larger one gets the status 413. Change the limit in `local.properties`, in bytes. `0` means no limit.
+
+```properties
+easyrest.request.body.maxsize=10485760
+```
+
 ### Allowed groups
 
 A service group can name the user groups that may call its services (`allowedAuthorities`). Users in none of these groups get the status 403.
