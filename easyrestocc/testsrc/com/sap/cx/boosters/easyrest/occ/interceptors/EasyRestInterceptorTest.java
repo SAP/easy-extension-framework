@@ -28,7 +28,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.Collections;
@@ -263,6 +265,24 @@ class EasyRestInterceptorTest {
             when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
             when(easyRestModel.getAuthenticationMethod()).thenReturn(AuthenticationMethod.OAUTH);
             // SecurityContext has no authentication (default after clearContext)
+
+            final boolean result = interceptor.preHandle(request, response, new Object());
+
+            assertFalse(result);
+            assertEquals(401, response.getStatus());
+            verify(easyRestService, never()).executeBySpring(any(), any());
+        }
+
+        @Test
+        @DisplayName("caller without a token, whom OCC takes for the user anonymous → returns false and responds 401")
+        void anonymous_returns401() throws Exception {
+            final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+            final MockHttpServletResponse response = new MockHttpServletResponse();
+
+            when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
+            when(easyRestModel.getAuthenticationMethod()).thenReturn(AuthenticationMethod.OAUTH);
+            SecurityContextHolder.getContext().setAuthentication(
+                    new AnonymousAuthenticationToken("key", "anonymous", AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS")));
 
             final boolean result = interceptor.preHandle(request, response, new Object());
 

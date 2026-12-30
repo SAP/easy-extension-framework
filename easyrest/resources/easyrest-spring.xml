@@ -46,6 +46,7 @@
 	<alias name="defaultEasyRestRequestHandler" alias="easyRestRequestHandler"/>
 	<bean id="defaultEasyRestRequestHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler">
 		<property name="easyRestServiceFilter" ref="easyRestServiceFilter"/>
+		<property name="maxBodySize" value="${easyrest.request.body.maxsize}"/>
 	</bean>
 
 	<bean id="easyRestResponseHandler" class="com.sap.cx.boosters.easyrest.util.http.EasyRestResponseHandler"/>
