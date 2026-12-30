@@ -11,6 +11,14 @@ Check these points when you come from an internal build of `2612`:
 - Clients must not read the message of an exception from an answer with status `500`. The text is always the same, the details are in the log.
 - With `easyrestocc`, the JSON of all OCC services is now written by the converter of SAP Commerce. Dates are texts such as `2026-12-29T10:15:30+0000`, no longer numbers, and `serialVersionUID` is gone.
 - A populator for the product details of OCC belongs in `cwsProductConverter`, see [Extending an Existing OCC Service](building-blocks/easy-rest/Extending-an-Existing-OCC-Service.md#step-6-register-the-populator).
+- The project data of `easyrest` no longer creates the sample services `/testGet`, `/testPostJSON` and so on. An update does not delete them from an existing system. If you have no own services in the group `Test`, remove them with this ImpEx:
+
+  ```
+  REMOVE EasyRest[batchmode = true]; easyRestGroup(name)[unique = true]
+                                   ; Test
+  REMOVE EasyRestGroup; name[unique = true]
+                      ; Test
+  ```
 
 For upgrade guidance in future releases, this page will be updated with step-by-step instructions covering:
 
