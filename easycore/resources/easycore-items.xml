@@ -92,6 +92,12 @@
             <description>many-to-one relation between Easy Local Event and extension task</description>
             <sourceElement type="EasyExtensionTask" qualifier="tasks" cardinality="many">
                 <modifiers partof="true"/>
+                <!-- The tasks run in this order. Without it, SAP Commerce sorts by the creation time, which several tasks can share -->
+                <custom-properties>
+                    <property name="ordering.attribute">
+                        <value>"pk"</value>
+                    </property>
+                </custom-properties>
             </sourceElement>
             <targetElement type="EasyLocalEvent" qualifier="localEvent" cardinality="one"/>
         </relation>
