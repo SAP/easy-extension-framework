@@ -18,6 +18,9 @@ The Swagger UI bundled with the `easyrest` extension is the latest available ver
 ### Dependency-Aware Extension Class Loading
 Extensions are loaded in dependency order. The framework performs a topological sort of installed extensions based on their declared EASY dependencies before class loading begins. This ensures that an extension declared as a dependency is always loaded before the extensions that depend on it, regardless of the configured priorities.
 
+### Status of a Repository Update in a Cluster
+The update of a repository is running until all nodes of the cluster are done. See [Status in a Cluster](updating-the-repository.md#status-in-a-cluster).
+
 ### Grid View for Easy Extensions
 The Easy HAC extensions list supports a grid view in addition to the list view.
 

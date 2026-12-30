@@ -13,11 +13,16 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 
+import java.time.Instant;
 import java.util.Collection;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<EasyEventStatusType, EasyEventModel> {
+
+    private long nodeStartTimeoutSeconds;
 
     @Override
     public EasyEventStatusType get(final EasyEventModel model) {
@@ -42,8 +47,8 @@ public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<
         }
 
         // More local events than expected are fine: soon after a start, a node may not know all other nodes yet
-        if (this.shouldCheckForCluster(model) && null != model.getClusterSizeOnEventCreation() && localEvents.size() < model.getClusterSizeOnEventCreation()) {
-            return EasyEventStatusType.RUNNING;
+        if (!BooleanUtils.isTrue(model.getStartup()) && null != model.getClusterSizeOnEventCreation() && localEvents.size() < model.getClusterSizeOnEventCreation()) {
+            return this.isNodeMissing(model) ? EasyEventStatusType.WARNING : EasyEventStatusType.RUNNING;
         }
         return EasyEventStatusType.SUCCESS;
     }
@@ -64,12 +69,20 @@ public class EasyEventStatusAttributeHandler implements DynamicAttributeHandler<
         return false;
     }
 
-    private boolean shouldCheckForCluster(final EasyEventModel event) {
-        if (event.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+    /**
+     * A running update locks the whole repository, so it can't wait forever for a node that has stopped.
+     */
+    private boolean isNodeMissing(final EasyEventModel event) {
+        if (event.getType() != EasyEventTypeEnum.UPDATE_REPOSITORY) {
             return false;
-        } else {
-            return !BooleanUtils.isTrue(event.getStartup());
         }
+        final Instant lastEnd = event.getLocalEvents().stream().map(EasyLocalEventModel::getEnd).filter(Objects::nonNull)
+                .max(Date::compareTo).orElse(event.getStart()).toInstant();
+        return lastEnd.plusSeconds(nodeStartTimeoutSeconds).isBefore(Instant.now());
+    }
+
+    public void setNodeStartTimeoutSeconds(final long nodeStartTimeoutSeconds) {
+        this.nodeStartTimeoutSeconds = nodeStartTimeoutSeconds;
     }
 
     @Override

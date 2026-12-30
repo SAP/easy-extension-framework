@@ -14,6 +14,7 @@ import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -37,8 +38,15 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class EasyEventConfigurerTest {
 
+    private boolean initializing;
+
     @InjectMocks
-    private DefaultEasyEventConfigurer easyEventConfigurer;
+    private DefaultEasyEventConfigurer easyEventConfigurer = new DefaultEasyEventConfigurer() {
+        @Override
+        protected boolean isInitializing() {
+            return initializing;
+        }
+    };
 
     @Mock
     private ClusterService clusterService;
@@ -212,6 +220,20 @@ class EasyEventConfigurerTest {
             verify(event, atMostOnce()).setMasterNodeId("0");
             verify(event, atMostOnce()).setMasterNodeType(EasyCoreConstants.LOCAL);
         }
+    }
+
+    @Test
+    void configureDuringInitialization_expectsNoOtherNode() {
+        initializing = true;
+        EasyEventModel event = mock(EasyEventModel.class);
+        doReturn(repository).when(event).getRepository();
+        doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(event).getType();
+        doReturn(true).when(clusterService).isClusteringEnabled();
+        doReturn("0000001").when(easyEventIdGenerator).generate();
+
+        easyEventConfigurer.configure(event);
+
+        verify(event, never()).setClusterSizeOnEventCreation(any());
     }
 
     // -----------------------------------------------------------------------
