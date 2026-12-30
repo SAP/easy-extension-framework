@@ -80,3 +80,11 @@ Navigate to **Easy > Repositories** in the SAP Commerce Cloud Administration Con
 </figure>
 
 The update runs as an event, so you can inspect its status and task log from the repository or event log view. Install or update an extension only after the repository update has completed successfully.
+
+## Status in a Cluster
+
+Every node has its own checkout of the repository. The master node updates it first, then the other nodes. The event has the status `RUNNING` until all nodes that were in the cluster at its start are done, and it is `FAILED` if the update fails on one of them. While it is running, further updates of the repository and installations from it are refused with the message *An existing repository event is already running*. This also holds after a synchronous call, which returns when the calling node is done.
+
+If a node stops before it has started its part, the event ends with the status `WARNING`, `easy.event.node.start.timeout.seconds` (default `60`) after the last node has ended. The repository can be used again then. Compare the nodes in the event log with those of the cluster, and update the repository again when the missing node is back.
+
+During an initialization the event does not wait for other nodes.
