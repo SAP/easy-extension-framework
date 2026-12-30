@@ -76,10 +76,10 @@ class EasyExtensionPrepareInterceptorTest {
         verify(extension, never()).setInstalled(any());
     }
 
-    // ── install path: REVISION updated with INSTALLED key ────────────────
+    // ── install path: only EasyExtensionVersionUpdateTaskProcessor marks an extension as installed ──
 
     @Test
-    void onPrepare_revisionModifiedWithInstalledKey_setsInstalledTrue() {
+    void onPrepare_revisionModifiedWithInstalledKey_doesNotSetInstalled() {
         EasyExtensionModel extension = mock(EasyExtensionModel.class);
         when(ctx.isNew(extension)).thenReturn(false);
         when(ctx.isModified(extension, EasyExtensionModel.INSTALLED)).thenReturn(false);
@@ -91,7 +91,7 @@ class EasyExtensionPrepareInterceptorTest {
 
         interceptor.onPrepare(extension, ctx);
 
-        verify(extension).setInstalled(Boolean.TRUE);
+        verify(extension, never()).setInstalled(any());
     }
 
     @Test

@@ -17,10 +17,12 @@ import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestPathMethod;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import de.hybris.platform.core.Registry;
+import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.regioncache.CacheValueLoader;
 import de.hybris.platform.regioncache.key.CacheKey;
 import de.hybris.platform.regioncache.key.CacheUnitValueType;
 import de.hybris.platform.regioncache.region.CacheRegionProvider;
+import de.hybris.platform.servicelayer.user.UserService;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.ehcache.Cache;
@@ -28,6 +30,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.util.UriTemplate;
 import org.xml.sax.SAXException;
 
@@ -52,6 +56,7 @@ public class DefaultEasyRestService implements EasyRestService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyRestService.class);
     public static final int INTERNAL_SERVER_ERROR = 500;
+    public static final String INTERNAL_SERVER_ERROR_TEXT = "Internal server error";
     public static final int HTTP_SUCCESS = 200;
     public static final String RESPONSE_CODE = "responseCode";
 
@@ -64,6 +69,8 @@ public class DefaultEasyRestService implements EasyRestService {
 
     @Autowired
     private EasyRestExecutionCacheManager cacheManager;
+    @Autowired
+    private UserService userService;
 
     @Override
     public List<EasyRestModel> getAllEasyRests() {
@@ -138,10 +145,11 @@ public class DefaultEasyRestService implements EasyRestService {
         EasyRestModel easyRest = ctx.getEasyRest();
         final Cache<String, Object> cache = cacheManager.getCache(easyRest);
 
-        if (cache == null) {
+        // Uploaded files are not part of the key
+        if (cache == null || (ctx.getParts() != null && !ctx.getParts().isEmpty())) {
             return executeInternal(springBean, ctx);
         }
-        final String key = new EasyRestResponseCacheKey(ctx).getKey();
+        final String key = new EasyRestResponseCacheKey(ctx, getCurrentUser()).getKey();
 
         EasyRestResponse cachedResponse = (EasyRestResponse) cache.get(key);
 
@@ -151,12 +159,22 @@ public class DefaultEasyRestService implements EasyRestService {
             LOG.info("Cache key: {} not found", key);
             var easyRestResponse = executeInternal(springBean, ctx);
 
-            if (easyRestResponse.getResponseCode() != INTERNAL_SERVER_ERROR) {
+            // A stream can be read only once
+            if (easyRestResponse.getResponseCode() != INTERNAL_SERVER_ERROR && easyRestResponse.getStream() == null) {
                 cache.put(key, easyRestResponse);
             }
 
             return easyRestResponse;
         }
+    }
+
+    /**
+     * The user of the shop and the one that signed in, which can be a client without a user.
+     */
+    private String getCurrentUser() {
+        final UserModel user = userService.getCurrentUser();
+        final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return (user == null ? "" : user.getUid()) + "\n" + (authentication == null ? "" : authentication.getName());
     }
 
     private EasyRestResponse executeInternal(final String springBean, final EasyRestContext ctx) {
@@ -172,7 +190,8 @@ public class DefaultEasyRestService implements EasyRestService {
         } catch (Exception e) { //NOSONAR
             LOG.error("Script execution error: {}", e.getMessage(), e);
             easyRestResponse.setResponseCode(INTERNAL_SERVER_ERROR);
-            easyRestResponse.setBody(e.getMessage());
+            // The message can hold internal details. It is in the log only.
+            easyRestResponse.setBody(INTERNAL_SERVER_ERROR_TEXT);
         }
 
         return easyRestResponse;
@@ -234,11 +253,11 @@ public class DefaultEasyRestService implements EasyRestService {
             factory.setXIncludeAware(false);
             factory.setExpandEntityReferences(false);
 
-            // Xerces-specific features — silently ignored if the JDK parser is used instead
-            setFeatureQuietly(factory, "https://apache.org/xml/features/disallow-doctype-decl", true);
-            setFeatureQuietly(factory, "https://xml.org/sax/features/external-general-entities", false);
-            setFeatureQuietly(factory, "https://xml.org/sax/features/external-parameter-entities", false);
-            setFeatureQuietly(factory, "https://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+            // The names of the features start with http, not https. A parser that does not know them refuses them.
+            setFeatureQuietly(factory, "http://apache.org/xml/features/disallow-doctype-decl", true);
+            setFeatureQuietly(factory, "http://xml.org/sax/features/external-general-entities", false);
+            setFeatureQuietly(factory, "http://xml.org/sax/features/external-parameter-entities", false);
+            setFeatureQuietly(factory, "http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
 
             var builder = factory.newDocumentBuilder();
             builder.parse(new ByteArrayInputStream(xmlBody.getBytes(StandardCharsets.UTF_8)));

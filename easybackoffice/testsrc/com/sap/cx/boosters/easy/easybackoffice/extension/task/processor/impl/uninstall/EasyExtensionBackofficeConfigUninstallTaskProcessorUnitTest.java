@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.un
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.helper.EasyHelper;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
@@ -20,16 +21,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.lenient;
 
 /**
  * Unit tests for {@link EasyExtensionBackofficeConfigUninstallTaskProcessor}.
@@ -162,5 +168,36 @@ class EasyExtensionBackofficeConfigUninstallTaskProcessorUnitTest {
         assertEquals(BackofficeConfigurationEventType.RESET, captor.getValue().getEventType(),
                 "Only the RESET event should have been published");
     }
-}
 
+    @Test
+    @DisplayName("processTaskForBackoffice() should load the configuration of the other extensions from their own directory")
+    void processTaskForBackoffice_otherExtension_readsItsOwnDirectory(@TempDir final Path directory) throws IOException {
+        final Path configuration = directory.resolve("other/src/main/resources/backoffice/other-backoffice-config.xml");
+        Files.createDirectories(configuration.getParent());
+        Files.writeString(configuration, "<config/>");
+        // The directory of the uninstalled extension has a configuration too. It must not come back.
+        final Path uninstalled = directory.resolve("myExt/src/main/resources/backoffice/my-backoffice-config.xml");
+        Files.createDirectories(uninstalled.getParent());
+        Files.writeString(uninstalled, "<config/>");
+
+        when(backofficeEasyExtensionTaskUtil.isBackofficeContextAvailable()).thenReturn(true);
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        when(repository.getCode()).thenReturn("myRepo");
+        final EasyExtensionModel other = mock(EasyExtensionModel.class);
+        when(other.getId()).thenReturn("other");
+        when(other.getRepository()).thenReturn(repository);
+        when(other.getGroovyMainPath()).thenReturn("src/main/groovy");
+        when(easyExtensionService.getInstalledExtensions()).thenReturn(List.of(other));
+        final EasyHelper easyHelper = mock(EasyHelper.class);
+        when(easyHelper.getInstallationDirectory(other)).thenReturn(directory.resolve("other").toString());
+        lenient().when(easyHelper.getInstallationDirectory(any(EasyEventModel.class))).thenReturn(directory.resolve("myExt").toString());
+        processor.setEasyHelper(easyHelper);
+
+        processor.processTask(buildTask());
+
+        final ArgumentCaptor<BackofficeConfigurationUpdateEvent> captor =
+                ArgumentCaptor.forClass(BackofficeConfigurationUpdateEvent.class);
+        verify(eventService, times(2)).publishEvent(captor.capture());
+        assertEquals(configuration.toString(), captor.getAllValues().get(1).getConfigurationPath());
+    }
+}

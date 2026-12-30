@@ -51,6 +51,8 @@ _For example:_ The easy enumeration type _EasyUsageEnum_ defined below is an eas
     }
 ```
 
+The code of a value must be unique in its enumeration only. A value can have the same code as a value of another enumeration, for example `CANCELLED`.
+
 ## Using an easy enumeration type in an easy item type
 While defining the easy item type definition for the easy item type, the attribute (of type easy enumeration type) definition must use the code of the easy enumeration type as the type of the attribute. Each attribute definition must include a `modifiers` block. Each enumeration value must have at least one localized `name` entry.
 

@@ -7,12 +7,13 @@ import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
-import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
@@ -38,7 +39,7 @@ import java.util.List;
  */
 @Controller
 @RequestMapping(value = "/easyhac/repositories")
-@PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
+@Secured({EasyConsoleRoles.ADMIN, EasyConsoleRoles.EASY_ADMIN, EasyConsoleRoles.EASY_MANAGER, EasyConsoleRoles.EASY_VIEWER})
 public class EasyRepositoryController {
 
     /**
@@ -60,7 +61,6 @@ public class EasyRepositoryController {
      */
     @GetMapping(value = "/list", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
     public List<EasyRepository> getRepositories() {
         LOG.info("Retrieving all configured repositories...");
         List<EasyRepository> repositories = easyRepositoryService.getRepositories();
@@ -81,7 +81,6 @@ public class EasyRepositoryController {
      */
     @GetMapping(value = "/{code}/extensions", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
     public List<EasyExtension> getExtensions(@PathVariable final String code) {
         LOG.info("Retrieving all configured extensions for repository [{}]...", code);
         EasyRepository repository = easyRepositoryService.getRepositoryForCode(code);
@@ -108,7 +107,6 @@ public class EasyRepositoryController {
      */
     @GetMapping(value = "/{code}/releases", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
     public List<String> getReleases(@PathVariable final String code) {
         LOG.info("Retrieving available releases for repository [{}]...", code);
         try {
@@ -127,7 +125,6 @@ public class EasyRepositoryController {
      * @return the mvc view of the repositories
      */
     @GetMapping(value = "/")
-    @PreAuthorize("hasAnyRole('ROLE_HAC_CONSOLE_EASY_MANAGER', 'ROLE_HAC_CONSOLE_EASY_VIEWER', 'ROLE_ADMINGROUP')")
     public String renderRepositories() {
         return "repositories";
     }

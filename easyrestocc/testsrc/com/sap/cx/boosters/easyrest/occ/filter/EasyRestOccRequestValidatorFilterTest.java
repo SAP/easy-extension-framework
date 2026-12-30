@@ -56,22 +56,23 @@ class EasyRestOccRequestValidatorFilterTest {
 
     // ── Path routing ──────────────────────────────────────────────────────────
 
+    // The platform only runs a test class that has a test outside of the nested classes
+    @Test
+    @DisplayName("null pathInfo should pass through to filter chain without validation")
+    void nullPathInfo_continuesFilterChain() throws Exception {
+        final MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setPathInfo(null);
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilterInternal(request, response, new MockFilterChain());
+
+        assertEquals(200, response.getStatus());
+        verifyNoInteractions(requestHandler);
+    }
+
     @Nested
     @DisplayName("Path routing")
     class PathRouting {
-
-        @Test
-        @DisplayName("null pathInfo should pass through to filter chain without validation")
-        void nullPathInfo_continuesFilterChain() throws Exception {
-            final MockHttpServletRequest request = new MockHttpServletRequest();
-            request.setPathInfo(null);
-            final MockHttpServletResponse response = new MockHttpServletResponse();
-
-            filter.doFilterInternal(request, response, new MockFilterChain());
-
-            assertEquals(200, response.getStatus());
-            verifyNoInteractions(requestHandler);
-        }
 
         @ParameterizedTest(name = "[{index}] pathInfo=''{0}'' → not an easy path, chain continues")
         @ValueSource(strings = {"/v2/products", "/v2/users/current", "/notEasy/service", "/v2/easysomething"})

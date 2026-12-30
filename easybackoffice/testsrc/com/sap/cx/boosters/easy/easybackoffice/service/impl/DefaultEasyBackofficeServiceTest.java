@@ -82,27 +82,28 @@ class DefaultEasyBackofficeServiceTest {
     // Basic read
     // -----------------------------------------------------------------------
 
+    // The platform only runs a test class that has a test outside of the nested classes
+    @Test
+    @DisplayName("should parse string, list, and nested-map values")
+    void testConfigurationRead() {
+        // given
+        stubSearch(List.of(
+                buildConfig("Default", 0,
+                        "{\"section1\": \"value1\", \"section2\": [1, 2, 3]," +
+                        " \"section3\": {\"childsection1\": \"value2\", \"childsection2\": \"value3\"}}")));
+
+        // when
+        final Map<String, Object> configuration = easyBackofficeService.getConfiguration();
+
+        // then
+        assertThat(configuration, hasEntry("section1", "value1"));
+        assertThat(configuration, hasEntry("section2", Arrays.asList(1, 2, 3)));
+        assertThat(configuration, hasEntry("section3", Map.of("childsection1", "value2", "childsection2", "value3")));
+    }
+
     @Nested
     @DisplayName("Single configuration")
     class SingleConfiguration {
-
-        @Test
-        @DisplayName("should parse string, list, and nested-map values")
-        void testConfigurationRead() {
-            // given
-            stubSearch(List.of(
-                    buildConfig("Default", 0,
-                            "{\"section1\": \"value1\", \"section2\": [1, 2, 3]," +
-                            " \"section3\": {\"childsection1\": \"value2\", \"childsection2\": \"value3\"}}")));
-
-            // when
-            final Map<String, Object> configuration = easyBackofficeService.getConfiguration();
-
-            // then
-            assertThat(configuration, hasEntry("section1", "value1"));
-            assertThat(configuration, hasEntry("section2", Arrays.asList(1, 2, 3)));
-            assertThat(configuration, hasEntry("section3", Map.of("childsection1", "value2", "childsection2", "value3")));
-        }
 
         @Test
         @DisplayName("should return non-null empty map when no configurations exist")

@@ -32,4 +32,16 @@ public interface BackofficeConfigUpdateService {
      * @throws CockpitConfigurationException the cockpit configuration exception
      */
     boolean updateConfiguration(String configString) throws CockpitConfigurationException;
+
+    /**
+     * Applies the configuration file of an extension. It replaces what the same file has added before. The entries of
+     * other extensions stay, also for the same context.
+     *
+     * @param extensionId  the id of the extension
+     * @param fileName     the name of the configuration file
+     * @param configString the content of the configuration file
+     * @return whether the configuration has changed
+     * @throws CockpitConfigurationException if the configuration can't be read or stored
+     */
+    boolean updateConfiguration(String extensionId, String fileName, String configString) throws CockpitConfigurationException;
 }

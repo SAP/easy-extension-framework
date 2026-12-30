@@ -13,7 +13,10 @@ import de.hybris.platform.core.model.enumeration.EnumerationValueModel;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.model.ModelService;
+import de.hybris.platform.servicelayer.session.SessionExecutionBody;
+import de.hybris.platform.servicelayer.session.SessionService;
 import de.hybris.platform.servicelayer.type.TypeService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -21,10 +24,13 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -63,8 +69,17 @@ public class EasyEnumServiceImplTest {
     @Mock
     private EasyTypesRegistry easyTypesRegistry;
 
+    @Mock
+    private SessionService sessionService;
+
     @InjectMocks
     private EasyEnumServiceImpl service;
+
+    @BeforeEach
+    void runInSession() {
+        lenient().when(sessionService.executeInLocalViewWithParams(anyMap(), any(SessionExecutionBody.class)))
+                .thenAnswer(invocation -> invocation.<SessionExecutionBody>getArgument(1).execute());
+    }
 
     @Test
     void createOrUpdate_existingEnum_shouldNotCreateNewModel() {
@@ -157,16 +172,13 @@ public class EasyEnumServiceImplTest {
     }
 
     @Test
-    void createOrUpdate_newEnum_withValueExistingInAnotherEnumType_shouldSkipValueCreation() {
+    void createOrUpdate_newEnum_withValueExistingInAnotherEnumType_shouldSaveWithoutUniqueCheck() {
         // Enum type itself is new
         when(typeService.getEnumerationTypeForCode(ENUM_CODE))
                 .thenThrow(new UnknownIdentifierException("not found"));
         // Value does NOT exist in this enum type ...
         when(typeService.getEnumerationValue(ENUM_CODE, VALUE_CODE_EXISTING))
                 .thenThrow(new UnknownIdentifierException("not found in this type"));
-        // ... but DOES exist globally (same code used by another enumeration type)
-        when(typeService.getEnumerationValue(EnumerationValueModel._TYPECODE, VALUE_CODE_EXISTING))
-                .thenReturn(mock(EnumerationValueModel.class));
 
         EnumerationMetaTypeModel newModel = mock(EnumerationMetaTypeModel.class);
         when(modelService.create(EnumerationMetaTypeModel.class)).thenReturn(newModel);
@@ -174,12 +186,18 @@ public class EasyEnumServiceImplTest {
                 mock(de.hybris.platform.core.model.type.ComposedTypeModel.class);
         when(typeService.getComposedTypeForCode(anyString())).thenReturn(valueType);
 
+        EnumerationValueModel enumValueModel = mock(EnumerationValueModel.class);
+        when(modelService.create(ENUM_CODE)).thenReturn(enumValueModel);
+        when(commonI18NService.getLocaleForIsoCode("en")).thenReturn(LOCALE_EN);
+
         EnumType enumType = buildEnumTypeWithValue(ENUM_CODE, VALUE_CODE_EXISTING, "Cancelled", "en");
 
         service.createOrUpdate(enumType);
 
-        // modelService.create should NOT be called for the value that exists in another enum type
-        verify(modelService, never()).create(eq(ENUM_CODE));
+        // the check for unique attributes would find the value of the other enumeration
+        verify(sessionService).executeInLocalViewWithParams(
+                eq(Map.of("disable.UniqueAttributesValidator.for.types", Set.of(ENUM_CODE))), any());
+        verify(modelService).save(enumValueModel);
         verify(easyTypesRegistry).registerEasyType(ENUM_CODE);
     }
 

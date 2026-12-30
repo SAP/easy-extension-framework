@@ -31,6 +31,19 @@ The following rule governs code contributions:
 * Contributions must be licensed under the [Apache 2.0 License](https://github.com/SAP/easy-extension-framework/LICENSE)
 * Due to legal reasons, contributors will be asked to accept a Developer Certificate of Origin (DCO) when they create the first pull request to this project. This happens in an automated fashion during the submission process. SAP uses [the standard DCO text of the Linux Foundation](https://developercertificate.org/).
 
+## Running the tests
+
+The tests need an SAP Commerce installation with the framework and a tenant `junit`, which is prepared once with `ant yunitinit`. Run them in `hybris/bin/platform` after `. ./setantenv.sh`:
+
+| Command | Tests |
+|---|---|
+| `ant unittests -Dtestclasses.extensions=easycore,easytype,easyrest,easyrestocc,easybackoffice` | Unit tests in `testsrc` |
+| `ant integrationtests -Dtestclasses.extensions=easycore,easytype,easyrest,easyrestocc,easybackoffice` | Integration tests in `testsrc` |
+| `ant allwebtests -Dtestclasses.extensions=easytype,easyrest,easybackoffice` | Tests in `web/testsrc` and `backoffice/testsrc` |
+
+* Look at the number of tests, not only at `BUILD SUCCESSFUL`. If a server runs on the same machine, set another `os.rmiregistry.port`, or no test starts.
+* The platform runs a test class only if it has a test outside of its `@Nested` classes.
+
 ## Contributing with AI-generated code
 
 As artificial intelligence evolves, AI-generated code is becoming valuable for many software projects, including open-source initiatives. While we recognize the potential benefits of incorporating AI-generated content into our open-source projects there a certain requirements that need to be reflected and adhered to when making contributions.

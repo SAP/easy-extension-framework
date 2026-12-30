@@ -15,6 +15,7 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
+import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.media.MediaService;
 import de.hybris.platform.servicelayer.model.ModelService;
@@ -115,7 +116,12 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             modelService.save(media);
         } else {
             final File thumbnailFile = new File(extensionDir, thumbnail);
-            media.setFolder(mediaService.getFolder(IMAGES_FOLDER_QUALIFIER));
+            try {
+                media.setFolder(mediaService.getFolder(IMAGES_FOLDER_QUALIFIER));
+            } catch (final UnknownIdentifierException e) {
+                // Not each shop has this folder. An icon is no reason to stop the update of the repository
+                LOG.debug("Media folder '{}' not found, using the default folder", IMAGES_FOLDER_QUALIFIER, e);
+            }
             modelService.save(media);
             if (thumbnailFile.exists()) {
                 try (final FileInputStream stream = new FileInputStream(thumbnailFile)) {

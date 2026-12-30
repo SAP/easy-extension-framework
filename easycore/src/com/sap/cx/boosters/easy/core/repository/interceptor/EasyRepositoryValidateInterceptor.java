@@ -9,10 +9,13 @@ import com.sap.cx.boosters.easy.core.exception.EasyRepositoryValidationFailedInt
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.repository.RepositoryLocation;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.InterceptorException;
 import de.hybris.platform.servicelayer.interceptor.ValidateInterceptor;
+import java.nio.file.Path;
+import org.apache.commons.lang3.StringUtils;
 
 
 /**
@@ -35,6 +38,13 @@ public class EasyRepositoryValidateInterceptor implements ValidateInterceptor<Ea
     public void onValidate(final EasyRepositoryModel model, final InterceptorContext ctx) throws InterceptorException {
         if (model instanceof EasyLocalRepositoryModel && easyConfigurationHelper.isDeployedOnModelT()) {
             throw new EasyRepositoryValidationFailedInterceptorException("Local repositories are not supported on SAP Commerce Cloud.");
+        }
+        if (!(model instanceof EasyLocalRepositoryModel) && StringUtils.isNotBlank(model.getLocation())) {
+            try {
+                RepositoryLocation.resolve(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory()), model.getLocation());
+            } catch (final IllegalArgumentException exception) {
+                throw new EasyRepositoryValidationFailedInterceptorException(exception.getMessage());
+            }
         }
         try {
             final var provider = easyRepositoryService.getRepositoryProvider(model.getItemtype());

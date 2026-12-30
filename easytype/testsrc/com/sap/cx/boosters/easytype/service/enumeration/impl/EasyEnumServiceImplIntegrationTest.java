@@ -74,6 +74,8 @@ public class EasyEnumServiceImplIntegrationTest extends ServicelayerJUnit5BaseTe
         assertThatCode(() -> easyEnumService.createOrUpdate(enumType))
                 .as("createOrUpdate must not throw when value code already exists in another enumeration")
                 .doesNotThrowAnyException();
+        assertThat(typeService.getEnumerationValue(NEW_ENUM_TYPE_CODE, EXISTING_PLATFORM_VALUE_CODE).getItemtype())
+                .as("the new enumeration has a value of its own").isEqualTo(NEW_ENUM_TYPE_CODE);
     }
 
     /**

@@ -25,6 +25,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.TestingAuthenticationToken;
@@ -70,6 +71,21 @@ class EasyRestInterceptorTest {
 
     // ── Path routing ──────────────────────────────────────────────────────────
 
+    // The platform only runs a test class that has a test outside of the nested classes
+    @Test
+    @DisplayName("null easyRest → returns false and responds 404")
+    void nullEasyRest_returns404() throws Exception {
+        final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+
+        when(easyRestRequestHandler.getEasyRest()).thenReturn(null);
+
+        final boolean result = interceptor.preHandle(request, response, new Object());
+
+        assertFalse(result, "Should stop processing when easyRest is null");
+        assertEquals(404, response.getStatus());
+    }
+
     @Nested
     @DisplayName("Path routing")
     class PathRouting {
@@ -94,19 +110,6 @@ class EasyRestInterceptorTest {
     @DisplayName("Null easyRest guard")
     class NullEasyRestGuard {
 
-        @Test
-        @DisplayName("null easyRest → returns false and responds 404")
-        void nullEasyRest_returns404() throws Exception {
-            final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
-            final MockHttpServletResponse response = new MockHttpServletResponse();
-
-            when(easyRestRequestHandler.getEasyRest()).thenReturn(null);
-
-            final boolean result = interceptor.preHandle(request, response, new Object());
-
-            assertFalse(result, "Should stop processing when easyRest is null");
-            assertEquals(404, response.getStatus());
-        }
     }
 
     // ── Execution routing ─────────────────────────────────────────────────────
@@ -128,7 +131,7 @@ class EasyRestInterceptorTest {
             when(easyRestService.executeBySpring(eq("mySpringBean"), any(EasyRestContext.class)))
                     .thenReturn(easyRestResponse);
             when(easyRestResponseHandler.getResponse(eq(easyRestModel), eq(easyRestResponse)))
-                    .thenReturn(Map.of("body", "hello", "responseCode", 200));
+                    .thenReturn(ResponseEntity.ok("hello"));
 
             final boolean result = interceptor.preHandle(request, response, new Object());
 
@@ -167,7 +170,7 @@ class EasyRestInterceptorTest {
             final ArgumentCaptor<EasyRestContext> ctxCaptor = ArgumentCaptor.forClass(EasyRestContext.class);
             when(easyRestService.executeBySpring(eq("myBean"), ctxCaptor.capture()))
                     .thenReturn(easyResponse(""));
-            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(Map.of());
+            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(ResponseEntity.ok(Map.of()));
 
             assertDoesNotThrow(() -> interceptor.preHandle(request, response, new Object()));
 
@@ -191,7 +194,7 @@ class EasyRestInterceptorTest {
             final ArgumentCaptor<EasyRestContext> ctxCaptor = ArgumentCaptor.forClass(EasyRestContext.class);
             when(easyRestService.executeBySpring(eq("myBean"), ctxCaptor.capture()))
                     .thenReturn(easyResponse(""));
-            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(Map.of());
+            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(ResponseEntity.ok(Map.of()));
 
             interceptor.preHandle(request, response, new Object());
 
@@ -214,7 +217,7 @@ class EasyRestInterceptorTest {
             final ArgumentCaptor<EasyRestContext> ctxCaptor = ArgumentCaptor.forClass(EasyRestContext.class);
             when(easyRestService.executeBySpring(eq("myBean"), ctxCaptor.capture()))
                     .thenReturn(easyResponse(""));
-            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(Map.of());
+            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(ResponseEntity.ok(Map.of()));
 
             interceptor.preHandle(request, response, new Object());
 
@@ -235,7 +238,7 @@ class EasyRestInterceptorTest {
             final ArgumentCaptor<EasyRestContext> ctxCaptor = ArgumentCaptor.forClass(EasyRestContext.class);
             when(easyRestService.executeBySpring(eq("myBean"), ctxCaptor.capture()))
                     .thenReturn(easyResponse(""));
-            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(Map.of());
+            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(ResponseEntity.ok(Map.of()));
 
             interceptor.preHandle(request, response, new Object());
 
@@ -320,7 +323,7 @@ class EasyRestInterceptorTest {
 
             when(easyRestService.executeBySpring(eq("myBean"), any(EasyRestContext.class)))
                     .thenReturn(easyResponse("ok"));
-            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(Map.of());
+            when(easyRestResponseHandler.getResponse(any(), any())).thenReturn(ResponseEntity.ok(Map.of()));
 
             final boolean result = interceptor.preHandle(request, response, new Object());
 
@@ -337,7 +340,6 @@ class EasyRestInterceptorTest {
             final MockHttpServletResponse response = new MockHttpServletResponse();
 
             final UserGroupModel allowedGroup = mock(UserGroupModel.class);
-            when(allowedGroup.getUid()).thenReturn("admingroup");
 
             when(easyRestRequestHandler.getEasyRest()).thenReturn(easyRestModel);
             when(easyRestModel.getAuthenticationMethod()).thenReturn(AuthenticationMethod.NONE);

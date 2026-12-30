@@ -11,9 +11,15 @@ import com.sap.cx.boosters.easytype.service.AbstractEasyTypeService;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
 import de.hybris.platform.core.model.enumeration.EnumerationValueModel;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
+import de.hybris.platform.servicelayer.interceptor.impl.InterceptorExecutionPolicy;
+import de.hybris.platform.servicelayer.session.SessionExecutionBody;
+import de.hybris.platform.servicelayer.session.SessionService;
 import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Map;
+import java.util.Set;
 
 /**
  * The type Easy enum service.
@@ -21,6 +27,8 @@ import org.slf4j.LoggerFactory;
 public class EasyEnumServiceImpl extends AbstractEasyTypeService<EnumType, EnumerationMetaTypeModel> {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyEnumServiceImpl.class);
+
+    private SessionService sessionService;
 
     @Override
     public EnumerationMetaTypeModel createOrUpdate(EnumType type) {
@@ -60,38 +68,51 @@ public class EasyEnumServiceImpl extends AbstractEasyTypeService<EnumType, Enume
     }
 
     private void createEnumValue(String enumTypeCode, EnumValueType enumValue) {
-        EnumerationValueModel enumerationValue;
+        final EnumerationValueModel enumerationValue;
         String enumValueCode = enumValue.getCode();
         try {
             typeService.getEnumerationValue(enumTypeCode, enumValueCode);
             LOG.info("An enumeration value with code '{}' already exists for type '{}', ignoring creation...",
                     enumValueCode, enumTypeCode);
         } catch (UnknownIdentifierException exception) {
-            // The value does not exist in this enum type, but it may already exist globally
-            // (i.e. the same code is used by a different enumeration). The platform enforces a
-            // global uniqueness constraint on enum value codes, so attempting to create a duplicate
-            // would trigger an interceptor exception. Check globally before creating.
-            try {
-                typeService.getEnumerationValue(EnumerationValueModel._TYPECODE, enumValueCode);
-                LOG.info("An enumeration value with code '{}' already exists in another enumeration type, ignoring creation for type '{}'...",
-                        enumValueCode, enumTypeCode);
-            } catch (UnknownIdentifierException notFoundGlobally) {
-                LOG.debug("No existing enumeration value with code '{}' found for type '{}', creating new ...",
-                        enumValueCode, enumTypeCode);
-                enumerationValue = modelService.create(enumTypeCode);
-                enumerationValue.setCode(enumValueCode);
-                enumerationValue.setCodeLowerCase(enumValueCode.toLowerCase());
+            LOG.debug("No existing enumeration value with code '{}' found for type '{}', creating new ...", enumValueCode, enumTypeCode);
+            enumerationValue = modelService.create(enumTypeCode);
+            enumerationValue.setCode(enumValueCode);
+            enumerationValue.setCodeLowerCase(enumValueCode.toLowerCase());
 
-                enumValue.getName().forEach(nameConfig ->
-                        enumerationValue.setName(nameConfig.getValue(),
-                                commonI18NService.getLocaleForIsoCode(nameConfig.getLang())));
+            enumValue.getName().forEach(nameConfig ->
+                    enumerationValue.setName(nameConfig.getValue(),
+                            commonI18NService.getLocaleForIsoCode(nameConfig.getLang())));
 
-                enumerationValue.setExtensionName(EasytypeConstants.EXTENSIONNAME);
+            enumerationValue.setExtensionName(EasytypeConstants.EXTENSIONNAME);
 
-                modelService.save(enumerationValue);
-                LOG.info("Enumeration value '{}'  created for type '{}'.", enumValueCode, enumTypeCode);
-            }
+            saveEnumValue(enumTypeCode, enumerationValue);
+            LOG.info("Enumeration value '{}'  created for type '{}'.", enumValueCode, enumTypeCode);
         }
+    }
+
+    /**
+     * Two enumerations can have a value with the same code. The check for unique attributes does not know that:
+     * it looks for the code in all enumerations. The value is not in this enumeration, so it is saved without that check.
+     */
+    private void saveEnumValue(String enumTypeCode, EnumerationValueModel enumerationValue) {
+        sessionService.executeInLocalViewWithParams(
+                Map.of(InterceptorExecutionPolicy.DISABLED_UNIQUE_ATTRIBUTE_VALIDATOR_FOR_ITEM_TYPES, Set.of(enumTypeCode)),
+                new SessionExecutionBody() {
+                    @Override
+                    public void executeWithoutResult() {
+                        modelService.save(enumerationValue);
+                    }
+                });
+    }
+
+    /**
+     * Sets session service.
+     *
+     * @param sessionService the session service
+     */
+    public void setSessionService(SessionService sessionService) {
+        this.sessionService = sessionService;
     }
 
 }

@@ -27,6 +27,7 @@ import org.springframework.beans.factory.InitializingBean;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Unmarshaller;
+import javax.xml.namespace.QName;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamException;
 import java.io.ByteArrayInputStream;
@@ -48,6 +49,12 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     private static final Logger LOG = LoggerFactory.getLogger(DefaultBackofficeConfigUpdateService.class);
 
     public static final String LABELS = "labels";
+
+    /**
+     * Namespace of the attribute that says which file of which extension has added an entry. The attribute has no
+     * value, because Backoffice only uses attributes with a value to find an entry.
+     */
+    static final String OWNER_NAMESPACE = "https://sap.github.io/easy-extension-framework/backoffice";
 
     /** Cached JAXBContext - creating it is expensive and it is thread-safe. */
     private static JAXBContext jaxbContext;
@@ -81,36 +88,79 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
 
     @Override
     public boolean updateConfiguration(String configString) throws CockpitConfigurationException {
-        return this.updateConfiguration(this.parseConfiguration(configString));
+        return this.updateConfiguration(this.parseConfiguration(configString), null);
     }
 
-    private boolean updateConfiguration(Config config) throws CockpitConfigurationException {
+    @Override
+    public boolean updateConfiguration(final String extensionId, final String fileName, final String configString) throws CockpitConfigurationException {
+        return this.updateConfiguration(this.parseConfiguration(configString), ownerOf(extensionId, fileName));
+    }
+
+    private boolean updateConfiguration(final Config config, final QName owner) throws CockpitConfigurationException {
         var rootConfig = getConfigService().loadRootConfiguration();
 
-        boolean updated = updateMainConfig(rootConfig, config);
+        final Set<Object> written = Collections.newSetFromMap(new IdentityHashMap<>());
+        boolean updated = updateMainConfig(rootConfig, config, owner, written);
+        if (owner != null) {
+            // Entries that the file had in an earlier version
+            updated |= rootConfig.getContext().removeIf(context -> isOwnedBy(context, owner) && !written.contains(context.getAny()));
+        }
         if (updated) {
             getConfigService().storeRootConfig(rootConfig);
         }
         return updated;
     }
 
-    private boolean updateMainConfig(final Config mainRootConfig, final Config rootConfig) {
+    private static QName ownerOf(final String extensionId, final String fileName) {
+        final StringBuilder name = new StringBuilder("extension_");
+        (extensionId + "/" + fileName).chars().forEach(character -> {
+            // Only characters that are allowed in the name of an attribute
+            if (character < 128 && (Character.isLetterOrDigit(character) || character == '-' || character == '.')) {
+                name.append((char) character);
+            } else {
+                name.append(String.format("_x%04X_", character));
+            }
+        });
+        return new QName(OWNER_NAMESPACE, name.toString());
+    }
+
+    private static boolean isOwnedBy(final Context context, final QName owner) {
+        return context.getOtherAttributes().containsKey(owner);
+    }
+
+    private static boolean hasOwner(final Context context) {
+        return context.getOtherAttributes().keySet().stream().anyMatch(name -> OWNER_NAMESPACE.equals(name.getNamespaceURI()));
+    }
+
+    /**
+     * Finds the entry to replace: the own one of an earlier installation, or one that no extension has marked. The
+     * entries of other extensions stay, and Backoffice merges all entries for the same context.
+     */
+    private static Context findReplaceable(final List<Context> candidates, final QName owner, final Set<Object> written) {
+        if (owner == null) {
+            return candidates.isEmpty() ? null : candidates.getLast();
+        }
+        final List<Context> open = candidates.stream().filter(context -> !written.contains(context.getAny())).toList();
+        return open.stream().filter(context -> isOwnedBy(context, owner)).findFirst()
+                .orElseGet(() -> open.stream().filter(context -> !hasOwner(context)).reduce((first, last) -> last).orElse(null));
+    }
+
+    private boolean updateMainConfig(final Config mainRootConfig, final Config rootConfig, final QName owner, final Set<Object> written) {
         var updated = false;
         for (final Context context : rootConfig.getContext()) {
-            updated |= updateMainConfig(mainRootConfig, context);
+            updated |= updateMainConfig(mainRootConfig, context, owner, written);
         }
         return updated;
     }
 
-    private boolean updateMainConfig(final Config mainRootConfig, final Context context) {
+    private boolean updateMainConfig(final Config mainRootConfig, final Context context, final QName owner, final Set<Object> written) {
         var updated = false;
         final Object element = context.getAny();
         if (element != null) {
             final Map<String, String> ctx = getConfigService().getContext(context);
 
-            Context mainContext;
-            final List<Context> mainContextList = findContext(mainRootConfig, ctx);
-            if (mainContextList.isEmpty()) {
+            Context mainContext = findReplaceable(findContext(mainRootConfig, ctx), owner, written);
+            if (mainContext == null) {
                 final String mergeBy = getFirstNotNull(context, Context::getMergeBy);
                 final String parent = Optional.ofNullable(getFirstNotNull(context, Context::getParent))
                         .filter(((Predicate<String>) "auto"::equals).negate()).orElse(null);
@@ -119,18 +169,18 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                 mainContext.setParent(parent);
                 getConfigService().setContext(mainContext, ctx);
                 mainRootConfig.getContext().add(mainContext);
-            } else {
-                mainContext = mainContextList.getLast();
             }
 
-            if (mainContext != null) {
-                mainContext.setAny(element);
-                updated = true;
+            mainContext.setAny(element);
+            if (owner != null) {
+                mainContext.getOtherAttributes().put(owner, StringUtils.EMPTY);
+                written.add(element);
             }
+            updated = true;
         }
 
         for (final Context child : context.getContext()) {
-            updated |= updateMainConfig(mainRootConfig, child);
+            updated |= updateMainConfig(mainRootConfig, child, owner, written);
         }
 
         return updated;
@@ -189,10 +239,12 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
             if (event.getEventType() == BackofficeConfigurationEventType.UPDATE) {
                 String configurationPath = event.getConfigurationPath();
                 LOG.debug("Backoffice configuration path is: {}", configurationPath);
-                if (this.updateConfiguration(Files.readString(Path.of(configurationPath)))) {
+                final Path configurationFile = Path.of(configurationPath);
+                if (this.updateConfiguration(event.getEasyExtensionId(), configurationFile.getFileName().toString(), Files.readString(configurationFile))) {
                     LOG.debug("Backoffice configuration update is processed...");
                 } else {
-                    throw new IllegalStateException("Backoffice configuration update could not be processed...");
+                    // For example an extension that only has labels
+                    LOG.debug("Backoffice configuration '{}' has no entries.", configurationPath);
                 }
                 registerLabelLocator(event);
             } else if (event.getEventType() == BackofficeConfigurationEventType.RESET) {
