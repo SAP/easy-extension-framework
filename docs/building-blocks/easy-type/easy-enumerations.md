@@ -195,6 +195,8 @@ Following these steps to add a new enumeration value to an existing enumeration 
     }
 ```
 
+The enumeration keeps its class, so do not set `easytype.<code>.modelClass` for it. The new values stay when the extension is uninstalled, because items can use them.
+
 ## Defining the enum class for an easy enumeration type
 The implementation for the enum class for an easy enumeration type can be created by defining a `Groovy` class. Following considerations are important while defining a `Groovy` enum class:
 
