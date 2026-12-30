@@ -63,6 +63,12 @@ public interface EasyTypesRegistry {
     void unregisterGroovyModelClass(String type);
 
     /**
+     * @param type the type
+     * @return <code>true</code> if an extension has a model class for the type
+     */
+    boolean hasOwnModelClass(String type);
+
+    /**
      * Gets easy types.
      *
      * @return the easy types
