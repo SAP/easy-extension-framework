@@ -84,8 +84,22 @@ class BeanReferences {
         final Set<String> dependents = new LinkedHashSet<>();
         names.forEach(name -> dependents.addAll(Arrays.asList(beanFactory.getDependentBeans(name))));
         dependents.removeAll(excluded);
-        dependents.forEach(this::findInBean);
+        dependents.stream().filter(name -> !this.isPrototype(name)).forEach(this::findInBean);
+        // Last, because the same object can also be a bean of its own, and there more is known about it
+        dependents.stream().filter(this::isPrototype).forEach(this::findInPrototype);
         return this;
+    }
+
+    private boolean isPrototype(final String beanName) {
+        return beanFactory.containsBeanDefinition(beanName) && beanFactory.getMergedBeanDefinition(beanName).isPrototype();
+    }
+
+    /**
+     * A new instance of a prototype gets the replacement when it is created. But other beans can hold instances that were created
+     * before, for example in a map.
+     */
+    private void findInPrototype(final String beanName) {
+        this.getInstances(beanName, beanFactory.getMergedBeanDefinition(beanName)).forEach(instance -> this.findInInstance(beanName, instance, Set.of()));
     }
 
     Set<String> getUnsupported() {
@@ -118,7 +132,7 @@ class BeanReferences {
         final BeanDefinition definition = beanFactory.containsBeanDefinition(beanName) ? beanFactory.getMergedBeanDefinition(beanName) : null;
         final List<Object> instances = this.getInstances(beanName, definition);
         if (instances.isEmpty() && definition != null) {
-            // It gets the replacement when it is created: a lazy bean, a prototype, or one of a request
+            // It gets the replacement when it is created: a lazy bean, or one of a request
             return;
         }
         final int before = places.size();
@@ -156,11 +170,12 @@ class BeanReferences {
                     instances.add(beanFactory.getBean(beanName));
                 }
             }
-        } else if (definition == null && !beanFactory.containsBeanDefinition(beanName)) {
-            // An inner bean is not registered. The bean around it depends on it, and holds it.
+        } else if (definition == null ? !beanFactory.containsBeanDefinition(beanName) : definition.isPrototype()) {
+            // Neither an inner bean nor an instance of a prototype is registered. The bean around it depends on it, and holds it.
+            final Class<?> type = definition == null ? null : beanFactory.getType(beanName, false);
             for (final String outer : beanFactory.getDependentBeans(beanName)) {
                 for (final Object instance : this.getInstances(outer, beanFactory.containsBeanDefinition(outer) ? beanFactory.getMergedBeanDefinition(outer) : null)) {
-                    instances.addAll(this.getHeldObjects(instance));
+                    this.getHeldObjects(instance).stream().filter(held -> type == null || type.isInstance(held)).forEach(instances::add);
                 }
             }
         }

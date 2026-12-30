@@ -41,6 +41,11 @@ class DefaultLoadBeansService implements LoadBeansService {
     }
 
     @Override
+    void prepareDefinition(DefaultListableBeanFactory beanFactory, String beanName, String extensionId) {
+        beanReplacements.giveBack(beanFactory, beanName, extensionId)
+    }
+
+    @Override
     void restoreBeanValue(DefaultListableBeanFactory beanFactory, String alias) {
         beanReplacements.restore(beanFactory, alias)
     }

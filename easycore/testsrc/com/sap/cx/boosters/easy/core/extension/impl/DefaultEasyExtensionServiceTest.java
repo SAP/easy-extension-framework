@@ -101,6 +101,31 @@ class DefaultEasyExtensionServiceTest {
     }
 
     @Test
+    @DisplayName("Dependents are found directly and through others, each after the extensions that it requires")
+    void installedDependents() {
+        final EasyExtensionModel report = extension("report", Set.of("stripe"));
+        final EasyExtensionModel stripe = extension("stripe", Set.of(GROUP + ":connector"));
+        final EasyExtensionModel labels = extension("labels", Set.of("connector"));
+        final EasyExtensionModel connector = extension("connector", Set.of(GROUP + ":base"));
+        final EasyExtensionModel base = extension("base", null);
+        final EasyExtensionModel other = extension("other", null);
+        mockDaoReturns(List.of(report, stripe, labels, other, connector, base));
+
+        assertEquals(List.of(stripe, report, labels), easyExtensionService.getInstalledDependents(connector));
+        assertEquals(List.of(), easyExtensionService.getInstalledDependents(other));
+    }
+
+    @Test
+    @DisplayName("Dependents that require each other are found once, without the extension itself")
+    void installedDependentsWithCycle() {
+        final EasyExtensionModel a = extension("a", Set.of(GROUP + ":b"));
+        final EasyExtensionModel b = extension("b", Set.of(GROUP + ":a"));
+        mockDaoReturns(List.of(a, b));
+
+        assertEquals(List.of(b), easyExtensionService.getInstalledDependents(a));
+    }
+
+    @Test
     @DisplayName("Cyclic dependencies do not break ordering and all extensions are returned")
     void cyclicDependenciesHandledGracefully() {
         final EasyExtensionModel a = extension("a", Set.of(GROUP + ":b"));

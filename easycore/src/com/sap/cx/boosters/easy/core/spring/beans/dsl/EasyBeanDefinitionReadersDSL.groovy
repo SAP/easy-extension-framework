@@ -26,7 +26,6 @@ class EasyBeanDefinitionReadersDSL {
         closure.delegate = bdrWrapper
         closure.resolveStrategy = Closure.DELEGATE_FIRST
         closure.call()
-        bdrWrapper.reader.finalizeDeferredProperties()
 
         // Registering global beans to core context
         easyCoreBeans {closure}
@@ -43,7 +42,6 @@ class EasyBeanDefinitionReadersDSL {
         closure.delegate = bdrWrapper
         closure.resolveStrategy = Closure.DELEGATE_FIRST
         closure.call()
-        bdrWrapper.reader.finalizeDeferredProperties()
 
         // Register the core beans to configured web contexts
         def configuredContextsString = Config.getParameter('easy.core.beans.inject.default.applicationcontext.include.list')
@@ -66,7 +64,6 @@ class EasyBeanDefinitionReadersDSL {
             closure.delegate = bdrWrapper
             closure.resolveStrategy = Closure.DELEGATE_FIRST
             closure.call()
-            bdrWrapper.reader.finalizeDeferredProperties()
         } else {
             LOG.warn("Web context '{}' not found. Skipping...", context)
         }

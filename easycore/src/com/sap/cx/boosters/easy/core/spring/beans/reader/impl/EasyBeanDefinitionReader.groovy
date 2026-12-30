@@ -25,6 +25,14 @@ class EasyBeanDefinitionReader extends GroovyBeanDefinitionReader {
         this.@extensionId = extensionId
     }
 
+    /**
+     * Spring keeps lists and maps back until all beans are defined, and its method for this is private. Without this call they are
+     * lost. An empty definition makes Spring set them.
+     */
+    void applyListsAndMaps() {
+        invokeBeanDefiningClosure {}
+    }
+
     @Override
     Object invokeMethod(String name, Object arg) {
 

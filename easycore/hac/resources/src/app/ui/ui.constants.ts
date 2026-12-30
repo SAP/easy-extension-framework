@@ -37,6 +37,7 @@ export const TASK_NAME_MAPPING: Record<TaskName, string> = {
   INITSCRIPT: 'Load Init Script',
   VERSIONUPDATE: 'Version Update',
   UNLOADPROPERTIES: 'Unload Properties',
+  RELOADDEPENDENTS: 'Reload Dependent Extensions',
   LOADMODELCLASSES: 'Load Type Models',
   EASYTYPE: 'Load Easy Types',
   BACKOFFICECONFIGUPDATE: 'Update Backoffice Configurations',
