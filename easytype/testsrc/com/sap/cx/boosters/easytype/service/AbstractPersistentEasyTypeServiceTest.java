@@ -4,18 +4,26 @@
 
 package com.sap.cx.boosters.easytype.service;
 
+import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import com.sap.cx.boosters.easytype.items.data.ItemType;
+import com.sap.cx.boosters.easytype.persistence.data.AttributeType;
+import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
 import com.sap.cx.boosters.easytype.service.itemtype.impl.EasyItemTypeServiceImpl;
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.core.model.user.TitleModel;
+import de.hybris.platform.servicelayer.model.ItemModelContext;
 import groovy.lang.GroovyClassLoader;
+import javassist.ClassPool;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
@@ -95,6 +103,32 @@ class AbstractPersistentEasyTypeServiceTest {
         service.updateExistingItemType(type, moved);
 
         verify(registry).registerEasyType("EasyTitle");
+    }
+
+    @Test
+    void aClassWithNewAttributesCanBeCreatedWithAndWithoutAContext() throws Exception {
+        final EasyClassesRegistry classes = mock(EasyClassesRegistry.class);
+        when(classes.getClassPool()).thenReturn(new ClassPool(true));
+        when(classes.getGroovyClassLoader()).thenReturn(new GroovyClassLoader(getClass().getClassLoader()));
+        final EasyTypesRegistry registry = mock(EasyTypesRegistry.class);
+        when(registry.getEasyClassesRegistry()).thenReturn(classes);
+        doReturn(TitleModel.class).when(registry).getModelClass("Title");
+        final AbstractPersistentEasyTypeService<?, ?> service = new EasyItemTypeServiceImpl();
+        service.setEasyTypesRegistry(registry);
+        final AttributeType attribute = new AttributeType();
+        attribute.setQualifier("easyLabel");
+        attribute.setType("java.lang.String");
+        attribute.setModifiers(new ModifiersType());
+
+        service.updateEasyTypeRegistry("Title", Set.of(attribute));
+
+        final ArgumentCaptor<Class<? extends ItemModel>> generated = ArgumentCaptor.captor();
+        verify(registry).registerEasyType(eq("Title"), generated.capture());
+        // The CMS of SAP Commerce creates a model without a context to read the classes of its attributes
+        final ItemModel model = generated.getValue().getDeclaredConstructor().newInstance();
+        generated.getValue().getMethod("setEasyLabel", String.class).invoke(model, "text");
+        assertEquals("text", generated.getValue().getMethod("getEasyLabel").invoke(model));
+        assertNotNull(generated.getValue().getDeclaredConstructor(ItemModelContext.class));
     }
 
 }
