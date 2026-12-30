@@ -24,6 +24,9 @@ After an installation or a reload of an extension, the framework also reloads th
 ### Lists and Maps in EasyBeans.groovy
 A property of a bean that is a list or a map is set. Before, it was lost without a message. See [Lists and maps as properties](building-blocks/easy-core/easy-groovy-dsl.md#lists-and-maps-as-properties).
 
+### Content Type of OCC Services
+An Easy REST OCC service answers in the content type that you choose for it. Before, a text was always in quotes, and a stream failed. If a service with a content type other than `JSON` answers with a text and its callers expect the quotes, set its content type to `JSON`. See [Content Type of the Answer](building-blocks/easy-rest/easy-rest-occ.md#content-type-of-the-answer).
+
 ### Values for Enumerations of SAP Commerce
 An extension can add values to an enumeration of SAP Commerce, such as `RefundReason`. Before, the installation failed. See [Adding an enumeration value](building-blocks/easy-type/easy-enumerations.md#adding-an-enumeration-value-to-an-existing-enumeration-type).
 

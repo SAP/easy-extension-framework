@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
+import com.sap.cx.boosters.easyrest.enums.ResponseContentType;
 import com.sap.cx.boosters.easyrest.model.EasyRestGroupModel;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
@@ -32,7 +33,12 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -139,6 +145,86 @@ class EasyRestInterceptorTest {
 
             assertFalse(result, "Should stop further handling after easy execution");
             verify(easyRestService).executeBySpring(eq("mySpringBean"), any(EasyRestContext.class));
+        }
+    }
+
+    // ── Answer ────────────────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("Answer in the content type of the service")
+    class Answer {
+
+        private final MockHttpServletRequest request = new MockHttpServletRequest("GET", "/v2/easy/myService");
+        private final MockHttpServletResponse response = new MockHttpServletResponse();
+
+        @BeforeEach
+        void setUp() {
+            RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request, response));
+            interceptor.setEasyRestResponseHandler(new EasyRestResponseHandler());
+        }
+
+        @AfterEach
+        void tearDown() {
+            RequestContextHolder.resetRequestAttributes();
+        }
+
+        @Test
+        @DisplayName("a text is written as it is if the service does not answer with JSON")
+        void text_isNotQuoted() throws Exception {
+            answer(ResponseContentType.TEXT, "text/plain", Map.of("responseCode", 200, "body", "0123 \"\u00e4\""));
+
+            assertEquals("0123 \"\u00e4\"", response.getContentAsString(StandardCharsets.UTF_8));
+            assertTrue(response.getContentType().startsWith("text/plain"), response.getContentType());
+        }
+
+        @Test
+        @DisplayName("a text of a JSON service stays a JSON text")
+        void textOfAJsonService_isQuoted() throws Exception {
+            answer(ResponseContentType.JSON, "application/json", Map.of("responseCode", 200, "body", "hello"));
+
+            assertEquals("\"hello\"", response.getContentAsString());
+        }
+
+        @Test
+        @DisplayName("an object is JSON, whatever the content type")
+        void objectOfATextService_isJson() throws Exception {
+            answer(ResponseContentType.TEXT, "text/plain", Map.of("responseCode", 201, "body", Map.of("a", 1)));
+
+            assertEquals("{\"a\":1}", response.getContentAsString());
+            assertEquals(201, response.getStatus());
+        }
+
+        @Test
+        @DisplayName("a stream is written and closed")
+        void stream_isWritten() throws Exception {
+            final boolean[] closed = new boolean[1];
+            final InputStream stream = new ByteArrayInputStream(new byte[]{0, 1, (byte) 200}) {
+                @Override
+                public void close() {
+                    closed[0] = true;
+                }
+            };
+
+            answer(ResponseContentType.STREAM, "application/octet-stream", Map.of("responseCode", 200, "stream", stream));
+
+            assertArrayEquals(new byte[]{0, 1, (byte) 200}, response.getContentAsByteArray());
+            assertEquals("application/octet-stream", response.getContentType());
+            assertTrue(closed[0]);
+        }
+
+        private void answer(final ResponseContentType type, final String text, final Map<String, Object> answer) throws Exception {
+            stubRequestHandler(null);
+            when(easyRestModel.getSpringBean()).thenReturn("myBean");
+            lenient().when(easyRestModel.getContentType()).thenReturn(type);
+            when(easyRestModel.getContentTypeText()).thenReturn(text);
+            when(easyRestModel.getCacheControlConfiguration()).thenReturn("no-store");
+            final EasyRestResponse easyRestResponse = new EasyRestResponse();
+            easyRestResponse.setResponseCode((Integer) answer.get("responseCode"));
+            easyRestResponse.setBody(answer.get("body"));
+            easyRestResponse.setStream((InputStream) answer.get("stream"));
+            when(easyRestService.executeBySpring(eq("myBean"), any(EasyRestContext.class))).thenReturn(easyRestResponse);
+
+            assertFalse(interceptor.preHandle(request, response, new Object()));
         }
     }
 
