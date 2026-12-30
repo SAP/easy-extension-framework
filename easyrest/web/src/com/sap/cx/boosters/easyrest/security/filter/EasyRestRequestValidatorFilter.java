@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easyrest.security.EasyRestCSRFTokenValidator;
 import com.sap.cx.boosters.easyrest.service.EasyRestPathMethod;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
+import com.sap.cx.boosters.easyrest.util.http.RequestBodyTooLargeException;
 import org.apache.commons.lang3.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -115,7 +116,14 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
 
     private boolean checkValidRequestFormat(HttpServletResponse httpServletResponse) throws IOException {
         final EasyRestModel easyrest = requestHandler.getEasyRest();
-        String formatError = checkValidRequestFormatInternal(easyrest, requestHandler.getContentType(), requestHandler.getMethod(), requestHandler.getBody());
+        final String formatError;
+        try {
+            formatError = checkValidRequestFormatInternal(easyrest, requestHandler.getContentType(), requestHandler.getMethod(), requestHandler.getBody());
+        } catch (final RequestBodyTooLargeException exception) {
+            LOG.warn("Refused a request to the service '{}': {}", easyrest.getName(), exception.getMessage());
+            sendError(httpServletResponse, HttpStatus.PAYLOAD_TOO_LARGE.value(), "Request too large");
+            return false;
+        }
         if (formatError != null) {
             sendError(httpServletResponse, HttpStatus.BAD_REQUEST.value(), formatError);
             return false;
