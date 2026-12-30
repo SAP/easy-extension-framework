@@ -19,6 +19,7 @@ import de.hybris.bootstrap.ddl.HybrisDbScriptsExecutor;
 import de.hybris.bootstrap.ddl.jdbc.JdbcType;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
+import de.hybris.platform.core.model.user.TitleModel;
 import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.model.ModelService;
@@ -402,6 +403,21 @@ public class EasyItemTypeServiceImplTest {
         service.createOrUpdate(typeWithDeployment());
 
         verify(easyTypePersistenceService, never()).updatePersistenceInfo(any(), any());
+    }
+
+    @Test
+    void createOrUpdate_typeOfARemovedExtension_shouldGetTheClassOfTheEasyExtension() {
+        final ComposedTypeModel existing = mock(ComposedTypeModel.class);
+        when(existing.getExtensionName()).thenReturn("agenticconnector");
+        when(typeService.getComposedTypeForCode("EasyTitle")).thenReturn(existing);
+        // The type has no class any more, so this is the one of its super type
+        doReturn(TitleModel.class).when(easyTypesRegistry).getModelClass("EasyTitle");
+        when(easyTypesRegistry.hasOwnModelClass("EasyTitle")).thenReturn(true);
+
+        service.createOrUpdate(buildItemType("EasyTitle", "Title"));
+
+        verify(easyTypesRegistry).registerEasyType("EasyTitle");
+        verify(easyTypesRegistry, never()).registerEasyType(any(), any());
     }
 
     private static ItemType typeWithDeployment() {
