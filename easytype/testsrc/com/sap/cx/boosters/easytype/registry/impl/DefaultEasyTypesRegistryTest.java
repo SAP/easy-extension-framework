@@ -4,14 +4,25 @@
 package com.sap.cx.boosters.easytype.registry.impl;
 
 import de.hybris.bootstrap.annotations.UnitTest;
+import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.converter.ConverterRegistry;
 import de.hybris.platform.servicelayer.internal.converter.ModelConverter;
+import de.hybris.platform.servicelayer.internal.converter.impl.DefaultModelConverterRegistry;
+import groovy.lang.GroovyClassLoader;
 import org.apache.commons.configuration2.BaseConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -52,5 +63,40 @@ class DefaultEasyTypesRegistryTest {
         final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> registry.registerEasyType(ENUMERATION));
 
         assertTrue(exception.getMessage().contains("easytype.RefundReason.modelClass"));
+    }
+
+    @Test
+    void oldModelClassesAreForgottenExceptThePreviousOne() throws Exception {
+        final DefaultModelConverterRegistry converters = new DefaultModelConverterRegistry() {
+            @Override
+            protected boolean isValidTypeCode(final String type) {
+                return true;
+            }
+
+            @Override
+            protected ModelConverter createDefaultConverter(final String type, final Class modelClass) {
+                return mock(ModelConverter.class);
+            }
+        };
+        registry.setConverterRegistry(converters);
+        final Class<? extends ItemModel> other = newModelClass("OtherModel");
+        registry.registerEasyType("Other", other);
+
+        final List<Class<?>> versions = new ArrayList<>();
+        for (int version = 0; version < 4; version++) {
+            final Class<? extends ItemModel> modelClass = newModelClass("DemoModel");
+            versions.add(modelClass);
+            registry.registerEasyType("Demo", modelClass);
+        }
+
+        final Map<?, ?> known = (Map<?, ?>) ReflectionTestUtils.getField(converters, DefaultModelConverterRegistry.class, "modelToConverterMap");
+        assertEquals(Set.of(other, versions.get(2), versions.get(3)), known.keySet());
+        assertNotNull(ReflectionTestUtils.getField(converters, DefaultModelConverterRegistry.class, "modelToConverterCache"));
+    }
+
+    private static Class<? extends ItemModel> newModelClass(final String name) throws Exception {
+        try (GroovyClassLoader classLoader = new GroovyClassLoader()) {
+            return classLoader.parseClass("class " + name + " extends de.hybris.platform.core.model.ItemModel { }").asSubclass(ItemModel.class);
+        }
     }
 }
