@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.List;
 
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.EASY_TYPE_JSON_FILENAME;
 
@@ -29,6 +30,8 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
     private EasyTypeSystemService easyTypeSystemService;
 
     private CacheRegion typesystemCacheRegion;
+
+    private List<CacheRegion> cacheRegions = List.of();
 
     @Override
     public void processTask(EasyExtensionTaskModel task) {
@@ -58,6 +61,8 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
                 throw new EasyExtensionTaskProcessingException(exception.getMessage(), exception);
             } finally {
                 typesystemCacheRegion.clearCache();
+                // Items in the cache do not have a new attribute, and reading it from them fails. Each node has its own cache.
+                cacheRegions.forEach(CacheRegion::clearCache);
             }
 
         } else {
@@ -85,6 +90,15 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
      */
     public void setTypesystemCacheRegion(CacheRegion typesystemCacheRegion) {
         this.typesystemCacheRegion = typesystemCacheRegion;
+    }
+
+    /**
+     * Sets the regions with the items and the results of queries.
+     *
+     * @param cacheRegions the cache regions
+     */
+    public void setCacheRegions(final List<CacheRegion> cacheRegions) {
+        this.cacheRegions = cacheRegions;
     }
 
 }
