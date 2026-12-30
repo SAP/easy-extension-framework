@@ -47,7 +47,7 @@ When Blob Storage is not configured, the task is skipped and the chain continues
 
 ### 2. Uninstall Backoffice Configuration
 
-Resets the current Backoffice configuration and rebuilds it from the remaining installed easy extensions. This removes the uninstalled extension's widgets and configuration contributions without requiring a Backoffice restart. The task runs before the uninstall ImpEx task on all applicable nodes.
+Resets the current Backoffice configuration and rebuilds it from the installed files of the remaining easy extensions. This removes the uninstalled extension's widgets and configuration contributions without requiring a Backoffice restart. The task runs before the uninstall ImpEx task on all applicable nodes.
 
 ### 3. ImpEx Import
 
@@ -55,7 +55,7 @@ Imports the scripts from the extension's uninstall ImpEx directory. The scripts 
 
 ### 4. Unload Properties
 
-Reads the extension's `easy.properties` file and restores each property from the framework's properties history. This removes the values introduced by the extension while preserving values that were previously configured by another source. If the file does not exist, the task is skipped.
+Reads the extension's `easy.properties` file and restores each property from the framework's properties history. The value from before the first installation is back, also after updates of the extension. A property that did not exist before is removed, and a property that somebody else changed after the installation keeps its value. If the file does not exist, the task is skipped.
 
 ### 5. Version Update
 

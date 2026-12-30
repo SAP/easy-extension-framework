@@ -41,17 +41,16 @@ public class DefaultPropertiesHistoryManager implements PropertiesHistoryManager
 
         LOGGER.debug("Logging property value history for easy extension '{}'", easyExtension.getId());
 
-        if (!EXTENSIONS_PROPERTIES_HISTORY.containsKey(easyExtension.getId())) {
-            EXTENSIONS_PROPERTIES_HISTORY.put(easyExtension.getId(), new ConcurrentHashMap<>());
-        }
-
-        final Map<String, Pair<Object, Object>> extensionPropertiesHistory = EXTENSIONS_PROPERTIES_HISTORY.get(easyExtension.getId());
-
+        final Map<String, Pair<Object, Object>> extensionPropertiesHistory =
+                EXTENSIONS_PROPERTIES_HISTORY.computeIfAbsent(easyExtension.getId(), id -> new ConcurrentHashMap<>());
+        final Pair<Object, Object> previous = extensionPropertiesHistory.get(key);
         final Object existingValue = configurationService.getConfiguration().getProperty(key);
 
-        if (existingValue != value) {
-            extensionPropertiesHistory.put(key, Pair.of(value,
-                    configurationService.getConfiguration().getProperty(key)));
+        if (previous != null && Objects.equals(existingValue, previous.getLeft())) {
+            // Installed again: the current value is from the extension itself. Keep the one from before the first installation.
+            extensionPropertiesHistory.put(key, Pair.of(value, previous.getRight()));
+        } else if (!Objects.equals(existingValue, value)) {
+            extensionPropertiesHistory.put(key, Pair.of(value, existingValue));
         }
 
         LOGGER.debug("Logged property value history for easy extension '{}'", easyExtension.getId());
@@ -70,7 +69,11 @@ public class DefaultPropertiesHistoryManager implements PropertiesHistoryManager
                 final Object modifiedValue = historyPair.getLeft();
                 final Object currentValue = configurationService.getConfiguration().getProperty(key);
                 if (Objects.equals(currentValue, modifiedValue)) {
-                    configurationService.getConfiguration().setProperty(key, oldValue);
+                    if (oldValue == null) {
+                        configurationService.getConfiguration().clearProperty(key);
+                    } else {
+                        configurationService.getConfiguration().setProperty(key, oldValue);
+                    }
                 } else {
                     LOGGER.debug("Ignore restore as the property value is already modified further.");
                 }

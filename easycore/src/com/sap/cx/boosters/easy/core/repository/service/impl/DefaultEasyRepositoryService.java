@@ -96,7 +96,8 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
             }
             easyLogger.logMessage(event, EasyExtensionTaskType.UPDATEREPOSITORY, String.format("Update repository '%s' from remote successfully...", repository.getCode()));
             easyLogger.logEnd(event, EasyExtensionTaskType.UPDATEREPOSITORY);
-        } catch (EasyCoreException exception) {
+        } catch (EasyCoreException | RuntimeException exception) {
+            // Without this the event stays in the state RUNNING, and the repository can never be updated again
             easyLogger.logError(event, EasyExtensionTaskType.UPDATEREPOSITORY, exception);
             throw exception;
         }

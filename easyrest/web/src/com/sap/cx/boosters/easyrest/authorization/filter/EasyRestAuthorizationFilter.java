@@ -37,6 +37,11 @@ public class EasyRestAuthorizationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain) throws ServletException, IOException {
         EasyRestModel easyrest = easyRestRequestHandler.getEasyRest();
+        if (easyrest == null) {
+            // Not a service, for example the page of the API documentation
+            filterChain.doFilter(request, response);
+            return;
+        }
         if (easyrest.getAuthenticationMethod() != AuthenticationMethod.NONE) {
             var auth = SecurityContextHolder.getContext()
                     .getAuthentication();

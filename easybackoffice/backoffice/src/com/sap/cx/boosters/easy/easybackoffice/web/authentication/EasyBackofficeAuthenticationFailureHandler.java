@@ -29,7 +29,7 @@ public class EasyBackofficeAuthenticationFailureHandler extends BackofficeAuthen
         cookie.setSecure(true);
         httpServletResponse.addCookie(cookie);
 
-        // Until samsung.com domain hosts are added, will have to rely on storing the jwt token in the session context
+        // The JWT token is also in the session context
         sessionService.removeAttribute("jwtToken-backoffice");
 
         super.onAuthenticationFailure(httpServletRequest, httpServletResponse, e);

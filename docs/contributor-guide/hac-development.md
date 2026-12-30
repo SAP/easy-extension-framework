@@ -70,6 +70,10 @@ npm run watch
 | `npm run test:e2e` | Playwright | End-to-end tests |
 | `npm run test:all` | Jest + Vitest | Full unit suite with JSON output |
 
+## Access to an action
+
+Each action of the Easy tab is a method of a controller in `easycore/hac/src`. A method that changes something has the annotation `@Secured` with the roles that may use it, see `EasyConsoleRoles`. Without the annotation, each user of the Easy tab can call the method. A user without the role gets the status `403` and a JSON text. Hiding a button in the frontend is not enough.
+
 ## Building for Production
 
 When the UI is ready, build the production bundle and then run `ant all` in SAP Commerce:

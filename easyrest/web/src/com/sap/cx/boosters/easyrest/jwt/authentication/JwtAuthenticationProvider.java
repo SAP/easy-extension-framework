@@ -17,6 +17,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Set;
 
@@ -25,6 +26,7 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
     private static final String NOT_VALID = "Invalid token";
     private static final String MISSING_USER_CLAIM = "JWT token does not contain a valid user identifier claim (uid/sub)";
     private static final String USER_NOT_FOUND = "User not found for the provided token";
+    private static final String USER_DISABLED = "User of the provided token may not sign in";
     private static final String CLAIM_UID = "uid";
     private static final String CLAIM_SUB = "sub";
     private static final String ROLE_PREFIX = "ROLE_";
@@ -52,12 +54,20 @@ public class JwtAuthenticationProvider implements AuthenticationProvider {
             throw new BadCredentialsException(USER_NOT_FOUND, e);
         }
 
+        if (currentUser.isLoginDisabled() || isDeactivated(currentUser)) {
+            throw new BadCredentialsException(USER_DISABLED);
+        }
+
         getUserService().setCurrentUser(currentUser);
 
         final JwtAuthenticationToken successfulAuthentication = new JwtAuthenticationToken(
                 userId, authentication.getCredentials(), getAuthListForUser(currentUser));
         successfulAuthentication.setDetails(authentication.getDetails());
         return successfulAuthentication;
+    }
+
+    private static boolean isDeactivated(final UserModel user) {
+        return user.getDeactivationDate() != null && !user.getDeactivationDate().after(new Date());
     }
 
     private List<SimpleGrantedAuthority> getAuthListForUser(final UserModel currentUser) {

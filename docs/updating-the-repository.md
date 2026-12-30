@@ -50,7 +50,7 @@ The event validation chain checks the repository event before processing begins.
 
 ### 3. Fetch the Latest Content
 
-The repository provider retrieves the latest content from the configured source. For a Git repository, this updates the local checkout from the configured remote repository. The update must complete successfully before extension metadata is refreshed.
+The repository provider retrieves the latest content from the configured source. For a Git repository, the local checkout takes the state of the configured branch, also if the history of the branch was rewritten. Changes made in the checkout itself are lost. The update must complete successfully before extension metadata is refreshed.
 
 ### 4. Parse Easy Extensions
 
@@ -66,7 +66,7 @@ Extension records that are no longer present in the updated repository are clean
 
 ### 7. Persist and Report the Result
 
-The refreshed extension models are saved to the database. On success, the event log records that the repository was updated successfully. If fetching, parsing, or persistence fails, the event records the error and the update request fails.
+The refreshed extension models are saved to the database. On success, the event log records that the repository was updated successfully. If fetching, parsing, or persistence fails, the event gets the status `FAILED` with the error, for example the extension whose `easy.json` is not valid. No extension of the repository is updated then. Correct the repository and run the update again.
 
 ## Updating a Repository from HAC
 

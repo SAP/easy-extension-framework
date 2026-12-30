@@ -22,9 +22,13 @@ class GroovyExtendedClassMapper implements ExtendedClassMapper {
             sourceProperties.each { mp ->
                 LOG.debug('mapping meta property {}',mp.name)
                 if (target.hasProperty(mp.name)) {
-                    target[mp.name] = source[mp.name]
+                    final value = source[mp.name]
+                    LOG.debug('Source value {}', value)
+                    // A product without a value has no value in the answer either. Setting null here fails.
+                    if (value != null) {
+                        target[mp.name] = value
+                    }
                 }
-                LOG.debug('Source value {}, target value {}', source[mp.name], )
             }
 
         }

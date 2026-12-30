@@ -34,15 +34,14 @@ public abstract class AbstractEasyExtensionGroovyTaskProcessor extends AbstractE
     protected String getGroovySrcExtensionPath(final EasyExtensionTaskModel task) {
 
         final EasyExtensionModel easyExtension = getExtension(task);
-        final boolean startup = Boolean.TRUE.equals(task.getLocalEvent().getGlobalEvent().getStartup());
 
         final String baseExtensionPath;
 
-        if (getEventType(task) == EasyEventTypeEnum.REINSTALL_EXTENSION && startup) {
-            // Startup reinstall: the copy step was skipped, so files are already in the installed (live) slot.
+        if (getEventType(task) == EasyEventTypeEnum.REINSTALL_EXTENSION) {
+            // A reload copies nothing, at the startup or later: the files are in the installed (live) slot.
             baseExtensionPath = getEasyHelper().getInstallationDirectory(easyExtension);
         } else {
-            // Fresh install or non-startup reinstall: CopyTaskProcessor has just written files to the
+            // Install: CopyTaskProcessor has just written the files to the
             // inactive (available) slot — read from there, not from the still-live old slot.
             baseExtensionPath = getEasyHelper().getAvailableVersionDirectory(task.getLocalEvent().getGlobalEvent());
         }

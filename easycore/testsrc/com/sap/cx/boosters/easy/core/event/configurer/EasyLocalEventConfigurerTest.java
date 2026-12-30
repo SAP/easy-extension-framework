@@ -134,11 +134,12 @@ class EasyLocalEventConfigurerTest {
         EasyEventModel globalEvent = mock(EasyEventModel.class);
         doReturn("000001").when(globalEvent).getCode();
         doReturn(eventType).when(globalEvent).getType();
-        doReturn(isInit).when(globalEvent).getInit();
 
         if (clusteringEnabled) {
             doReturn(clusterId).when(clusterService).getClusterId();
             doReturn(clusterGroups).when(clusterService).getClusterGroups();
+        } else {
+            doReturn(isInit).when(globalEvent).getInit();
         }
         doReturn(clusteringEnabled).when(clusterService).isClusteringEnabled();
 

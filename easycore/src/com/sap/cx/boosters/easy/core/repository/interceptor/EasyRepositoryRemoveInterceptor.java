@@ -13,11 +13,14 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.repository.RepositoryLocation;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.interceptor.InterceptorContext;
 import de.hybris.platform.servicelayer.interceptor.InterceptorException;
 import de.hybris.platform.servicelayer.interceptor.RemoveInterceptor;
 import org.apache.commons.collections4.CollectionUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.util.FileSystemUtils;
 
 import java.io.IOException;
@@ -32,6 +35,8 @@ import java.util.Set;
  * </ul>
  */
 public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRepositoryModel> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EasyRepositoryRemoveInterceptor.class);
 
     private EasyConfigurationHelper easyConfigurationHelper;
 
@@ -63,10 +68,14 @@ public class EasyRepositoryRemoveInterceptor implements RemoveInterceptor<EasyRe
     private void processPreRemoveTasks(final EasyRepositoryModel repository) throws InterceptorException {
         if (!(repository instanceof EasyLocalRepositoryModel)) {
             try {
-                FileSystemUtils.deleteRecursively(Path.of(easyConfigurationHelper.getRepositoryBaseDirectory(),
+                FileSystemUtils.deleteRecursively(RepositoryLocation.resolve(
+                        Path.of(easyConfigurationHelper.getRepositoryBaseDirectory()), repository.getLocation()));
+                FileSystemUtils.deleteRecursively(RepositoryLocation.resolve(
+                        Path.of(easyConfigurationHelper.getInstalledBaseEasyDirectory().getAbsolutePath(), EasyCoreConstants.EASY_EXTENSIONS_DIR),
                         repository.getLocation()));
-                FileSystemUtils.deleteRecursively(Path.of(easyConfigurationHelper.getInstalledBaseEasyDirectory().getAbsolutePath(),
-                        EasyCoreConstants.EASY_EXTENSIONS_DIR, repository.getLocation()));
+            } catch (final IllegalArgumentException exception) {
+                // An item from before this check. It can be removed, but no other directory with it.
+                LOG.warn("Kept the files of repository '{}': {}", repository.getCode(), exception.getMessage());
             } catch (final IOException exception) {
                 throw new EasyRepositoryCannotRemoveDirectoryInterceptorException("Unable to delete from file system");
             }

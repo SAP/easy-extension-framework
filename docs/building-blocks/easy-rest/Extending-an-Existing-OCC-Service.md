@@ -54,15 +54,11 @@ For an example, if you want to add a new attribute `marketingCategory` to the `P
     import de.hybris.platform.commercefacades.product.data.ProductData
 
     ProductData.metaClass.marketingCategory = null
-    ProductData.metaClass.getMarketingCategory = { -> 
-        delegate.marketingCategory 
-    }
+    ```
 
-    ProductData.metaClass.setMarketingCategory = { value -> 
-        delegate.marketingCategory = value 
-    }
+!!! warning
+    Do not add own methods `getMarketingCategory` and `setMarketingCategory` that read or write `delegate.marketingCategory`. Groovy calls these methods again for each access to the attribute, which ends in a `StackOverflowError`.
 
-```
 ### Step 4: Add the new attributes to the OCC Service Response (WsDTO)
 To add the new attributes to the OCC service response, you need to modify the corresponding WsDTO class. Similar to the Java Beans, you can use Groovy metaclass to add new properties to the WsDTO class as well.
 
@@ -74,50 +70,49 @@ For example, if you want to add the `marketingCategory` attribute to the `Produc
     import de.hybris.platform.commercewebservicescommons.dto.product.ProductWsDTO
 
     ProductWsDTO.metaClass.marketingCategory = null
+    ```
 
-    ProductWsDTO.metaClass.getMarketingCategory = { -> 
-        delegate.marketingCategory 
-    }
+A caller can ask for single attributes with the parameter `fields`, for example `fields=code,marketingCategory`. For this, OCC needs the type of the attribute. Add it to `easy.properties` in the resources directory of your easy extension:
 
-    ProductWsDTO.metaClass.setMarketingCategory = { value ->
-        delegate.marketingCategory = value
-    }
+??? example "easy.properties"
+    ```properties
+    easy.occ.field.type.de.hybris.platform.commercewebservicescommons.dto.product.ProductWsDTO.marketingCategory=java.lang.String
     ```
 
 ### Step 5: Populate the new attributes in the Java Beans (Product Data)
-To populate the new attributes in the Java Bean, you need to implement a new `Populator` or extend an existing one.
-For example, if you want to populate the `marketingCategory` attribute in the `ProductData`, you can extend a new populator as `ProductMarketingCategoryPopulator` as below:
+To populate the new attribute in the Java Bean, implement a new `Populator`:
 
 ??? example "ProductMarketingCategoryPopulator.groovy"
     ```groovy
-    import de.hybris.platform.commercefacades.product.converters.populator.ProductBasicPopulator
     import de.hybris.platform.commercefacades.product.data.ProductData
+    import de.hybris.platform.converters.Populator
     import de.hybris.platform.core.model.product.ProductModel
 
-    class ProductMarketingCategoryPopulator extends ProductBasicPopulator {
+    class ProductMarketingCategoryPopulator implements Populator<ProductModel, ProductData> {
         @Override
         void populate(ProductModel source, ProductData target) {
+            // Groovy can't store null in an attribute that was added to a Java class
             if (source.marketingCategory != null) {
-                target.marketingCategory = source.marketingCategory.code
+                target.marketingCategory = source.marketingCategory
             }
         }
     }
-
     ```
 
 ### Step 6: Register the Populator
-Finally, you need to register the new populator as spring bean in your easy extension's `EasyBeans.groovy` file as:
+Finally, register the new populator as a Spring bean in the `EasyBeans.groovy` file of your easy extension, and add it to the converter:
 
 ??? example "EasyBeans.groovy"
     ```groovy
-
-    easyCoreBeans{
+    easyCoreBeans {
         productMarketingCategoryPopulator(ProductMarketingCategoryPopulator)
-        
-        registerAlias('productMarketingCategoryPopulator', 'productBasicPopulator')
-    }
 
+        addPopulator('cwsProductConverter', 'productMarketingCategoryPopulator')
+    }
     ```
+
+!!! note
+    OCC reads the details of a product with the bean `cwsProductFacade`, which has a converter of its own: `cwsProductConverter`. A populator in `productConverter` is used by the other facades only, for example in carts. Add your populator to both converters if you need the attribute in both.
 
 ### Step 7: Include the newly added attribute in the OCC Service field sets
 To include the newly added attribute in the OCC service field sets, you need to modify the corresponding field set configuration. This is typically done in the `EasyBeans.groovy` file as:

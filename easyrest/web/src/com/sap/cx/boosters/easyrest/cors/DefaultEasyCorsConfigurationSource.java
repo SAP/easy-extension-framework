@@ -6,7 +6,9 @@ import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
 import de.hybris.platform.core.cors.converter.ConfigPropertiesToCorsConfigurationConverter;
 import de.hybris.platform.core.cors.web.DefaultCorsConfigurationSource;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsUtils;
 
 import java.util.Map;
 
@@ -28,10 +30,24 @@ public class DefaultEasyCorsConfigurationSource extends DefaultCorsConfiguration
 
     public CorsConfiguration getCorsConfiguration(HttpServletRequest request) {
         String contextName = this.extractContextName(request);
-        CorsConfiguration corsConfiguration = this.getEasyRestCorsConfiguration(contextName, this.easyRestRequestHandler.getEasyRest());
+        CorsConfiguration corsConfiguration = this.getEasyRestCorsConfiguration(contextName, this.getRequestedEasyRest(request));
 
         //Fallback Parent (first search on context 'easyrest' and - as fallback - 'default')
         return corsConfiguration != null ? corsConfiguration : super.getCorsConfiguration(request);
+    }
+
+    /**
+     * Gets the service that the request is about. For the question of a browser before the real call (preflight), this is
+     * the service of the method that the browser wants to use.
+     *
+     * @param request the request
+     * @return the service, or null if there is none
+     */
+    protected EasyRestModel getRequestedEasyRest(final HttpServletRequest request) {
+        if (CorsUtils.isPreFlightRequest(request)) {
+            return this.easyRestRequestHandler.getEasyRestForMethod(request.getHeader(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD));
+        }
+        return this.easyRestRequestHandler.getEasyRest();
     }
 
     protected CorsConfiguration getEasyRestCorsConfiguration(String context, EasyRestModel easyRestModel) {

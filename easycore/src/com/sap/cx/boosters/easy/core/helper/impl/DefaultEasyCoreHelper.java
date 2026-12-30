@@ -266,7 +266,7 @@ public class DefaultEasyCoreHelper implements EasyCoreHelper {
             }
             return easyExtensions;
         } catch (IOException | ValidationException exception) {
-            throw new EasyCoreException("Unable to list easy extensions...", exception);
+            throw new EasyCoreException(String.format("Unable to list easy extensions of repository '%s': %s", repository.getCode(), exception.getMessage()), exception);
         }
     }
 

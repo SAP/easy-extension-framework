@@ -23,10 +23,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 @UnitTest
@@ -135,5 +137,18 @@ class EasyRepositoryRemoveInterceptorTest {
 
         assertDoesNotThrow(() -> interceptor.onRemove(repo, interceptorContext));
     }
-}
 
+    @Test
+    void onRemove_locationOutsideOfTheRepositories_keepsTheFiles() throws Exception {
+        final Path other = Files.createDirectory(tempDir.resolve("other"));
+        final Path repositories = Files.createDirectory(tempDir.resolve("repositories"));
+        when(easyConfigurationHelper.getRepositoryBaseDirectory()).thenReturn(repositories.toString());
+        EasyRepositoryModel repo = mock(EasyRepositoryModel.class);
+        when(repo.getExtensions()).thenReturn(Set.of());
+        when(repo.getLocation()).thenReturn("/../other");
+
+        interceptor.onRemove(repo, interceptorContext);
+
+        assertTrue(Files.exists(other));
+    }
+}
