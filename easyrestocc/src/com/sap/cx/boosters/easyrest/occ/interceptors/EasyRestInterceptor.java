@@ -5,6 +5,7 @@ import com.sap.cx.boosters.easyrest.EasyRestContext;
 import com.sap.cx.boosters.easyrest.EasyRestResponse;
 import com.sap.cx.boosters.easyrest.enums.AuthenticationMethod;
 import com.sap.cx.boosters.easyrest.enums.RequestDataFormat;
+import com.sap.cx.boosters.easyrest.enums.ResponseContentType;
 import com.sap.cx.boosters.easyrest.model.EasyRestGroupModel;
 import com.sap.cx.boosters.easyrest.model.EasyRestModel;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
@@ -27,7 +28,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -88,20 +93,37 @@ public class EasyRestInterceptor implements HandlerInterceptor {
             String springBean = easyrest.getSpringBean();
             restResponse = easyRestService.executeBySpring(springBean, ctx);
 
-            response.setContentType("application/json");
-            ResponseEntity<?> responseEntity =
-                (ResponseEntity<?>) easyRestResponseHandler.getResponse(easyrest, restResponse);
-            response.setStatus(responseEntity.getStatusCode().value());
-            responseEntity.getHeaders().asSingleValueMap().forEach(response::setHeader);
-            response.getWriter().write(
-                new ObjectMapper().writeValueAsString(
-                    responseEntity.getBody()
-                )
-            );
+            if (restResponse.getStream() != null) {
+                writeStream(response, easyrest, restResponse);
+            } else {
+                writeBody(response, easyrest, restResponse);
+            }
 
             return false; // stop further handling
         }
         return true;
+    }
+
+    private void writeBody(HttpServletResponse response, EasyRestModel easyrest, EasyRestResponse restResponse) throws IOException {
+        response.setContentType("application/json");
+        ResponseEntity<?> responseEntity = (ResponseEntity<?>) easyRestResponseHandler.getResponse(easyrest, restResponse);
+        response.setStatus(responseEntity.getStatusCode().value());
+        responseEntity.getHeaders().asSingleValueMap().forEach(response::setHeader);
+        final Object body = responseEntity.getBody();
+        if (body instanceof CharSequence && easyrest.getContentType() != null && easyrest.getContentType() != ResponseContentType.JSON) {
+            // The service gives the text as the caller should get it. As JSON, it would be in quotes
+            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+            response.getWriter().write(body.toString());
+        } else {
+            response.getWriter().write(new ObjectMapper().writeValueAsString(body));
+        }
+    }
+
+    private void writeStream(HttpServletResponse response, EasyRestModel easyrest, EasyRestResponse restResponse) throws IOException {
+        try (InputStream ignored = restResponse.getStream()) {
+            // Also sets the status and the headers
+            ((StreamingResponseBody) easyRestResponseHandler.getResponse(easyrest, restResponse)).writeTo(response.getOutputStream());
+        }
     }
 
     private EasyRestContext buildContext(String path, Map<String, String[]> parameters,
