@@ -122,6 +122,7 @@
           parent="abstractEasyExtensionTaskProcessor">
         <property name="easyTypeSystemService" ref="easyTypeSystemService"/>
         <property name="typesystemCacheRegion" ref="typesystemCacheRegion"/>
+        <property name="cacheRegions" ref="easyExtensionCacheHookRegions"/>
     </bean>
 
     <bean id="easyExtensionLoadModelClassesTaskProcessor"
@@ -260,7 +261,7 @@
     <bean id="easyClearComposedTypeEventListener"
           class="com.sap.cx.boosters.easytype.event.listener.EasyClearComposedTypeEventListener"
           parent="abstractEventListener">
-        <property name="typeService" ref="typeService"/>
+        <property name="easyTypePersistenceService" ref="easyTypePersistenceService"/>
     </bean>
 
 </beans>
