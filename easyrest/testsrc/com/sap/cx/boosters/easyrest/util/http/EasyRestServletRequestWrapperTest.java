@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.web.MockHttpServletRequest;
 
 import java.io.BufferedReader;
@@ -51,6 +52,28 @@ class EasyRestServletRequestWrapperTest {
 
         final EasyRestServletRequestWrapper wrapper = new EasyRestServletRequestWrapper(mockRequest);
         assertEquals(expected, wrapper.getBody(), label);
+    }
+
+    @Test
+    void getBody_upToTheLimit() throws IOException {
+        final MockHttpServletRequest mockRequest = new MockHttpServletRequest();
+        mockRequest.setContent("12345".getBytes(StandardCharsets.UTF_8));
+
+        assertEquals("12345", new EasyRestServletRequestWrapper(mockRequest, 5).getBody());
+    }
+
+    @ParameterizedTest(name = "length known: {0}")
+    @ValueSource(booleans = {true, false})
+    void tooLargeBody_isRefused(final boolean lengthKnown) {
+        final MockHttpServletRequest mockRequest = new MockHttpServletRequest() {
+            @Override
+            public long getContentLengthLong() {
+                return lengthKnown ? super.getContentLengthLong() : -1;
+            }
+        };
+        mockRequest.setContent("123456".getBytes(StandardCharsets.UTF_8));
+
+        assertThrows(RequestBodyTooLargeException.class, () -> new EasyRestServletRequestWrapper(mockRequest, 5));
     }
 
     // ── getInputStream(): stream-state methods always return false ────────────

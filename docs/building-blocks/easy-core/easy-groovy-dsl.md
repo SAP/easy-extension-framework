@@ -128,6 +128,23 @@ Several extensions can replace the same bean. The one that was loaded last is in
 - When an extension is **installed again**, its new bean takes the place of its old one, at the same position.
 - If a new version of the extension no longer calls `registerAlias`, the bean is taken back too.
 
+## Lists and maps as properties
+A property of a bean can be a list or a map, also with references to other beans:
+
+??? example "EasyBeans.groovy"
+    ```groovy
+    easyCoreBeans{
+        helloWorldCaptureCommand(HelloWorldCaptureCommand)
+
+        helloWorldCommandFactory(DefaultCommandFactoryImpl) {
+            paymentProvider = 'helloworld'
+            commands = [(CaptureCommand): ref('helloWorldCaptureCommand')]
+        }
+    }
+    ```
+
+This is for your own beans. To add something to a list or a map of SAP Commerce, use the functions of the next section.
+
 ## Adding a bean to a list, a map or a converter
 SAP Commerce offers many lists to extend, such as the hooks of the checkout, and populators of converters. In an `*-spring.xml` file, a `ListMergeDirective` or `modifyPopulatorList` adds a bean to them. An easy extension uses these functions:
 

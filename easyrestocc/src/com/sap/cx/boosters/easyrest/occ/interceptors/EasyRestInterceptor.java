@@ -22,6 +22,7 @@ import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -144,7 +145,8 @@ public class EasyRestInterceptor implements HandlerInterceptor {
     private boolean checkAuthorization(HttpServletResponse response, EasyRestModel easyrest) throws Exception {
         if (easyrest.getAuthenticationMethod() != AuthenticationMethod.NONE) {
             final Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            if (auth == null || !auth.isAuthenticated()) {
+            // OCC gives a caller without a token the user "anonymous", which counts as authenticated
+            if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
                 LOG.debug("[checkAuthorization] Not authenticated");
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Not authenticated.");
                 return false;

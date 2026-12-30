@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easyrest.security.EasyRestCSRFTokenValidator;
 import com.sap.cx.boosters.easyrest.service.EasyRestPathMethod;
 import com.sap.cx.boosters.easyrest.service.EasyRestService;
 import com.sap.cx.boosters.easyrest.util.http.EasyRestRequestHandler;
+import com.sap.cx.boosters.easyrest.util.http.RequestBodyTooLargeException;
 import de.hybris.bootstrap.annotations.UnitTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -28,6 +29,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.*;
 
 /**
@@ -289,6 +291,21 @@ class EasyRestOccRequestValidatorFilterTest {
             verify(easyRestService, never()).isValidJSON(any());
             assertEquals(200, response.getStatus());
         }
+    }
+
+    @Test
+    @DisplayName("too large request → 413, and the service is not called")
+    void tooLarge_returns413() throws Exception {
+        final MockHttpServletRequest request = easyRequest();
+        final MockHttpServletResponse response = new MockHttpServletResponse();
+        final MockFilterChain chain = new MockFilterChain();
+        stubPassthroughToFormatCheck(request, response);
+        when(requestHandler.getBody()).thenThrow(new RequestBodyTooLargeException(5));
+
+        filter.doFilterInternal(request, response, chain);
+
+        assertEquals(413, response.getStatus());
+        assertNull(chain.getRequest());
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
