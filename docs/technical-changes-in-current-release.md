@@ -59,7 +59,7 @@ Users who are not in `admingroup` can use the Easy tab with the groups `hac_cons
 - An exception in a controller is answered with a fixed text. See [Error management](building-blocks/easy-rest/index.md#error-management).
 - A service without an authentication method in a service group with allowed groups is closed. See [Allowed groups](building-blocks/easy-rest/index.md#allowed-groups).
 - A JSON Web Token of a user who may no longer sign in is refused.
-- The project data of `easyrest` no longer creates the sample services of the group `Test`. They had no code behind them. See [Upgrading](upgrading.md) to remove them from an existing system.
+- The project data of `easyrest` and `easyrestocc` no longer creates the sample services of the groups `Test` and `Test OCC`. They had no code behind them. See [Upgrading](upgrading.md) to remove them from an existing system.
 
 ### Changes for OCC services
 - With `easyrestocc`, SAP Commerce reads the requests and writes the answers as without the framework. Only the attributes that easy extensions add to a WsDTO are added to the JSON.
