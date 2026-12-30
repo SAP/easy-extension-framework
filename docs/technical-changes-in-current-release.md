@@ -107,3 +107,6 @@ A value of an easy enumeration can have the same code as a value of another enum
 
 ### Several extensions that replace the same bean
 If one of them is installed or reloaded again, the others still call the bean below them. Before, a later one could call itself forever. Their beans are created again in this case. See [Several extensions and uninstallation](building-blocks/easy-core/easy-groovy-dsl.md#several-extensions-and-uninstallation).
+
+### New attributes for CMS components
+An easy extension can add an attribute to a type of a CMS component. The pages in OCC show it. Before, OCC answered pages with such a component with an error.
