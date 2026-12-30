@@ -41,7 +41,6 @@ The tests need an SAP Commerce installation with the framework and a tenant `jun
 | `ant integrationtests -Dtestclasses.extensions=easycore,easytype,easyrest,easyrestocc,easybackoffice` | Integration tests in `testsrc` |
 | `ant allwebtests -Dtestclasses.extensions=easytype,easyrest,easybackoffice` | Tests in `web/testsrc` and `backoffice/testsrc` |
 
-* The tests of Easy REST services start a server with the tenant `junit` on the ports `embeddedserver.http.port` (8001) and `embeddedserver.ssl.port` (8002). To use other ports, set them in `local.properties`. With `easyrest.tests.embedded.server.enabled=false` no server is started, and these tests are skipped.
 * Look at the number of tests, not only at `BUILD SUCCESSFUL`. If a server runs on the same machine, set another `os.rmiregistry.port`, or no test starts.
 * The platform runs a test class only if it has a test outside of its `@Nested` classes.
 
