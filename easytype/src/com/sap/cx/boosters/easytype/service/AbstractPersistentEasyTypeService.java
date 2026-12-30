@@ -9,12 +9,10 @@ import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import de.hybris.bootstrap.annotations.Accessor;
 import de.hybris.bootstrap.codegenerator.ClassWriter;
 import de.hybris.bootstrap.ddl.jdbc.JdbcType;
-import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.core.model.type.TypeModel;
-import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.model.AbstractItemModel;
 import groovy.lang.GroovyObject;
 import javassist.*;
@@ -534,14 +532,6 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
         } else {
             return easyPersistenceUtil.getColumnTypeForPersistenceType(columnType);
         }
-    }
-
-    protected String prepareDDLForAttribute(String type, List<Column> columns, List<Column> localizedColumns) {
-        final TypeInfoMap persistenceInfo = Registry.getPersistenceManager().getPersistenceInfo(type);
-        final String lpTableName = persistenceInfo.getTableName(true);
-        final String itemTableName = persistenceInfo.getItemTableName();
-
-        return easySQLGenerator.generateDDLForAttribute(itemTableName, lpTableName, columns, localizedColumns);
     }
 
     /**
