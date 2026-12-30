@@ -27,8 +27,11 @@ import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.ReflectionUtils;
 
+import java.lang.reflect.Field;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -44,6 +47,9 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     private static final String MODEL_CLASS_CAN_HANDLE_PROPERTY = "%s.canHandle";
 
     private static final String TRUE = "true";
+
+    /** SAP Commerce has no method to remove the converter of a class from these */
+    private static final List<String> CONVERTERS_BY_MODEL_CLASS = List.of("modelToConverterMap", "modelToConverterCache");
 
     private final Map<String,String> easyTypes = new ConcurrentHashMap<>();
 
@@ -68,6 +74,9 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     private EasyClassesRegistry easyClassesRegistry;
 
     private final Map<String,String> groovyModelClassRegistry = new HashMap<>();
+
+    // The class that is in use for each name
+    private final Map<String,Class<?>> modelClasses = new ConcurrentHashMap<>();
 
     @Override
     public Class<?> loadClass(String type, final ClassLoader loader) {
@@ -126,6 +135,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
                 }
                 configurationService.getConfiguration().setProperty(String.format(MODEL_CLASS_CAN_HANDLE_PROPERTY, modelClassNameString), TRUE);
                 ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, converter);
+                this.forgetOldModelClasses(modelClass);
             } else {
                 LOG.warn("Unable to load model class defined for the easy type '{}'. Existing or parent's model class will be used", type);
             }
@@ -164,8 +174,32 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     public void registerEasyType(String type, Class<? extends ItemModel> modelClass) {
 
         ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, HybrisEnumValue.class.isAssignableFrom(modelClass) ? new EnumValueModelConverter(modelClass, sourceTransformer) : null);
+        this.forgetOldModelClasses(modelClass);
         easyTypes.put(type,modelClass.getName());
 
+    }
+
+    /**
+     * Each installation compiles new model classes. SAP Commerce keeps the converter of each class that it ever got, also
+     * when the converter of the type is removed. The old classes could then not be unloaded, and the metaspace would grow
+     * with each installation. The class before this one is kept, because objects of it can still be in use.
+     */
+    private void forgetOldModelClasses(final Class<?> modelClass) {
+        final Class<?> previous = modelClasses.put(modelClass.getName(), modelClass);
+        if (previous == modelClass || !(converterRegistry instanceof DefaultModelConverterRegistry)) {
+            return;
+        }
+        for (final String name : CONVERTERS_BY_MODEL_CLASS) {
+            final Field field = ReflectionUtils.findField(DefaultModelConverterRegistry.class, name);
+            if (field == null) {
+                LOG.warn("SAP Commerce has no field '{}' any more. Old model classes of '{}' may stay in memory until a restart.", name, modelClass.getName());
+                continue;
+            }
+            ReflectionUtils.makeAccessible(field);
+            if (ReflectionUtils.getField(field, converterRegistry) instanceof Map<?, ?> converters) {
+                converters.keySet().removeIf(key -> key instanceof Class<?> old && old != modelClass && old != previous && old.getName().equals(modelClass.getName()));
+            }
+        }
     }
 
     @Override

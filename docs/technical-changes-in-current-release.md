@@ -113,3 +113,7 @@ An easy extension can add an attribute to a type of a CMS component. The pages i
 
 ### Order of the tasks of an installation
 The tasks always run in the order in which they were created. Before, two tasks from the same millisecond could change places.
+
+### New versions of an extension and their classes
+- An extension can use a new class member of another extension as soon as the other one is updated. Before, its installation failed with "Cannot find matching method" until a restart, if it is compiled with `@CompileStatic`.
+- The classes of old versions leave the memory. Before, Spring and SAP Commerce kept the classes of every version that was ever installed, and the metaspace grew with each installation until a restart.

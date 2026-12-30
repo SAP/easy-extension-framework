@@ -14,6 +14,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -123,6 +125,44 @@ class EasyGroovyClassLoaderTest {
         classLoader.removeClasspathsForExtension("demo");
 
         assertNotNull(classLoader.loadClass("demo.Late"));
+    }
+
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource({"flip,flip", "flip,flop"})
+    @DisplayName("The compiler sees the new methods of another extension that was updated")
+    void compilerSeesTheNewVersionOfAnotherExtension(final String first, final String second) throws Exception {
+        final String caller = "@groovy.transform.CompileStatic\nclass Caller { static String call() { base.Shared.%s() } }\nCaller.call()";
+        write(first, "base", "base/Shared.groovy", "package base\nclass Shared { static String before() { 'old' } }");
+        write(first, "base", "EasyBeans.groovy", "base.Shared");
+        write(first, "demo", "EasyBeans.groovy", caller.formatted("before"));
+        runBeans(first, "base");
+        assertEquals("old", runBeans(first, "demo"));
+
+        write(second, "base", "base/Shared.groovy", "package base\nclass Shared { static String after() { 'new' } }");
+        write(second, "base", "EasyBeans.groovy", "base.Shared");
+        write(second, "demo", "EasyBeans.groovy", caller.formatted("after"));
+        classLoader.removeClasspathsForExtension("base");
+        runBeans(second, "base");
+        classLoader.removeClasspathsForExtension("demo");
+
+        assertEquals("new", runBeans(second, "demo"));
+    }
+
+    @Test
+    @DisplayName("The address of a compiled class leads to its bytes, and is another one for another version")
+    void addressOfACompiledClass() throws Exception {
+        final String name = "Compiled.class";
+        classLoader.parseClass("class Compiled { static String before() { 'old' } }", "Compiled.groovy");
+        final URL old = classLoader.getResource(name);
+        assertTrue(old.getPath().endsWith("/" + name), old.toString());
+        try (InputStream stream = old.openStream(); InputStream direct = classLoader.getResourceAsStream(name)) {
+            assertArrayEquals(direct.readAllBytes(), stream.readAllBytes());
+        }
+        assertEquals(old.toString(), classLoader.getResource(name).toString());
+
+        classLoader.parseClass("class Compiled { static String after() { 'new' } }", "Compiled2.groovy");
+
+        assertNotEquals(old.toString(), classLoader.getResource(name).toString());
     }
 
     @Test
