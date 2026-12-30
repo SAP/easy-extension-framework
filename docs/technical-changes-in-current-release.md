@@ -104,3 +104,6 @@ Several easy extensions can configure the same page of the Backoffice. Their ent
 
 ### Values of easy enumerations
 A value of an easy enumeration can have the same code as a value of another enumeration.
+
+### Several extensions that replace the same bean
+If one of them is installed or reloaded again, the others still call the bean below them. Before, a later one could call itself forever. Their beans are created again in this case. See [Several extensions and uninstallation](building-blocks/easy-core/easy-groovy-dsl.md#several-extensions-and-uninstallation).
