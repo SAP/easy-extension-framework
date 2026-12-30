@@ -5,9 +5,8 @@
 package com.sap.cx.boosters.easytype.event.listener;
 
 import com.sap.cx.boosters.easytype.event.EasyClearComposedTypeEvent;
-import de.hybris.platform.core.Registry;
+import com.sap.cx.boosters.easytype.persistence.EasyTypePersistenceService;
 import de.hybris.platform.servicelayer.event.impl.AbstractEventListener;
-import de.hybris.platform.servicelayer.type.TypeService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,9 +24,9 @@ public class EasyClearComposedTypeEventListener extends AbstractEventListener<Ea
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     /**
-     * The instance of {@link TypeService}
+     * The instance of {@link EasyTypePersistenceService}
      */
-    private TypeService typeService;
+    private EasyTypePersistenceService easyTypePersistenceService;
 
     /**
      * listens the {@link EasyClearComposedTypeEvent} and processes the event to clear the composed type from persistent manager to ensure it can reload.
@@ -37,13 +36,12 @@ public class EasyClearComposedTypeEventListener extends AbstractEventListener<Ea
     @Override
     protected void onEvent(final EasyClearComposedTypeEvent event) {
         LOG.info("Processing clear composed type event for type '{}' ", event.getTypeCode());
-        String typeCode = event.getTypeCode();
-        Registry.getPersistenceManager().clearComposedType(typeService.getTypeForCode(typeCode).getPk(), typeCode);
+        easyTypePersistenceService.clearComposedTypeOnThisNode(event.getTypeCode());
 
         LOG.info("Processed clear composed type event for type '{}' ", event.getTypeCode());
     }
 
-    public void setTypeService(TypeService typeService) {
-        this.typeService = typeService;
+    public void setEasyTypePersistenceService(final EasyTypePersistenceService easyTypePersistenceService) {
+        this.easyTypePersistenceService = easyTypePersistenceService;
     }
 }
