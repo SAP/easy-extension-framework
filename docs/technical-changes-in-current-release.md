@@ -33,6 +33,12 @@ A bean that takes the place of a bean of SAP Commerce through an alias now also 
 ### Update of an Extension Whose Bean Is Replaced
 An extension can be installed and updated while another one replaces one of its beans. Before, this failed. See [Reload of Dependent Extensions](reloading-an-easy-extension.md#reload-of-dependent-extensions).
 
+### Types of a Removed Extension in Java
+An easy extension can take over the types and items of an extension in Java. Before, a type such as `MyPaymentInfo`, which extends another type than `GenericItem`, did not get its model class. See [Moving a type from an extension in Java](building-blocks/easy-type/easy-item-types.md#moving-a-type-from-an-extension-in-java).
+
+### Properties of Models in Groovy
+`model.pk`, `model.itemtype` and `model.class` work for the models of easy extensions. Before, the first two were `null` and the last one failed.
+
 ### Size of Requests to Easy REST
 The body of a request has a limit. See [Size of a request](building-blocks/easy-rest/index.md#size-of-a-request).
 

@@ -605,6 +605,16 @@ When defining the easy item type with a dynamic attribute, the dynamic attribute
     easytype.EasyItem.modelClass=com.sap.cx.boosters.easy.extension.easytype.model.EasyItemModel
 ```
 
+## Moving a type from an extension in Java
+
+An easy extension can take over the types of an extension in Java, with all their items. Keep the code of the type, its table, its type code and the qualifiers of the attributes.
+
+1. Stop the server, and remove the extension in Java from `localextensions.xml`.
+2. Build, and start the server. Do **not** run a system update with the option to clean up the types, and no initialization.
+3. Install the easy extension at once. Until then, the types have no classes, so do not let customers in.
+
+The types then have the model classes of the easy extension.
+
 ## Using easy item type in `Groovy` classes
 While using the easy item types in the development of an easy extension the direct referencing can be used like we use these in standard commerce extensions. Following are some of the examples:
 ### Creating a new instance of easy item type model

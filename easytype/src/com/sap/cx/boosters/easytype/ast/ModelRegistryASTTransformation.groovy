@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easytype.ast
 
+import com.sap.cx.boosters.easytype.model.EasyModelProperties
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry
 import de.hybris.platform.core.HybrisEnumValue
 import de.hybris.platform.core.Registry
@@ -11,6 +12,7 @@ import de.hybris.platform.core.model.ItemModel
 import groovy.transform.CompilationUnitAware
 import org.codehaus.groovy.ast.ASTNode
 import org.codehaus.groovy.ast.AnnotationNode
+import org.codehaus.groovy.ast.ClassHelper
 import org.codehaus.groovy.ast.ClassNode
 import org.codehaus.groovy.control.CompilationUnit
 import org.codehaus.groovy.control.CompilePhase
@@ -19,6 +21,10 @@ import org.codehaus.groovy.transform.ASTTransformation
 import org.codehaus.groovy.transform.GroovyASTTransformation
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+
+import java.lang.reflect.Modifier
+
+import static org.codehaus.groovy.ast.tools.GeneralUtils.*
 
 @GroovyASTTransformation(phase = CompilePhase.SEMANTIC_ANALYSIS)
 class ModelRegistryASTTransformation implements ASTTransformation, CompilationUnitAware {
@@ -40,6 +46,8 @@ class ModelRegistryASTTransformation implements ASTTransformation, CompilationUn
 
     @Override
     void visit(ASTNode[] astNodes, SourceUnit sourceUnit) {
+
+        addGetProperty((ClassNode) astNodes[1])
 
         if (!Registry.isCurrentTenantStarted()) {
             return
@@ -67,6 +75,20 @@ class ModelRegistryASTTransformation implements ASTTransformation, CompilationUn
             }
         }
 
+    }
+
+    /**
+     * See {@link EasyModelProperties}
+     */
+    private void addGetProperty(ClassNode classNode) {
+        def parameter = param(ClassHelper.STRING_TYPE, 'name')
+        if (classNode.interface || isEnum(classNode) || !isModel(classNode) || classNode.getDeclaredMethod('getProperty', params(parameter)) != null) {
+            return
+        }
+        def getter = callX(callThisX('getMetaClass'), 'getProperty', args(varX('this'), varX(parameter)))
+        def attribute = callSuperX('getProperty', varX(parameter))
+        def hasGetter = callX(ClassHelper.make(EasyModelProperties), 'hasGetter', args(varX('this'), varX(parameter)))
+        classNode.addMethod('getProperty', Modifier.PUBLIC, ClassHelper.OBJECT_TYPE, params(parameter), ClassNode.EMPTY_ARRAY, returnS(ternaryX(hasGetter, getter, attribute)))
     }
 
     protected String getAnnotation(AnnotationNode annotation, String attribute) {
