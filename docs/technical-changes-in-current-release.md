@@ -110,3 +110,6 @@ If one of them is installed or reloaded again, the others still call the bean be
 
 ### New attributes for CMS components
 An easy extension can add an attribute to a type of a CMS component. The pages in OCC show it. Before, OCC answered pages with such a component with an error.
+
+### Order of the tasks of an installation
+The tasks always run in the order in which they were created. Before, two tasks from the same millisecond could change places.
