@@ -389,9 +389,17 @@
         <property name="extensionBeansHandlers">
             <list>
                 <ref bean="loadBeansService"/>
+                <ref bean="easyBeanClassCaches"/>
             </list>
         </property>
         <property name="easyClassesRegistry" ref="easyClassesRegistry"/>
+    </bean>
+
+    <alias name="defaultEasyBeanClassCaches" alias="easyBeanClassCaches"/>
+    <bean id="defaultEasyBeanClassCaches"
+          class="com.sap.cx.boosters.easy.core.spring.beans.impl.BeanClassCaches">
+        <property name="easyClassesRegistry" ref="easyClassesRegistry"/>
+        <property name="loadBeansService" ref="loadBeansService"/>
     </bean>
 
     <alias name="defaultEasyClassesRegistry" alias="easyClassesRegistry"/>
@@ -695,6 +703,7 @@
         <property name="extensionBeansHandlers">
             <list>
                 <ref bean="loadBeansService"/>
+                <ref bean="easyBeanClassCaches"/>
             </list>
         </property>
         <property name="groovyTaskProcessors">

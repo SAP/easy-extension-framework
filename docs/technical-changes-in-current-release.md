@@ -116,3 +116,7 @@ The tasks always run in the order in which they were created. Before, two tasks 
 
 ### New attributes for abstract types, and in a cluster
 An easy extension can add an attribute to an abstract type such as `AbstractOrderEntry`. The tables of all subtypes get its column. Before, no table got it. Each node of a cluster can read a new attribute at once, also from items in its cache. An attribute that an older version has created without a column is not repaired.
+
+### New versions of an extension and their classes
+- An extension can use a new class member of another extension as soon as the other one is updated. Before, its installation failed with "Cannot find matching method" until a restart, if it is compiled with `@CompileStatic`.
+- The classes of old versions leave the memory. Before, Spring and SAP Commerce kept the classes of every version that was ever installed, and the metaspace grew with each installation until a restart.
