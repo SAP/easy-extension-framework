@@ -394,10 +394,24 @@ class EasyEventServiceTest {
         doReturn(EasyEventStatusType.RUNNING).when(running).getStatus();
 
         final EasyEventModel event = mock(EasyEventModel.class);
-        doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(event).getType();
         doReturn(EasyEventStatusType.RUNNING).when(event).getStatus();
         doReturn(List.of(done, running)).when(event).getLocalEvents();
         doReturn(1).when(event).getClusterSizeOnEventCreation();
+
+        assertEquals(50, easyEventService.getCompletionProgress(event));
+    }
+
+    @Test
+    @DisplayName("getCompletionProgress of a repository update counts all nodes")
+    void getCompletionProgressOfRepositoryUpdate() {
+        final EasyLocalEventModel done = mock(EasyLocalEventModel.class);
+        doReturn(EasyEventStatusType.SUCCESS).when(done).getStatus();
+
+        final EasyEventModel event = mock(EasyEventModel.class);
+        lenient().doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(event).getType();
+        doReturn(EasyEventStatusType.RUNNING).when(event).getStatus();
+        doReturn(List.of(done)).when(event).getLocalEvents();
+        doReturn(2).when(event).getClusterSizeOnEventCreation();
 
         assertEquals(50, easyEventService.getCompletionProgress(event));
     }

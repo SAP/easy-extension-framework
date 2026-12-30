@@ -1,10 +1,10 @@
 package com.sap.cx.boosters.easy.core.attribute.handler;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.UnitTest;
-import de.hybris.platform.servicelayer.model.attribute.DynamicAttributeHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,6 +13,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.MockitoAnnotations;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -25,7 +27,7 @@ import static org.mockito.Mockito.mock;
 class EasyEventStatusAttributeHandlerTest {
 
     @InjectMocks
-    private DynamicAttributeHandler<EasyEventStatusType, EasyEventModel> handler;
+    private EasyEventStatusAttributeHandler handler;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -107,6 +109,46 @@ class EasyEventStatusAttributeHandlerTest {
         given(event.getStartup()).willReturn(Boolean.TRUE);
         given(event.getClusterSizeOnEventCreation()).willReturn(2);
         given(localEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+
+        assertEquals(EasyEventStatusType.SUCCESS, handler.get(event));
+    }
+
+    /**
+     * Provides (seconds since the only local event of two has ended, its status, expected aggregate status) tuples.
+     */
+    static Stream<Arguments> repositoryUpdateCases() {
+        return Stream.of(
+            arguments(1,  EasyEventStatusType.SUCCESS, EasyEventStatusType.RUNNING),
+            // The other node is gone. The event must end, or the repository is locked
+            arguments(61, EasyEventStatusType.SUCCESS, EasyEventStatusType.WARNING),
+            // The other nodes do not get the event then
+            arguments(1,  EasyEventStatusType.FAILED,  EasyEventStatusType.FAILED)
+        );
+    }
+
+    @ParameterizedTest(name = "one of two nodes ended {0} s ago with {1} → aggregate {2}")
+    @MethodSource("repositoryUpdateCases")
+    void get_repositoryUpdateWaitsForTheOtherNodes(int secondsSinceEnd, EasyEventStatusType localStatus, EasyEventStatusType expected) {
+        handler.setNodeStartTimeoutSeconds(60);
+        EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
+        given(localEvent.getStatus()).willReturn(localStatus);
+        given(localEvent.getEnd()).willReturn(Date.from(Instant.now().minusSeconds(secondsSinceEnd)));
+        EasyEventModel event = mock(EasyEventModel.class);
+        given(event.getType()).willReturn(EasyEventTypeEnum.UPDATE_REPOSITORY);
+        given(event.getClusterSizeOnEventCreation()).willReturn(2);
+        given(event.getLocalEvents()).willReturn(List.of(localEvent));
+
+        assertEquals(expected, handler.get(event));
+    }
+
+    @Test
+    void get_repositoryUpdateOfAllNodes_returnsSuccess() {
+        EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
+        given(localEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        EasyEventModel event = mock(EasyEventModel.class);
+        given(event.getType()).willReturn(EasyEventTypeEnum.UPDATE_REPOSITORY);
+        given(event.getClusterSizeOnEventCreation()).willReturn(2);
+        given(event.getLocalEvents()).willReturn(List.of(localEvent, localEvent));
 
         assertEquals(EasyEventStatusType.SUCCESS, handler.get(event));
     }

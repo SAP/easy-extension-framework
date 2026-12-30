@@ -249,7 +249,10 @@
     </bean>
 
     <bean id="easyEventStatusAttributeHandler"
-          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventStatusAttributeHandler"/>
+          class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventStatusAttributeHandler">
+        <property name="nodeStartTimeoutSeconds"
+                  value="#{configurationService.configuration.getInt('easy.event.node.start.timeout.seconds', 60)}"/>
+    </bean>
 
     <bean id="easyEventEndTimeAttributeHandler"
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventEndTimeAttributeHandler"/>
