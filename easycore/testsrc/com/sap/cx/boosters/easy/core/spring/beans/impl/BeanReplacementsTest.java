@@ -374,6 +374,119 @@ class BeanReplacementsTest {
         assertSame(original, car().engine);
     }
 
+    /** As in EasyBeans.groovy: defines the bean again, which discards the old one and all that were created with it */
+    private Turbo wrap(final String extensionId, final String name) {
+        beans.registerBeanDefinition(name, define(Turbo.class).addPropertyReference("inner", "engine").getBeanDefinition());
+        replacements.replace(beans, name, "engine", extensionId);
+        return beans.getBean(name, Turbo.class);
+    }
+
+    /** What the engine in use passes on to, by the names of the beans. Ends at a circle. */
+    private List<String> chain() {
+        final List<String> names = new ArrayList<>();
+        Engine engine = beans.getBean("engine", Engine.class);
+        while (engine != null && names.size() < 5) {
+            final Engine current = engine;
+            names.add(List.of("turboA", "turboB", "turboC", "defaultEngine").stream().filter(name -> beans.getSingleton(name) == current).findFirst().orElse("unknown"));
+            engine = engine instanceof Turbo turbo ? turbo.inner : null;
+        }
+        return names;
+    }
+
+    @Test
+    @DisplayName("a bean below others is loaded again, and each one still calls the one below it")
+    void wrapperBelow() {
+        start("car", define(Car.class).addPropertyReference("engine", "engine"));
+        wrap(A, "turboA");
+        wrap(B, "turboB");
+        wrap("c", "turboC");
+
+        for (final String extensionId : List.of(A, B, A)) {
+            replacements.startLoading(extensionId);
+            wrap(extensionId, extensionId.equals(A) ? "turboA" : "turboB");
+            replacements.finishLoading(extensionId, true);
+
+            assertEquals(List.of("turboC", "turboB", "turboA", "defaultEngine"), chain());
+            assertSame(beans.getBean("engine"), car().engine, "the others hold the bean that is in use");
+        }
+
+        replacements.unload("c");
+        assertEquals(List.of("turboB", "turboA", "defaultEngine"), chain());
+        assertSame(beans.getBean("engine"), car().engine);
+    }
+
+    @Test
+    @DisplayName("an extension that was uninstalled and comes back calls the others and is not called by them")
+    void wrapperComesBack() {
+        start("car", define(Car.class).addPropertyReference("engine", "engine"));
+        wrap(A, "turboA");
+        wrap(B, "turboB");
+        replacements.unload(A);
+        assertEquals(List.of("turboB", "defaultEngine"), chain());
+
+        replacements.startLoading(A);
+        wrap(A, "turboA");
+        replacements.finishLoading(A, true);
+
+        assertEquals(List.of("turboA", "turboB", "defaultEngine"), chain());
+        assertSame(beans.getBean("engine"), car().engine);
+    }
+
+    @Test
+    @DisplayName("somebody asks for the bean while it is being loaded again, and it does not get itself")
+    void wrapperTooEarly() {
+        start("car", define(Car.class).addPropertyReference("engine", "engine"));
+        wrap(A, "turboA");
+        wrap(B, "turboB");
+
+        for (final String name : List.of("turboB", "turboA")) {
+            final String extensionId = name.equals("turboA") ? A : B;
+            replacements.startLoading(extensionId);
+            beans.registerBeanDefinition(name, define(Turbo.class).addPropertyReference("inner", "engine").getBeanDefinition());
+            beans.getBean("engine");
+            beans.getBean(name);
+            replacements.replace(beans, name, "engine", extensionId);
+            replacements.finishLoading(extensionId, true);
+
+            assertEquals(List.of("turboB", "turboA", "defaultEngine"), chain());
+            assertSame(beans.getBean("engine"), car().engine);
+        }
+    }
+
+    @Test
+    @DisplayName("an extension only defines a bean again that a replacement of another one uses")
+    void usedByReplacement() {
+        beans.registerBeanDefinition("part", define(Petrol.class).getBeanDefinition());
+        start("car", define(Car.class).addPropertyReference("engine", "engine"));
+        beans.registerBeanDefinition("turboB", define(Turbo.class).addPropertyReference("inner", "engine").getBeanDefinition());
+        beans.getBeanDefinition("turboB").setDependsOn("part");
+        replacements.replace(beans, "turboB", "engine", B);
+
+        replacements.startLoading(A);
+        beans.registerBeanDefinition("part", define(Electric.class).getBeanDefinition());
+        replacements.finishLoading(A, true);
+
+        assertEquals(List.of("turboB", "defaultEngine"), chain());
+        assertSame(beans.getBean("engine"), car().engine);
+    }
+
+    @Test
+    @DisplayName("an extension fails after it has defined its bean again, and nothing calls itself")
+    void wrapperFails() {
+        start("car", define(Car.class).addPropertyReference("engine", "engine"));
+        final Turbo old = wrap(A, "turboA");
+        wrap(B, "turboB");
+
+        replacements.startLoading(A);
+        beans.registerBeanDefinition("turboA", define(Turbo.class).addPropertyReference("inner", "engine").getBeanDefinition());
+        assertSame(beans.getBean("engine"), beans.getBean("turboB"), "somebody asks for the bean in between");
+        replacements.finishLoading(A, false);
+
+        assertEquals(List.of("turboB", "turboA", "defaultEngine"), chain());
+        assertSame(old, beans.getBean("turboA"), "the one from before");
+        assertSame(beans.getBean("engine"), car().engine);
+    }
+
     @Test
     @DisplayName("each context has its own original, also under the same name")
     void twoContexts() {
