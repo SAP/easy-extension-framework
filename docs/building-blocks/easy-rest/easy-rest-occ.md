@@ -56,6 +56,14 @@ Below is an example of an Easy REST OCC Service controller written in Groovy :
     }
     ```
 
+### Content Type of the Answer
+
+The answer has the content type that you choose for the service. A text in `body` is sent as it is for `TEXT`, `XML` and `HTML`. For `JSON` it is a JSON text in quotes. A list, a map or an object is always sent as JSON. For a file, choose `STREAM` and return the `InputStream` as `stream`. The framework closes it.
+
+### Reading the Unchanged Request
+
+With the request format `NONE`, `ctx.body` is the text of the request as it arrived. You need it for a webhook whose sender signs the body: a parsed body that you write as JSON again does not match the signature. Parse the text yourself after you checked it.
+
 ### Registering Easy REST OCC Service Bean
 
 Easy REST OCC Service Beans are registered as an [Easy Core Beans](../easy-core/easy-groovy-dsl.md#easy-core-beans) as follows :
