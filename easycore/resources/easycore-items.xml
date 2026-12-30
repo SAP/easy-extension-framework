@@ -39,6 +39,7 @@
             <value code="SYNCHRONIZEWITHBLOBSTORAGE"/>
             <value code="VERSIONUPDATE"/>
             <value code="UNLOADPROPERTIES"/>
+            <value code="RELOADDEPENDENTS"/>
         </enumtype>
     </enumtypes>
 

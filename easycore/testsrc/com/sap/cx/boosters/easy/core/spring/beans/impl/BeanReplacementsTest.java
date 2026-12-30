@@ -101,6 +101,14 @@ class BeanReplacementsTest {
         }
     }
 
+    public static class Garage {
+        private Map<String, Vehicle> vehicles;
+
+        public void setVehicles(final Map<String, Vehicle> vehicles) {
+            this.vehicles = vehicles;
+        }
+    }
+
     /** Only takes one class */
     public static class Oldtimer {
         private final Petrol engine;
@@ -487,6 +495,73 @@ class BeanReplacementsTest {
 
         replacements.unload(A);
         assertFalse(beans.containsBean("newName"));
+    }
+
+    @Test
+    @DisplayName("replaces a bean in the instances of a prototype that another bean already holds")
+    void heldPrototypes() {
+        beans.registerBeanDefinition("car", define(Car.class).setScope("prototype").addPropertyReference("engine", "engine").getBeanDefinition());
+        beans.registerBeanDefinition("otherCar", define(Car.class).setScope("prototype").addPropertyReference("engine", "otherEngine").getBeanDefinition());
+        final Map<String, Object> vehicles = new ManagedMap<>();
+        vehicles.put("first", new RuntimeBeanReference("car"));
+        vehicles.put("second", new RuntimeBeanReference("car"));
+        vehicles.put("other", new RuntimeBeanReference("otherCar"));
+        start("garage", define(Garage.class).addPropertyValue("vehicles", vehicles));
+        final Map<String, Vehicle> held = beans.getBean(Garage.class).vehicles;
+        final Engine original = held.get("first").engine;
+        final Engine other = held.get("other").engine;
+
+        final Engine electric = install(A, "electric", Electric.class);
+        assertSame(electric, held.get("first").engine);
+        assertSame(electric, held.get("second").engine);
+        assertSame(electric, beans.getBean("car", Vehicle.class).engine, "a new instance");
+        assertSame(other, held.get("other").engine, "the same class with another engine");
+
+        replacements.unload(A);
+        assertSame(original, held.get("first").engine);
+        assertSame(original, held.get("second").engine);
+        assertSame(other, held.get("other").engine);
+    }
+
+    @Test
+    @DisplayName("an extension can define its bean again while another one replaces it")
+    void definedAgain() {
+        beans.registerBeanDefinition("own", define(Petrol.class).getBeanDefinition());
+        start("car", define(Car.class).addPropertyReference("engine", "own"));
+        beans.registerBeanDefinition("electric", define(Electric.class).getBeanDefinition());
+        replacements.replace(beans, "electric", "own", B);
+        final Engine electric = car().engine;
+
+        replacements.startLoading(A);
+        replacements.giveBack(beans, "own", A);
+        beans.registerBeanDefinition("own", define(Turbo.class).getBeanDefinition());
+        assertInstanceOf(Turbo.class, beans.getBean("own"), "the new bean and not the one of the other extension");
+        replacements.finishLoading(A, true);
+        beans.registerBeanDefinition("car", define(Car.class).addPropertyReference("engine", "own").getBeanDefinition());
+        assertInstanceOf(Turbo.class, car().engine);
+
+        replacements.replace(beans, "electric", "own", B);
+        assertSame(electric, car().engine);
+        replacements.unload(B);
+        assertInstanceOf(Turbo.class, car().engine);
+    }
+
+    @Test
+    @DisplayName("the other extension gets the name back if the bean can't be defined again")
+    void notDefinedAgain() {
+        beans.registerBeanDefinition("own", define(Petrol.class).getBeanDefinition());
+        start("car", define(Car.class).addPropertyReference("engine", "own"));
+        beans.registerBeanDefinition("electric", define(Electric.class).getBeanDefinition());
+        replacements.replace(beans, "electric", "own", B);
+        final Engine electric = car().engine;
+
+        replacements.startLoading(A);
+        replacements.giveBack(beans, "own", A);
+        assertInstanceOf(Petrol.class, car().engine);
+        replacements.finishLoading(A, false);
+
+        assertSame(electric, car().engine);
+        assertSame(electric, beans.getBean("own"));
     }
 
     @Test

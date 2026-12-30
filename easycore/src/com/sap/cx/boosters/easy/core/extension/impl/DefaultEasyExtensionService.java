@@ -108,6 +108,24 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
         return sortByEasyDependencies(extensions);
     }
 
+    @Override
+    public List<EasyExtensionModel> getInstalledDependents(final EasyExtensionModel extension) {
+        // Both forms of a dependency: "groupId:id" and "id"
+        final Set<String> required = new HashSet<>(Set.of(fullKey(extension), extension.getId()));
+        final List<EasyExtensionModel> dependents = new ArrayList<>();
+        // The extensions are in the order of their dependencies, so one pass also finds the indirect ones
+        for (final EasyExtensionModel installed : this.getInstalledExtensions()) {
+            final Map<ExtensionDependencyType, Set<String>> requires = MapUtils.emptyIfNull(installed.getRequires());
+            if (!fullKey(extension).equals(fullKey(installed))
+                    && CollectionUtils.containsAny(CollectionUtils.emptyIfNull(requires.get(ExtensionDependencyType.EASY)), required)) {
+                dependents.add(installed);
+                required.add(fullKey(installed));
+                required.add(installed.getId());
+            }
+        }
+        return dependents;
+    }
+
     /**
      * Reorders the priority-sorted installed extensions so that every extension is preceded by the EASY
      * extensions it declares as dependencies (via {@link EasyExtensionModel#getRequires()} for
