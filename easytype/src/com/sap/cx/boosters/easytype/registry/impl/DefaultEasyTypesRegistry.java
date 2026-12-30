@@ -91,11 +91,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     public void registerEasyType(String type) {
 
         LOG.info("Registering the easy type '{}'", type);
-        String modelClassNameString = configurationService.getConfiguration().getString(String.format(MODEL_CLASS_PROPERTY, type));
-
-        if (StringUtils.isEmpty(modelClassNameString)) {
-            modelClassNameString = groovyModelClassRegistry.get(type);
-        }
+        String modelClassNameString = this.getOwnModelClassName(type);
 
         ModelConverter existingModelConverter = null;
         if (converterRegistry.hasModelConverterForSourceType(type)) {
@@ -139,6 +135,16 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
         easyTypes.put(type,modelClassNameString);
         LOG.info("Registered the easy type '{}'", type);
 
+    }
+
+    @Override
+    public boolean hasOwnModelClass(final String type) {
+        return StringUtils.isNotEmpty(this.getOwnModelClassName(type));
+    }
+
+    private String getOwnModelClassName(final String type) {
+        final String modelClassName = configurationService.getConfiguration().getString(String.format(MODEL_CLASS_PROPERTY, type));
+        return StringUtils.isEmpty(modelClassName) ? groovyModelClassRegistry.get(type) : modelClassName;
     }
 
     /**
