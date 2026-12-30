@@ -6,6 +6,7 @@ import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.configurer.EasyEventConfigurer;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import de.hybris.platform.cluster.PingBroadcastHandler;
+import de.hybris.platform.core.Initialization;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.keygenerator.KeyGenerator;
 import de.hybris.platform.servicelayer.user.UserService;
@@ -38,7 +39,9 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
         event.setCode(easyEventIdGenerator.generate().toString());
         updateMasterNodeInfo(event);
 
-        if (clusterService.isClusteringEnabled()) {
+        // During an initialization the extensions are installed right after the update of their repository, so it can't wait for
+        // other nodes. The size stays 1 then
+        if (clusterService.isClusteringEnabled() && !isInitializing()) {
             final var pingHandler = PingBroadcastHandler.getInstance();
             final var nodes = pingHandler.getNodes();
             event.setClusterSizeOnEventCreation(CollectionUtils.size(nodes));
@@ -59,6 +62,10 @@ public class DefaultEasyEventConfigurer implements EasyEventConfigurer {
             event.setMasterNodeId(String.valueOf(0));
             event.setMasterNodeType(EasyCoreConstants.LOCAL);
         }
+    }
+
+    protected boolean isInitializing() {
+        return Initialization.isCurrentTenantInitializing();
     }
 
     private void populateRevisionAndVersionForEvent(final EasyEventModel easyEvent) {
