@@ -16,6 +16,7 @@ import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.model.AbstractItemModel;
+import groovy.lang.GroovyObject;
 import javassist.*;
 import javassist.bytecode.AnnotationsAttribute;
 import javassist.bytecode.MethodInfo;
@@ -72,7 +73,9 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
             return cached;
         }
         Class<? extends AbstractItemModel> resolved = resolveInitialModelClass(type);
-        if (resolved != null) {
+        // Only a class of SAP Commerce for exactly this type stays the same. The class of an easy extension changes with each
+        // installation, and before the first one, the class of the super type is found.
+        if (resolved != null && !isWrittenInGroovy(resolved) && isClassOf(resolved, type)) {
             initialModels.put(type, resolved);
         }
         return resolved;
@@ -164,9 +167,11 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
         final Class<? extends AbstractItemModel> initialModelClass = getInitialClassModel(itemTypeCode);
         logger.info("type: {} initialModelClass: {}", itemTypeCode, initialModelClass != null ? initialModelClass.getName() : "-");
 
-        if (itemType.getExtensionName().equals("easytype") || initialModelClass == null || initialModelClass == ItemModel.class) {
+        if (itemType.getExtensionName().equals("easytype") || initialModelClass == null || initialModelClass == ItemModel.class
+                || isWrittenInGroovy(initialModelClass)
+                || !isClassOf(initialModelClass, itemTypeCode) && easyTypesRegistry.hasOwnModelClass(itemTypeCode)) {
 
-            // easy types
+            // easy types, also those that an extension in Java has created before it was replaced by an easy extension
             easyTypesRegistry.registerEasyType(itemTypeCode);
 
         } else {
@@ -179,9 +184,28 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
             // cascading on subTypes
             for (final ComposedTypeModel subType : itemType.getAllSubTypes()) {
-                updateEasyTypeRegistry(subType.getCode(), type.getAttributes());
+                // A type of an easy extension keeps its own class: only classes of SAP Commerce can be extended here
+                final Class<? extends AbstractItemModel> subTypeModelClass = getInitialClassModel(subType.getCode());
+                if (subTypeModelClass != null && !isWrittenInGroovy(subTypeModelClass)) {
+                    updateEasyTypeRegistry(subType.getCode(), type.getAttributes());
+                }
             }
 
+        }
+    }
+
+    private static boolean isWrittenInGroovy(final Class<?> modelClass) {
+        return GroovyObject.class.isAssignableFrom(modelClass);
+    }
+
+    /**
+     * A type without a class in SAP Commerce gets the one of its super type.
+     */
+    private static boolean isClassOf(final Class<? extends AbstractItemModel> modelClass, final String itemTypeCode) {
+        try {
+            return itemTypeCode.equals(modelClass.getField("_TYPECODE").get(null));
+        } catch (final ReflectiveOperationException exception) {
+            return true;
         }
     }
 
