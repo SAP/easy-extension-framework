@@ -306,12 +306,9 @@ public class DefaultEasyEventService implements EasyEventService {
             if (BooleanUtils.isTrue(source.getStartup())) {
                 // 3.1 for startup events there exists only one local event, so the status should be same as of the only local event
                 return this.getStatusForLocalExtensionEvent(source.getLocalEvents().iterator().next());
-            } else if (source.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
-                // 3.2 for repository event there exists only one local event, so the status should be same as of the only local event
-                return this.getStatusForLocalRepositoryEvent(source.getLocalEvents().iterator().next());
-
             } else {
-                // 3.3 for extension events the status should be the average of all the local events created at the time of main event creation
+                // 3.2 for other events the status should be the average of all the local events created at the time of main event creation.
+                // The local event of a repository update has no tasks, so it counts when it has ended
                 return source.getLocalEvents().stream().mapToInt(this::getStatusForLocalExtensionEvent).sum() / Math.max(source.getLocalEvents().size(), source.getClusterSizeOnEventCreation());
             }
         }
@@ -327,14 +324,6 @@ public class DefaultEasyEventService implements EasyEventService {
         } else {
             // consider validation as an additional task
             return 100 * ((int) localEvent.getTasks().stream().filter(task -> task.getStatus() == EasyEventStatusType.SUCCESS).count() + 1) / (localEvent.getTasks().size() + 1);
-        }
-    }
-
-    private int getStatusForLocalRepositoryEvent(final EasyLocalEventModel localEvent) {
-        if (localEvent.getStatus() == EasyEventStatusType.SUCCESS) {
-            return 100;
-        } else {
-            return 0;
         }
     }
 
