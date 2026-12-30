@@ -71,6 +71,9 @@ class BeanReplacements implements ExtensionBeansHandler {
         final int index = stack.indexOf(extensionId);
         final boolean reload = index > 0;
         try {
+            // Its definition has discarded the replacements that were created with the old bean. The ones below come first
+            this.createDiscarded(beanFactory, alias, stack, 1, reload ? index : entries.size());
+            discardIfTooEarly(beanFactory, beanName, reload ? entries.subList(index, entries.size()) : List.of());
             // The bean can refer to the one that it replaces by this name, also when it is loaded again
             pointAlias(beanFactory, alias, reload ? entries.get(index - 1) : entries.getLast());
             final Replacement replacement = this.createReplacement(beanFactory, beanName, extensionId);
@@ -81,6 +84,7 @@ class BeanReplacements implements ExtensionBeansHandler {
             if (reload) {
                 entries.set(index, replacement);
                 stack.addFormer(old.bean());
+                this.createDiscarded(beanFactory, alias, stack, index + 1, entries.size());
             } else {
                 entries.add(replacement);
             }
@@ -127,6 +131,69 @@ class BeanReplacements implements ExtensionBeansHandler {
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * When a bean is defined again, Spring also discards all beans that were created with it. Among them can be the replacements of
+     * other extensions, which are not loaded again. They must be created here, from the bottom to the top, while the name still
+     * belongs to the one below. Otherwise the next getBean() creates them, when the name is already their own: they would get
+     * themselves as the bean that they have replaced, and call themselves forever.
+     *
+     * @param from the first position in the stack
+     * @param to   the position after the last one
+     */
+    private void createDiscarded(final DefaultListableBeanFactory beanFactory, final String alias, final Stack stack, final int from, final int to) {
+        final List<Replacement> entries = stack.entries();
+        for (int index = from; index < to; index++) {
+            final Replacement old = entries.get(index);
+            if (old.bean() == null || !old.singleton() || isPresent(beanFactory, old)) {
+                continue;
+            }
+            try {
+                if (beanFactory.containsSingleton(old.beanName())) {
+                    // Somebody has asked for it too early
+                    beanFactory.destroySingleton(old.beanName());
+                }
+                pointAlias(beanFactory, alias, entries.get(index - 1));
+                final Replacement replacement = this.createReplacement(beanFactory, old.beanName(), old.extensionId());
+                this.exchange(beanFactory, alias, stack, old, replacement, replacement::bean, false);
+                entries.set(index, replacement);
+                stack.addFormer(old.bean());
+            } catch (final RuntimeException exception) {
+                // For example, it still has the classes of an old version, and its extension is loaded again after this one
+                LOG.warn("Bean '{}' of extension '{}' was discarded and could not be created again. Reload the extension if this does not follow.",
+                        old.beanName(), old.extensionId(), exception);
+            } finally {
+                pointAlias(beanFactory, alias, entries.getLast());
+            }
+        }
+    }
+
+    /** A bean that was created before this name was its own can have itself, or a bean above it, as the one that it replaces. */
+    private static void discardIfTooEarly(final DefaultListableBeanFactory beanFactory, final String beanName, final List<Replacement> above) {
+        final Set<String> names = new LinkedHashSet<>(Set.of(beanName));
+        above.forEach(entry -> names.add(entry.beanName()));
+        if (beanFactory.containsSingleton(beanName) && names.stream().anyMatch(name -> List.of(beanFactory.getDependentBeans(name)).contains(beanName))) {
+            beanFactory.destroySingleton(beanName);
+        }
+    }
+
+    private static boolean isPresent(final DefaultListableBeanFactory beanFactory, final Replacement replacement) {
+        final String name = replacement.beanName();
+        // The bean of a parent context is looked up there
+        final boolean created = beanFactory.containsSingleton(name) || !beanFactory.containsLocalBean(name) && beanFactory.containsBean(name);
+        return created && beanFactory.getBean(name) == replacement.bean();
+    }
+
+    /**
+     * An extension has failed after it has defined its bean again. All others still hold the bean from before, so its name also gets
+     * it back.
+     */
+    private static void keepOld(final DefaultListableBeanFactory beanFactory, final Replacement replacement) {
+        if (replacement.bean() != null && replacement.singleton() && beanFactory.containsLocalBean(replacement.beanName()) && !isPresent(beanFactory, replacement)) {
+            beanFactory.destroySingleton(replacement.beanName());
+            beanFactory.registerSingleton(replacement.beanName(), replacement.bean());
         }
     }
 
@@ -194,6 +261,14 @@ class BeanReplacements implements ExtensionBeansHandler {
             if (!successful) {
                 loading.givenBack.forEach(this::takeAgain);
             }
+            // The extension can also have discarded replacements of beans that it does not replace itself
+            replacements.forEach((beanFactory, stacks) -> stacks.forEach((alias, stack) -> {
+                final int index = stack.indexOf(extensionId);
+                if (!successful && index > 0) {
+                    keepOld(beanFactory, stack.entries().get(index));
+                }
+                this.createDiscarded(beanFactory, alias, stack, 1, stack.entries().size());
+            }));
         }
     }
 
