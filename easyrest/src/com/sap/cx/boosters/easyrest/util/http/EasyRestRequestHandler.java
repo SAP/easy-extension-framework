@@ -34,12 +34,19 @@ public class EasyRestRequestHandler {
 
     private EasyRestServiceFilter easyRestServiceFilter;
 
+    private int maxBodySize;
+
     protected EasyRestServiceFilter getEasyRestServiceFilter() {
         return easyRestServiceFilter;
     }
 
     public void setEasyRestServiceFilter(EasyRestServiceFilter easyRestServiceFilter) {
         this.easyRestServiceFilter = easyRestServiceFilter;
+    }
+
+    /** @param maxBodySize the largest body of a request in bytes, 0 for no limit */
+    public void setMaxBodySize(final int maxBodySize) {
+        this.maxBodySize = maxBodySize;
     }
 
     public String getMethod() {
@@ -90,7 +97,7 @@ public class EasyRestRequestHandler {
         if (body == null) {
             EasyRestServletRequestWrapper wrapper = null;
             try {
-                wrapper = new EasyRestServletRequestWrapper(getRequest());
+                wrapper = new EasyRestServletRequestWrapper(getRequest(), maxBodySize);
             } catch (IOException e) {
                 LOG.debug(e.getMessage(), e);
             }

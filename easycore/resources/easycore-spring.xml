@@ -410,6 +410,14 @@
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionInitScriptTaskProcessor"
           parent="abstractEasyExtensionTaskProcessor"/>
 
+    <bean id="easyExtensionReloadDependentsTaskProcessor"
+          class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.install.EasyExtensionReloadDependentsTaskProcessor"
+          parent="abstractEasyExtensionTaskProcessor">
+        <property name="easyExtensionService" ref="easyExtensionService"/>
+        <property name="easyEventService" ref="easyEventService"/>
+        <property name="easyEventProcessor" ref="easyEventProcessor"/>
+    </bean>
+
     <bean id="easyExtensionVersionUpdateTaskProcessor"
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.common.EasyExtensionVersionUpdateTaskProcessor"
           parent="abstractEasyExtensionTaskProcessor">
@@ -798,6 +806,16 @@
         </property>
     </bean>
 
+    <!-- Not at the startup: there, all extensions are loaded in the order of their dependencies -->
+    <bean id="easyReloadDependentsExtensionTaskConfigurer" parent="abstractEasyExtensionTaskConfigurer">
+        <property name="taskType"
+                  value="#{ T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).RELOADDEPENDENTS }"/>
+        <property name="applicableForStartup" value="false"/>
+        <property name="applicableForInstallation" value="true"/>
+        <property name="applicableForReInstallation" value="true"/>
+        <property name="applicableForUnInstallation" value="false"/>
+    </bean>
+
     <util:list id="easyExtensionInstallationTaskConfigurers" list-class="java.util.LinkedList"
                value-type="com.sap.cx.boosters.easy.core.extension.task.configurer.EasyExtensionTaskConfigurer">
         <ref bean="easyCopyExtensionTaskConfigurer"/>
@@ -807,6 +825,7 @@
         <ref bean="easyInitScriptExtensionTaskConfigurer"/>
         <ref bean="easyVersionUpdateExtensionTaskConfigurer"/>
         <ref bean="easySynchronizeWithBlobStorageExtensionTaskConfigurer"/>
+        <ref bean="easyReloadDependentsExtensionTaskConfigurer"/>
     </util:list>
 
     <util:list id="easyExtensionReInstallationTaskConfigurers" list-class="java.util.LinkedList"
@@ -815,6 +834,7 @@
         <ref bean="easyLoadPropertiesExtensionTaskConfigurer"/>
         <ref bean="easyLoadBeansExtensionTaskConfigurer"/>
         <ref bean="easyInitScriptExtensionTaskConfigurer"/>
+        <ref bean="easyReloadDependentsExtensionTaskConfigurer"/>
     </util:list>
 
     <util:list id="easyExtensionUnInstallationTaskConfigurers" list-class="java.util.LinkedList"
@@ -863,6 +883,11 @@
         <entry key="#{T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).INITSCRIPT}">
             <util:list>
                 <ref bean="easyExtensionInitScriptTaskProcessor"/>
+            </util:list>
+        </entry>
+        <entry key="#{T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).RELOADDEPENDENTS}">
+            <util:list>
+                <ref bean="easyExtensionReloadDependentsTaskProcessor"/>
             </util:list>
         </entry>
         <entry key="#{T(com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType).SYNCHRONIZEWITHBLOBSTORAGE}">
