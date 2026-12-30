@@ -14,13 +14,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.AuthenticationException;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -153,14 +158,19 @@ class EasyBackofficeAuthenticationFailureHandlerTest {
     @Test
     @DisplayName("onAuthenticationFailure() should add cookie BEFORE delegating to super")
     void testOnAuthenticationFailure_addsCookieBeforeCallingSuper() throws Exception {
-        handler.onAuthenticationFailure(request, response, authenticationException);
-
+        final MockHttpServletResponse realResponse = new MockHttpServletResponse();
+        final List<Cookie> cookiesSeenBySuper = new ArrayList<>();
         // the super class reads the cookies of the request
-        final InOrder order = inOrder(response, sessionService, request);
-        order.verify(response).addCookie(any(Cookie.class));
-        order.verify(sessionService).removeAttribute("jwtToken-backoffice");
-        order.verify(request, atLeastOnce()).getCookies();
+        when(request.getCookies()).thenAnswer(invocation -> {
+            verify(sessionService).removeAttribute("jwtToken-backoffice");
+            cookiesSeenBySuper.add(realResponse.getCookie("jwtToken-backoffice"));
+            return new Cookie[0];
+        });
+
+        handler.onAuthenticationFailure(request, realResponse, authenticationException);
+
+        assertFalse(cookiesSeenBySuper.isEmpty(), "The super class must be called");
+        assertNotNull(cookiesSeenBySuper.getFirst(), "The cookie must be there before the super class is called");
+        assertTrue(cookiesSeenBySuper.getFirst().getSecure(), "Cookie must be Secure");
     }
 }
-
-
