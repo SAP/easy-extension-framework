@@ -125,7 +125,7 @@ easy.beans.alias.unsupported=warn
 Several extensions can replace the same bean. The one that was loaded last is in use.
 
 - When an extension is **uninstalled**, its bean is taken back on every node. The bean that was there before is in use again. If another extension has replaced the bean later, then that one stays in use.
-- When an extension is **installed again**, its new bean takes the place of its old one, at the same position.
+- When an extension is **installed again**, its new bean takes the place of its old one, at the same position. The beans of other extensions that call it, one after the other, are created again too. They lose what they only hold in memory.
 - If a new version of the extension no longer calls `registerAlias`, the bean is taken back too.
 
 ## Lists and maps as properties
