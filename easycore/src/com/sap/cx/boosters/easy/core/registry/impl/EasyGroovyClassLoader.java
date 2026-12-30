@@ -21,6 +21,7 @@ import java.security.CodeSource;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -209,7 +210,7 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
             }
 
             try {
-                return new URL(null, "file:/GroovyLoaderClassPath/" + toResourceName(name), new BytecodeURLStreamHandler(bytes));
+                return new URL(null, toAddress(name, bytes), new BytecodeURLStreamHandler(bytes));
             } catch (final MalformedURLException exception) {
                 throw new EasySystemException(exception.getMessage(), exception);
             }
@@ -218,6 +219,15 @@ public class EasyGroovyClassLoader extends GroovyClassLoader {
 
         return url;
 
+    }
+
+    /**
+     * The address of a compiled class. It contains a hash of the bytes, because the Groovy compiler remembers what it
+     * read from an address, for all class loaders and as long as there is enough memory. With the same address for each
+     * version of a class, an extension could not call a new method of another extension that was updated.
+     */
+    private static String toAddress(final String resourceName, final byte[] byteCode) {
+        return "file:/GroovyLoaderClassPath/" + UUID.nameUUIDFromBytes(byteCode) + "/" + resourceName;
     }
 
     private String toResourceName(final String className) {

@@ -82,7 +82,9 @@ Reads the `easytypes.json` file from the extension resources and creates or upda
 
 Executes `EasyBeans.groovy` to register Spring beans dynamically into the SAP Commerce application context. The binding exposes all existing Spring beans by name, so the script can reference and wire them directly. The Groovy class loader used for this step is shared across all installed extensions.
 
-When an extension is installed again or updated, every node compiles its classes again. Another installed extension that uses these classes keeps the old ones until it is installed again or the node is restarted.
+When an extension is installed again or updated, every node compiles its classes again. Another installed extension that uses these classes keeps the old ones until it is installed again or the node is restarted. If the new version of an extension calls something new in another one, install the other one first.
+
+The old classes leave the memory with one of the next garbage collections, when no bean and no thread uses them any more. The model classes of the previous version stay until the next installation. If an extension keeps old classes itself, for example in a static field of another class, in a thread or in a `ThreadLocal`, stop or clear that in the method `destroy` of a bean that implements `DisposableBean`.
 
 ### 6. ImpEx Import
 
