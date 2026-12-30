@@ -18,6 +18,24 @@ The Swagger UI bundled with the `easyrest` extension is the latest available ver
 ### Dependency-Aware Extension Class Loading
 Extensions are loaded in dependency order. The framework performs a topological sort of installed extensions based on their declared EASY dependencies before class loading begins. This ensures that an extension declared as a dependency is always loaded before the extensions that depend on it, regardless of the configured priorities.
 
+### Reload of Dependent Extensions
+After an installation or a reload of an extension, the framework also reloads the installed extensions that require it, on every node. Before, they still used the old classes and could fail. See [Reload of Dependent Extensions](reloading-an-easy-extension.md#reload-of-dependent-extensions). An existing system needs a system update.
+
+### Lists and Maps in EasyBeans.groovy
+A property of a bean that is a list or a map is set. Before, it was lost without a message. See [Lists and maps as properties](building-blocks/easy-core/easy-groovy-dsl.md#lists-and-maps-as-properties).
+
+### Values for Enumerations of SAP Commerce
+An extension can add values to an enumeration of SAP Commerce, such as `RefundReason`. Before, the installation failed. See [Adding an enumeration value](building-blocks/easy-type/easy-enumerations.md#adding-an-enumeration-value-to-an-existing-enumeration-type).
+
+### Replaced Beans in Prototypes
+A bean that takes the place of a bean of SAP Commerce through an alias now also gets into instances of prototypes that other beans already hold, for example the steps of an order cancellation. Before, these kept the old bean.
+
+### Update of an Extension Whose Bean Is Replaced
+An extension can be installed and updated while another one replaces one of its beans. Before, this failed. See [Reload of Dependent Extensions](reloading-an-easy-extension.md#reload-of-dependent-extensions).
+
+### Size of Requests to Easy REST
+The body of a request has a limit. See [Size of a request](building-blocks/easy-rest/index.md#size-of-a-request).
+
 ### Status of a Repository Update in a Cluster
 The update of a repository is running until all nodes of the cluster are done. See [Status in a Cluster](updating-the-repository.md#status-in-a-cluster).
 

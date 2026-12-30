@@ -41,6 +41,14 @@ public interface EasyExtensionService {
     List<EasyExtensionModel> getInstalledExtensions();
 
     /**
+     * Retrieves the installed extensions that require an extension, directly or through other extensions
+     *
+     * @param extension the required extension
+     * @return the dependent extensions, each one after the extensions that it requires
+     */
+    List<EasyExtensionModel> getInstalledDependents(EasyExtensionModel extension);
+
+    /**
      * Save the extension configuration
      *
      * @param extension     the extension model

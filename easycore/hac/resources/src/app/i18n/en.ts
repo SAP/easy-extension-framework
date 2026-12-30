@@ -163,6 +163,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'task.INITSCRIPT': 'Load Init Script',
   'task.VERSIONUPDATE': 'Version Update',
   'task.UNLOADPROPERTIES': 'Unload Properties',
+  'task.RELOADDEPENDENTS': 'Reload Dependent Extensions',
   'task.LOADMODELCLASSES': 'Load Type Models',
   'task.EASYTYPE': 'Load Easy Types',
   'task.BACKOFFICECONFIGUPDATE': 'Update Backoffice Configurations',
