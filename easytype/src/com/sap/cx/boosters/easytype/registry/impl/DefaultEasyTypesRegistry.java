@@ -109,6 +109,13 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
                 EasyTypeItemModelConverter converter = new EasyTypeItemModelConverter(modelService, i18nService, commonI18NService, type, itemModelConverter.getModelClass(), serializationStrategy, sourceTransformer, selfHealingService, typeService);
                 ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, itemModelConverter.getModelClass(), converter);
                 modelClassNameString = converter.getModelClass().getName();
+            } else if (existingModelConverter != null) {
+                // An enumeration of SAP Commerce, to which an extension adds values. Its own class stays in use, also after an uninstallation.
+                LOG.info("Type '{}' keeps its existing model class", type);
+                return;
+            } else {
+                throw new IllegalStateException(String.format("The type '%s' has no model class. Set the property '%s' in the file easy.properties of the extension.",
+                        type, String.format(MODEL_CLASS_PROPERTY, type)));
             }
 
         } else {
