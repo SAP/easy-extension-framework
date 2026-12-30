@@ -262,6 +262,10 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
                 newModelCtClass);
         newModelCtClass.addConstructor(constructor);
 
+        // SAP Commerce also creates models without a context. For example, its CMS does it with each component of a page, to read
+        // the types of the attributes. Javassist adds this constructor only to a class that has no other one.
+        newModelCtClass.addConstructor(CtNewConstructor.make(new CtClass[0], new CtClass[0], newModelCtClass));
+
         boolean modified = false;
 
         // Build the new class using the *full* accumulated set of attributes from all easy extensions,
