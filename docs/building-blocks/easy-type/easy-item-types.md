@@ -213,6 +213,8 @@ An easy item type definition can be created in `easytypes.json` manifest file. T
 }
 ```
 
+The items of all subtypes get the attribute too. Its column is added to the table of the type and to the tables of its subtypes, so you can also extend an abstract type such as `AbstractOrderEntry`.
+
 ## Defining database indexes
 An item type can have indexes, as in an `items.xml` file. An index makes a search faster. A unique index also ensures that two items never have the same values, even if two nodes save them at the same moment. The modifier `"unique": "true"` of an attribute is only checked by SAP Commerce before it saves, so it can't ensure that.
 
