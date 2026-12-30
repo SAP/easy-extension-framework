@@ -213,10 +213,10 @@ class EasySQLGeneratorImpl implements EasySQLGenerator {
             List<Column> existingColumns = new ArrayList<>()
             if (platform.getName() != MSSqlPlatform.DATABASENAME) {
                 existingColumns = getExistingColumns(platform, table)
-                columns.addAll(0, existingColumns)
             }
             updateDatabase(oldDatabase, table, existingColumns)
-            updateDatabase(newDatabase, table, columns)
+            // Not added to the list of the caller, who uses it for other tables too
+            updateDatabase(newDatabase, table, existingColumns + columns)
         }
     }
 
