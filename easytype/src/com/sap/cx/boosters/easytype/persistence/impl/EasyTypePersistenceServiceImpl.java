@@ -11,8 +11,11 @@ import de.hybris.platform.cache.Cache;
 import de.hybris.platform.cache.InvalidationManager;
 import de.hybris.platform.cache.InvalidationTopic;
 import de.hybris.platform.core.ItemDeployment;
+import de.hybris.platform.core.PK;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.Tenant;
+import de.hybris.platform.core.model.type.ComposedTypeModel;
+import de.hybris.platform.core.model.type.TypeModel;
 import de.hybris.platform.persistence.hjmp.HJMPFindInvalidationListener;
 import de.hybris.platform.persistence.property.DBPersistenceManager;
 import de.hybris.platform.persistence.property.PersistenceManager;
@@ -278,11 +281,28 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 	@Override
 	public void clearComposedType(String typeCode)
 	{
-		Registry.getPersistenceManager().clearComposedType(typeService.getTypeForCode(typeCode).getPk(), typeCode);
+		clearComposedTypeOnThisNode(typeCode);
 		var event = new EasyClearComposedTypeEvent();
 		event.setLocalNodeOnly(false);
 		event.setTypeCode(typeCode);
 		this.eventService.publishEvent(event);
+	}
+
+	@Override
+	public void clearComposedTypeOnThisNode(final String typeCode)
+	{
+		final TypeModel type = typeService.getTypeForCode(typeCode);
+		clearPersistenceInfo(type.getPk(), typeCode);
+		// A sub type knows its inherited columns itself
+		if (type instanceof final ComposedTypeModel composedType)
+		{
+			composedType.getAllSubTypes().forEach(subType -> clearPersistenceInfo(subType.getPk(), subType.getCode()));
+		}
+	}
+
+	protected void clearPersistenceInfo(final PK pk, final String typeCode)
+	{
+		Registry.getPersistenceManager().clearComposedType(pk, typeCode);
 	}
 
 	/**

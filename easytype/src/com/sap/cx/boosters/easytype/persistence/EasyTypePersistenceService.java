@@ -35,6 +35,13 @@ public interface EasyTypePersistenceService {
     void clearComposedType(String typeCode);
 
     /**
+     * Lets this node read the table and columns of a type and of its sub types again.
+     *
+     * @param typeCode the code of the type
+     */
+    void clearComposedTypeOnThisNode(String typeCode);
+
+    /**
      * @param typeCode item type code
      * @return the itemJNDIName for an easy type code
      */
