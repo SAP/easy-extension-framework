@@ -15,16 +15,21 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlan;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlanner;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.platform.core.Initialization;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -63,6 +68,8 @@ public class DefaultEasyInstaller implements EasyInstaller {
     private ClusterService clusterService;
 
     private String masterNodeGroup;
+
+    private EasyRepositoryOperationPlanner easyRepositoryOperationPlanner;
 
     @Override
     public String updateRepository(final String code) {
@@ -189,6 +196,61 @@ public class DefaultEasyInstaller implements EasyInstaller {
         return eventId;
     }
 
+    @Override
+    public String installRepository(final String repositoryCode, final Map<String, Map<String, Object>> configurations, final boolean async) throws EasyCoreException {
+        final EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(repositoryCode);
+        // Before the configurations are saved, because they are not saved for a repository that does not allow this
+        easyRepositoryOperationPlanner.assertAllowed(repository);
+        this.saveConfigurations(repository, MapUtils.emptyIfNull(configurations));
+        return this.processRepository(repository, EasyEventTypeEnum.INSTALL_REPOSITORY, async);
+    }
+
+    @Override
+    public String reinstallRepository(final String repositoryCode, final boolean async) throws EasyCoreException {
+        return this.processRepository(easyRepositoryService.getRepositoryByCode(repositoryCode), EasyEventTypeEnum.REINSTALL_REPOSITORY, async);
+    }
+
+    @Override
+    public String uninstallRepository(final String repositoryCode, final boolean async) throws EasyCoreException {
+        return this.processRepository(easyRepositoryService.getRepositoryByCode(repositoryCode), EasyEventTypeEnum.UNINSTALL_REPOSITORY, async);
+    }
+
+    /**
+     * An installed extension that has no newer revision is not installed again, so it keeps its configuration.
+     */
+    private void saveConfigurations(final EasyRepositoryModel repository, final Map<String, Map<String, Object>> configurations) throws EasyCoreException {
+        final Map<String, EasyExtensionModel> extensions = new HashMap<>();
+        CollectionUtils.emptyIfNull(repository.getExtensions()).forEach(extension -> extensions.put(extension.getId(), extension));
+        final List<String> unknown = configurations.keySet().stream().filter(id -> !extensions.containsKey(id)).sorted().toList();
+        if (!unknown.isEmpty()) {
+            throw new EasyCoreException(String.format("There are configurations for extensions that repository '%s' does not have: %s", repository.getCode(), String.join(", ", unknown)));
+        }
+        for (final Map.Entry<String, Map<String, Object>> entry : configurations.entrySet()) {
+            final EasyExtensionModel extension = extensions.get(entry.getKey());
+            if (easyRepositoryOperationPlanner.isInstallationNeeded(extension)) {
+                easyExtensionService.saveExtensionConfiguration(extension, entry.getValue());
+            } else {
+                LOG.info("Easy extension '{}' has no newer revision and keeps its configuration.", extension.getId());
+            }
+        }
+    }
+
+    private String processRepository(final EasyRepositoryModel repository, final EasyEventTypeEnum type, final boolean async) throws EasyCoreException {
+        final EasyRepositoryOperationPlan plan = easyRepositoryOperationPlanner.plan(repository, type);
+        if (!plan.problems().isEmpty()) {
+            throw new EasyCoreException(String.join(" ", plan.problems()));
+        }
+        final EasyEventModel event = easyEventService.createRepositoryOperationEvent(repository, type, plan.extensions().stream().map(EasyExtensionModel::getId).toList());
+        if (async || isMasterNodeNeeded()) {
+            easyEventProcessor.process(event);
+            LOG.info("Submitted event '{}' of type '{}' for all extensions of repository '{}'.", event.getCode(), type, repository.getCode());
+        } else {
+            easyEventProcessor.processSynchronously(event);
+            LOG.info("Processed event '{}' of type '{}' for all extensions of repository '{}'.", event.getCode(), type, repository.getCode());
+        }
+        return event.getCode();
+    }
+
     /**
      * Only the master node copies the files. Another node would load the old ones, because it runs first in a synchronous call.
      * During an initialization there may be no other node.
@@ -242,6 +304,10 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     public void setMasterNodeGroup(final String masterNodeGroup) {
         this.masterNodeGroup = masterNodeGroup;
+    }
+
+    public void setEasyRepositoryOperationPlanner(final EasyRepositoryOperationPlanner easyRepositoryOperationPlanner) {
+        this.easyRepositoryOperationPlanner = easyRepositoryOperationPlanner;
     }
 
     public void setModelService(final ModelService modelService) {

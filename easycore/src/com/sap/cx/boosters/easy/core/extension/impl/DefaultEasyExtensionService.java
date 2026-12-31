@@ -139,7 +139,8 @@ public class DefaultEasyExtensionService implements EasyExtensionService {
      * @param extensions the installed extensions already sorted ascending by priority
      * @return the extensions ordered so that dependencies precede their dependents
      */
-    protected List<EasyExtensionModel> sortByEasyDependencies(final List<EasyExtensionModel> extensions) {
+    @Override
+    public List<EasyExtensionModel> sortByEasyDependencies(final List<EasyExtensionModel> extensions) {
         if (CollectionUtils.size(extensions) < 2) {
             return extensions;
         }

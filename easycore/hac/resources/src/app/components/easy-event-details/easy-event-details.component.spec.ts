@@ -27,11 +27,16 @@ const mockEventData = {
 describe('EasyEventDetailsComponent', () => {
   let component: EasyEventDetailsComponent;
   let fixture: ComponentFixture<EasyEventDetailsComponent>;
-  let mockEventService: { getEventDetails: vi.Mock };
+  let mockEventService: { getEventDetails: vi.Mock; getEvent: vi.Mock };
 
   beforeEach(async () => {
     mockEventService = {
       getEventDetails: vi.fn().mockResolvedValue(mockEventData),
+      getEvent: vi.fn().mockResolvedValue({
+        ...mockEventData,
+        type: 'INSTALL_REPOSITORY',
+        extensionEvents: [{ eventId: 'evt-2', extensionId: 'base', status: 'SUCCESS' }, { eventId: 'evt-3', extensionId: 'top', status: 'FAILED' }],
+      }),
     };
 
     await TestBed.configureTestingModule({
@@ -73,6 +78,14 @@ describe('EasyEventDetailsComponent', () => {
   });
 
   describe('handleOpen()', () => {
+    it('should show the events of the extensions for an event of a repository', async () => {
+      await component.handleOpen(new CustomEvent('open-easy-event-details', { detail: { eventId: 'evt-1' } }));
+      expect(mockEventService.getEvent).toHaveBeenCalledWith('evt-1', expect.any(String), expect.any(Headers));
+      expect(mockEventService.getEventDetails).not.toHaveBeenCalled();
+      const rows = [...fixture.nativeElement.querySelectorAll('.ev-extension-events li')] as HTMLElement[];
+      expect(rows.map((row) => row.querySelector('span')!.textContent)).toEqual(['base', 'top']);
+    });
+
     it('should open the dialog', async () => {
       const event = new CustomEvent('open-easy-event-details', {
         detail: { repoCode: 'repo-1', extensionId: 'ext-1' },

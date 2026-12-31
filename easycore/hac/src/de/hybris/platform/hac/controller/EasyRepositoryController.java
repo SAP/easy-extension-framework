@@ -5,11 +5,20 @@ package de.hybris.platform.hac.controller;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
+import com.sap.cx.boosters.easy.core.data.EasyRepositoryOperationExtensionData;
+import com.sap.cx.boosters.easy.core.data.EasyRepositoryOperationPlanData;
+import com.sap.cx.boosters.easy.core.enums.EasyEventType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlan;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlanner;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.collections4.MapUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -53,6 +62,11 @@ public class EasyRepositoryController {
     @Resource
     private EasyRepositoryService easyRepositoryService;
 
+    /**
+     * The instance of {@link EasyRepositoryOperationPlanner}
+     */
+    @Resource
+    private EasyRepositoryOperationPlanner easyRepositoryOperationPlanner;
 
     /**
      * Gets repositories.
@@ -118,6 +132,34 @@ public class EasyRepositoryController {
         }
     }
 
+
+    /**
+     * Shows what an action for all extensions of a repository would do, without doing it.
+     *
+     * @param code      the code of repository
+     * @param eventType the action
+     * @return the extensions in the order in which they are processed, and the reasons if the action is not possible
+     */
+    @GetMapping(value = "/{code}/plan", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public EasyRepositoryOperationPlanData getPlan(@PathVariable final String code, @RequestParam final EasyEventType eventType) {
+        final EasyRepositoryOperationPlan plan = easyRepositoryOperationPlanner.plan(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.valueOf(eventType.name()));
+        final EasyRepositoryOperationPlanData data = new EasyRepositoryOperationPlanData();
+        data.setExtensions(plan.extensions().stream().map(EasyRepositoryController::toExtensionData).toList());
+        data.setProblems(plan.problems());
+        return data;
+    }
+
+    private static EasyRepositoryOperationExtensionData toExtensionData(final EasyExtensionModel extension) {
+        final EasyRepositoryOperationExtensionData data = new EasyRepositoryOperationExtensionData();
+        data.setId(extension.getId());
+        data.setName(extension.getName());
+        if (Boolean.TRUE.equals(extension.getInstalled())) {
+            data.setInstalledVersion(MapUtils.emptyIfNull(extension.getVersion()).get(ExtensionVersionType.INSTALLED));
+        }
+        data.setAvailableVersion(MapUtils.emptyIfNull(extension.getVersion()).get(ExtensionVersionType.AVAILABLE));
+        return data;
+    }
 
     /**
      * Renders the repositories on SAP Commerce Administration Console (HAC)

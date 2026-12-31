@@ -79,7 +79,7 @@ Navigate to **Easy > Repositories** in the SAP Commerce Cloud Administration Con
 <figcaption><u>Figure 2 — Update repository button in HAC.</u></figcaption>
 </figure>
 
-The update runs as an event, so you can inspect its status and task log from the repository or event log view. Install or update an extension only after the repository update has completed successfully.
+The update runs as an event, so you can inspect its status and task log from the repository or event log view. Install or update an extension only after the repository update has completed successfully. To install or update all of them at once, see [Actions for All Extensions of a Repository](actions-for-all-extensions-of-a-repository.md).
 
 ## Status in a Cluster
 

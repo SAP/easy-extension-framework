@@ -67,6 +67,8 @@ Before uninstallation begins, the framework verifies that no other installed eas
 
 ## Uninstalling an Extension from HAC
 
+To uninstall all extensions of a repository at once, see [Actions for All Extensions of a Repository](actions-for-all-extensions-of-a-repository.md).
+
 The management of extension deployments is done from the SAP Commerce Cloud Administration Console (HAC) under **Easy > Extensions**. Locate an installed extension and use its **Uninstall** action. Confirm the operation when HAC prompts for confirmation.
 
 ### List View

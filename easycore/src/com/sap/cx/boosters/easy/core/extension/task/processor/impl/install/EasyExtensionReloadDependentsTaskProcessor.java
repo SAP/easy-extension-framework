@@ -13,11 +13,13 @@ import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyE
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
+import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The implementation of {@link EasyExtensionTaskProcessor} to reload the installed extensions that require this extension.
@@ -37,9 +39,11 @@ public class EasyExtensionReloadDependentsTaskProcessor extends AbstractEasyExte
     @Override
     public void processTask(final EasyExtensionTaskModel task) {
         final EasyExtensionModel extension = getExtension(task);
-        final List<EasyExtensionModel> dependents = easyExtensionService.getInstalledDependents(extension);
+        final Set<String> laterIds = this.getLaterExtensions(task);
+        final List<EasyExtensionModel> dependents = easyExtensionService.getInstalledDependents(extension).stream()
+                .filter(dependent -> !(laterIds.contains(dependent.getId()) && extension.getRepository().equals(dependent.getRepository()))).toList();
         if (dependents.isEmpty()) {
-            getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("No installed extension requires '%s'.", extension.getId()));
+            getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("No installed extension has to be reloaded because of '%s'.", extension.getId()));
             return;
         }
 
@@ -59,6 +63,18 @@ public class EasyExtensionReloadDependentsTaskProcessor extends AbstractEasyExte
             task.setStatus(EasyEventStatusType.WARNING);
             getModelService().save(task);
         }
+    }
+
+    /**
+     * In an action for all extensions of the repository, the later ones are loaded anyway when it is their turn.
+     */
+    private Set<String> getLaterExtensions(final EasyExtensionTaskModel task) {
+        final EasyEventModel repositoryEvent = task.getLocalEvent().getGlobalEvent().getRepositoryEvent();
+        if (null == repositoryEvent || CollectionUtils.isEmpty(repositoryEvent.getPlannedExtensions())) {
+            return Set.of();
+        }
+        final List<String> planned = repositoryEvent.getPlannedExtensions();
+        return Set.copyOf(planned.subList(planned.indexOf(getExtension(task).getId()) + 1, planned.size()));
     }
 
     /**

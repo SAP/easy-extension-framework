@@ -4,12 +4,14 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.log.EasyEventLogData;
+import com.sap.cx.boosters.easy.core.event.log.EasyExtensionEventData;
 import com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData;
 import com.sap.cx.boosters.easy.core.event.log.EasyTaskLogData;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperations;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.dto.converter.Converter;
@@ -48,7 +50,26 @@ public class EventLogDataPopulator implements Populator<EasyEventModel, EasyEven
             target.setFinishedAt(DATE_FORMAT.format(source.getEnd()));
         }
         populateClusterEventLogData(source, target);
+        populateExtensionEvents(source, target);
         target.setProgressPercentage(easyEventService.getCompletionProgress(source));
+    }
+
+    private void populateExtensionEvents(final EasyEventModel source, final EasyEventLogData target) {
+        if (EasyRepositoryOperations.isRepositoryOperation(source.getType())) {
+            target.setExtensionEvents(CollectionUtils.emptyIfNull(source.getExtensionEvents()).stream()
+                    .sorted(Comparator.comparing(EasyEventModel::getStart)).map(this::toExtensionEventData).toList());
+        }
+    }
+
+    private EasyExtensionEventData toExtensionEventData(final EasyEventModel event) {
+        final EasyExtensionEventData data = new EasyExtensionEventData();
+        data.setEventId(event.getCode());
+        data.setType(event.getType().getCode());
+        data.setStatus(event.getStatus().getCode());
+        if (null != event.getExtension()) {
+            data.setExtensionId(event.getExtension().getId());
+        }
+        return data;
     }
 
     private void populateVersionAndRevision(final EasyEventModel source, final EasyEventLogData target) {
