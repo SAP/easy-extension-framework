@@ -3,6 +3,7 @@
  */
 package com.sap.cx.boosters.easy.easybackoffice.components.web;
 
+import com.hybris.backoffice.config.impl.BackofficeCockpitConfigurationService;
 import com.hybris.backoffice.config.impl.BackofficeWidgetPersistenceService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import org.junit.jupiter.api.DisplayName;
@@ -47,6 +48,18 @@ class EasyBackofficeServicesConfigurerTest {
         new EasyBackofficeServicesConfigurer().postProcessBeanFactory(beanFactory);
 
         assertEquals("org.example.ProjectPersistenceService", service.getBeanClassName());
+        assertFalse(service.getPropertyValues().contains("easyBackofficeComponents"));
+    }
+
+    @Test
+    @DisplayName("the service of the configurations is replaced too, but gets no components")
+    void replacesConfigurationService() {
+        final RootBeanDefinition service = new RootBeanDefinition(BackofficeCockpitConfigurationService.class.getName());
+        beanFactory.registerBeanDefinition("cockpitConfigurationService", service);
+
+        new EasyBackofficeServicesConfigurer().postProcessBeanFactory(beanFactory);
+
+        assertEquals(EasyCockpitConfigurationService.class.getName(), service.getBeanClassName());
         assertFalse(service.getPropertyValues().contains("easyBackofficeComponents"));
     }
 

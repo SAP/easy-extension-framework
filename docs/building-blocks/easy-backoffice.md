@@ -35,6 +35,19 @@ Two extensions, or two files of one extension, can configure the same page, for 
 * When an extension is installed again, its own entries are replaced. Entries that its file no longer has are removed.
 * When an extension is uninstalled, the entries of the other extensions stay.
 
+### When the Backoffice is reset
+
+Everything from easy extensions is still there after a reset of the Backoffice, whether it comes from the buttons of the Application Orchestrator, from `backoffice.cockpitng.reset.triggers`, or from an update of the system:
+
+* **Configurations** are a part of the stored configuration, which a reset replaces. The framework adds those of all installed easy extensions again in the same step.
+* **Widgets, perspectives, beans and labels** are never stored in the Backoffice, so a reset can't take them away.
+* Changes that somebody has made by hand in the Application Orchestrator are lost, also those of the entries of an easy extension. This is what a reset is for.
+* With `backoffice.cockpitng.reset.triggers=start`, the reset comes before the easy extensions are loaded. Their configurations are added when they are loaded, before the node accepts requests. Other nodes that are running already are without them for this time.
+
+A start of the node without a reset keeps the changes that were made by hand.
+
+If a project has replaced the bean `cockpitConfigurationService` by a class of its own, the framework can't do this, and the log has a warning at the start. Reload the easy extensions after a reset then.
+
 ## Adding Backoffice Labels in an Easy Extension
 You may need to configure backoffice labels for your backoffice configurations. This can also be done via an Easy Extension. Add backoffice labels using the following steps:
 * In your Easy Extension, create a directory `src/main/resources/backoffice`.

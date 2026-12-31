@@ -35,6 +35,9 @@ public class EasyExtensionBackofficeConfigUninstallTaskProcessor extends Abstrac
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Removed the Backoffice components of extension '%s'.", extension.getId()));
         }
 
+        // Before the reset, because it adds the configurations of all extensions that are left
+        backofficeConfigurationFiles.remove(extension.getId());
+
         // Reset Configurations
         var configResetEvent = new BackofficeConfigurationUpdateEvent();
         configResetEvent.setEventType(BackofficeConfigurationEventType.RESET);

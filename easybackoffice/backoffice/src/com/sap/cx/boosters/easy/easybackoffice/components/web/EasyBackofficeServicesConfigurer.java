@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easy.easybackoffice.components.web;
 
+import com.hybris.backoffice.config.impl.BackofficeCockpitConfigurationService;
 import com.hybris.backoffice.config.impl.BackofficeWidgetPersistenceService;
 import com.hybris.cockpitng.engine.impl.DefaultSessionWidgetInstanceRegistry;
 import com.hybris.cockpitng.modules.core.impl.CockpitModuleComponentDefinitionService;
@@ -17,8 +18,9 @@ import org.springframework.beans.factory.config.RuntimeBeanReference;
 import java.util.Map;
 
 /**
- * Replaces the classes of three services of the Backoffice by the ones that know easy extensions. All their other settings stay as they are, also those that a
- * project has changed. A service that a project has replaced by its own class stays as well. Then only widgets in easy extensions are not possible.
+ * Replaces the classes of four services of the Backoffice by the ones that know easy extensions. All their other settings stay as they are, also those that a
+ * project has changed. A service that a project has replaced by its own class stays as well. Then widgets in easy extensions are not possible, or their
+ * configurations are lost in a reset.
  */
 public class EasyBackofficeServicesConfigurer implements BeanFactoryPostProcessor {
 
@@ -33,9 +35,10 @@ public class EasyBackofficeServicesConfigurer implements BeanFactoryPostProcesso
     private static final String VIEW_LOADER_PROPERTY = "cockpitResourceLoader";
 
     private static final Map<String, Replacement> REPLACEMENTS = Map.of(
-            "moduleComponentDefinitionService", new Replacement(CockpitModuleComponentDefinitionService.class, EasyComponentDefinitionService.class),
-            "widgetPersistenceService", new Replacement(BackofficeWidgetPersistenceService.class, EasyWidgetPersistenceService.class),
-            "sessionWidgetInstanceRegistry", new Replacement(DefaultSessionWidgetInstanceRegistry.class, EasySessionWidgetInstanceRegistry.class));
+            "moduleComponentDefinitionService", new Replacement(CockpitModuleComponentDefinitionService.class, EasyComponentDefinitionService.class, true),
+            "widgetPersistenceService", new Replacement(BackofficeWidgetPersistenceService.class, EasyWidgetPersistenceService.class, true),
+            "sessionWidgetInstanceRegistry", new Replacement(DefaultSessionWidgetInstanceRegistry.class, EasySessionWidgetInstanceRegistry.class, true),
+            "cockpitConfigurationService", new Replacement(BackofficeCockpitConfigurationService.class, EasyCockpitConfigurationService.class, false));
 
     @Override
     public void postProcessBeanFactory(final ConfigurableListableBeanFactory beanFactory) {
@@ -43,9 +46,12 @@ public class EasyBackofficeServicesConfigurer implements BeanFactoryPostProcesso
             final BeanDefinition definition = find(beanFactory, name);
             if (definition != null && replacement.original().getName().equals(beanFactory.getMergedBeanDefinition(realName(beanFactory, name)).getBeanClassName())) {
                 definition.setBeanClassName(replacement.extended().getName());
-                definition.getPropertyValues().add(COMPONENTS, new RuntimeBeanReference(COMPONENTS));
+                if (replacement.usesComponents()) {
+                    definition.getPropertyValues().add(COMPONENTS, new RuntimeBeanReference(COMPONENTS));
+                }
             } else {
-                LOG.warn("The bean '{}' of the Backoffice isn't a {}. Easy extensions can't add widgets.", name, replacement.original().getName());
+                LOG.warn("The bean '{}' of the Backoffice isn't a {}. {}", name, replacement.original().getName(), replacement.usesComponents()
+                        ? "Easy extensions can't add widgets." : "A reset of the Backoffice takes away the configurations of easy extensions.");
             }
         });
         final BeanDefinition helper = find(beanFactory, VIEW_HELPER);
@@ -77,7 +83,7 @@ public class EasyBackofficeServicesConfigurer implements BeanFactoryPostProcesso
         return name;
     }
 
-    private record Replacement(Class<?> original, Class<?> extended) {
+    private record Replacement(Class<?> original, Class<?> extended, boolean usesComponents) {
     }
 
 }

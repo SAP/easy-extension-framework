@@ -18,6 +18,7 @@
         <value>RESET</value>
         <value>UPDATE</value>
         <value>LOAD_LABELS</value>
+        <value>RESTORE</value>
     </enum>
 
     <bean type="event" class="com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent">

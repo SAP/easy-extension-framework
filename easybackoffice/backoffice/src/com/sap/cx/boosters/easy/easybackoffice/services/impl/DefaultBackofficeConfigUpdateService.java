@@ -14,6 +14,8 @@ import com.hybris.cockpitng.core.config.impl.jaxb.Context;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.easybackoffice.components.BackofficeConfigurationFiles;
+import com.sap.cx.boosters.easy.easybackoffice.components.web.EasyCockpitConfigurationService;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
 import com.sap.cx.boosters.easy.easybackoffice.labels.EasyResourcesLabelLocator;
@@ -76,6 +78,8 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
 
     private EasyLogger easyLogger;
 
+    private BackofficeConfigurationFiles backofficeConfigurationFiles;
+
     @Override
     public Config parseConfiguration(String configString) {
         if (StringUtils.isEmpty(configString)) {
@@ -116,6 +120,24 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
             getConfigService().storeRootConfig(rootConfig);
         }
         return updated;
+    }
+
+    /** Adds the configurations of all easy extensions that this node has loaded. One that can't be read doesn't stop the others. */
+    protected void addInstalledConfigurations() {
+        backofficeConfigurationFiles.getAll().forEach((extensionId, files) -> files.forEach(file -> {
+            try {
+                this.updateConfiguration(extensionId, file.getFileName().toString(), Files.readString(file));
+                LOG.info("Added the Backoffice configuration '{}' of easy extension '{}' again after a reset", file.getFileName(), extensionId);
+            } catch (final Exception exception) {
+                LOG.error("The Backoffice configuration '{}' of easy extension '{}' is lost by the reset. Reload the extension.", file, extensionId, exception);
+            }
+        }));
+    }
+
+    /** If the stored configuration has no entries of a file, there was a reset while no node had loaded the extension. */
+    private boolean isStored(final String extensionId, final String fileName) throws CockpitConfigurationException {
+        final QName owner = ownerOf(extensionId, fileName);
+        return getConfigService().loadRootConfiguration().getContext().stream().anyMatch(context -> isOwnedBy(context, owner));
     }
 
     private static QName ownerOf(final String extensionId, final String fileName) {
@@ -254,6 +276,13 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                     LOG.debug("Backoffice configuration '{}' has no entries.", configurationPath);
                 }
                 registerLabelLocator(event);
+            } else if (event.getEventType() == BackofficeConfigurationEventType.RESTORE) {
+                final Path file = Path.of(event.getConfigurationPath());
+                // If it is there, it stays as it is, with the changes that somebody has made in the Backoffice
+                if (!this.isStored(event.getEasyExtensionId(), file.getFileName().toString())) {
+                    this.updateConfiguration(event.getEasyExtensionId(), file.getFileName().toString(), Files.readString(file));
+                }
+                registerLabelLocator(event);
             } else if (event.getEventType() == BackofficeConfigurationEventType.RESET) {
                 cockpitConfigurationService.resetToDefaults();
                 removeLabelLocators(event.getEasyExtensionId());
@@ -319,10 +348,18 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
         this.easyLogger = easyLogger;
     }
 
+    public void setBackofficeConfigurationFiles(final BackofficeConfigurationFiles backofficeConfigurationFiles) {
+        this.backofficeConfigurationFiles = backofficeConfigurationFiles;
+    }
+
     @Override
     public void afterPropertiesSet() {
         LOG.debug("Registering callback for backoffice configuration update...");
         this.backofficeConfigurationUpdateEventListener.registerCallback(callback);
+        // If a project has replaced this service, EasyBackofficeServicesConfigurer has logged what doesn't work
+        if (cockpitConfigurationService instanceof final EasyCockpitConfigurationService configurationService) {
+            configurationService.setAfterReset(this::addInstalledConfigurations);
+        }
     }
 
     /** The listener outlives the context of the Backoffice. An old context must not go on with the updates. */
