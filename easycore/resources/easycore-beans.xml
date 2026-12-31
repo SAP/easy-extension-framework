@@ -74,6 +74,9 @@
         <value>INSTALL_EXTENSION</value>
         <value>REINSTALL_EXTENSION</value>
         <value>UNINSTALL_EXTENSION</value>
+        <value>INSTALL_REPOSITORY</value>
+        <value>REINSTALL_REPOSITORY</value>
+        <value>UNINSTALL_REPOSITORY</value>
     </enum>
 
     <bean class="com.sap.cx.boosters.easy.core.data.EasyRepository"
@@ -109,6 +112,12 @@
         </property>
         <property name="system" type="boolean" equals="true">
             <description>Indicates if this is a system repository (EasySystemGitRepository).</description>
+        </property>
+        <property name="bulkOperationsEnabled" type="boolean" equals="true">
+            <description>Indicates if all extensions can be installed, reloaded or uninstalled with one action.</description>
+        </property>
+        <property name="runningEventId" type="String">
+            <description>The event that currently installs, reloads or uninstalls all extensions of the repository.</description>
         </property>
     </bean>
 
@@ -371,6 +380,46 @@
             <description>Progress Percentage.</description>
             <annotations>@JsonProperty(value="progressPercentage", index=14)</annotations>
         </property>
+        <property name="extensionEvents"
+                  type="java.util.List&lt;com.sap.cx.boosters.easy.core.event.log.EasyExtensionEventData>">
+            <description>The events of the extensions, if this event is for all extensions of a repository.</description>
+            <annotations>@JsonProperty(value="extensionEvents", index=15)</annotations>
+        </property>
+    </bean>
+
+    <bean class="com.sap.cx.boosters.easy.core.event.log.EasyExtensionEventData">
+        <description>The event of one extension within an event for all extensions of a repository.</description>
+        <property name="eventId" type="String">
+            <description>unique identifier of the event.</description>
+        </property>
+        <property name="extensionId" type="String">
+            <description>Extension id for the event.</description>
+        </property>
+        <property name="type" type="String">
+            <description>Type of the event.</description>
+        </property>
+        <property name="status" type="String">
+            <description>Status of the event.</description>
+        </property>
+    </bean>
+
+    <bean class="com.sap.cx.boosters.easy.core.data.EasyRepositoryOperationPlanData">
+        <description>What an action for all extensions of a repository would do.</description>
+        <property name="extensions"
+                  type="java.util.List&lt;com.sap.cx.boosters.easy.core.data.EasyRepositoryOperationExtensionData>">
+            <description>The extensions in the order in which they are processed.</description>
+        </property>
+        <property name="problems" type="java.util.List&lt;String>">
+            <description>The reasons why the action is not possible. Empty if it is.</description>
+        </property>
+    </bean>
+
+    <bean class="com.sap.cx.boosters.easy.core.data.EasyRepositoryOperationExtensionData">
+        <description>An extension that is part of an action for all extensions of a repository.</description>
+        <property name="id" type="String"/>
+        <property name="name" type="String"/>
+        <property name="installedVersion" type="String"/>
+        <property name="availableVersion" type="String"/>
     </bean>
 
     <bean class="com.sap.cx.boosters.easy.core.data.EasyInstallerWizardData">

@@ -43,14 +43,48 @@
         (keydown.enter)="update.emit()"
       >{{ 'common.update' | translate }}</ui5-button>
     </ui5-busy-indicator>
+
+    @if (repoBulkOperations) {
+      @for (operation of operations; track operation.eventType) {
+        <ui5-button
+          class="repo-ext-operation"
+          [icon]="operation.icon"
+          [design]="operation.design"
+          [disabled]="busy || operationRunning || repoUpdateBusy"
+          (click)="operationDialog.open(operation.eventType)"
+        >{{ 'repoOperation.' + operation.eventType | translate }}</ui5-button>
+      }
+    }
   </div>
+
+  <app-repository-operation-dialog
+    #operationDialog
+    [repoCode]="repoCode"
+    (confirmed)="processRepository($event)"
+  ></app-repository-operation-dialog>
+
+  @if (operationEvent) {
+    <div class="repo-ext-operation-status" role="status">
+      <span>{{ 'eventType.' + operationEvent.type | translate }}: {{ 'repoOperation.' + (operationRunning ? 'running' : operationEvent.status) | translate }}</span>
+      <ui5-progress-indicator
+        class="repo-ext-operation-progress"
+        [value]="+(operationEvent.progressPercentage ?? 0)"
+        [valueState]="valueStateByStatus[operationEvent.status]"
+      ></ui5-progress-indicator>
+      <ui5-button
+        icon="activities"
+        [design]="operationEvent.status === 'FAILED' ? 'Negative' : 'Default'"
+        (click)="openOperationDetails()"
+      >{{ 'extensionDetail.viewEventLogs' | translate }}</ui5-button>
+    </div>
+  }
 
   @if (viewMode === 'table') {
     <app-extension-list
       [extensions]="(filteredExtensions$ | async) ?? []"
       [repoCode]="repoCode"
       [repoSystem]="repoSystem"
-      [busy]="busy"
+      [busy]="busy || operationRunning"
       (action)="performAction($event)"
     ></app-extension-list>
   } @else {
@@ -58,7 +92,7 @@
       [extensions]="(filteredExtensions$ | async) ?? []"
       [repoCode]="repoCode"
       [repoSystem]="repoSystem"
-      [busy]="busy"
+      [busy]="busy || operationRunning"
       (action)="performAction($event)"
     ></app-extension-grid>
   }

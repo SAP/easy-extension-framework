@@ -81,6 +81,7 @@
     <bean name="easyRepositoryModelToDomainPopulator"
           class="com.sap.cx.boosters.easy.core.repository.populator.EasyRepositoryModelToDomainPopulator">
         <property name="easyExtensionModelToDomainConverter" ref="extensionModelToEntityConverter"/>
+        <property name="easyEventService" ref="easyEventService"/>
     </bean>
 
     <bean name="easyGitRepositoryModelToDomainPopulator"
@@ -252,6 +253,8 @@
           class="com.sap.cx.boosters.easy.core.attribute.handler.EasyEventStatusAttributeHandler">
         <property name="nodeStartTimeoutSeconds"
                   value="#{configurationService.configuration.getInt('easy.event.node.start.timeout.seconds', 60)}"/>
+        <property name="repositoryOperationTimeoutSeconds"
+                  value="#{configurationService.configuration.getInt('easy.repository.operation.timeout.seconds', 1800)}"/>
     </bean>
 
     <bean id="easyEventEndTimeAttributeHandler"
@@ -339,8 +342,29 @@
         <property name="typeCode" value="#{ T(com.sap.cx.boosters.easy.core.model.EasyExtensionModel)._TYPECODE }"/>
     </bean>
 
+    <alias name="defaultEasyRepositoryOperationPlanner" alias="easyRepositoryOperationPlanner"/>
+    <bean id="defaultEasyRepositoryOperationPlanner"
+          class="com.sap.cx.boosters.easy.core.repository.operation.impl.DefaultEasyRepositoryOperationPlanner">
+        <property name="easyExtensionService" ref="easyExtensionService"/>
+        <property name="easyEventService" ref="easyEventService"/>
+        <property name="configurationService" ref="configurationService"/>
+    </bean>
+
+    <alias name="defaultEasyRepositoryOperationProcessor" alias="easyRepositoryOperationProcessor"/>
+    <bean id="defaultEasyRepositoryOperationProcessor"
+          class="com.sap.cx.boosters.easy.core.repository.operation.impl.DefaultEasyRepositoryOperationProcessor">
+        <property name="easyExtensionService" ref="easyExtensionService"/>
+        <property name="easyEventService" ref="easyEventService"/>
+        <property name="easyEventProcessor" ref="easyEventProcessor"/>
+        <property name="easyLogger" ref="easyLogger"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="timeoutSeconds"
+                  value="#{configurationService.configuration.getInt('easy.repository.operation.timeout.seconds', 1800)}"/>
+    </bean>
+
     <alias name="defaultEasyInstaller" alias="easyInstaller"/>
     <bean id="defaultEasyInstaller" class="com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller">
+        <property name="easyRepositoryOperationPlanner" ref="easyRepositoryOperationPlanner"/>
         <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
         <property name="easyEventService" ref="easyEventService"/>
@@ -715,6 +739,7 @@
         <property name="easyExtensionEventValidator" ref="easyExtensionEventValidator"/>
         <property name="easyRepositoryEventValidator" ref="easyRepositoryEventValidator"/>
         <property name="easyExtensionContentEventValidator" ref="easyExtensionContentEventValidator"/>
+        <property name="easyRepositoryOperationProcessor" ref="easyRepositoryOperationProcessor"/>
     </bean>
 
     <bean id="abstractEasyExtensionTaskConfigurer"

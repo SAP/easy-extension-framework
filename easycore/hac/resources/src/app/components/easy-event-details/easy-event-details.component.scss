@@ -16,3 +16,17 @@
   color: var(--sapTextColor);
   word-break: break-word;
 }
+
+.ev-extension-events {
+  margin: 0;
+  padding-left: 2rem;
+
+  li {
+    list-style: decimal;
+    padding: 0.1rem 0;
+  }
+
+  span {
+    margin: 0 0.5rem;
+  }
+}

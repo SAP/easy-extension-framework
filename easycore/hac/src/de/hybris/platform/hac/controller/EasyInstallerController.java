@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
 import de.hybris.platform.hac.data.InstallerRequestWsDto;
 import de.hybris.platform.hac.data.InstallerResponseWsDto;
+import org.apache.commons.collections4.MapUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -19,8 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.annotation.Resource;
 import jakarta.validation.ValidationException;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The controller implementation responsible for processing an installer event.
@@ -34,6 +37,8 @@ public class EasyInstallerController {
      * The logger for {@link EasyInstallerController}
      */
     private static final Logger LOG = LoggerFactory.getLogger(EasyInstallerController.class);
+
+    private static final Set<EasyEventType> EXTENSION_EVENT_TYPES = EnumSet.of(EasyEventType.INSTALL_EXTENSION, EasyEventType.REINSTALL_EXTENSION, EasyEventType.UNINSTALL_EXTENSION);
 
     /**
      * The instance of {@link EasyInstaller}
@@ -80,6 +85,9 @@ public class EasyInstallerController {
             case INSTALL_EXTENSION -> "Install event for easy extension submitted.";
             case REINSTALL_EXTENSION -> "Reload event for easy extension submitted.";
             case UNINSTALL_EXTENSION -> "Uninstall event for easy extension submitted.";
+            case INSTALL_REPOSITORY -> "Install event for all easy extensions of the repository submitted.";
+            case REINSTALL_REPOSITORY -> "Reload event for all easy extensions of the repository submitted.";
+            case UNINSTALL_REPOSITORY -> "Uninstall event for all easy extensions of the repository submitted.";
         };
     }
 
@@ -91,7 +99,7 @@ public class EasyInstallerController {
             throw new ValidationException("Repository code is required");
         }
 
-        if (EasyEventType.UPDATE_REPOSITORY != requestData.getEventType() && null == requestData.getExtension()) {
+        if (EXTENSION_EVENT_TYPES.contains(requestData.getEventType()) && null == requestData.getExtension()) {
             throw new ValidationException("Extension id is required");
         }
     }
@@ -105,7 +113,27 @@ public class EasyInstallerController {
                     easyInstaller.reinstall(installerRequestData.getRepository(), installerRequestData.getExtension(), true);
             case UNINSTALL_EXTENSION ->
                     easyInstaller.uninstall(installerRequestData.getRepository(), installerRequestData.getExtension(), true);
+            case INSTALL_REPOSITORY ->
+                    easyInstaller.installRepository(installerRequestData.getRepository(), getInstallConfigurations(installerRequestData.getConfiguration()), true);
+            case REINSTALL_REPOSITORY -> easyInstaller.reinstallRepository(installerRequestData.getRepository(), true);
+            case UNINSTALL_REPOSITORY -> easyInstaller.uninstallRepository(installerRequestData.getRepository(), true);
         };
+    }
+
+    /**
+     * For all extensions of a repository, the configuration has one object for each extension id.
+     */
+    private static Map<String, Map<String, Object>> getInstallConfigurations(final String sConfiguration) throws EasyCoreException {
+        final Map<String, Map<String, Object>> configurations = new LinkedHashMap<>();
+        for (final Map.Entry<String, Object> entry : MapUtils.emptyIfNull(getInstallConfiguration(sConfiguration)).entrySet()) {
+            if (!(entry.getValue() instanceof Map<?, ?> values)) {
+                throw new EasyCoreException("The configuration of extension '" + entry.getKey() + "' must be an object.");
+            }
+            final Map<String, Object> configuration = new LinkedHashMap<>();
+            values.forEach((key, value) -> configuration.put(key.toString(), value));
+            configurations.put(entry.getKey(), configuration);
+        }
+        return configurations;
     }
 
     private static Map<String, Object> getInstallConfiguration(String sConfiguration) throws EasyCoreException {

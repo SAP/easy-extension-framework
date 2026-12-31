@@ -13,6 +13,8 @@ import com.sap.cx.boosters.easy.core.extension.task.scheduler.EasyExtensionTaskS
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationProcessor;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperations;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easy.core.spring.beans.ExtensionBeansHandler;
 import de.hybris.platform.servicelayer.model.ModelService;
@@ -48,12 +50,19 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
     private EasyEventValidator easyExtensionContentEventValidator;
 
+    private EasyRepositoryOperationProcessor easyRepositoryOperationProcessor;
+
     /**
      * @param event the local event
      */
     @Override
     public void process(final EasyLocalEventModel event) throws EasyCoreException {
 
+        if (EasyRepositoryOperations.isRepositoryOperation(event.getGlobalEvent().getType())) {
+            // The events of the extensions are validated one by one
+            easyRepositoryOperationProcessor.process(event);
+            return;
+        }
         this.validateEvent(event);
         try {
             if (event.getGlobalEvent().getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
@@ -178,6 +187,10 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
 
     public void setEasyExtensionContentEventValidator(final EasyEventValidator easyExtensionContentEventValidator) {
         this.easyExtensionContentEventValidator = easyExtensionContentEventValidator;
+    }
+
+    public void setEasyRepositoryOperationProcessor(final EasyRepositoryOperationProcessor easyRepositoryOperationProcessor) {
+        this.easyRepositoryOperationProcessor = easyRepositoryOperationProcessor;
     }
 
     public void setEasyRepositoryEventValidator(final EasyEventValidator easyRepositoryEventValidator) {

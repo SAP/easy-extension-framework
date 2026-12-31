@@ -7,11 +7,31 @@
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.5rem;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 .repo-ext-search {
   flex: 1;
-  min-width: 0;
+  min-width: 160px;
+  max-width: 320px;
+}
+
+.repo-ext-operation {
+  flex-shrink: 0;
+}
+
+.repo-ext-operation-status {
+  align-items: center;
+  color: var(--sapTextColor);
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.repo-ext-operation-progress {
+  flex: 1;
   max-width: 320px;
 }

@@ -8,6 +8,7 @@ export interface MockRepository {
   url?: string;
   validated?: boolean;
   description?: string;
+  bulkOperationsEnabled?: boolean;
 }
 
 export const localRepository: MockRepository = {
@@ -24,6 +25,7 @@ export const defaultRepository: MockRepository = {
   url: 'https://extensions.sap.com/repository',
   validated: true,
   description: 'Official SAP extensions repository',
+  bulkOperationsEnabled: true,
 };
 
 export const testRepository: MockRepository = {

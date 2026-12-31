@@ -1,0 +1,48 @@
+.repo-operation-dialog {
+  min-width: min(520px, 95vw);
+  max-width: min(720px, 95vw);
+}
+
+.repo-operation-title {
+  font-size: var(--sapFontHeader5Size);
+  font-weight: 600;
+}
+
+.repo-operation-anchor {
+  height: 0;
+  overflow: hidden;
+  position: absolute;
+  width: 0;
+}
+
+.repo-operation-body {
+  color: var(--sapTextColor);
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+}
+
+.repo-operation-problems {
+  color: var(--sapNegativeTextColor);
+  display: flex;
+  gap: 0.5rem;
+
+  ul {
+    margin: 0.25rem 0;
+    padding-left: 1rem;
+  }
+}
+
+.repo-operation-extensions {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding-left: 2rem;
+
+  li {
+    list-style: decimal;
+    padding: 0.2rem 0;
+  }
+}
+
+.repo-operation-version {
+  color: var(--sapContent_LabelColor);
+}
