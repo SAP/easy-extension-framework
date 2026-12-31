@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easytype.registry.impl;
 
 import com.sap.cx.boosters.easy.core.registry.EasyClassesRegistry;
+import com.sap.cx.boosters.easytype.model.converter.EasyRelationItemModelConverter;
 import com.sap.cx.boosters.easytype.model.converter.EasyTypeItemModelConverter;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.HybrisEnumValue;
@@ -132,12 +133,8 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
 
             Class<?> modelClass = loadClass(modelClassNameString, easyClassesRegistry.getGroovyClassLoader());
             if (modelClass != null) {
-                ModelConverter converter = null;
-                if (HybrisEnumValue.class.isAssignableFrom(modelClass)) {
-                    converter = new EnumValueModelConverter(modelClass, sourceTransformer);
-                }
                 configurationService.getConfiguration().setProperty(String.format(MODEL_CLASS_CAN_HANDLE_PROPERTY, modelClassNameString), TRUE);
-                ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, converter);
+                ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, createConverter(type, modelClass));
                 this.forgetOldModelClasses(modelClass);
             } else {
                 LOG.warn("Unable to load model class defined for the easy type '{}'. Existing or parent's model class will be used", type);
@@ -148,6 +145,14 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
         easyTypes.put(type,modelClassNameString);
         LOG.info("Registered the easy type '{}'", type);
 
+    }
+
+    private ModelConverter createConverter(final String type, final Class<?> modelClass) {
+        if (HybrisEnumValue.class.isAssignableFrom(modelClass)) {
+            return new EnumValueModelConverter(modelClass, sourceTransformer);
+        }
+        return new EasyRelationItemModelConverter(modelService, i18nService, commonI18NService, type, modelClass.asSubclass(AbstractItemModel.class),
+                serializationStrategy, sourceTransformer, selfHealingService);
     }
 
     @Override
@@ -176,7 +181,7 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
     @Override
     public void registerEasyType(String type, Class<? extends ItemModel> modelClass) {
 
-        ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, HybrisEnumValue.class.isAssignableFrom(modelClass) ? new EnumValueModelConverter(modelClass, sourceTransformer) : null);
+        ((DefaultModelConverterRegistry) converterRegistry).registerModelConverter(type, modelClass, createConverter(type, modelClass));
         this.forgetOldModelClasses(modelClass);
         easyTypes.put(type,modelClass.getName());
 

@@ -9,27 +9,34 @@ import com.sap.cx.boosters.easytype.persistence.data.AttributeType;
 import com.sap.cx.boosters.easytype.persistence.data.EasyTypeDefinition;
 import com.sap.cx.boosters.easytype.persistence.data.LocalizedConfig;
 import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
-import com.sap.cx.boosters.easytype.relations.data.Relation;
+import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
+import com.sap.cx.boosters.easytype.service.itemtype.EasyIndexService;
+import com.sap.cx.boosters.easytype.service.relations.EasyRelationAccessRegistry;
+import com.sap.cx.boosters.easytype.service.relations.EasyRelationService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
 import de.hybris.platform.core.model.type.CollectionTypeModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.core.model.type.MapTypeModel;
-import de.hybris.platform.core.model.type.RelationMetaTypeModel;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 @UnitTest
@@ -52,7 +59,19 @@ public class EasyTypeSystemServiceImplUnitTest {
     private EasyTypeService<MapType, MapTypeModel> easyMapTypeService;
 
     @Mock
-    private EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService;
+    private EasyRelationService easyRelationsService;
+
+    @Mock
+    private EasyRelationAccessRegistry easyRelationAccessRegistry;
+
+    @Mock
+    private EasyIndexService easyIndexService;
+
+    @Mock
+    private EasyTypesRegistry easyTypesRegistry;
+
+    @TempDir
+    private Path directory;
 
     @Test
     void getDefinition_ItemType() throws IOException {
@@ -220,6 +239,53 @@ public class EasyTypeSystemServiceImplUnitTest {
         verify(easyRelationsService, never()).createOrUpdate(any());
     }
 
+    // -----------------------------------------------------------------------
+    // one-to-many relations
+    // -----------------------------------------------------------------------
+
+    private static final String TEAM = """
+            {"itemtypes": [{"code": "Player", "indexes": [
+                {"name": "code", "keys": [{"attribute": "code"}]},
+                {"name": "team", "keys": [{"attribute": "team"}, {"attribute": "code"}]}]}],
+             "relations": [{"code": "Team2Players",
+                "sourceElement": {"qualifier": "team", "type": "Team", "cardinality": "one"},
+                "targetElement": {"qualifier": "players", "type": "Player", "cardinality": "many"}}]}""";
+
+    /** The attribute does not exist before the relation, so the installation would fail. */
+    @Test
+    void createOrUpdateEasyTypes_indexOnForeignKey_isCreatedAfterTheRelation() throws Exception {
+        easyTypeSystemService.createOrUpdateEasyTypes(Files.writeString(directory.resolve("easytypes.json"), TEAM));
+
+        final InOrder order = inOrder(easyItemTypeService, easyRelationsService, easyIndexService);
+        order.verify(easyItemTypeService).createOrUpdate(argThat(type -> hasIndex(type, "code")));
+        order.verify(easyRelationsService).createOrUpdate(any());
+        order.verify(easyIndexService).createIndexes(argThat(type -> "Player".equals(type.getCode()) && hasIndex(type, "team")));
+        verifyNoMoreInteractions(easyIndexService);
+    }
+
+    private static boolean hasIndex(final ItemType type, final String name) {
+        return type.getIndexes().size() == 1 && name.equals(type.getIndexes().get(0).getName());
+    }
+
+    /** Each node keeps the attributes of a model, and the types of the ends do not need to be in the same file. */
+    @Test
+    void refreshAttributes_relation_refreshesBothEnds() throws Exception {
+        easyTypeSystemService.refreshAttributes(Files.writeString(directory.resolve("easytypes.json"), TEAM));
+
+        verify(easyRelationAccessRegistry).refresh();
+        verify(easyTypesRegistry).refreshAttributes("Team");
+        verify(easyTypesRegistry).refreshAttributes("Player");
+        verifyNoMoreInteractions(easyTypesRegistry);
+    }
+
+    @Test
+    void removeUnusedRelations_comparesBothVersions() throws Exception {
+        final Path installed = Files.writeString(directory.resolve("easytypes.json"), TEAM);
+
+        easyTypeSystemService.removeUnusedRelations(installed, null);
+        easyTypeSystemService.removeUnusedRelations(installed, directory.resolve("missing.json"));
+
+        verify(easyRelationsService, times(2)).removeUnused(argThat(definition -> definition.getRelations().size() == 1), isNull());
+    }
+
 }
-
-

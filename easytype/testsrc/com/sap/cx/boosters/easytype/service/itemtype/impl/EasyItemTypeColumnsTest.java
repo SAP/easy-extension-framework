@@ -9,10 +9,7 @@ import de.hybris.bootstrap.ddl.HybrisDbScriptsExecutor;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.type.TypeService;
-import org.apache.ddlutils.Platform;
 import org.apache.ddlutils.model.Column;
-import org.apache.ddlutils.model.Database;
-import org.apache.ddlutils.model.Table;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,7 +40,7 @@ class EasyItemTypeColumnsTest {
     private final HybrisDbScriptsExecutor executor = mock(HybrisDbScriptsExecutor.class);
     private final TypeService typeService = mock(TypeService.class);
     private final Map<String, TypeInfoMap> tables = new HashMap<>();
-    private final Database database = new Database();
+    private final Map<String, Set<String>> existingColumns = new HashMap<>();
     private final EasyItemTypeServiceImpl service = new EasyItemTypeServiceImpl() {
         @Override
         protected TypeInfoMap getPersistenceInfo(final String typeCode) {
@@ -58,10 +55,8 @@ class EasyItemTypeColumnsTest {
 
     @BeforeEach
     void setUp() {
-        final Platform platform = mock(Platform.class);
-        when(platform.readModelFromDatabase(any())).thenReturn(database);
         final EasyPersistenceUtil persistenceUtil = mock(EasyPersistenceUtil.class);
-        when(persistenceUtil.getPlatform()).thenReturn(platform);
+        when(persistenceUtil.readColumnNames(any())).thenAnswer(call -> existingColumns.getOrDefault(call.<String>getArgument(0), Set.of()));
         when(persistenceUtil.getDBScriptExecutor()).thenReturn(executor);
         when(sqlGenerator.generateDDLForAttribute(any(), any(), anyList(), anyList())).thenReturn("ALTER TABLE");
         service.setEasySQLGenerator(sqlGenerator);
@@ -104,10 +99,7 @@ class EasyItemTypeColumnsTest {
     @Test
     void tableWithTheColumn_isNotChanged() {
         type("AbstractOrderEntry", null, type("CartEntry", "cartentries"), type("OrderEntry", "orderentries"));
-        final Table changed = new Table();
-        changed.setName("cartentries");
-        changed.addColumn(column("p_easytest"));
-        database.addTable(changed);
+        existingColumns.put("cartentries", Set.of("p_easytest"));
 
         service.createAttributes(newAttribute("AbstractOrderEntry"));
 

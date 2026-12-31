@@ -9,10 +9,12 @@ import com.sap.cx.boosters.easytype.persistence.utils.EasyPersistenceUtil;
 import de.hybris.bootstrap.annotations.Accessor;
 import de.hybris.bootstrap.codegenerator.ClassWriter;
 import de.hybris.bootstrap.ddl.jdbc.JdbcType;
+import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.core.model.type.TypeModel;
+import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.model.AbstractItemModel;
 import groovy.lang.GroovyObject;
 import javassist.*;
@@ -31,6 +33,8 @@ import org.slf4j.LoggerFactory;
 import java.io.StringReader;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersistentEasyType, M extends TypeModel> extends AbstractEasyTypeService<T, M> {
 
@@ -50,8 +54,9 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
      * Accumulates all attributes that have been contributed by easy extensions for each type code.
      * Keyed by type code → (qualifier → AttributeType).  Using a qualifier-keyed inner map ensures
      * that re-installations of the same easy extension replace (rather than duplicate) its attribute definitions.
+     * The services for item types and relations share it, or the model class of one would not have the attributes of the other.
      */
-    private final Map<String, Map<String, AttributeType>> accumulatedAttributes = new HashMap<>();
+    private Map<String, Map<String, AttributeType>> accumulatedAttributes = new HashMap<>();
 
     /**
      * Monotonically increasing counter used to generate unique dynamic class names.
@@ -61,7 +66,7 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
      */
     private static final AtomicLong CLASS_NAME_COUNTER = new AtomicLong(0);
 
-    Class<? extends AbstractItemModel> getInitialClassModel(String type) {
+    protected Class<? extends AbstractItemModel> getInitialClassModel(String type) {
         // Check the cache first, but only trust it if the cached value is not a dynamically-
         // generated class.  A stale cache entry from a previous test run (or a JVM-startup
         // processing pass) could hold a dynamic subclass, which would cause Javassist makeClass
@@ -285,6 +290,17 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
             easyTypesRegistry.registerEasyType(composedTypeCode, clazz);
         }
 
+    }
+
+    /**
+     * The next model classes of the type and its sub types do not have this attribute any more.
+     *
+     * @param composedType the type that had the attribute
+     * @param qualifier    the qualifier of the attribute
+     */
+    protected void forgetAttribute(final ComposedTypeModel composedType, final String qualifier) {
+        Stream.concat(Stream.of(composedType), composedType.getAllSubTypes().stream()).map(ComposedTypeModel::getCode)
+                .map(accumulatedAttributes::get).filter(Objects::nonNull).forEach(attributes -> attributes.remove(qualifier));
     }
 
     @Override
@@ -531,12 +547,80 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
         }
     }
 
+    /**
+     * Adds the columns of new attributes to all tables with items of the type.
+     *
+     * @param typeCode         the type with the attributes
+     * @param columns          the columns, those that already exist are skipped
+     * @param localizedColumns the columns of localized attributes
+     */
+    protected void addMissingColumns(final String typeCode, final List<Column> columns, final List<Column> localizedColumns) {
+        if (columns.isEmpty() && localizedColumns.isEmpty()) {
+            return;
+        }
+        getTables(typeCode).forEach(tables -> addColumns(tables,
+                withoutExisting(tables.items(), columns),
+                withoutExisting(tables.localized(), localizedColumns)));
+    }
+
+    /**
+     * The table of the type and those of its sub types. An abstract type such as AbstractOrderEntry has no table itself,
+     * and a sub type can have its own one. The items of all of them have the new attribute.
+     */
+    private Set<ItemTables> getTables(final String typeCode) {
+        final ComposedTypeModel composedType = typeService.getComposedTypeForCode(typeCode);
+        final Stream<String> subTypeCodes = composedType.getAllSubTypes().stream().map(ComposedTypeModel::getCode);
+        return Stream.concat(Stream.of(typeCode), subTypeCodes)
+                .map(this::getPersistenceInfo)
+                .filter(info -> info.getItemTableName() != null)
+                .map(info -> new ItemTables(info.getItemTableName(), info.getTableName(true)))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    protected TypeInfoMap getPersistenceInfo(final String typeCode) {
+        return Registry.getPersistenceManager().getPersistenceInfo(typeCode);
+    }
+
+    private List<Column> withoutExisting(final String tableName, final List<Column> columns) {
+        if (columns.isEmpty()) {
+            return columns;
+        }
+        // Only this table: to read the whole database takes seconds
+        final Set<String> existing = easyPersistenceUtil.readColumnNames(tableName);
+        return columns.stream().filter(column -> !existing.contains(column.getName().toLowerCase(Locale.ROOT))).toList();
+    }
+
+    private void addColumns(final ItemTables tables, final List<Column> columns, final List<Column> localizedColumns) {
+        if (columns.isEmpty() && localizedColumns.isEmpty()) {
+            return;
+        }
+        final String alterTableSQL = easySQLGenerator.generateDDLForAttribute(tables.items(), tables.localized(), columns, localizedColumns);
+        logger.debug("Alter table SQL for adding columns is: {}", alterTableSQL);
+        if (StringUtils.isNotEmpty(alterTableSQL)) {
+            logger.debug("Adding columns to table '{}'...", tables.items());
+            easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
+            logger.debug("Added columns to table '{}'...", tables.items());
+        }
+    }
+
+    private record ItemTables(String items, String localized) {
+    }
+
     private JdbcType getJdbcColumnTypeForAttribute(TypeModel attributeType, String columnType) {
         if (StringUtils.isEmpty(columnType)) {
             return easyPersistenceUtil.getColumnTypeForAttributeType(attributeType);
         } else {
             return easyPersistenceUtil.getColumnTypeForPersistenceType(columnType);
         }
+    }
+
+    /**
+     * Sets the attributes that easy extensions have added to each type.
+     *
+     * @param accumulatedAttributes the map that all services share
+     */
+    public void setAccumulatedAttributes(final Map<String, Map<String, AttributeType>> accumulatedAttributes) {
+        this.accumulatedAttributes = accumulatedAttributes;
     }
 
     /**

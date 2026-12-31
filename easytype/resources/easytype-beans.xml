@@ -66,6 +66,8 @@
         <property name="cardinality" type="String"/>
         <property name="navigable" type="Boolean"/>
         <property name="collectiontype" type="String"/>
+        <property name="ordered" type="Boolean"/>
+        <property name="customProperties" type="java.util.Map&lt;String,String>"/>
     </bean>
 
     <bean class="com.sap.cx.boosters.easytype.relations.data.Relation"

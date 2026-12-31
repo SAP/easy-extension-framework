@@ -32,6 +32,16 @@ public interface EasyTypeSystemService {
     void removeUnusedDynamicAttributes(Path installed, Path next);
 
     /**
+     * Removes the one-to-many relations of the installed version of an extension that are not used any more. The columns with
+     * the links stay in the database.
+     *
+     * @param installed the <code>easytypes.json</code> of the installed version, it does not need to exist
+     * @param next      the <code>easytypes.json</code> of the version that replaces it, it does not need to exist. Null if
+     *                  the extension is uninstalled
+     */
+    void removeUnusedRelations(Path installed, Path next);
+
+    /**
      * Lets the models on this node read the attributes of these types again. Call it on each node, after its caches are
      * cleared.
      *
