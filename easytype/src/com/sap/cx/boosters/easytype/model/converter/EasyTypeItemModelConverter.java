@@ -13,6 +13,7 @@ import de.hybris.platform.servicelayer.model.*;
 import de.hybris.platform.servicelayer.model.strategies.SerializationStrategy;
 import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.commons.lang3.BooleanUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 
 import java.lang.reflect.InvocationTargetException;
@@ -55,7 +56,12 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
             AttributeDescriptorModel attributeDescriptor = typeService.getAttributeDescriptor(itemModel.getItemtype(), attributeQualifier);
             if (Strings.CS.equals(EasytypeConstants.EXTENSIONNAME, attributeDescriptor.getExtensionName())) {
                 ItemModelInternalContext context = (ItemModelInternalContext) ModelContextUtils.getItemModelContext(itemModel);
-                return context.getPropertyValue(attributeQualifier);
+                if (!isDynamic(attributeDescriptor)) {
+                    return context.getPropertyValue(attributeQualifier);
+                }
+                return isLocalized(attributeDescriptor)
+                        ? context.getLocalizedDynamicValue(itemModel, attributeQualifier, null)
+                        : context.getDynamicValue(itemModel, attributeQualifier);
             } else {
                 return super.getAttributeValue(model, attributeQualifier);
             }
@@ -70,7 +76,9 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
             AttributeDescriptorModel attributeDescriptor = typeService.getAttributeDescriptor(itemModel.getItemtype(), attributeQualifier);
             if (Strings.CS.equals(EasytypeConstants.EXTENSIONNAME, attributeDescriptor.getExtensionName())) {
                 ItemModelInternalContext context = (ItemModelInternalContext) ModelContextUtils.getItemModelContext(itemModel);
-                return context.getLocalizedValue(attributeQualifier, locale);
+                return isDynamic(attributeDescriptor)
+                        ? context.getLocalizedDynamicValue(itemModel, attributeQualifier, locale)
+                        : context.getLocalizedValue(attributeQualifier, locale);
             } else {
                 return super.getLocalizedAttributeValue(model, attributeQualifier, locale);
             }
@@ -85,8 +93,14 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
             AttributeDescriptorModel attributeDescriptor = typeService.getAttributeDescriptor(itemModel.getItemtype(), attributeQualifier);
             if (Strings.CS.equals(EasytypeConstants.EXTENSIONNAME, attributeDescriptor.getExtensionName())) {
                 ItemModelInternalContext context = (ItemModelInternalContext) ModelContextUtils.getItemModelContext(itemModel);
-                if (BooleanUtils.isTrue(attributeDescriptor.getLocalized()) && isCombinedLocalizedValues(value)) {
-                    setLocalizedAttributeToContext(attributeQualifier, context, (Map<?,?>)value);
+                if (isLocalized(attributeDescriptor) && isCombinedLocalizedValues(value)) {
+                    setLocalizedAttributeToContext(itemModel, attributeDescriptor, context, (Map<?, ?>) value);
+                } else if (isDynamic(attributeDescriptor)) {
+                    if (isLocalized(attributeDescriptor)) {
+                        context.setLocalizedDynamicValue(itemModel, attributeQualifier, null, value);
+                    } else {
+                        context.setDynamicValue(itemModel, attributeQualifier, value);
+                    }
                 } else {
                     context.setPropertyValue(attributeQualifier, value);
                 }
@@ -98,16 +112,27 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
         }
     }
 
-    private void setLocalizedAttributeToContext(String attributeQualifier, ItemModelInternalContext context, Map<?, ?> locValueMap) {
+    /** A dynamic attribute has no column, only its handler can read and write it. */
+    private static boolean isDynamic(final AttributeDescriptorModel attributeDescriptor) {
+        return StringUtils.isNotBlank(attributeDescriptor.getAttributeHandler());
+    }
+
+    private static boolean isLocalized(final AttributeDescriptorModel attributeDescriptor) {
+        return BooleanUtils.isTrue(attributeDescriptor.getLocalized());
+    }
+
+    private void setLocalizedAttributeToContext(AbstractItemModel itemModel, AttributeDescriptorModel attributeDescriptor,
+                                                ItemModelInternalContext context, Map<?, ?> locValueMap) {
+        final String attributeQualifier = attributeDescriptor.getQualifier();
         for (final Map.Entry<?, ?> mapEntry : locValueMap.entrySet()) {
             final Object key = mapEntry.getKey();
             final Object locValue = mapEntry.getValue();
-            if (key instanceof Locale loc) {
-                context.setLocalizedValue(attributeQualifier, loc, locValue);
+            final Locale locale = key instanceof Locale loc ? loc : getCommonI18NService().getLocaleForLanguage((LanguageModel) key);
+            if (isDynamic(attributeDescriptor)) {
+                context.setLocalizedDynamicValue(itemModel, attributeQualifier, locale, locValue);
             } else {
-                context.setLocalizedValue(attributeQualifier, getCommonI18NService().getLocaleForLanguage((LanguageModel) key), locValue);
+                context.setLocalizedValue(attributeQualifier, locale, locValue);
             }
-
         }
     }
 
