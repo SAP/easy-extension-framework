@@ -4,8 +4,11 @@
 -->
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:cng="http://www.hybris.com/cockpitng/spring"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-           http://www.springframework.org/schema/beans/spring-beans.xsd">
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.hybris.com/cockpitng/spring
+           http://www.hybris.com/cockpitng/spring/cng-spring.xsd">
     <bean id="easybackofficeService"
           class="com.sap.cx.boosters.easy.easybackoffice.services.EasybackofficeService"/>
     <bean id="easybackofficeLabelLocator" class="com.hybris.cockpitng.util.labels.ResourcesLabelLocator"
@@ -52,5 +55,42 @@
         <property name="easyLocalEventGenericDao" ref="easyLocalEventGenericDao"/>
         <property name="easyLogger" ref="easyLogger"/>
     </bean>
+
+    <!-- Widgets, perspectives, actions and editors in easy extensions -->
+    <bean id="easyBackofficeComponents"
+          class="com.sap.cx.boosters.easy.easybackoffice.components.web.EasyBackofficeComponents">
+        <property name="backofficeComponentsRegistry" ref="backofficeComponentsRegistry"/>
+        <property name="easyClassesRegistry" ref="easyClassesRegistry"/>
+        <property name="easyBackofficeBeans">
+            <bean class="com.sap.cx.boosters.easy.easybackoffice.components.web.EasyBackofficeBeans"/>
+        </property>
+        <property name="caches">
+            <list>
+                <ref bean="cockpitZulCache"/>
+                <ref bean="cockpitResourceCache"/>
+            </list>
+        </property>
+    </bean>
+
+    <bean class="com.sap.cx.boosters.easy.easybackoffice.components.web.EasyBackofficeServicesConfigurer"/>
+
+    <bean id="easyComponentsResourceLoader"
+          class="com.sap.cx.boosters.easy.easybackoffice.components.web.EasyComponentsResourceLoader">
+        <property name="easyBackofficeComponents" ref="easyBackofficeComponents"/>
+    </bean>
+    <cng:list-extender id="easyWidgetResourceReaderExtender" parent="abstractWidgetResourceReaderExtender">
+        <cng:add>
+            <ref bean="easyComponentsResourceLoader"/>
+        </cng:add>
+    </cng:list-extender>
+
+    <!-- For the views of widgets. It gets the loader that it replaces as its delegate. -->
+    <bean id="easyComponentsViewLoader"
+          class="com.sap.cx.boosters.easy.easybackoffice.components.web.EasyComponentsResourceLoader">
+        <property name="easyBackofficeComponents" ref="easyBackofficeComponents"/>
+    </bean>
+
+    <bean id="easyMergedCssCacheControl"
+          class="com.sap.cx.boosters.easy.easybackoffice.components.web.MergedCssCacheControl"/>
 
 </beans>

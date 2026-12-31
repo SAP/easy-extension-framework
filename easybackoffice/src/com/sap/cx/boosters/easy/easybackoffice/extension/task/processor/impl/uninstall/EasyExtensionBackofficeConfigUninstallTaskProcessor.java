@@ -31,9 +31,14 @@ public class EasyExtensionBackofficeConfigUninstallTaskProcessor extends Abstrac
         EasyRepositoryModel repository = getRepository(task);
         LOG.info("Executing backoffice configuration uninstallation task for extension '{}' and repository '{}'", extension.getId(), repository.getCode());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Executing backoffice configuration uninstallation task for extension '%s' and repository '%s'", extension.getId(), repository.getCode()));
+        if (backofficeComponentsRegistry.uninstall(extension.getId())) {
+            getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Removed the Backoffice components of extension '%s'.", extension.getId()));
+        }
+
         // Reset Configurations
         var configResetEvent = new BackofficeConfigurationUpdateEvent();
         configResetEvent.setEventType(BackofficeConfigurationEventType.RESET);
+        configResetEvent.setEasyExtensionId(extension.getId());
         configResetEvent.setEasyLocalEventId(task.getLocalEvent().getCode());
         getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), "Publishing backoffice reset event.");
         eventService.publishEvent(configResetEvent);
