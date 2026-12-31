@@ -240,9 +240,9 @@ describe('RepositoryComponent', () => {
       vi.useFakeTimers();
       mockEventService.getEvent.mockResolvedValueOnce({ eventId: 'evt-all', type: 'INSTALL_REPOSITORY', status: 'RUNNING', progressPercentage: 50 });
 
-      await component.processRepository(InstallerEventType.INSTALL_REPOSITORY);
+      await component.processRepository({ eventType: InstallerEventType.INSTALL_REPOSITORY, excludedExtensions: ['foreign'] });
 
-      expect(mockInstallerService.processRepository).toHaveBeenCalledWith('INSTALL_REPOSITORY', 'test-repo', expect.any(String), expect.any(Headers));
+      expect(mockInstallerService.processRepository).toHaveBeenCalledWith('INSTALL_REPOSITORY', 'test-repo', expect.any(String), expect.any(Headers), ['foreign']);
       expect(component.operationRunning).toBe(true);
       expect(buttons().every((button) => button.disabled)).toBe(true);
       const reads = mockExtService.getExtensionsForRepository.mock.calls.length;
@@ -261,7 +261,7 @@ describe('RepositoryComponent', () => {
       await fixture.whenStable();
       vi.useFakeTimers();
       mockEventService.getEvent.mockRejectedValueOnce(new Error('busy'));
-      await component.processRepository(InstallerEventType.RELOAD_REPOSITORY);
+      await component.processRepository({ eventType: InstallerEventType.RELOAD_REPOSITORY, excludedExtensions: [] });
       expect(component.operationRunning).toBe(true);
       await vi.advanceTimersByTimeAsync(3_000);
       expect(component.operationRunning).toBe(false);
@@ -270,7 +270,7 @@ describe('RepositoryComponent', () => {
     it('can be used again if the server refuses the action', async () => {
       mockInstallerService.processRepository.mockRejectedValue(new Error('refused'));
       fixture.detectChanges();
-      await component.processRepository(InstallerEventType.UNINSTALL_REPOSITORY);
+      await component.processRepository({ eventType: InstallerEventType.UNINSTALL_REPOSITORY, excludedExtensions: [] });
       expect(component.operationRunning).toBe(false);
       expect(mockEventService.getEvent).not.toHaveBeenCalled();
     });

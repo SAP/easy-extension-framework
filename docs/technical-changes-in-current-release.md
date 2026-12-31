@@ -108,6 +108,9 @@ Users who are not in `admingroup` can use the Easy tab with the groups `hac_cons
 An update of a Git repository takes the state of the branch as it is, also after a force push. Before, both histories were merged, which could leave conflicts in the files.
 The branch and the URL of a repository can also be changed, and changed back to a branch that was used before.
 
+### Leaving out extensions of a repository
+**Install all** in HAC has a checkbox for each extension, so that you can leave some out. The relations and type codes of all selected extensions are checked before the first one is installed. See [Leaving Out Extensions](actions-for-all-extensions-of-a-repository.md#leaving-out-extensions).
+
 ### Widgets and perspectives for the Backoffice
 An easy extension can bring its own widgets, actions, editors, perspectives and beans for the Backoffice, without a build or a restart. An uninstallation takes them away again. Before, only configurations and labels were possible. See [Easy Backoffice](building-blocks/easy-backoffice.md#adding-widgets-actions-and-editors).
 

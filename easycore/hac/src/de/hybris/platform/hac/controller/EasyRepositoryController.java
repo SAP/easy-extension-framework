@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 
 /**
@@ -138,12 +139,15 @@ public class EasyRepositoryController {
      *
      * @param code      the code of repository
      * @param eventType the action
+     * @param excluded  the ids of extensions that are left out of an installation
      * @return the extensions in the order in which they are processed, and the reasons if the action is not possible
      */
     @GetMapping(value = "/{code}/plan", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public EasyRepositoryOperationPlanData getPlan(@PathVariable final String code, @RequestParam final EasyEventType eventType) {
-        final EasyRepositoryOperationPlan plan = easyRepositoryOperationPlanner.plan(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.valueOf(eventType.name()));
+    public EasyRepositoryOperationPlanData getPlan(@PathVariable final String code, @RequestParam final EasyEventType eventType,
+                                                  @RequestParam(required = false) final Set<String> excluded) {
+        final EasyRepositoryOperationPlan plan = easyRepositoryOperationPlanner.plan(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.valueOf(eventType.name()),
+                null == excluded ? Set.of() : excluded);
         final EasyRepositoryOperationPlanData data = new EasyRepositoryOperationPlanData();
         data.setExtensions(plan.extensions().stream().map(EasyRepositoryController::toExtensionData).toList());
         data.setProblems(plan.problems());

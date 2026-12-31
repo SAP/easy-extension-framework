@@ -2,6 +2,8 @@ package de.hybris.platform.hac.data;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventType;
 
+import java.util.Set;
+
 public class InstallerRequestWsDto {
 
     private EasyEventType eventType;
@@ -15,6 +17,9 @@ public class InstallerRequestWsDto {
     private String configuration;
 
     private String release;
+
+    /** The ids of extensions that are left out when all extensions of a repository are installed */
+    private Set<String> excludedExtensions = Set.of();
 
     public String getRepository() {
         return repository;
@@ -56,6 +61,14 @@ public class InstallerRequestWsDto {
         this.release = release;
     }
 
+    public Set<String> getExcludedExtensions() {
+        return excludedExtensions;
+    }
+
+    public void setExcludedExtensions(final Set<String> excludedExtensions) {
+        this.excludedExtensions = null == excludedExtensions ? Set.of() : excludedExtensions;
+    }
+
     public EasyEventType getEventType() {
         return eventType;
     }
@@ -71,6 +84,7 @@ public class InstallerRequestWsDto {
                 ", repository='" + repository + '\'' +
                 (null != extension ? ", extension='" + extension + '\'' : "") +
                 (null != configuration ? ", configuration='" + configuration + '\'' : "") +
+                (excludedExtensions.isEmpty() ? "" : ", excludedExtensions=" + excludedExtensions) +
                 '}';
     }
 }

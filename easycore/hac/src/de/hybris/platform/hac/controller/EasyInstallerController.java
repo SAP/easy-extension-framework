@@ -114,7 +114,7 @@ public class EasyInstallerController {
             case UNINSTALL_EXTENSION ->
                     easyInstaller.uninstall(installerRequestData.getRepository(), installerRequestData.getExtension(), true);
             case INSTALL_REPOSITORY ->
-                    easyInstaller.installRepository(installerRequestData.getRepository(), getInstallConfigurations(installerRequestData.getConfiguration()), true);
+                    easyInstaller.installRepository(installerRequestData.getRepository(), getInstallConfigurations(installerRequestData.getConfiguration()), installerRequestData.getExcludedExtensions(), true);
             case REINSTALL_REPOSITORY -> easyInstaller.reinstallRepository(installerRequestData.getRepository(), true);
             case UNINSTALL_REPOSITORY -> easyInstaller.uninstallRepository(installerRequestData.getRepository(), true);
         };
