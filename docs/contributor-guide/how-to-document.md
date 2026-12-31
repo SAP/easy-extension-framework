@@ -62,11 +62,10 @@ docs/
 │   ├── easy-type/
 │   └── easy-backoffice.md
 ├── contributor-guide/              ← Contribution guides (this section)
-├── assets/
-│   ├── images/                     ← Images referenced in docs
-│   ├── css/extra.css               ← Custom CSS
-│   └── js/copyright.js             ← Copyright year script
-└── versions.json                   ← Version dropdown data (local dev)
+└── assets/
+    ├── images/                     ← Images referenced in docs
+    ├── css/extra.css               ← Custom CSS
+    └── js/copyright.js             ← Copyright year script
 ```
 
 ---
@@ -274,3 +273,5 @@ Link to other pages using relative paths to their `.md` file:
 
 !!! note
     Publishing the documentation to the live site is handled by the project admin and happens automatically on release creation. Create a pull request with your changes — once it is reviewed and approved, it will be merged into `main`.
+
+    To publish a release again, the project admin runs the workflow **Build documentation** from the **Actions** tab with the tag of the release. The list of versions is kept on the branch `gh-pages`, there is no file for it in `main`. The version list is therefore not shown in the local preview.
