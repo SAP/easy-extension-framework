@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.easybackoffice.components.BackofficeComponentsRegistry;
 import com.sap.cx.boosters.easy.easybackoffice.components.BackofficeComponentsSource;
+import com.sap.cx.boosters.easy.easybackoffice.components.BackofficeConfigurationFiles;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
 import com.sap.cx.boosters.easy.easybackoffice.extension.task.utils.BackofficeEasyExtensionTaskUtil;
@@ -29,6 +30,8 @@ import org.mockito.InOrder;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -53,6 +56,8 @@ class EasyExtensionBackofficeConfigUpdateTaskProcessorUnitTest {
     private final EasyExtensionBackofficeConfigUpdateTaskProcessor processor = new EasyExtensionBackofficeConfigUpdateTaskProcessor();
 
     private final BackofficeComponentsRegistry registry = mock(BackofficeComponentsRegistry.class);
+
+    private final BackofficeConfigurationFiles files = new BackofficeConfigurationFiles();
 
     private final EventService eventService = mock(EventService.class);
 
@@ -83,6 +88,7 @@ class EasyExtensionBackofficeConfigUpdateTaskProcessorUnitTest {
         processor.setEasyLogger(mock(EasyLogger.class));
         processor.setEventService(eventService);
         processor.setBackofficeComponentsRegistry(registry);
+        processor.setBackofficeConfigurationFiles(files);
         backoffice = Files.createDirectories(directory.resolve("src/main/resources/backoffice"));
     }
 
@@ -104,7 +110,8 @@ class EasyExtensionBackofficeConfigUpdateTaskProcessorUnitTest {
         final InOrder order = inOrder(registry, eventService);
         order.verify(registry).install(new BackofficeComponentsSource("first", backoffice, directory.resolve("src/main/backoffice"), directory.resolve("src/main/groovy")), !startup);
         order.verify(eventService).publishEvent(any(BackofficeConfigurationUpdateEvent.class));
-        assertEquals(startup ? BackofficeConfigurationEventType.LOAD_LABELS : BackofficeConfigurationEventType.UPDATE, publishedEvent().getEventType());
+        assertEquals(startup ? BackofficeConfigurationEventType.RESTORE : BackofficeConfigurationEventType.UPDATE, publishedEvent().getEventType());
+        assertEquals(Map.of("first", List.of(backoffice.resolve("first-backoffice-config.xml"))), files.getAll());
     }
 
     @Test
