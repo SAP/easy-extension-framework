@@ -47,20 +47,11 @@ export class EasyInstallerService extends BaseService {
   }
 
   /**
-   * Update a (system) repository to a specific release, then upgrade its extensions from that release.
+   * Update a (system) repository to a specific release. Its installed extensions stay as they are until they are installed again.
    */
   updateRepositoryToRelease(repository: string, release: string | undefined, context: string, headers: Headers) {
     const requestEntity = this.createRequest(InstallerEventType.UPDATE_REPOSITORY, repository, undefined, undefined, release);
     return this.easyHacApiService.postEntity(this.getUrl(context), headers, requestEntity);
-  }
-
-  /**
-   * Change a system repository extension to a specific release (upgrade or downgrade).
-   * Checks out the repository to the given release, then reinstalls the extension from it.
-   */
-  async changeExtensionRelease(repository: string, extension: string, release: string, context: string, headers: Headers): Promise<any> {
-    await this.updateRepositoryToRelease(repository, release, context, headers);
-    return this.reinstallExtension(repository, extension, context, headers);
   }
 
   /**

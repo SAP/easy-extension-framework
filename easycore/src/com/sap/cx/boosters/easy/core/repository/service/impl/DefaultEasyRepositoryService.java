@@ -165,6 +165,9 @@ public class DefaultEasyRepositoryService implements EasyRepositoryService {
         if (ext.getRevision().containsKey(ExtensionVersionType.INSTALLED)) {
             ext.setRevision(Map.of(ExtensionVersionType.INSTALLED, ext.getRevision().get(ExtensionVersionType.INSTALLED)));
         }
+        if (MapUtils.emptyIfNull(ext.getRelease()).containsKey(ExtensionVersionType.INSTALLED)) {
+            ext.setRelease(Map.of(ExtensionVersionType.INSTALLED, ext.getRelease().get(ExtensionVersionType.INSTALLED)));
+        }
         if (ext.getEasyVersion().containsKey(ExtensionVersionType.INSTALLED)) {
             ext.setEasyVersion(Map.of(ExtensionVersionType.INSTALLED, ext.getEasyVersion().get(ExtensionVersionType.INSTALLED)));
         }

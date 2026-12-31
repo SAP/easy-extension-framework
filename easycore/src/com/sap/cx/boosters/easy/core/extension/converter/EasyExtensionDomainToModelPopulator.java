@@ -21,6 +21,8 @@ import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.media.MediaService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
+import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -93,6 +95,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         setVersion(source, prototype);
         setEasyVersion(source, prototype);
         setRevision(source, prototype);
+        setRelease(source, prototype);
         setConfigurationSchema(source, prototype);
         setInstallConfiguration(source, prototype);
         setHash(prototype);
@@ -218,6 +221,22 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
                 revisionMap.forEach((key, value) -> prototype.getRevision().put(ExtensionVersionType.valueOf(key.toString().toUpperCase()), value.toString()));
             }
         }
+    }
+
+    /**
+     * The repository can move to another release later, so each extension keeps the one that its available revision comes from.
+     */
+    private void setRelease(final EasyExtension source, final EasyExtensionModel prototype) {
+        if (null == source.getRevision() || !(prototype.getRepository() instanceof EasySystemGitRepositoryModel repository)) {
+            return;
+        }
+        final Map<ExtensionVersionType, String> release = new EnumMap<>(ExtensionVersionType.class);
+        release.putAll(MapUtils.emptyIfNull(prototype.getRelease()));
+        release.remove(ExtensionVersionType.AVAILABLE);
+        if (StringUtils.isNotBlank(repository.getRelease())) {
+            release.put(ExtensionVersionType.AVAILABLE, repository.getRelease());
+        }
+        prototype.setRelease(release);
     }
 
     private void setRequires(final EasyExtension source, final EasyExtensionModel prototype) {

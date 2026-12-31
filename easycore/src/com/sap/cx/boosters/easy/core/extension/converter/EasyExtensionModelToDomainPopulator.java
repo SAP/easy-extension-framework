@@ -18,6 +18,7 @@ import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
 import de.hybris.platform.servicelayer.util.ServicesUtil;
+import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -26,6 +27,7 @@ import org.slf4j.LoggerFactory;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 
 /**
@@ -64,13 +66,9 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
                 .withRequiredForStartup(BooleanUtils.isTrue(source.getRequiredForStartup()))
                 .withInstallationNeeded(EasyRepositoryOperations.isInstallationNeeded(source));
         final Map<String, String> revision = new HashMap<>();
-        if (system) {
-            final String release = ((EasySystemGitRepositoryModel) source.getRepository()).getRelease();
-            if (StringUtils.isNotEmpty(release)) {
-                revision.put(ExtensionVersionType.INSTALLED.getCode().toLowerCase(), release);
-            }
-        }else {
-            source.getRevision().forEach((k, v) -> revision.put(k.getCode().toLowerCase(), v));
+        source.getRevision().forEach((k, v) -> revision.put(k.getCode().toLowerCase(), v));
+        if (source.getRepository() instanceof EasySystemGitRepositoryModel systemRepository) {
+            getReleases(source, systemRepository).forEach((k, v) -> revision.put(k.getCode().toLowerCase(), v));
         }
         prototype.withRevision(revision);
         populateRequires(source, prototype);
@@ -99,6 +97,24 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
         if (null != source.getTags()) {
             prototype.withTags(source.getTags());
         }
+    }
+
+    /**
+     * The known releases of an extension. Without a release, the revision is shown.
+     */
+    private Map<ExtensionVersionType, String> getReleases(final EasyExtensionModel extension, final EasySystemGitRepositoryModel repository) {
+        final Map<ExtensionVersionType, String> releases = new HashMap<>(MapUtils.emptyIfNull(extension.getRelease()));
+        if (StringUtils.isNotEmpty(repository.getRelease())) {
+            releases.putIfAbsent(ExtensionVersionType.AVAILABLE, repository.getRelease());
+        }
+        final Map<ExtensionVersionType, String> revision = extension.getRevision();
+        // Extensions that were installed before the release was stored
+        if (!releases.containsKey(ExtensionVersionType.INSTALLED) && releases.containsKey(ExtensionVersionType.AVAILABLE)
+                && revision.containsKey(ExtensionVersionType.INSTALLED)
+                && Objects.equals(revision.get(ExtensionVersionType.INSTALLED), revision.get(ExtensionVersionType.AVAILABLE))) {
+            releases.put(ExtensionVersionType.INSTALLED, releases.get(ExtensionVersionType.AVAILABLE));
+        }
+        return releases;
     }
 
     private void populateRequires(final EasyExtensionModel source, final EasyExtension prototype) {

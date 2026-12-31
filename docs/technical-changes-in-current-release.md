@@ -81,6 +81,12 @@ The API Key Status widget provides a compact, context-aware UI for managing Easy
 ### Installed Version Display for System Repository Extensions
 Extensions sourced from a system repository now show the currently installed release tag in the Easy HAC UI — in the extension card, row, grid, list, and detail views.
 
+The repository can already have a newer release than its installed extensions, for example after a system update, or after another extension was upgraded. Each extension therefore keeps the release that it was installed from. The detail view shows it, and offers the upgrade to the selected release.
+
+**Upgrade** and **Downgrade** set the repository to the selected release, wait until all nodes have updated it, and then install the extension from it. If the extension has settings, the installation wizard asks for them. The other extensions of the repository stay as they are. **Reload** loads the installed files again and does not change the release.
+
+For an extension that was installed before the framework stored its release, the detail view shows the revision if the repository has moved on since then. Its release is shown again after the upgrade.
+
 ### Auto-Install Extensions on System Initialization
 System repository extensions can be flagged with `installOnInit: true` in `easy.json`. Extensions with this flag are automatically installed when the SAP Commerce system is initialized or updated, removing the need for manual installation after a fresh setup. In any other repository the flag is ignored.
 

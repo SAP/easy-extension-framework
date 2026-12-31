@@ -14,6 +14,7 @@ import { RepositoryComponent } from './repository.component';
 import { EasyEventService, EasyExtensionService, EasyInstallerService, InstallerEventType } from '../../services';
 import { ExtensionStoreService } from '../../stores';
 import { Extension } from '../../models';
+import { AppEvent } from '../../constants';
 import { createMockExtension, createMockExtensions } from '../../../test-utils';
 
 describe('RepositoryComponent', () => {
@@ -22,6 +23,7 @@ describe('RepositoryComponent', () => {
   let mockExtService: { getExtensionsForRepository: vi.Mock };
   let mockInstallerService: {
     installExtension: vi.Mock;
+    updateRepositoryToRelease: vi.Mock;
     reinstallExtension: vi.Mock;
     uninstallExtension: vi.Mock;
     processRepository: vi.Mock;
@@ -33,6 +35,7 @@ describe('RepositoryComponent', () => {
     mockExtService = { getExtensionsForRepository: vi.fn().mockResolvedValue([]) };
     mockInstallerService = {
       installExtension: vi.fn().mockResolvedValue({ eventId: 'evt-1' }),
+      updateRepositoryToRelease: vi.fn().mockResolvedValue({ eventId: 'evt-update' }),
       reinstallExtension: vi.fn().mockResolvedValue({ eventId: 'evt-2' }),
       uninstallExtension: vi.fn().mockResolvedValue({}),
       processRepository: vi.fn().mockResolvedValue({ eventId: 'evt-all', message: 'ok' }),
@@ -128,6 +131,54 @@ describe('RepositoryComponent', () => {
       });
       await component.performAction(event);
       expect(component.busy).toBe(false);
+    });
+  });
+
+  describe('change of the release', () => {
+    const change = () => component.performAction(new CustomEvent('action', {
+      detail: { extensionId: 'ext-1', eventType: InstallerEventType.UPDATE_REPOSITORY, release: 'v2' },
+    }));
+
+    beforeEach(() => fixture.detectChanges());
+    afterEach(() => vi.useRealTimers());
+
+    it('installs the extension from the release, because a reload keeps the installed code', async () => {
+      await change();
+      expect(mockInstallerService.updateRepositoryToRelease).toHaveBeenCalledWith('test-repo', 'v2', expect.any(String), expect.any(Headers));
+      expect(mockInstallerService.installExtension).toHaveBeenCalledWith('test-repo', 'ext-1', undefined, expect.any(String), expect.any(Headers));
+      expect(mockInstallerService.reinstallExtension).not.toHaveBeenCalled();
+    });
+
+    it('waits until all nodes have updated the repository', async () => {
+      vi.useFakeTimers();
+      mockEventService.getEvent
+        .mockResolvedValueOnce({ status: 'RUNNING' })
+        .mockRejectedValueOnce(new Error('busy'))
+        .mockResolvedValueOnce({ status: 'SUCCESS' });
+      const done = change();
+      await vi.advanceTimersByTimeAsync(1_500);
+      expect(mockInstallerService.installExtension).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1_000);
+      await done;
+      expect(mockInstallerService.installExtension).toHaveBeenCalledTimes(1);
+    });
+
+    it('installs nothing if the repository could not be updated', async () => {
+      mockEventService.getEvent.mockResolvedValue({ status: 'FAILED' });
+      await change();
+      expect(mockInstallerService.installExtension).not.toHaveBeenCalled();
+      expect(component.busy).toBe(false);
+    });
+
+    it('asks for the settings of the new release', async () => {
+      const extension = createMockExtension({ repoCode: 'test-repo', id: 'ext-1', configurationSchema: { type: 'object' } });
+      mockExtService.getExtensionsForRepository.mockResolvedValue([extension]);
+      const opened = vi.fn();
+      document.addEventListener(AppEvent.INSTALL_WIZARD_OPEN, opened);
+      await change();
+      document.removeEventListener(AppEvent.INSTALL_WIZARD_OPEN, opened);
+      expect(opened.mock.calls[0][0].detail).toMatchObject({ extensionId: 'ext-1', repoCode: 'test-repo' });
+      expect(mockInstallerService.installExtension).not.toHaveBeenCalled();
     });
   });
 
