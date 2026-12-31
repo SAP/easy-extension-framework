@@ -76,7 +76,7 @@ The API Key Status widget provides a compact, context-aware UI for managing Easy
 Extensions sourced from a system repository now show the currently installed release tag in the Easy HAC UI — in the extension card, row, grid, list, and detail views.
 
 ### Auto-Install Extensions on System Initialization
-System repository extensions can be flagged with `installOnInit: true` in `easy.json`. Extensions with this flag are automatically installed when the SAP Commerce system is initialized or updated, removing the need for manual installation after a fresh setup.
+System repository extensions can be flagged with `installOnInit: true` in `easy.json`. Extensions with this flag are automatically installed when the SAP Commerce system is initialized or updated, removing the need for manual installation after a fresh setup. In any other repository the flag is ignored.
 
 ### Extension Validation Interceptor
 A new `EasyExtensionValidateInterceptor` runs on every save of an `EasyExtensionModel` to enforce invariants before the model is persisted, preventing invalid extension state from reaching the database.

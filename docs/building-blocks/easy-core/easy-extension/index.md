@@ -61,6 +61,7 @@ The structure of an Easy Extension looks as:
 | **vendor**           | No        | No value                 | Vendor of *Easy extension*                                                                  |
 | **requires**         | No        | No value                 | Dependencies (easy extensions, commerce extensions) of *Easy extension*                     |
 | **requiredForStartup** | No      | false                    | If `true`, a node stays out of service if it can't load the *Easy extension* on startup. See [Extensions that are required for the startup](../../../reloading-an-easy-extension.md#extensions-that-are-required-for-the-startup). |
+| **installOnInit** | No           | false                    | If `true`, the *Easy extension* is installed when SAP Commerce is initialized or updated. Only for a system repository: the flag is ignored in every other repository, for example in a local clone of the same extensions. |
 
 Below is an example of an Easy Extension Manifest (`easy.json`):
 ```json
@@ -98,6 +99,8 @@ If no thumbnail can be resolved, the framework falls back to a default icon.
 
 !!! note
     The icon is set only once, on first installation of the extension. Subsequent installs do not replace an existing icon.
+
+    It is a media with the code `<repository>_<extension id>_icon`, so two repositories can have an extension with the same id.
 
 ### Easy installation wizard
 In `easy-installer-wizard.json`, you indicate the configuration of the schema for the wizard.
