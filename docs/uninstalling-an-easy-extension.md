@@ -47,7 +47,7 @@ When Blob Storage is not configured, the task is skipped and the chain continues
 
 ### 2. Uninstall Backoffice Configuration
 
-Resets the current Backoffice configuration and rebuilds it from the installed files of the remaining easy extensions. This removes the uninstalled extension's widgets and configuration contributions without requiring a Backoffice restart. The task runs before the uninstall ImpEx task on all applicable nodes.
+Removes the widgets, perspectives, beans and labels of the extension from the Backoffice, resets the Backoffice configuration, and rebuilds it from the installed files of the remaining easy extensions. The Backoffice is not restarted. Users see the change when they load the page again. The task runs before the uninstall ImpEx task on all applicable nodes.
 
 ### 3. ImpEx Import
 

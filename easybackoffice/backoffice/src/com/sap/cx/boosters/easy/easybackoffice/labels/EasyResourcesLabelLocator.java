@@ -24,6 +24,8 @@ public class EasyResourcesLabelLocator implements LabelLocator2 {
     private static final Logger LOG = LoggerFactory.getLogger(EasyResourcesLabelLocator.class);
     private String location;
     private String name;
+    private String extensionId;
+    private volatile boolean active = true;
 
     /**
      * Registers this label locator. Should be specified as init-method if this will be registered as a spring bean.
@@ -69,8 +71,29 @@ public class EasyResourcesLabelLocator implements LabelLocator2 {
         return name;
     }
 
+    /**
+     * @return the id of the easy extension that the labels belong to
+     */
+    public String getExtensionId() {
+        return extensionId;
+    }
+
+    public void setExtensionId(final String extensionId) {
+        this.extensionId = extensionId;
+    }
+
+    /**
+     * @param active false if the extension is uninstalled, or its labels are in another directory now
+     */
+    public void setActive(final boolean active) {
+        this.active = active;
+    }
+
     @Override
     public InputStream locate(final Locale locale) {
+        if (!active) {
+            return null;
+        }
         final var resourceName = new StringBuilder(location);
         if (!this.location.endsWith("/")) {
             resourceName.append('/');
