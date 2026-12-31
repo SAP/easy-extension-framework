@@ -104,7 +104,7 @@ The table below summarises how a startup reload differs from a manual reload tri
 | **Scope** | All installed easy extensions, in dependency order | The selected extension, and the extensions that require it |
 | **Timing** | Once per server start; skipped if already executed in this JVM lifetime | On demand at any time |
 | **Cluster** | Each node reloads independently on its own startup | Targeted at the node that processes the HAC request |
-| **Tasks executed** | The tasks in Figure 1. For Backoffice, only the labels are loaded: the configuration is still stored. Dependent extensions need no extra reload | The tasks in Figure 1 |
+| **Tasks executed** | The tasks in Figure 1. For Backoffice, the widgets and labels are loaded: the configuration is still stored. Dependent extensions need no extra reload | The tasks in Figure 1 |
 
 ## Reloading an Extension from HAC
 
