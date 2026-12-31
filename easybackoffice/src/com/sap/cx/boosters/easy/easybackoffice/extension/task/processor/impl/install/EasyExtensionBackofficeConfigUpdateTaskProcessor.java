@@ -15,6 +15,8 @@ public class EasyExtensionBackofficeConfigUpdateTaskProcessor extends AbstractEa
 
     @Override
     protected void processTaskForBackoffice(EasyExtensionTaskModel task) {
+        // First, because an error in a class or in a definition must not leave a half installed version
+        installComponents(task);
         initBackofficeConfigUpdate(task, getExtension(task));
     }
 
