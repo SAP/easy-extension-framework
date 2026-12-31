@@ -6,12 +6,18 @@ package com.sap.cx.boosters.easytype.registry.impl;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
+import de.hybris.platform.directpersistence.selfhealing.SelfHealingService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
+import de.hybris.platform.servicelayer.i18n.CommonI18NService;
+import de.hybris.platform.servicelayer.i18n.I18NService;
 import de.hybris.platform.servicelayer.internal.converter.ConverterRegistry;
 import de.hybris.platform.servicelayer.internal.converter.ModelConverter;
 import de.hybris.platform.servicelayer.internal.converter.impl.DefaultModelConverterRegistry;
 import de.hybris.platform.servicelayer.internal.converter.impl.ItemModelConverter;
+import de.hybris.platform.servicelayer.internal.model.impl.SourceTransformer;
+import de.hybris.platform.servicelayer.model.ModelService;
+import de.hybris.platform.servicelayer.model.strategies.SerializationStrategy;
 import de.hybris.platform.servicelayer.type.TypeService;
 import groovy.lang.GroovyClassLoader;
 import org.apache.commons.configuration2.BaseConfiguration;
@@ -49,6 +55,13 @@ class DefaultEasyTypesRegistryTest {
         when(configurationService.getConfiguration()).thenReturn(new BaseConfiguration());
         registry.setConfigurationService(configurationService);
         registry.setConverterRegistry(converterRegistry);
+        // The converter of a model class does not accept missing services
+        registry.setModelService(mock(ModelService.class));
+        registry.setI18nService(mock(I18NService.class));
+        registry.setCommonI18NService(mock(CommonI18NService.class));
+        registry.setSerializationStrategy(mock(SerializationStrategy.class));
+        registry.setSourceTransformer(mock(SourceTransformer.class));
+        registry.setSelfHealingService(mock(SelfHealingService.class));
     }
 
     @Test

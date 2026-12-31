@@ -36,11 +36,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
@@ -325,18 +327,44 @@ public class EasyPersistenceUtilImpl implements EasyPersistenceUtil {
         return index;
     }
 
+    private static String toStoredName(final DatabaseMetaData metaData, final String tableName) throws SQLException {
+        if (metaData.storesUpperCaseIdentifiers()) {
+            return tableName.toUpperCase(Locale.ROOT);
+        }
+        return metaData.storesLowerCaseIdentifiers() ? tableName.toLowerCase(Locale.ROOT) : tableName;
+    }
+
+    @Override
+    public Set<String> readColumnNames(final String tableName) {
+        final Platform platform = this.getPlatform();
+        final Connection connection = platform.borrowConnection();
+        try {
+            final DatabaseMetaData metaData = connection.getMetaData();
+            final Set<String> columns = new HashSet<>();
+            try (ResultSet result = metaData.getColumns(platform.getModelReader().getDefaultCatalogPattern(), platform.getModelReader().getDefaultSchemaPattern(),
+                    toStoredName(metaData, tableName), null)) {
+                while (result.next()) {
+                    // The name is a pattern, in which an underscore stands for any character
+                    if (tableName.equalsIgnoreCase(result.getString("TABLE_NAME"))) {
+                        columns.add(result.getString("COLUMN_NAME").toLowerCase(Locale.ROOT));
+                    }
+                }
+            }
+            return columns;
+        } catch (final SQLException exception) {
+            throw new EasySystemException("The columns of table '" + tableName + "' could not be read.", exception);
+        } finally {
+            platform.returnConnection(connection);
+        }
+    }
+
     @Override
     public List<Index> readIndexes(final String tableName) {
         final Platform platform = this.getPlatform();
         final Connection connection = platform.borrowConnection();
         try {
             final DatabaseMetaData metaData = connection.getMetaData();
-            final String storedName;
-            if (metaData.storesUpperCaseIdentifiers()) {
-                storedName = tableName.toUpperCase(Locale.ROOT);
-            } else {
-                storedName = metaData.storesLowerCaseIdentifiers() ? tableName.toLowerCase(Locale.ROOT) : tableName;
-            }
+            final String storedName = toStoredName(metaData, tableName);
             final Map<String, SortedMap<Integer, String>> columns = new LinkedHashMap<>();
             final Map<String, Boolean> unique = new HashMap<>();
             try (ResultSet result = metaData.getIndexInfo(platform.getModelReader().getDefaultCatalogPattern(), platform.getModelReader().getDefaultSchemaPattern(), storedName, false, true)) {

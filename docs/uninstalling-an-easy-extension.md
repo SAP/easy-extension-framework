@@ -58,7 +58,7 @@ Imports the scripts from the extension's uninstall ImpEx directory. The scripts 
 
 ### 4. Easy Type
 
-Removes the dynamic attributes that the extension has added to a type. Their attribute handlers are beans of the extension. Without the handler, SAP Commerce can neither create nor load an item of the type, for example a cart. Types and persistent attributes stay, because they can have data.
+Removes the dynamic attributes that the extension has added to a type. Their attribute handlers are beans of the extension. Without the handler, SAP Commerce can neither create nor load an item of the type, for example a cart. It also removes the one-to-many relations of the extension. Their columns keep the values, so the items are linked again after the next installation. Types, persistent attributes and many-to-many relations stay, because they can have data.
 
 ### 5. Unload Properties
 

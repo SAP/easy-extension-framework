@@ -38,6 +38,8 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
 
     private final TypeService typeService;
 
+    private volatile boolean hasOneToManyRelation;
+
     public EasyTypeItemModelConverter(final ModelService modelService, final I18NService i18nService,
                                       final CommonI18NService commonI18NService, final String type,
                                       final Class<? extends AbstractItemModel> modelClass,
@@ -163,7 +165,14 @@ public class EasyTypeItemModelConverter extends ItemModelConverter {
     protected Collection<TypeAttributeInfo> calculateTypeAttributeInfos(ComposedType ct) {
         Collection<TypeAttributeInfo> typeAttributeInfos =  super.calculateTypeAttributeInfos(ct);
         typeAttributeInfos.stream().filter(info -> EasytypeConstants.EXTENSIONNAME.equals(info.getExtensionName())).forEach(info -> info.setRuntime(true));
+        hasOneToManyRelation = EasyRelationItemModelConverter.hasOneToManyRelation(typeAttributeInfos);
         return typeAttributeInfos;
+    }
+
+    @Override
+    public boolean isConfiguredForLegacyPersistence() {
+        // First, because it reads the attributes
+        return super.isConfiguredForLegacyPersistence() || hasOneToManyRelation;
     }
 
     @Override

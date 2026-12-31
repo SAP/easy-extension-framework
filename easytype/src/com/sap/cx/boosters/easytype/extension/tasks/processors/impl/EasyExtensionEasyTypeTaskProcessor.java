@@ -47,11 +47,11 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
         final var easyTypesJSONPath = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EASY_TYPE_JSON_FILENAME);
 
         if (getEventType(task) == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
-            removeDynamicAttributes(task, easyTypesJSONPath, null);
+            removeUnusedTypes(task, easyTypesJSONPath, null);
             return;
         }
         if (getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION && BooleanUtils.isTrue(extension.getInstalled())) {
-            removeDynamicAttributes(task, getInstalledTypes(task), easyTypesJSONPath);
+            removeUnusedTypes(task, getInstalledTypes(task), easyTypesJSONPath);
         }
 
         if (Files.exists(easyTypesJSONPath)) {
@@ -93,7 +93,7 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
         getModelService().refresh(extension);
         final Path failed = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EASY_TYPE_JSON_FILENAME);
         final Path installed = BooleanUtils.isTrue(extension.getInstalled()) ? getInstalledTypes(task) : null;
-        removeDynamicAttributes(task, failed, installed);
+        removeUnusedTypes(task, failed, installed);
         if (installed != null && Files.exists(installed)) {
             try {
                 easyTypeSystemService.createOrUpdateEasyTypes(installed);
@@ -109,14 +109,16 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
 
     /**
      * The handler of a dynamic attribute is a bean of the extension. It does not exist any more after the next restart, and
-     * then no item of the type could be created, for example no cart.
+     * then no item of the type could be created, for example no cart. A relation could remove or require items of types that
+     * the extension does not manage any more.
      */
-    private void removeDynamicAttributes(final EasyExtensionTaskModel task, final Path installed, final Path next) {
+    private void removeUnusedTypes(final EasyExtensionTaskModel task, final Path installed, final Path next) {
         if (!Files.exists(installed)) {
             return;
         }
-        getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Removing the dynamic attributes that easy extension '%s' does not use any more ...", getExtension(task).getId()));
+        getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Removing the dynamic attributes and one-to-many relations that easy extension '%s' does not use any more ...", getExtension(task).getId()));
         try {
+            easyTypeSystemService.removeUnusedRelations(installed, next);
             easyTypeSystemService.removeUnusedDynamicAttributes(installed, next);
         } finally {
             forgetOldAttributes(installed);
