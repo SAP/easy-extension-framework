@@ -96,7 +96,9 @@ flowchart TD
     Err -->|No| POC[Process on Current Node]
     POC --> ClustS{Cluster Enabled?}
     ClustS -->|No| End
-    ClustS -->|Yes| POR[Process on Remaining Nodes]
+    ClustS -->|Yes| FailS{Installation failed?}
+    FailS -->|Yes| End
+    FailS -->|No| POR[Process on Remaining Nodes]
     POR --> End
 
     PA --> ClustA{Cluster Enabled?}
