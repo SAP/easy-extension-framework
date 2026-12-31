@@ -14,6 +14,8 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlan;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlanner;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
@@ -29,11 +31,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @UnitTest
@@ -69,6 +73,9 @@ class DefaultEasyInstallerTest {
 
     @Mock
     private ClusterService clusterService;
+
+    @Mock
+    private EasyRepositoryOperationPlanner easyRepositoryOperationPlanner;
 
     private boolean initializing;
 
@@ -325,5 +332,64 @@ class DefaultEasyInstallerTest {
     void updateRepository_withRelease_nonSystemRepo_throws() {
         assertThrows(EasyCoreException.class, () -> installer.updateRepository(REPO_CODE, "v1.0.0", true));
     }
-}
 
+    // ── all extensions of a repository ────────────────────────────────────
+
+    private void planned(final EasyEventTypeEnum type, final List<EasyExtensionModel> extensions, final List<String> problems) {
+        when(easyRepositoryOperationPlanner.plan(repositoryModel, type)).thenReturn(new EasyRepositoryOperationPlan(extensions, problems));
+        when(easyEventService.createRepositoryOperationEvent(any(), any(), any())).thenReturn(eventModel);
+    }
+
+    @ParameterizedTest(name = "async {0}, cluster {1}, node group {2}: processed asynchronously = {3}")
+    @CsvSource({"true, false, any, true", "false, false, any, false", "false, true, integration, false", "false, true, backgroundProcessing, true"})
+    void reinstallRepository_onlySynchronousOnMasterNode(boolean async, boolean cluster, String group, boolean expected) throws EasyCoreException {
+        when(clusterService.isClusteringEnabled()).thenReturn(cluster);
+        when(clusterService.getClusterGroups()).thenReturn(Set.of(group));
+        planned(EasyEventTypeEnum.REINSTALL_REPOSITORY, List.of(extensionModel), List.of());
+
+        assertEquals(EVENT_CODE, installer.reinstallRepository(REPO_CODE, async));
+
+        verify(easyEventService).createRepositoryOperationEvent(repositoryModel, EasyEventTypeEnum.REINSTALL_REPOSITORY, List.of(EXTENSION_ID));
+        verify(easyEventProcessor, times(expected ? 1 : 0)).process(eventModel);
+        verify(easyEventProcessor, times(expected ? 0 : 1)).processSynchronously(eventModel);
+    }
+
+    @Test
+    void uninstallRepository_withProblems_changesNothing() {
+        planned(EasyEventTypeEnum.UNINSTALL_REPOSITORY, List.of(extensionModel), List.of("First.", "Second."));
+
+        final EasyCoreException exception = assertThrows(EasyCoreException.class, () -> installer.uninstallRepository(REPO_CODE, true));
+
+        assertEquals("First. Second.", exception.getMessage());
+        verifyNoInteractions(easyEventService, easyEventProcessor);
+    }
+
+    @Test
+    void installRepository_savesOnlyConfigurationsThatAreUsed() throws EasyCoreException {
+        final EasyExtensionModel current = mock(EasyExtensionModel.class);
+        when(current.getId()).thenReturn("current");
+        when(repositoryModel.getExtensions()).thenReturn(Set.of(extensionModel, current));
+        when(easyRepositoryOperationPlanner.isInstallationNeeded(extensionModel)).thenReturn(true);
+        planned(EasyEventTypeEnum.INSTALL_REPOSITORY, List.of(extensionModel), List.of());
+
+        installer.installRepository(REPO_CODE, Map.of(EXTENSION_ID, Map.of("key", "value"), "current", Map.of("key", "other")), false);
+
+        final var order = inOrder(easyExtensionService, easyRepositoryOperationPlanner);
+        order.verify(easyExtensionService).saveExtensionConfiguration(extensionModel, Map.of("key", "value"));
+        order.verify(easyRepositoryOperationPlanner).plan(repositoryModel, EasyEventTypeEnum.INSTALL_REPOSITORY);
+        verify(easyExtensionService, never()).saveExtensionConfiguration(eq(current), any());
+    }
+
+    @Test
+    void installRepository_unknownExtensionOrSwitchedOff_savesNothing() throws EasyCoreException {
+        when(repositoryModel.getExtensions()).thenReturn(Set.of(extensionModel));
+        final Map<String, Map<String, Object>> unknown = Map.of("unknown", Map.of(), EXTENSION_ID, Map.of("key", "value"));
+        assertThrows(EasyCoreException.class, () -> installer.installRepository(REPO_CODE, unknown, true));
+
+        doThrow(new EasyCoreException("off")).when(easyRepositoryOperationPlanner).assertAllowed(repositoryModel);
+        final Map<String, Map<String, Object>> known = Map.of(EXTENSION_ID, Map.of("key", "value"));
+        assertThrows(EasyCoreException.class, () -> installer.installRepository(REPO_CODE, known, true));
+
+        verifyNoInteractions(easyExtensionService, easyEventProcessor);
+    }
+}

@@ -14,6 +14,7 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.junit.jupiter.api.BeforeEach;
@@ -105,6 +106,31 @@ class EasyExtensionReloadDependentsTaskProcessorTest {
 
         verifyNoInteractions(eventService, eventProcessor);
         verify(easyLogger).logMessage(eq(localEvent), eq(EasyExtensionTaskType.RELOADDEPENDENTS), anyString());
+    }
+
+    @Test
+    @DisplayName("Within an action for all extensions, those of this repository that have their turn later are not reloaded")
+    void laterExtensionsAreNotReloaded() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        final EasyExtensionModel foreign = extension("labels");
+        when(connector.getRepository()).thenReturn(repository);
+        when(stripe.getRepository()).thenReturn(repository);
+        when(foreign.getRepository()).thenReturn(mock(EasyRepositoryModel.class));
+        final EasyExtensionModel earlier = extension("earlier");
+        when(earlier.getRepository()).thenReturn(repository);
+        final EasyEventModel repositoryEvent = mock(EasyEventModel.class);
+        when(repositoryEvent.getPlannedExtensions()).thenReturn(List.of("earlier", "connector", "stripe", "labels"));
+        final EasyEventModel event = localEvent.getGlobalEvent();
+        when(event.getRepositoryEvent()).thenReturn(repositoryEvent);
+        when(extensionService.getInstalledDependents(connector)).thenReturn(List.of(earlier, stripe, foreign));
+        final EasyEventModel first = event(earlier, EasyEventStatusType.SUCCESS);
+        final EasyEventModel second = event(foreign, EasyEventStatusType.SUCCESS);
+
+        processor.processTask(task);
+
+        verify(eventProcessor).processSynchronously(first);
+        verify(eventProcessor).processSynchronously(second);
+        verify(eventService, never()).createStartupEvents(List.of(stripe));
     }
 
     private static EasyExtensionModel extension(final String id) {

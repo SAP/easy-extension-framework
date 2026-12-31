@@ -11,20 +11,24 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.locking.ItemLockedForProcessingException;
+import de.hybris.platform.core.model.user.UserModel;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -414,6 +418,89 @@ class EasyEventServiceTest {
         doReturn(2).when(event).getClusterSizeOnEventCreation();
 
         assertEquals(50, easyEventService.getCompletionProgress(event));
+    }
+
+    // =========================================================================
+    // Actions for all extensions of a repository
+    // =========================================================================
+
+    private static EasyEventModel event(final EasyEventStatusType status) {
+        final EasyEventModel event = mock(EasyEventModel.class);
+        lenient().doReturn(status).when(event).getStatus();
+        return event;
+    }
+
+    @Test
+    @DisplayName("createRepositoryOperationEvent keeps the extensions in their order and runs on one node")
+    void createRepositoryOperationEvent() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        final EasyEventModel newEvent = mock(EasyEventModel.class);
+        doReturn(newEvent).when(modelService).create(EasyEventModel.class);
+
+        assertEquals(newEvent, easyEventService.createRepositoryOperationEvent(repository, EasyEventTypeEnum.INSTALL_REPOSITORY, List.of("b", "a")));
+
+        verify(newEvent).setPlannedExtensions(List.of("b", "a"));
+        verify(newEvent).setClusterSizeOnEventCreation(1);
+        verify(newEvent, never()).setExtension(any());
+        verify(modelService).save(newEvent);
+    }
+
+    @Test
+    @DisplayName("createRepositoryOperationEvent refuses event types for one extension")
+    void createRepositoryOperationEventOtherType() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        assertThrows(IllegalArgumentException.class,
+                () -> easyEventService.createRepositoryOperationEvent(repository, EasyEventTypeEnum.INSTALL_EXTENSION, List.of()));
+    }
+
+    @Test
+    @DisplayName("createRepositoryOperationEvent waits for no running event of an extension, it refuses")
+    void createRepositoryOperationEventExtensionIsRunning() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
+        final EasyEventModel running = event(EasyEventStatusType.RUNNING);
+        doReturn(Set.of(extension)).when(repository).getExtensions();
+        doReturn(List.of(running)).when(extension).getEvents();
+
+        assertThrows(ItemLockedForProcessingException.class,
+                () -> easyEventService.createRepositoryOperationEvent(repository, EasyEventTypeEnum.REINSTALL_REPOSITORY, List.of("a")));
+        verify(modelService, never()).create(EasyEventModel.class);
+    }
+
+    @Test
+    @DisplayName("Only the events of the running action itself are created, and they have its user")
+    void createEventWithinRepositoryOperation() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        final EasyExtensionModel extension = mock(EasyExtensionModel.class);
+        doReturn(repository).when(extension).getRepository();
+        final UserModel user = mock(UserModel.class);
+        final EasyEventModel repositoryEvent = event(EasyEventStatusType.RUNNING);
+        doReturn(user).when(repositoryEvent).getUser();
+        doReturn(List.of(repositoryEvent)).when(repository).getEvents();
+        final EasyEventModel newEvent = mock(EasyEventModel.class);
+        doReturn(newEvent).when(modelService).create(EasyEventModel.class);
+
+        assertThrows(ItemLockedForProcessingException.class, () -> easyEventService.createEvent(extension, EasyEventTypeEnum.REINSTALL_EXTENSION));
+        assertEquals(newEvent, easyEventService.createEvent(extension, EasyEventTypeEnum.REINSTALL_EXTENSION, repositoryEvent));
+
+        verify(newEvent).setRepositoryEvent(repositoryEvent);
+        verify(newEvent).setUser(user);
+    }
+
+    @ParameterizedTest(name = "{0} of 3 extensions done: {1} %")
+    @CsvSource({"0, 0", "1, 33", "3, 99"})
+    @DisplayName("getCompletionProgress of an action for all extensions counts the extensions")
+    void getCompletionProgressOfRepositoryOperation(final int done, final int expected) {
+        final EasyEventModel event = event(EasyEventStatusType.RUNNING);
+        doReturn(EasyEventTypeEnum.INSTALL_REPOSITORY).when(event).getType();
+        doReturn(List.of("a", "b", "c")).when(event).getPlannedExtensions();
+        final List<EasyEventModel> events = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            events.add(event(i < done ? EasyEventStatusType.SUCCESS : EasyEventStatusType.RUNNING));
+        }
+        doReturn(events).when(event).getExtensionEvents();
+
+        assertEquals(expected, easyEventService.getCompletionProgress(event));
     }
 
 }

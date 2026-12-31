@@ -8,13 +8,14 @@ import org.apache.commons.collections4.CollectionUtils;
 
 import java.util.Collection;
 import java.util.Date;
+import java.util.Objects;
 
 public class EasyEventEndTimeAttributeHandler implements DynamicAttributeHandler<Date, EasyEventModel> {
     @Override
     public Date get(final EasyEventModel model) {
         final Collection<EasyLocalEventModel> localEvents = model.getLocalEvents();
         if (null != model.getStatus() && model.getStatus() != EasyEventStatusType.RUNNING && CollectionUtils.isNotEmpty(localEvents)) {
-            return localEvents.stream().map(EasyLocalEventModel::getEnd).max(Date::compareTo).orElse(null);
+            return localEvents.stream().map(EasyLocalEventModel::getEnd).filter(Objects::nonNull).max(Date::compareTo).orElse(null);
         }
         return null;
     }

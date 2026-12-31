@@ -9,6 +9,7 @@
  * license agreement you entered into with SAP.
  */
 import { Injectable } from '@angular/core';
+import { RepositoryOperationPlan } from '../../models';
 import { BaseService } from '../common';
 
 /**
@@ -49,5 +50,17 @@ export class RepositoryService extends BaseService {
   async getReleases(repositoryCode: string, context: string, headers: Headers) {
     const url = `${context}/easyhac/repositories/${repositoryCode}/releases`;
     return this.easyHacApiService.get(url, headers);
+  }
+
+  /**
+   * Get the extensions that an action for all extensions of a repository would process, without doing it.
+   * @param repositoryCode - The repository code
+   * @param eventType - The action
+   * @param context - The application context path
+   * @param headers - Request headers with CSRF token
+   */
+  getOperationPlan(repositoryCode: string, eventType: string, context: string, headers: Headers): Promise<RepositoryOperationPlan> {
+    const url = `${context}/easyhac/repositories/${encodeURIComponent(repositoryCode)}/plan?eventType=${eventType}`;
+    return this.easyHacApiService.get(url, headers) as Promise<RepositoryOperationPlan>;
   }
 }

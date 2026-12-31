@@ -17,6 +17,9 @@ export const InstallerEventType = {
   INSTALL_EXTENSION: 'INSTALL_EXTENSION',
   RELOAD_EXTENSION: 'REINSTALL_EXTENSION',
   UNINSTALL_EXTENSION: 'UNINSTALL_EXTENSION',
+  INSTALL_REPOSITORY: 'INSTALL_REPOSITORY',
+  RELOAD_REPOSITORY: 'REINSTALL_REPOSITORY',
+  UNINSTALL_REPOSITORY: 'UNINSTALL_REPOSITORY',
 } as const;
 
 export type InstallerEventTypeValue = (typeof InstallerEventType)[keyof typeof InstallerEventType];
@@ -26,4 +29,7 @@ export const InstallerEventTypeTextMapping: Record<string, string> = {
   INSTALL_EXTENSION: 'Install Extension',
   RELOAD_EXTENSION: 'Reload Extension',
   UNINSTALL_EXTENSION: 'Uninstall Extension',
+  INSTALL_REPOSITORY: 'Install All Extensions',
+  RELOAD_REPOSITORY: 'Reload All Extensions',
+  UNINSTALL_REPOSITORY: 'Uninstall All Extensions',
 };

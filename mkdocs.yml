@@ -136,6 +136,7 @@ nav:
               - installing-an-easy-extension.md
               - reloading-an-easy-extension.md
               - uninstalling-an-easy-extension.md
+              - actions-for-all-extensions-of-a-repository.md
               - building-blocks/easy-core/easy-extension/easy-extension-tasks.md
               - building-blocks/easy-core/easy-extension/installation-tasks.md
               - building-blocks/easy-core/easy-extension/reload-tasks.md

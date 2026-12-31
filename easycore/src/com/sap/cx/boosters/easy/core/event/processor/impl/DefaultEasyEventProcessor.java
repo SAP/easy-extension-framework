@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.event.task.scheduler.EasyEventTaskScheduler;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperations;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventService;
 import org.apache.commons.lang3.BooleanUtils;
@@ -121,6 +122,10 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
      */
     @Override
     public void publishOnRemainingNodes(final EasyEventModel easyEvent) {
+        if (EasyRepositoryOperations.isRepositoryOperation(easyEvent.getType())) {
+            LOG.debug("Event '{}' runs on the master node only. The events of its extensions are published one by one.", easyEvent.getCode());
+            return;
+        }
         LOG.info("Publishing event '{}' to process on remaining nodes.", easyEvent.getCode());
         final EasyExtensionEvent easyExtensionEvent = this.createEasyExtensionEvent(easyEvent.getCode(), false);
         eventService.publishEvent(easyExtensionEvent);
