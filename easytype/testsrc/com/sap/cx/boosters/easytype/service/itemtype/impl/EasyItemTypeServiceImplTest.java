@@ -27,6 +27,8 @@ import de.hybris.platform.servicelayer.type.TypeService;
 import org.apache.ddlutils.model.Column;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -418,6 +420,26 @@ public class EasyItemTypeServiceImplTest {
 
         verify(easyTypesRegistry).registerEasyType("EasyTitle");
         verify(easyTypesRegistry, never()).registerEasyType(any(), any());
+    }
+
+    @ParameterizedTest(name = "attribute of {0}, handler {1}: the new handler is used = {2}")
+    @CsvSource({"easytype, oldHandler, true", "easytype, newHandler, false", "easytype, , false", "basecommerce, oldHandler, false"})
+    void createAttribute_newVersionWithAnotherHandler_shouldUseIt(final String extensionName, final String oldHandler, final boolean expected) {
+        final AttributeDescriptorModel existing = mock(AttributeDescriptorModel.class);
+        lenient().when(existing.getExtensionName()).thenReturn(extensionName);
+        when(existing.getAttributeHandler()).thenReturn(oldHandler);
+        when(typeService.getAttributeDescriptor(ITEM_CODE, QUALIFIER_DYNAMIC)).thenReturn(existing);
+        final PersistenceType persistence = new PersistenceType();
+        persistence.setType(EasytypeConstants.PERSISTENCE_TYPE_DYNAMIC);
+        persistence.setAttributeHandler("newHandler");
+        final AttributeType attribute = new AttributeType();
+        attribute.setQualifier(QUALIFIER_DYNAMIC);
+        attribute.setPersistence(persistence);
+
+        service.createAttribute(ITEM_CODE, attribute, new java.util.ArrayList<>(), new java.util.ArrayList<>());
+
+        verify(existing, times(expected ? 1 : 0)).setAttributeHandler("newHandler");
+        verify(modelService, times(expected ? 1 : 0)).save(existing);
     }
 
     private static ItemType typeWithDeployment() {

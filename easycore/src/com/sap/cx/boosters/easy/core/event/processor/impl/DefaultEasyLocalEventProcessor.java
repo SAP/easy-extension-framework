@@ -23,7 +23,9 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -80,6 +82,7 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
                 final Collection<EasyExtensionTaskModel> tasks = event.getTasks();
                 if (CollectionUtils.isNotEmpty(tasks)) {
                     boolean taskFailed = false;
+                    final Deque<EasyExtensionTaskModel> startedTasks = new ArrayDeque<>();
                     for (final EasyExtensionTaskModel task : tasks) {
                         if (taskFailed) {
                             LOG.warn("Skipping task type '{}' because a prior task already failed — aborting pipeline.", task.getType());
@@ -90,6 +93,7 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
                             LOG.error("No task processors registered for task type '{}' — skipping task.", task.getType());
                             continue;
                         }
+                        startedTasks.push(task);
                         for (final EasyExtensionTaskProcessor processor : processors) {
                             processor.process(task);
                             modelService.refresh(task);
@@ -100,6 +104,9 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
                                 break;
                             }
                         }
+                    }
+                    if (taskFailed && event.getGlobalEvent().getType() == EasyEventTypeEnum.INSTALL_EXTENSION) {
+                        startedTasks.forEach(this::undo);
                     }
                 }
                 if (uninstall) {
@@ -116,6 +123,17 @@ public class DefaultEasyLocalEventProcessor implements EasyLocalEventProcessor {
             throw exception;
         } catch (Exception exception) {
             throw new EasyCoreException("Failed to process local event.", exception);
+        }
+    }
+
+    private void undo(final EasyExtensionTaskModel task) {
+        for (final EasyExtensionTaskProcessor processor : easyExtensionTaskProcessors.get(task.getType())) {
+            try {
+                processor.undo(task);
+            } catch (final RuntimeException exception) {
+                // The installation has failed already, its own error is the one to show
+                LOG.error("Could not undo task type '{}' of the failed installation.", task.getType(), exception);
+            }
         }
     }
 
