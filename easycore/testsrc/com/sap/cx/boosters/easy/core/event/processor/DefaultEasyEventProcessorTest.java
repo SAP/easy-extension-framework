@@ -3,6 +3,8 @@
  */
 package com.sap.cx.boosters.easy.core.event.processor;
 
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.event.processor.impl.DefaultEasyEventProcessor;
@@ -14,10 +16,12 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventService;
+import de.hybris.platform.servicelayer.model.ModelService;
 import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -47,6 +51,8 @@ class DefaultEasyEventProcessorTest {
     private EasyLocalEventProcessor easyLocalEventProcessor;
     @Mock
     private EasyLogger easyLogger;
+    @Mock
+    private ModelService modelService;
     @Mock
     private EasyEventModel event;
     @Mock
@@ -187,6 +193,38 @@ class DefaultEasyEventProcessorTest {
             var ext = (com.sap.cx.boosters.easy.core.event.EasyExtensionEvent) e;
             return !ext.isLocalNodeOnly();
         }));
+    }
+
+    @Test
+    void publishOnRemainingNodes_failedInstallation_isNotPublished() {
+        when(event.getType()).thenReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
+        // The failure is only known after the event is read again
+        doAnswer(call -> when(event.getStatus()).thenReturn(EasyEventStatusType.FAILED)).when(modelService).refresh(event);
+
+        processor.publishOnRemainingNodes(event);
+
+        verify(eventService, never()).publishEvent(any());
+    }
+
+    @Test
+    void publishOnRemainingNodes_installationThatWaitsForOtherNodes_isPublished() {
+        when(event.getType()).thenReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
+        when(event.getStatus()).thenReturn(EasyEventStatusType.RUNNING);
+
+        processor.publishOnRemainingNodes(event);
+
+        verify(eventService).publishEvent(any());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = EasyEventTypeEnum.class, names = {"REINSTALL_EXTENSION", "UNINSTALL_EXTENSION", "UPDATE_REPOSITORY"})
+    void publishOnRemainingNodes_otherFailedEvents_arePublished(final EasyEventTypeEnum type) {
+        when(event.getType()).thenReturn(type);
+        when(event.getStatus()).thenReturn(EasyEventStatusType.FAILED);
+
+        processor.publishOnRemainingNodes(event);
+
+        verify(eventService).publishEvent(any());
     }
 
     // ── parameterized routing ─────────────────────────────────────────────
