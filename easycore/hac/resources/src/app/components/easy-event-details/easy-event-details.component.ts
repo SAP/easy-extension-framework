@@ -21,7 +21,7 @@ import { EasyEventService } from '../../services';
 import { getCSRFHeaders, getContextPath, handleApiError, createLogger } from '../../utils';
 import { AppEvent } from '../../constants';
 import { TranslatePipe } from '../../i18n';
-import { COLOR_SCHEME_BY_STATUS, BADGE_ICON_BY_STATUS } from '../../ui';
+import { COLOR_SCHEME_BY_STATUS, BADGE_ICON_BY_STATUS, VALUE_STATE_BY_STATUS } from '../../ui';
 import { EventSummaryPanelComponent } from './event-summary-panel/event-summary-panel.component';
 import { ClusterLogPanelComponent } from './cluster-log-panel/cluster-log-panel.component';
 
@@ -41,6 +41,7 @@ export class EasyEventDetailsComponent implements OnInit, OnDestroy {
 
   readonly colorSchemeByStatus = COLOR_SCHEME_BY_STATUS;
   readonly badgeIconByStatus = BADGE_ICON_BY_STATUS;
+  readonly tagDesignByStatus = VALUE_STATE_BY_STATUS;
   readonly objectKeys = Object.keys;
 
   private readonly easyEventService = inject(EasyEventService);
@@ -66,12 +67,14 @@ export class EasyEventDetailsComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
 
     try {
-      const data = await this.easyEventService.getEventDetails(
-        detail.repoCode,
-        detail.extensionId,
-        getContextPath(),
-        getCSRFHeaders()
-      );
+      const data = detail.eventId
+        ? await this.easyEventService.getEvent(detail.eventId, getContextPath(), getCSRFHeaders())
+        : await this.easyEventService.getEventDetails(
+          detail.repoCode,
+          detail.extensionId,
+          getContextPath(),
+          getCSRFHeaders()
+        );
       this.logger.debug('Event data received:', data);
       this.eventData = data;
     } catch (error: any) {
@@ -81,6 +84,10 @@ export class EasyEventDetailsComponent implements OnInit, OnDestroy {
       this.isLoading = false;
       this.cdr.detectChanges();
     }
+  }
+
+  openEvent(eventId: string): Promise<void> {
+    return this.handleOpen(new CustomEvent(AppEvent.EVENT_DETAILS_OPEN, { detail: { eventId } }));
   }
 
   close(): void {

@@ -19,7 +19,19 @@ export interface Repository {
   extensions?: Extension[];
   system?: boolean;
   release?: string;
+  /** Allows to install, reload or uninstall all extensions with one action */
+  bulkOperationsEnabled?: boolean;
+  /** The event that currently processes all extensions */
+  runningEventId?: string;
   [key: string]: unknown;
+}
+
+/** What an action for all extensions of a repository would do */
+export interface RepositoryOperationPlan {
+  /** In the order in which they are processed */
+  extensions: { id: string; name?: string; installedVersion?: string; availableVersion?: string }[];
+  /** The reasons why the action is not possible */
+  problems: string[];
 }
 
 export interface InstallerResponse {

@@ -54,6 +54,23 @@ export const handlers = [
     return HttpResponse.json(extensions);
   }),
 
+  // Plan of an action for all extensions of a repository
+  http.get(`${BASE_URL}/easyhac/repositories/:repoCode/plan`, async ({ params, request }) => {
+    await delay(NETWORK_DELAY);
+    const install = new URL(request.url).searchParams.get('eventType') === 'INSTALL_REPOSITORY';
+    const extensions = (params['repoCode'] === 'local' ? localRepoExtensions : remoteRepoExtensions).filter((extension) => !!extension.installed !== install);
+    return HttpResponse.json({
+      extensions: extensions.map(({ id, name, version }) => ({ id, name, installedVersion: version?.installed, availableVersion: version?.available })),
+      problems: [],
+    });
+  }),
+
+  // Get an event by its id
+  http.get(`${BASE_URL}/easyhac/event/:eventId`, async ({ params }) => {
+    await delay(NETWORK_DELAY);
+    return HttpResponse.json({ ...successEvent, eventId: params['eventId'], extensionId: undefined, type: 'INSTALL_REPOSITORY', progressPercentage: 100 });
+  }),
+
   // Installer process endpoint (actual API path)
   http.post(`${BASE_URL}/easyhac/installer/process`, async ({ request }) => {
     await delay(NETWORK_DELAY);

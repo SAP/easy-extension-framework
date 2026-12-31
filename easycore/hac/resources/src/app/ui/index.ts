@@ -10,4 +10,4 @@
  */
 
 export type { EventStatus, DesignType, ProgressValueState, TaskName } from './ui.types';
-export { DESIGN_BY_STATUS, PROGRESS_STYLE_BY_STATUS, TASK_NAME_MAPPING, COLOR_SCHEME_BY_STATUS, BADGE_ICON_BY_STATUS } from './ui.constants';
+export { DESIGN_BY_STATUS, PROGRESS_STYLE_BY_STATUS, VALUE_STATE_BY_STATUS, TASK_NAME_MAPPING, COLOR_SCHEME_BY_STATUS, BADGE_ICON_BY_STATUS } from './ui.constants';

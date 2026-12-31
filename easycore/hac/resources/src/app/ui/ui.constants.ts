@@ -25,6 +25,14 @@ export const PROGRESS_STYLE_BY_STATUS: Record<string, ProgressValueState> = {
   FAILED: 'Error',
 };
 
+/** The names of UI5 for its value states and tag designs */
+export const VALUE_STATE_BY_STATUS: Record<string, string> = {
+  SUCCESS: 'Positive',
+  WARNING: 'Critical',
+  RUNNING: 'Information',
+  FAILED: 'Negative',
+};
+
 export const TASK_NAME_MAPPING: Record<TaskName, string> = {
   GENERIC: 'Generic',
   UPDATEREPOSITORY: 'Update Repository',
@@ -38,6 +46,7 @@ export const TASK_NAME_MAPPING: Record<TaskName, string> = {
   VERSIONUPDATE: 'Version Update',
   UNLOADPROPERTIES: 'Unload Properties',
   RELOADDEPENDENTS: 'Reload Dependent Extensions',
+  PROCESSEXTENSIONS: 'Process Extensions',
   LOADMODELCLASSES: 'Load Type Models',
   EASYTYPE: 'Load Easy Types',
   BACKOFFICECONFIGUPDATE: 'Update Backoffice Configurations',

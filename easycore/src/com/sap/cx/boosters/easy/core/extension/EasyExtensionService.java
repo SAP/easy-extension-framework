@@ -49,6 +49,15 @@ public interface EasyExtensionService {
     List<EasyExtensionModel> getInstalledDependents(EasyExtensionModel extension);
 
     /**
+     * Sorts extensions, so that each one comes after the extensions that it requires. Extensions that do not require each other
+     * keep their order.
+     *
+     * @param extensions the extensions to sort
+     * @return the sorted extensions
+     */
+    List<EasyExtensionModel> sortByEasyDependencies(List<EasyExtensionModel> extensions);
+
+    /**
      * Save the extension configuration
      *
      * @param extension     the extension model

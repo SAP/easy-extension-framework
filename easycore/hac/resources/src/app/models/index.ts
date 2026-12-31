@@ -10,4 +10,4 @@
  */
 
 export type { Extension } from './extension.model';
-export type { Repository, InstallerResponse } from './repository.model';
+export type { Repository, RepositoryOperationPlan, InstallerResponse } from './repository.model';

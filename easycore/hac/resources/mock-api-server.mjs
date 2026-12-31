@@ -49,7 +49,7 @@ const DELAY_MS = 300;
 
 const repositories = [
   { code: 'local',   name: 'Local Repository',   url: 'file:///var/hybris/easy/local',           validated: true,  description: 'Local file system repository for development' },
-  { code: 'default', name: 'Default Repository',  url: 'https://extensions.sap.com/repository',   validated: true,  description: 'Official SAP extensions repository' },
+  { code: 'default', name: 'Default Repository',  url: 'https://extensions.sap.com/repository',   validated: true,  description: 'Official SAP extensions repository', bulkOperationsEnabled: true },
   { code: 'test',    name: 'Test Repository',      url: 'https://test.extensions.local',           validated: false, description: 'Test repository for QA' },
 ];
 
@@ -72,6 +72,30 @@ const successEvent = {
   startedAt: '2026-04-16T10:00:00Z', finishedAt: '2026-04-16T10:05:00Z',
   clusterLogData: { ADMIN: [{ localEventId: 'local-event-001', nodeId: 'node-1', status: 'SUCCESS', taskLogs: { VALIDATION: { status: 'SUCCESS', logs: ['Validation completed'] }, EXTENSIONCOPY: { status: 'SUCCESS', logs: ['Files copied'] } } }] },
 };
+
+// Actions for all extensions of a repository. Each extension takes some seconds
+const SECONDS_PER_EXTENSION = 3;
+const operations = new Map();
+
+function plannedExtensions(repoCode, eventType) {
+  const extensions = repoCode === 'local' ? localExtensions : repoCode === 'default' ? remoteExtensions : [];
+  const install = eventType === 'INSTALL_REPOSITORY';
+  return extensions.filter(({ installed, revision }) => install ? !installed || revision.installed !== revision.available : installed);
+}
+
+function operationEvent(eventId) {
+  const { repository, type, startedAt, extensions } = operations.get(eventId);
+  const started = Math.floor((Date.now() - startedAt) / (SECONDS_PER_EXTENSION * 1000));
+  const running = started < extensions.length;
+  return {
+    eventId, repository, type, status: running ? 'RUNNING' : 'SUCCESS', startedAt: new Date(startedAt).toISOString(),
+    progressPercentage: running ? Math.floor(100 * started / extensions.length) : 100,
+    extensionEvents: extensions.slice(0, started + 1).map(({ id }, i) => ({
+      eventId: `${eventId}-${i}`, extensionId: id, type: type.replace('REPOSITORY', 'EXTENSION'), status: i < started ? 'SUCCESS' : 'RUNNING',
+    })),
+    clusterLogData: { ADMIN: [{ localEventId: `${eventId}-0`, nodeId: 'node-1', status: running ? 'RUNNING' : 'SUCCESS', taskLogs: { PROCESSEXTENSIONS: { status: running ? 'RUNNING' : 'SUCCESS', logs: ['Started to process the extensions'] } } }] },
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -157,6 +181,14 @@ async function handleRequest(req, res) {
     return json(res, 200, extensions);
   }
 
+  // Plan of an action for all extensions of a repository
+  const planMatch = path.match(/^\/test-context\/easyhac\/repositories\/([^/]+)\/plan$/);
+  if (method === 'GET' && planMatch) {
+    await delay(DELAY_MS);
+    const extensions = plannedExtensions(planMatch[1], url.searchParams.get('eventType'));
+    return json(res, 200, { extensions: extensions.map(({ id, name, version }) => ({ id, name, installedVersion: version.installed, availableVersion: version.available })), problems: [] });
+  }
+
   // Repository update
   const updateMatch = path.match(/^\/test-context\/easyhac\/repositories\/([^/]+)\/update$/);
   if (method === 'POST' && updateMatch) {
@@ -168,6 +200,11 @@ async function handleRequest(req, res) {
   if (method === 'POST' && path === '/test-context/easyhac/installer/process') {
     await delay(DELAY_MS);
     const body = await readBody(req);
+    if (['INSTALL_REPOSITORY', 'REINSTALL_REPOSITORY', 'UNINSTALL_REPOSITORY'].includes(body.eventType)) {
+      const eventId = `event-all-${Date.now()}`;
+      operations.set(eventId, { repository: body.repository, type: body.eventType, startedAt: Date.now(), extensions: plannedExtensions(body.repository, body.eventType) });
+      return json(res, 200, { eventId, message: 'Event for all easy extensions of the repository submitted.' });
+    }
     return json(res, 200, { success: true, eventId: `event-${Date.now()}`, message: `${body.eventType || 'Action'} started for ${body.extension || body.repository}` });
   }
 
@@ -176,6 +213,13 @@ async function handleRequest(req, res) {
   if (method === 'GET' && eventMatch) {
     await delay(DELAY_MS);
     return json(res, 200, successEvent);
+  }
+
+  // Event of an action for all extensions of a repository, or of one of its extensions
+  const eventIdMatch = path.match(/^\/test-context\/easyhac\/event\/([^/]+)$/);
+  if (method === 'GET' && eventIdMatch) {
+    await delay(DELAY_MS);
+    return json(res, 200, operations.has(eventIdMatch[1]) ? operationEvent(eventIdMatch[1]) : { ...successEvent, eventId: eventIdMatch[1] });
   }
 
   // Simulate error

@@ -23,6 +23,8 @@
           [repoValidated]="repo.validated"
           [repoUpdateBusy]="busy"
           [repoSystem]="repo.system ?? false"
+          [repoBulkOperations]="repo.bulkOperationsEnabled ?? false"
+          [repoRunningEventId]="repo.runningEventId ?? ''"
           (update)="updateRepository(repo)"
         ></app-repository>
       </ui5-tab>
