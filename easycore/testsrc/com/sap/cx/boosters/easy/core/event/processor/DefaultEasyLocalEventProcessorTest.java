@@ -158,6 +158,34 @@ class DefaultEasyLocalEventProcessorTest {
         verify(taskProcessor).process(task);
     }
 
+    @ParameterizedTest(name = "a failed task of {0} is undone: {1}")
+    @CsvSource({"INSTALL_EXTENSION, true", "REINSTALL_EXTENSION, false", "UNINSTALL_EXTENSION, false"})
+    void process_failedInstallation_isUndone(final EasyEventTypeEnum type, final boolean expected) throws EasyCoreException {
+        when(globalEvent.getType()).thenReturn(type);
+        final EasyExtensionTaskModel task = mock(EasyExtensionTaskModel.class);
+        when(task.getType()).thenReturn(EasyExtensionTaskType.EXTENSIONCOPY);
+        when(task.getStatus()).thenReturn(EasyEventStatusType.FAILED);
+        when(localEvent.getTasks()).thenReturn(Set.of(task));
+        doThrow(new IllegalStateException("undo fails")).when(taskProcessor).undo(task);
+
+        localProcessor.process(localEvent);
+
+        verify(taskProcessor, times(expected ? 1 : 0)).undo(task);
+    }
+
+    @Test
+    void process_successfulInstallation_isNotUndone() throws EasyCoreException {
+        when(globalEvent.getType()).thenReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
+        final EasyExtensionTaskModel task = mock(EasyExtensionTaskModel.class);
+        when(task.getType()).thenReturn(EasyExtensionTaskType.EXTENSIONCOPY);
+        when(task.getStatus()).thenReturn(EasyEventStatusType.SUCCESS);
+        when(localEvent.getTasks()).thenReturn(Set.of(task));
+
+        localProcessor.process(localEvent);
+
+        verify(taskProcessor, never()).undo(any());
+    }
+
     @Test
     void process_extensionEvent_noTasks_doesNotCallProcessors() throws EasyCoreException {
         when(globalEvent.getType()).thenReturn(EasyEventTypeEnum.INSTALL_EXTENSION);

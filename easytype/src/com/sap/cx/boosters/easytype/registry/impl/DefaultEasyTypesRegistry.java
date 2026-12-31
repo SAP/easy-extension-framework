@@ -9,8 +9,10 @@ import com.sap.cx.boosters.easytype.model.converter.EasyTypeItemModelConverter;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import de.hybris.platform.core.HybrisEnumValue;
 import de.hybris.platform.core.model.ItemModel;
+import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.directpersistence.selfhealing.SelfHealingService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.i18n.CommonI18NService;
 import de.hybris.platform.servicelayer.i18n.I18NService;
 import de.hybris.platform.servicelayer.internal.converter.ConverterRegistry;
@@ -34,6 +36,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 
 /**
  * The type Default easy type registry.
@@ -235,6 +238,20 @@ public class DefaultEasyTypesRegistry implements EasyTypesRegistry {
             LOG.debug("No composed type found for code '{}', returning null", type);
             return null;
         }
+    }
+
+    @Override
+    public void refreshAttributes(final String type) {
+        final ComposedTypeModel composedType;
+        try {
+            composedType = typeService.getComposedTypeForCode(type);
+        } catch (final UnknownIdentifierException exception) {
+            LOG.debug("The type '{}' does not exist, so it has no attributes to read again.", type);
+            return;
+        }
+        Stream.concat(Stream.of(composedType), composedType.getAllSubTypes().stream()).map(ComposedTypeModel::getCode)
+                .filter(converterRegistry::hasModelConverterForSourceType).map(converterRegistry::getModelConverterBySourceType)
+                .filter(ItemModelConverter.class::isInstance).map(ItemModelConverter.class::cast).forEach(ItemModelConverter::typeSystemChanged);
     }
 
     public EasyClassesRegistry getEasyClassesRegistry() {

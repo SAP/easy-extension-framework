@@ -92,5 +92,11 @@ public interface EasyTypesRegistry {
      */
     EasyClassesRegistry getEasyClassesRegistry();
 
+    /**
+     * Lets the models of a type and of its sub types read their attributes again. SAP Commerce only does this on the node
+     * that changes an attribute, the other nodes would keep the old attributes and their handlers.
+     *
+     * @param type the code of an item type
+     */
+    void refreshAttributes(String type);
 }
-
