@@ -555,10 +555,12 @@ When defining the easy item type with a dynamic attribute, the dynamic attribute
             @Accessor(qualifier = DYNAMICPROPERTY, type = Accessor.Type.GETTER)
             String getDynamicProperty()
             {
-                return getPersistenceContext().getPropertyValue(DYNAMICPROPERTY)
+                return getPersistenceContext().getDynamicValue(this, DYNAMICPROPERTY)
             }
         }
     ```
+
+> The getter of a dynamic attribute uses `getDynamicValue(this, ...)`, a setter uses `setDynamicValue(this, ..., value)`. `getPropertyValue` reads the database column, which a dynamic attribute does not have, so it always returns `null`. An attribute that you add to a type of SAP Commerce, for example `Order`, needs no model class: the framework writes these accessors.
 
 > Alternatively, you can use the [Easy Gradle Plugin](../../developer-guide/easy-gradle-plugin.md) to generate the model class.
 
