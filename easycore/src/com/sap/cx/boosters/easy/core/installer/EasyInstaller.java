@@ -147,14 +147,14 @@ public interface EasyInstaller {
     String installRepository(String repositoryCode, Map<String, Map<String, Object>> configurations, Set<String> excludedExtensions, boolean async) throws EasyCoreException;
 
     /**
-     * Checks the files of an extension, as its installation does. So the caller of an asynchronous installation can know before its
-     * start that it would be refused. This changes nothing.
+     * Checks what an extension requires and its files, as its installation does. So the caller of an asynchronous installation can know
+     * before its start that it would be refused. This changes nothing. The configuration is not checked.
      *
      * @param repositoryCode the repository code
      * @param extensionId    the extension id
-     * @throws jakarta.validation.ValidationException if the extension can't be installed
+     * @throws jakarta.validation.ValidationException if the extension can't be installed, the message names all reasons
      */
-    void checkContent(String repositoryCode, String extensionId);
+    void checkInstallation(String repositoryCode, String extensionId);
 
     /**
      * Reloads all installed extensions of a repository, each one after the extensions that it requires.

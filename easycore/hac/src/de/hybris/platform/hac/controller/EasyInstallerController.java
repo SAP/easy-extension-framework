@@ -107,8 +107,11 @@ public class EasyInstallerController {
     private String getEventIdForRequest(InstallerRequestWsDto installerRequestData) throws EasyCoreException {
         return switch (installerRequestData.getEventType()) {
             case UPDATE_REPOSITORY -> easyInstaller.updateRepository(installerRequestData.getRepository(), installerRequestData.getRelease(), false);
-            case INSTALL_EXTENSION ->
-                    easyInstaller.install(installerRequestData.getRepository(), installerRequestData.getExtension(), getInstallConfiguration(installerRequestData.getConfiguration()), true);
+            case INSTALL_EXTENSION -> {
+                // Otherwise the user would only find the reason in the logs of the event
+                easyInstaller.checkInstallation(installerRequestData.getRepository(), installerRequestData.getExtension());
+                yield easyInstaller.install(installerRequestData.getRepository(), installerRequestData.getExtension(), getInstallConfiguration(installerRequestData.getConfiguration()), true);
+            }
             case REINSTALL_EXTENSION ->
                     easyInstaller.reinstall(installerRequestData.getRepository(), installerRequestData.getExtension(), true);
             case UNINSTALL_EXTENSION ->

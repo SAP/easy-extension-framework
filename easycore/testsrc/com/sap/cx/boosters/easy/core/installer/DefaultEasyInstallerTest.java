@@ -8,6 +8,7 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller;
@@ -39,7 +40,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -397,15 +397,19 @@ class DefaultEasyInstallerTest {
     }
 
     @Test
-    void checkContent_checksTheFilesWithoutAnEvent() {
-        final EasyExtensionContentChecker checker = mock(EasyExtensionContentChecker.class);
-        installer.setEasyExtensionContentChecker(checker);
+    void checkInstallation_namesAllReasonsWithoutAnEvent() {
+        final EasyExtensionContentChecker contentChecker = mock(EasyExtensionContentChecker.class);
+        final EasyExtensionPrerequisitesChecker prerequisitesChecker = mock(EasyExtensionPrerequisitesChecker.class);
+        installer.setEasyExtensionContentChecker(contentChecker);
+        installer.setEasyExtensionPrerequisitesChecker(prerequisitesChecker);
         when(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(REPO_CODE, EXTENSION_ID)).thenReturn(extensionModel);
-        final ValidationException wrongFiles = new ValidationException("wrong files");
-        doThrow(wrongFiles).when(checker).check(extensionModel);
+        assertDoesNotThrow(() -> installer.checkInstallation(REPO_CODE, EXTENSION_ID));
 
-        assertSame(wrongFiles, assertThrows(ValidationException.class, () -> installer.checkContent(REPO_CODE, EXTENSION_ID)));
+        when(prerequisitesChecker.findSystemProblems(extensionModel)).thenReturn(List.of("Wrong version."));
+        when(prerequisitesChecker.findMissingExtensions(extensionModel)).thenReturn(List.of("No base."));
+        doThrow(new ValidationException("Wrong files.")).when(contentChecker).check(extensionModel);
 
+        assertEquals("Wrong version. No base. Wrong files.", assertThrows(ValidationException.class, () -> installer.checkInstallation(REPO_CODE, EXTENSION_ID)).getMessage());
         verifyNoInteractions(easyEventService, easyEventProcessor);
     }
 

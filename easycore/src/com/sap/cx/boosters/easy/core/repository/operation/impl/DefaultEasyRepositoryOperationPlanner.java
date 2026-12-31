@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -48,6 +49,8 @@ public class DefaultEasyRepositoryOperationPlanner implements EasyRepositoryOper
 
     private EasyExtensionContentChecker easyExtensionContentChecker;
 
+    private EasyExtensionPrerequisitesChecker easyExtensionPrerequisitesChecker;
+
     @Override
     public EasyRepositoryOperationPlan plan(final EasyRepositoryModel repository, final EasyEventTypeEnum type, final Set<String> excludedExtensions) {
         if (!EasyRepositoryOperations.isRepositoryOperation(type)) {
@@ -74,6 +77,8 @@ public class DefaultEasyRepositoryOperationPlanner implements EasyRepositoryOper
         if (install) {
             // Mostly a wrong spelling, and then the extension would be installed
             problems.addAll(this.findUnknownExtensions(repository, excludedExtensions));
+            extensions.forEach(extension -> easyExtensionPrerequisitesChecker.findSystemProblems(extension)
+                    .forEach(problem -> problems.add(new EasyRepositoryOperationProblem(extension.getId(), String.format("Extension '%s': %s", extension.getId(), problem)))));
             problems.addAll(this.findMissingExtensions(extensions, installed));
             problems.addAll(this.findConfigurationProblems(extensions));
             problems.addAll(this.findContentProblems(extensions));
@@ -190,6 +195,10 @@ public class DefaultEasyRepositoryOperationPlanner implements EasyRepositoryOper
 
     public void setEasyEventService(final EasyEventService easyEventService) {
         this.easyEventService = easyEventService;
+    }
+
+    public void setEasyExtensionPrerequisitesChecker(final EasyExtensionPrerequisitesChecker easyExtensionPrerequisitesChecker) {
+        this.easyExtensionPrerequisitesChecker = easyExtensionPrerequisitesChecker;
     }
 
     public void setEasyExtensionContentChecker(final EasyExtensionContentChecker easyExtensionContentChecker) {

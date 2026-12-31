@@ -44,6 +44,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
@@ -233,8 +234,13 @@ class EasyExtensionEventValidatorTest {
         doReturn(true).when(easyCoreHelper).isSupportedEasyVersion(any());
         doReturn(Map.of(ExtensionDependencyType.EASY, Set.of(dependencyRef))).when(s.extension()).getRequires();
         doReturn(Collections.emptyList()).when(easyExtensionGenericDao).find(anyMap());
+        // It is known, but not installed
+        final Map<String, Object> known = dependencyRef.contains(":") ? Map.of(EasyExtensionModel.GROUPID, "com.sap.cx.boosters", EasyExtensionModel.ID, "dependency")
+                : Map.of(EasyExtensionModel.ID, "dependency");
+        lenient().doReturn(List.of(mock(EasyExtensionModel.class))).when(easyExtensionGenericDao).find(known);
 
-        assertThrows(ValidationException.class, () -> validator.validate(s.event()));
+        final String message = assertThrows(ValidationException.class, () -> validator.validate(s.event())).getMessage();
+        assertEquals("Required Easy extension '" + dependencyRef + "' is not installed. Please install it first.", message);
     }
 
     @Test
@@ -278,9 +284,10 @@ class EasyExtensionEventValidatorTest {
     // Prerequisites validation layer — UNINSTALL_EXTENSION
     // =========================================================================
 
-    @Test
-    @DisplayName("validate() throws ValidationException when a dependent EASY extension is still installed on UNINSTALL")
-    void validateDependentExtensionInstalledOnUninstall() {
+    @ParameterizedTest
+    @ValueSource(strings = {"com.sap.cx.boosters:demo", "demo"})
+    @DisplayName("validate() throws ValidationException when a dependent EASY extension is still installed on UNINSTALL (both formats)")
+    void validateDependentExtensionInstalledOnUninstall(final String dependencyRef) {
         final EasyEventModel event         = mock(EasyEventModel.class);
         final EasyGitRepositoryModel repo  = mock(EasyGitRepositoryModel.class);
         final EasyExtensionModel extension = mock(EasyExtensionModel.class);
@@ -297,7 +304,7 @@ class EasyExtensionEventValidatorTest {
         doNothing().when(provider).validateRepositoryHash(repo);
 
         final EasyExtensionModel dependent = mock(EasyExtensionModel.class);
-        doReturn(Map.of(ExtensionDependencyType.EASY, Set.of("com.sap.cx.boosters:demo")))
+        doReturn(Map.of(ExtensionDependencyType.EASY, Set.of(dependencyRef)))
                 .when(dependent).getRequires();
         doReturn(List.of(dependent))
                 .when(easyExtensionGenericDao).find(Map.of(EasyExtensionModel.INSTALLED, Boolean.TRUE));

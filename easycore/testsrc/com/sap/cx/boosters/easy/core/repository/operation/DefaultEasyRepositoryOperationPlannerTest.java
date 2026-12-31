@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easy.core.enums.ExtensionDependencyType;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
 import com.sap.cx.boosters.easy.core.extension.dao.EasyExtensionDao;
 import com.sap.cx.boosters.easy.core.extension.impl.DefaultEasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -56,6 +57,7 @@ class DefaultEasyRepositoryOperationPlannerTest {
     private final EasyEventService eventService = mock(EasyEventService.class);
     private final Configuration configuration = mock(Configuration.class);
     private final EasyExtensionContentChecker contentChecker = mock(EasyExtensionContentChecker.class);
+    private final EasyExtensionPrerequisitesChecker prerequisitesChecker = mock(EasyExtensionPrerequisitesChecker.class);
     private final List<EasyExtensionModel> installed = new ArrayList<>();
     private final EasyRepositoryModel repository = repository(EasyRepositoryModel.class, "shop");
     private final EasyRepositoryModel otherRepository = repository(EasyRepositoryModel.class, "other");
@@ -73,6 +75,7 @@ class DefaultEasyRepositoryOperationPlannerTest {
         planner.setEasyExtensionService(extensionService);
         planner.setEasyEventService(eventService);
         planner.setEasyExtensionContentChecker(contentChecker);
+        planner.setEasyExtensionPrerequisitesChecker(prerequisitesChecker);
         planner.setConfigurationService(configurationService);
     }
 
@@ -197,6 +200,16 @@ class DefaultEasyRepositoryOperationPlannerTest {
 
         assertProblems(INSTALL_REPOSITORY, "Extension 'b': wrong type code.");
         assertEquals(List.of(), planner.plan(repository, INSTALL_REPOSITORY, Set.of("b")).messages());
+    }
+
+    @Test
+    @DisplayName("Installation: what the system does not have is found before any is installed")
+    void systemProblems() {
+        extension(repository, "a", false);
+        final EasyExtensionModel wrong = extension(repository, "b", false);
+        when(prerequisitesChecker.findSystemProblems(wrong)).thenReturn(List.of("Wrong version."));
+
+        assertProblems(INSTALL_REPOSITORY, "Extension 'b': Wrong version.");
     }
 
     @Test
