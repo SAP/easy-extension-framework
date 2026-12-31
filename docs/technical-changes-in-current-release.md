@@ -24,6 +24,12 @@ After an installation or a reload of an extension, the framework also reloads th
 ### Actions for All Extensions of a Repository
 All extensions of a repository can be installed, reloaded or uninstalled with one action, in the order of their dependencies. This is switched off until you allow it for a repository in Backoffice. See [Actions for All Extensions of a Repository](actions-for-all-extensions-of-a-repository.md). An existing system needs a system update.
 
+### One-to-Many Relations
+`easytypes.json` can define relations from one item to many, as `items.xml` does: with a collection or an ordered list, `partof`, a condition, and with types of SAP Commerce on each end. Before, only many-to-many relations were possible. An attribute that you have used for the foreign key can become a relation and keeps its values. See [One-to-many relations](building-blocks/easy-type/easy-relations.md#one-to-many-relations).
+
+### Attributes of a Type with a Relation
+If an extension adds attributes to a type of SAP Commerce and also a relation, its model class has the getters of both. Before, those of the attributes were missing.
+
 ### Lists and Maps in EasyBeans.groovy
 A property of a bean that is a list or a map is set. Before, it was lost without a message. See [Lists and maps as properties](building-blocks/easy-core/easy-groovy-dsl.md#lists-and-maps-as-properties).
 

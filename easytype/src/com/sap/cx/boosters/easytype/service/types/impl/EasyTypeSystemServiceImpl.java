@@ -13,10 +13,16 @@ import com.sap.cx.boosters.easytype.items.data.ItemType;
 import com.sap.cx.boosters.easytype.map.data.MapType;
 import com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType;
 import com.sap.cx.boosters.easytype.persistence.data.EasyTypeDefinition;
+import com.sap.cx.boosters.easytype.persistence.data.IndexType;
+import com.sap.cx.boosters.easytype.relations.data.ElementType;
 import com.sap.cx.boosters.easytype.relations.data.Relation;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
 import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import com.sap.cx.boosters.easytype.service.itemtype.EasyDynamicAttributeService;
+import com.sap.cx.boosters.easytype.service.itemtype.EasyIndexService;
+import com.sap.cx.boosters.easytype.service.relations.EasyRelationAccessRegistry;
+import com.sap.cx.boosters.easytype.service.relations.EasyRelationService;
+import com.sap.cx.boosters.easytype.service.relations.OneToManyRelation;
 import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
 import de.hybris.platform.core.model.type.*;
@@ -26,8 +32,15 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The type Easy type service.
@@ -51,7 +64,11 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
     private EasyTypeService<MapType, MapTypeModel> easyMapTypeService;
 
-    private EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService;
+    private EasyRelationService easyRelationsService;
+
+    private EasyRelationAccessRegistry easyRelationAccessRegistry;
+
+    private EasyIndexService easyIndexService;
 
     private EasyDynamicAttributeService easyDynamicAttributeService;
 
@@ -66,10 +83,44 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
             Objects.requireNonNullElse(definition.getEnumtypes(), Collections.<EnumType>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyEnumService));
             Objects.requireNonNullElse(definition.getCollectiontypes(), Collections.<Collection>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyCollectionService));
             Objects.requireNonNullElse(definition.getMaptypes(), Collections.<MapType>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyMapTypeService));
+            final List<ItemType> indexesOnRelations = this.takeIndexesOnRelations(definition);
             Objects.requireNonNullElse(definition.getItemtypes(), Collections.<ItemType>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyItemTypeService));
             Objects.requireNonNullElse(definition.getRelations(), Collections.<Relation>emptySet()).forEach(type -> this.processCreateOrUpdate(type, easyRelationsService));
+            indexesOnRelations.forEach(easyIndexService::createIndexes);
         } catch (IOException e) {
             throw new EasySystemException("Error occurred while processing easy types.", e);
+        }
+    }
+
+    /**
+     * The foreign key of a one-to-many relation is an attribute that does not exist before the relation.
+     *
+     * @return the types with these indexes only, the definition does not have them any more
+     */
+    private List<ItemType> takeIndexesOnRelations(final EasyTypeDefinition definition) {
+        final Set<String> foreignKeys = Objects.requireNonNullElse(definition.getRelations(), Collections.<Relation>emptySet()).stream().filter(OneToManyRelation::isOneToMany)
+                .map(OneToManyRelation::of).map(relation -> relation.many().getType() + "." + relation.foreignKey()).collect(Collectors.toSet());
+        final List<ItemType> later = new ArrayList<>();
+        for (final ItemType type : Objects.requireNonNullElse(definition.getItemtypes(), Collections.<ItemType>emptySet())) {
+            final Map<Boolean, List<IndexType>> indexes = Objects.requireNonNullElse(type.getIndexes(), List.<IndexType>of()).stream()
+                    .collect(Collectors.partitioningBy(index -> index.getKeys() != null && index.getKeys().stream().anyMatch(key -> foreignKeys.contains(type.getCode() + "." + key.getAttribute()))));
+            if (!indexes.get(true).isEmpty()) {
+                final ItemType onRelations = new ItemType();
+                onRelations.setCode(type.getCode());
+                onRelations.setIndexes(indexes.get(true));
+                later.add(onRelations);
+                type.setIndexes(indexes.get(false));
+            }
+        }
+        return later;
+    }
+
+    @Override
+    public void removeUnusedRelations(final Path installed, final Path next) {
+        try {
+            easyRelationsService.removeUnused(getDefinitionIfExists(installed), getDefinitionIfExists(next));
+        } catch (final IOException exception) {
+            throw new EasySystemException("Error occurred while removing relations.", exception);
         }
     }
 
@@ -84,14 +135,23 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
     @Override
     public void refreshAttributes(final Path easyTypesJSONPath) {
+        // A type of this extension can be a new sub type of one that has a relation from another extension
+        easyRelationAccessRegistry.refresh();
         try {
             final EasyTypeDefinition definition = getDefinitionIfExists(easyTypesJSONPath);
-            if (definition != null && definition.getItemtypes() != null) {
-                definition.getItemtypes().forEach(type -> easyTypesRegistry.refreshAttributes(type.getCode()));
+            if (definition != null) {
+                getTypesWithAttributes(definition).forEach(easyTypesRegistry::refreshAttributes);
             }
         } catch (final IOException exception) {
             LOG.warn("Can't read '{}'. Models of its types may keep their old attributes on this node until a restart.", easyTypesJSONPath, exception);
         }
+    }
+
+    private static Set<String> getTypesWithAttributes(final EasyTypeDefinition definition) {
+        final Stream<String> itemTypes = Objects.requireNonNullElse(definition.getItemtypes(), Collections.<ItemType>emptySet()).stream().map(ItemType::getCode);
+        final Stream<String> ends = Objects.requireNonNullElse(definition.getRelations(), Collections.<Relation>emptySet()).stream()
+                .flatMap(relation -> Stream.of(relation.getSourceElement(), relation.getTargetElement())).filter(Objects::nonNull).map(ElementType::getType);
+        return Stream.concat(itemTypes, ends).filter(Objects::nonNull).collect(Collectors.toCollection(LinkedHashSet::new));
     }
 
     private EasyTypeDefinition getDefinitionIfExists(final Path easyTypesJSONPath) throws IOException {
@@ -151,7 +211,15 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
         this.easyTypesRegistry = easyTypesRegistry;
     }
 
-    public void setEasyRelationsService(EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService) {
+    public void setEasyRelationsService(EasyRelationService easyRelationsService) {
         this.easyRelationsService = easyRelationsService;
+    }
+
+    public void setEasyRelationAccessRegistry(final EasyRelationAccessRegistry easyRelationAccessRegistry) {
+        this.easyRelationAccessRegistry = easyRelationAccessRegistry;
+    }
+
+    public void setEasyIndexService(final EasyIndexService easyIndexService) {
+        this.easyIndexService = easyIndexService;
     }
 }

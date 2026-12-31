@@ -68,7 +68,7 @@ The complete structure of `easytypes.json` is organized into five primary sectio
 
 ### Type codes
 
-Every new item type with its own table and every relation needs a type code, the `typecode` of its `deployment`. Choose it with care, because it can't be changed later:
+Every new item type with its own table and every many-to-many relation needs a type code, the `typecode` of its `deployment`. Choose it with care, because it can't be changed later:
 
 - It must be from **10001 to 32767**. SAP reserves all codes up to 10000.
 - SAP also reserves some higher codes, for example 26000 to 26006. They are in the file `core/unittest/reservedTypecodes.txt` of the platform extension `core`.
