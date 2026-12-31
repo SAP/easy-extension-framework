@@ -99,6 +99,12 @@ Users who are not in `admingroup` can use the Easy tab with the groups `hac_cons
 An update of a Git repository takes the state of the branch as it is, also after a force push. Before, both histories were merged, which could leave conflicts in the files.
 The branch and the URL of a repository can also be changed, and changed back to a branch that was used before.
 
+### Widgets and perspectives for the Backoffice
+An easy extension can bring its own widgets, actions, editors, perspectives and beans for the Backoffice, without a build or a restart. An uninstallation takes them away again. Before, only configurations and labels were possible. See [Easy Backoffice](building-blocks/easy-backoffice.md#adding-widgets-actions-and-editors).
+
+### Labels without a Backoffice configuration
+The labels of an extension are loaded without a file `*-backoffice-config.xml` too, and they are gone after an uninstallation.
+
 ### Several extensions for the same Backoffice page
 Several easy extensions can configure the same page of the Backoffice. Their entries are merged. See [Several extensions for the same page](building-blocks/easy-backoffice.md#several-extensions-for-the-same-page).
 

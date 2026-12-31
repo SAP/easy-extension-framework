@@ -46,7 +46,7 @@ Easy Extension Framework is composed of the following modules. Each module can b
 
     ---
 
-    Apply Backoffice Cockpit configuration changes at runtime. Add or override cockpit configuration for new and existing types, and update Backoffice labels dynamically.
+    Apply Backoffice Cockpit configuration changes at runtime. Add or override cockpit configuration for new and existing types, update labels, and add your own widgets and perspectives.
 
     [:octicons-arrow-right-24: Easy Backoffice](building-blocks/easy-backoffice.md)
 

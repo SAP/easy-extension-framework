@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.easybackoffice.components.BackofficeComponentsRegistry;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
 import com.sap.cx.boosters.easy.easybackoffice.extension.task.utils.BackofficeEasyExtensionTaskUtil;
@@ -59,6 +60,9 @@ class EasyExtensionBackofficeConfigUninstallTaskProcessorUnitTest {
     @Mock
     private EasyExtensionService easyExtensionService;
 
+    @Mock
+    private BackofficeComponentsRegistry backofficeComponentsRegistry;
+
     @BeforeEach
     void setUp() {
         processor = new EasyExtensionBackofficeConfigUninstallTaskProcessor();
@@ -66,6 +70,7 @@ class EasyExtensionBackofficeConfigUninstallTaskProcessorUnitTest {
         processor.setEventService(eventService);
         processor.setEasyLogger(easyLogger);
         processor.setEasyExtensionService(easyExtensionService);
+        processor.setBackofficeComponentsRegistry(backofficeComponentsRegistry);
     }
 
     // -----------------------------------------------------------------------
@@ -119,6 +124,8 @@ class EasyExtensionBackofficeConfigUninstallTaskProcessorUnitTest {
         assertNotNull(publishedEvent, "A RESET event must be published");
         assertEquals(BackofficeConfigurationEventType.RESET, publishedEvent.getEventType(),
                 "Published event type must be RESET");
+        assertEquals("myExt", publishedEvent.getEasyExtensionId(), "The labels of this extension are removed");
+        verify(backofficeComponentsRegistry).uninstall("myExt");
     }
 
     @Test

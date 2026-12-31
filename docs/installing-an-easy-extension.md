@@ -104,7 +104,7 @@ Records the installation outcome in the extension model: copies the available re
 
 ### 10. Update Backoffice Configuration
 
-Merges the extension's Backoffice widget and configuration XML contributions into the running Backoffice context. This makes any Backoffice customisations defined by the extension immediately active without requiring a Backoffice restart.
+First installs the widgets, perspectives and beans that the extension has for the Backoffice, then merges its Backoffice configuration and loads its labels. The running Backoffice is not restarted. If a widget has an error, the task fails before anything of the Backoffice is changed. See [Easy Backoffice](building-blocks/easy-backoffice.md).
 
 ## Prerequisites
 

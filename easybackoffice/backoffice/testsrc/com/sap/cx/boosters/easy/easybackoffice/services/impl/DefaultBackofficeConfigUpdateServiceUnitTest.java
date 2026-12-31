@@ -4,6 +4,9 @@
 
 package com.sap.cx.boosters.easy.easybackoffice.services.impl;
 
+import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEventListener;
+import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
+import com.hybris.backoffice.events.ExternalEventCallback;
 import com.hybris.cockpitng.core.config.CockpitConfigurationException;
 import com.hybris.cockpitng.core.config.impl.DefaultCockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.jaxb.Config;
@@ -26,6 +29,7 @@ import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
 import java.io.StringWriter;
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -129,6 +133,29 @@ class DefaultBackofficeConfigUpdateServiceUnitTest {
     // -----------------------------------------------------------------------
     // updateConfiguration
     // -----------------------------------------------------------------------
+
+    @Test
+    @DisplayName("a closed Backoffice does not get updates any more")
+    void testDestroyUnregistersTheSameCallback() {
+        final List<Object> callbacks = new ArrayList<>();
+        backofficeConfigUpdateService.setBackofficeConfigurationUpdateEventListener(new BackofficeConfigurationUpdateEventListener() {
+            @Override
+            public void registerCallback(final ExternalEventCallback<BackofficeConfigurationUpdateEvent> callback) {
+                callbacks.add(callback);
+            }
+
+            @Override
+            public void unregisterCallback(final ExternalEventCallback<BackofficeConfigurationUpdateEvent> callback) {
+                callbacks.remove(callback);
+            }
+        });
+        backofficeConfigUpdateService.afterPropertiesSet();
+        assertEquals(1, callbacks.size());
+
+        backofficeConfigUpdateService.destroy();
+
+        assertTrue(callbacks.isEmpty());
+    }
 
     @Test
     @DisplayName("updateConfiguration(xml) should return true for valid Config XML")
