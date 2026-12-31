@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
@@ -29,6 +30,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import jakarta.validation.ValidationException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,6 +77,8 @@ public class DefaultEasyInstaller implements EasyInstaller {
     private EasyRepositoryOperationPlanner easyRepositoryOperationPlanner;
 
     private EasyExtensionContentChecker easyExtensionContentChecker;
+
+    private EasyExtensionPrerequisitesChecker easyExtensionPrerequisitesChecker;
 
     @Override
     public String updateRepository(final String code) {
@@ -220,8 +225,18 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public void checkContent(final String repositoryCode, final String extensionId) {
-        easyExtensionContentChecker.check(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId));
+    public void checkInstallation(final String repositoryCode, final String extensionId) {
+        final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        final List<String> problems = new ArrayList<>(easyExtensionPrerequisitesChecker.findSystemProblems(extension));
+        problems.addAll(easyExtensionPrerequisitesChecker.findMissingExtensions(extension));
+        try {
+            easyExtensionContentChecker.check(extension);
+        } catch (final ValidationException exception) {
+            problems.add(exception.getMessage());
+        }
+        if (!problems.isEmpty()) {
+            throw new ValidationException(String.join(" ", problems));
+        }
     }
 
     /**
@@ -317,6 +332,10 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     public void setEasyRepositoryOperationPlanner(final EasyRepositoryOperationPlanner easyRepositoryOperationPlanner) {
         this.easyRepositoryOperationPlanner = easyRepositoryOperationPlanner;
+    }
+
+    public void setEasyExtensionPrerequisitesChecker(final EasyExtensionPrerequisitesChecker easyExtensionPrerequisitesChecker) {
+        this.easyExtensionPrerequisitesChecker = easyExtensionPrerequisitesChecker;
     }
 
     public void setEasyExtensionContentChecker(final EasyExtensionContentChecker easyExtensionContentChecker) {

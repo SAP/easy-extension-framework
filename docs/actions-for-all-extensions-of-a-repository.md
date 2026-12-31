@@ -57,10 +57,10 @@ The framework checks these points before it changes anything. If one of them fai
 - The actions are allowed for the repository.
 - No other event for the repository or one of its extensions is running.
 - No extensions require each other.
-- For an installation: everything that the extensions require is installed or part of this installation, all configurations are valid, and the files of all extensions pass the same checks as for a single installation, for example of the relations and type codes in `easytypes.json`.
+- For an installation: the `easyVersion` of all extensions is supported, the required extensions of SAP Commerce are deployed, everything that the extensions require is installed or part of this installation, all configurations are valid, and the files of all extensions pass the same checks as for a single installation, for example of the relations and type codes in `easytypes.json`.
 - For an uninstallation: no installed extension of another repository requires one of them. The extensions of a system repository can't be uninstalled while the locking of system items is enabled.
 
-All other checks of an extension, for example of its `easyVersion`, are made when its turn comes.
+All other checks of an extension are made when its turn comes.
 
 ## If an Extension Fails
 
