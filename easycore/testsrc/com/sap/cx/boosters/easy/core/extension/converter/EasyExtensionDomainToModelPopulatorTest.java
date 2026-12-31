@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
 import de.hybris.platform.servicelayer.media.MediaService;
 import de.hybris.platform.servicelayer.model.ModelService;
 import org.junit.jupiter.api.Test;
@@ -19,10 +20,13 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -46,6 +50,59 @@ class EasyExtensionDomainToModelPopulatorTest {
         verify(model).setRequiredForStartup(required);
     }
 
+    @ParameterizedTest(name = "installOnInit {1} in a repository of {0} becomes {2}")
+    @CsvSource({
+            "com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel, true, true",
+            "com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel, false, false",
+            "com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel, true, false",
+            "com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel, true, false"})
+    void installOnInitIsOnlyForSystemRepositories(final Class<? extends EasyRepositoryModel> type, final boolean flag, final boolean expected) {
+        final EasyExtension source = new EasyExtension();
+        source.setId("refunds");
+        source.setRepoCode("repository");
+        source.setInstallOnInit(flag);
+        final EasyExtensionModel model = mock(EasyExtensionModel.class);
+        final EasyRepositoryModel repository = mock(type);
+        when(model.getRepository()).thenReturn(repository);
+        when(model.getIcon()).thenReturn(mock(CatalogUnawareMediaModel.class));
+        when(model.getHash()).thenReturn(new EnumMap<>(ExtensionVersionType.class));
+        final EasyExtensionDomainToModelPopulator populator = new EasyExtensionDomainToModelPopulator();
+        populator.setEasyCoreHelper(mock(EasyCoreHelper.class));
+
+        populator.populate(source, model);
+
+        verify(model).setInstallOnInit(expected);
+    }
+
+    @Test
+    void iconThatExistsIsUsedAgain(@TempDir final Path directory) throws Exception {
+        Files.write(directory.resolve("thumbnail.png"), new byte[]{1});
+        final EasyExtension source = new EasyExtension();
+        source.setId("refunds");
+        source.setRepoCode("repository");
+        final EasyExtensionModel model = mock(EasyExtensionModel.class);
+        when(model.getRepository()).thenReturn(mock(EasyRepositoryModel.class));
+        when(model.getHash()).thenReturn(new EnumMap<>(ExtensionVersionType.class));
+        final EasyCoreHelper helper = mock(EasyCoreHelper.class);
+        when(helper.getRepositoryDirectory(model)).thenReturn(directory.toString());
+        final CatalogUnawareMediaModel icon = mock(CatalogUnawareMediaModel.class);
+        final GenericDao<CatalogUnawareMediaModel> icons = mock(GenericDao.class);
+        when(icons.find(Map.of("code", "repository_refunds_icon"))).thenReturn(List.of(icon));
+        final ModelService modelService = mock(ModelService.class);
+        final MediaService mediaService = mock(MediaService.class);
+        final EasyExtensionDomainToModelPopulator populator = new EasyExtensionDomainToModelPopulator();
+        populator.setEasyCoreHelper(helper);
+        populator.setEasyIconGenericDao(icons);
+        populator.setModelService(modelService);
+        populator.setMediaService(mediaService);
+
+        populator.populate(source, model);
+
+        verify(modelService, never()).create(CatalogUnawareMediaModel.class);
+        verify(mediaService).setStreamForMedia(eq(icon), any(), eq("thumbnail.png"), eq("image/png"));
+        verify(model).setIcon(icon);
+    }
+
     @Test
     void iconIsStoredWithoutTheFolderForImages(@TempDir final Path directory) throws Exception {
         Files.write(directory.resolve("thumbnail.png"), new byte[]{1});
@@ -64,11 +121,13 @@ class EasyExtensionDomainToModelPopulatorTest {
         when(mediaService.getFolder("images")).thenThrow(new UnknownIdentifierException("no folder"));
         final EasyExtensionDomainToModelPopulator populator = new EasyExtensionDomainToModelPopulator();
         populator.setEasyCoreHelper(helper);
+        populator.setEasyIconGenericDao(mock(GenericDao.class));
         populator.setModelService(modelService);
         populator.setMediaService(mediaService);
 
         populator.populate(source, model);
 
+        verify(icon).setCode("repository_refunds_icon");
         verify(mediaService).setStreamForMedia(eq(icon), any(), eq("thumbnail.png"), eq("image/png"));
         verify(model).setIcon(icon);
     }
