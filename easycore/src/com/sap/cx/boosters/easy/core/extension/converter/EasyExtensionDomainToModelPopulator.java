@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
@@ -29,6 +30,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -47,6 +49,8 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
      * The instance of {@link GenericDao} for {@link EasyRepositoryModel}
      */
     private GenericDao<EasyRepositoryModel> repositoryGenericDao;
+
+    private GenericDao<CatalogUnawareMediaModel> easyIconGenericDao;
 
     private EasyCoreHelper easyCoreHelper;
 
@@ -75,7 +79,6 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         prototype.setGroovyMainPath(Objects.requireNonNullElse(source.getGroovyMainPath(), DEFAULT_GROOVY_MAIN_SRC));
         prototype.setGroovyTestPath(Objects.requireNonNullElse(source.getGroovyTestPath(), DEFAULT_GROOVY_TEST_SRC));
         prototype.setOrphaned(false);
-        prototype.setInstallOnInit(source.isInstallOnInit());
         prototype.setRequiredForStartup(source.isRequiredForStartup());
         prototype.setTags(source.getTags());
         prototype.setAuthors(source.getAuthors());
@@ -84,6 +87,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         if (null == prototype.getRepository()) {
             prototype.setRepository(repositoryGenericDao.find(Map.of(EasyRepositoryModel.CODE, source.getRepoCode())).getFirst());
         }
+        setInstallOnInit(source, prototype);
         setIcon(source, prototype);
         setRequires(source, prototype);
         setVersion(source, prototype);
@@ -92,6 +96,18 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         setConfigurationSchema(source, prototype);
         setInstallConfiguration(source, prototype);
         setHash(prototype);
+    }
+
+    /**
+     * Only extensions of a system repository are installed on initialization. The same extension can also be in another
+     * repository, for example in a local clone for development. There the flag must not stop the update.
+     */
+    private void setInstallOnInit(final EasyExtension source, final EasyExtensionModel prototype) {
+        final boolean systemRepository = prototype.getRepository() instanceof EasySystemGitRepositoryModel;
+        if (source.isInstallOnInit() && !systemRepository) {
+            LOG.info("Ignoring installOnInit of extension '{}': repository '{}' is not a system repository", source.getId(), source.getRepoCode());
+        }
+        prototype.setInstallOnInit(source.isInstallOnInit() && systemRepository);
     }
 
     private void setIcon(final EasyExtension source, final EasyExtensionModel prototype) {
@@ -109,8 +125,7 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
         if (thumbnail == null) {
             return;
         }
-        final CatalogUnawareMediaModel media = modelService.create(CatalogUnawareMediaModel.class);
-        media.setCode("%s_icon".formatted(source.getId()));
+        final CatalogUnawareMediaModel media = getOrCreateIcon("%s_%s_icon".formatted(source.getRepoCode(), source.getId()));
         if (URI.create(thumbnail).isAbsolute()) {
             media.setURL(thumbnail);
             modelService.save(media);
@@ -134,6 +149,19 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
             }
         }
         prototype.setIcon(media);
+    }
+
+    /**
+     * The icon is saved before its extension. If the update then fails, or the extension is removed later, the icon stays.
+     */
+    private CatalogUnawareMediaModel getOrCreateIcon(final String code) {
+        final List<CatalogUnawareMediaModel> icons = easyIconGenericDao.find(Map.of(CatalogUnawareMediaModel.CODE, code));
+        if (!icons.isEmpty()) {
+            return icons.getFirst();
+        }
+        final CatalogUnawareMediaModel icon = modelService.create(CatalogUnawareMediaModel.class);
+        icon.setCode(code);
+        return icon;
     }
 
     private void setHash(final EasyExtensionModel prototype) {
@@ -227,6 +255,10 @@ public class EasyExtensionDomainToModelPopulator implements Populator<EasyExtens
 
     public void setRepositoryGenericDao(final GenericDao<EasyRepositoryModel> repositoryGenericDao) {
         this.repositoryGenericDao = repositoryGenericDao;
+    }
+
+    public void setEasyIconGenericDao(final GenericDao<CatalogUnawareMediaModel> easyIconGenericDao) {
+        this.easyIconGenericDao = easyIconGenericDao;
     }
 
     public void setModelService(final ModelService modelService) {
