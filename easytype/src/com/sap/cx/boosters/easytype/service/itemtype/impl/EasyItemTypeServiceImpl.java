@@ -225,6 +225,7 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
                 setModifiers(attribute, descriptor);
                 modelService.save(descriptor);
             }
+            updateHandler(itemTypeCode, attribute, descriptor);
 
         } catch (UnknownIdentifierException exception) {
             LOG.debug("No existing attribute with qualifier '{}' for item composedTypeCode '{}' found, creating new...", qualifier, itemTypeCode);
@@ -255,6 +256,21 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
 
         }
 
+    }
+
+    /**
+     * A new version of an extension can use another bean as the handler. With the old one, no item of the type could be
+     * created after the next restart.
+     */
+    private void updateHandler(final String itemTypeCode, final AttributeType attribute, final AttributeDescriptorModel descriptor) {
+        final String oldHandler = descriptor.getAttributeHandler();
+        final String handler = attribute.getPersistence() == null ? null : attribute.getPersistence().getAttributeHandler();
+        if (StringUtils.isAnyEmpty(oldHandler, handler) || oldHandler.equals(handler) || !EasytypeConstants.EXTENSIONNAME.equals(descriptor.getExtensionName())) {
+            return;
+        }
+        descriptor.setAttributeHandler(handler);
+        modelService.save(descriptor);
+        LOG.info("The dynamic attribute '{}.{}' has the handler '{}' now, it was '{}'.", itemTypeCode, attribute.getQualifier(), handler, oldHandler);
     }
 
     private boolean hasChanged(ModifiersType modifiers, AttributeModifierDTO existingModifiers) {

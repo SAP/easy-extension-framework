@@ -15,6 +15,8 @@ import com.sap.cx.boosters.easytype.persistence.data.AbstractEasyType;
 import com.sap.cx.boosters.easytype.persistence.data.EasyTypeDefinition;
 import com.sap.cx.boosters.easytype.relations.data.Relation;
 import com.sap.cx.boosters.easytype.service.EasyTypeService;
+import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
+import com.sap.cx.boosters.easytype.service.itemtype.EasyDynamicAttributeService;
 import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import de.hybris.platform.core.model.enumeration.EnumerationMetaTypeModel;
 import de.hybris.platform.core.model.type.*;
@@ -22,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Objects;
@@ -50,6 +53,10 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
     private EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService;
 
+    private EasyDynamicAttributeService easyDynamicAttributeService;
+
+    private EasyTypesRegistry easyTypesRegistry;
+
 
     @Override
     public void createOrUpdateEasyTypes(Path easyTypesJSONPath) {
@@ -64,6 +71,31 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
         } catch (IOException e) {
             throw new EasySystemException("Error occurred while processing easy types.", e);
         }
+    }
+
+    @Override
+    public void removeUnusedDynamicAttributes(final Path installed, final Path next) {
+        try {
+            easyDynamicAttributeService.removeUnused(getDefinitionIfExists(installed), getDefinitionIfExists(next));
+        } catch (final IOException exception) {
+            throw new EasySystemException("Error occurred while removing dynamic attributes.", exception);
+        }
+    }
+
+    @Override
+    public void refreshAttributes(final Path easyTypesJSONPath) {
+        try {
+            final EasyTypeDefinition definition = getDefinitionIfExists(easyTypesJSONPath);
+            if (definition != null && definition.getItemtypes() != null) {
+                definition.getItemtypes().forEach(type -> easyTypesRegistry.refreshAttributes(type.getCode()));
+            }
+        } catch (final IOException exception) {
+            LOG.warn("Can't read '{}'. Models of its types may keep their old attributes on this node until a restart.", easyTypesJSONPath, exception);
+        }
+    }
+
+    private EasyTypeDefinition getDefinitionIfExists(final Path easyTypesJSONPath) throws IOException {
+        return easyTypesJSONPath != null && Files.exists(easyTypesJSONPath) ? getDefinition(easyTypesJSONPath) : null;
     }
 
     /**
@@ -109,6 +141,14 @@ public class EasyTypeSystemServiceImpl implements EasyTypeSystemService {
 
     public void setEasyMapTypeService(EasyTypeService<MapType, MapTypeModel> easyMapTypeService) {
         this.easyMapTypeService = easyMapTypeService;
+    }
+
+    public void setEasyDynamicAttributeService(final EasyDynamicAttributeService easyDynamicAttributeService) {
+        this.easyDynamicAttributeService = easyDynamicAttributeService;
+    }
+
+    public void setEasyTypesRegistry(final EasyTypesRegistry easyTypesRegistry) {
+        this.easyTypesRegistry = easyTypesRegistry;
     }
 
     public void setEasyRelationsService(EasyTypeService<Relation, RelationMetaTypeModel> easyRelationsService) {

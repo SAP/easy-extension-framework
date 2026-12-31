@@ -5,10 +5,14 @@ package com.sap.cx.boosters.easytype.registry.impl;
 
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.ItemModel;
+import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
+import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import de.hybris.platform.servicelayer.internal.converter.ConverterRegistry;
 import de.hybris.platform.servicelayer.internal.converter.ModelConverter;
 import de.hybris.platform.servicelayer.internal.converter.impl.DefaultModelConverterRegistry;
+import de.hybris.platform.servicelayer.internal.converter.impl.ItemModelConverter;
+import de.hybris.platform.servicelayer.type.TypeService;
 import groovy.lang.GroovyClassLoader;
 import org.apache.commons.configuration2.BaseConfiguration;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,6 +67,39 @@ class DefaultEasyTypesRegistryTest {
         final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> registry.registerEasyType(ENUMERATION));
 
         assertTrue(exception.getMessage().contains("easytype.RefundReason.modelClass"));
+    }
+
+    @Test
+    void modelsOfATypeAndItsSubTypesReadTheirAttributesAgain() {
+        final ComposedTypeModel cart = type("Cart");
+        final ComposedTypeModel order = type("AbstractOrder");
+        final ComposedTypeModel withoutConverter = type("WithoutConverter");
+        when(order.getAllSubTypes()).thenReturn(List.of(cart, withoutConverter));
+        final TypeService typeService = mock(TypeService.class);
+        when(typeService.getComposedTypeForCode("AbstractOrder")).thenReturn(order);
+        when(typeService.getComposedTypeForCode("Unknown")).thenThrow(new UnknownIdentifierException("Unknown"));
+        registry.setTypeService(typeService);
+        final ItemModelConverter orderConverter = converter("AbstractOrder");
+        final ItemModelConverter cartConverter = converter("Cart");
+
+        registry.refreshAttributes("AbstractOrder");
+        registry.refreshAttributes("Unknown");
+
+        verify(orderConverter).typeSystemChanged();
+        verify(cartConverter).typeSystemChanged();
+    }
+
+    private static ComposedTypeModel type(final String code) {
+        final ComposedTypeModel type = mock(ComposedTypeModel.class);
+        when(type.getCode()).thenReturn(code);
+        return type;
+    }
+
+    private ItemModelConverter converter(final String type) {
+        final ItemModelConverter converter = mock(ItemModelConverter.class);
+        when(converterRegistry.hasModelConverterForSourceType(type)).thenReturn(true);
+        when(converterRegistry.getModelConverterBySourceType(type)).thenReturn(converter);
+        return converter;
     }
 
     @Test

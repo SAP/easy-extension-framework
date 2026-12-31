@@ -13,8 +13,9 @@ An uninstallation executes the following tasks in sequence. Tasks that change pe
 | 1 | Synchronize with Blob Storage | ✔ | ✔ | — |
 | 2 | Uninstall Backoffice Configuration | ✔ | ✔ | ✔ |
 | 3 | ImpEx Import | ✔ | — | ✔ |
-| 4 | Unload Properties | ✔ | ✔ | ✔ |
-| 5 | Version Update | ✔ | — | ✔ |
+| 4 | Easy Type | ✔ | ✔ | ✔ |
+| 5 | Unload Properties | ✔ | ✔ | ✔ |
+| 6 | Version Update | ✔ | — | ✔ |
 
 ```mermaid
 %%{init: {'themeVariables': {'fontSize': '18px'}, 'flowchart': {'nodeSpacing': 55, 'rankSpacing': 75}}}%%
@@ -24,7 +25,8 @@ flowchart TD
 	SYNC_GW -- No --> BACKOFFICE[Uninstall Backoffice<br/>Configuration<br/>All nodes]
 	SYNC --> BACKOFFICE
 	BACKOFFICE --> IMPEX[ImpEx Import<br/>Master + Local only]
-	IMPEX --> PROPS[Unload Properties<br/>All nodes]
+	IMPEX --> TYPES[Easy Type<br/>All nodes]
+	TYPES --> PROPS[Unload Properties<br/>All nodes]
 	PROPS --> VERSION[Version Update<br/>Master + Local only]
 	VERSION --> END(( ))
 
@@ -33,6 +35,7 @@ flowchart TD
 	style SYNC_GW fill:#fff,stroke:#000,font-size:18px
 	style SYNC fill:#ddeeff,stroke:#336699,font-size:18px
 	style IMPEX fill:#ddeeff,stroke:#336699,font-size:18px
+	style TYPES fill:#ddeeff,stroke:#336699,font-size:18px
 	style PROPS fill:#ddeeff,stroke:#336699,font-size:18px
 	style VERSION fill:#ddeeff,stroke:#336699,font-size:18px
 	style BACKOFFICE fill:#ddeeff,stroke:#336699,font-size:18px
@@ -53,11 +56,15 @@ Removes the widgets, perspectives, beans and labels of the extension from the Ba
 
 Imports the scripts from the extension's uninstall ImpEx directory. The scripts can reverse the data setup performed during installation. This task runs only on the master node and local repositories to prevent duplicate data changes in a clustered environment. If the uninstall directory does not exist, the task completes without error.
 
-### 4. Unload Properties
+### 4. Easy Type
+
+Removes the dynamic attributes that the extension has added to a type. Their attribute handlers are beans of the extension. Without the handler, SAP Commerce can neither create nor load an item of the type, for example a cart. Types and persistent attributes stay, because they can have data.
+
+### 5. Unload Properties
 
 Reads the extension's `easy.properties` file and restores each property from the framework's properties history. The value from before the first installation is back, also after updates of the extension. A property that did not exist before is removed, and a property that somebody else changed after the installation keeps its value. If the file does not exist, the task is skipped.
 
-### 5. Version Update
+### 6. Version Update
 
 Marks the extension as no longer installed by setting its installed status to `false` and saving the extension model. This task runs only on the master node and local repositories.
 
