@@ -20,7 +20,12 @@
         <property name="eventService" ref="eventService"/>
         <property name="backofficeEasyExtensionTaskUtil" ref="backofficeEasyExtensionTaskUtil"/>
         <property name="backofficeComponentsRegistry" ref="backofficeComponentsRegistry"/>
+        <property name="backofficeConfigurationFiles" ref="backofficeConfigurationFiles"/>
     </bean>
+
+    <!-- The configurations of easy extensions, to add them again after a reset of the Backoffice -->
+    <bean id="backofficeConfigurationFiles"
+          class="com.sap.cx.boosters.easy.easybackoffice.components.BackofficeConfigurationFiles"/>
 
     <!-- The installed widgets, actions and editors of easy extensions. The context of the Backoffice connects to it -->
     <alias name="defaultBackofficeComponentsRegistry" alias="backofficeComponentsRegistry"/>
