@@ -1,10 +1,10 @@
 /**
  * Custom Vitest reporter that displays a summary table
  */
-import type { Reporter, TestModule } from 'vitest/node';
+import type { Reporter, TestModule, TestRunEndReason } from 'vitest/node';
 
 export default class SummaryReporter implements Reporter {
-  onTestRunEnd(testModules: ReadonlyArray<TestModule>) {
+  onTestRunEnd(testModules: ReadonlyArray<TestModule>, _unhandledErrors: ReadonlyArray<unknown>, reason: TestRunEndReason) {
     if (!testModules || testModules.length === 0) {
       return;
     }
@@ -24,9 +24,9 @@ export default class SummaryReporter implements Reporter {
         const state = testCase.result()?.state;
         if (state === 'skipped' || state === 'pending') {
           skipped++;
-        } else if (state === 'pass') {
+        } else if (state === 'passed') {
           passed++;
-        } else if (state === 'fail') {
+        } else if (state === 'failed') {
           failed++;
         }
       }
@@ -89,6 +89,9 @@ export default class SummaryReporter implements Reporter {
     // Print status
     if (totalFailed > 0) {
       console.log(`\n  ❌ Tests failed: ${totalFailed}/${totalTests}`);
+    } else if (reason !== 'passed') {
+      // For example a file that can't be loaded: none of its tests is counted
+      console.log(`\n  ❌ Test run ${reason}, see the errors above`);
     } else if (totalSkipped > 0) {
       console.log(`\n  ✅ All tests passed (${totalSkipped} skipped)`);
     } else {
