@@ -17,4 +17,14 @@ public interface EasyExtensionTaskProcessor {
      * @param task the easy extension task
      */
     void process(EasyExtensionTaskModel task);
+
+    /**
+     * Called if the installation has failed at this task or at a later one, for the last task first. Takes back what would
+     * harm the shop without the rest of the extension. The version that was installed before stays installed.
+     *
+     * @param task the task that this processor has processed
+     */
+    default void undo(final EasyExtensionTaskModel task) {
+        // Most tasks leave nothing that does harm
+    }
 }

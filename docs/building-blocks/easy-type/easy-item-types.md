@@ -677,4 +677,5 @@ While using the easy item types in the development of an easy extension the dire
 ## Limitations with Easy Item Types
 While the Easy item types can be defined at runtime, following points must be of the consideration while creating the Easy item types:
 
-- Cleanup of the Easy types is not supported as part of uninstall process for an easy extension.
+- Cleanup of the Easy types is not supported as part of uninstall process for an easy extension. Only its dynamic attributes are removed, because their attribute handlers are gone with the extension.
+- An update removes the dynamic attributes that the new version does not have any more, and uses the new attribute handler if it has changed. Persistent attributes stay.

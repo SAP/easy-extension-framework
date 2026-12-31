@@ -4,6 +4,7 @@
 
 package com.sap.cx.boosters.easytype.extension.tasks.processors.impl;
 
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.extension.task.exception.EasyExtensionTaskProcessingException;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -11,10 +12,12 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easytype.service.types.EasyTypeSystemService;
 import de.hybris.platform.regioncache.region.CacheRegion;
+import org.apache.commons.lang3.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
@@ -43,6 +46,14 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
         // src/main/groovy -> src/main/resources
         final var easyTypesJSONPath = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EASY_TYPE_JSON_FILENAME);
 
+        if (getEventType(task) == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
+            removeDynamicAttributes(task, easyTypesJSONPath, null);
+            return;
+        }
+        if (getEventType(task) == EasyEventTypeEnum.INSTALL_EXTENSION && BooleanUtils.isTrue(extension.getInstalled())) {
+            removeDynamicAttributes(task, getInstalledTypes(task), easyTypesJSONPath);
+        }
+
         if (Files.exists(easyTypesJSONPath)) {
 
             try {
@@ -60,9 +71,7 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
                 // The task must fail, it is logged there
                 throw new EasyExtensionTaskProcessingException(exception.getMessage(), exception);
             } finally {
-                typesystemCacheRegion.clearCache();
-                // Items in the cache do not have a new attribute, and reading it from them fails. Each node has its own cache.
-                cacheRegions.forEach(CacheRegion::clearCache);
+                forgetOldAttributes(easyTypesJSONPath);
             }
 
         } else {
@@ -72,6 +81,53 @@ public class EasyExtensionEasyTypeTaskProcessor extends AbstractEasyExtensionTas
 
         LOG.info("Executed easy type update task for easy extension '{}' and repository '{}'", extension.getId(), repository.getCode());
 
+    }
+
+    /**
+     * The types are created before the beans. If the beans then fail, the handlers of new dynamic attributes do not exist.
+     */
+    @Override
+    public void undo(final EasyExtensionTaskModel task) {
+        final EasyExtensionModel extension = getExtension(task);
+        // Another node can have finished the installation, then this version is the installed one
+        getModelService().refresh(extension);
+        final Path failed = Paths.get(getExtensionDirectory(task), getGroovyResourcePath(task), EASY_TYPE_JSON_FILENAME);
+        final Path installed = BooleanUtils.isTrue(extension.getInstalled()) ? getInstalledTypes(task) : null;
+        removeDynamicAttributes(task, failed, installed);
+        if (installed != null && Files.exists(installed)) {
+            try {
+                easyTypeSystemService.createOrUpdateEasyTypes(installed);
+            } finally {
+                forgetOldAttributes(installed);
+            }
+        }
+    }
+
+    private Path getInstalledTypes(final EasyExtensionTaskModel task) {
+        return Paths.get(getEasyHelper().getInstallationDirectory(getExtension(task)), getGroovyResourcePath(task), EASY_TYPE_JSON_FILENAME);
+    }
+
+    /**
+     * The handler of a dynamic attribute is a bean of the extension. It does not exist any more after the next restart, and
+     * then no item of the type could be created, for example no cart.
+     */
+    private void removeDynamicAttributes(final EasyExtensionTaskModel task, final Path installed, final Path next) {
+        if (!Files.exists(installed)) {
+            return;
+        }
+        getEasyLogger().logMessage(task.getLocalEvent(), task.getType(), String.format("Removing the dynamic attributes that easy extension '%s' does not use any more ...", getExtension(task).getId()));
+        try {
+            easyTypeSystemService.removeUnusedDynamicAttributes(installed, next);
+        } finally {
+            forgetOldAttributes(installed);
+        }
+    }
+
+    private void forgetOldAttributes(final Path easyTypesJSONPath) {
+        typesystemCacheRegion.clearCache();
+        // Items in the cache do not have a new attribute, and reading it from them fails. Each node has its own cache.
+        cacheRegions.forEach(CacheRegion::clearCache);
+        easyTypeSystemService.refreshAttributes(easyTypesJSONPath);
     }
 
     /**
