@@ -4,6 +4,14 @@
 
 package com.sap.cx.boosters.easy.easybackoffice.services.impl;
 
+import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.easybackoffice.components.BackofficeConfigurationFiles;
+import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
+import de.hybris.platform.servicelayer.internal.dao.GenericDao;
+import org.junit.jupiter.api.io.TempDir;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEventListener;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.hybris.backoffice.events.ExternalEventCallback;
@@ -233,6 +241,42 @@ class DefaultBackofficeConfigUpdateServiceUnitTest {
             backofficeConfigUpdateService.updateConfiguration("1. extension", FILE, searchBy("Title", "new"));
 
             assertEquals(List.of("new"), fields(loaded));
+        }
+
+        @Test
+        @DisplayName("a reset gets the entries of all installed extensions again, also if one of the files can't be read")
+        void addsInstalledAfterReset(@TempDir final Path directory) throws IOException {
+            final BackofficeConfigurationFiles files = new BackofficeConfigurationFiles();
+            files.put("first", List.of(Files.writeString(directory.resolve("first.xml"), searchBy("Title", "one"))));
+            files.put("broken", List.of(Files.writeString(directory.resolve("broken.xml"), "<config"), directory.resolve("missing.xml")));
+            files.put("second", List.of(Files.writeString(directory.resolve("second.xml"), searchBy("Title", "two"))));
+            backofficeConfigUpdateService.setBackofficeConfigurationFiles(files);
+
+            backofficeConfigUpdateService.addInstalledConfigurations();
+
+            assertEquals(List.of("one", "two"), fields());
+        }
+
+        @Test
+        @DisplayName("a start of the node adds lost entries, and keeps those that are there")
+        void restoresOnlyLostEntries(@TempDir final Path directory) throws IOException, CockpitConfigurationException {
+            final Path file = Files.writeString(directory.resolve(FILE), searchBy("Title", "of the file"));
+            final BackofficeConfigurationUpdateEvent event = new BackofficeConfigurationUpdateEvent();
+            event.setEventType(BackofficeConfigurationEventType.RESTORE);
+            event.setEasyExtensionId("first");
+            event.setEasyLocalEventId("event");
+            event.setConfigurationPath(file.toString());
+            @SuppressWarnings("unchecked") final GenericDao<EasyLocalEventModel> dao = mock(GenericDao.class);
+            when(dao.find(anyMap())).thenReturn(List.of(mock(EasyLocalEventModel.class)));
+            backofficeConfigUpdateService.setEasyLocalEventGenericDao(dao);
+            backofficeConfigUpdateService.updateConfiguration("other", FILE, searchBy("Title", "other"));
+
+            backofficeConfigUpdateService.listenEvent(event);
+            assertEquals(List.of("other", "of the file"), fields());
+
+            backofficeConfigUpdateService.updateConfiguration("first", FILE, searchBy("Title", "changed by hand"));
+            backofficeConfigUpdateService.listenEvent(event);
+            assertEquals(List.of("other", "changed by hand"), fields());
         }
 
         private List<String> fields() {

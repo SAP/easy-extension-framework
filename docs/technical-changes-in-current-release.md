@@ -102,6 +102,9 @@ The branch and the URL of a repository can also be changed, and changed back to 
 ### Widgets and perspectives for the Backoffice
 An easy extension can bring its own widgets, actions, editors, perspectives and beans for the Backoffice, without a build or a restart. An uninstallation takes them away again. Before, only configurations and labels were possible. See [Easy Backoffice](building-blocks/easy-backoffice.md#adding-widgets-actions-and-editors).
 
+### Configurations stay after a reset of the Backoffice
+A reset of the Backoffice configuration took away the configurations of all easy extensions until they were installed or reloaded again. Now they are added again in the same step. If they are missing at the start of a node, they are added then. See [Easy Backoffice](building-blocks/easy-backoffice.md#when-the-backoffice-is-reset).
+
 ### Labels without a Backoffice configuration
 The labels of an extension are loaded without a file `*-backoffice-config.xml` too, and they are gone after an uninstallation.
 
