@@ -22,6 +22,8 @@ export interface Extension {
   progressPercentage?: string;
   thumbnail?: string;
   installed?: boolean;
+  /** Not installed, or another version or commit is available */
+  installationNeeded?: boolean;
   orphaned?: boolean;
   localRepo?: boolean;
   system?: boolean;

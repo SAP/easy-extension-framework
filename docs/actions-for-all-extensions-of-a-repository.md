@@ -33,7 +33,10 @@ After an update to a version of the framework that has these actions, run a syst
 
 1. Open **Easy > Repositories** and select the repository.
 2. Update the repository, so that its latest extensions are known.
-3. Click **Install all**, **Reload all** or **Uninstall all**.
+3. Click **Install all**, **Reload all** or **Uninstall all**. The page only offers what has something to do:
+    - Before the first update of the repository there are no buttons, because its extensions are not known yet.
+    - **Install all** is available if an extension is not installed, or if another version or commit of it is available.
+    - **Reload all** and **Uninstall all** are available if at least one extension is installed.
 4. A dialog lists the extensions in the order in which they are processed. Check the list and confirm.
 
 For **Install all**, each extension has a checkbox, and all are selected. Clear the checkbox of an extension to leave it out, for example if it requires an extension of another repository that is not installed. After each change, the server checks the selection again. Each problem is shown at the extension that has it, for example that it requires one that you have left out. **Install all** is only possible when no problem is left.

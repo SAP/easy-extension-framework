@@ -250,6 +250,10 @@
             <description>Indicates if the extension should be installed on system initialization.</description>
             <annotations>@JsonProperty(value="installOnInit")</annotations>
         </property>
+        <property name="installationNeeded" type="boolean" equals="true">
+            <description>Indicates if the extension is not installed, or if another version or commit of it is available.</description>
+            <annotations>@JsonProperty(value="installationNeeded")</annotations>
+        </property>
     </bean>
 
     <bean class="com.sap.cx.boosters.easy.core.event.log.EasyLocalEventLogData">

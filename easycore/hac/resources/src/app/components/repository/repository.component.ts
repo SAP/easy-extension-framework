@@ -65,6 +65,11 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   operationEvent: any = null;
   operationRunning = false;
 
+  /** False until the repository is updated for the first time */
+  extensionsKnown = false;
+  /** The actions for all extensions that would do something */
+  availableOperations: Record<string, boolean> = {};
+
   readonly valueStateByStatus = VALUE_STATE_BY_STATUS;
   readonly operations = [
     { eventType: InstallerEventType.INSTALL_REPOSITORY, icon: 'download', design: 'Default' },
@@ -104,6 +109,13 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.extensionStore.globalEventRunning$.subscribe(running => {
         this.busy = running;
+        this.cdr.markForCheck();
+      })
+    );
+
+    this.subscriptions.add(
+      this.extensionStore.extensions$.subscribe(extensions => {
+        this.updateOperations(extensions.filter((ext) => ext.repoCode === this.repoCode));
         this.cdr.markForCheck();
       })
     );
@@ -252,6 +264,16 @@ export class RepositoryComponent implements OnInit, OnDestroy {
       default:
         return Promise.reject({ message: 'Unknown event type' });
     }
+  }
+
+  private updateOperations(extensions: Extension[]): void {
+    const installed = extensions.some((ext) => ext.installed);
+    this.extensionsKnown = extensions.length > 0;
+    this.availableOperations = {
+      [InstallerEventType.INSTALL_REPOSITORY]: extensions.some((ext) => ext.installationNeeded),
+      [InstallerEventType.RELOAD_REPOSITORY]: installed,
+      [InstallerEventType.UNINSTALL_REPOSITORY]: installed,
+    };
   }
 
   private handleRefreshExtension(e: Event): void {

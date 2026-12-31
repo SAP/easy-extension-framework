@@ -13,6 +13,7 @@ import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperations;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
@@ -60,7 +61,8 @@ public class EasyExtensionModelToDomainPopulator implements Populator<EasyExtens
                 .getBoolean(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED, true);
         prototype.withSystem(system).withSystemLocked(system && lockingEnabled)
                 .withInstallOnInit(BooleanUtils.isTrue(source.getInstallOnInit()))
-                .withRequiredForStartup(BooleanUtils.isTrue(source.getRequiredForStartup()));
+                .withRequiredForStartup(BooleanUtils.isTrue(source.getRequiredForStartup()))
+                .withInstallationNeeded(EasyRepositoryOperations.isInstallationNeeded(source));
         final Map<String, String> revision = new HashMap<>();
         if (system) {
             final String release = ((EasySystemGitRepositoryModel) source.getRepository()).getRelease();

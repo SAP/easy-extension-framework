@@ -25,10 +25,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -73,7 +75,7 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
         final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
         doReturn("testExtension").when(model).getId();
         doReturn("Test Extension").when(model).getName();
-        doReturn(Map.of(ExtensionVersionType.AVAILABLE, "4dg89hd", ExtensionVersionType.INSTALLED, "353kj6")).when(model).getRevision();
+        lenient().doReturn(Map.of(ExtensionVersionType.AVAILABLE, "4dg89hd", ExtensionVersionType.INSTALLED, "353kj6")).when(model).getRevision();
         doReturn(Map.of(ExtensionVersionType.AVAILABLE, "0.0.1",   ExtensionVersionType.INSTALLED, "0.0.1")).when(model).getVersion();
         doReturn(Map.of(ExtensionVersionType.INSTALLED, "0.1",     ExtensionVersionType.AVAILABLE, "0.2")).when(model).getEasyVersion();
         doReturn("Test Extension Description").when(model).getDescription();
@@ -217,5 +219,23 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
         easyExtensionModelToDomainPopulator.populate(model, extension);
 
         assertTrue(extension.isRequiredForStartup());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"false,,2,false,true", "true,1,2,false,true", "true,2,2,false,false", "true,1,2,true,false", "false,,2,true,false"})
+    void installationNeeded_isPopulated(final boolean installed, final String installedRevision, final String availableRevision, final boolean orphaned, final boolean expected) {
+        final Map<ExtensionVersionType, String> revision = new HashMap<>();
+        revision.put(ExtensionVersionType.AVAILABLE, availableRevision);
+        if (null != installedRevision) {
+            revision.put(ExtensionVersionType.INSTALLED, installedRevision);
+        }
+        doReturn(revision).when(model).getRevision();
+        doReturn(installed).when(model).getInstalled();
+        doReturn(orphaned).when(model).getOrphaned();
+        final EasyExtension extension = new EasyExtension();
+
+        easyExtensionModelToDomainPopulator.populate(model, extension);
+
+        assertEquals(expected, extension.isInstallationNeeded());
     }
 }
