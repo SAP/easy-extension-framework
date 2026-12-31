@@ -25,12 +25,16 @@ import { Observable, BehaviorSubject, combineLatest, Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ExtensionStoreService } from '../../stores';
 import { Extension } from '../../models';
-import { EasyExtensionService, EasyInstallerService, InstallerEventType, RunningEventPollerService } from '../../services';
+import { EasyEventService, EasyExtensionService, EasyInstallerService, InstallerEventType, RunningEventPollerService } from '../../services';
 import { getCSRFHeaders, getContextPath, handleApiError, notifyResponse, createLogger } from '../../utils';
 import { AppEvent } from '../../constants';
 import { ExtensionListComponent } from '../extension-list/extension-list.component';
 import { ExtensionGridComponent } from '../extension-grid/extension-grid.component';
+import { RepositoryOperationDialogComponent } from '../repository-operation-dialog/repository-operation-dialog.component';
+import { VALUE_STATE_BY_STATUS } from '../../ui';
 import { TranslatePipe } from '../../i18n';
+
+const OPERATION_POLL_INTERVAL_MS = 3_000;
 
 /**
  * Per-repository extension list component. Registered as the <repo-ext> custom element.
@@ -38,7 +42,7 @@ import { TranslatePipe } from '../../i18n';
 @Component({
   selector: 'app-repository',
   standalone: true,
-  imports: [ExtensionListComponent, ExtensionGridComponent, AsyncPipe, TranslatePipe],
+  imports: [ExtensionListComponent, ExtensionGridComponent, RepositoryOperationDialogComponent, AsyncPipe, TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './repository.component.html',
@@ -49,20 +53,36 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   @Input() repoValidated = true;
   @Input() repoUpdateBusy = false;
   @Input() repoSystem = false;
+  @Input() repoBulkOperations = false;
+  @Input() repoRunningEventId = '';
 
   @Output() readonly update = new EventEmitter<void>();
   busy = false;
   viewMode: 'table' | 'grid' = 'grid';
   filteredExtensions$!: Observable<Extension[]>;
 
+  /** The last action for all extensions, while and after it is running */
+  operationEvent: any = null;
+  operationRunning = false;
+
+  readonly valueStateByStatus = VALUE_STATE_BY_STATUS;
+  readonly operations = [
+    { eventType: InstallerEventType.INSTALL_REPOSITORY, icon: 'download', design: 'Default' },
+    { eventType: InstallerEventType.RELOAD_REPOSITORY, icon: 'synchronize', design: 'Default' },
+    { eventType: InstallerEventType.UNINSTALL_REPOSITORY, icon: 'delete', design: 'Negative' },
+  ];
+
   private readonly filterSubject = new BehaviorSubject<string>('');
   private readonly easyExtensionService = inject(EasyExtensionService);
   private readonly easyInstallerService = inject(EasyInstallerService);
+  private readonly easyEventService = inject(EasyEventService);
   private readonly extensionStore = inject(ExtensionStoreService);
   private readonly poller = inject(RunningEventPollerService);
   private readonly cdr = inject(ChangeDetectorRef);
   private logger = createLogger('Repository');
   private readonly subscriptions = new Subscription();
+  private operationTimer: ReturnType<typeof setTimeout> | undefined;
+  private destroyed = false;
   private readonly refreshHandler = this.handleRefreshExtension.bind(this);
 
   ngOnInit(): void {
@@ -89,10 +109,15 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     );
 
     this.getExtensions();
+    if (this.repoRunningEventId) {
+      this.followOperation(this.repoRunningEventId);
+    }
     document.addEventListener(AppEvent.EXTENSION_REFRESH, this.refreshHandler);
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    clearTimeout(this.operationTimer);
     this.subscriptions.unsubscribe();
     document.removeEventListener(AppEvent.EXTENSION_REFRESH, this.refreshHandler);
   }
@@ -141,6 +166,48 @@ export class RepositoryComponent implements OnInit, OnDestroy {
       this.poller.stopPolling();
       await this.getExtensions();
       this.busy = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  /** Installs, reloads or uninstalls all extensions of the repository. */
+  async processRepository(eventType: string): Promise<void> {
+    this.operationRunning = true;
+    this.operationEvent = null;
+    this.cdr.detectChanges();
+    try {
+      const response: any = await this.easyInstallerService.processRepository(eventType, this.repoCode, getContextPath(), getCSRFHeaders());
+      notifyResponse(response);
+      await this.followOperation(response.eventId);
+    } catch (error: any) {
+      this.operationRunning = false;
+      handleApiError(error, `RepoExt ${this.repoCode}`, 'Failed to perform action');
+      this.cdr.detectChanges();
+    }
+  }
+
+  openOperationDetails(): void {
+    document.dispatchEvent(new CustomEvent(AppEvent.EVENT_DETAILS_OPEN, { detail: { eventId: this.operationEvent.eventId } }));
+  }
+
+  /** Shows the state of the event and of the extensions until the event has ended. */
+  private async followOperation(eventId: string): Promise<void> {
+    this.operationRunning = true;
+    let running = true;
+    try {
+      this.operationEvent = await this.easyEventService.getEvent(eventId, getContextPath(), getCSRFHeaders());
+      running = this.operationEvent.status === 'RUNNING';
+    } catch (error: any) {
+      // The server can be busy, the next try shows the state
+      this.logger.debug(`Failed to read event '${eventId}'`, error);
+    }
+    if (this.destroyed) return;
+    await this.getExtensions();
+    if (this.destroyed) return;
+    if (running) {
+      this.operationTimer = setTimeout(() => this.followOperation(eventId), OPERATION_POLL_INTERVAL_MS);
+    } else {
+      this.operationRunning = false;
       this.cdr.detectChanges();
     }
   }

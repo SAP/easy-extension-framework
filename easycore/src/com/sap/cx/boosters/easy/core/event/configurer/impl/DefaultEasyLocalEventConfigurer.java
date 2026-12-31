@@ -4,6 +4,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.configurer.EasyLocalEventConfigurer;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperations;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +37,8 @@ public class DefaultEasyLocalEventConfigurer implements EasyLocalEventConfigurer
             this.configureForReInstallation(localEvent);
         } else if (localEvent.getGlobalEvent().getType() == EasyEventTypeEnum.UNINSTALL_EXTENSION) {
             this.configureForUnInstallation(localEvent);
+        } else if (EasyRepositoryOperations.isRepositoryOperation(localEvent.getGlobalEvent().getType())) {
+            LOG.debug("The local event '{}' for all extensions of a repository needs no configuration.", localEvent.getCode());
         } else {
             throw new UnsupportedOperationException("Unknown type of event");
         }

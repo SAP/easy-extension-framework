@@ -4,6 +4,10 @@
   -->
 <items xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="items.xsd">
 
+    <collectiontypes>
+        <collectiontype code="EasyExtensionIdList" elementtype="java.lang.String" type="list"/>
+    </collectiontypes>
+
     <enumtypes>
         <enumtype code="EasyEventTypeEnum">
             <description>Type of an easy event</description>
@@ -11,6 +15,9 @@
             <value code="INSTALL_EXTENSION"/>
             <value code="REINSTALL_EXTENSION"/>
             <value code="UNINSTALL_EXTENSION"/>
+            <value code="INSTALL_REPOSITORY"/>
+            <value code="REINSTALL_REPOSITORY"/>
+            <value code="UNINSTALL_REPOSITORY"/>
         </enumtype>
         <enumtype code="EasyEventStatusType">
             <value code="CREATED"/>
@@ -40,6 +47,7 @@
             <value code="VERSIONUPDATE"/>
             <value code="UNLOADPROPERTIES"/>
             <value code="RELOADDEPENDENTS"/>
+            <value code="PROCESSEXTENSIONS"/>
         </enumtype>
     </enumtypes>
 
@@ -78,6 +86,14 @@
                 <modifiers partof="true"/>
             </sourceElement>
             <targetElement type="EasyExtension" qualifier="extension" cardinality="one"/>
+        </relation>
+
+        <relation code="EasyExtensionEvent2RepositoryEventRel" localized="false">
+            <description>many-to-one relation between the events of the extensions and the event of the repository that has started them</description>
+            <sourceElement type="EasyEvent" qualifier="extensionEvents" cardinality="many">
+                <modifiers write="false"/>
+            </sourceElement>
+            <targetElement type="EasyEvent" qualifier="repositoryEvent" cardinality="one"/>
         </relation>
 
         <relation code="EasyLocalEvent2EasyEventRel" localized="false">
@@ -134,6 +150,11 @@
                     <description>Checksum hash of the pulled repository</description>
                     <persistence type="dynamic" attributeHandler="easyRepositoryChecksumHashAttributeHandler"/>
                     <modifiers search="false" write="false"/>
+                </attribute>
+                <attribute type="java.lang.Boolean" qualifier="bulkOperationsEnabled">
+                    <description>Indicates if all extensions of the repository can be installed, reloaded or uninstalled with one action</description>
+                    <persistence type="property"/>
+                    <defaultvalue>Boolean.FALSE</defaultvalue>
                 </attribute>
             </attributes>
             <indexes>
@@ -418,6 +439,10 @@
                     <persistence type="property"/>
                     <modifiers optional="false" initial="true" write="false"/>
                     <defaultvalue>1</defaultvalue>
+                </attribute>
+                <attribute qualifier="plannedExtensions" type="EasyExtensionIdList">
+                    <description>The ids of the extensions that an event for all extensions of a repository processes, in this order</description>
+                    <persistence type="property"/>
                 </attribute>
             </attributes>
             <indexes>

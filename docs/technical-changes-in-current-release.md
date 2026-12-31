@@ -21,6 +21,9 @@ Extensions are loaded in dependency order. The framework performs a topological 
 ### Reload of Dependent Extensions
 After an installation or a reload of an extension, the framework also reloads the installed extensions that require it, on every node. Before, they still used the old classes and could fail. See [Reload of Dependent Extensions](reloading-an-easy-extension.md#reload-of-dependent-extensions). An existing system needs a system update.
 
+### Actions for All Extensions of a Repository
+All extensions of a repository can be installed, reloaded or uninstalled with one action, in the order of their dependencies. This is switched off until you allow it for a repository in Backoffice. See [Actions for All Extensions of a Repository](actions-for-all-extensions-of-a-repository.md). An existing system needs a system update.
+
 ### Lists and Maps in EasyBeans.groovy
 A property of a bean that is a list or a map is set. Before, it was lost without a message. See [Lists and maps as properties](building-blocks/easy-core/easy-groovy-dsl.md#lists-and-maps-as-properties).
 

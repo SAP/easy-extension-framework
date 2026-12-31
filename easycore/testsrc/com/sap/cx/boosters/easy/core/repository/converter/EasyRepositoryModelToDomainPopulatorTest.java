@@ -6,6 +6,10 @@ package com.sap.cx.boosters.easy.core.repository.converter;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.populator.EasyRepositoryModelToDomainPopulator;
@@ -17,6 +21,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -27,6 +32,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 import static org.mockito.MockitoAnnotations.openMocks;
 
 /**
@@ -41,6 +47,9 @@ class EasyRepositoryModelToDomainPopulatorTest {
 
     @Mock
     private Converter<EasyExtensionModel, EasyExtension> extensionModelToEntityConverter;
+
+    @Mock
+    private EasyEventService easyEventService;
 
     @Mock
     private EasyRepositoryModel model;
@@ -101,5 +110,29 @@ class EasyRepositoryModelToDomainPopulatorTest {
         } else {
             assertFalse(repository.getExtensions().isEmpty(), "Extensions must not be empty for: " + description);
         }
+    }
+
+    /** The page only shows the actions if they are allowed, and follows a running one. */
+    @ParameterizedTest(name = "allowed {0}, latest event {1} {2}: allowed {3}, followed event {4}")
+    @CsvSource(value = {
+            "null, INSTALL_REPOSITORY, RUNNING, false, null",
+            "false, INSTALL_REPOSITORY, RUNNING, false, null",
+            "true, INSTALL_REPOSITORY, RUNNING, true, event",
+            "true, INSTALL_REPOSITORY, SUCCESS, true, null",
+            "true, UPDATE_REPOSITORY, RUNNING, true, null"}, nullValues = "null")
+    void populateActionsForAllExtensions(final Boolean allowed, final EasyEventTypeEnum type, final EasyEventStatusType status,
+                                         final boolean expectedAllowed, final String expectedEvent) {
+        final EasyEventModel event = mock(EasyEventModel.class);
+        doReturn("event").when(event).getCode();
+        doReturn(type).when(event).getType();
+        doReturn(status).when(event).getStatus();
+        doReturn(event).when(easyEventService).getLatestEventForRepository(model);
+        doReturn(allowed).when(model).getBulkOperationsEnabled();
+
+        final EasyRepository repository = EasyRepository.instance();
+        populator.populate(model, repository);
+
+        assertEquals(expectedAllowed, repository.isBulkOperationsEnabled());
+        assertEquals(expectedEvent, repository.getRunningEventId());
     }
 }

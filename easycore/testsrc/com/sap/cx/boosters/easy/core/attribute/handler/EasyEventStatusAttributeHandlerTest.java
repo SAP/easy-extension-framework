@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.MockitoAnnotations;
@@ -158,5 +159,50 @@ class EasyEventStatusAttributeHandlerTest {
         EasyEventModel event = mock(EasyEventModel.class);
         assertThrows(UnsupportedOperationException.class,
                 () -> handler.set(event, EasyEventStatusType.SUCCESS));
+    }
+
+    @ParameterizedTest(name = "type {0}, last sign {1} seconds ago → {2}")
+    @CsvSource({"INSTALL_REPOSITORY, 150, RUNNING", "INSTALL_REPOSITORY, 250, FAILED", "UNINSTALL_REPOSITORY, 250, FAILED", "INSTALL_EXTENSION, 250, RUNNING"})
+    void get_repositoryOperationWithoutActivityHasFailed(final EasyEventTypeEnum type, final long seconds, final EasyEventStatusType expected) {
+        handler.setRepositoryOperationTimeoutSeconds(100);
+        final EasyEventModel event = runningEvent(type, 1000, 1000);
+        // The events of the extensions show that the node is still at work
+        final EasyEventModel extensionEvent = runningEvent(EasyEventTypeEnum.INSTALL_EXTENSION, 900, seconds);
+        given(event.getExtensionEvents()).willReturn(List.of(extensionEvent));
+
+        assertEquals(expected, handler.get(event));
+    }
+
+    @Test
+    void get_extensionOfRepositoryOperationDoesNotWaitForeverForANode() {
+        handler.setNodeStartTimeoutSeconds(60);
+        final EasyEventModel event = mock(EasyEventModel.class);
+        final EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
+        given(event.getType()).willReturn(EasyEventTypeEnum.INSTALL_EXTENSION);
+        given(event.getClusterSizeOnEventCreation()).willReturn(2);
+        given(event.getLocalEvents()).willReturn(List.of(localEvent));
+        given(localEvent.getStatus()).willReturn(EasyEventStatusType.SUCCESS);
+        given(localEvent.getEnd()).willReturn(secondsAgo(61));
+
+        assertEquals(EasyEventStatusType.RUNNING, handler.get(event));
+
+        final EasyEventModel repositoryEvent = mock(EasyEventModel.class);
+        given(event.getRepositoryEvent()).willReturn(repositoryEvent);
+        assertEquals(EasyEventStatusType.WARNING, handler.get(event));
+    }
+
+    private static EasyEventModel runningEvent(final EasyEventTypeEnum type, final long startSecondsAgo, final long activitySecondsAgo) {
+        final EasyEventModel event = mock(EasyEventModel.class);
+        final EasyLocalEventModel localEvent = mock(EasyLocalEventModel.class);
+        given(event.getType()).willReturn(type);
+        given(event.getStart()).willReturn(secondsAgo(startSecondsAgo));
+        given(event.getLocalEvents()).willReturn(List.of(localEvent));
+        given(localEvent.getStatus()).willReturn(EasyEventStatusType.RUNNING);
+        given(localEvent.getModifiedtime()).willReturn(secondsAgo(activitySecondsAgo));
+        return event;
+    }
+
+    private static Date secondsAgo(final long seconds) {
+        return Date.from(Instant.now().minusSeconds(seconds));
     }
 }

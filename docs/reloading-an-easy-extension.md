@@ -108,6 +108,8 @@ The table below summarises how a startup reload differs from a manual reload tri
 
 ## Reloading an Extension from HAC
 
+To reload all extensions of a repository at once, see [Actions for All Extensions of a Repository](actions-for-all-extensions-of-a-repository.md).
+
 You can manually trigger a reload at any time from the SAP Commerce Cloud Administration Console (HAC). Navigate to **Easy > Extensions** and locate the extension you want to reload.
 
 ### List View

@@ -15,6 +15,7 @@ import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationProcessor;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easy.core.spring.beans.ExtensionBeansHandler;
 import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
@@ -246,5 +247,17 @@ class DefaultEasyLocalEventProcessorTest {
 
         assertThrows(EasyCoreException.class, () -> localProcessor.process(localEvent));
     }
-}
 
+    @ParameterizedTest
+    @CsvSource({"INSTALL_REPOSITORY", "REINSTALL_REPOSITORY", "UNINSTALL_REPOSITORY"})
+    void process_allExtensionsOfRepository_isDelegated(EasyEventTypeEnum type) throws EasyCoreException {
+        final EasyRepositoryOperationProcessor operationProcessor = mock(EasyRepositoryOperationProcessor.class);
+        localProcessor.setEasyRepositoryOperationProcessor(operationProcessor);
+        when(globalEvent.getType()).thenReturn(type);
+
+        localProcessor.process(localEvent);
+
+        verify(operationProcessor).process(localEvent);
+        verifyNoInteractions(easyExtensionTaskScheduler, easyRepositoryService, easyExtensionEventValidator, easyRepositoryEventValidator);
+    }
+}
