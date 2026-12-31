@@ -93,7 +93,7 @@ class EasyExtensionEasyTypeTaskProcessorFailureTest {
     }
 
     @Test
-    void processTask_uninstallation_onlyRemovesDynamicAttributes() throws Exception {
+    void processTask_uninstallation_onlyRemovesDynamicAttributesAndRelations() throws Exception {
         final Path types = Files.writeString(directory.resolve("easytypes.json"), "{}");
         eventType = EasyEventTypeEnum.UNINSTALL_EXTENSION;
         final EasyTypeSystemService typeSystemService = mock(EasyTypeSystemService.class);
@@ -102,6 +102,7 @@ class EasyExtensionEasyTypeTaskProcessorFailureTest {
         processor(typeSystemService, typeCache).processTask(mock(EasyExtensionTaskModel.class));
 
         verify(typeSystemService).removeUnusedDynamicAttributes(types, null);
+        verify(typeSystemService).removeUnusedRelations(types, null);
         verify(typeSystemService, never()).createOrUpdateEasyTypes(any());
         // Only one node removes the attribute, but the models of each node must forget it
         final InOrder order = inOrder(typeCache, typeSystemService);
@@ -121,17 +122,19 @@ class EasyExtensionEasyTypeTaskProcessorFailureTest {
         processor(typeSystemService, mock(CacheRegion.class)).processTask(mock(EasyExtensionTaskModel.class));
 
         verify(typeSystemService).removeUnusedDynamicAttributes(installed, directory.resolve("easytypes.json"));
+        verify(typeSystemService).removeUnusedRelations(installed, directory.resolve("easytypes.json"));
         verify(typeSystemService, never()).createOrUpdateEasyTypes(any());
     }
 
     @Test
-    void undo_firstInstallation_removesItsDynamicAttributes() throws Exception {
+    void undo_firstInstallation_removesItsDynamicAttributesAndRelations() throws Exception {
         final Path failed = Files.writeString(directory.resolve("easytypes.json"), "{}");
         final EasyTypeSystemService typeSystemService = mock(EasyTypeSystemService.class);
 
         processor(typeSystemService, mock(CacheRegion.class)).undo(mock(EasyExtensionTaskModel.class));
 
         verify(typeSystemService).removeUnusedDynamicAttributes(failed, null);
+        verify(typeSystemService).removeUnusedRelations(failed, null);
         verify(typeSystemService, never()).createOrUpdateEasyTypes(any());
     }
 
@@ -146,6 +149,7 @@ class EasyExtensionEasyTypeTaskProcessorFailureTest {
         processor(typeSystemService, mock(CacheRegion.class)).undo(mock(EasyExtensionTaskModel.class));
 
         final InOrder order = inOrder(typeSystemService);
+        order.verify(typeSystemService).removeUnusedRelations(failed, installed);
         order.verify(typeSystemService).removeUnusedDynamicAttributes(failed, installed);
         order.verify(typeSystemService).createOrUpdateEasyTypes(installed);
     }

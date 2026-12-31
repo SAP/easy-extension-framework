@@ -17,7 +17,6 @@ import de.hybris.bootstrap.typesystem.dto.AttributeModifierDTO;
 import de.hybris.platform.core.Registry;
 import de.hybris.platform.core.model.type.AttributeDescriptorModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
-import de.hybris.platform.persistence.property.TypeInfoMap;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import javassist.CannotCompileException;
 import javassist.NotFoundException;
@@ -25,20 +24,13 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.ddlutils.model.Column;
-import org.apache.ddlutils.model.Database;
-import org.apache.ddlutils.model.Table;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static com.sap.cx.boosters.easytype.constants.EasytypeConstants.GENERIC_ITEM;
 
@@ -143,52 +135,8 @@ public class EasyItemTypeServiceImpl extends AbstractPersistentEasyTypeService<I
             final List<Column> columns = new ArrayList<>();
             final List<Column> localizedColumns = new ArrayList<>();
             type.getAttributes().forEach(attribute -> this.createAttribute(type.getCode(), attribute, columns, localizedColumns));
-            if (!(columns.isEmpty() && localizedColumns.isEmpty())) {
-                final Database liveSchema = easyPersistenceUtil.getPlatform().readModelFromDatabase(null);
-                getTables(type.getCode()).forEach(tables -> addColumns(tables,
-                        withoutExisting(liveSchema, tables.items(), columns),
-                        withoutExisting(liveSchema, tables.localized(), localizedColumns)));
-            }
+            addMissingColumns(type.getCode(), columns, localizedColumns);
         }
-    }
-
-    /**
-     * The table of the type and those of its sub types. An abstract type such as AbstractOrderEntry has no table itself,
-     * and a sub type can have its own one. The items of all of them have the new attribute.
-     */
-    private Set<ItemTables> getTables(final String typeCode) {
-        final ComposedTypeModel composedType = typeService.getComposedTypeForCode(typeCode);
-        final Stream<String> subTypeCodes = composedType.getAllSubTypes().stream().map(ComposedTypeModel::getCode);
-        return Stream.concat(Stream.of(typeCode), subTypeCodes)
-                .map(this::getPersistenceInfo)
-                .filter(info -> info.getItemTableName() != null)
-                .map(info -> new ItemTables(info.getItemTableName(), info.getTableName(true)))
-                .collect(Collectors.toCollection(LinkedHashSet::new));
-    }
-
-    protected TypeInfoMap getPersistenceInfo(final String typeCode) {
-        return Registry.getPersistenceManager().getPersistenceInfo(typeCode);
-    }
-
-    private static List<Column> withoutExisting(final Database liveSchema, final String tableName, final List<Column> columns) {
-        final Table table = liveSchema.findTable(tableName, false);
-        return columns.stream().filter(column -> table == null || table.findColumn(column.getName(), false) == null).toList();
-    }
-
-    private void addColumns(final ItemTables tables, final List<Column> columns, final List<Column> localizedColumns) {
-        if (columns.isEmpty() && localizedColumns.isEmpty()) {
-            return;
-        }
-        final String alterTableSQL = easySQLGenerator.generateDDLForAttribute(tables.items(), tables.localized(), columns, localizedColumns);
-        LOG.debug("Alter table SQL for adding columns is: {}", alterTableSQL);
-        if (StringUtils.isNotEmpty(alterTableSQL)) {
-            LOG.debug("Adding columns to table '{}'...", tables.items());
-            easyPersistenceUtil.getDBScriptExecutor().executeDDl(new StringReader(alterTableSQL));
-            LOG.debug("Added columns to table '{}'...", tables.items());
-        }
-    }
-
-    private record ItemTables(String items, String localized) {
     }
 
     protected void applyCatalogSettings(ItemType type, ComposedTypeModel itemType) {

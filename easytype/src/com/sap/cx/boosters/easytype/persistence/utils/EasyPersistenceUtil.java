@@ -18,6 +18,7 @@ import org.apache.ddlutils.model.NonUniqueIndex;
 import org.apache.ddlutils.model.Table;
 
 import java.util.List;
+import java.util.Set;
 
 
 /**
@@ -151,6 +152,14 @@ public interface EasyPersistenceUtil {
      * @return the indexes with their columns
      */
     List<Index> readIndexes(String tableName);
+
+    /**
+     * Reads the names of the columns of one table from the database.
+     *
+     * @param tableName the name of the table, upper and lower case do not matter
+     * @return the names in lower case, empty if there is no such table
+     */
+    Set<String> readColumnNames(String tableName);
 
     /**
      * Counts the values that would violate a unique index.

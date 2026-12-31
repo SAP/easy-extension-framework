@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -73,6 +74,28 @@ class EasyTypesContentValidatorTest {
         final String message = assertThrows(ValidationException.class, () -> validator.validate(extension, directory)).getMessage();
 
         assertTrue(message.startsWith("The file 'easytypes.json' of easy extension 'helloworld' can't be read"), message);
+    }
+
+    @Test
+    void wrongRelationStopsTheInstallation() throws IOException {
+        this.write("""
+                {"relations": [
+                  {"code": "Good", "sourceElement": {"qualifier": "a", "type": "A", "cardinality": "one"}, "targetElement": {"qualifier": "b", "type": "B", "cardinality": "many"}},
+                  {"code": "Wrong", "sourceElement": {"qualifier": "a", "type": "A", "cardinality": "one"}, "targetElement": {"qualifier": "b", "type": "B", "cardinality": "one"}}
+                ]}""");
+
+        final String message = assertThrows(ValidationException.class, () -> validator.validate(extension, directory)).getMessage();
+
+        assertTrue(message.contains("'Wrong': one-to-one is not possible"), message);
+        assertFalse(message.contains("'Good'"), message);
+    }
+
+    /** They are not checked before the installation, so that an extension that works today is still accepted. */
+    @Test
+    void manyToManyRelationIsAccepted() throws IOException {
+        this.write("{\"relations\": [{\"code\": \"Old\", \"sourceElement\": {\"cardinality\": \"many\"}, \"targetElement\": {\"cardinality\": \"many\"}}]}");
+
+        assertDoesNotThrow(() -> validator.validate(extension, directory));
     }
 
     @Test
