@@ -3,6 +3,8 @@
  */
 package com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.uninstall;
 
+import com.sap.cx.boosters.easy.easybackoffice.components.BackofficeConfigurationFiles;
+import java.util.Set;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
@@ -63,6 +65,8 @@ class EasyExtensionBackofficeConfigUninstallTaskProcessorUnitTest {
     @Mock
     private BackofficeComponentsRegistry backofficeComponentsRegistry;
 
+    private final BackofficeConfigurationFiles files = new BackofficeConfigurationFiles();
+
     @BeforeEach
     void setUp() {
         processor = new EasyExtensionBackofficeConfigUninstallTaskProcessor();
@@ -71,6 +75,9 @@ class EasyExtensionBackofficeConfigUninstallTaskProcessorUnitTest {
         processor.setEasyLogger(easyLogger);
         processor.setEasyExtensionService(easyExtensionService);
         processor.setBackofficeComponentsRegistry(backofficeComponentsRegistry);
+        processor.setBackofficeConfigurationFiles(files);
+        files.put("myExt", List.of(Path.of("myExt-backoffice-config.xml")));
+        files.put("other", List.of());
     }
 
     // -----------------------------------------------------------------------
@@ -126,6 +133,7 @@ class EasyExtensionBackofficeConfigUninstallTaskProcessorUnitTest {
                 "Published event type must be RESET");
         assertEquals("myExt", publishedEvent.getEasyExtensionId(), "The labels of this extension are removed");
         verify(backofficeComponentsRegistry).uninstall("myExt");
+        assertEquals(Set.of("other"), files.getAll().keySet(), "A reset must not bring back the configuration of this extension");
     }
 
     @Test
