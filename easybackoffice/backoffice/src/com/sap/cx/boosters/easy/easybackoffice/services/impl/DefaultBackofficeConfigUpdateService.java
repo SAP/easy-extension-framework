@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.easybackoffice.services.impl;
 
 import com.hybris.backoffice.events.AbstractBackofficeEventListener;
+import com.hybris.backoffice.events.ExternalEventCallback;
 import com.hybris.cockpitng.core.config.CockpitConfigurationException;
 import com.hybris.cockpitng.core.config.CockpitConfigurationService;
 import com.hybris.cockpitng.core.config.impl.DefaultCockpitConfigurationService;
@@ -22,6 +23,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 
 import jakarta.xml.bind.JAXBContext;
@@ -30,6 +32,8 @@ import jakarta.xml.bind.Unmarshaller;
 import javax.xml.namespace.QName;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamException;
+import org.zkoss.util.resource.Labels;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -44,7 +48,10 @@ import java.util.stream.Stream;
 /**
  * The type Default backoffice config update service.
  */
-public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpdateService, InitializingBean {
+public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpdateService, InitializingBean, DisposableBean {
+
+    /** One object, because each method reference is a new one and could not be removed again */
+    private final ExternalEventCallback<BackofficeConfigurationUpdateEvent> callback = this::listenEvent;
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultBackofficeConfigUpdateService.class);
 
@@ -249,6 +256,7 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                 registerLabelLocator(event);
             } else if (event.getEventType() == BackofficeConfigurationEventType.RESET) {
                 cockpitConfigurationService.resetToDefaults();
+                removeLabelLocators(event.getEasyExtensionId());
             } else if (event.getEventType() == BackofficeConfigurationEventType.LOAD_LABELS) {
                 registerLabelLocator(event);
             } else {
@@ -261,6 +269,8 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     }
 
     private void registerLabelLocator(BackofficeConfigurationUpdateEvent event) throws IOException {
+        // The labels of the last version are in another directory, and the new version can have none
+        removeLabelLocators(event.getEasyExtensionId());
         try (Stream<Path> pathStream = Files.list(Path.of(event.getConfigurationPath()).getParent())) {
             pathStream
                     .filter(Files::isDirectory)
@@ -273,10 +283,18 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
                                 path, p -> new EasyResourcesLabelLocator());
                         labelLocator.setLocation(path.toString());
                         labelLocator.setName(LABELS);
+                        labelLocator.setExtensionId(event.getEasyExtensionId());
+                        labelLocator.setActive(true);
                         labelLocator.init();
                         LOG.debug("Registered label locator for easy extension id '{}'", event.getEasyExtensionId());
                     });
         }
+    }
+
+    /** ZK can only add locators. So a locator without labels stays, and is used again if the extension comes back to this directory. */
+    private void removeLabelLocators(final String extensionId) {
+        easyExtensionResourceLocators.values().stream().filter(locator -> locator.getExtensionId().equals(extensionId)).forEach(locator -> locator.setActive(false));
+        Labels.reset();
     }
 
     /**
@@ -304,7 +322,13 @@ public class DefaultBackofficeConfigUpdateService implements BackofficeConfigUpd
     @Override
     public void afterPropertiesSet() {
         LOG.debug("Registering callback for backoffice configuration update...");
-        this.backofficeConfigurationUpdateEventListener.registerCallback(this::listenEvent);
+        this.backofficeConfigurationUpdateEventListener.registerCallback(callback);
+    }
+
+    /** The listener outlives the context of the Backoffice. An old context must not go on with the updates. */
+    @Override
+    public void destroy() {
+        this.backofficeConfigurationUpdateEventListener.unregisterCallback(callback);
     }
 
 }

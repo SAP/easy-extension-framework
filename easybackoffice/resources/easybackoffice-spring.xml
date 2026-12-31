@@ -19,7 +19,13 @@
     <bean id="abstractEasyExtensionBackofficeConfigTaskProcessor" class="com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.common.AbstractEasyExtensionBackofficeConfigTaskProcessor" abstract="true" parent="abstractEasyExtensionTaskProcessor">
         <property name="eventService" ref="eventService"/>
         <property name="backofficeEasyExtensionTaskUtil" ref="backofficeEasyExtensionTaskUtil"/>
+        <property name="backofficeComponentsRegistry" ref="backofficeComponentsRegistry"/>
     </bean>
+
+    <!-- The installed widgets, actions and editors of easy extensions. The context of the Backoffice connects to it -->
+    <alias name="defaultBackofficeComponentsRegistry" alias="backofficeComponentsRegistry"/>
+    <bean id="defaultBackofficeComponentsRegistry"
+          class="com.sap.cx.boosters.easy.easybackoffice.components.impl.DefaultBackofficeComponentsRegistry"/>
 
     <bean id="easyExtensionBackofficeConfigUpdateTaskProcessor"
           class="com.sap.cx.boosters.easy.easybackoffice.extension.task.processor.impl.install.EasyExtensionBackofficeConfigUpdateTaskProcessor" parent="abstractEasyExtensionBackofficeConfigTaskProcessor"/>

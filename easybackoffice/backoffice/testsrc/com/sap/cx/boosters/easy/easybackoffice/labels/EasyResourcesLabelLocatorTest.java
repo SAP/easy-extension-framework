@@ -218,4 +218,20 @@ class EasyResourcesLabelLocatorTest {
                 Arguments.of("/path2",  "other")     // both different
         );
     }
+
+    @Test
+    @DisplayName("locate() finds nothing after the extension is uninstalled, and the labels again when it is back")
+    void testLocateOnlyWhenActive() throws IOException {
+        Files.writeString(tempDir.resolve("labels.properties"), "key=value");
+        labelLocator.setLocation(tempDir.toString());
+        labelLocator.setName("labels");
+
+        labelLocator.setActive(false);
+        assertNull(labelLocator.locate(null));
+
+        labelLocator.setActive(true);
+        try (InputStream stream = labelLocator.locate(null)) {
+            assertNotNull(stream);
+        }
+    }
 }
