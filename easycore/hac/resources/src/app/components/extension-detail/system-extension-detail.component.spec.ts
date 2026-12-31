@@ -97,11 +97,11 @@ describe('SystemExtensionDetailComponent', () => {
       expect(component.installedVersion).toBe('v2.0.0');
     });
 
-    it('falls back to version@revision when no matching repo in getRepositories', async () => {
+    it('falls back to the release of the extension when no matching repo in getRepositories', async () => {
       repositoryServiceMock.getRepositories.mockResolvedValue([{ code: 'other-repo', release: 'v1.0.0' }]);
-      setExt({ installed: true, version: { installed: '1.0.0' }, revision: { installed: '5' } });
+      setExt({ installed: true, version: { installed: '1.0.0' }, revision: { installed: 'v5.0.0' } });
       await component.loadReleases();
-      expect(component.installedVersion).toBe('1.0.0@5');
+      expect(component.installedVersion).toBe('v5.0.0');
     });
 
     it('handles empty releases array gracefully', async () => {
@@ -113,10 +113,10 @@ describe('SystemExtensionDetailComponent', () => {
   });
 
   describe('installedVersion', () => {
-    it('falls back to version@revision when currentRepoRelease is empty', () => {
-      setExt({ installed: true, version: { installed: '1.0.0' }, revision: { installed: '3' } });
+    it('falls back to the release of the extension when currentRepoRelease is empty', () => {
+      setExt({ installed: true, version: { installed: '1.0.0' }, revision: { installed: 'v3.0.0' } });
       component.currentRepoRelease = '';
-      expect(component.installedVersion).toBe('1.0.0@3');
+      expect(component.installedVersion).toBe('v3.0.0');
     });
 
     it('returns "-" when not installed and no repoRelease', () => {
