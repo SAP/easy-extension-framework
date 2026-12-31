@@ -25,7 +25,10 @@
         <property name="easySQLGenerator" ref="easySQLGenerator"/>
         <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
         <property name="easyTypePersistenceService" ref="easyTypePersistenceService"/>
+        <property name="accumulatedAttributes" ref="easyAccumulatedAttributes"/>
     </bean>
+
+    <bean id="easyAccumulatedAttributes" class="java.util.concurrent.ConcurrentHashMap"/>
 
     <alias name="easyEnumServiceImpl" alias="easyEnumService"/>
     <bean id="easyEnumServiceImpl" class="com.sap.cx.boosters.easytype.service.enumeration.impl.EasyEnumServiceImpl"
@@ -67,7 +70,24 @@
     <alias name="easyRelationServiceImpl" alias="easyRelationService"/>
     <bean id="easyRelationServiceImpl"
           class="com.sap.cx.boosters.easytype.service.relations.impl.EasyRelationServiceImpl"
-          parent="abstractPersistentEasyTypeService"/>
+          parent="abstractPersistentEasyTypeService">
+        <property name="easyOneToManyTypeService" ref="easyOneToManyTypeService"/>
+        <property name="easyRelationAccessRegistry" ref="easyRelationAccessRegistry"/>
+    </bean>
+
+    <alias name="easyOneToManyTypeServiceImpl" alias="easyOneToManyTypeService"/>
+    <bean id="easyOneToManyTypeServiceImpl"
+          class="com.sap.cx.boosters.easytype.service.relations.impl.EasyOneToManyTypeServiceImpl">
+        <property name="typeService" ref="typeService"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+    </bean>
+
+    <alias name="easyRelationAccessRegistryImpl" alias="easyRelationAccessRegistry"/>
+    <bean id="easyRelationAccessRegistryImpl"
+          class="com.sap.cx.boosters.easytype.service.relations.impl.EasyRelationAccessRegistryImpl">
+        <property name="sourceTransformer" ref="sourceTransformer"/>
+    </bean>
 
     <alias name="easyTypeSystemServiceImpl" alias="easyTypeSystemService"/>
     <bean id="easyTypeSystemServiceImpl"
@@ -77,6 +97,8 @@
         <property name="easyItemTypeService" ref="easyItemTypeService"/>
         <property name="easyMapTypeService" ref="easyMapTypeService"/>
         <property name="easyRelationsService" ref="easyRelationService"/>
+        <property name="easyRelationAccessRegistry" ref="easyRelationAccessRegistry"/>
+        <property name="easyIndexService" ref="easyIndexService"/>
         <property name="easyDynamicAttributeService" ref="easyDynamicAttributeService"/>
         <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
     </bean>

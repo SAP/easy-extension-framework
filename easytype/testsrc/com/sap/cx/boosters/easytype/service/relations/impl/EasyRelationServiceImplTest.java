@@ -112,26 +112,17 @@ public class EasyRelationServiceImplTest extends ServicelayerJUnit5BaseTest {
     }
 
     @Test
-    void createOrUpdate_ManyToOne() {
+    void createOrUpdate_UnknownCardinality() {
         relation = new Relation();
-
-        relation.setCode("CustomerBaseSiteRelation");
-        relation.setLocalized(false);
-        var config = new LocalizedConfig();
-        config.setLang("en");
-        config.setValue("Customer Base Site Relation");
-        relation.setName(Set.of(config));
-
+        relation.setCode("CustomerUnknownRelation");
         var sourceElement = new ElementType();
         sourceElement.setQualifier("customers");
         sourceElement.setCardinality("many");
         sourceElement.setType("Customer");
-        sourceElement.setCollectiontype("list");
         relation.setSourceElement(sourceElement);
-
         var targetElement = new ElementType();
         targetElement.setQualifier("defaultBaseSite");
-        targetElement.setCardinality("one");
+        targetElement.setCardinality("2");
         targetElement.setType("BaseSite");
         relation.setTargetElement(targetElement);
         assertThrows(UnsupportedOperationException.class, () -> easyRelationService.createOrUpdate(relation));
