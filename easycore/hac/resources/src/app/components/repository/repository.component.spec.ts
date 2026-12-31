@@ -13,6 +13,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RepositoryComponent } from './repository.component';
 import { EasyEventService, EasyExtensionService, EasyInstallerService, InstallerEventType } from '../../services';
 import { ExtensionStoreService } from '../../stores';
+import { Extension } from '../../models';
 import { createMockExtension, createMockExtensions } from '../../../test-utils';
 
 describe('RepositoryComponent', () => {
@@ -227,16 +228,64 @@ describe('RepositoryComponent', () => {
       expect(buttons()).toHaveLength(0);
     });
 
-    it('are shown if the repository allows them', () => {
+    const show = async (...extensions: Partial<Extension>[]) => {
+      mockExtService.getExtensionsForRepository.mockResolvedValue(
+        extensions.map((extension, i) => createMockExtension({ id: `e${i}`, code: `e${i}`, repoCode: 'test-repo', ...extension }))
+      );
       component.repoBulkOperations = true;
       fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const available = () => buttons().filter((button) => !button.disabled).map((button) => button.textContent.trim());
+    const missing = { installed: false, installationNeeded: true };
+    const current = { installed: true, installationNeeded: false };
+    const outdated = { installed: true, installationNeeded: true };
+
+    it('are not shown before the first update of the repository', async () => {
+      await show();
+      expect(buttons()).toHaveLength(0);
+
+      store.setExtensions([createMockExtension({ repoCode: 'test-repo', ...missing })], 'test-repo');
+      fixture.detectChanges();
+      expect(buttons()).toHaveLength(3);
+    });
+
+    it('do not depend on the extensions of another repository', async () => {
+      store.setExtensions([createMockExtension({ repoCode: 'other', ...outdated })], 'other');
+      await show();
+      expect(buttons()).toHaveLength(0);
+    });
+
+    it('only offer the installation if nothing is installed', async () => {
+      await show(missing, missing);
+      expect(available()).toEqual(['Install all']);
+    });
+
+    it('do not offer the installation if everything is installed and current', async () => {
+      await show(current, current);
+      expect(available()).toEqual(['Reload all', 'Uninstall all']);
+    });
+
+    it.each([['a new version', outdated], ['an extension that is not installed', missing]])('offer everything if there is %s', async (_, extension) => {
+      await show(current, extension);
+      expect(available()).toEqual(['Install all', 'Reload all', 'Uninstall all']);
+    });
+
+    it('stay the same when the list is filtered', async () => {
+      await show(current);
+      component.filterValueChanged({ target: { value: 'no such extension' } } as unknown as Event);
+      fixture.detectChanges();
+      expect(available()).toEqual(['Reload all', 'Uninstall all']);
+    });
+
+    it('are shown if the repository allows them', async () => {
+      await show(outdated);
       expect(buttons().map((button) => button.textContent.trim())).toEqual(['Install all', 'Reload all', 'Uninstall all']);
     });
 
     it('follow the event and the extensions until the event has ended', async () => {
-      component.repoBulkOperations = true;
-      fixture.detectChanges();
-      await fixture.whenStable();
+      await show(outdated);
       vi.useFakeTimers();
       mockEventService.getEvent.mockResolvedValueOnce({ eventId: 'evt-all', type: 'INSTALL_REPOSITORY', status: 'RUNNING', progressPercentage: 50 });
 
@@ -244,6 +293,7 @@ describe('RepositoryComponent', () => {
 
       expect(mockInstallerService.processRepository).toHaveBeenCalledWith('INSTALL_REPOSITORY', 'test-repo', expect.any(String), expect.any(Headers), ['foreign']);
       expect(component.operationRunning).toBe(true);
+      expect(buttons()).toHaveLength(3);
       expect(buttons().every((button) => button.disabled)).toBe(true);
       const reads = mockExtService.getExtensionsForRepository.mock.calls.length;
 

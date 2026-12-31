@@ -44,13 +44,13 @@
       >{{ 'common.update' | translate }}</ui5-button>
     </ui5-busy-indicator>
 
-    @if (repoBulkOperations) {
+    @if (repoBulkOperations && extensionsKnown) {
       @for (operation of operations; track operation.eventType) {
         <ui5-button
           class="repo-ext-operation"
           [icon]="operation.icon"
           [design]="operation.design"
-          [disabled]="busy || operationRunning || repoUpdateBusy"
+          [disabled]="busy || operationRunning || repoUpdateBusy || !availableOperations[operation.eventType]"
           (click)="operationDialog.open(operation.eventType)"
         >{{ 'repoOperation.' + operation.eventType | translate }}</ui5-button>
       }

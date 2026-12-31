@@ -51,7 +51,10 @@ export const handlers = [
     console.debug(`[MSW Handler] Returning ${extensions.length} extensions for repo: ${repoCode}`);
     console.debug('[MSW Handler] First extension:', extensions[0]);
 
-    return HttpResponse.json(extensions);
+    return HttpResponse.json(extensions.map((extension) => ({
+      ...extension,
+      installationNeeded: !extension.orphaned && (!extension.installed || extension.revision?.installed !== extension.revision?.available),
+    })));
   }),
 
   // Plan of an action for all extensions of a repository

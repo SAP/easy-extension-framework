@@ -6,7 +6,6 @@ package com.sap.cx.boosters.easy.core.repository.operation.impl;
 
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
-import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
@@ -23,7 +22,6 @@ import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperatio
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import jakarta.validation.ValidationException;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.BooleanUtils;
 
 import java.util.ArrayList;
@@ -31,8 +29,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -101,12 +97,7 @@ public class DefaultEasyRepositoryOperationPlanner implements EasyRepositoryOper
 
     @Override
     public boolean isInstallationNeeded(final EasyExtensionModel extension) {
-        if (BooleanUtils.isTrue(extension.getOrphaned())) {
-            return false;
-        }
-        final Map<ExtensionVersionType, String> revision = MapUtils.emptyIfNull(extension.getRevision());
-        return !BooleanUtils.isTrue(extension.getInstalled())
-                || !Objects.equals(revision.get(ExtensionVersionType.INSTALLED), revision.get(ExtensionVersionType.AVAILABLE));
+        return EasyRepositoryOperations.isInstallationNeeded(extension);
     }
 
     /**
