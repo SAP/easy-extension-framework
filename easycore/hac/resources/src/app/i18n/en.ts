@@ -45,6 +45,8 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'repoOperation.REINSTALL_REPOSITORY.nothing': 'No extension of this repository is installed.',
   'repoOperation.UNINSTALL_REPOSITORY.nothing': 'No extension of this repository is installed.',
   'repoOperation.notPossible': 'This is not possible now:',
+  'repoOperation.marked': 'This is not possible now, because the marked extensions have problems.',
+  'repoOperation.markedInstall': 'The marked extensions have problems. Correct them, or clear their checkboxes to leave them out.',
   'repoOperation.planError': 'Failed to find out what would be done.',
   'repoOperation.running': 'All extensions are being processed',
   'repoOperation.SUCCESS': 'All extensions have been processed',

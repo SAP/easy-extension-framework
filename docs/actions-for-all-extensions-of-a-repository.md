@@ -36,7 +36,7 @@ After an update to a version of the framework that has these actions, run a syst
 3. Click **Install all**, **Reload all** or **Uninstall all**.
 4. A dialog lists the extensions in the order in which they are processed. Check the list and confirm.
 
-For **Install all**, each extension has a checkbox, and all are selected. Clear the checkbox of an extension to leave it out, for example if it requires an extension of another repository that is not installed. The dialog checks the selection again after each change and names what is missing.
+For **Install all**, each extension has a checkbox, and all are selected. Clear the checkbox of an extension to leave it out, for example if it requires an extension of another repository that is not installed. After each change, the server checks the selection again. Each problem is shown at the extension that has it, for example that it requires one that you have left out. **Install all** is only possible when no problem is left.
 
 The page shows the progress. **View Event Logs** lists the extensions that were processed, each with its status and its own log.
 

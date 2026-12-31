@@ -29,8 +29,8 @@ export interface Repository {
 /** What an action for all extensions of a repository would do */
 export interface RepositoryOperationPlan {
   /** In the order in which they are processed */
-  extensions: { id: string; name?: string; installedVersion?: string; availableVersion?: string }[];
-  /** The reasons why the action is not possible */
+  extensions: { id: string; name?: string; installedVersion?: string; availableVersion?: string; problems?: string[] }[];
+  /** All reasons why the action is not possible, also those of the extensions */
   problems: string[];
 }
 

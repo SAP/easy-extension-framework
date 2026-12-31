@@ -17,6 +17,7 @@ import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyDependencies;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlan;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlanner;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationProblem;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperations;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import jakarta.validation.ValidationException;
@@ -58,7 +59,7 @@ public class DefaultEasyRepositoryOperationPlanner implements EasyRepositoryOper
         try {
             this.assertAllowed(repository);
         } catch (final EasyCoreException exception) {
-            return new EasyRepositoryOperationPlan(List.of(), List.of(exception.getMessage()));
+            return new EasyRepositoryOperationPlan(List.of(), List.of(new EasyRepositoryOperationProblem(null, exception.getMessage())));
         }
 
         final boolean install = type == EasyEventTypeEnum.INSTALL_REPOSITORY;
@@ -69,7 +70,7 @@ public class DefaultEasyRepositoryOperationPlanner implements EasyRepositoryOper
         final List<EasyExtensionModel> installed = easyExtensionService.getInstalledExtensions();
         final List<EasyExtensionModel> extensions = this.sort(selected, installed);
 
-        final List<String> problems = new ArrayList<>(this.findCycles(extensions));
+        final List<EasyRepositoryOperationProblem> problems = new ArrayList<>(this.findCycles(extensions));
         if (install) {
             // Mostly a wrong spelling, and then the extension would be installed
             problems.addAll(this.findUnknownExtensions(repository, excludedExtensions));
@@ -80,7 +81,7 @@ public class DefaultEasyRepositoryOperationPlanner implements EasyRepositoryOper
         if (uninstall) {
             problems.addAll(this.findDependents(repository, extensions, installed));
             if (this.isSystemLocked(repository)) {
-                problems.add(String.format("The extensions of system repository '%s' can't be uninstalled while system item locking is enabled.", repository.getCode()));
+                problems.add(new EasyRepositoryOperationProblem(null, String.format("The extensions of system repository '%s' can't be uninstalled while system item locking is enabled.", repository.getCode())));
             }
         }
         return new EasyRepositoryOperationPlan(uninstall ? extensions.reversed() : extensions, List.copyOf(problems));
@@ -117,64 +118,64 @@ public class DefaultEasyRepositoryOperationPlanner implements EasyRepositoryOper
     /**
      * After the sorting, an extension only comes before one that it requires if they require each other.
      */
-    private List<String> findCycles(final List<EasyExtensionModel> extensions) {
-        final List<String> problems = new ArrayList<>();
+    private List<EasyRepositoryOperationProblem> findCycles(final List<EasyExtensionModel> extensions) {
+        final List<EasyRepositoryOperationProblem> problems = new ArrayList<>();
         for (int i = 0; i < extensions.size(); i++) {
             final EasyExtensionModel extension = extensions.get(i);
             extensions.subList(i, extensions.size()).stream().filter(later -> EasyDependencies.requires(extension, later))
-                    .forEach(later -> problems.add(String.format("Extension '%s' requires '%s', but this one also requires '%s'.", extension.getId(), later.getId(), extension.getId())));
+                    .forEach(later -> problems.add(new EasyRepositoryOperationProblem(extension.getId(), String.format("Extension '%s' requires '%s', but this one also requires '%s'.", extension.getId(), later.getId(), extension.getId()))));
         }
         return problems;
     }
 
-    private List<String> findMissingExtensions(final List<EasyExtensionModel> extensions, final List<EasyExtensionModel> installed) {
+    private List<EasyRepositoryOperationProblem> findMissingExtensions(final List<EasyExtensionModel> extensions, final List<EasyExtensionModel> installed) {
         final Collection<EasyExtensionModel> available = CollectionUtils.union(extensions, installed);
-        final List<String> problems = new ArrayList<>();
+        final List<EasyRepositoryOperationProblem> problems = new ArrayList<>();
         for (final EasyExtensionModel extension : extensions) {
             EasyDependencies.getRequired(extension).stream().sorted().filter(required -> available.stream().noneMatch(other -> EasyDependencies.matches(other, required)))
-                    .forEach(required -> problems.add(String.format("Extension '%s' requires '%s', which is not installed and not part of this installation.", extension.getId(), required)));
+                    .forEach(required -> problems.add(new EasyRepositoryOperationProblem(extension.getId(), String.format("Extension '%s' requires '%s', which is not installed and not part of this installation.", extension.getId(), required))));
         }
         return problems;
     }
 
-    private List<String> findUnknownExtensions(final EasyRepositoryModel repository, final Set<String> excludedExtensions) {
+    private List<EasyRepositoryOperationProblem> findUnknownExtensions(final EasyRepositoryModel repository, final Set<String> excludedExtensions) {
         final Set<String> known = CollectionUtils.emptyIfNull(repository.getExtensions()).stream().map(EasyExtensionModel::getId).collect(Collectors.toSet());
         return excludedExtensions.stream().filter(id -> !known.contains(id)).sorted()
-                .map(id -> String.format("Extension '%s' can't be left out, because repository '%s' does not have it.", id, repository.getCode())).toList();
+                .map(id -> new EasyRepositoryOperationProblem(null, String.format("Extension '%s' can't be left out, because repository '%s' does not have it.", id, repository.getCode()))).toList();
     }
 
     /**
      * Without this, the extensions before the wrong one would already be installed when it is refused.
      */
-    private List<String> findContentProblems(final List<EasyExtensionModel> extensions) {
-        final List<String> problems = new ArrayList<>();
+    private List<EasyRepositoryOperationProblem> findContentProblems(final List<EasyExtensionModel> extensions) {
+        final List<EasyRepositoryOperationProblem> problems = new ArrayList<>();
         for (final EasyExtensionModel extension : extensions) {
             try {
                 easyExtensionContentChecker.check(extension);
             } catch (final ValidationException exception) {
-                problems.add(String.format("Extension '%s': %s", extension.getId(), exception.getMessage()));
+                problems.add(new EasyRepositoryOperationProblem(extension.getId(), String.format("Extension '%s': %s", extension.getId(), exception.getMessage())));
             }
         }
         return problems;
     }
 
-    private List<String> findConfigurationProblems(final List<EasyExtensionModel> extensions) {
-        final List<String> problems = new ArrayList<>();
+    private List<EasyRepositoryOperationProblem> findConfigurationProblems(final List<EasyExtensionModel> extensions) {
+        final List<EasyRepositoryOperationProblem> problems = new ArrayList<>();
         for (final EasyExtensionModel extension : extensions) {
             try {
                 easyEventService.validateConfiguration(extension);
             } catch (final IllegalArgumentException exception) {
-                problems.add(String.format("Extension '%s': %s.", extension.getId(), exception.getMessage()));
+                problems.add(new EasyRepositoryOperationProblem(extension.getId(), String.format("Extension '%s': %s.", extension.getId(), exception.getMessage())));
             }
         }
         return problems;
     }
 
-    private List<String> findDependents(final EasyRepositoryModel repository, final List<EasyExtensionModel> extensions, final List<EasyExtensionModel> installed) {
-        final List<String> problems = new ArrayList<>();
+    private List<EasyRepositoryOperationProblem> findDependents(final EasyRepositoryModel repository, final List<EasyExtensionModel> extensions, final List<EasyExtensionModel> installed) {
+        final List<EasyRepositoryOperationProblem> problems = new ArrayList<>();
         installed.stream().filter(other -> !repository.equals(other.getRepository())).forEach(other ->
                 extensions.stream().filter(extension -> EasyDependencies.requires(other, extension)).forEach(extension ->
-                        problems.add(String.format("Extension '%s' of repository '%s' is installed and requires '%s'.", other.getId(), other.getRepository().getCode(), extension.getId()))));
+                        problems.add(new EasyRepositoryOperationProblem(extension.getId(), String.format("Extension '%s' of repository '%s' is installed and requires '%s'.", other.getId(), other.getRepository().getCode(), extension.getId())))));
         return problems;
     }
 

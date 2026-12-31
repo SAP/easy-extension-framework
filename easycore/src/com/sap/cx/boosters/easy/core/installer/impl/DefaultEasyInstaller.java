@@ -247,7 +247,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     private String processRepository(final EasyRepositoryModel repository, final EasyEventTypeEnum type, final Set<String> excludedExtensions, final boolean async) throws EasyCoreException {
         final EasyRepositoryOperationPlan plan = easyRepositoryOperationPlanner.plan(repository, type, excludedExtensions);
         if (!plan.problems().isEmpty()) {
-            throw new EasyCoreException(String.join(" ", plan.problems()));
+            throw new EasyCoreException(String.join(" ", plan.messages()));
         }
         final EasyEventModel event = easyEventService.createRepositoryOperationEvent(repository, type, plan.extensions().stream().map(EasyExtensionModel::getId).toList());
         if (async || isMasterNodeNeeded()) {

@@ -33,6 +33,8 @@ describe('RepositoryOperationDialogComponent', () => {
 
   const text = () => fixture.nativeElement.textContent as string;
   const rows = () => [...fixture.nativeElement.querySelectorAll('.repo-operation-extensions li')].map((li: any) => li.textContent.replace(/\s+/g, ' ').trim());
+  const problems = () =>
+    [...fixture.nativeElement.querySelectorAll('.repo-operation-extensions li')].map((li: any) => [...li.querySelectorAll('.repo-operation-extension-problem')].map((e: any) => e.textContent));
   const checkboxes = () => [...fixture.nativeElement.querySelectorAll('ui5-checkbox')] as (HTMLElement & { text: string; checked: boolean })[];
   const check = (index: number, checked: boolean) => {
     checkboxes()[index].checked = checked;
@@ -80,6 +82,24 @@ describe('RepositoryOperationDialogComponent', () => {
     expect(text()).not.toContain('foreign');
     confirmButton()!.click();
     expect(confirmed).toHaveBeenCalledWith({ eventType: 'INSTALL_REPOSITORY', excludedExtensions: ['top'] });
+  });
+
+  it('shows a problem at the extension that has it', async () => {
+    const missing = "Extension 'top' requires 'base'";
+    mockRepositoryService.getOperationPlan.mockResolvedValueOnce({ extensions: [{ id: 'base' }, { id: 'top', problems: [] }], problems: [] });
+    await component.open(InstallerEventType.INSTALL_REPOSITORY);
+    expect(problems()).toEqual([[], []]);
+
+    mockRepositoryService.getOperationPlan.mockResolvedValueOnce({ extensions: [{ id: 'top', problems: [missing] }], problems: [missing] });
+    check(0, false);
+    await fixture.whenStable();
+
+    expect(problems()).toEqual([[], [missing]]);
+    expect(checkboxes().map((box: any) => box.valueState)).toEqual(['None', 'Negative']);
+    expect(text()).toContain('The marked extensions have problems.');
+    // Not a second time above the list
+    expect(text().split(missing).length).toBe(2);
+    expect(confirmButton()).toBeNull();
   });
 
   it('can not be confirmed when no extension is selected', async () => {

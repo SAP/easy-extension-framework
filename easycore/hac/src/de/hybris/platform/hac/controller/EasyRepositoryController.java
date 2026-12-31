@@ -14,6 +14,7 @@ import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlan;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlanner;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationProblem;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
@@ -149,12 +150,12 @@ public class EasyRepositoryController {
         final EasyRepositoryOperationPlan plan = easyRepositoryOperationPlanner.plan(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.valueOf(eventType.name()),
                 null == excluded ? Set.of() : excluded);
         final EasyRepositoryOperationPlanData data = new EasyRepositoryOperationPlanData();
-        data.setExtensions(plan.extensions().stream().map(EasyRepositoryController::toExtensionData).toList());
-        data.setProblems(plan.problems());
+        data.setExtensions(plan.extensions().stream().map(extension -> toExtensionData(extension, plan)).toList());
+        data.setProblems(plan.messages());
         return data;
     }
 
-    private static EasyRepositoryOperationExtensionData toExtensionData(final EasyExtensionModel extension) {
+    private static EasyRepositoryOperationExtensionData toExtensionData(final EasyExtensionModel extension, final EasyRepositoryOperationPlan plan) {
         final EasyRepositoryOperationExtensionData data = new EasyRepositoryOperationExtensionData();
         data.setId(extension.getId());
         data.setName(extension.getName());
@@ -162,6 +163,7 @@ public class EasyRepositoryController {
             data.setInstalledVersion(MapUtils.emptyIfNull(extension.getVersion()).get(ExtensionVersionType.INSTALLED));
         }
         data.setAvailableVersion(MapUtils.emptyIfNull(extension.getVersion()).get(ExtensionVersionType.AVAILABLE));
+        data.setProblems(plan.problems().stream().filter(problem -> extension.getId().equals(problem.extensionId())).map(EasyRepositoryOperationProblem::message).toList());
         return data;
     }
 

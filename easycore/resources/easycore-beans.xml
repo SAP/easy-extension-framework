@@ -420,6 +420,9 @@
         <property name="name" type="String"/>
         <property name="installedVersion" type="String"/>
         <property name="availableVersion" type="String"/>
+        <property name="problems" type="java.util.List&lt;String>">
+            <description>The reasons why the action is not possible with this extension. Empty if there is none.</description>
+        </property>
     </bean>
 
     <bean class="com.sap.cx.boosters.easy.core.data.EasyInstallerWizardData">
