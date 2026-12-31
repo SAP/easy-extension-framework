@@ -1,5 +1,7 @@
 package com.sap.cx.boosters.easy.core.event.processor.impl;
 
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.EasyExtensionTaskType;
 import com.sap.cx.boosters.easy.core.event.EasyExtensionEvent;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
@@ -13,6 +15,7 @@ import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperations;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.event.EventService;
+import de.hybris.platform.servicelayer.model.ModelService;
 import org.apache.commons.lang3.BooleanUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +41,8 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
     private EasyLocalEventProcessor easyLocalEventProcessor;
 
     private EasyLogger easyLogger;
+
+    private ModelService modelService;
 
     /**
      * processes an easy event locally or in a cluster (if cluster is enabled)
@@ -126,10 +131,26 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
             LOG.debug("Event '{}' runs on the master node only. The events of its extensions are published one by one.", easyEvent.getCode());
             return;
         }
+        if (this.isFailedInstallation(easyEvent)) {
+            LOG.warn("Event '{}' is not published on the remaining nodes, because the installation has failed on this node.", easyEvent.getCode());
+            return;
+        }
         LOG.info("Publishing event '{}' to process on remaining nodes.", easyEvent.getCode());
         final EasyExtensionEvent easyExtensionEvent = this.createEasyExtensionEvent(easyEvent.getCode(), false);
         eventService.publishEvent(easyExtensionEvent);
         LOG.info("Published event '{}' to process on remaining nodes.", easyEvent.getCode());
+    }
+
+    /**
+     * The other nodes would create the types again that this node has just undone, or load beans of an extension that is not installed.
+     */
+    private boolean isFailedInstallation(final EasyEventModel event) {
+        if (event.getType() != EasyEventTypeEnum.INSTALL_EXTENSION) {
+            return false;
+        }
+        // The event can have been read before its local event was created
+        modelService.refresh(event);
+        return event.getStatus() == EasyEventStatusType.FAILED;
     }
 
     protected EasyExtensionEvent createEasyExtensionEvent(final String eventId, final boolean forLocalProcessing) {
@@ -161,6 +182,10 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
 
     public void setEasyLogger(final EasyLogger easyLogger) {
         this.easyLogger = easyLogger;
+    }
+
+    public void setModelService(final ModelService modelService) {
+        this.modelService = modelService;
     }
 
     public void setEasyEventService(final EasyEventService easyEventService) {

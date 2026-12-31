@@ -720,6 +720,7 @@
         <property name="easyLocalEventService" ref="easyLocalEventService"/>
         <property name="easyLogger" ref="easyLogger"/>
         <property name="easyEventService" ref="easyEventService"/>
+        <property name="modelService" ref="modelService"/>
     </bean>
 
     <alias name="defaultEasyLocalEventProcessor" alias="easyLocalEventProcessor"/>

@@ -21,6 +21,8 @@ An installation executes the following tasks in sequence:
 | 9 | Version Update | ✔ | — | ✔ |
 | 10 | Update Backoffice Configuration | ✔ | ✔ | ✔ |
 
+In a cluster, the other nodes start after the master node is done. If a task fails on the master node, the installation ends there and the other nodes do nothing.
+
 ```mermaid
 %%{init: {'themeVariables': {'fontSize': '18px'}, 'flowchart': {'nodeSpacing': 55, 'rankSpacing': 75}}}%%
 flowchart TD
