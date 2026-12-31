@@ -52,6 +52,14 @@
         <property name="easyPersistenceUtil" ref="easyPersistenceUtil"/>
     </bean>
 
+    <alias name="easyDynamicAttributeServiceImpl" alias="easyDynamicAttributeService"/>
+    <bean id="easyDynamicAttributeServiceImpl"
+          class="com.sap.cx.boosters.easytype.service.itemtype.impl.EasyDynamicAttributeServiceImpl">
+        <property name="typeService" ref="typeService"/>
+        <property name="modelService" ref="modelService"/>
+        <property name="easyTypePersistenceService" ref="easyTypePersistenceService"/>
+    </bean>
+
     <alias name="easyMapTypeServiceImpl" alias="easyMapTypeService"/>
     <bean id="easyMapTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.maps.impl.EasyMapTypeServiceImpl"
           parent="abstractEasyTypeService"/>
@@ -69,6 +77,8 @@
         <property name="easyItemTypeService" ref="easyItemTypeService"/>
         <property name="easyMapTypeService" ref="easyMapTypeService"/>
         <property name="easyRelationsService" ref="easyRelationService"/>
+        <property name="easyDynamicAttributeService" ref="easyDynamicAttributeService"/>
+        <property name="easyTypesRegistry" ref="easyTypesRegistry"/>
     </bean>
 
     <bean depends-on="easyExtensionContentValidators" parent="listMergeDirective">
@@ -105,7 +115,7 @@
         <property name="applicableForStartup" value="true"/>
         <property name="applicableForInstallation" value="true"/>
         <property name="applicableForReInstallation" value="true"/>
-        <property name="applicableForUnInstallation" value="false"/>
+        <property name="applicableForUnInstallation" value="true"/>
     </bean>
 
     <bean id="easyLoadModelClassesExtensionTaskConfigurer" parent="abstractEasyExtensionTaskConfigurer">
@@ -169,6 +179,20 @@
         <property name="add" ref="easyTypeExtensionTaskConfigurer"/>
         <property name="afterBeanNames" ref="afterBeansForEasyTypeTaskConfigurer"/>
         <property name="beforeBeanNames" ref="beforeBeansForEasyTypeTaskConfigurer"/>
+    </bean>
+
+    <util:list id="afterBeansForEasyTypeUninstallTask" value-type="java.lang.String">
+        <value>easyImpExImportExtensionTaskConfigurer</value>
+    </util:list>
+
+    <util:list id="beforeBeansForEasyTypeUninstallTask" value-type="java.lang.String">
+        <value>easyUnloadPropertiesExtensionTaskConfigurer</value>
+    </util:list>
+
+    <bean depends-on="easyExtensionUnInstallationTaskConfigurers" parent="listMergeDirective">
+        <property name="add" ref="easyTypeExtensionTaskConfigurer"/>
+        <property name="afterBeanNames" ref="afterBeansForEasyTypeUninstallTask"/>
+        <property name="beforeBeanNames" ref="beforeBeansForEasyTypeUninstallTask"/>
     </bean>
 
     <util:list id="easyExtensionEasyTypeTaskProcessors">

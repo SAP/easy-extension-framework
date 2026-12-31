@@ -132,3 +132,6 @@ An easy extension can add an attribute to an abstract type such as `AbstractOrde
 ### New versions of an extension and their classes
 - An extension can use a new class member of another extension as soon as the other one is updated. Before, its installation failed with "Cannot find matching method" until a restart, if it is compiled with `@CompileStatic`.
 - The classes of old versions leave the memory. Before, Spring and SAP Commerce kept the classes of every version that was ever installed, and the metaspace grew with each installation until a restart.
+
+### Dynamic attributes after an uninstallation
+The dynamic attributes of an easy extension are removed when it is uninstalled, when a new version does not have them any more, and when an installation fails. Before, they stayed without their attribute handler. After the next restart no item of the type could be created, for example no cart. If a shop has this problem already, install the extension again and then uninstall it. See [Uninstalling an Easy Extension](uninstalling-an-easy-extension.md#4-easy-type).
