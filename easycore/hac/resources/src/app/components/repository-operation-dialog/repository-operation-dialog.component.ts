@@ -67,6 +67,17 @@ export class RepositoryOperationDialogComponent {
     return !this.isLoading && !!this.plan && this.plan.problems.length === 0 && this.plan.extensions.length > 0;
   }
 
+  /** Those of the whole action. The others are shown at their extension. */
+  get generalProblems(): string[] {
+    const ofExtensions = new Set(this.plan?.extensions.flatMap((extension) => extension.problems ?? []));
+    return this.plan?.problems.filter((problem) => !ofExtensions.has(problem)) ?? [];
+  }
+
+  /** An extension that is left out has none, because it is not in the current plan. */
+  problemsOf(extensionId: string): string[] {
+    return this.plan?.extensions.find((extension) => extension.id === extensionId)?.problems ?? [];
+  }
+
   get isInstall(): boolean {
     return this.eventType === InstallerEventType.INSTALL_REPOSITORY;
   }

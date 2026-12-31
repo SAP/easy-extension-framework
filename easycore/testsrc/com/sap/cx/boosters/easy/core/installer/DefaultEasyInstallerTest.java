@@ -17,6 +17,7 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlan;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlanner;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationProblem;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
@@ -339,7 +340,7 @@ class DefaultEasyInstallerTest {
     // ── all extensions of a repository ────────────────────────────────────
 
     private void planned(final EasyEventTypeEnum type, final List<EasyExtensionModel> extensions, final List<String> problems) {
-        when(easyRepositoryOperationPlanner.plan(eq(repositoryModel), eq(type), any())).thenReturn(new EasyRepositoryOperationPlan(extensions, problems));
+        when(easyRepositoryOperationPlanner.plan(eq(repositoryModel), eq(type), any())).thenReturn(new EasyRepositoryOperationPlan(extensions, problems.stream().map(problem -> new EasyRepositoryOperationProblem(null, problem)).toList()));
         when(easyEventService.createRepositoryOperationEvent(any(), any(), any())).thenReturn(eventModel);
     }
 

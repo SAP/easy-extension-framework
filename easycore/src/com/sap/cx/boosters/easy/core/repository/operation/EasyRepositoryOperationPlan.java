@@ -14,5 +14,13 @@ import java.util.List;
  * @param extensions the extensions, in the order in which they are processed
  * @param problems   the reasons why the action is not possible, empty if it is
  */
-public record EasyRepositoryOperationPlan(List<EasyExtensionModel> extensions, List<String> problems) {
+public record EasyRepositoryOperationPlan(List<EasyExtensionModel> extensions, List<EasyRepositoryOperationProblem> problems) {
+
+    /**
+     * @return the reasons as sentences, empty if the action is possible
+     */
+    public List<String> messages() {
+        return problems.stream().map(EasyRepositoryOperationProblem::message).toList();
+    }
+
 }

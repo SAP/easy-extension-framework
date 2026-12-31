@@ -28,12 +28,14 @@
         <div class="repo-operation-problems" role="alert">
           <ui5-icon name="error"></ui5-icon>
           <div>
-            <span>{{ 'repoOperation.notPossible' | translate }}</span>
-            <ul>
-              @for (problem of plan.problems; track problem) {
-                <li>{{ problem }}</li>
-              }
-            </ul>
+            <span>{{ (generalProblems.length ? 'repoOperation.notPossible' : isInstall ? 'repoOperation.markedInstall' : 'repoOperation.marked') | translate }}</span>
+            @if (generalProblems.length) {
+              <ul>
+                @for (problem of generalProblems; track problem) {
+                  <li>{{ problem }}</li>
+                }
+              </ul>
+            }
           </div>
         </div>
       }
@@ -44,6 +46,7 @@
             <li>
               @if (isInstall) {
                 <ui5-checkbox
+                  [valueState]="problemsOf(extension.id).length ? 'Negative' : 'None'"
                   [checked]="!excluded.has(extension.id)"
                   [text]="extension.name || extension.id"
                   (change)="select(extension.id, $any($event.target).checked)"
@@ -56,6 +59,9 @@
                   &rarr; {{ extension.availableVersion }}
                 }
               </span>
+              @for (problem of problemsOf(extension.id); track problem) {
+                <div class="repo-operation-extension-problem">{{ problem }}</div>
+              }
             </li>
           }
         </ol>

@@ -28,6 +28,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -87,8 +88,8 @@ class DefaultEasyRepositoryOperationPlannerTest {
         final EasyRepositoryOperationPlan plan = planner.plan(repository, type);
 
         assertEquals(List.of(), plan.extensions());
-        assertEquals(1, plan.problems().size());
-        assertTrue(plan.problems().getFirst().contains("switched off for repository 'shop'"));
+        assertEquals(1, plan.messages().size());
+        assertTrue(plan.messages().getFirst().contains("switched off for repository 'shop'"));
     }
 
     @Test
@@ -154,7 +155,7 @@ class DefaultEasyRepositoryOperationPlannerTest {
         final EasyRepositoryOperationPlan plan = planner.plan(repository, INSTALL_REPOSITORY, Set.of("a", "b"));
 
         assertEquals(List.of("c"), plan.extensions().stream().map(EasyExtensionModel::getId).toList());
-        assertEquals(List.of(), plan.problems());
+        assertEquals(List.of(), plan.messages());
     }
 
     @Test
@@ -165,7 +166,17 @@ class DefaultEasyRepositoryOperationPlannerTest {
 
         assertEquals(List.of("Extension 'bse' can't be left out, because repository 'shop' does not have it.",
                         "Extension 'top' requires 'base', which is not installed and not part of this installation."),
-                planner.plan(repository, INSTALL_REPOSITORY, Set.of("base", "bse")).problems());
+                planner.plan(repository, INSTALL_REPOSITORY, Set.of("base", "bse")).messages());
+    }
+
+    @Test
+    @DisplayName("Each problem names the extension that has it, and none if it is a problem of the whole action")
+    void extensionOfAProblem() {
+        extension(repository, "base", false);
+        extension(repository, "top", false, "base");
+
+        assertEquals(Arrays.asList(null, "top"), planner.plan(repository, INSTALL_REPOSITORY, Set.of("base", "unknown")).problems().stream()
+                .map(EasyRepositoryOperationProblem::extensionId).toList());
     }
 
     @Test
@@ -185,7 +196,7 @@ class DefaultEasyRepositoryOperationPlannerTest {
         doThrow(new ValidationException("wrong type code.")).when(contentChecker).check(wrong);
 
         assertProblems(INSTALL_REPOSITORY, "Extension 'b': wrong type code.");
-        assertEquals(List.of(), planner.plan(repository, INSTALL_REPOSITORY, Set.of("b")).problems());
+        assertEquals(List.of(), planner.plan(repository, INSTALL_REPOSITORY, Set.of("b")).messages());
     }
 
     @Test
@@ -225,21 +236,21 @@ class DefaultEasyRepositoryOperationPlannerTest {
         extension(system, "core", true);
         when(configuration.getBoolean(eq(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED), eq(true))).thenReturn(true);
 
-        assertEquals(1, planner.plan(system, UNINSTALL_REPOSITORY).problems().size());
-        assertEquals(0, planner.plan(system, REINSTALL_REPOSITORY).problems().size());
+        assertEquals(1, planner.plan(system, UNINSTALL_REPOSITORY).messages().size());
+        assertEquals(0, planner.plan(system, REINSTALL_REPOSITORY).messages().size());
 
         when(configuration.getBoolean(eq(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED), eq(true))).thenReturn(false);
-        assertEquals(0, planner.plan(system, UNINSTALL_REPOSITORY).problems().size());
+        assertEquals(0, planner.plan(system, UNINSTALL_REPOSITORY).messages().size());
     }
 
     private void assertPlan(final EasyEventTypeEnum type, final String... ids) {
         final EasyRepositoryOperationPlan plan = planner.plan(repository, type);
-        assertEquals(List.of(), plan.problems());
+        assertEquals(List.of(), plan.messages());
         assertEquals(List.of(ids), plan.extensions().stream().map(EasyExtensionModel::getId).toList());
     }
 
     private void assertProblems(final EasyEventTypeEnum type, final String... problems) {
-        assertEquals(List.of(problems), planner.plan(repository, type).problems());
+        assertEquals(List.of(problems), planner.plan(repository, type).messages());
     }
 
     private static <T extends EasyRepositoryModel> T repository(final Class<T> type, final String code) {
