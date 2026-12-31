@@ -64,5 +64,8 @@ Here you can find list of all configured repositories. To add new one, use stand
 - Fill in the details on the form displayed in the wizard. Click **Finish** to validate the Git configuration. If valid, the data is saved; otherwise an error is shown.
 
 
+## Allowing Actions for All Extensions
+
+With **Actions for All Extensions**, the extensions of a repository can be installed, reloaded or uninstalled all at once. It is `False` unless you change it, in the wizard or later at the repository. See [Actions for All Extensions of a Repository](../../../actions-for-all-extensions-of-a-repository.md).
 
 > GitHub allows to generate **Personal Access Token** to access repositories. That should be used in a way that `username` is empty and token is inserted to `secret` field.

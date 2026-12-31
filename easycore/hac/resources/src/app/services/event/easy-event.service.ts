@@ -33,4 +33,14 @@ export class EasyEventService extends BaseService {
     const url = `${context}/easyhac/event/node-status/extension/${extension}/repository/${repository}`;
     return this.easyHacApiService.get(url, headers);
   }
+
+  /**
+   * Get the details of an event
+   * @param eventId - The event id
+   * @param context - The application context path
+   * @param headers - Request headers with CSRF token
+   */
+  getEvent(eventId: string, context: string, headers: Headers) {
+    return this.easyHacApiService.get(`${context}/easyhac/event/${encodeURIComponent(eventId)}`, headers);
+  }
 }

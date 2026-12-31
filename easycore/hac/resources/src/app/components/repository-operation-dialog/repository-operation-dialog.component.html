@@ -1,0 +1,71 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-dialog class="repo-operation-dialog" [open]="isOpen" initial-focus="repo-operation-focus-anchor" (close)="close()">
+  <ui5-bar slot="header" design="Header">
+    <span slot="startContent" class="repo-operation-title">{{ 'repoOperation.' + eventType | translate }}</span>
+  </ui5-bar>
+  <span id="repo-operation-focus-anchor" tabindex="-1" class="repo-operation-anchor"></span>
+
+  <div class="repo-operation-body">
+    @if (isLoading) {
+      <ui5-busy-indicator active size="M"></ui5-busy-indicator>
+    } @else if (!plan) {
+      <div class="repo-operation-problems">
+        <ui5-icon name="error"></ui5-icon>
+        <span>{{ 'repoOperation.planError' | translate }}</span>
+      </div>
+    } @else {
+      @if (plan.problems.length) {
+        <div class="repo-operation-problems" role="alert">
+          <ui5-icon name="error"></ui5-icon>
+          <div>
+            <span>{{ 'repoOperation.notPossible' | translate }}</span>
+            <ul>
+              @for (problem of plan.problems; track problem) {
+                <li>{{ problem }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+      }
+      @if (plan.extensions.length) {
+        <p>{{ 'repoOperation.' + eventType + '.description' | translate }}</p>
+        <ol class="repo-operation-extensions">
+          @for (extension of plan.extensions; track extension.id) {
+            <li>
+              {{ extension.name || extension.id }}
+              <span class="repo-operation-version">{{ extension.installedVersion || extension.availableVersion }}
+                @if (extension.installedVersion && extension.availableVersion && extension.installedVersion !== extension.availableVersion && !isUninstall) {
+                  &rarr; {{ extension.availableVersion }}
+                }
+              </span>
+            </li>
+          }
+        </ol>
+      } @else if (!plan.problems.length) {
+        <p>{{ 'repoOperation.' + eventType + '.nothing' | translate }}</p>
+      }
+    }
+  </div>
+
+  <ui5-bar slot="footer" design="Footer">
+    @if (canConfirm) {
+      <ui5-button
+        slot="endContent"
+        class="repo-operation-confirm"
+        [design]="isUninstall ? 'Negative' : 'Emphasized'"
+        (click)="confirm()"
+      >{{ 'repoOperation.' + eventType | translate }}</ui5-button>
+    }
+    <ui5-button slot="endContent" (click)="close()">{{ (canConfirm ? 'common.cancel' : 'common.close') | translate }}</ui5-button>
+  </ui5-bar>
+</ui5-dialog>

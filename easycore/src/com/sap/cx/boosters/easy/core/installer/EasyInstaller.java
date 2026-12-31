@@ -14,6 +14,7 @@ import java.util.Map;
  *     li>Update repository from remote location</li>
  *     <li>install/re-install an extension</li>
  *     <li>uninstall an extension</li>
+ *     <li>install, re-install or uninstall all extensions of a repository</li>
  * </ul>
  */
 public interface EasyInstaller {
@@ -115,5 +116,40 @@ public interface EasyInstaller {
      * @throws EasyCoreException the easy core exception
      */
     String uninstall(String repositoryCode, String extensionId, boolean async) throws EasyCoreException;
+
+    /**
+     * Installs all extensions of a repository that are not installed or have a newer revision, each one after the extensions that
+     * it requires. This must be allowed for the repository, see {@code EasyRepository.bulkOperationsEnabled}. In a cluster, it
+     * always runs on a node of the master node group, so it is only synchronous on such a node.
+     *
+     * @param repositoryCode the repository code
+     * @param configurations the installation configurations by extension id, can be empty. An extension without one here uses the stored one
+     * @param async          execute asynchronously
+     * @return the event id, the installation can still be running
+     * @throws EasyCoreException if this is not possible. Then nothing is installed
+     */
+    String installRepository(String repositoryCode, Map<String, Map<String, Object>> configurations, boolean async) throws EasyCoreException;
+
+    /**
+     * Reloads all installed extensions of a repository, each one after the extensions that it requires.
+     *
+     * @param repositoryCode the repository code
+     * @param async          execute asynchronously
+     * @return the event id
+     * @throws EasyCoreException if this is not possible. Then nothing is reloaded
+     * @see #installRepository(String, Map, boolean)
+     */
+    String reinstallRepository(String repositoryCode, boolean async) throws EasyCoreException;
+
+    /**
+     * Uninstalls all installed extensions of a repository, each one before the extensions that it requires.
+     *
+     * @param repositoryCode the repository code
+     * @param async          execute asynchronously
+     * @return the event id
+     * @throws EasyCoreException if this is not possible. Then nothing is uninstalled
+     * @see #installRepository(String, Map, boolean)
+     */
+    String uninstallRepository(String repositoryCode, boolean async) throws EasyCoreException;
 
 }

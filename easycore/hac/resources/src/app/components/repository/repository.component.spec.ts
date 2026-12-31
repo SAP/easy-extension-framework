@@ -11,7 +11,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RepositoryComponent } from './repository.component';
-import { EasyExtensionService, EasyInstallerService, InstallerEventType } from '../../services';
+import { EasyEventService, EasyExtensionService, EasyInstallerService, InstallerEventType } from '../../services';
 import { ExtensionStoreService } from '../../stores';
 import { createMockExtension, createMockExtensions } from '../../../test-utils';
 
@@ -23,7 +23,9 @@ describe('RepositoryComponent', () => {
     installExtension: vi.Mock;
     reinstallExtension: vi.Mock;
     uninstallExtension: vi.Mock;
+    processRepository: vi.Mock;
   };
+  let mockEventService: { getEvent: vi.Mock };
   let store: ExtensionStoreService;
 
   beforeEach(async () => {
@@ -32,13 +34,16 @@ describe('RepositoryComponent', () => {
       installExtension: vi.fn().mockResolvedValue({ eventId: 'evt-1' }),
       reinstallExtension: vi.fn().mockResolvedValue({ eventId: 'evt-2' }),
       uninstallExtension: vi.fn().mockResolvedValue({}),
+      processRepository: vi.fn().mockResolvedValue({ eventId: 'evt-all', message: 'ok' }),
     };
+    mockEventService = { getEvent: vi.fn().mockResolvedValue({ eventId: 'evt-all', status: 'SUCCESS' }) };
 
     await TestBed.configureTestingModule({
       imports: [RepositoryComponent],
       providers: [
         { provide: EasyExtensionService, useValue: mockExtService },
         { provide: EasyInstallerService, useValue: mockInstallerService },
+        { provide: EasyEventService, useValue: mockEventService },
         ExtensionStoreService,
       ],
     }).compileComponents();
@@ -209,6 +214,72 @@ describe('RepositoryComponent', () => {
       store.setExtensions([{ id: 'e1', code: 'e1', name: 'E1', repoCode: 'test-repo', lastEventStatus: 'SUCCESS' }], 'test-repo');
       await fixture.whenStable();
       expect(component.busy).toBe(false);
+    });
+  });
+
+  describe('actions for all extensions', () => {
+    const buttons = () => [...fixture.nativeElement.querySelectorAll('.repo-ext-operation')] as any[];
+
+    afterEach(() => vi.useRealTimers());
+
+    it('are not shown if the repository does not allow them', () => {
+      fixture.detectChanges();
+      expect(buttons()).toHaveLength(0);
+    });
+
+    it('are shown if the repository allows them', () => {
+      component.repoBulkOperations = true;
+      fixture.detectChanges();
+      expect(buttons().map((button) => button.textContent.trim())).toEqual(['Install all', 'Reload all', 'Uninstall all']);
+    });
+
+    it('follow the event and the extensions until the event has ended', async () => {
+      component.repoBulkOperations = true;
+      fixture.detectChanges();
+      await fixture.whenStable();
+      vi.useFakeTimers();
+      mockEventService.getEvent.mockResolvedValueOnce({ eventId: 'evt-all', type: 'INSTALL_REPOSITORY', status: 'RUNNING', progressPercentage: 50 });
+
+      await component.processRepository(InstallerEventType.INSTALL_REPOSITORY);
+
+      expect(mockInstallerService.processRepository).toHaveBeenCalledWith('INSTALL_REPOSITORY', 'test-repo', expect.any(String), expect.any(Headers));
+      expect(component.operationRunning).toBe(true);
+      expect(buttons().every((button) => button.disabled)).toBe(true);
+      const reads = mockExtService.getExtensionsForRepository.mock.calls.length;
+
+      await vi.advanceTimersByTimeAsync(3_000);
+
+      expect(component.operationRunning).toBe(false);
+      expect(component.operationEvent.status).toBe('SUCCESS');
+      expect(mockExtService.getExtensionsForRepository.mock.calls.length).toBe(reads + 1);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(mockEventService.getEvent).toHaveBeenCalledTimes(2);
+    });
+
+    it('go on when the state can not be read once', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      vi.useFakeTimers();
+      mockEventService.getEvent.mockRejectedValueOnce(new Error('busy'));
+      await component.processRepository(InstallerEventType.RELOAD_REPOSITORY);
+      expect(component.operationRunning).toBe(true);
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(component.operationRunning).toBe(false);
+    });
+
+    it('can be used again if the server refuses the action', async () => {
+      mockInstallerService.processRepository.mockRejectedValue(new Error('refused'));
+      fixture.detectChanges();
+      await component.processRepository(InstallerEventType.UNINSTALL_REPOSITORY);
+      expect(component.operationRunning).toBe(false);
+      expect(mockEventService.getEvent).not.toHaveBeenCalled();
+    });
+
+    it('are followed again after the page is loaded again', async () => {
+      component.repoRunningEventId = 'evt-old';
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(mockEventService.getEvent).toHaveBeenCalledWith('evt-old', expect.any(String), expect.any(Headers));
     });
   });
 

@@ -41,6 +41,24 @@
       </div>
     } @else if (eventData) {
       <app-event-summary-panel [eventData]="eventData"></app-event-summary-panel>
+      @if (eventData.extensionEvents?.length) {
+        <ui5-panel accessible-role="Complementary" [attr.header-text]="'repoOperation.extensionEvents' | translate" fixed>
+          <ol class="ev-extension-events">
+            @for (extensionEvent of eventData.extensionEvents; track extensionEvent.eventId) {
+              <li>
+                <ui5-tag [design]="tagDesignByStatus[extensionEvent.status]">{{ extensionEvent.status }}</ui5-tag>
+                <span>{{ extensionEvent.extensionId }}</span>
+                <ui5-button
+                  icon="activities"
+                  design="Transparent"
+                  [tooltip]="'extensionDetail.viewEventLogs' | translate"
+                  (click)="openEvent(extensionEvent.eventId)"
+                ></ui5-button>
+              </li>
+            }
+          </ol>
+        </ui5-panel>
+      }
       <app-cluster-log-panel [clusterLogData]="eventData.clusterLogData"></app-cluster-log-panel>
     } @else {
       <div style="display:flex; align-items:center; gap:0.5rem; padding:1rem; color:var(--sapNegativeColor)">

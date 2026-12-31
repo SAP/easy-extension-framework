@@ -6,9 +6,13 @@ package com.sap.cx.boosters.easy.core.repository.populator;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
+import com.sap.cx.boosters.easy.core.enums.EasyEventStatusType;
+import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
+import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperations;
 import de.hybris.platform.converters.Converters;
 import de.hybris.platform.converters.Populator;
 import de.hybris.platform.servicelayer.dto.converter.ConversionException;
@@ -24,6 +28,8 @@ public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepos
 
     private Converter<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainConverter;
 
+    private EasyEventService easyEventService;
+
     @Override
     public void populate(final EasyRepositoryModel model, final EasyRepository domain) throws ConversionException {
         domain.setCode(model.getCode());
@@ -31,6 +37,13 @@ public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepos
         domain.setLocation(model.getLocation());
         domain.setValidated(model.getValidated());
         domain.setSystem(model instanceof EasySystemGitRepositoryModel);
+        domain.setBulkOperationsEnabled(Boolean.TRUE.equals(model.getBulkOperationsEnabled()));
+        if (domain.isBulkOperationsEnabled()) {
+            final EasyEventModel latestEvent = easyEventService.getLatestEventForRepository(model);
+            if (null != latestEvent && EasyRepositoryOperations.isRepositoryOperation(latestEvent.getType()) && latestEvent.getStatus() == EasyEventStatusType.RUNNING) {
+                domain.setRunningEventId(latestEvent.getCode());
+            }
+        }
         if (CollectionUtils.isNotEmpty(model.getExtensions())) {
             domain.setExtensions(Converters.convertAll(model.getExtensions(), easyExtensionModelToDomainConverter));
         }else {
@@ -45,5 +58,9 @@ public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepos
      */
     public void setEasyExtensionModelToDomainConverter(final Converter<EasyExtensionModel, EasyExtension> easyExtensionModelToDomainConverter) {
         this.easyExtensionModelToDomainConverter = easyExtensionModelToDomainConverter;
+    }
+
+    public void setEasyEventService(final EasyEventService easyEventService) {
+        this.easyEventService = easyEventService;
     }
 }

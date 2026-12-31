@@ -77,6 +77,7 @@
                         <editorArea:attribute qualifier="location"/>
                     </editorArea:section>
                     <editorArea:section name="easy.backoffice.contents">
+                        <editorArea:attribute qualifier="bulkOperationsEnabled"/>
                         <editorArea:attribute qualifier="extensions"/>
                     </editorArea:section>
                 </editorArea:tab>
@@ -114,6 +115,7 @@
                             <wz:property qualifier="branch"/>
                             <wz:property qualifier="login"/>
                             <wz:property qualifier="secret"/>
+                            <wz:property qualifier="bulkOperationsEnabled"/>
                         </wz:property-list>
                     </wz:content>
                     <wz:navigation id="step1.navigation">
@@ -186,6 +188,7 @@
                             <wz:property qualifier="code"/>
                             <wz:property qualifier="name"/>
                             <wz:property qualifier="sourceLocation"/>
+                            <wz:property qualifier="bulkOperationsEnabled"/>
                         </wz:property-list>
                     </wz:content>
                     <wz:navigation id="step1.navigation">
@@ -357,6 +360,9 @@
                         <editorArea:attribute qualifier="repository" readonly="true"/>
                         <editorArea:attribute qualifier="extension" readonly="true"/>
                         <editorArea:attribute qualifier="localEvents" readonly="true"/>
+                        <editorArea:attribute qualifier="repositoryEvent" readonly="true"/>
+                        <editorArea:attribute qualifier="plannedExtensions" readonly="true"/>
+                        <editorArea:attribute qualifier="extensionEvents" readonly="true"/>
                     </editorArea:section>
                 </editorArea:tab>
             </editorArea:editorArea>

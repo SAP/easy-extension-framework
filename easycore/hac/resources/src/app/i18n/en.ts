@@ -34,6 +34,24 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'repo.updateTooltip': 'Retrieve latest extension versions from remote repository',
   'repo.repositories': 'Repositories',
 
+  // Actions for all extensions of a repository
+  'repoOperation.INSTALL_REPOSITORY': 'Install all',
+  'repoOperation.REINSTALL_REPOSITORY': 'Reload all',
+  'repoOperation.UNINSTALL_REPOSITORY': 'Uninstall all',
+  'repoOperation.INSTALL_REPOSITORY.description': 'These extensions are not installed or have a newer revision. They are installed in this order:',
+  'repoOperation.REINSTALL_REPOSITORY.description': 'These extensions are installed. They are reloaded in this order:',
+  'repoOperation.UNINSTALL_REPOSITORY.description': 'These extensions are installed. They are uninstalled in this order:',
+  'repoOperation.INSTALL_REPOSITORY.nothing': 'All extensions of this repository are installed and up to date.',
+  'repoOperation.REINSTALL_REPOSITORY.nothing': 'No extension of this repository is installed.',
+  'repoOperation.UNINSTALL_REPOSITORY.nothing': 'No extension of this repository is installed.',
+  'repoOperation.notPossible': 'This is not possible now:',
+  'repoOperation.planError': 'Failed to find out what would be done.',
+  'repoOperation.running': 'All extensions are being processed',
+  'repoOperation.SUCCESS': 'All extensions have been processed',
+  'repoOperation.WARNING': 'All extensions have been processed, with warnings',
+  'repoOperation.FAILED': 'Not all extensions could be processed. See the event logs.',
+  'repoOperation.extensionEvents': 'Extensions',
+
   // Extension search and view toggle
   'extension.searchPlaceholder': 'Search an extension...',
   'extension.tableView': 'List view',
@@ -150,6 +168,9 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'eventType.INSTALL_EXTENSION': 'Install Easy Extension',
   'eventType.REINSTALL_EXTENSION': 'Reload Easy Extension',
   'eventType.UNINSTALL_EXTENSION': 'Uninstall Easy Extension',
+  'eventType.INSTALL_REPOSITORY': 'Install All Easy Extensions',
+  'eventType.REINSTALL_REPOSITORY': 'Reload All Easy Extensions',
+  'eventType.UNINSTALL_REPOSITORY': 'Uninstall All Easy Extensions',
 
   // Task name mapping
   'task.GENERIC': 'Generic',
@@ -164,6 +185,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'task.VERSIONUPDATE': 'Version Update',
   'task.UNLOADPROPERTIES': 'Unload Properties',
   'task.RELOADDEPENDENTS': 'Reload Dependent Extensions',
+  'task.PROCESSEXTENSIONS': 'Process Extensions',
   'task.LOADMODELCLASSES': 'Load Type Models',
   'task.EASYTYPE': 'Load Easy Types',
   'task.BACKOFFICECONFIGUPDATE': 'Update Backoffice Configurations',

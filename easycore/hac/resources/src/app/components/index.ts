@@ -12,6 +12,7 @@
 export { EasyHacComponent } from './easy-hac/easy-hac.component';
 export { RepositoriesComponent } from './repositories/repositories.component';
 export { RepositoryComponent } from './repository/repository.component';
+export { RepositoryOperationDialogComponent } from './repository-operation-dialog/repository-operation-dialog.component';
 export { ExtensionListComponent } from './extension-list/extension-list.component';
 export { ExtensionRowComponent } from './extension-row/extension-row.component';
 export { ExtensionGridComponent } from './extension-grid/extension-grid.component';

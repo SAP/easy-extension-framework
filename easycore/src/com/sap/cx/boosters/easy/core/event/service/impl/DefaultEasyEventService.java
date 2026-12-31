@@ -18,6 +18,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperations;
 import de.hybris.platform.core.locking.ItemLockedForProcessingException;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.internal.dao.GenericDao;
@@ -126,7 +127,7 @@ public class DefaultEasyEventService implements EasyEventService {
         validateParameterNotNull(repository, "repository can not be null");
         validateParameterNotNull(type, "event type can not be null");
 
-        return this.createEvent(repository, null, type, false);
+        return this.createEvent(repository, null, type, false, null, null);
     }
 
     /**
@@ -138,6 +139,11 @@ public class DefaultEasyEventService implements EasyEventService {
      */
     @Override
     public EasyEventModel createEvent(final EasyExtensionModel extension, final EasyEventTypeEnum type) {
+        return this.createEvent(extension, type, null);
+    }
+
+    @Override
+    public EasyEventModel createEvent(final EasyExtensionModel extension, final EasyEventTypeEnum type, final EasyEventModel repositoryEvent) {
         validateParameterNotNull(extension, EXTENSION_CAN_NOT_BE_NULL);
         validateParameterNotNull(type, "event type can not be null");
         if (type == EasyEventTypeEnum.INSTALL_EXTENSION) {
@@ -148,12 +154,23 @@ public class DefaultEasyEventService implements EasyEventService {
                 && !(extension.getRepository() instanceof EasyLocalRepositoryModel)) {
             throw new IllegalArgumentException("Extension '" + extension.getId() + "' is not installed.");
         }
-        return this.createEvent(extension.getRepository(), extension, type, false);
+        return this.createEvent(extension.getRepository(), extension, type, false, repositoryEvent, null);
+    }
+
+    @Override
+    public EasyEventModel createRepositoryOperationEvent(final EasyRepositoryModel repository, final EasyEventTypeEnum type, final List<String> extensionIds) {
+        validateParameterNotNull(repository, "repository can not be null");
+        validateParameterNotNull(extensionIds, "extension ids can not be null");
+        if (!EasyRepositoryOperations.isRepositoryOperation(type)) {
+            throw new IllegalArgumentException("Event type '" + type + "' is not for all extensions of a repository.");
+        }
+        return this.createEvent(repository, null, type, false, null, extensionIds);
     }
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    private void validateConfiguration(final EasyExtensionModel extension) {
+    @Override
+    public void validateConfiguration(final EasyExtensionModel extension) {
         if (StringUtils.isNotEmpty(extension.getConfigurationSchema())) {
             if (StringUtils.isEmpty(extension.getConfiguration())) {
                 throw new IllegalArgumentException("Install configurations are required for this extension");
@@ -181,7 +198,7 @@ public class DefaultEasyEventService implements EasyEventService {
 
     private EasyEventModel createStartupEvent(final EasyExtensionModel extension) {
         validateParameterNotNull(extension, EXTENSION_CAN_NOT_BE_NULL);
-        return this.createEvent(extension.getRepository(), extension, EasyEventTypeEnum.REINSTALL_EXTENSION, true);
+        return this.createEvent(extension.getRepository(), extension, EasyEventTypeEnum.REINSTALL_EXTENSION, true, null, null);
     }
 
     /**
@@ -206,19 +223,25 @@ public class DefaultEasyEventService implements EasyEventService {
     /**
      * creates a new easy event instance
      *
-     * @param repository the easy repository instance
-     * @param extension  the easy extension instance
-     * @param type       type of the easy event
+     * @param repository      the easy repository instance
+     * @param extension       the easy extension instance
+     * @param type            type of the easy event
+     * @param repositoryEvent the event for all extensions of the repository that this one belongs to, if any
+     * @param extensionIds    the extensions that an event for all extensions of the repository processes
      * @return the new easy event created based in the parameters
      */
-    private EasyEventModel createEvent(final EasyRepositoryModel repository, final EasyExtensionModel extension, final EasyEventTypeEnum type, final boolean startup) {
+    private EasyEventModel createEvent(final EasyRepositoryModel repository, final EasyExtensionModel extension, final EasyEventTypeEnum type, final boolean startup,
+            final EasyEventModel repositoryEvent, final List<String> extensionIds) {
         final String lockKey = repository.getCode() + ":" + (extension != null ? extension.getId() : "_repo");
         final Object lock = inFlightLocks.computeIfAbsent(lockKey, k -> new Object());
         final EasyEventModel easyEvent;
         try {
             synchronized (lock) {
                 if (!startup) {
-                    this.checkForExistingRunningEvents(repository, extension);
+                    this.checkForExistingRunningEvents(repository, extension, repositoryEvent);
+                    if (null != extensionIds) {
+                        this.checkForRunningExtensionEvents(repository);
+                    }
                 }
 
                 easyEvent = modelService.create(EasyEventModel.class);
@@ -229,6 +252,16 @@ public class DefaultEasyEventService implements EasyEventService {
                     easyEvent.setExtension(extension);
                 }
                 easyEventConfigurer.configure(easyEvent);
+                if (null != repositoryEvent) {
+                    easyEvent.setRepositoryEvent(repositoryEvent);
+                    // The thread that processes the event of the repository can have another user
+                    easyEvent.setUser(repositoryEvent.getUser());
+                }
+                if (null != extensionIds) {
+                    easyEvent.setPlannedExtensions(extensionIds);
+                    // It runs on the master node only. The events of the extensions run on all nodes
+                    easyEvent.setClusterSizeOnEventCreation(1);
+                }
                 modelService.save(easyEvent);
             }
         } finally {
@@ -240,15 +273,25 @@ public class DefaultEasyEventService implements EasyEventService {
         return easyEvent;
     }
 
-    private void checkForExistingRunningEvents(final EasyRepositoryModel repository, final EasyExtensionModel extension) {
+    private void checkForExistingRunningEvents(final EasyRepositoryModel repository, final EasyExtensionModel extension, final EasyEventModel repositoryEvent) {
         final EasyEventModel latestEventForRepository = this.getLatestEventForRepository(repository);
-        if (null != latestEventForRepository && latestEventForRepository.getStatus() == EasyEventStatusType.RUNNING) {
+        // The events of the extensions run while the event of the repository that they belong to is running
+        if (null != latestEventForRepository && !latestEventForRepository.equals(repositoryEvent) && latestEventForRepository.getStatus() == EasyEventStatusType.RUNNING) {
             throw new ItemLockedForProcessingException("An existing repository event is already running. Please try after some time.");
         }
         if (null != extension) {
             final EasyEventModel latestEventForExtension = this.getLatestEventForExtension(extension);
             if (null != latestEventForExtension && latestEventForExtension.getStatus() == EasyEventStatusType.RUNNING) {
                 throw new ItemLockedForProcessingException("An existing extension event is already running. Please try after some time.");
+            }
+        }
+    }
+
+    private void checkForRunningExtensionEvents(final EasyRepositoryModel repository) {
+        for (final EasyExtensionModel extension : CollectionUtils.emptyIfNull(repository.getExtensions())) {
+            final EasyEventModel latestEvent = this.getLatestEventForExtension(extension);
+            if (null != latestEvent && latestEvent.getStatus() == EasyEventStatusType.RUNNING) {
+                throw new ItemLockedForProcessingException("An event of extension '" + extension.getId() + "' is already running. Please try after some time.");
             }
         }
     }
@@ -298,6 +341,10 @@ public class DefaultEasyEventService implements EasyEventService {
         if (source.getStatus() == EasyEventStatusType.SUCCESS) {
             // 1. if the event status is success then the progress is 100%
             return 100;
+        } else if (EasyRepositoryOperations.isRepositoryOperation(source.getType())) {
+            // The local event has no tasks, the work is done by the events of the extensions
+            final long done = CollectionUtils.emptyIfNull(source.getExtensionEvents()).stream().filter(event -> event.getStatus() != EasyEventStatusType.RUNNING).count();
+            return (int) Math.min(99, 100 * done / Math.max(1, CollectionUtils.size(CollectionUtils.emptyIfNull(source.getPlannedExtensions()))));
         } else if (CollectionUtils.isEmpty(source.getLocalEvents())) {
             // 2. If there is no local event created yet, then the progress is 0 (zero)
             return 0;

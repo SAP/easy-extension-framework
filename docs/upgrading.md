@@ -6,7 +6,7 @@ If you are upgrading from a pre-release or internal build, refer to the [Easy Ex
 
 Check these points when you come from an internal build of `2612`:
 
-- Run a system update with the essential data of `easycore`. It creates the groups for the [users of the Easy tab](building-blocks/easy-core/easy-installer/index.md#users-of-the-easy-tab). It also adds the task type `RELOADDEPENDENTS`, which the installation of an extension needs.
+- Run a system update with the essential data of `easycore`. It creates the groups for the [users of the Easy tab](building-blocks/easy-core/easy-installer/index.md#users-of-the-easy-tab). It also adds the task type `RELOADDEPENDENTS`, which the installation of an extension needs, and the types for the [actions for all extensions of a repository](actions-for-all-extensions-of-a-repository.md).
 - An Easy REST service in a service group with [allowed groups](building-blocks/easy-rest/index.md#allowed-groups) needs an authentication method. Without one it is closed.
 - A request to Easy REST can have [10 MB](building-blocks/easy-rest/index.md#size-of-a-request). Raise the property `easyrest.request.body.maxsize` if your clients send more.
 - An Easy REST OCC service for guests needs the authentication method `NONE`. With any other method, a call needs a valid sign-in.
