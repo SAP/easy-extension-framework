@@ -1,6 +1,6 @@
 # One of the samples has installOnInit, which is only allowed in a system repository
 INSERT_UPDATE EasySystemGitRepository; code[unique = true]  ; name                 ; url                                                       ; release
-                                     ; easy-test-repository ; Easy Test Repository ; https://github.com/SAP-samples/easy-extension-samples.git ; v2612.0.0.1
+                                     ; easy-test-repository ; Easy Test Repository ; https://github.com/SAP-samples/easy-extension-samples.git ; v2612.0.0.2
 
 INSERT_UPDATE Employee; uid[unique = true]
                       ; test-user
