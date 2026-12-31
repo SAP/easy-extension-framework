@@ -292,17 +292,28 @@ public class EasyTypePersistenceServiceImpl implements EasyTypePersistenceServic
 	public void clearComposedTypeOnThisNode(final String typeCode)
 	{
 		final TypeModel type = typeService.getTypeForCode(typeCode);
-		clearPersistenceInfo(type.getPk(), typeCode);
+		reloadPersistenceInfo(type.getPk(), typeCode);
 		// A sub type knows its inherited columns itself
 		if (type instanceof final ComposedTypeModel composedType)
 		{
-			composedType.getAllSubTypes().forEach(subType -> clearPersistenceInfo(subType.getPk(), subType.getCode()));
+			composedType.getAllSubTypes().forEach(subType -> reloadPersistenceInfo(subType.getPk(), subType.getCode()));
 		}
 	}
 
-	protected void clearPersistenceInfo(final PK pk, final String typeCode)
+	/**
+	 * A type only knows those of its sub types whose information is loaded. If all of them were only cleared, a search for
+	 * the type that is already translated would find no table and fail until something else loads a sub type.
+	 */
+	protected void reloadPersistenceInfo(final PK pk, final String typeCode)
 	{
-		Registry.getPersistenceManager().clearComposedType(pk, typeCode);
+		final PersistenceManager persistenceManager = getPersistenceManager();
+		persistenceManager.clearComposedType(pk, typeCode);
+		persistenceManager.getPersistenceInfo(pk);
+	}
+
+	protected PersistenceManager getPersistenceManager()
+	{
+		return Registry.getPersistenceManager();
 	}
 
 	/**
