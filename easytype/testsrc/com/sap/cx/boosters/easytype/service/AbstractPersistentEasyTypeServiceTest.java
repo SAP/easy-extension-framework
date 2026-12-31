@@ -9,17 +9,20 @@ import com.sap.cx.boosters.easytype.registry.EasyTypesRegistry;
 import com.sap.cx.boosters.easytype.items.data.ItemType;
 import com.sap.cx.boosters.easytype.persistence.data.AttributeType;
 import com.sap.cx.boosters.easytype.persistence.data.ModifiersType;
+import com.sap.cx.boosters.easytype.persistence.data.PersistenceType;
 import com.sap.cx.boosters.easytype.service.itemtype.impl.EasyItemTypeServiceImpl;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.core.model.ItemModel;
 import de.hybris.platform.core.model.type.ComposedTypeModel;
 import de.hybris.platform.core.model.user.TitleModel;
 import de.hybris.platform.servicelayer.model.ItemModelContext;
+import de.hybris.platform.servicelayer.model.ItemModelInternalContext;
 import groovy.lang.GroovyClassLoader;
 import javassist.ClassPool;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.Locale;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -131,4 +134,59 @@ class AbstractPersistentEasyTypeServiceTest {
         assertNotNull(generated.getValue().getDeclaredConstructor(ItemModelContext.class));
     }
 
+    @Test
+    void theAccessorsOfADynamicAttributeUseItsHandler() throws Exception {
+        final Class<? extends ItemModel> generated = generate(dynamicAttribute("java.lang.String"));
+        final ItemModelInternalContext context = mock(ItemModelInternalContext.class);
+        final ItemModel model = generated.getDeclaredConstructor(ItemModelContext.class).newInstance(context);
+        when(context.getDynamicValue(model, "easyLabel")).thenReturn("computed");
+
+        assertEquals("computed", generated.getMethod("getEasyLabel").invoke(model));
+        generated.getMethod("setEasyLabel", String.class).invoke(model, "text");
+
+        verify(context).setDynamicValue(model, "easyLabel", "text");
+        verify(context, never()).setPropertyValue(any(), any());
+    }
+
+    @Test
+    void theAccessorsOfALocalizedDynamicAttributeUseItsHandler() throws Exception {
+        final Class<? extends ItemModel> generated = generate(dynamicAttribute("localized:java.lang.String"));
+        final ItemModelInternalContext context = mock(ItemModelInternalContext.class);
+        final ItemModel model = generated.getDeclaredConstructor(ItemModelContext.class).newInstance(context);
+        when(context.getLocalizedDynamicValue(model, "easyLabel", Locale.GERMAN)).thenReturn("berechnet");
+        when(context.getLocalizedDynamicValue(model, "easyLabel", null)).thenReturn("computed");
+
+        assertEquals("berechnet", generated.getMethod("getEasyLabel", Locale.class).invoke(model, Locale.GERMAN));
+        assertEquals("computed", generated.getMethod("getEasyLabel").invoke(model));
+        generated.getMethod("setEasyLabel", String.class, Locale.class).invoke(model, "text", Locale.GERMAN);
+
+        verify(context).setLocalizedDynamicValue(model, "easyLabel", Locale.GERMAN, "text");
+    }
+
+    private static AttributeType dynamicAttribute(final String type) {
+        final PersistenceType persistence = new PersistenceType();
+        persistence.setType("dynamic");
+        persistence.setAttributeHandler("easyLabelHandler");
+        final AttributeType attribute = new AttributeType();
+        attribute.setQualifier("easyLabel");
+        attribute.setType(type);
+        attribute.setModifiers(new ModifiersType());
+        attribute.setPersistence(persistence);
+        return attribute;
+    }
+
+    private static Class<? extends ItemModel> generate(final AttributeType attribute) throws Exception {
+        final EasyClassesRegistry classes = mock(EasyClassesRegistry.class);
+        when(classes.getClassPool()).thenReturn(new ClassPool(true));
+        when(classes.getGroovyClassLoader()).thenReturn(new GroovyClassLoader(AbstractPersistentEasyTypeServiceTest.class.getClassLoader()));
+        final EasyTypesRegistry registry = mock(EasyTypesRegistry.class);
+        when(registry.getEasyClassesRegistry()).thenReturn(classes);
+        doReturn(TitleModel.class).when(registry).getModelClass("Title");
+        final AbstractPersistentEasyTypeService<?, ?> service = new EasyItemTypeServiceImpl();
+        service.setEasyTypesRegistry(registry);
+        service.updateEasyTypeRegistry("Title", Set.of(attribute));
+        final ArgumentCaptor<Class<? extends ItemModel>> generated = ArgumentCaptor.captor();
+        verify(registry).registerEasyType(eq("Title"), generated.capture());
+        return generated.getValue();
+    }
 }

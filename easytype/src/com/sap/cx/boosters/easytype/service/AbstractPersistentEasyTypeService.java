@@ -304,6 +304,11 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
         var attributeFieldName = attribute.getQualifier().toUpperCase();
 
         var isLocalized = attribute.getType().startsWith(LOCALIZED_TYPE_PREFIX);
+        // Only the handler of a dynamic attribute can read and write it, and it needs the model
+        var isDynamic = attribute.getPersistence() != null
+                && EasytypeConstants.PERSISTENCE_TYPE_DYNAMIC.equals(attribute.getPersistence().getType());
+        var propertyCall = isDynamic ? "DynamicValue(this, " : "PropertyValue(";
+        var localizedCall = isDynamic ? "LocalizedDynamicValue(this, " : "LocalizedValue(";
         String attributeType;
         if (attribute.getTypeClass() == null) {
             if (isLocalized) {
@@ -373,7 +378,7 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
             if (isLocalized) {
 
-                var getterSourceLoc = String.format("public %s %s(java.util.Locale loc){ return (%s) getPersistenceContext().getLocalizedValue(%s, loc); }", attributeType, getterMethodName, attributeType, attributeFieldName);
+                var getterSourceLoc = String.format("public %s %s(java.util.Locale loc){ return (%s) getPersistenceContext().get%s%s, loc); }", attributeType, getterMethodName, attributeType, localizedCall, attributeFieldName);
                 var getterMethodLoc = CtNewMethod.make(getterSourceLoc, modelCtClass);
                 addAccessorAnnotation(getterMethodLoc.getMethodInfo(), attribute.getQualifier(), Accessor.Type.GETTER);
                 addMethodIfAbsent(modelCtClass, getterMethodLoc);
@@ -385,7 +390,7 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
             } else {
 
-                var getterSource = String.format("public %s %s(){ return (%s) getPersistenceContext().getPropertyValue(%s); }", attributeType, getterMethodName, attributeType, attributeFieldName);
+                var getterSource = String.format("public %s %s(){ return (%s) getPersistenceContext().get%s%s); }", attributeType, getterMethodName, attributeType, propertyCall, attributeFieldName);
                 var getterMethod = CtNewMethod.make(getterSource, modelCtClass);
                 addAccessorAnnotation(getterMethod.getMethodInfo(), attribute.getQualifier(), Accessor.Type.GETTER);
                 addMethodIfAbsent(modelCtClass, getterMethod);
@@ -401,7 +406,7 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
             if (isLocalized) {
 
-                var setterSourceLoc = String.format("public void %s(%s value, java.util.Locale loc) { getPersistenceContext().setLocalizedValue(%s, loc, value); }", setterMethodName, attributeType, attributeFieldName);
+                var setterSourceLoc = String.format("public void %s(%s value, java.util.Locale loc) { getPersistenceContext().set%s%s, loc, value); }", setterMethodName, attributeType, localizedCall, attributeFieldName);
                 var setterMethodLoc = CtNewMethod.make(setterSourceLoc, modelCtClass);
                 addAccessorAnnotation(setterMethodLoc.getMethodInfo(), attribute.getQualifier(), Accessor.Type.SETTER);
                 addMethodIfAbsent(modelCtClass, setterMethodLoc);
@@ -413,7 +418,7 @@ public abstract class AbstractPersistentEasyTypeService<T extends AbstractPersis
 
             } else {
 
-                var setterSource = String.format("public void %s(%s value) { getPersistenceContext().setPropertyValue(%s, value); }", setterMethodName, attributeType, attributeFieldName);
+                var setterSource = String.format("public void %s(%s value) { getPersistenceContext().set%s%s, value); }", setterMethodName, attributeType, propertyCall, attributeFieldName);
                 var setterMethod = CtNewMethod.make(setterSource, modelCtClass);
                 addAccessorAnnotation(setterMethod.getMethodInfo(), attribute.getQualifier(), Accessor.Type.SETTER);
                 addMethodIfAbsent(modelCtClass, setterMethod);
