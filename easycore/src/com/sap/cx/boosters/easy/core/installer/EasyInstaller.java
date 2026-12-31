@@ -7,6 +7,7 @@ package com.sap.cx.boosters.easy.core.installer;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The installer to provide the following capabilities:
@@ -128,7 +129,32 @@ public interface EasyInstaller {
      * @return the event id, the installation can still be running
      * @throws EasyCoreException if this is not possible. Then nothing is installed
      */
-    String installRepository(String repositoryCode, Map<String, Map<String, Object>> configurations, boolean async) throws EasyCoreException;
+    default String installRepository(final String repositoryCode, final Map<String, Map<String, Object>> configurations, final boolean async) throws EasyCoreException {
+        return this.installRepository(repositoryCode, configurations, Set.of(), async);
+    }
+
+    /**
+     * Installs the extensions of a repository like {@link #installRepository(String, Map, boolean)}, but without some of them. An
+     * extension that is left out stays as it is, also if it is installed and has a newer revision.
+     *
+     * @param repositoryCode     the repository code
+     * @param configurations     the installation configurations by extension id, can be empty
+     * @param excludedExtensions the ids of the extensions that are left out
+     * @param async              execute asynchronously
+     * @return the event id, the installation can still be running
+     * @throws EasyCoreException if this is not possible, for example because another extension requires one that is left out. Then nothing is installed
+     */
+    String installRepository(String repositoryCode, Map<String, Map<String, Object>> configurations, Set<String> excludedExtensions, boolean async) throws EasyCoreException;
+
+    /**
+     * Checks the files of an extension, as its installation does. So the caller of an asynchronous installation can know before its
+     * start that it would be refused. This changes nothing.
+     *
+     * @param repositoryCode the repository code
+     * @param extensionId    the extension id
+     * @throws jakarta.validation.ValidationException if the extension can't be installed
+     */
+    void checkContent(String repositoryCode, String extensionId);
 
     /**
      * Reloads all installed extensions of a repository, each one after the extensions that it requires.

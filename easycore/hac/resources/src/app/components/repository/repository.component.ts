@@ -30,7 +30,7 @@ import { getCSRFHeaders, getContextPath, handleApiError, notifyResponse, createL
 import { AppEvent } from '../../constants';
 import { ExtensionListComponent } from '../extension-list/extension-list.component';
 import { ExtensionGridComponent } from '../extension-grid/extension-grid.component';
-import { RepositoryOperationDialogComponent } from '../repository-operation-dialog/repository-operation-dialog.component';
+import { RepositoryOperation, RepositoryOperationDialogComponent } from '../repository-operation-dialog/repository-operation-dialog.component';
 import { VALUE_STATE_BY_STATUS } from '../../ui';
 import { TranslatePipe } from '../../i18n';
 
@@ -170,13 +170,13 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Installs, reloads or uninstalls all extensions of the repository. */
-  async processRepository(eventType: string): Promise<void> {
+  /** Installs, reloads or uninstalls all extensions of the repository. An installation can leave some out. */
+  async processRepository({ eventType, excludedExtensions }: RepositoryOperation): Promise<void> {
     this.operationRunning = true;
     this.operationEvent = null;
     this.cdr.detectChanges();
     try {
-      const response: any = await this.easyInstallerService.processRepository(eventType, this.repoCode, getContextPath(), getCSRFHeaders());
+      const response: any = await this.easyInstallerService.processRepository(eventType, this.repoCode, getContextPath(), getCSRFHeaders(), excludedExtensions);
       notifyResponse(response);
       await this.followOperation(response.eventId);
     } catch (error: any) {

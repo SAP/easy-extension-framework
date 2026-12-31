@@ -58,9 +58,11 @@ export class RepositoryService extends BaseService {
    * @param eventType - The action
    * @param context - The application context path
    * @param headers - Request headers with CSRF token
+   * @param excludedExtensions - The ids of extensions that are left out of an installation
    */
-  getOperationPlan(repositoryCode: string, eventType: string, context: string, headers: Headers): Promise<RepositoryOperationPlan> {
-    const url = `${context}/easyhac/repositories/${encodeURIComponent(repositoryCode)}/plan?eventType=${eventType}`;
+  getOperationPlan(repositoryCode: string, eventType: string, context: string, headers: Headers, excludedExtensions: string[] = []): Promise<RepositoryOperationPlan> {
+    const excluded = excludedExtensions.map((id) => `&excluded=${encodeURIComponent(id)}`).join('');
+    const url = `${context}/easyhac/repositories/${encodeURIComponent(repositoryCode)}/plan?eventType=${eventType}${excluded}`;
     return this.easyHacApiService.get(url, headers) as Promise<RepositoryOperationPlan>;
   }
 }

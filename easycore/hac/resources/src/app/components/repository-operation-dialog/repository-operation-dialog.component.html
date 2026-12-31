@@ -16,15 +16,15 @@
   <span id="repo-operation-focus-anchor" tabindex="-1" class="repo-operation-anchor"></span>
 
   <div class="repo-operation-body">
-    @if (isLoading) {
+    @if (isLoading && !extensions.length) {
       <ui5-busy-indicator active size="M"></ui5-busy-indicator>
-    } @else if (!plan) {
-      <div class="repo-operation-problems">
-        <ui5-icon name="error"></ui5-icon>
-        <span>{{ 'repoOperation.planError' | translate }}</span>
-      </div>
     } @else {
-      @if (plan.problems.length) {
+      @if (!plan) {
+        <div class="repo-operation-problems">
+          <ui5-icon name="error"></ui5-icon>
+          <span>{{ 'repoOperation.planError' | translate }}</span>
+        </div>
+      } @else if (plan.problems.length) {
         <div class="repo-operation-problems" role="alert">
           <ui5-icon name="error"></ui5-icon>
           <div>
@@ -37,12 +37,20 @@
           </div>
         </div>
       }
-      @if (plan.extensions.length) {
+      @if (extensions.length) {
         <p>{{ 'repoOperation.' + eventType + '.description' | translate }}</p>
         <ol class="repo-operation-extensions">
-          @for (extension of plan.extensions; track extension.id) {
+          @for (extension of extensions; track extension.id) {
             <li>
-              {{ extension.name || extension.id }}
+              @if (isInstall) {
+                <ui5-checkbox
+                  [checked]="!excluded.has(extension.id)"
+                  [text]="extension.name || extension.id"
+                  (change)="select(extension.id, $any($event.target).checked)"
+                ></ui5-checkbox>
+              } @else {
+                {{ extension.name || extension.id }}
+              }
               <span class="repo-operation-version">{{ extension.installedVersion || extension.availableVersion }}
                 @if (extension.installedVersion && extension.availableVersion && extension.installedVersion !== extension.availableVersion && !isUninstall) {
                   &rarr; {{ extension.availableVersion }}
@@ -51,7 +59,7 @@
             </li>
           }
         </ol>
-      } @else if (!plan.problems.length) {
+      } @else if (plan && !plan.problems.length) {
         <p>{{ 'repoOperation.' + eventType + '.nothing' | translate }}</p>
       }
     }

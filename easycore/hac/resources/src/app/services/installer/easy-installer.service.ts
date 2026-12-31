@@ -88,9 +88,11 @@ export class EasyInstallerService extends BaseService {
   }
 
   /**
-   * Install, reload or uninstall all extensions of a repository, in the order of their dependencies
+   * Install, reload or uninstall all extensions of a repository, in the order of their dependencies.
+   * An installation can leave some of them out.
    */
-  processRepository(eventType: string, repository: string, context: string, headers: Headers) {
-    return this.easyHacApiService.postEntity(this.getUrl(context), headers, this.createRequest(eventType, repository));
+  processRepository(eventType: string, repository: string, context: string, headers: Headers, excludedExtensions: string[] = []) {
+    const payload = { eventType, repository, ...(excludedExtensions.length ? { excludedExtensions } : {}) };
+    return this.easyHacApiService.postEntity(this.getUrl(context), headers, JSON.stringify(payload));
   }
 }

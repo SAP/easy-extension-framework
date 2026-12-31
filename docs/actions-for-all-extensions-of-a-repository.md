@@ -36,11 +36,19 @@ After an update to a version of the framework that has these actions, run a syst
 3. Click **Install all**, **Reload all** or **Uninstall all**.
 4. A dialog lists the extensions in the order in which they are processed. Check the list and confirm.
 
+For **Install all**, each extension has a checkbox, and all are selected. Clear the checkbox of an extension to leave it out, for example if it requires an extension of another repository that is not installed. The dialog checks the selection again after each change and names what is missing.
+
 The page shows the progress. **View Event Logs** lists the extensions that were processed, each with its status and its own log.
 
 The dialog does not ask for configurations. If an extension has a configuration schema, the configuration of its last installation is used. If it was never installed, install it alone first, or send the configuration with the [API](#using-the-actions-over-the-api).
 
 The users need the same rights as for the actions of a single extension, see [Users of the Easy tab](building-blocks/easy-core/easy-installer/index.md#users-of-the-easy-tab).
+
+## Leaving Out Extensions
+
+**Install all** can leave out extensions of the repository. They stay as they are, also if they are installed and have a newer revision. Their problems do not count.
+
+An extension that another selected one requires can only be left out if it is installed. An id that the repository does not have is refused.
 
 ## Checks Before the Start
 
@@ -49,7 +57,7 @@ The framework checks these points before it changes anything. If one of them fai
 - The actions are allowed for the repository.
 - No other event for the repository or one of its extensions is running.
 - No extensions require each other.
-- For an installation: everything that the extensions require is installed or part of this installation, and all configurations are valid.
+- For an installation: everything that the extensions require is installed or part of this installation, all configurations are valid, and the files of all extensions pass the same checks as for a single installation, for example of the relations and type codes in `easytypes.json`.
 - For an uninstallation: no installed extension of another repository requires one of them. The extensions of a system repository can't be uninstalled while the locking of system items is enabled.
 
 All other checks of an extension, for example of its `easyVersion`, are made when its turn comes.
@@ -80,4 +88,4 @@ The easy extension `easyapi` of the [samples](https://github.com/SAP-samples/eas
 | POST | `easyapi/repository/{repositoryCode}/reinstall` |
 | POST | `easyapi/repository/{repositoryCode}/uninstall` |
 
-The switch in Backoffice counts here too. See the guide of that extension for the API key, the body with the configurations, and the status of an event.
+To leave out extensions of an installation, name their ids in the parameter `exclude`, for example `install?exclude=demo,demobase`. The switch in Backoffice counts here too. See the guide of that extension for the API key, the body with the configurations, and the status of an event.

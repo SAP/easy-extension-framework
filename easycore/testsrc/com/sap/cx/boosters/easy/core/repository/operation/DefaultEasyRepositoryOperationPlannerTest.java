@@ -9,6 +9,7 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.ExtensionDependencyType;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
 import com.sap.cx.boosters.easy.core.extension.dao.EasyExtensionDao;
 import com.sap.cx.boosters.easy.core.extension.impl.DefaultEasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -18,6 +19,7 @@ import com.sap.cx.boosters.easy.core.repository.operation.impl.DefaultEasyReposi
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.SortParameters;
+import jakarta.validation.ValidationException;
 import org.apache.commons.configuration2.Configuration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -52,6 +54,7 @@ class DefaultEasyRepositoryOperationPlannerTest {
 
     private final EasyEventService eventService = mock(EasyEventService.class);
     private final Configuration configuration = mock(Configuration.class);
+    private final EasyExtensionContentChecker contentChecker = mock(EasyExtensionContentChecker.class);
     private final List<EasyExtensionModel> installed = new ArrayList<>();
     private final EasyRepositoryModel repository = repository(EasyRepositoryModel.class, "shop");
     private final EasyRepositoryModel otherRepository = repository(EasyRepositoryModel.class, "other");
@@ -68,6 +71,7 @@ class DefaultEasyRepositoryOperationPlannerTest {
         when(configurationService.getConfiguration()).thenReturn(configuration);
         planner.setEasyExtensionService(extensionService);
         planner.setEasyEventService(eventService);
+        planner.setEasyExtensionContentChecker(contentChecker);
         planner.setConfigurationService(configurationService);
     }
 
@@ -136,6 +140,52 @@ class DefaultEasyRepositoryOperationPlannerTest {
         extension(repository, "a", false, "foreign", GROUP + ":unknown");
 
         assertProblems(INSTALL_REPOSITORY, "Extension 'a' requires 'com.example:unknown', which is not installed and not part of this installation.");
+    }
+
+    @Test
+    @DisplayName("Installation: an extension that is left out takes its problems with it")
+    void excludedExtension() {
+        extension(repository, "a", false, "foreign");
+        newerRevision(extension(repository, "b", true));
+        extension(repository, "c", false, "b");
+        assertProblems(INSTALL_REPOSITORY, "Extension 'a' requires 'foreign', which is not installed and not part of this installation.");
+
+        // The installed version of b is enough for c
+        final EasyRepositoryOperationPlan plan = planner.plan(repository, INSTALL_REPOSITORY, Set.of("a", "b"));
+
+        assertEquals(List.of("c"), plan.extensions().stream().map(EasyExtensionModel::getId).toList());
+        assertEquals(List.of(), plan.problems());
+    }
+
+    @Test
+    @DisplayName("Installation: an extension can't be left out if another one requires it, or if there is none with this id")
+    void excludedExtensionIsNeededOrUnknown() {
+        extension(repository, "base", false);
+        extension(repository, "top", false, "base");
+
+        assertEquals(List.of("Extension 'bse' can't be left out, because repository 'shop' does not have it.",
+                        "Extension 'top' requires 'base', which is not installed and not part of this installation."),
+                planner.plan(repository, INSTALL_REPOSITORY, Set.of("base", "bse")).problems());
+    }
+
+    @Test
+    @DisplayName("Extensions can only be left out of an installation")
+    void excludedExtensionOfOtherActions() {
+        extension(repository, "a", true);
+        final Set<String> excluded = Set.of("a");
+        assertThrows(IllegalArgumentException.class, () -> planner.plan(repository, UNINSTALL_REPOSITORY, excluded));
+        assertThrows(IllegalArgumentException.class, () -> planner.plan(repository, REINSTALL_REPOSITORY, excluded));
+    }
+
+    @Test
+    @DisplayName("Installation: wrong files of one extension are found before any is installed")
+    void wrongFiles() {
+        extension(repository, "a", false);
+        final EasyExtensionModel wrong = extension(repository, "b", false);
+        doThrow(new ValidationException("wrong type code.")).when(contentChecker).check(wrong);
+
+        assertProblems(INSTALL_REPOSITORY, "Extension 'b': wrong type code.");
+        assertEquals(List.of(), planner.plan(repository, INSTALL_REPOSITORY, Set.of("b")).problems());
     }
 
     @Test

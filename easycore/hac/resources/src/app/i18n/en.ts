@@ -38,7 +38,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'repoOperation.INSTALL_REPOSITORY': 'Install all',
   'repoOperation.REINSTALL_REPOSITORY': 'Reload all',
   'repoOperation.UNINSTALL_REPOSITORY': 'Uninstall all',
-  'repoOperation.INSTALL_REPOSITORY.description': 'These extensions are not installed or have a newer revision. They are installed in this order:',
+  'repoOperation.INSTALL_REPOSITORY.description': 'These extensions are not installed or have a newer revision. The selected ones are installed in this order:',
   'repoOperation.REINSTALL_REPOSITORY.description': 'These extensions are installed. They are reloaded in this order:',
   'repoOperation.UNINSTALL_REPOSITORY.description': 'These extensions are installed. They are uninstalled in this order:',
   'repoOperation.INSTALL_REPOSITORY.nothing': 'All extensions of this repository are installed and up to date.',

@@ -23,6 +23,13 @@ import { RepositoryOperationPlan } from '../../models';
 import { getCSRFHeaders, getContextPath, handleApiError } from '../../utils';
 import { TranslatePipe } from '../../i18n';
 
+/** What the user has confirmed */
+export interface RepositoryOperation {
+  eventType: string;
+  /** The ids of the extensions that are left out, only for an installation */
+  excludedExtensions: string[];
+}
+
 /**
  * Shows which extensions an action for a whole repository processes, and in which order, before the user confirms it.
  */
@@ -38,19 +45,30 @@ import { TranslatePipe } from '../../i18n';
 export class RepositoryOperationDialogComponent {
   @Input() repoCode = '';
 
-  /** Emits the event type when the user has confirmed the action */
-  @Output() readonly confirmed = new EventEmitter<string>();
+  /** Emits the action when the user has confirmed it */
+  @Output() readonly confirmed = new EventEmitter<RepositoryOperation>();
 
   isOpen = false;
   isLoading = false;
   eventType = '';
   plan: RepositoryOperationPlan | null = null;
 
+  /** All extensions of the first plan, so one that is left out can be selected again */
+  extensions: RepositoryOperationPlan['extensions'] = [];
+  readonly excluded = new Set<string>();
+
+  /** Counts the plans, because the answer for an older selection can come later */
+  private planNumber = 0;
+
   private readonly repositoryService = inject(RepositoryService);
   private readonly cdr = inject(ChangeDetectorRef);
 
   get canConfirm(): boolean {
-    return !!this.plan && this.plan.problems.length === 0 && this.plan.extensions.length > 0;
+    return !this.isLoading && !!this.plan && this.plan.problems.length === 0 && this.plan.extensions.length > 0;
+  }
+
+  get isInstall(): boolean {
+    return this.eventType === InstallerEventType.INSTALL_REPOSITORY;
   }
 
   get isUninstall(): boolean {
@@ -60,27 +78,48 @@ export class RepositoryOperationDialogComponent {
   async open(eventType: string): Promise<void> {
     this.eventType = eventType;
     this.plan = null;
-    this.isLoading = true;
+    this.extensions = [];
+    this.excluded.clear();
     this.isOpen = true;
+    this.extensions = (await this.loadPlan())?.extensions ?? [];
     this.cdr.detectChanges();
-    try {
-      this.plan = await this.repositoryService.getOperationPlan(this.repoCode, eventType, getContextPath(), getCSRFHeaders());
-    } catch (error: any) {
-      handleApiError(error, `RepoOperation ${this.repoCode}`, 'Failed to plan the action');
-    } finally {
-      this.isLoading = false;
-      this.cdr.detectChanges();
+  }
+
+  /** Selects an extension or leaves it out. Others can require it, so the server plans again. */
+  async select(extensionId: string, selected: boolean): Promise<void> {
+    if (selected) {
+      this.excluded.delete(extensionId);
+    } else {
+      this.excluded.add(extensionId);
     }
+    await this.loadPlan();
   }
 
   confirm(): void {
     if (!this.canConfirm) return;
     this.close();
-    this.confirmed.emit(this.eventType);
+    this.confirmed.emit({ eventType: this.eventType, excludedExtensions: [...this.excluded] });
   }
 
   close(): void {
     this.isOpen = false;
     this.cdr.detectChanges();
+  }
+
+  private async loadPlan(): Promise<RepositoryOperationPlan | null> {
+    const planNumber = ++this.planNumber;
+    let plan: RepositoryOperationPlan | null = null;
+    this.isLoading = true;
+    this.cdr.detectChanges();
+    try {
+      plan = await this.repositoryService.getOperationPlan(this.repoCode, this.eventType, getContextPath(), getCSRFHeaders(), [...this.excluded]);
+    } catch (error: any) {
+      handleApiError(error, `RepoOperation ${this.repoCode}`, 'Failed to plan the action');
+    }
+    if (planNumber !== this.planNumber) return plan;
+    this.plan = plan;
+    this.isLoading = false;
+    this.cdr.detectChanges();
+    return plan;
   }
 }

@@ -7,6 +7,7 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller;
@@ -21,6 +22,7 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
+import jakarta.validation.ValidationException;
 import org.apache.commons.configuration2.Configuration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +38,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -336,7 +339,7 @@ class DefaultEasyInstallerTest {
     // ── all extensions of a repository ────────────────────────────────────
 
     private void planned(final EasyEventTypeEnum type, final List<EasyExtensionModel> extensions, final List<String> problems) {
-        when(easyRepositoryOperationPlanner.plan(repositoryModel, type)).thenReturn(new EasyRepositoryOperationPlan(extensions, problems));
+        when(easyRepositoryOperationPlanner.plan(eq(repositoryModel), eq(type), any())).thenReturn(new EasyRepositoryOperationPlan(extensions, problems));
         when(easyEventService.createRepositoryOperationEvent(any(), any(), any())).thenReturn(eventModel);
     }
 
@@ -376,8 +379,33 @@ class DefaultEasyInstallerTest {
 
         final var order = inOrder(easyExtensionService, easyRepositoryOperationPlanner);
         order.verify(easyExtensionService).saveExtensionConfiguration(extensionModel, Map.of("key", "value"));
-        order.verify(easyRepositoryOperationPlanner).plan(repositoryModel, EasyEventTypeEnum.INSTALL_REPOSITORY);
+        order.verify(easyRepositoryOperationPlanner).plan(repositoryModel, EasyEventTypeEnum.INSTALL_REPOSITORY, Set.of());
         verify(easyExtensionService, never()).saveExtensionConfiguration(eq(current), any());
+    }
+
+    @Test
+    void installRepository_leavesOutExtensions() throws EasyCoreException {
+        when(repositoryModel.getExtensions()).thenReturn(Set.of(extensionModel));
+        when(easyRepositoryOperationPlanner.isInstallationNeeded(extensionModel)).thenReturn(true);
+        planned(EasyEventTypeEnum.INSTALL_REPOSITORY, List.of(), List.of());
+
+        installer.installRepository(REPO_CODE, Map.of(EXTENSION_ID, Map.of("key", "value")), Set.of(EXTENSION_ID), true);
+
+        verify(easyRepositoryOperationPlanner).plan(repositoryModel, EasyEventTypeEnum.INSTALL_REPOSITORY, Set.of(EXTENSION_ID));
+        verifyNoInteractions(easyExtensionService);
+    }
+
+    @Test
+    void checkContent_checksTheFilesWithoutAnEvent() {
+        final EasyExtensionContentChecker checker = mock(EasyExtensionContentChecker.class);
+        installer.setEasyExtensionContentChecker(checker);
+        when(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(REPO_CODE, EXTENSION_ID)).thenReturn(extensionModel);
+        final ValidationException wrongFiles = new ValidationException("wrong files");
+        doThrow(wrongFiles).when(checker).check(extensionModel);
+
+        assertSame(wrongFiles, assertThrows(ValidationException.class, () -> installer.checkContent(REPO_CODE, EXTENSION_ID)));
+
+        verifyNoInteractions(easyEventService, easyEventProcessor);
     }
 
     @Test
