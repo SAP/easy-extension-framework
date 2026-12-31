@@ -297,7 +297,7 @@ class EasyExtensionEventValidatorTest {
         doReturn(repo).when(event).getRepository();
         doReturn(EasyEventTypeEnum.UNINSTALL_EXTENSION).when(event).getType();
         doReturn(extension).when(event).getExtension();
-        doReturn("com.sap.cx.boosters").when(extension).getGroupId();
+        lenient().doReturn("com.sap.cx.boosters").when(extension).getGroupId();
         doReturn(EXTENSION_ID).when(extension).getId();
         doReturn(EasyGitRepositoryModel._TYPECODE).when(repo).getItemtype();
         doReturn(provider).when(easyRepositoryService).getRepositoryProvider(EasyGitRepositoryModel._TYPECODE);
