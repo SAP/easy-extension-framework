@@ -112,7 +112,7 @@ describe('ExtensionDisplayService', () => {
     });
 
     it('returns "-" for system repo when no revision.installed', () => {
-      const ext = createMockExtension({ localRepo: false, installed: true, system: true });
+      const ext = createMockExtension({ localRepo: false, installed: true, system: true, revision: {} });
       expect(service.installedVersionLabel(ext)).toBe('-');
     });
   });

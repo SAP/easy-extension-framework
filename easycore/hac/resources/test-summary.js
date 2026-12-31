@@ -116,6 +116,10 @@ console.log(SEP_HEAVY);
 if (totals.failed > 0) {
   console.log(`\n  ❌ Tests failed: ${totals.failed}/${totals.total}\n`);
   process.exit(1);
+} else if ([jestData, vitestData].some((data) => data && data.success === false)) {
+  // For example a file that can't be loaded: none of its tests is counted
+  console.log('\n  ❌ Test run failed, see the errors above\n');
+  process.exit(1);
 } else if (totals.skipped > 0) {
   console.log(`\n  ✅ All tests passed (${totals.skipped} skipped)\n`);
 } else {
