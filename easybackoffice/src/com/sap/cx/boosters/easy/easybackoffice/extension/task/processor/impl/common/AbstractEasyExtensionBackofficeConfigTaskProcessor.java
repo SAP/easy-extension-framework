@@ -12,6 +12,7 @@ import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.easybackoffice.components.BackofficeComponentsRegistry;
 import com.sap.cx.boosters.easy.easybackoffice.components.BackofficeComponentsSource;
+import com.sap.cx.boosters.easy.easybackoffice.components.BackofficeConfigurationFiles;
 import com.sap.cx.boosters.easy.easybackoffice.events.BackofficeConfigurationUpdateEvent;
 import com.sap.cx.boosters.easy.easybackoffice.events.enums.BackofficeConfigurationEventType;
 import com.sap.cx.boosters.easy.easybackoffice.extension.task.utils.BackofficeEasyExtensionTaskUtil;
@@ -46,6 +47,8 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
 
     protected BackofficeComponentsRegistry backofficeComponentsRegistry;
 
+    protected BackofficeConfigurationFiles backofficeConfigurationFiles;
+
     protected abstract void processTaskForBackoffice(EasyExtensionTaskModel task);
 
     @Override
@@ -69,6 +72,8 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
         var backofficeDirectory = getBackofficeDirectory(task, extension);
 
         if (!Files.exists(backofficeDirectory)) {
+            // The last version can have had one
+            backofficeConfigurationFiles.remove(extensionId);
             LOG.debug("No backoffice directory found for extension '{}', skipping configuration update.", extension.getName());
             getEasyLogger().logMessage(task.getLocalEvent(), task.getType(),
                     "No backoffice directory exists in the easy extension to update backoffice configuration. Skipping...");
@@ -81,12 +86,14 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
                     .filter(path -> !Files.isDirectory(path))
                     .filter(path -> path.getFileName().toString().endsWith("-backoffice-config.xml"))
                     .toList();
+            // First, because a reset can come at any time
+            backofficeConfigurationFiles.put(extensionId, configurations);
             final boolean startup = BooleanUtils.isTrue(task.getLocalEvent().getGlobalEvent().getStartup());
             for (final Path path : configurations) {
                 LOG.debug("Submitting backoffice configuration update for '{}'", path);
                 getEasyLogger().logMessage(task.getLocalEvent(), task.getType(),
                         String.format("Submitting backoffice configuration update for backoffice configuration '%s'", path));
-                publishConfigurationUpdate(task, extensionId, path, startup ? BackofficeConfigurationEventType.LOAD_LABELS : BackofficeConfigurationEventType.UPDATE);
+                publishConfigurationUpdate(task, extensionId, path, startup ? BackofficeConfigurationEventType.RESTORE : BackofficeConfigurationEventType.UPDATE);
             }
             if (configurations.isEmpty()) {
                 // Widgets and perspectives have labels too, and don't need a configuration
@@ -152,6 +159,10 @@ public abstract class AbstractEasyExtensionBackofficeConfigTaskProcessor extends
 
     public void setBackofficeComponentsRegistry(final BackofficeComponentsRegistry backofficeComponentsRegistry) {
         this.backofficeComponentsRegistry = backofficeComponentsRegistry;
+    }
+
+    public void setBackofficeConfigurationFiles(final BackofficeConfigurationFiles backofficeConfigurationFiles) {
+        this.backofficeConfigurationFiles = backofficeConfigurationFiles;
     }
 
     /**
