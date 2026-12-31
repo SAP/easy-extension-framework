@@ -136,5 +136,8 @@ An easy extension can add an attribute to an abstract type such as `AbstractOrde
 ### Values of dynamic attributes
 The getter and the setter that the framework writes for a dynamic attribute, and `modelService.getAttributeValue` and `setAttributeValue`, call its attribute handler. Before, the attribute always was `null`. If your own model class reads a dynamic attribute with `getPropertyValue`, as in earlier versions of the documentation, change it to `getDynamicValue(this, ...)`. See [Implementing the Attribute Handler](building-blocks/easy-type/easy-item-types.md#implementing-the-attribute-handler-for-a-dynamic-attribute-defined-in-easy-item).
 
+### Failed installations in a cluster
+If the installation or the update of an easy extension fails on the master node, the other nodes do not run it any more. Before, they ran it too. They could load the beans of an extension that is not installed, and for a moment no cart could be created if the extension has a dynamic attribute for carts.
+
 ### Dynamic attributes after an uninstallation
 The dynamic attributes of an easy extension are removed when it is uninstalled, when a new version does not have them any more, and when an installation fails. Before, they stayed without their attribute handler. After the next restart no item of the type could be created, for example no cart. If a shop has this problem already, install the extension again and then uninstall it. See [Uninstalling an Easy Extension](uninstalling-an-easy-extension.md#4-easy-type).
