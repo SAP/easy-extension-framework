@@ -8,6 +8,8 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
@@ -28,9 +30,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import jakarta.validation.ValidationException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The default implementation class for {@link EasyInstaller} to perform the following operations:
@@ -70,6 +75,10 @@ public class DefaultEasyInstaller implements EasyInstaller {
     private String masterNodeGroup;
 
     private EasyRepositoryOperationPlanner easyRepositoryOperationPlanner;
+
+    private EasyExtensionContentChecker easyExtensionContentChecker;
+
+    private EasyExtensionPrerequisitesChecker easyExtensionPrerequisitesChecker;
 
     @Override
     public String updateRepository(final String code) {
@@ -197,28 +206,43 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public String installRepository(final String repositoryCode, final Map<String, Map<String, Object>> configurations, final boolean async) throws EasyCoreException {
+    public String installRepository(final String repositoryCode, final Map<String, Map<String, Object>> configurations, final Set<String> excludedExtensions, final boolean async) throws EasyCoreException {
         final EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(repositoryCode);
         // Before the configurations are saved, because they are not saved for a repository that does not allow this
         easyRepositoryOperationPlanner.assertAllowed(repository);
-        this.saveConfigurations(repository, MapUtils.emptyIfNull(configurations));
-        return this.processRepository(repository, EasyEventTypeEnum.INSTALL_REPOSITORY, async);
+        this.saveConfigurations(repository, MapUtils.emptyIfNull(configurations), excludedExtensions);
+        return this.processRepository(repository, EasyEventTypeEnum.INSTALL_REPOSITORY, excludedExtensions, async);
     }
 
     @Override
     public String reinstallRepository(final String repositoryCode, final boolean async) throws EasyCoreException {
-        return this.processRepository(easyRepositoryService.getRepositoryByCode(repositoryCode), EasyEventTypeEnum.REINSTALL_REPOSITORY, async);
+        return this.processRepository(easyRepositoryService.getRepositoryByCode(repositoryCode), EasyEventTypeEnum.REINSTALL_REPOSITORY, Set.of(), async);
     }
 
     @Override
     public String uninstallRepository(final String repositoryCode, final boolean async) throws EasyCoreException {
-        return this.processRepository(easyRepositoryService.getRepositoryByCode(repositoryCode), EasyEventTypeEnum.UNINSTALL_REPOSITORY, async);
+        return this.processRepository(easyRepositoryService.getRepositoryByCode(repositoryCode), EasyEventTypeEnum.UNINSTALL_REPOSITORY, Set.of(), async);
+    }
+
+    @Override
+    public void checkInstallation(final String repositoryCode, final String extensionId) {
+        final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        final List<String> problems = new ArrayList<>(easyExtensionPrerequisitesChecker.findSystemProblems(extension));
+        problems.addAll(easyExtensionPrerequisitesChecker.findMissingExtensions(extension));
+        try {
+            easyExtensionContentChecker.check(extension);
+        } catch (final ValidationException exception) {
+            problems.add(exception.getMessage());
+        }
+        if (!problems.isEmpty()) {
+            throw new ValidationException(String.join(" ", problems));
+        }
     }
 
     /**
-     * An installed extension that has no newer revision is not installed again, so it keeps its configuration.
+     * An extension that is left out, or that is installed and has no newer revision, is not installed, so it keeps its configuration.
      */
-    private void saveConfigurations(final EasyRepositoryModel repository, final Map<String, Map<String, Object>> configurations) throws EasyCoreException {
+    private void saveConfigurations(final EasyRepositoryModel repository, final Map<String, Map<String, Object>> configurations, final Set<String> excludedExtensions) throws EasyCoreException {
         final Map<String, EasyExtensionModel> extensions = new HashMap<>();
         CollectionUtils.emptyIfNull(repository.getExtensions()).forEach(extension -> extensions.put(extension.getId(), extension));
         final List<String> unknown = configurations.keySet().stream().filter(id -> !extensions.containsKey(id)).sorted().toList();
@@ -227,18 +251,18 @@ public class DefaultEasyInstaller implements EasyInstaller {
         }
         for (final Map.Entry<String, Map<String, Object>> entry : configurations.entrySet()) {
             final EasyExtensionModel extension = extensions.get(entry.getKey());
-            if (easyRepositoryOperationPlanner.isInstallationNeeded(extension)) {
+            if (!excludedExtensions.contains(extension.getId()) && easyRepositoryOperationPlanner.isInstallationNeeded(extension)) {
                 easyExtensionService.saveExtensionConfiguration(extension, entry.getValue());
             } else {
-                LOG.info("Easy extension '{}' has no newer revision and keeps its configuration.", extension.getId());
+                LOG.info("Easy extension '{}' is left out or has no newer revision, and keeps its configuration.", extension.getId());
             }
         }
     }
 
-    private String processRepository(final EasyRepositoryModel repository, final EasyEventTypeEnum type, final boolean async) throws EasyCoreException {
-        final EasyRepositoryOperationPlan plan = easyRepositoryOperationPlanner.plan(repository, type);
+    private String processRepository(final EasyRepositoryModel repository, final EasyEventTypeEnum type, final Set<String> excludedExtensions, final boolean async) throws EasyCoreException {
+        final EasyRepositoryOperationPlan plan = easyRepositoryOperationPlanner.plan(repository, type, excludedExtensions);
         if (!plan.problems().isEmpty()) {
-            throw new EasyCoreException(String.join(" ", plan.problems()));
+            throw new EasyCoreException(String.join(" ", plan.messages()));
         }
         final EasyEventModel event = easyEventService.createRepositoryOperationEvent(repository, type, plan.extensions().stream().map(EasyExtensionModel::getId).toList());
         if (async || isMasterNodeNeeded()) {
@@ -308,6 +332,14 @@ public class DefaultEasyInstaller implements EasyInstaller {
 
     public void setEasyRepositoryOperationPlanner(final EasyRepositoryOperationPlanner easyRepositoryOperationPlanner) {
         this.easyRepositoryOperationPlanner = easyRepositoryOperationPlanner;
+    }
+
+    public void setEasyExtensionPrerequisitesChecker(final EasyExtensionPrerequisitesChecker easyExtensionPrerequisitesChecker) {
+        this.easyExtensionPrerequisitesChecker = easyExtensionPrerequisitesChecker;
+    }
+
+    public void setEasyExtensionContentChecker(final EasyExtensionContentChecker easyExtensionContentChecker) {
+        this.easyExtensionContentChecker = easyExtensionContentChecker;
     }
 
     public void setModelService(final ModelService modelService) {

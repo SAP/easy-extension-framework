@@ -7,6 +7,8 @@ import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.processor.EasyEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller;
@@ -16,11 +18,13 @@ import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlan;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlanner;
+import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationProblem;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.model.ModelService;
+import jakarta.validation.ValidationException;
 import org.apache.commons.configuration2.Configuration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -336,7 +340,7 @@ class DefaultEasyInstallerTest {
     // ── all extensions of a repository ────────────────────────────────────
 
     private void planned(final EasyEventTypeEnum type, final List<EasyExtensionModel> extensions, final List<String> problems) {
-        when(easyRepositoryOperationPlanner.plan(repositoryModel, type)).thenReturn(new EasyRepositoryOperationPlan(extensions, problems));
+        when(easyRepositoryOperationPlanner.plan(eq(repositoryModel), eq(type), any())).thenReturn(new EasyRepositoryOperationPlan(extensions, problems.stream().map(problem -> new EasyRepositoryOperationProblem(null, problem)).toList()));
         when(easyEventService.createRepositoryOperationEvent(any(), any(), any())).thenReturn(eventModel);
     }
 
@@ -376,8 +380,37 @@ class DefaultEasyInstallerTest {
 
         final var order = inOrder(easyExtensionService, easyRepositoryOperationPlanner);
         order.verify(easyExtensionService).saveExtensionConfiguration(extensionModel, Map.of("key", "value"));
-        order.verify(easyRepositoryOperationPlanner).plan(repositoryModel, EasyEventTypeEnum.INSTALL_REPOSITORY);
+        order.verify(easyRepositoryOperationPlanner).plan(repositoryModel, EasyEventTypeEnum.INSTALL_REPOSITORY, Set.of());
         verify(easyExtensionService, never()).saveExtensionConfiguration(eq(current), any());
+    }
+
+    @Test
+    void installRepository_leavesOutExtensions() throws EasyCoreException {
+        when(repositoryModel.getExtensions()).thenReturn(Set.of(extensionModel));
+        when(easyRepositoryOperationPlanner.isInstallationNeeded(extensionModel)).thenReturn(true);
+        planned(EasyEventTypeEnum.INSTALL_REPOSITORY, List.of(), List.of());
+
+        installer.installRepository(REPO_CODE, Map.of(EXTENSION_ID, Map.of("key", "value")), Set.of(EXTENSION_ID), true);
+
+        verify(easyRepositoryOperationPlanner).plan(repositoryModel, EasyEventTypeEnum.INSTALL_REPOSITORY, Set.of(EXTENSION_ID));
+        verifyNoInteractions(easyExtensionService);
+    }
+
+    @Test
+    void checkInstallation_namesAllReasonsWithoutAnEvent() {
+        final EasyExtensionContentChecker contentChecker = mock(EasyExtensionContentChecker.class);
+        final EasyExtensionPrerequisitesChecker prerequisitesChecker = mock(EasyExtensionPrerequisitesChecker.class);
+        installer.setEasyExtensionContentChecker(contentChecker);
+        installer.setEasyExtensionPrerequisitesChecker(prerequisitesChecker);
+        when(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(REPO_CODE, EXTENSION_ID)).thenReturn(extensionModel);
+        assertDoesNotThrow(() -> installer.checkInstallation(REPO_CODE, EXTENSION_ID));
+
+        when(prerequisitesChecker.findSystemProblems(extensionModel)).thenReturn(List.of("Wrong version."));
+        when(prerequisitesChecker.findMissingExtensions(extensionModel)).thenReturn(List.of("No base."));
+        doThrow(new ValidationException("Wrong files.")).when(contentChecker).check(extensionModel);
+
+        assertEquals("Wrong version. No base. Wrong files.", assertThrows(ValidationException.class, () -> installer.checkInstallation(REPO_CODE, EXTENSION_ID)).getMessage());
+        verifyNoInteractions(easyEventService, easyEventProcessor);
     }
 
     @Test

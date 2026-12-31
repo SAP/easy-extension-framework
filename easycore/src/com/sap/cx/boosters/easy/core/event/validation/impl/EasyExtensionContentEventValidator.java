@@ -5,6 +5,7 @@
 package com.sap.cx.boosters.easy.core.event.validation.impl;
 
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentValidator;
 import com.sap.cx.boosters.easy.core.extension.task.processor.impl.AbstractEasyExtensionTaskProcessor;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
@@ -17,7 +18,7 @@ import java.util.List;
  * Checks the files of an extension before its installation or its update. The files are still in the repository, the first task
  * of the installation copies them from there.
  */
-public class EasyExtensionContentEventValidator extends AbstractEasyEventValidator {
+public class EasyExtensionContentEventValidator extends AbstractEasyEventValidator implements EasyExtensionContentChecker {
 
     private List<EasyExtensionContentValidator> easyExtensionContentValidators = List.of();
 
@@ -27,7 +28,11 @@ public class EasyExtensionContentEventValidator extends AbstractEasyEventValidat
         if (easyEvent.getType() != EasyEventTypeEnum.INSTALL_EXTENSION) {
             return;
         }
-        final EasyExtensionModel extension = easyEvent.getExtension();
+        this.check(easyEvent.getExtension());
+    }
+
+    @Override
+    public void check(final EasyExtensionModel extension) {
         final String resourcePath = AbstractEasyExtensionTaskProcessor.getResourcePath(extension);
         if (resourcePath != null) {
             final Path resourceDirectory = Path.of(easyCoreHelper.getRepositoryDirectory(extension), resourcePath);

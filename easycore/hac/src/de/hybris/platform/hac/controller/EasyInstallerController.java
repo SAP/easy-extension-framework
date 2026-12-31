@@ -107,14 +107,17 @@ public class EasyInstallerController {
     private String getEventIdForRequest(InstallerRequestWsDto installerRequestData) throws EasyCoreException {
         return switch (installerRequestData.getEventType()) {
             case UPDATE_REPOSITORY -> easyInstaller.updateRepository(installerRequestData.getRepository(), installerRequestData.getRelease(), false);
-            case INSTALL_EXTENSION ->
-                    easyInstaller.install(installerRequestData.getRepository(), installerRequestData.getExtension(), getInstallConfiguration(installerRequestData.getConfiguration()), true);
+            case INSTALL_EXTENSION -> {
+                // Otherwise the user would only find the reason in the logs of the event
+                easyInstaller.checkInstallation(installerRequestData.getRepository(), installerRequestData.getExtension());
+                yield easyInstaller.install(installerRequestData.getRepository(), installerRequestData.getExtension(), getInstallConfiguration(installerRequestData.getConfiguration()), true);
+            }
             case REINSTALL_EXTENSION ->
                     easyInstaller.reinstall(installerRequestData.getRepository(), installerRequestData.getExtension(), true);
             case UNINSTALL_EXTENSION ->
                     easyInstaller.uninstall(installerRequestData.getRepository(), installerRequestData.getExtension(), true);
             case INSTALL_REPOSITORY ->
-                    easyInstaller.installRepository(installerRequestData.getRepository(), getInstallConfigurations(installerRequestData.getConfiguration()), true);
+                    easyInstaller.installRepository(installerRequestData.getRepository(), getInstallConfigurations(installerRequestData.getConfiguration()), installerRequestData.getExcludedExtensions(), true);
             case REINSTALL_REPOSITORY -> easyInstaller.reinstallRepository(installerRequestData.getRepository(), true);
             case UNINSTALL_REPOSITORY -> easyInstaller.uninstallRepository(installerRequestData.getRepository(), true);
         };

@@ -353,6 +353,8 @@
         <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="easyEventService" ref="easyEventService"/>
         <property name="configurationService" ref="configurationService"/>
+        <property name="easyExtensionContentChecker" ref="easyExtensionContentEventValidator"/>
+        <property name="easyExtensionPrerequisitesChecker" ref="easyExtensionPrerequisitesValidator"/>
     </bean>
 
     <alias name="defaultEasyRepositoryOperationProcessor" alias="easyRepositoryOperationProcessor"/>
@@ -370,6 +372,8 @@
     <alias name="defaultEasyInstaller" alias="easyInstaller"/>
     <bean id="defaultEasyInstaller" class="com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller">
         <property name="easyRepositoryOperationPlanner" ref="easyRepositoryOperationPlanner"/>
+        <property name="easyExtensionContentChecker" ref="easyExtensionContentEventValidator"/>
+        <property name="easyExtensionPrerequisitesChecker" ref="easyExtensionPrerequisitesValidator"/>
         <property name="easyExtensionService" ref="easyExtensionService"/>
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
         <property name="easyEventService" ref="easyEventService"/>

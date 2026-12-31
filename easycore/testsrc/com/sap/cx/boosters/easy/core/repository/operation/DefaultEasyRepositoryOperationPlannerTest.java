@@ -9,6 +9,8 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.ExtensionDependencyType;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
 import com.sap.cx.boosters.easy.core.extension.dao.EasyExtensionDao;
 import com.sap.cx.boosters.easy.core.extension.impl.DefaultEasyExtensionService;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -18,6 +20,7 @@ import com.sap.cx.boosters.easy.core.repository.operation.impl.DefaultEasyReposi
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.internal.dao.SortParameters;
+import jakarta.validation.ValidationException;
 import org.apache.commons.configuration2.Configuration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -26,6 +29,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +56,8 @@ class DefaultEasyRepositoryOperationPlannerTest {
 
     private final EasyEventService eventService = mock(EasyEventService.class);
     private final Configuration configuration = mock(Configuration.class);
+    private final EasyExtensionContentChecker contentChecker = mock(EasyExtensionContentChecker.class);
+    private final EasyExtensionPrerequisitesChecker prerequisitesChecker = mock(EasyExtensionPrerequisitesChecker.class);
     private final List<EasyExtensionModel> installed = new ArrayList<>();
     private final EasyRepositoryModel repository = repository(EasyRepositoryModel.class, "shop");
     private final EasyRepositoryModel otherRepository = repository(EasyRepositoryModel.class, "other");
@@ -68,6 +74,8 @@ class DefaultEasyRepositoryOperationPlannerTest {
         when(configurationService.getConfiguration()).thenReturn(configuration);
         planner.setEasyExtensionService(extensionService);
         planner.setEasyEventService(eventService);
+        planner.setEasyExtensionContentChecker(contentChecker);
+        planner.setEasyExtensionPrerequisitesChecker(prerequisitesChecker);
         planner.setConfigurationService(configurationService);
     }
 
@@ -83,8 +91,8 @@ class DefaultEasyRepositoryOperationPlannerTest {
         final EasyRepositoryOperationPlan plan = planner.plan(repository, type);
 
         assertEquals(List.of(), plan.extensions());
-        assertEquals(1, plan.problems().size());
-        assertTrue(plan.problems().getFirst().contains("switched off for repository 'shop'"));
+        assertEquals(1, plan.messages().size());
+        assertTrue(plan.messages().getFirst().contains("switched off for repository 'shop'"));
     }
 
     @Test
@@ -139,6 +147,72 @@ class DefaultEasyRepositoryOperationPlannerTest {
     }
 
     @Test
+    @DisplayName("Installation: an extension that is left out takes its problems with it")
+    void excludedExtension() {
+        extension(repository, "a", false, "foreign");
+        newerRevision(extension(repository, "b", true));
+        extension(repository, "c", false, "b");
+        assertProblems(INSTALL_REPOSITORY, "Extension 'a' requires 'foreign', which is not installed and not part of this installation.");
+
+        // The installed version of b is enough for c
+        final EasyRepositoryOperationPlan plan = planner.plan(repository, INSTALL_REPOSITORY, Set.of("a", "b"));
+
+        assertEquals(List.of("c"), plan.extensions().stream().map(EasyExtensionModel::getId).toList());
+        assertEquals(List.of(), plan.messages());
+    }
+
+    @Test
+    @DisplayName("Installation: an extension can't be left out if another one requires it, or if there is none with this id")
+    void excludedExtensionIsNeededOrUnknown() {
+        extension(repository, "base", false);
+        extension(repository, "top", false, "base");
+
+        assertEquals(List.of("Extension 'bse' can't be left out, because repository 'shop' does not have it.",
+                        "Extension 'top' requires 'base', which is not installed and not part of this installation."),
+                planner.plan(repository, INSTALL_REPOSITORY, Set.of("base", "bse")).messages());
+    }
+
+    @Test
+    @DisplayName("Each problem names the extension that has it, and none if it is a problem of the whole action")
+    void extensionOfAProblem() {
+        extension(repository, "base", false);
+        extension(repository, "top", false, "base");
+
+        assertEquals(Arrays.asList(null, "top"), planner.plan(repository, INSTALL_REPOSITORY, Set.of("base", "unknown")).problems().stream()
+                .map(EasyRepositoryOperationProblem::extensionId).toList());
+    }
+
+    @Test
+    @DisplayName("Extensions can only be left out of an installation")
+    void excludedExtensionOfOtherActions() {
+        extension(repository, "a", true);
+        final Set<String> excluded = Set.of("a");
+        assertThrows(IllegalArgumentException.class, () -> planner.plan(repository, UNINSTALL_REPOSITORY, excluded));
+        assertThrows(IllegalArgumentException.class, () -> planner.plan(repository, REINSTALL_REPOSITORY, excluded));
+    }
+
+    @Test
+    @DisplayName("Installation: wrong files of one extension are found before any is installed")
+    void wrongFiles() {
+        extension(repository, "a", false);
+        final EasyExtensionModel wrong = extension(repository, "b", false);
+        doThrow(new ValidationException("wrong type code.")).when(contentChecker).check(wrong);
+
+        assertProblems(INSTALL_REPOSITORY, "Extension 'b': wrong type code.");
+        assertEquals(List.of(), planner.plan(repository, INSTALL_REPOSITORY, Set.of("b")).messages());
+    }
+
+    @Test
+    @DisplayName("Installation: what the system does not have is found before any is installed")
+    void systemProblems() {
+        extension(repository, "a", false);
+        final EasyExtensionModel wrong = extension(repository, "b", false);
+        when(prerequisitesChecker.findSystemProblems(wrong)).thenReturn(List.of("Wrong version."));
+
+        assertProblems(INSTALL_REPOSITORY, "Extension 'b': Wrong version.");
+    }
+
+    @Test
     @DisplayName("Extensions that require each other are a problem")
     void cycle() {
         extension(repository, "a", false, "b");
@@ -175,21 +249,21 @@ class DefaultEasyRepositoryOperationPlannerTest {
         extension(system, "core", true);
         when(configuration.getBoolean(eq(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED), eq(true))).thenReturn(true);
 
-        assertEquals(1, planner.plan(system, UNINSTALL_REPOSITORY).problems().size());
-        assertEquals(0, planner.plan(system, REINSTALL_REPOSITORY).problems().size());
+        assertEquals(1, planner.plan(system, UNINSTALL_REPOSITORY).messages().size());
+        assertEquals(0, planner.plan(system, REINSTALL_REPOSITORY).messages().size());
 
         when(configuration.getBoolean(eq(EasyCoreConstants.EASY_SYSTEM_ITEMS_LOCKING_ENABLED), eq(true))).thenReturn(false);
-        assertEquals(0, planner.plan(system, UNINSTALL_REPOSITORY).problems().size());
+        assertEquals(0, planner.plan(system, UNINSTALL_REPOSITORY).messages().size());
     }
 
     private void assertPlan(final EasyEventTypeEnum type, final String... ids) {
         final EasyRepositoryOperationPlan plan = planner.plan(repository, type);
-        assertEquals(List.of(), plan.problems());
+        assertEquals(List.of(), plan.messages());
         assertEquals(List.of(ids), plan.extensions().stream().map(EasyExtensionModel::getId).toList());
     }
 
     private void assertProblems(final EasyEventTypeEnum type, final String... problems) {
-        assertEquals(List.of(problems), planner.plan(repository, type).problems());
+        assertEquals(List.of(problems), planner.plan(repository, type).messages());
     }
 
     private static <T extends EasyRepositoryModel> T repository(final Class<T> type, final String code) {
