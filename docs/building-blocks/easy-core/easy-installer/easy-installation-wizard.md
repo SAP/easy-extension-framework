@@ -161,3 +161,5 @@ They can be used in ImpEx files as below.
     INSERT_UPDATE APIEndpoint    ;code[unique = true];apiBaseUrl;apiKey
     ;default;$easy-config.baseURL;$easy-config.apiKey
     ```
+
+A value is one line in ImpEx. If it has line breaks, each one becomes a space. In Groovy, the value is as it was entered.

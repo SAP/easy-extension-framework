@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * The default implementation of {@link EasyImportService}
@@ -40,6 +41,8 @@ public class DefaultEasyImportService implements EasyImportService {
      * The logger constant for {@link DefaultEasyImportService}
      */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyImportService.class);
+
+    private static final Pattern LINE_BREAK = Pattern.compile("\\R");
 
     /**
      * The instance of {@link ImportService}
@@ -76,7 +79,7 @@ public class DefaultEasyImportService implements EasyImportService {
             extensionHeader.append(getEasyConfigurationHeader(localEvent.getGlobalEvent().getExtension()))
                 .append(System.lineSeparator());
 
-            LOG.debug("extensionHeader: {}", extensionHeader);
+            LOG.debug("The header has {} characters.", extensionHeader.length());
 
             final InputStream headerInputStream =
                 new ByteArrayInputStream(extensionHeader.toString().getBytes(StandardCharsets.UTF_8));
@@ -124,9 +127,16 @@ public class DefaultEasyImportService implements EasyImportService {
 
         final Map<String, Object> configurations = easyConfigurationService.getConfigurationForExtension(extension);
         configurations.forEach((key, value) -> extensionHeader.append(
-            String.format("$easy-config.%s=%s %s", key, value.toString(), System.lineSeparator())));
+            String.format("$easy-config.%s=%s %s", toOneLine(key), toOneLine(value), System.lineSeparator())));
 
         return extensionHeader.toString();
+    }
+
+    /**
+     * A macro ends with its line, so the rest of a text with several lines would be read as ImpEx.
+     */
+    private static String toOneLine(final Object value) {
+        return LINE_BREAK.matcher(String.valueOf(value)).replaceAll(" ");
     }
 
     private String getExtensionDirectory(final EasyExtensionTaskModel task) {

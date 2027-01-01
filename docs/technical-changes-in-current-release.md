@@ -172,3 +172,6 @@ The dynamic attributes of an easy extension are removed when it is uninstalled, 
 
 ### CSRF Tokens in Easy REST
 A service that checks the CSRF token does so for each path. Only the page of Swagger UI itself needs no token.
+
+### Configuration Values in ImpEx
+A value of the installation wizard is always one line in the ImpEx files of an extension. Each line break becomes a space. See [Easy Configuration in ImpEx files](building-blocks/easy-core/easy-installer/easy-installation-wizard.md#easy-configuration-in-impex-files).
