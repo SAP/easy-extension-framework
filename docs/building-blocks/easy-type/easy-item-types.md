@@ -596,6 +596,9 @@ When defining the easy item type with a dynamic attribute, the dynamic attribute
         logger.info "[${extension.id}] registered Spring beans for core context"
     ```
 
+### While the extension is not loaded
+The handler is a bean of the easy extension, so it only exists in a server that has loaded the extension. In an Ant task, for example `ant updatesystem`, or if the extension could not be loaded at the start, a placeholder takes its place. Items of the type can be created, read and saved. Only reading or writing the dynamic attribute itself fails, and the message names the missing handler.
+
 ## Define the property to map the model class with an easy item type
 
 * To inform the model class of an easy item type to the easy extensibility framework, add the following property to `easy.properties`

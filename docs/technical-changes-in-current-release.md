@@ -160,3 +160,6 @@ If the installation or the update of an easy extension fails on the master node,
 
 ### Dynamic attributes after an uninstallation
 The dynamic attributes of an easy extension are removed when it is uninstalled, when a new version does not have them any more, and when an installation fails. Before, they stayed without their attribute handler. After the next restart no item of the type could be created, for example no cart. If a shop has this problem already, install the extension again and then uninstall it. See [Uninstalling an Easy Extension](uninstalling-an-easy-extension.md#4-easy-type).
+
+### Dynamic attributes while an extension is not loaded
+`ant updatesystem` works while an extension with a dynamic attribute for carts or orders is installed. Before, it failed with "cannot find spring bean", and the extension had to be uninstalled first. Carts and orders can also be used if such an extension could not be loaded at the start of a server. Only the dynamic attribute itself can't be read or written then. See [While the extension is not loaded](building-blocks/easy-type/easy-item-types.md#while-the-extension-is-not-loaded).
