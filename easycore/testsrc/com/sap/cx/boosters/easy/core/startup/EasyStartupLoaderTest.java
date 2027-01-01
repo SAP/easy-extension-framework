@@ -17,6 +17,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.InjectMocks;
@@ -31,6 +32,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
@@ -237,6 +240,25 @@ class EasyStartupLoaderTest {
         this.startEngine();
 
         verify(stayOutOfService, never()).run();
+    }
+
+    @ParameterizedTest(name = "server found: {0}")
+    @ValueSource(booleans = {true, false})
+    void isInServer_looksForTheServer(final boolean found) throws Exception {
+        when(mBeanServer.queryNames(any(), any())).thenReturn(found ? Set.of(mock(ObjectName.class)) : Set.of());
+
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            mocked.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(new ArrayList<>(List.of(mBeanServer)));
+            assertEquals(found, loader.isInServer());
+        }
+    }
+
+    @Test
+    void isInServer_noMBeanServer() {
+        try (MockedStatic<MBeanServerFactory> mocked = mockStatic(MBeanServerFactory.class)) {
+            mocked.when(() -> MBeanServerFactory.findMBeanServer(null)).thenReturn(new ArrayList<>());
+            assertFalse(loader.isInServer());
+        }
     }
 
     private void installedExtension(final Boolean required, final boolean loaded) {

@@ -197,6 +197,23 @@ public class EasyStartupLoader {
     }
 
     /**
+     * Extensions are only of use in a server. An Ant task has none, and ends while they are being loaded.
+     */
+    public boolean isInServer() {
+        try {
+            for (final MBeanServer mBeanServer : MBeanServerFactory.findMBeanServer(null)) {
+                if (!mBeanServer.queryNames(new ObjectName(CATALINA, "type", "Server"), null).isEmpty()) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (final JMException exception) {
+            LOG.warn("Can't check if this is a server, it is treated as one.", exception);
+            return true;
+        }
+    }
+
+    /**
      * Returns the first available {@link MBeanServer}, or {@code null} if none is registered.
      */
     private MBeanServer resolveMBeanServer() {
