@@ -18,6 +18,7 @@ import org.mockito.MockitoAnnotations;
 import java.util.EnumMap;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 @UnitTest
@@ -57,8 +58,14 @@ class EasyExtensionPrepareInterceptorTest {
         easyVersion.put(ExtensionVersionType.INSTALLED, "0.5");
         when(extension.getEasyVersion()).thenReturn(easyVersion);
 
+        Map<ExtensionVersionType, String> release = new EnumMap<>(ExtensionVersionType.class);
+        release.put(ExtensionVersionType.AVAILABLE, "v2");
+        release.put(ExtensionVersionType.INSTALLED, "v1");
+        when(extension.getRelease()).thenReturn(release);
+
         interceptor.onPrepare(extension, ctx);
 
+        assertEquals(Map.of(ExtensionVersionType.AVAILABLE, "v2"), release);
         verify(extension).setCurrentPhase(null);
         verify(extension).setPriority(-1);
     }

@@ -18,7 +18,6 @@ import { TranslatePipe } from '../../i18n';
 import { AbstractExtensionDetailComponent } from './abstract-extension-detail.component';
 import { getCSRFHeaders, getContextPath, handleApiError } from '../../utils';
 import { RepositoryService } from '../../services';
-import { Repository } from '../../models';
 
 @Component({
   selector: 'app-system-extension-detail',
@@ -30,8 +29,6 @@ import { Repository } from '../../models';
   styleUrl: './extension-detail.component.scss',
 })
 export class SystemExtensionDetailComponent extends AbstractExtensionDetailComponent {
-  currentRepoRelease = '';
-
   releases: string[] = [];
   selectedRelease = '';
   loadingReleases = false;
@@ -39,15 +36,19 @@ export class SystemExtensionDetailComponent extends AbstractExtensionDetailCompo
   private readonly repositoryService = inject(RepositoryService);
 
   get installedVersion(): string {
-    return this.currentRepoRelease || this.display.installedVersionLabel(this.liveExtension);
+    return this.display.installedVersionLabel(this.liveExtension);
   }
 
   get releaseAction(): 'upgrade' | 'downgrade' | null {
-    if (!this.selectedRelease || !this.currentRepoRelease) return null;
-    if (this.selectedRelease === this.currentRepoRelease) return null;
+    // The repository can have another release than the one that is installed
+    const installedRelease = this.liveExtension.revision?.installed;
+    if (!this.selectedRelease || !installedRelease) return null;
+    if (this.selectedRelease === installedRelease) return null;
     const selectedIdx = this.releases.indexOf(this.selectedRelease);
-    const currentIdx = this.releases.indexOf(this.currentRepoRelease);
-    if (selectedIdx === -1 || currentIdx === -1) return null;
+    const currentIdx = this.releases.indexOf(installedRelease);
+    if (selectedIdx === -1) return null;
+    // Installed from an unknown release: only a new installation brings the available code
+    if (currentIdx === -1) return this.liveExtension.installationNeeded ? 'upgrade' : null;
     // releases[0] is newest; lower index = newer = upgrade
     return selectedIdx < currentIdx ? 'upgrade' : 'downgrade';
   }
@@ -59,13 +60,8 @@ export class SystemExtensionDetailComponent extends AbstractExtensionDetailCompo
   async loadReleases(): Promise<void> {
     this.loadingReleases = true;
     try {
-      const [releases, repos] = await Promise.all([
-        this.repositoryService.getReleases(this.repoCode, getContextPath(), getCSRFHeaders()),
-        this.repositoryService.getRepositories(getContextPath(), getCSRFHeaders()),
-      ]);
+      const releases = await this.repositoryService.getReleases(this.repoCode, getContextPath(), getCSRFHeaders());
       this.releases = Array.isArray(releases) ? (releases as string[]) : [];
-      const repo = (Array.isArray(repos) ? repos as Repository[] : []).find(r => r.code === this.repoCode);
-      this.currentRepoRelease = repo?.release ?? '';
       this.selectedRelease = this.releases[0] ?? '';
     } catch (error: any) {
       handleApiError(error, 'SystemExtensionDetail', 'Failed to retrieve releases');

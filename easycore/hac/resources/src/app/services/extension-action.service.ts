@@ -49,7 +49,7 @@ export class ExtensionActionService {
 
   /**
    * Upgrade a system repository's extension to a specific release. This updates the whole system repository to the
-   * chosen release (per-repository semantics), then the extensions are upgraded from it.
+   * chosen release (per-repository semantics), then the extension is installed from it.
    */
   updateToRelease(extension: Extension, release: string, action: EventEmitter<CustomEvent>): void {
     action.emit(new CustomEvent('action', {

@@ -6,6 +6,7 @@ import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
@@ -22,8 +23,11 @@ import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -72,6 +76,30 @@ class EasyExtensionDomainToModelPopulatorTest {
         populator.populate(source, model);
 
         verify(model).setInstallOnInit(expected);
+    }
+
+    @ParameterizedTest(name = "in a repository with release {0} the extension has {1}")
+    @CsvSource(nullValues = "null", value = {"v2, '{AVAILABLE=v2, INSTALLED=v1}'", "null, '{INSTALLED=v1}'"})
+    void installedReleaseIsKeptWhenTheRepositoryMoves(final String repositoryRelease, final String expected) {
+        final EasyExtension source = new EasyExtension();
+        source.setId("refunds");
+        source.setRepoCode("repository");
+        source.setRevision("r2");
+        final EasyExtensionModel model = mock(EasyExtensionModel.class);
+        final EasySystemGitRepositoryModel repository = mock(EasySystemGitRepositoryModel.class);
+        when(repository.getRelease()).thenReturn(repositoryRelease);
+        when(model.getRepository()).thenReturn(repository);
+        when(model.getIcon()).thenReturn(mock(CatalogUnawareMediaModel.class));
+        when(model.getHash()).thenReturn(new EnumMap<>(ExtensionVersionType.class));
+        when(model.getRevision()).thenReturn(new EnumMap<>(ExtensionVersionType.class));
+        when(model.getRelease()).thenReturn(Map.of(ExtensionVersionType.INSTALLED, "v1", ExtensionVersionType.AVAILABLE, "v1"));
+        final EasyExtensionDomainToModelPopulator populator = new EasyExtensionDomainToModelPopulator();
+        populator.setEasyCoreHelper(mock(EasyCoreHelper.class));
+
+        populator.populate(source, model);
+
+        verify(model).setRelease(argThat(release -> expected.equals(new TreeMap<>(release.entrySet().stream()
+                .collect(Collectors.toMap(entry -> entry.getKey().getCode(), Map.Entry::getValue))).toString())));
     }
 
     @Test

@@ -86,24 +86,6 @@ describe('SystemExtensionDetailComponent', () => {
       expect(component.selectedRelease).toBe('v3.0.0');
     });
 
-    it('sets selectedRelease to releases[0] regardless of currentRepoRelease', async () => {
-      repositoryServiceMock.getRepositories.mockResolvedValue([{ code: 'sys-repo', release: 'v2.0.0' }]);
-      await component.loadReleases();
-      expect(component.selectedRelease).toBe('v3.0.0');
-    });
-
-    it('sets currentRepoRelease from getRepositories response', async () => {
-      await component.loadReleases();
-      expect(component.installedVersion).toBe('v2.0.0');
-    });
-
-    it('falls back to the release of the extension when no matching repo in getRepositories', async () => {
-      repositoryServiceMock.getRepositories.mockResolvedValue([{ code: 'other-repo', release: 'v1.0.0' }]);
-      setExt({ installed: true, version: { installed: '1.0.0' }, revision: { installed: 'v5.0.0' } });
-      await component.loadReleases();
-      expect(component.installedVersion).toBe('v5.0.0');
-    });
-
     it('handles empty releases array gracefully', async () => {
       repositoryServiceMock.getReleases.mockResolvedValue([]);
       await component.loadReleases();
@@ -113,15 +95,15 @@ describe('SystemExtensionDetailComponent', () => {
   });
 
   describe('installedVersion', () => {
-    it('falls back to the release of the extension when currentRepoRelease is empty', () => {
-      setExt({ installed: true, version: { installed: '1.0.0' }, revision: { installed: 'v3.0.0' } });
-      component.currentRepoRelease = '';
-      expect(component.installedVersion).toBe('v3.0.0');
+    it('is the release of the extension, also when the repository has another one', async () => {
+      repositoryServiceMock.getRepositories.mockResolvedValue([{ code: 'sys-repo', release: 'v3.0.0' }]);
+      setExt({ installed: true, revision: { installed: 'v2.0.0', available: 'v3.0.0' } });
+      await component.loadReleases();
+      expect(component.installedVersion).toBe('v2.0.0');
     });
 
-    it('returns "-" when not installed and no repoRelease', () => {
+    it('returns "-" when not installed', () => {
       setExt({ installed: false });
-      component.currentRepoRelease = '';
       expect(component.installedVersion).toBe('-');
     });
   });
@@ -129,16 +111,16 @@ describe('SystemExtensionDetailComponent', () => {
   describe('releaseAction', () => {
     beforeEach(() => {
       component.releases = ['v3.0.0', 'v2.0.0', 'v1.0.0'];
-      component.currentRepoRelease = 'v2.0.0';
+      setExt({ installed: true, revision: { installed: 'v2.0.0' } });
     });
 
-    it('returns null when selectedRelease equals currentRepoRelease', () => {
+    it('returns null when selectedRelease is installed', () => {
       component.selectedRelease = 'v2.0.0';
       expect(component.releaseAction).toBeNull();
     });
 
-    it('returns null when currentRepoRelease is empty', () => {
-      component.currentRepoRelease = '';
+    it('returns null when the extension is not installed', () => {
+      setExt({ installed: false, revision: { available: 'v3.0.0' } });
       component.selectedRelease = 'v3.0.0';
       expect(component.releaseAction).toBeNull();
     });
@@ -163,10 +145,16 @@ describe('SystemExtensionDetailComponent', () => {
       expect(component.releaseAction).toBeNull();
     });
 
-    it('returns null when currentRepoRelease is not in releases list', () => {
-      component.currentRepoRelease = 'v0.9.0';
+    it('returns "upgrade" when only the repository has the newest release', () => {
+      setExt({ installed: true, revision: { installed: 'v2.0.0', available: 'v3.0.0' } });
       component.selectedRelease = 'v3.0.0';
-      expect(component.releaseAction).toBeNull();
+      expect(component.releaseAction).toBe('upgrade');
+    });
+
+    it.each([[true, 'upgrade'], [false, null]])('when the installed release is unknown and an installation is needed: %s, returns %s', (installationNeeded, expected) => {
+      setExt({ installed: true, installationNeeded, revision: { installed: '353kj6', available: 'v3.0.0' } });
+      component.selectedRelease = 'v3.0.0';
+      expect(component.releaseAction).toBe(expected);
     });
   });
 

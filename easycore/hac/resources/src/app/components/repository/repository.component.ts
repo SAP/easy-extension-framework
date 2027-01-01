@@ -25,7 +25,7 @@ import { Observable, BehaviorSubject, combineLatest, Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ExtensionStoreService } from '../../stores';
 import { Extension } from '../../models';
-import { EasyEventService, EasyExtensionService, EasyInstallerService, InstallerEventType, RunningEventPollerService } from '../../services';
+import { EasyEventService, EasyExtensionService, EasyInstallerService, ExtensionActionService, InstallerEventType, RunningEventPollerService } from '../../services';
 import { getCSRFHeaders, getContextPath, handleApiError, notifyResponse, createLogger } from '../../utils';
 import { AppEvent } from '../../constants';
 import { ExtensionListComponent } from '../extension-list/extension-list.component';
@@ -35,6 +35,7 @@ import { VALUE_STATE_BY_STATUS } from '../../ui';
 import { TranslatePipe } from '../../i18n';
 
 const OPERATION_POLL_INTERVAL_MS = 3_000;
+const UPDATE_POLL_INTERVAL_MS = 1_000;
 
 /**
  * Per-repository extension list component. Registered as the <repo-ext> custom element.
@@ -81,6 +82,7 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   private readonly easyExtensionService = inject(EasyExtensionService);
   private readonly easyInstallerService = inject(EasyInstallerService);
   private readonly easyEventService = inject(EasyEventService);
+  private readonly extensionActions = inject(ExtensionActionService);
   private readonly extensionStore = inject(ExtensionStoreService);
   private readonly poller = inject(RunningEventPollerService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -232,13 +234,7 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   ): Promise<any> {
     switch (eventType) {
       case InstallerEventType.UPDATE_REPOSITORY:
-        return this.easyInstallerService.changeExtensionRelease(
-          this.repoCode,
-          extensionId,
-          release!,
-          getContextPath(),
-          getCSRFHeaders()
-        );
+        return this.changeRelease(extensionId, release!);
       case InstallerEventType.INSTALL_EXTENSION:
         return this.easyInstallerService.installExtension(
           this.repoCode,
@@ -263,6 +259,39 @@ export class RepositoryComponent implements OnInit, OnDestroy {
         );
       default:
         return Promise.reject({ message: 'Unknown event type' });
+    }
+  }
+
+  /** Updates the repository to the release and installs the extension from it. A reload would keep the code that is installed. */
+  private async changeRelease(extensionId: string, release: string): Promise<any> {
+    const update: any = await this.easyInstallerService.updateRepositoryToRelease(this.repoCode, release, getContextPath(), getCSRFHeaders());
+    await this.waitForUpdate(update.eventId);
+    await this.getExtensions();
+    const extension = this.extensionStore.extensions.find((ext) => ext.repoCode === this.repoCode && ext.id === extensionId);
+    if (extension?.configurationSchema) {
+      // The release can have new settings, so the wizard asks for them and starts the installation
+      this.extensionActions.install(extension, this.repoCode, new EventEmitter<CustomEvent>());
+      return update;
+    }
+    return this.easyInstallerService.installExtension(this.repoCode, extensionId, undefined, getContextPath(), getCSRFHeaders());
+  }
+
+  /** The other nodes of a cluster update later than the one that answers. Until then the server refuses an installation. */
+  private async waitForUpdate(eventId: string): Promise<void> {
+    let status = 'RUNNING';
+    while (status === 'RUNNING' && !this.destroyed) {
+      try {
+        status = (await this.easyEventService.getEvent(eventId, getContextPath(), getCSRFHeaders()) as any).status;
+      } catch (error: any) {
+        // The server can be busy, the next try shows the state
+        this.logger.debug(`Failed to read event '${eventId}'`, error);
+      }
+      if (status === 'RUNNING') {
+        await new Promise((resolve) => setTimeout(resolve, UPDATE_POLL_INTERVAL_MS));
+      }
+    }
+    if (status !== 'SUCCESS') {
+      throw new Error(`The repository could not be updated, so the extension was not changed. EventId: ${eventId}`);
     }
   }
 

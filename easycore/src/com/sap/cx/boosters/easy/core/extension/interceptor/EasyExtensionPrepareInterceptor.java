@@ -12,6 +12,7 @@ import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.BooleanUtils;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 
 /**
  * The interceptor for easy extension to update the installed status and installation version
@@ -29,6 +30,10 @@ public class EasyExtensionPrepareInterceptor implements PrepareInterceptor<EasyE
             if (extension.getRevision() != null) {
                 extension.setRevision(new EnumMap<>(extension.getRevision()));
                 extension.getRevision().remove(ExtensionVersionType.INSTALLED);
+            }
+            if (extension.getRelease() != null) {
+                extension.setRelease(new HashMap<>(extension.getRelease()));
+                extension.getRelease().remove(ExtensionVersionType.INSTALLED);
             }
             if (extension.getEasyVersion() != null) {
                 extension.setEasyVersion(new EnumMap<>(extension.getEasyVersion()));

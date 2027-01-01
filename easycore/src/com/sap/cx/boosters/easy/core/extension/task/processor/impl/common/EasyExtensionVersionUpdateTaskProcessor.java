@@ -51,6 +51,7 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
             extension.setVersion(copyAvailableToInstalled(extension.getVersion()));
             extension.setEasyVersion(copyAvailableToInstalled(extension.getEasyVersion()));
             extension.setRevision(copyAvailableToInstalled(extension.getRevision()));
+            updateInstalledRelease(extension);
             updateLastInstalledRevision(extension);
             extension.setCurrentPhase(targetPhase);
             extension.setHash(copyAvailableToInstalled(extension.getHash()));
@@ -77,6 +78,12 @@ public class EasyExtensionVersionUpdateTaskProcessor extends AbstractEasyExtensi
         final Map<ExtensionVersionType, V> mutable = new EnumMap<>(map);
         mutable.put(ExtensionVersionType.INSTALLED, mutable.get(ExtensionVersionType.AVAILABLE));
         return mutable;
+    }
+
+    private void updateInstalledRelease(final EasyExtensionModel extension) {
+        final String available = MapUtils.emptyIfNull(extension.getRelease()).get(ExtensionVersionType.AVAILABLE);
+        // Only extensions of a system repository have a release
+        extension.setRelease(null == available ? Map.of() : copyAvailableToInstalled(extension.getRelease()));
     }
 
     private void updateLastInstalledRevision(final EasyExtensionModel extension) {

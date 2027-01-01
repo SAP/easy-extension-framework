@@ -16,6 +16,7 @@ import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.catalog.model.CatalogUnawareMediaModel;
 import de.hybris.platform.converters.Populator;
@@ -85,8 +86,8 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
         lenient().doReturn(iconMedia).when(model).getIcon();
         doReturn("src/main/groovy").when(model).getGroovyMainPath();
         doReturn("src/test/groovy").when(model).getGroovyTestPath();
-        doReturn(repository).when(model).getRepository();
-        doReturn("test-repository").when(repository).getCode();
+        lenient().doReturn(repository).when(model).getRepository();
+        lenient().doReturn("test-repository").when(repository).getCode();
     }
 
     // =========================================================================
@@ -237,5 +238,43 @@ class EasyExtensionModelToDomainPopulatorUnitTest {
         easyExtensionModelToDomainPopulator.populate(model, extension);
 
         assertEquals(expected, extension.isInstallationNeeded());
+    }
+
+    @DisplayName("An extension of a system repository shows the release that it was installed from")
+    @ParameterizedTest(name = "installed release {0}, revision {1}, repository has release {2} and revision r2: shows {3}")
+    @CsvSource({
+            "v1, r1, v2, v1",
+            "v2, r2, v2, v2",
+            // Installed before the release was stored
+            ", r2, v2, v2",
+            ", r1, v2, r1",
+            // Not installed
+            ", , v2, ",
+            // The repository follows a branch
+            ", r1, , r1"})
+    void releaseOfSystemRepository(final String installedRelease, final String installedRevision, final String repositoryRelease, final String expected) {
+        final EasySystemGitRepositoryModel repository = mock(EasySystemGitRepositoryModel.class);
+        lenient().doReturn(repositoryRelease).when(repository).getRelease();
+        doReturn(repository).when(model).getRepository();
+        lenient().doReturn(versions(installedRevision, "r2")).when(model).getRevision();
+        doReturn(versions(installedRelease, repositoryRelease)).when(model).getRelease();
+        final EasyExtension extension = new EasyExtension();
+
+        easyExtensionModelToDomainPopulator.populate(model, extension);
+
+        final Map<?, ?> revision = (Map<?, ?>) extension.getRevision();
+        assertEquals(expected, revision.get("installed"));
+        assertEquals(null == repositoryRelease ? "r2" : repositoryRelease, revision.get("available"));
+    }
+
+    private static Map<ExtensionVersionType, String> versions(final String installed, final String available) {
+        final Map<ExtensionVersionType, String> versions = new HashMap<>();
+        if (null != installed) {
+            versions.put(ExtensionVersionType.INSTALLED, installed);
+        }
+        if (null != available) {
+            versions.put(ExtensionVersionType.AVAILABLE, available);
+        }
+        return versions;
     }
 }
