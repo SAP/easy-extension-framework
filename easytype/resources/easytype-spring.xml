@@ -63,6 +63,15 @@
         <property name="easyTypePersistenceService" ref="easyTypePersistenceService"/>
     </bean>
 
+    <!-- Registers itself as a listener for the start of the tenant -->
+    <bean id="easyMissingAttributeHandlers" lazy-init="false"
+          class="com.sap.cx.boosters.easytype.service.itemtype.impl.EasyMissingAttributeHandlers">
+        <property name="flexibleSearchService" ref="flexibleSearchService"/>
+        <property name="searchRestrictionService" ref="searchRestrictionService"/>
+        <property name="sessionService" ref="sessionService"/>
+        <property name="tenantService" ref="tenantService"/>
+    </bean>
+
     <alias name="easyMapTypeServiceImpl" alias="easyMapTypeService"/>
     <bean id="easyMapTypeServiceImpl" class="com.sap.cx.boosters.easytype.service.maps.impl.EasyMapTypeServiceImpl"
           parent="abstractEasyTypeService"/>
