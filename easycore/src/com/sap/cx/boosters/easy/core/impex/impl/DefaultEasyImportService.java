@@ -9,7 +9,6 @@ import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.event.logger.EasyLogger;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.impex.EasyImportService;
-import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionTaskModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 
@@ -21,6 +20,7 @@ import de.hybris.platform.servicelayer.impex.impl.StreamBasedImpExResource;
 import de.hybris.platform.servicelayer.model.ModelService;
 import de.hybris.platform.util.ThreadUtilities;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,6 +28,7 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -43,6 +44,9 @@ public class DefaultEasyImportService implements EasyImportService {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyImportService.class);
 
     private static final Pattern LINE_BREAK = Pattern.compile("\\R");
+
+    /** Shorter ones, such as "en", are not secret and would be found in other words. */
+    private static final int SHORTEST_HIDDEN_VALUE = 4;
 
     /**
      * The instance of {@link ImportService}
@@ -76,7 +80,7 @@ public class DefaultEasyImportService implements EasyImportService {
             final StringBuilder extensionHeader = new StringBuilder();
             extensionHeader.append(
                 String.format("$extensionPath=file://%s %s", getExtensionDirectory(task), System.lineSeparator()));
-            extensionHeader.append(getEasyConfigurationHeader(localEvent.getGlobalEvent().getExtension()))
+            extensionHeader.append(getEasyConfigurationHeader(easyConfigurationService.getConfigurationForExtension(localEvent.getGlobalEvent().getExtension())))
                 .append(System.lineSeparator());
 
             LOG.debug("The header has {} characters.", extensionHeader.length());
@@ -97,7 +101,8 @@ public class DefaultEasyImportService implements EasyImportService {
                 LOG.error("Import failed for [{}]...", file.getPath());
                 if (null != importResult.getUnresolvedLines()) {
                     easyLogger.logWarning(task.getLocalEvent(), task.getType(),
-                        new ImpExException(importResult.getUnresolvedLines().getPreview()));
+                        new ImpExException(withoutValues(importResult.getUnresolvedLines().getPreview(),
+                            easyConfigurationService.getConfigurationForExtension(localEvent.getGlobalEvent().getExtension()))));
                 } else {
                     easyLogger.logWarning(task.getLocalEvent(), task.getType(),
                         new ImpExException("Unknown error..."));
@@ -122,10 +127,23 @@ public class DefaultEasyImportService implements EasyImportService {
         }
     }
 
-    private String getEasyConfigurationHeader(final EasyExtensionModel extension) {
-        final StringBuilder extensionHeader = new StringBuilder();
+    /**
+     * The lines of a failed import have the values of the macros, for example a password. The name of the macro says enough.
+     */
+    static String withoutValues(final String lines, final Map<String, Object> configuration) {
+        final List<Map.Entry<String, Object>> texts = configuration.entrySet().stream()
+            .filter(entry -> entry.getValue() instanceof String && toOneLine(entry.getValue()).trim().length() >= SHORTEST_HIDDEN_VALUE)
+            .sorted(Comparator.comparingInt(entry -> -toOneLine(entry.getValue()).trim().length()))
+            .toList();
+        String result = lines;
+        for (final Map.Entry<String, Object> text : texts) {
+            result = StringUtils.replace(result, toOneLine(text.getValue()).trim(), "$easy-config." + toOneLine(text.getKey()));
+        }
+        return result;
+    }
 
-        final Map<String, Object> configurations = easyConfigurationService.getConfigurationForExtension(extension);
+    static String getEasyConfigurationHeader(final Map<String, Object> configurations) {
+        final StringBuilder extensionHeader = new StringBuilder();
         configurations.forEach((key, value) -> extensionHeader.append(
             String.format("$easy-config.%s=%s %s", toOneLine(key), toOneLine(value), System.lineSeparator())));
 
