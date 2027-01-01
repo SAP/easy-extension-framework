@@ -35,6 +35,7 @@ import java.security.spec.EncodedKeySpec;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
+import java.util.Base64;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Map;
@@ -184,6 +185,7 @@ public class JwtUtils {
                 final JWTVerifier verifier = JWT.require(jwtAlgorithm).withIssuer(jwtIssuer).build();
                 final DecodedJWT decodedJwt = verifier.verify(authToken);
                 decodedJwt.getClaims().forEach((key, value) -> jwt.getClaims().put(key, value.asString()));
+                jwt.setToken(toUniqueText(decodedJwt));
                 jwt.setValid(true);
                 jwt.setExpireTime(decodedJwt.getExpiresAt());
             } else {
@@ -199,4 +201,13 @@ public class JwtUtils {
         return jwt;
     }
 
+
+    /**
+     * The last character of the signature has bits without a meaning, so several texts are the same token. The list of tokens
+     * that are not valid any more needs one text for all of them.
+     */
+    private static String toUniqueText(final DecodedJWT token) {
+        final byte[] signature = Base64.getUrlDecoder().decode(token.getSignature());
+        return token.getHeader() + "." + token.getPayload() + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(signature);
+    }
 }

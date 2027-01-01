@@ -181,3 +181,6 @@ The logs and the events of a repository show its address without login and param
 
 ### Data for Viewers in the Easy HAC
 Members of `hac_console_easy_viewer` no longer get the login of a repository and the configuration of an extension. The address of a repository is shown without a login in it. See [Users of the Easy tab](building-blocks/easy-core/easy-installer/index.md#users-of-the-easy-tab).
+
+### Signed Out JSON Web Tokens
+The list of tokens that are not valid any more has one entry for a token, in whichever way its signature is written.
