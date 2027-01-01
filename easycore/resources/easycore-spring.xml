@@ -385,6 +385,14 @@
                   value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
     </bean>
 
+    <alias name="defaultEasyAdministrationService" alias="easyAdministrationService"/>
+    <bean id="defaultEasyAdministrationService"
+          class="com.sap.cx.boosters.easy.core.administration.impl.DefaultEasyAdministrationService">
+        <property name="easyRepositoryService" ref="easyRepositoryService"/>
+        <property name="easyRepositoryOperationPlanner" ref="easyRepositoryOperationPlanner"/>
+        <property name="easyInstaller" ref="easyInstaller"/>
+    </bean>
+
     <alias name="filePropertiesLoaderImpl" alias="easyFilePropertiesLoader"/>
     <bean id="filePropertiesLoaderImpl"
           class="com.sap.cx.boosters.easy.core.extension.task.processor.impl.common.FilePropertiesLoaderImpl"/>

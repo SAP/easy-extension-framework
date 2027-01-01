@@ -3,23 +3,17 @@
  */
 package de.hybris.platform.hac.controller;
 
+import com.sap.cx.boosters.easy.core.administration.EasyAdministrationService;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
-import com.sap.cx.boosters.easy.core.data.EasyRepositoryOperationExtensionData;
 import com.sap.cx.boosters.easy.core.data.EasyRepositoryOperationPlanData;
 import com.sap.cx.boosters.easy.core.enums.EasyEventType;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
-import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
-import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
-import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlan;
-import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlanner;
-import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationProblem;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
 import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import org.apache.commons.collections4.CollectionUtils;
-import org.apache.commons.collections4.MapUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -65,10 +59,10 @@ public class EasyRepositoryController {
     private EasyRepositoryService easyRepositoryService;
 
     /**
-     * The instance of {@link EasyRepositoryOperationPlanner}
+     * The instance of {@link EasyAdministrationService}
      */
     @Resource
-    private EasyRepositoryOperationPlanner easyRepositoryOperationPlanner;
+    private EasyAdministrationService easyAdministrationService;
 
     /**
      * Gets repositories.
@@ -147,24 +141,7 @@ public class EasyRepositoryController {
     @ResponseBody
     public EasyRepositoryOperationPlanData getPlan(@PathVariable final String code, @RequestParam final EasyEventType eventType,
                                                   @RequestParam(required = false) final Set<String> excluded) {
-        final EasyRepositoryOperationPlan plan = easyRepositoryOperationPlanner.plan(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.valueOf(eventType.name()),
-                null == excluded ? Set.of() : excluded);
-        final EasyRepositoryOperationPlanData data = new EasyRepositoryOperationPlanData();
-        data.setExtensions(plan.extensions().stream().map(extension -> toExtensionData(extension, plan)).toList());
-        data.setProblems(plan.messages());
-        return data;
-    }
-
-    private static EasyRepositoryOperationExtensionData toExtensionData(final EasyExtensionModel extension, final EasyRepositoryOperationPlan plan) {
-        final EasyRepositoryOperationExtensionData data = new EasyRepositoryOperationExtensionData();
-        data.setId(extension.getId());
-        data.setName(extension.getName());
-        if (Boolean.TRUE.equals(extension.getInstalled())) {
-            data.setInstalledVersion(MapUtils.emptyIfNull(extension.getVersion()).get(ExtensionVersionType.INSTALLED));
-        }
-        data.setAvailableVersion(MapUtils.emptyIfNull(extension.getVersion()).get(ExtensionVersionType.AVAILABLE));
-        data.setProblems(plan.problems().stream().filter(problem -> extension.getId().equals(problem.extensionId())).map(EasyRepositoryOperationProblem::message).toList());
-        return data;
+        return easyAdministrationService.getPlan(code, EasyEventTypeEnum.valueOf(eventType.name()), null == excluded ? Set.of() : excluded);
     }
 
     /**

@@ -1,6 +1,7 @@
 package de.hybris.platform.hac.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sap.cx.boosters.easy.core.administration.EasyAdministrationService;
 import com.sap.cx.boosters.easy.core.enums.EasyEventType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
@@ -45,6 +46,12 @@ public class EasyInstallerController {
      */
     @Resource
     private EasyInstaller easyInstaller;
+
+    /**
+     * The instance of {@link EasyAdministrationService}
+     */
+    @Resource
+    private EasyAdministrationService easyAdministrationService;
 
     /**
      * rest endpoint for SAP Commerce Administration Console (HAC) to process an installer event.
@@ -107,11 +114,8 @@ public class EasyInstallerController {
     private String getEventIdForRequest(InstallerRequestWsDto installerRequestData) throws EasyCoreException {
         return switch (installerRequestData.getEventType()) {
             case UPDATE_REPOSITORY -> easyInstaller.updateRepository(installerRequestData.getRepository(), installerRequestData.getRelease(), false);
-            case INSTALL_EXTENSION -> {
-                // Otherwise the user would only find the reason in the logs of the event
-                easyInstaller.checkInstallation(installerRequestData.getRepository(), installerRequestData.getExtension());
-                yield easyInstaller.install(installerRequestData.getRepository(), installerRequestData.getExtension(), getInstallConfiguration(installerRequestData.getConfiguration()), true);
-            }
+            case INSTALL_EXTENSION ->
+                    easyAdministrationService.installExtension(installerRequestData.getRepository(), installerRequestData.getExtension(), getInstallConfiguration(installerRequestData.getConfiguration()));
             case REINSTALL_EXTENSION ->
                     easyInstaller.reinstall(installerRequestData.getRepository(), installerRequestData.getExtension(), true);
             case UNINSTALL_EXTENSION ->
