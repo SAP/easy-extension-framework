@@ -11,10 +11,12 @@ import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
+import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlan;
@@ -36,6 +38,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * The default implementation class for {@link EasyInstaller} to perform the following operations:
@@ -51,6 +54,17 @@ public class DefaultEasyInstaller implements EasyInstaller {
      * The logger for {@link DefaultEasyInstaller}
      */
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyInstaller.class);
+
+    private static final int MAX_REASON_LENGTH = 300;
+
+    private static final String HIDDEN = "***";
+
+    /**
+     * The login in an address, and its parameters: both can have a token
+     */
+    private static final Pattern URL_LOGIN = Pattern.compile("(?<=://)\\S*@");
+
+    private static final Pattern URL_PARAMETERS = Pattern.compile("(://[^\\s?]*)\\?\\S*");
 
     /**
      * The instance of {@link EasyExtensionService}
@@ -90,14 +104,22 @@ public class DefaultEasyInstaller implements EasyInstaller {
     }
 
     @Override
-    public String updateRepository(final String code, final boolean async) {
+    public String updateRepository(final String code, final boolean async) throws EasyCoreException {
         String eventId;
         if (async) {
             eventId = this.updateRepository(code);
         } else {
-            final EasyEventModel event = easyEventService.createEvent(easyRepositoryService.getRepositoryByCode(code), EasyEventTypeEnum.UPDATE_REPOSITORY);
+            final EasyRepositoryModel repository = easyRepositoryService.getRepositoryByCode(code);
+            final EasyEventModel event = easyEventService.createEvent(repository, EasyEventTypeEnum.UPDATE_REPOSITORY);
             eventId = event.getCode();
-            easyEventProcessor.processSynchronously(event);
+            try {
+                easyEventProcessor.processSynchronously(event);
+            } catch (final EasySystemException exception) {
+                // Without the cause, which is in the log already
+                final EasyCoreException failure = new EasyCoreException(getReason(exception, repository, eventId));
+                failure.setEventId(eventId);
+                throw failure;
+            }
         }
         return eventId;
     }
@@ -257,6 +279,31 @@ public class DefaultEasyInstaller implements EasyInstaller {
                 LOG.info("Easy extension '{}' is left out or has no newer revision, and keeps its configuration.", extension.getId());
             }
         }
+    }
+
+    /**
+     * The first line of the error, without the login and the secret of the repository: Git names the address in its errors.
+     */
+    private static String getReason(final EasySystemException exception, final EasyRepositoryModel repository, final String eventId) {
+        String reason = StringUtils.trimToEmpty(exception.getMessage()).lines().findFirst().orElse("");
+        if (reason.isEmpty()) {
+            return String.format("The repository could not be updated. See the log of event '%s'.", eventId);
+        }
+        reason = URL_LOGIN.matcher(reason).replaceAll("");
+        reason = URL_PARAMETERS.matcher(reason).replaceAll("$1");
+        if (repository instanceof EasyGitRepositoryModel gitRepository) {
+            final String secret = StringUtils.trimToEmpty(gitRepository.getSecret());
+            reason = StringUtils.replace(reason, secret, HIDDEN);
+            reason = hideLogin(reason, StringUtils.trimToEmpty(gitRepository.getLogin()));
+        }
+        return StringUtils.abbreviate(reason, MAX_REASON_LENGTH);
+    }
+
+    /**
+     * Only whole words, because a login such as "git" is also a part of other words.
+     */
+    private static String hideLogin(final String text, final String login) {
+        return login.isEmpty() ? text : text.replaceAll("(?<!\\w)" + Pattern.quote(login) + "(?!\\w)", HIDDEN);
     }
 
     private String processRepository(final EasyRepositoryModel repository, final EasyEventTypeEnum type, final Set<String> excludedExtensions, final boolean async) throws EasyCoreException {

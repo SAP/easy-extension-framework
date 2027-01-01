@@ -11,6 +11,8 @@ import com.sap.cx.boosters.easy.core.event.processor.impl.DefaultEasyEventProces
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.event.task.scheduler.EasyEventTaskScheduler;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import de.hybris.bootstrap.annotations.UnitTest;
@@ -27,6 +29,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -137,6 +140,20 @@ class DefaultEasyEventProcessorTest {
         verify(easyLogger).logStart(localEvent, EasyExtensionTaskType.GENERIC);
         verify(easyLogger).logError(eq(localEvent), eq(EasyExtensionTaskType.GENERIC), any(RuntimeException.class));
         verify(easyLogger).logEnd(localEvent, EasyExtensionTaskType.GENERIC);
+    }
+
+    @Test
+    void processSynchronously_failedRepositoryUpdate_isLoggedAndThrownWithItsReason() throws Exception {
+        final EasyCoreException failure = new EasyCoreException("Failed to process local event.", new EasyCoreException("no such branch"));
+        when(event.getType()).thenReturn(EasyEventTypeEnum.UPDATE_REPOSITORY);
+        when(clusterService.isClusteringEnabled()).thenReturn(true);
+        doThrow(failure).when(easyLocalEventProcessor).process(localEvent);
+
+        final EasySystemException thrown = assertThrows(EasySystemException.class, () -> processor.processSynchronously(event));
+
+        assertEquals("no such branch", thrown.getMessage());
+        verify(easyLogger).logError(localEvent, EasyExtensionTaskType.GENERIC, failure);
+        verify(eventService, never()).publishEvent(any());
     }
 
     @Test

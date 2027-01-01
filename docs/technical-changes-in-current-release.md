@@ -57,6 +57,9 @@ The body of a request has a limit. See [Size of a request](building-blocks/easy-
 ### Status of a Repository Update in a Cluster
 The update of a repository is running until all nodes of the cluster are done. See [Status in a Cluster](updating-the-repository.md#status-in-a-cluster).
 
+### Answer to a Failed Repository Update
+If the update of a repository fails, the Easy HAC shows the reason. Before, it said that the repository was updated successfully. `/easyhac/installer/process` answers with the HTTP status `500`, and a synchronous `EasyInstaller.updateRepository` throws an `EasyCoreException` with the reason and the event id. See [Updating a Repository from HAC](updating-the-repository.md#updating-a-repository-from-hac).
+
 ### Grid View for Easy Extensions
 The Easy HAC extensions list supports a grid view in addition to the list view.
 

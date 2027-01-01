@@ -68,8 +68,10 @@ public class EasySystemGitRepositoryProvider implements EasyRepositoryProvider<E
             result = easyGitService.pullRepo(repository);
         }
         if (!EasyCoreConstants.GIT_STATUS.DONE.equals(result)) {
-            throw new EasyCoreException(String.format(
-                    "Cannot update system repository '%s' (status: %s).", repository.getCode(), result));
+            final String version = StringUtils.isNotBlank(repository.getRelease())
+                    ? String.format("release '%s'", repository.getRelease()) : String.format("branch '%s'", repository.getBranch());
+            throw new EasyCoreException(String.format("Cannot update system repository '%s': %s", repository.getCode(),
+                    EasyGitRepositoryProvider.describe(result, version)));
         }
         LOG.debug("System repository '{}' successfully updated.", repository.getCode());
     }

@@ -64,10 +64,27 @@ public class EasyGitRepositoryProvider implements EasyRepositoryProvider<EasyGit
         LOG.debug("Getting latest for git repository '{}' remote.", repository.getCode());
         final EasyCoreConstants.GIT_STATUS result = easyGitService.pullRepo(repository);
         if (!EasyCoreConstants.GIT_STATUS.DONE.equals(result)) {
-            throw new EasyCoreException("Cannot update easy repository to latest from git repository.");
+            throw new EasyCoreException(String.format("Cannot update easy repository '%s': %s", repository.getCode(),
+                    describe(result, String.format("branch '%s'", repository.getBranch()))));
         }
         LOG.debug("Git Repository '{}' is successfully updated with latest version from remote.",
                 repository.getCode());
+    }
+
+    /**
+     * Says what is wrong, so that an administrator knows what to correct.
+     *
+     * @param status  the status of a Git operation that has failed
+     * @param version the branch or the release that was asked for
+     */
+    static String describe(final EasyCoreConstants.GIT_STATUS status, final String version) {
+        return switch (status) {
+            case INVALID_URL -> "its URL can't be reached or is not a Git repository.";
+            case BRANCH_NOT_FOUND -> String.format("%s does not exist in Git.", version);
+            case AUTHENTICATION_REQUIRED, NOT_AUTHORIZED ->
+                    "the Git server refused the access. Check the login and the secret of the repository.";
+            default -> String.format("Git ended with the status %s.", status);
+        };
     }
 
     @Override

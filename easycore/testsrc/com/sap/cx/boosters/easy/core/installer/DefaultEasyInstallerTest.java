@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.impl.DefaultEasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
@@ -29,7 +30,9 @@ import org.apache.commons.configuration2.Configuration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -38,6 +41,7 @@ import org.mockito.MockitoAnnotations;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -129,7 +133,7 @@ class DefaultEasyInstallerTest {
     }
 
     @Test
-    void updateRepository_sync_processesEventSynchronouslyAndReturnsCode() {
+    void updateRepository_sync_processesEventSynchronouslyAndReturnsCode() throws EasyCoreException {
         when(easyEventService.createEvent(repositoryModel, EasyEventTypeEnum.UPDATE_REPOSITORY))
                 .thenReturn(eventModel);
 
@@ -142,7 +146,7 @@ class DefaultEasyInstallerTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
-    void updateRepository_withAsyncFlag_routesCorrectly(boolean async) {
+    void updateRepository_withAsyncFlag_routesCorrectly(boolean async) throws EasyCoreException {
         when(easyEventService.createEvent(repositoryModel, EasyEventTypeEnum.UPDATE_REPOSITORY))
                 .thenReturn(eventModel);
 
@@ -154,6 +158,34 @@ class DefaultEasyInstallerTest {
         } else {
             verify(easyEventProcessor).processSynchronously(eventModel);
         }
+    }
+
+    static Stream<Arguments> reasonsOfAFailedUpdate() {
+        return Stream.of(
+                Arguments.of("branch 'main' does not exist in Git.", "branch 'main' does not exist in Git."),
+                Arguments.of("https://git-user@example.com/shop.git: 500 Server Error", "https://example.com/shop.git: 500 Server Error"),
+                Arguments.of("https://git-user:s3cr+t@example.com/shop.git?token=abc: failed", "https://example.com/shop.git failed"),
+                Arguments.of("git-user with s3cr+t was refused by git", "*** with *** was refused by git"),
+                Arguments.of("key=xs3cr+tx of git-users", "key=x***x of git-users"),
+                Arguments.of("easy.json is not valid\n at line 1", "easy.json is not valid"),
+                Arguments.of("x".repeat(1000), "x".repeat(297) + "..."),
+                Arguments.of(null, "The repository could not be updated. See the log of event 'EVT-001'."));
+    }
+
+    @ParameterizedTest
+    @MethodSource("reasonsOfAFailedUpdate")
+    void updateRepository_sync_failureHasAShortReasonWithoutLoginOrSecret(String message, String expected) {
+        when(systemRepositoryModel.getLogin()).thenReturn("git-user");
+        when(systemRepositoryModel.getSecret()).thenReturn("s3cr+t");
+        when(easyRepositoryService.getRepositoryByCode(REPO_CODE)).thenReturn(systemRepositoryModel);
+        when(easyEventService.createEvent(systemRepositoryModel, EasyEventTypeEnum.UPDATE_REPOSITORY)).thenReturn(eventModel);
+        doThrow(new EasySystemException(message)).when(easyEventProcessor).processSynchronously(eventModel);
+
+        final EasyCoreException failure = assertThrows(EasyCoreException.class, () -> installer.updateRepository(REPO_CODE, null, false));
+
+        assertEquals(expected, failure.getMessage());
+        assertEquals(EVENT_CODE, failure.getEventId());
+        assertNull(failure.getCause());
     }
 
     // ── install ───────────────────────────────────────────────────────────

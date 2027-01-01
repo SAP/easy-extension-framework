@@ -10,6 +10,7 @@ import com.sap.cx.boosters.easy.core.event.processor.EasyLocalEventProcessor;
 import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.service.EasyLocalEventService;
 import com.sap.cx.boosters.easy.core.event.task.scheduler.EasyEventTaskScheduler;
+import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyLocalEventModel;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperations;
@@ -63,6 +64,7 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
      * processes an easy event synchronously on local server and publish to cluster (if cluster is enabled)
      *
      * @param event the easy event to process
+     * @throws EasySystemException if the update of a repository has failed, with the reason as its message
      */
     @Override
     public void processSynchronously(EasyEventModel event) {
@@ -79,6 +81,12 @@ public class DefaultEasyEventProcessor implements EasyEventProcessor {
         } catch (Exception exception) {
             LOG.error("Error occurred while processing event!", exception);
             this.logError(localEvent, EasyExtensionTaskType.GENERIC, exception);
+            if (event.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY) {
+                // The caller waits for the update, so it must not take the end of this method for a success.
+                // The processor of the local event wraps each error, so the reason is in the cause.
+                final Throwable reason = null == exception.getCause() ? exception : exception.getCause();
+                throw new EasySystemException(reason.getMessage(), exception);
+            }
         }
         if (processingSucceeded && !BooleanUtils.isTrue(event.getStartup()) && clusterService.isClusteringEnabled()) {
             this.publishOnRemainingNodes(event);
