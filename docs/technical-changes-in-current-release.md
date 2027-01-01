@@ -184,3 +184,6 @@ Members of `hac_console_easy_viewer` no longer get the login of a repository and
 
 ### Signed Out JSON Web Tokens
 The list of tokens that are not valid any more has one entry for a token, in whichever way its signature is written.
+
+### Key for JSON Web Tokens
+JSON Web Tokens need a key pair of your own. With the one that comes with the framework, no tokens are made or accepted, unless `easycore.jwt.shipped.key.allowed` is `true` on a local computer. See [Key for JSON Web Tokens](building-blocks/easy-rest/index.md#key-for-json-web-tokens).

@@ -55,9 +55,11 @@ public class EasyBackofficeResetConfigurationAuthenticationSuccessHandler extend
     public void onAuthenticationSuccess(final HttpServletRequest request, final HttpServletResponse response, final Authentication authentication) throws ServletException, IOException {
         // Create a JWT for the logged in backoffice user
         final EasyJwt jwt = easyLoginService.generateEasyJwt(getUserClaims());
-        LOG.debug("JWT created for backoffice user, setting cookie.");
-        jwtCookieSerializer.writeCookieValue(new CookieSerializer.CookieValue(request, response, jwt.getToken()));
-        LOG.debug("JWT cookie set successfully.");
+        if (jwt.isValid()) {
+            LOG.debug("JWT created for backoffice user, setting cookie.");
+            jwtCookieSerializer.writeCookieValue(new CookieSerializer.CookieValue(request, response, jwt.getToken()));
+            LOG.debug("JWT cookie set successfully.");
+        }
 
         // Unless same domains are used and cookies can be shared, will have to rely on storing the jwt token in the session context
         sessionService.setAttribute("jwtToken-backoffice", jwt.getToken());

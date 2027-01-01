@@ -46,6 +46,8 @@ import java.util.Map;
 public class JwtUtils {
     private static final Logger LOG = LoggerFactory.getLogger(JwtUtils.class);
 
+    private static final String SHIPPED_PUBLIC_KEY = "easycore/jwt/test/rsa-public.pem";
+
     private JwtUtils() {
         // Not implemented
     }
@@ -201,6 +203,24 @@ public class JwtUtils {
         return jwt;
     }
 
+
+    /**
+     * Tells if a key is the one that comes with the framework, also as a copy in another file. Everybody can read that one.
+     *
+     * @param publicKeyPath the path of the public key in the classpath
+     * @param algorithm     the algorithm of the key
+     * @return {@code true} if it is this key
+     */
+    public static boolean isShippedKey(final String publicKeyPath, final String algorithm) {
+        try {
+            final PublicKey key = readPublicKeyFromFile(publicKeyPath, algorithm);
+            return key != null && key.equals(readPublicKeyFromFile(SHIPPED_PUBLIC_KEY, algorithm));
+        } catch (final IOException exception) {
+            // Without the file, no token can be made or checked either
+            LOG.debug("A public key can't be read", exception);
+            return false;
+        }
+    }
 
     /**
      * The last character of the signature has bits without a meaning, so several texts are the same token. The list of tokens

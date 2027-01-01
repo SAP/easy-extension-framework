@@ -27,6 +27,7 @@ import org.slf4j.LoggerFactory;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 
 /**
@@ -50,6 +51,9 @@ public class DefaultEasyLoginService implements EasyLoginService {
     /**  The string constant holding the key for JWT token expiry configuration */
     private static final String CONFIGURATION_JWT_EXPIRY = "easycore.jwt.token.expiry";
 
+    /**  The string constant holding the configuration property that allows the key of the framework */
+    private static final String CONFIGURATION_JWT_SHIPPED_KEY_ALLOWED = "easycore.jwt.shipped.key.allowed";
+
     /**  The string constant holding JWT token issuer name */
     private static final String JWT_ISSUER = "easy";
 
@@ -58,6 +62,9 @@ public class DefaultEasyLoginService implements EasyLoginService {
 
     /**  The integer constant holding the default expiry for JWT token */
     private static final int DEFAULT_JWT_EXPIRY = 86400;
+
+    /**  One message for each server is enough, because tokens come with many requests */
+    private final AtomicBoolean refusedKeyLogged = new AtomicBoolean();
 
     /**  The instance of {@link UserService} */
     private UserService userService;
@@ -79,6 +86,12 @@ public class DefaultEasyLoginService implements EasyLoginService {
         final Configuration configuration = configurationService.getConfiguration();
         final String publicKeyPath = configuration.getString(CONFIGURATION_JWT_PUBLICKEYPATH, StringUtils.EMPTY);
         final String algorithm = configuration.getString(CONFIGURATION_JWT_ALGORITHM, DEFAULT_JWT_ALGORITHM);
+
+        if (isKeyRefused(publicKeyPath, algorithm)) {
+            final EasyJwt refused = new EasyJwt();
+            refused.setToken(jwt);
+            return refused;
+        }
 
         final EasyJwt easyJwt = JwtUtils.generateEasyJwt(jwt, publicKeyPath, algorithm, JWT_ISSUER);
 
@@ -103,6 +116,10 @@ public class DefaultEasyLoginService implements EasyLoginService {
         final String publicKeyPath = configuration.getString(CONFIGURATION_JWT_PUBLICKEYPATH, StringUtils.EMPTY);
         final String algorithm = configuration.getString(CONFIGURATION_JWT_ALGORITHM, DEFAULT_JWT_ALGORITHM);
         final int expirySeconds = configuration.getInt(CONFIGURATION_JWT_EXPIRY, DEFAULT_JWT_EXPIRY);
+
+        if (isKeyRefused(publicKeyPath, algorithm)) {
+            return new EasyJwt();
+        }
 
         return JwtUtils.generateEasyJwt(privateKeyPath, publicKeyPath, algorithm, JWT_ISSUER, expirySeconds, claims);
     }
@@ -136,6 +153,21 @@ public class DefaultEasyLoginService implements EasyLoginService {
             easyJwtBlacklist.setExpiryDate(easyJwt.getExpireTime());
             modelService.save(easyJwtBlacklist);
         }
+    }
+
+    /**
+     * The key that comes with the framework is only for local development, because everybody can sign a token with it.
+     */
+    private boolean isKeyRefused(final String publicKeyPath, final String algorithm) {
+        if (configurationService.getConfiguration().getBoolean(CONFIGURATION_JWT_SHIPPED_KEY_ALLOWED, false)
+                || !JwtUtils.isShippedKey(publicKeyPath, algorithm)) {
+            return false;
+        }
+        if (!refusedKeyLogged.getAndSet(true)) {
+            LOG.warn("No JSON Web Tokens are made or accepted, because '{}' and '{}' name the key that comes with the framework. Set a key of your own, see the documentation of Easy REST.",
+                    CONFIGURATION_JWT_PRIVATEKEYPATH, CONFIGURATION_JWT_PUBLICKEYPATH);
+        }
+        return true;
     }
 
     /**
