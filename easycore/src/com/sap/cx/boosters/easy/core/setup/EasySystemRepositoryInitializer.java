@@ -54,6 +54,7 @@ public class EasySystemRepositoryInitializer {
                 markEventAsInit(eventCode);
             } catch (final EasyCoreException e) {
                 LOG.error("Failed to update system repository '{}': {}", repo.getCode(), e.getMessage(), e);
+                markEventAsInit(e.getEventId());
             }
         }
     }

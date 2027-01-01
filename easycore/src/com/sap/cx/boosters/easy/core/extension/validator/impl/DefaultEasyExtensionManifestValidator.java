@@ -41,12 +41,12 @@ public class DefaultEasyExtensionManifestValidator implements EasyExtensionManif
             final JsonNode manifestNode = OBJECT_MAPPER.readTree(Files.readString(easyJSONFilePath));
             final Set<ValidationMessage> errors = jsonSchema.validate(manifestNode);
             if (CollectionUtils.isNotEmpty(errors)) {
-                final StringBuilder errorMessageBuilder = new StringBuilder("The extension manifest 'easy.json' is not valid. Errors are: ");
+                final StringBuilder errorMessageBuilder = new StringBuilder(String.format("The extension manifest 'easy.json' of '%s' is not valid. Errors are: ", path.getFileName()));
                 errors.forEach(errorMessageBuilder::append);
                 throw new ValidationException(errorMessageBuilder.toString());
             }
         } catch (IOException exception) {
-            throw new ValidationException("Failed to read the manifest 'easy.json'", exception);
+            throw new ValidationException(String.format("Failed to read the manifest 'easy.json' of '%s'.", path.getFileName()), exception);
         }
     }
 }

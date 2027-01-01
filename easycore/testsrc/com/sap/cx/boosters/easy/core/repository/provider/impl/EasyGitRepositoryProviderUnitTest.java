@@ -3,8 +3,12 @@
  */
 package com.sap.cx.boosters.easy.core.repository.provider.impl;
 
+import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
+import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.git.EasyGitService;
 import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
+import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import de.hybris.bootstrap.annotations.UnitTest;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import jakarta.validation.ValidationException;
@@ -12,6 +16,7 @@ import org.apache.commons.configuration2.Configuration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
@@ -26,7 +31,9 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
@@ -51,6 +58,9 @@ class EasyGitRepositoryProviderUnitTest {
 
     @Mock
     private EasyCoreHelper easyCoreHelper;
+
+    @Mock
+    private EasyGitService easyGitService;
 
     @InjectMocks
     private EasyGitRepositoryProvider provider;
@@ -110,6 +120,39 @@ class EasyGitRepositoryProviderUnitTest {
                     () -> provider.validateRepositoryHash(repo),
                     "validateRepositoryHash must not throw for: " + description);
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // getLatestFromRepository
+    // -------------------------------------------------------------------------
+
+    @ParameterizedTest
+    @CsvSource({"INVALID_URL, is not a Git repository", "BRANCH_NOT_FOUND, branch 'main' does not exist", "NOT_AUTHORIZED, Check the login and the secret",
+            "AUTHENTICATION_REQUIRED, Check the login and the secret", "ERROR, status ERROR"})
+    void failedUpdateSaysWhatIsWrong(final GIT_STATUS status, final String reason) throws EasyCoreException {
+        final EasyGitRepositoryModel repository = buildRepository();
+        given(easyGitService.pullRepo(repository)).willReturn(status);
+
+        final String message = assertThrows(EasyCoreException.class, () -> provider.getLatestFromRepository(repository)).getMessage();
+
+        assertTrue(message.contains(REPO_CODE) && message.contains(reason), message);
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {"v2, release 'v2'", "NONE, branch 'main'"}, nullValues = "NONE")
+    void failedUpdateOfASystemRepositoryNamesReleaseOrBranch(final String release, final String version) throws EasyCoreException {
+        final EasySystemGitRepositoryModel repository = mock(EasySystemGitRepositoryModel.class);
+        given(repository.getCode()).willReturn(REPO_CODE);
+        given(repository.getBranch()).willReturn("main");
+        given(repository.getRelease()).willReturn(release);
+        given(easyGitService.pullRelease(null, release, null, null, null)).willReturn(GIT_STATUS.BRANCH_NOT_FOUND);
+        given(easyGitService.pullRepo(repository)).willReturn(GIT_STATUS.BRANCH_NOT_FOUND);
+        final EasySystemGitRepositoryProvider systemProvider = new EasySystemGitRepositoryProvider();
+        systemProvider.setEasyGitService(easyGitService);
+
+        final String message = assertThrows(EasyCoreException.class, () -> systemProvider.getLatestFromRepository(repository)).getMessage();
+
+        assertEquals(String.format("Cannot update system repository '%s': %s does not exist in Git.", REPO_CODE, version), message);
     }
 
     // -------------------------------------------------------------------------

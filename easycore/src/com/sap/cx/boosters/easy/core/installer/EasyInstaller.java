@@ -34,6 +34,7 @@ public interface EasyInstaller {
      * @param code  the repository code
      * @param async execute asynchronously
      * @return the easy event id
+     * @throws EasyCoreException if the repository is updated synchronously and the update has failed on this node, with the reason and the event id
      */
     String updateRepository(String code, boolean async) throws EasyCoreException;
 
