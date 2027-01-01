@@ -29,7 +29,7 @@ public class EasybackofficePerspectiveController extends DefaultWidgetController
     public void initialize(final Component comp) {
         super.initialize(comp);
         LOG.debug("Current Jalo Session is {}", JaloSession.getCurrentSession());
-        LOG.debug("Attribute Map Contains {}", JaloSession.getCurrentSession().getAttributes());
+        LOG.debug("It has the attributes {}", JaloSession.getCurrentSession().getAttributes().keySet());
     }
 
     /**

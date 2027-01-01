@@ -26,18 +26,14 @@ public class EasyRestCSRFTokenValidator {
         var csrfToken = this.tokenRepository.loadToken(request);
         if (null == csrfToken) {
             csrfToken = this.tokenRepository.generateToken(request);
-            LOG.debug("CSRF token not found! Creating a new token: {}", csrfToken.getToken());
+            LOG.debug("CSRF token not found! Created a new token.");
             this.tokenRepository.saveToken(csrfToken, request, response);
         }
-        LOG.debug("Current CSRF token: {} | {} | {}", csrfToken.getToken(), csrfToken.getHeaderName(), csrfToken.getParameterName());
-        LOG.debug("Adding new CSRF Token to request attribute: {}: {}", CsrfToken.class.getName(), csrfToken.getToken());
+        LOG.debug("The CSRF token is expected in the header {} or the parameter {}", csrfToken.getHeaderName(), csrfToken.getParameterName());
         request.setAttribute(CsrfToken.class.getName(), csrfToken);
 
-        LOG.debug("Adding new CSRF Token to request attribute: {}: {}", csrfToken.getParameterName(), csrfToken.getToken());
         request.setAttribute(csrfToken.getParameterName(), csrfToken);
         String actualToken = request.getHeader(csrfToken.getHeaderName());
-        LOG.debug("Current token: {}", csrfToken.getToken());
-        LOG.debug("Actual token: {}", actualToken);
         if (actualToken == null) {
             actualToken = request.getParameter(csrfToken.getParameterName());
         }

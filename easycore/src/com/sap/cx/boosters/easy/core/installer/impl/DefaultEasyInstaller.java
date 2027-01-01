@@ -13,6 +13,7 @@ import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisites
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.git.GitAddress;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
@@ -58,13 +59,6 @@ public class DefaultEasyInstaller implements EasyInstaller {
     private static final int MAX_REASON_LENGTH = 300;
 
     private static final String HIDDEN = "***";
-
-    /**
-     * The login in an address, and its parameters: both can have a token
-     */
-    private static final Pattern URL_LOGIN = Pattern.compile("(?<=://)\\S*@");
-
-    private static final Pattern URL_PARAMETERS = Pattern.compile("(://[^\\s?]*)\\?\\S*");
 
     /**
      * The instance of {@link EasyExtensionService}
@@ -153,7 +147,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
     public String install(final String repositoryCode, final String extensionId, final Map<String, Object> configuration, final boolean async) throws EasyCoreException {
 
         final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
-        LOG.debug("extension {} - installed? {} - configuration {}", extension.getId(), extension.getInstalled(), configuration);
+        LOG.debug("extension {} - installed? {} - configuration {}", extension.getId(), extension.getInstalled(), MapUtils.emptyIfNull(configuration).keySet());
 
         if(MapUtils.isNotEmpty(configuration)) {
             easyExtensionService.saveExtensionConfiguration(extension, configuration);
@@ -289,8 +283,7 @@ public class DefaultEasyInstaller implements EasyInstaller {
         if (reason.isEmpty()) {
             return String.format("The repository could not be updated. See the log of event '%s'.", eventId);
         }
-        reason = URL_LOGIN.matcher(reason).replaceAll("");
-        reason = URL_PARAMETERS.matcher(reason).replaceAll("$1");
+        reason = GitAddress.withoutLogin(reason);
         if (repository instanceof EasyGitRepositoryModel gitRepository) {
             final String secret = StringUtils.trimToEmpty(gitRepository.getSecret());
             reason = StringUtils.replace(reason, secret, HIDDEN);

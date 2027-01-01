@@ -6,6 +6,7 @@ package com.sap.cx.boosters.easy.core.git.impl;
 import com.sap.cx.boosters.easy.core.constants.EasyCoreConstants.GIT_STATUS;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.git.EasyGitService;
+import com.sap.cx.boosters.easy.core.git.GitAddress;
 import com.sap.cx.boosters.easy.core.helper.EasyConfigurationHelper;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.RepositoryLocation;
@@ -90,7 +91,7 @@ public class DefaultEasyGitService implements EasyGitService {
                 FileUtils.deleteDirectory(directory);
                 try (Git ignored = Git.cloneRepository().setURI(repoURL).setBranch(myRepoBranch).setDirectory(directory)
                         .setCredentialsProvider(authentication).call()) {
-                    LOG.info("Cloned repository from {} to {}", repoURL, destFolder);
+                    LOG.info("Cloned repository from {} to {}", GitAddress.withoutLogin(repoURL), destFolder);
                 }
             } else {
                 // Wrap in try-with-resources to guarantee the Git resource is closed after use
@@ -102,10 +103,10 @@ public class DefaultEasyGitService implements EasyGitService {
         } catch (final InvalidRemoteException ire) {
             return GIT_STATUS.INVALID_URL;
         } catch (final TransportException te) {
-            LOG.debug("could not fetch git repository from URL {}, and branch {}", repoURL, repoBranch, te);
+            LOG.debug("could not fetch git repository from URL {}, and branch {}", GitAddress.withoutLogin(repoURL), repoBranch, GitAddress.withoutLogin(te));
             return printGitStatus(te);
         } catch (final IOException | GitAPIException exception) {
-            throw new EasyCoreException(exception.getMessage(), exception);
+            throw GitAddress.withoutLogin(exception);
         }
         return GIT_STATUS.DONE;
     }
@@ -131,7 +132,7 @@ public class DefaultEasyGitService implements EasyGitService {
         if (msg.contains("not authorized")) {
             return GIT_STATUS.NOT_AUTHORIZED;
         }
-        throw new EasyCoreException(te.getMessage(), te);
+        throw GitAddress.withoutLogin(te);
     }
 
     /**
@@ -152,7 +153,7 @@ public class DefaultEasyGitService implements EasyGitService {
             }
             return git;
         } catch (IOException | GitAPIException exception) {
-            throw new EasyCoreException("Exception while retrieving the repository.", exception);
+            throw new EasyCoreException("Exception while retrieving the repository.", GitAddress.withoutLogin(exception));
         }
     }
 
@@ -173,7 +174,7 @@ public class DefaultEasyGitService implements EasyGitService {
             LOG.info("No existing checked out repository available. Cloning repository...");
             return null;
         } catch (IOException | GitAPIException exception) {
-            throw new EasyCoreException("Exception while retrieving the repository.", exception);
+            throw new EasyCoreException("Exception while retrieving the repository.", GitAddress.withoutLogin(exception));
         }
     }
 
@@ -240,14 +241,14 @@ public class DefaultEasyGitService implements EasyGitService {
                 }
             }
         }
-        LOG.info("could not find in GIT repo in dir: {}, URL {}. Found only ({})", destFolder, repoURL,
+        LOG.info("could not find in GIT repo in dir: {}, URL {}. Found only ({})", destFolder, GitAddress.withoutLogin(repoURL),
                 remoteList);
         return false;
     }
 
     @Override
     public GIT_STATUS validate(final String repoURL, final String repoBranch, final String userId, final String secret) {
-        LOG.debug("repo URL: [{}] Branch: [{}]", repoURL, repoBranch);
+        LOG.debug("repo URL: [{}] Branch: [{}]", GitAddress.withoutLogin(repoURL), repoBranch);
         final GIT_STATUS status = GIT_STATUS.ERROR;
         try {
             final File validationsDirectory = Files.createTempDirectory(Utilities.getPlatformTempDir().toPath(), "gitValidations").toFile();
@@ -276,7 +277,7 @@ public class DefaultEasyGitService implements EasyGitService {
 
         } catch (final IOException | GitAPIException exception) {
             LOG.error("Error occurred while validating git repository. Refer to debug logs for more details...");
-            LOG.debug("Error occurred while validating git repository.", exception);
+            LOG.debug("Error occurred while validating git repository.", GitAddress.withoutLogin(exception));
         }
         return status;
     }
@@ -301,15 +302,15 @@ public class DefaultEasyGitService implements EasyGitService {
                     .setBranch(tagRef)
                     .setCredentialsProvider(authentication)
                     .call()) {
-                LOG.info("Cloned repository from {} at release {} to {}", repoURL, release, destFolder);
+                LOG.info("Cloned repository from {} at release {} to {}", GitAddress.withoutLogin(repoURL), release, destFolder);
             }
         } catch (final InvalidRemoteException ire) {
             return GIT_STATUS.INVALID_URL;
         } catch (final TransportException te) {
-            LOG.debug("could not fetch git repository from URL {} for release {}", repoURL, release, te);
+            LOG.debug("could not fetch git repository from URL {} for release {}", GitAddress.withoutLogin(repoURL), release, GitAddress.withoutLogin(te));
             return printGitStatus(te);
         } catch (final IOException | GitAPIException exception) {
-            throw new EasyCoreException(exception.getMessage(), exception);
+            throw GitAddress.withoutLogin(exception);
         }
         return GIT_STATUS.DONE;
     }
@@ -332,7 +333,7 @@ public class DefaultEasyGitService implements EasyGitService {
                     .sorted(Comparator.reverseOrder())
                     .toList();
         } catch (final GitAPIException exception) {
-            throw new EasyCoreException("Unable to list remote tags for repository: " + repoURL, exception);
+            throw new EasyCoreException("Unable to list remote tags for repository: " + GitAddress.withoutLogin(repoURL), GitAddress.withoutLogin(exception));
         }
     }
 

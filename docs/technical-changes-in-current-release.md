@@ -175,3 +175,6 @@ A service that checks the CSRF token does so for each path. Only the page of Swa
 
 ### Configuration Values in ImpEx
 A value of the installation wizard is always one line in the ImpEx files of an extension. Each line break becomes a space. See [Easy Configuration in ImpEx files](building-blocks/easy-core/easy-installer/easy-installation-wizard.md#easy-configuration-in-impex-files).
+
+### Addresses of Repositories in Logs
+The logs and the events of a repository show its address without login and parameters. Debug logs no longer have the values of an installation or the CSRF token.
