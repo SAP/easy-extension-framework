@@ -2,6 +2,7 @@ package de.hybris.platform.hac.controller;
 
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.security.EasyConsoleData;
 import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,7 +51,7 @@ public class EasyExtensionController {
             LOG.debug("Extension [{}:{}]: not found", code, id);
             return ResponseEntity.notFound().build();
         }
-        LOG.debug("Retrieved details for extension [{}:{}]: {}", code, id, extension);
-        return ResponseEntity.ok(extension);
+        LOG.debug("Retrieved details for extension [{}:{}]", code, id);
+        return ResponseEntity.ok(EasyConsoleData.forCurrentUser(extension));
     }
 }

@@ -178,3 +178,6 @@ A value of the installation wizard is always one line in the ImpEx files of an e
 
 ### Addresses of Repositories in Logs
 The logs and the events of a repository show its address without login and parameters. Debug logs no longer have the values of an installation or the CSRF token.
+
+### Data for Viewers in the Easy HAC
+Members of `hac_console_easy_viewer` no longer get the login of a repository and the configuration of an extension. The address of a repository is shown without a login in it. See [Users of the Easy tab](building-blocks/easy-core/easy-installer/index.md#users-of-the-easy-tab).

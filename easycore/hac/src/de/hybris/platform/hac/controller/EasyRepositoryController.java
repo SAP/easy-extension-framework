@@ -16,6 +16,7 @@ import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperatio
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlanner;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationProblem;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import com.sap.cx.boosters.easy.core.security.EasyConsoleData;
 import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
 import de.hybris.platform.servicelayer.exceptions.UnknownIdentifierException;
 import org.apache.commons.collections4.CollectionUtils;
@@ -85,7 +86,7 @@ public class EasyRepositoryController {
             return Collections.emptyList();
         } else {
             LOG.info("Retrieved {} configured and valid repositories.", repositories.size());
-            return repositories;
+            return EasyConsoleData.forCurrentUser(repositories);
         }
     }
 
@@ -103,7 +104,7 @@ public class EasyRepositoryController {
         if (null == repository) {
             throw new UnknownIdentifierException("No repository found with code: " + code);
         } else {
-            List<EasyExtension> extensions = repository.getExtensions();
+            List<EasyExtension> extensions = EasyConsoleData.forCurrentUser(List.of(repository)).getFirst().getExtensions();
             if (CollectionUtils.isEmpty(extensions)) {
                 LOG.warn("No configured extensions found from repository '{}' ", code);
                 return Collections.emptyList();
