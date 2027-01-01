@@ -950,6 +950,7 @@
 
     <bean class="com.sap.cx.boosters.easy.core.initialization.listener.EasyInitializationEventListener"
           parent="abstractEventListener">
+        <property name="easyStartupLoader" ref="easyStartupLoader"/>
         <property name="eventService" ref="eventService"/>
     </bean>
 

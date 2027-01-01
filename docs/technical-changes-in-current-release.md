@@ -163,3 +163,6 @@ The dynamic attributes of an easy extension are removed when it is uninstalled, 
 
 ### Dynamic attributes while an extension is not loaded
 `ant updatesystem` works while an extension with a dynamic attribute for carts or orders is installed. Before, it failed with "cannot find spring bean", and the extension had to be uninstalled first. Carts and orders can also be used if such an extension could not be loaded at the start of a server. Only the dynamic attribute itself can't be read or written then. See [While the extension is not loaded](building-blocks/easy-type/easy-item-types.md#while-the-extension-is-not-loaded).
+
+### Extensions after a system update with Ant
+`ant updatesystem` and `ant initialize` no longer start to load the installed easy extensions at their end. They are loaded at the next start of the server, as before. Until now, Ant ended while they were being loaded, and most of their events kept the status `RUNNING` forever. An update from the administration console still loads them at once. Events that are left from earlier updates do no harm.
