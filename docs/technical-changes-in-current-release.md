@@ -24,6 +24,9 @@ After an installation or a reload of an extension, the framework also reloads th
 ### Actions for All Extensions of a Repository
 All extensions of a repository can be installed, reloaded or uninstalled with one action, in the order of their dependencies. This is switched off until you allow it for a repository in Backoffice. See [Actions for All Extensions of a Repository](actions-for-all-extensions-of-a-repository.md). An existing system needs a system update.
 
+### Admin API
+Every operation of the Easy HAC is also available over the Admin API of SAP Commerce, below `/adminapi/easy`, with OAuth 2.0 and an OpenAPI description. It is switched off until you set `easy.adminapi.enabled=true`, and it needs the extension `adminapi`. No system update is needed. See [Admin API](admin-api.md).
+
 ### One-to-Many Relations
 `easytypes.json` can define relations from one item to many, as `items.xml` does: with a collection or an ordered list, `partof`, a condition, and with types of SAP Commerce on each end. Before, only many-to-many relations were possible. An attribute that you have used for the foreign key can become a relation and keeps its values. See [One-to-many relations](building-blocks/easy-type/easy-relations.md#one-to-many-relations).
 

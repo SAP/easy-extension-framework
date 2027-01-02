@@ -83,7 +83,9 @@ It waits no longer than `easy.repository.operation.timeout.seconds` (default `18
 
 ## Using the Actions over the API
 
-The easy extension `easyapi` of the [samples](https://github.com/SAP-samples/easy-extension-samples) has a REST service for each action:
+The [Admin API](admin-api.md) has the three actions and the list of what they would do. It is for administrators and pipelines.
+
+As an alternative, the easy extension `easyapi` of the [samples](https://github.com/SAP-samples/easy-extension-samples) has a REST service for each action:
 
 | Method | Path below `/easyrest` |
 |---|---|

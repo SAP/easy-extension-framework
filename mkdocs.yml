@@ -144,6 +144,7 @@ nav:
           - Easy Installer:
               - building-blocks/easy-core/easy-installer/index.md
               - building-blocks/easy-core/easy-installer/easy-installation-wizard.md
+          - admin-api.md
           - Easy Events:
               - building-blocks/easy-core/easy-events/index.md
               - building-blocks/easy-core/easy-events/type-of-easy-events.md
