@@ -185,7 +185,31 @@ On SAP Commerce Cloud, you can configure the whitelisting of the endpoint where 
     Scope: JWT
     ```
 
+    The tokens need a key pair of your own, see [Key for JSON Web Tokens](#key-for-json-web-tokens).
+
 A service with one of these methods answers a call without a valid sign-in with the status 401. This is also true for the services of Easy REST OCC. For a service that guests may call, use `NONE`.
+
+### Key for JSON Web Tokens
+
+The framework signs the JSON Web Tokens with a private key and checks them with the public one. It comes with a key pair for local development. Everybody can read that one, so without a key pair of your own no tokens are made or accepted: a service with the method JWT answers with the status 401, and the Backoffice gives its users no token. One message in the log says so.
+
+Make a key pair for each system:
+
+```bash
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out jwt-private.pem
+openssl pkey -in jwt-private.pem -pubout -out jwt-public.pem
+```
+
+Put both files into the `resources` directory of an extension of your own, for example `resources/mykeys`, and set their paths in the classpath:
+
+```properties
+easycore.jwt.private.key=mykeys/jwt-private.pem
+easycore.jwt.public.key=mykeys/jwt-public.pem
+```
+
+All nodes need the same files. Who has the private key can sign in as every user, so keep it out of public repositories. Tokens that were made with another key are not valid any more.
+
+On a local computer, you can use the key of the framework with `easycore.jwt.shipped.key.allowed=true`.
 
 ### Size of a request
 

@@ -46,7 +46,7 @@ public class EasyRestRequestValidatorFilter extends OncePerRequestFilter {
             if ("/swagger-ui".equals(path)) {
                 redirectToSwaggerUI(httpServletRequest, httpServletResponse);
                 return;
-            } else if (path.contains("/swagger-ui/")) {
+            } else if (path.startsWith("/swagger-ui/")) {
                 super.doFilter(httpServletRequest, httpServletResponse, filterChain);
                 return;
             } else if (!checkServiceFound(httpServletResponse)) {

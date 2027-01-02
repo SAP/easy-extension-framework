@@ -83,7 +83,7 @@ public class InstallerRequestWsDto {
                 "eventType=" + eventType +
                 ", repository='" + repository + '\'' +
                 (null != extension ? ", extension='" + extension + '\'' : "") +
-                (null != configuration ? ", configuration='" + configuration + '\'' : "") +
+                (null != configuration ? ", configuration with " + configuration.length() + " characters" : "") +
                 (excludedExtensions.isEmpty() ? "" : ", excludedExtensions=" + excludedExtensions) +
                 '}';
     }

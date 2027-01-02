@@ -109,7 +109,7 @@ Two groups open the `Easy` tab of the SAP Commerce Administration Console for us
 
 | Group | May |
 |---|---|
-| `hac_console_easy_viewer` | See the repositories, the extensions and the events |
+| `hac_console_easy_viewer` | See the repositories, the extensions and the events, but not the login of a repository and the configuration of an extension |
 | `hac_console_easy_admin` | Also update repositories, and install, reload and uninstall extensions, one or [all of a repository](../../../actions-for-all-extensions-of-a-repository.md) |
 
 Both groups come with the essential data of `easycore`, so an existing system needs a system update to get them. They are members of `hac_monitoring_memory_limited`, because the console lets only members of its own groups sign in. All other users get the status `403`.

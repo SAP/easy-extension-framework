@@ -169,3 +169,21 @@ The dynamic attributes of an easy extension are removed when it is uninstalled, 
 
 ### Extensions after a system update with Ant
 `ant updatesystem` and `ant initialize` no longer start to load the installed easy extensions at their end. They are loaded at the next start of the server, as before. Until now, Ant ended while they were being loaded, and most of their events kept the status `RUNNING` forever. An update from the administration console still loads them at once. Events that are left from earlier updates do no harm.
+
+### CSRF Tokens in Easy REST
+A service that checks the CSRF token does so for each path. Only the page of Swagger UI itself needs no token.
+
+### Configuration Values in ImpEx
+A value of the installation wizard is always one line in the ImpEx files of an extension. Each line break becomes a space. See [Easy Configuration in ImpEx files](building-blocks/easy-core/easy-installer/easy-installation-wizard.md#easy-configuration-in-impex-files).
+
+### Addresses of Repositories in Logs
+The logs and the events of a repository show its address without login and parameters. Debug logs no longer have the values of an installation or the CSRF token. If an ImpEx line can't be imported, the log of the event shows it with the name of a configuration value, such as `$easy-config.apiKey`, instead of the value.
+
+### Data for Viewers in the Easy HAC
+Members of `hac_console_easy_viewer` no longer get the login of a repository and the configuration of an extension. The address of a repository is shown without a login in it. See [Users of the Easy tab](building-blocks/easy-core/easy-installer/index.md#users-of-the-easy-tab).
+
+### Signed Out JSON Web Tokens
+The list of tokens that are not valid any more has one entry for a token, in whichever way its signature is written.
+
+### Key for JSON Web Tokens
+JSON Web Tokens need a key pair of your own. With the one that comes with the framework, no tokens are made or accepted, unless `easycore.jwt.shipped.key.allowed` is `true` on a local computer. See [Key for JSON Web Tokens](building-blocks/easy-rest/index.md#key-for-json-web-tokens).
