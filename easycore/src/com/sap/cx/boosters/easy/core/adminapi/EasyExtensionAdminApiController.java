@@ -151,7 +151,7 @@ public class EasyExtensionAdminApiController extends AbstractEasyAdminApiControl
     public ResponseEntity<StartedEventData> uninstallExtension(@PathVariable("repository") final String repository, @PathVariable("extension") final String extension,
                                                                final HttpServletRequest request) throws EasyCoreException {
         checkIdentifiers(repository, extension);
-        return started(request, easyInstaller.uninstall(repository, extension, true));
+        return started(request, easyAdministrationService.uninstallExtension(repository, extension));
     }
 
     private static void checkIdentifiers(final String repository, final String extension) {

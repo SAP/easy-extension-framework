@@ -11,6 +11,7 @@ import com.sap.cx.boosters.easy.core.event.service.EasyEventService;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionContentChecker;
 import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasyProblemsException;
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
@@ -247,13 +248,28 @@ public class DefaultEasyInstaller implements EasyInstaller {
             problems.add(exception.getMessage());
         }
         if (!problems.isEmpty()) {
-            throw new ValidationException(String.join(" ", problems));
+            throw new EasyProblemsException(problems);
         }
     }
 
     /**
      * An extension that is left out, or that is installed and has no newer revision, is not installed, so it keeps its configuration.
      */
+    @Override
+    public void checkUninstallation(final String repositoryCode, final String extensionId) {
+        final EasyExtensionModel extension = easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(repositoryCode, extensionId);
+        final List<String> problems = new ArrayList<>();
+        try {
+            this.assertNotSystemLocked(extension);
+        } catch (final EasyCoreException exception) {
+            problems.add(exception.getMessage());
+        }
+        problems.addAll(easyExtensionPrerequisitesChecker.findDependentProblems(extension));
+        if (!problems.isEmpty()) {
+            throw new EasyProblemsException(problems);
+        }
+    }
+
     private void saveConfigurations(final EasyRepositoryModel repository, final Map<String, Map<String, Object>> configurations, final Set<String> excludedExtensions) throws EasyCoreException {
         final Map<String, EasyExtensionModel> extensions = new HashMap<>();
         CollectionUtils.emptyIfNull(repository.getExtensions()).forEach(extension -> extensions.put(extension.getId(), extension));

@@ -3,6 +3,8 @@
  */
 package com.sap.cx.boosters.easy.core.security;
 
+import org.apache.commons.lang3.StringUtils;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -73,12 +75,46 @@ public final class EasySettings {
         return null == rootSchema ? null : this.visibleSchema(rootSchema, false);
     }
 
+    /**
+     * Adds stored values to new settings that do not have them.
+     *
+     * @param settings the new settings, they stay as they are
+     * @param stored   the stored settings, may be null
+     * @param names    the names of the settings to keep, as {@link #getHiddenNames()} has them. A setting in a list can't be kept
+     * @return the new settings with the stored values
+     */
+    public static Map<String, Object> keep(final Map<String, Object> settings, final Map<String, Object> stored, final Set<String> names) {
+        final Map<String, Object> result = new LinkedHashMap<>(settings);
+        if (null != stored) {
+            names.forEach(name -> keep(result, stored, name));
+        }
+        return result;
+    }
+
+    private static void keep(final Map<String, Object> settings, final Map<?, ?> stored, final String path) {
+        if (stored.containsKey(path)) {
+            settings.putIfAbsent(path, stored.get(path));
+            return;
+        }
+        final String outer = StringUtils.substringBefore(path, ".");
+        if (!outer.equals(path) && stored.get(outer) instanceof Map<?, ?> storedInner) {
+            final Map<String, Object> inner = new LinkedHashMap<>();
+            if (settings.get(outer) instanceof Map<?, ?> newInner) {
+                newInner.forEach((key, value) -> inner.put(String.valueOf(key), value));
+            }
+            keep(inner, storedInner, StringUtils.substringAfter(path, "."));
+            settings.put(outer, inner);
+        }
+    }
+
     private Map<String, Object> visibleMap(final Map<?, ?> values, final List<Map<?, ?>> schemas, final String path) {
         final Map<String, Object> result = new LinkedHashMap<>();
         values.forEach((key, value) -> {
             final String name = String.valueOf(key);
             final List<Map<?, ?>> valueSchemas = this.schemasOf(name, schemas);
-            if (SECRET_NAME.matcher(name).find() || valueSchemas.stream().anyMatch(EasySettings::isSecret)) {
+            // An empty value is no secret, and must not look like a stored one
+            final boolean empty = null == value || "".equals(value);
+            if (!empty && (SECRET_NAME.matcher(name).find() || valueSchemas.stream().anyMatch(EasySettings::isSecret))) {
                 hiddenNames.add(path + name);
                 this.collectValues(value);
             } else {

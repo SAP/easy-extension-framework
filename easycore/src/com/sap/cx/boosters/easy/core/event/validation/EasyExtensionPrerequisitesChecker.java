@@ -27,4 +27,16 @@ public interface EasyExtensionPrerequisitesChecker {
      */
     List<String> findMissingExtensions(EasyExtensionModel extension);
 
+    /**
+     * @param extension the extension to uninstall
+     * @return the installed extensions that name it in their requirements, sorted by id
+     */
+    List<EasyExtensionModel> findDirectDependents(EasyExtensionModel extension);
+
+    /**
+     * @param extension the extension to uninstall
+     * @return a sentence that names the installed extensions that require it, or nothing
+     */
+    List<String> findDependentProblems(EasyExtensionModel extension);
+
 }

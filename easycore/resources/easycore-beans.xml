@@ -119,6 +119,18 @@
         <property name="runningEventId" type="String">
             <description>The event that currently installs, reloads or uninstalls all extensions of the repository.</description>
         </property>
+        <property name="readOnly" type="boolean">
+            <description>Indicates if the current user of the administration console may only look.</description>
+        </property>
+        <property name="lastUpdateEventId" type="String">
+            <description>The event of the last update from the source. Empty if the repository was never updated.</description>
+        </property>
+        <property name="lastUpdateStatus" type="String">
+            <description>The status of the last update from the source.</description>
+        </property>
+        <property name="lastUpdateTime" type="java.util.Date">
+            <description>The time at which the last update from the source was started.</description>
+        </property>
     </bean>
 
     <bean class="com.sap.cx.boosters.easy.core.data.EasyExtension"
@@ -233,6 +245,9 @@
         <property name="configuration" type="Map&lt;String, Object>" equals="true">
             <description>Configuration of the extension</description>
             <annotations>@JsonProperty(value="installConfiguration", index=19)</annotations>
+        </property>
+        <property name="hiddenSettings" type="java.util.List&lt;String>">
+            <description>The names of the secret settings that have a value, which is not shown.</description>
         </property>
         <property name="system" type="boolean" equals="true">
             <description>Indicates if the extension belongs to a system repository (EasySystemGitRepository).</description>
@@ -426,6 +441,26 @@
         <property name="availableVersion" type="String"/>
         <property name="problems" type="java.util.List&lt;String>">
             <description>The reasons why the action is not possible with this extension. Empty if there is none.</description>
+        </property>
+    </bean>
+
+    <bean class="com.sap.cx.boosters.easy.core.data.EasyExtensionOperationPlanData">
+        <description>What a reload or an uninstallation of one extension would do.</description>
+        <property name="dependents"
+                  type="java.util.List&lt;com.sap.cx.boosters.easy.core.data.EasyRepositoryOperationExtensionData>">
+            <description>For a reload, the extensions that are reloaded too. For an uninstallation, those that prevent it.</description>
+        </property>
+        <property name="problems" type="java.util.List&lt;String>">
+            <description>The reasons why the action is not possible. Empty if it is.</description>
+        </property>
+        <property name="nodes" type="int">
+            <description>The number of nodes that process the action.</description>
+        </property>
+        <property name="masterNodeGroup" type="String">
+            <description>The group of the node that starts. Empty without a cluster.</description>
+        </property>
+        <property name="uninstallScripts" type="java.util.List&lt;String>">
+            <description>The scripts that an uninstallation runs. Null if this node does not have the files of the extension.</description>
         </property>
     </bean>
 

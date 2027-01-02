@@ -99,4 +99,23 @@ class EasySettingsTest {
             throw new IllegalArgumentException(exception);
         }
     }
+
+    @Test
+    void keep_addsOnlyTheNamedValuesThatAreMissing() {
+        final Map<String, Object> stored = Map.of("apiKey", "old", "size", 1, "shop", Map.of("password", "word", "url", "a"));
+
+        final Map<String, Object> kept = EasySettings.keep(Map.of("shop", Map.of("url", "b")), stored, Set.of("apiKey", "shop.password", "unknown.name"));
+
+        assertEquals(Map.of("apiKey", "old", "shop", Map.of("password", "word", "url", "b")), kept);
+        assertEquals(Map.of("apiKey", "new"), EasySettings.keep(Map.of("apiKey", "new"), stored, Set.of("apiKey")));
+        assertEquals(Map.of(), EasySettings.keep(Map.of(), null, Set.of("apiKey")));
+    }
+
+    @Test
+    void emptySecret_isNotNamedAsAStoredOne() {
+        final Map<String, Object> schema = Map.of("properties", Map.of("key", Map.of("type", "string", "format", "password")));
+
+        assertEquals(Set.of(), new EasySettings(schema, Map.of("key", "", "password", "")).getHiddenNames());
+        assertEquals(Set.of("key"), new EasySettings(schema, Map.of("key", "value")).getHiddenNames());
+    }
 }

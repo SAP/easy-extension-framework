@@ -90,6 +90,13 @@ public class DefaultEasyEventService implements EasyEventService {
         }
     }
 
+    @Override
+    public EasyEventModel getLatestUpdateEvent(final EasyRepositoryModel repository) {
+        validateParameterNotNull(repository, "repository can not be null");
+        return CollectionUtils.emptyIfNull(repository.getEvents()).stream().filter(event -> event.getType() == EasyEventTypeEnum.UPDATE_REPOSITORY)
+                .max(Comparator.comparing(EasyEventModel::getStart)).orElse(null);
+    }
+
     /**
      * Gets the easy event for event code
      *

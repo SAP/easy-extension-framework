@@ -22,12 +22,14 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Date;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -110,6 +112,29 @@ class EasyRepositoryModelToDomainPopulatorTest {
         } else {
             assertFalse(repository.getExtensions().isEmpty(), "Extensions must not be empty for: " + description);
         }
+    }
+
+    /** So the page can tell a repository that was never updated from one whose last update failed. */
+    @ParameterizedTest
+    @EnumSource(EasyEventStatusType.class)
+    void populateLastUpdate(final EasyEventStatusType status) {
+        final EasyRepository neverUpdated = EasyRepository.instance();
+        populator.populate(model, neverUpdated);
+        assertNull(neverUpdated.getLastUpdateEventId());
+        assertNull(neverUpdated.getLastUpdateStatus());
+
+        final Date start = new Date(0);
+        final EasyEventModel event = mock(EasyEventModel.class);
+        doReturn("update").when(event).getCode();
+        doReturn(status).when(event).getStatus();
+        doReturn(start).when(event).getStart();
+        doReturn(event).when(easyEventService).getLatestUpdateEvent(model);
+        final EasyRepository updated = EasyRepository.instance();
+        populator.populate(model, updated);
+
+        assertEquals("update", updated.getLastUpdateEventId());
+        assertEquals(status.getCode(), updated.getLastUpdateStatus());
+        assertEquals(start, updated.getLastUpdateTime());
     }
 
     /** The page only shows the actions if they are allowed, and follows a running one. */
