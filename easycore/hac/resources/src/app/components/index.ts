@@ -9,6 +9,8 @@
  * license agreement you entered into with SAP.
  */
 
+export { ExtensionsComponent } from './extensions/extensions.component';
+export { ExtensionDetailsComponent } from './extension-details/extension-details.component';
 export { EasyHacComponent } from './easy-hac/easy-hac.component';
 export { RepositoriesComponent } from './repositories/repositories.component';
 export { RepositoryComponent } from './repository/repository.component';

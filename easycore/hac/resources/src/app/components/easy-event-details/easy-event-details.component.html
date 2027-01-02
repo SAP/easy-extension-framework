@@ -11,11 +11,12 @@
 
 <ui5-dialog
   id="event-details-dialog"
+  [stretch]="screen.narrow()"
   [open]="isOpen"
   initial-focus="event-detail-focus-anchor"
   draggable
   resizable
-  style="min-width: min(860px, 95vw); max-height: 90vh"
+  class="event-details-dialog"
 >
   <ui5-bar slot="header" design="Header">
     <span slot="startContent" style="font-weight:600; font-size:var(--sapFontHeader5Size)">

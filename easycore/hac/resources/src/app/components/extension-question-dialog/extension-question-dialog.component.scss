@@ -1,4 +1,4 @@
-.ext-question-dialog {
+.ext-question-dialog:not([stretch]) {
   max-width: min(640px, 95vw);
   min-width: min(420px, 95vw);
 }

@@ -59,11 +59,11 @@ export class ExtensionStoreService {
   }
 
   /**
-   * Update a single extension by id.
+   * Update a single extension. Another repository can have one with the same id.
    */
   updateExtension(id: string, updates: Partial<Extension>): void {
     const updated = this._extensions.getValue().map((ext) =>
-      ext.id === id ? { ...ext, ...updates } : ext
+      ext.id === id && (!updates.repoCode || ext.repoCode === updates.repoCode) ? { ...ext, ...updates } : ext
     );
     this._extensions.next(updated);
   }

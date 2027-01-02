@@ -17,7 +17,7 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
 } from '@angular/core';
-import { EasyEventService } from '../../services';
+import { EasyEventService, ScreenService } from '../../services';
 import { getCSRFHeaders, getContextPath, handleApiError, createLogger } from '../../utils';
 import { AppEvent } from '../../constants';
 import { MessagesComponent } from '../messages/messages.component';
@@ -45,6 +45,7 @@ export class EasyEventDetailsComponent implements OnInit, OnDestroy {
   readonly tagDesignByStatus = VALUE_STATE_BY_STATUS;
   readonly objectKeys = Object.keys;
 
+  protected readonly screen = inject(ScreenService);
   private readonly easyEventService = inject(EasyEventService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly logger = createLogger('EasyEventDetails');

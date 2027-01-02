@@ -23,7 +23,7 @@ import { AppEvent } from '../../constants';
 import { TranslatePipe } from '../../i18n';
 import { TranslationService } from '../../i18n/translation.service';
 import { Extension } from '../../models';
-import { EasyInstallerService, ExtensionActionService } from '../../services';
+import { EasyInstallerService, ExtensionActionService, ScreenService } from '../../services';
 import { getContextPath, getCSRFHeaders } from '../../utils';
 
 /**
@@ -58,6 +58,7 @@ export class EasyInstallWizardComponent implements OnInit, OnDestroy {
   reasons: string[] = [];
 
   private editor: JSONEditor | null = null;
+  protected readonly screen = inject(ScreenService);
   private readonly actions = inject(ExtensionActionService);
   private readonly easyInstallerService = inject(EasyInstallerService);
   private readonly translation = inject(TranslationService);

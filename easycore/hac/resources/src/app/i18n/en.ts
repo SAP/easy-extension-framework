@@ -38,6 +38,25 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'repo.updateTooltip': 'Retrieve latest extension versions from remote repository',
   'repo.repositories': 'Repositories',
 
+  // Pages
+  'page.navigation': 'Easy',
+  'page.extensions': 'Extensions',
+  'page.extensions.about': 'All easy extensions of this shop.',
+  'page.repositories': 'Repositories',
+  'page.repositories.about': 'The sources of the easy extensions. An update fetches the newest state of a source.',
+  'page.help': 'Help',
+  'page.missing': '{name} is not in this shop any more.',
+  'page.allExtensions': 'All extensions',
+
+  // Page with the extensions of all repositories
+  'extensions.repository': 'Repository',
+  'extensions.allRepositories': 'All repositories',
+  'extensions.none': 'No extensions yet',
+  'extensions.noneText': 'The shop does not know any extension. Connect a repository or fetch the extensions of one.',
+  'extensions.noneInRepository': 'This repository has no extensions',
+  'extensions.noMatchText': 'Searched in names, descriptions, tags and authors.',
+  'extensions.showAll': 'Show all extensions',
+
   // States of the list
   'state.loading': 'Loading extensions…',
   'state.failed': 'The extensions could not be loaded',

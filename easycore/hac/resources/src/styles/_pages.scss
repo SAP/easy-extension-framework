@@ -1,0 +1,189 @@
+/* The pages of the Easy tab on each width */
+
+.easy-repository-filter {
+  background: var(--sapField_Background);
+  border: 1px solid var(--sapField_BorderColor);
+  border-radius: 0.25rem;
+  color: var(--sapField_TextColor);
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  height: 2.25rem;
+  margin: 0;
+  max-width: 320px;
+  padding: 0 0.5rem;
+  text-overflow: ellipsis;
+}
+
+/* The same width as in ScreenService */
+@media (width <= 799px) {
+  easy-hac {
+    ui5-button {
+      height: 2.75rem;
+      min-width: 2.75rem;
+    }
+
+    .easy-page {
+      margin: 0 0.5rem 0.5rem;
+      overflow-wrap: anywhere;
+    }
+
+    ui5-dialog[stretch] {
+      border-radius: 0;
+      height: 100%;
+      inset: 0 !important;
+      max-height: none;
+      max-width: none;
+      width: 100%;
+    }
+
+    .easy-nav a {
+      align-items: center;
+      display: flex;
+      min-height: 2.75rem;
+      padding-block: 0;
+    }
+
+    .repo-ext-search,
+    .easy-repository-filter {
+      flex: 1 1 240px;
+      height: 2.75rem;
+      max-width: none;
+    }
+
+    .ext-list-header {
+      display: none;
+    }
+
+    .ext-list-body {
+      max-height: none;
+    }
+
+    .ext-row {
+      align-items: start;
+      display: grid;
+      gap: 0.25rem 0.75rem;
+      grid-template-columns: 40px minmax(0, 1fr) 24px;
+    }
+
+    .ext-row-thumbnail {
+      grid-row: 1 / span 4;
+    }
+
+    .ext-row-name,
+    .ext-row-description,
+    .ext-row-version,
+    .ext-row-status {
+      grid-column: 2;
+      text-align: start;
+    }
+
+    .ext-row-name-text,
+    .ext-row-description {
+      white-space: normal;
+    }
+
+    .ext-row-version:empty {
+      display: none;
+    }
+
+    .ext-row-chevron {
+      align-self: center;
+      grid-column: 3;
+      grid-row: 1 / span 4;
+    }
+
+    .ext-detail-body {
+      flex-direction: column;
+    }
+
+    .ext-detail-thumbnail {
+      display: none;
+    }
+
+    .ext-detail-content,
+    .event-detail-grid,
+    .ev-summary-grid,
+    .node-detail-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ext-detail-label {
+      margin-top: 0.5rem;
+    }
+
+    .ext-detail-actions {
+      flex-wrap: wrap;
+    }
+  }
+}
+
+/* stylelint-disable selector-id-pattern -- the console of SAP Commerce gives these names */
+
+/* The header and the footer of the console have fixed places for wide screens. This file is only on the pages of the Easy tab. */
+@media (width <= 799px) {
+  #mainContainer > header {
+    align-items: center;
+    display: flex;
+    float: none;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    height: auto;
+    padding: 0.5rem 0 0;
+
+    #logo,
+    #loginInfo,
+    #searchsuggest,
+    .topnavigation {
+      inset: auto;
+      position: static;
+    }
+
+    #logo {
+      display: block;
+      height: auto;
+      width: 180px;
+    }
+
+    #loginInfo {
+      margin-left: auto;
+      padding-right: 0.5rem;
+    }
+
+    #searchsuggest {
+      box-sizing: border-box;
+      flex: 1 1 100%;
+      height: 2.75rem;
+      margin: 0 0.5rem;
+      min-width: 0;
+      width: auto;
+    }
+
+    .searchicon {
+      display: none;
+    }
+
+    #container {
+      flex: 1 1 100%;
+    }
+
+    .topnavigation {
+      height: auto;
+      width: auto;
+    }
+
+    .topnavigation ul {
+      display: flex;
+      flex-wrap: wrap;
+      height: auto;
+    }
+
+    .subnavigation {
+      top: 100%;
+      width: 100%;
+    }
+  }
+
+  #mainContainer ~ footer {
+    width: auto;
+  }
+}

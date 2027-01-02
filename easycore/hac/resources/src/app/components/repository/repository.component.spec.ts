@@ -11,7 +11,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RepositoryComponent } from './repository.component';
-import { EasyEventService, EasyExtensionService, EasyInstallerService, InstallerEventType } from '../../services';
+import { EasyEventService, EasyExtensionService, EasyInstallerService, InstallerEventType, PageAddressService } from '../../services';
 import { ExtensionStoreService } from '../../stores';
 import { Extension } from '../../models';
 import { AppEvent } from '../../constants';
@@ -203,37 +203,30 @@ describe('RepositoryComponent', () => {
     });
   });
 
-  describe('filterExtensions', () => {
-    beforeEach(() => fixture.detectChanges());
+  describe('address', () => {
+    it('opens the extension that the address names, and not one of another repository', async () => {
+      const address = TestBed.inject(PageAddressService);
+      const state = vi.spyOn(window.history, 'pushState').mockImplementation(() => {});
+      mockExtService.getExtensionsForRepository.mockResolvedValue([createMockExtension({ id: 'points' })]);
+      fixture.detectChanges();
+      await fixture.whenStable();
 
-    it('passes all extensions when filter is 3 chars or fewer', () => {
-      const exts = createMockExtensions(3);
-      const input = { value: 'ab' } as HTMLInputElement;
-      component.filterValueChanged({ target: input } as unknown as Event);
-      exts.forEach(e => {
-        expect((component as any).filterExtensions(e, 'ab')).toBe(true);
-      });
+      address.change({ extension: { repository: 'other', id: 'points' } });
+      expect(component.chosen).toBeNull();
+      address.change({ extension: { repository: 'test-repo', id: 'points' } });
+      expect(component.chosen?.id).toBe('points');
+      address.change({ extension: null });
+      expect(component.chosen).toBeNull();
+      state.mockRestore();
     });
 
-    it('matches by name', () => {
-      const ext = createMockExtension({ name: 'Payment Gateway' });
-      expect((component as any).filterExtensions(ext, 'payment')).toBe(true);
-      expect((component as any).filterExtensions(ext, 'nope12')).toBe(false);
-    });
-
-    it('matches by description', () => {
-      const ext = createMockExtension({ description: 'Real-time analytics' });
-      expect((component as any).filterExtensions(ext, 'real-ti')).toBe(true);
-    });
-
-    it('matches by tag', () => {
-      const ext = createMockExtension({ tags: ['finance', 'currency'] });
-      expect((component as any).filterExtensions(ext, 'financ')).toBe(true);
-    });
-
-    it('matches by author', () => {
-      const ext = createMockExtension({ authors: ['Alice Smith'] });
-      expect((component as any).filterExtensions(ext, 'alice ')).toBe(true);
+    it('writes the search into the address', () => {
+      const address = TestBed.inject(PageAddressService);
+      vi.spyOn(address, 'change').mockImplementation(() => {});
+      fixture.detectChanges();
+      component.setFilter('Points');
+      expect(address.change).toHaveBeenCalledWith({ repository: 'test-repo', search: 'Points' });
+      expect(component.filterText).toBe('Points');
     });
   });
 

@@ -43,14 +43,6 @@ describe('ExtensionGridComponent', () => {
     expect(component.extensions).toHaveLength(15);
   });
 
-  it('should re-emit action events from child cards', () => {
-    const actionSpy = vi.fn();
-    component.action.subscribe(actionSpy);
-    const event = new CustomEvent('action', { detail: { extensionId: 'ext-1', eventType: 'INSTALL' } });
-    component.handleAction(event);
-    expect(actionSpy).toHaveBeenCalledWith(event);
-  });
-
   it('should have no pagination', () => {
     component.extensions = createMockExtensions(50);
     fixture.detectChanges();

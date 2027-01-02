@@ -69,11 +69,16 @@ import '@ui5/webcomponents-icons/dist/upload-to-cloud.js';
 import {
   EasyHacComponent,
 } from './app/components';
+import { TranslationService } from './app/i18n';
+import { getContextPath } from './app/utils';
 
 (async () => {
   const app = await createApplication({
     providers: []
   });
+
+  // Before the first text is shown
+  await app.injector.get(TranslationService).load(`${getContextPath()}/static/i18n`);
 
   // Register Angular components as Web Components (Custom Elements)
   customElements.define('easy-hac', createCustomElement(EasyHacComponent, { injector: app.injector }));

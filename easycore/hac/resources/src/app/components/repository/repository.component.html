@@ -13,13 +13,13 @@
 <div class="repo-ext-container" [attr.aria-busy]="loading">
   @if (repoLastUpdateStatus === 'FAILED') {
     <div class="easy-outdated repo-ext-update-failed">
-      <span>{{ (extensionsKnown ? 'repo.updateFailed' : 'repo.firstUpdateFailed') | translate: { name: repoName, time: (repoLastUpdateTime | date: 'medium') ?? '' } }}</span>
+      <span>{{ (extensionsKnown ? 'repo.updateFailed' : 'repo.firstUpdateFailed') | translate: { name: repoName, time: (repoLastUpdateTime | time) } }}</span>
       <ui5-button icon="activities" design="Transparent" (click)="openEventDetails(repoLastUpdateEventId)">{{ 'extensionDetail.viewEventLogs' | translate }}</ui5-button>
     </div>
   }
   @if (loadError && extensionsKnown) {
     <div class="easy-outdated" role="alert">
-      <span>{{ (loadedAt ? 'state.outdated' : 'state.notRefreshed') | translate: { time: (loadedAt | date: 'medium') ?? '' } }} {{ loadError }}</span>
+      <span>{{ (loadedAt ? 'state.outdated' : 'state.notRefreshed') | translate: { time: (loadedAt | time) } }} {{ loadError }}</span>
       <ui5-button design="Transparent" class="easy-state-retry" [disabled]="loading" (click)="getExtensions()">{{ 'common.tryAgain' | translate }}</ui5-button>
     </div>
   }
@@ -27,6 +27,7 @@
     <ui5-input
       class="repo-ext-search"
       [placeholder]="'extension.searchPlaceholder' | translate"
+      [accessibleName]="'extension.searchPlaceholder' | translate"
       [value]="filterText"
       (change)="filterValueChanged($event)"
     ></ui5-input>
@@ -36,14 +37,14 @@
       icon-only=""
       [design]="viewMode === 'table' ? 'Emphasized' : 'Default'"
       [tooltip]="'extension.tableView' | translate"
-      (click)="viewMode = 'table'"
+      (click)="show('table')"
     ></ui5-button>
     <ui5-button
       icon="grid"
       icon-only=""
       [design]="viewMode === 'grid' ? 'Emphasized' : 'Default'"
       [tooltip]="'extension.gridView' | translate"
-      (click)="viewMode = 'grid'"
+      (click)="show('grid')"
     ></ui5-button>
 
     @if (!repoReadOnly) {
@@ -126,17 +127,13 @@
     <app-extension-list
       [extensions]="extensions"
       [repoCode]="repoCode"
-      [repoSystem]="repoSystem"
-      [busy]="busy || operationRunning"
-      (action)="performAction($event)"
     ></app-extension-list>
   } @else {
     <app-extension-grid
       [extensions]="extensions"
       [repoCode]="repoCode"
-      [repoSystem]="repoSystem"
-      [busy]="busy || operationRunning"
-      (action)="performAction($event)"
     ></app-extension-grid>
   }
+
+  <app-extension-details [extension]="chosen" [busy]="busy || operationRunning" (action)="performAction($event)"></app-extension-details>
 </div>

@@ -9,7 +9,7 @@
   ~ license agreement you entered into with SAP.
   -->
 
-<ui5-dialog class="repo-operation-dialog" [open]="isOpen" initial-focus="repo-operation-focus-anchor" (close)="close()">
+<ui5-dialog class="repo-operation-dialog" [stretch]="screen.narrow()" [open]="isOpen" initial-focus="repo-operation-focus-anchor" (close)="close()">
   <ui5-bar slot="header" design="Header">
     <span slot="startContent" class="repo-operation-title">{{ 'repoOperation.' + eventType | translate }}</span>
   </ui5-bar>

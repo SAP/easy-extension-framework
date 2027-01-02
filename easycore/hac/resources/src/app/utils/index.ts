@@ -11,5 +11,8 @@
 
 export { getErrorMessage, getErrorReasons, handleApiError, isConnectionError } from './error.util';
 export { getCSRFHeaders, getContextPath } from './http.util';
+export { matchesSearch } from './extension-filter.util';
+export { keepViewMode, readViewMode } from './view-mode.util';
+export type { ViewMode } from './view-mode.util';
 export { createLogger } from './logger.util';
 export { CONNECTION_MESSAGE, clearMessages, notifyConnectionLost, notifySuccess, notifyResponse, notifyError } from './notification.util';

@@ -11,8 +11,6 @@
 import {
   Component,
   Input,
-  Output,
-  EventEmitter,
   OnChanges,
   OnInit,
   OnDestroy,
@@ -44,10 +42,8 @@ const ROW_HEIGHT = 52;
 export class ExtensionListComponent implements OnChanges, OnInit, OnDestroy {
   @Input() extensions: Extension[] = [];
   @Input() repoCode = '';
-  @Input() repoSystem = false;
-  @Input() busy = false;
-
-  @Output() readonly action = new EventEmitter<CustomEvent>();
+  /** The names of the repositories by their codes, if the page shows several */
+  @Input() repoNames: Record<string, string> = {};
 
   private readonly logger = createLogger('ExtensionList');
   private readonly el = inject(ElementRef);
@@ -98,9 +94,5 @@ export class ExtensionListComponent implements OnChanges, OnInit, OnDestroy {
   goToPage(page: number): void {
     if (page < 0 || page >= this.totalPages) return;
     this.currentPage = page;
-  }
-
-  handleAction(event: CustomEvent): void {
-    this.action.emit(event);
   }
 }

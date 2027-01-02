@@ -32,33 +32,44 @@
 } @else {
   @if (loadError) {
     <div class="easy-outdated" role="alert">
-      <span>{{ 'state.outdated' | translate: { time: (loadedAt | date: 'medium') ?? '' } }} {{ loadError }}</span>
+      <span>{{ 'state.outdated' | translate: { time: (loadedAt | time) } }} {{ loadError }}</span>
       <ui5-button design="Transparent" class="easy-state-retry" [disabled]="loading" (click)="getRepositories()">{{ 'common.tryAgain' | translate }}</ui5-button>
     </div>
   }
   @if (repoList[0].readOnly) {
     <p class="easy-read-only">{{ 'access.readOnly' | translate }}</p>
   }
-  <ui5-tabcontainer id="repo-tabs-container">
-    @for (repo of repoList; track repo.code) {
-      <ui5-tab [text]="repo.name">
-        <app-repository
-          [repoCode]="repo.code"
-          [repoName]="repo.name || repo.code"
-          [repoValidated]="repo.validated"
-          [repoReadOnly]="repo.readOnly ?? false"
-          [repoLastUpdateStatus]="repo.lastUpdateStatus ?? ''"
-          [repoLastUpdateEventId]="repo.lastUpdateEventId ?? ''"
-          [repoLastUpdateTime]="repo.lastUpdateTime ?? null"
-          [repoUpdateBusy]="busy"
-          [repoSystem]="repo.system ?? false"
-          [repoBulkOperations]="repo.bulkOperationsEnabled ?? false"
-          [repoRunningEventId]="repo.runningEventId ?? ''"
-          (update)="updateRepository(repo)"
-        ></app-repository>
-      </ui5-tab>
-    }
-  </ui5-tabcontainer>
+  @if (missing) {
+    <div class="easy-outdated easy-missing" role="alert">
+      <span>{{ 'page.missing' | translate: { name: missing } }}</span>
+      <a [href]="address.href('extensions')">{{ 'page.allExtensions' | translate }}</a>
+    </div>
+  }
+  @if (page === 'extensions') {
+    <app-extensions [repositories]="repoList"></app-extensions>
+  } @else {
+    <ui5-tabcontainer id="repo-tabs-container" (tab-select)="openTab($event)">
+      @for (repo of repoList; track repo.code) {
+        <ui5-tab [text]="repo.name || repo.code" [selected]="repo.code === openRepository">
+          <app-repository
+            [repoCode]="repo.code"
+            [search]="repo.code === openRepository ? state.search : ''"
+            [repoName]="repo.name || repo.code"
+            [repoValidated]="repo.validated"
+            [repoReadOnly]="repo.readOnly ?? false"
+            [repoLastUpdateStatus]="repo.lastUpdateStatus ?? ''"
+            [repoLastUpdateEventId]="repo.lastUpdateEventId ?? ''"
+            [repoLastUpdateTime]="repo.lastUpdateTime ?? null"
+            [repoUpdateBusy]="busy"
+            [repoSystem]="repo.system ?? false"
+            [repoBulkOperations]="repo.bulkOperationsEnabled ?? false"
+            [repoRunningEventId]="repo.runningEventId ?? ''"
+            (update)="updateRepository(repo)"
+          ></app-repository>
+        </ui5-tab>
+      }
+    </ui5-tabcontainer>
+  }
 
   <app-easy-install-wizard></app-easy-install-wizard>
   <app-extension-question-dialog></app-extension-question-dialog>

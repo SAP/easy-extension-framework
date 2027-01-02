@@ -28,8 +28,8 @@ describe('TranslatePipe', () => {
     expect(pipe.transform('common.close')).toBe('Close');
   });
 
-  it('should return key when not found', () => {
-    expect(pipe.transform('nonexistent.key')).toBe('nonexistent.key');
+  it('shows the name at the end of an unknown key', () => {
+    expect(pipe.transform('nonexistent.key')).toBe('key');
   });
 
   it('should pass params to the translation service', () => {

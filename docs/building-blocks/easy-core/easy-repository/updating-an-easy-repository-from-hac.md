@@ -21,7 +21,7 @@ Since the repository contains the easy extension files, this requires checking o
 To update the repository from the remote location in SAP Commerce Administration Console (hAC), do the following:
 
 - Login to the SAP Commerce Administration Console (hAC)
-- Go to the Easy tab
+- Go to **Easy > Repositories**
   
   ![Repository configured but not checked out yet](../../../assets/images/hac-repository-configured-but-not-checked-out.png){ width=800 }
 

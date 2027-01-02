@@ -9,4 +9,17 @@
   ~ license agreement you entered into with SAP.
   -->
 
-<app-repositories></app-repositories>
+<div class="easy-page" [attr.lang]="language">
+  <!-- The console shows its own tabs of these pages only while the mouse is on them -->
+  <nav class="easy-nav" [attr.aria-label]="'page.navigation' | translate">
+    @for (page of pages; track page.name) {
+      <a [href]="address.href(page.name)" [attr.aria-current]="page === current ? 'page' : null">{{ 'page.' + page.name | translate }}</a>
+    }
+  </nav>
+  <h1>{{ 'page.' + current.name | translate }}</h1>
+  <p class="easy-about">
+    {{ 'page.' + current.name + '.about' | translate }}
+    <a [href]="current.help" target="_blank" rel="noopener">{{ 'page.help' | translate }}</a>
+  </p>
+  <app-repositories [page]="current.name"></app-repositories>
+</div>
