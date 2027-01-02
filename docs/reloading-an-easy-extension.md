@@ -112,6 +112,8 @@ To reload all extensions of a repository at once, see [Actions for All Extension
 
 You can manually trigger a reload at any time from the SAP Commerce Cloud Administration Console (HAC). Navigate to **Easy > Extensions** and locate the extension you want to reload.
 
+If other installed extensions require it, HAC names them and asks before it reloads all of them. Otherwise the reload starts at once.
+
 ### List View
 
 Click the **Reload** button directly on the extension row.

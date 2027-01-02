@@ -67,6 +67,7 @@ npm run watch
 | `npm run test:watch` | Jest | Unit tests in watch mode |
 | `npm run test:coverage` | Jest | Unit tests with coverage report |
 | `npm run test:vitest` | Vitest | Additional unit tests |
+| `npm run test:page` | Playwright | The built page with the answers of the server given by each test. Run `npm run build` before |
 | `npm run test:e2e` | Playwright | End-to-end tests |
 | `npm run test:all` | Jest + Vitest | Full unit suite with JSON output |
 

@@ -50,6 +50,13 @@ Below is the outcome of the wizard Configuration tab based on the example above.
 
   ![HAC Installation Wizard](../../../assets/images/hac_installation_wizard.png)
 
+## Required and stored values
+
+- A property in the list `required` of its object must have a value. The wizard names each missing or wrong value and sends nothing before it is corrected.
+- If the extension was installed before, the wizard starts with the stored values instead of the defaults. This is also so after it was uninstalled.
+- A property with a secret, such as a password, needs `"format": "password"` or `"writeOnly": true`. Its stored value is never sent to the browser. The field is empty and says that a value is stored. Leave it empty to keep the value, or enter a new one. A secret in the rows of a list can't be kept. The wizard names it, and you enter it again.
+- If the server refuses the installation, the wizard stays open with all reasons and with what you have entered.
+
 ## Predefined providers
 
 There are predefined providers that generates data dynamically from the system:

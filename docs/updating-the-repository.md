@@ -79,7 +79,7 @@ Navigate to **Easy > Repositories** in the SAP Commerce Cloud Administration Con
 <figcaption><u>Figure 2 — Update repository button in HAC.</u></figcaption>
 </figure>
 
-If the update fails, the page shows the reason, for example that the branch does not exist or that the Git server refused the access. Logins and secrets are left out. A script that calls `/easyhac/installer/process` gets the HTTP status `500` with the reason in `message` and the event in `eventId`.
+If the update fails, the page shows the reason, for example that the branch does not exist or that the Git server refused the access. Logins and secrets are left out. As long as the last update has failed, the page says so above the extensions of the repository, with the time and a button for the event logs. A script that calls `/easyhac/installer/process` gets the HTTP status `500` with the reason in `message` and the event in `eventId`.
 
 The update runs as an event, so you can inspect its status and task log from the repository or event log view. Install or update an extension only after the repository update has completed successfully. To install or update all of them at once, see [Actions for All Extensions of a Repository](actions-for-all-extensions-of-a-repository.md).
 

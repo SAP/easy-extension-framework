@@ -70,13 +70,22 @@ Marks the extension as no longer installed by setting its installed status to `f
 
 ## Prerequisites
 
-Before uninstallation begins, the framework verifies that no other installed easy extension depends on the selected extension. Dependent extensions must be uninstalled first. The extension's installation configuration is retained by the framework and is not requested again during uninstallation.
+Before uninstallation begins, the framework verifies that no other installed easy extension depends on the selected extension. Dependent extensions must be uninstalled first. HAC and the Admin API refuse the action at once and name these extensions; no event starts. The extension's installation configuration is retained by the framework and is not requested again during uninstallation.
 
 ## Uninstalling an Extension from HAC
 
 To uninstall all extensions of a repository at once, see [Actions for All Extensions of a Repository](actions-for-all-extensions-of-a-repository.md).
 
-The management of extension deployments is done from the SAP Commerce Cloud Administration Console (HAC) under **Easy > Extensions**. Locate an installed extension and use its **Uninstall** action. Confirm the operation when HAC prompts for confirmation.
+The management of extension deployments is done from the SAP Commerce Cloud Administration Console (HAC) under **Easy > Extensions**. Locate an installed extension and use its **Uninstall** action.
+
+HAC first asks the server what would happen, and shows it in a dialog:
+
+- If other installed extensions require the extension, the dialog names them with their versions. You can only close it. Uninstall them first.
+- Otherwise it says what is removed and what is kept, on how many nodes, and which uninstall scripts run. If the node that you use does not have the files of the extension, it can't name the scripts and says so.
+
+Nothing starts before you click the button with the name of the extension. If the server refuses the action, the dialog stays open with the reason.
+
+The button is only there for users who may change something. See [Users of the Easy tab](building-blocks/easy-core/easy-installer/index.md#users-of-the-easy-tab).
 
 ### List View
 
