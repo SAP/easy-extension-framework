@@ -4,7 +4,7 @@
 package com.sap.cx.boosters.easy.core.adminapi.data;
 
 import com.sap.cx.boosters.easy.core.data.EasyRepository;
-import com.sap.cx.boosters.easy.core.security.EasySecrets;
+import com.sap.cx.boosters.easy.core.git.GitAddress;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
@@ -27,7 +27,7 @@ public record RepositoryData(
      * @return what the API shows of it
      */
     public static RepositoryData of(final EasyRepository repository) {
-        return new RepositoryData(repository.getCode(), repository.getName(), EasySecrets.hideInUrls(repository.getUrl()), repository.getBranch(), repository.getRelease(),
+        return new RepositoryData(repository.getCode(), repository.getName(), GitAddress.withoutLogin(repository.getUrl()), repository.getBranch(), repository.getRelease(),
                 repository.isSystem(), repository.isBulkOperationsEnabled(), repository.getRunningEventId(),
                 null == repository.getExtensions() ? 0 : repository.getExtensions().size());
     }

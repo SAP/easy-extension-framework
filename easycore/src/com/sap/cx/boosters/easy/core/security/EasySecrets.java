@@ -3,6 +3,7 @@
  */
 package com.sap.cx.boosters.easy.core.security;
 
+import com.sap.cx.boosters.easy.core.git.GitAddress;
 import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import org.apache.commons.lang3.StringUtils;
@@ -23,26 +24,8 @@ public final class EasySecrets {
     /** Shorter values, such as "1" or "no", are also a part of many other words */
     private static final int MIN_VALUE_LENGTH = 4;
 
-    /** The login in an address, and its parameters: both can have a token */
-    private static final Pattern URL_LOGIN = Pattern.compile("(?<=://)\\S*@");
-
-    private static final Pattern URL_PARAMETERS = Pattern.compile("(://[^\\s?]*)\\?\\S*");
-
     private EasySecrets() {
         // Only static methods
-    }
-
-    /**
-     * Removes the logins and the parameters of all addresses in a text.
-     *
-     * @param text the text, may be null
-     * @return the text without them
-     */
-    public static String hideInUrls(final String text) {
-        if (null == text) {
-            return null;
-        }
-        return URL_PARAMETERS.matcher(URL_LOGIN.matcher(text).replaceAll("")).replaceAll("$1");
     }
 
     /**
@@ -53,7 +36,7 @@ public final class EasySecrets {
      * @return the text without them
      */
     public static String hide(final String text, final EasyRepositoryModel repository) {
-        String result = hideInUrls(text);
+        String result = GitAddress.withoutLogin(text);
         if (null != result && repository instanceof EasyGitRepositoryModel gitRepository) {
             result = StringUtils.replace(result, StringUtils.trimToEmpty(gitRepository.getSecret()), HIDDEN);
             result = hideLogin(result, StringUtils.trimToEmpty(gitRepository.getLogin()));
