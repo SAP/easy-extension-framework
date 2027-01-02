@@ -20,6 +20,7 @@ import {
 import { EasyEventService } from '../../services';
 import { getCSRFHeaders, getContextPath, handleApiError, createLogger } from '../../utils';
 import { AppEvent } from '../../constants';
+import { MessagesComponent } from '../messages/messages.component';
 import { TranslatePipe } from '../../i18n';
 import { COLOR_SCHEME_BY_STATUS, BADGE_ICON_BY_STATUS, VALUE_STATE_BY_STATUS } from '../../ui';
 import { EventSummaryPanelComponent } from './event-summary-panel/event-summary-panel.component';
@@ -28,7 +29,7 @@ import { ClusterLogPanelComponent } from './cluster-log-panel/cluster-log-panel.
 @Component({
   selector: 'app-easy-event-details',
   standalone: true,
-  imports: [TranslatePipe, EventSummaryPanelComponent, ClusterLogPanelComponent],
+  imports: [MessagesComponent, TranslatePipe, EventSummaryPanelComponent, ClusterLogPanelComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './easy-event-details.component.html',

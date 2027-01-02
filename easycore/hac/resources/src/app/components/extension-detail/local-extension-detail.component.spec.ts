@@ -96,13 +96,19 @@ describe('LocalExtensionDetailComponent', () => {
     });
   });
 
-  it('emits UNINSTALL_EXTENSION action and does NOT close', () => {
+  it('asks before UNINSTALL_EXTENSION, without closing or starting it', () => {
+    const questions: any[] = [];
+    const listener = (e: Event) => questions.push((e as CustomEvent).detail);
+    document.addEventListener('easy-extension-question-open', listener);
     const emitted: CustomEvent[] = [];
     component.action.subscribe(e => emitted.push(e));
     const closeSpy = vi.fn();
     component.close.subscribe(closeSpy);
+    component.repoCode = 'my-repo';
     component.handleUninstallClick();
-    expect(emitted[0].detail.eventType).toBe(InstallerEventType.UNINSTALL_EXTENSION);
+    document.removeEventListener('easy-extension-question-open', listener);
+    expect(questions).toEqual([expect.objectContaining({ repoCode: 'my-repo', eventType: InstallerEventType.UNINSTALL_EXTENSION })]);
+    expect(emitted).toEqual([]);
     expect(closeSpy).not.toHaveBeenCalled();
   });
 

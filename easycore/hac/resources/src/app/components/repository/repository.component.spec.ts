@@ -414,4 +414,101 @@ describe('RepositoryComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
   });
+
+  describe('states', () => {
+    const page = () => fixture.nativeElement as HTMLElement;
+    const show = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      component.repoName = 'My repository';
+    });
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it('reads the extensions again when a dialog has started an action in this repository only', async () => {
+      await show();
+      mockExtService.getExtensionsForRepository.mockClear();
+      document.dispatchEvent(new CustomEvent(AppEvent.EXTENSION_REFRESH, { detail: { extensionId: 'ext-1', repoCode: 'other' } }));
+      expect(mockExtService.getExtensionsForRepository).not.toHaveBeenCalled();
+      document.dispatchEvent(new CustomEvent(AppEvent.EXTENSION_REFRESH, { detail: { extensionId: 'ext-1', repoCode: 'test-repo' } }));
+      expect(mockExtService.getExtensionsForRepository).toHaveBeenCalledTimes(1);
+      await fixture.whenStable();
+    });
+
+    it('says that it loads', () => {
+      mockExtService.getExtensionsForRepository.mockReturnValue(new Promise(() => {}));
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(page().querySelector('.repo-ext-container')?.getAttribute('aria-busy')).toBe('true');
+      expect(page().querySelector('.easy-state ui5-busy-indicator')).not.toBeNull();
+      expect(page().textContent).not.toContain('has not been fetched yet');
+    });
+
+    it('offers to fetch a repository that was never updated', async () => {
+      const update = vi.fn();
+      component.update.subscribe(update);
+      await show();
+      expect(page().textContent).toContain('My repository has not been fetched yet');
+      (page().querySelector('.easy-state-fetch') as HTMLElement).click();
+      expect(update).toHaveBeenCalledTimes(1);
+    });
+
+    it('says that an updated repository has no extensions', async () => {
+      component.repoLastUpdateStatus = 'SUCCESS';
+      await show();
+      expect(page().textContent).toContain('My repository has no extensions');
+    });
+
+    it('tells an error instead of an empty list', async () => {
+      mockExtService.getExtensionsForRepository.mockRejectedValue(Object.assign(new Error('x'), { status: 500 }));
+      await show();
+      expect(page().querySelector('[role=alert]')?.textContent).toContain('The extensions could not be loaded');
+      expect(page().textContent).not.toContain('has not been fetched yet');
+    });
+
+    it('says that the last update has failed, and opens its event', async () => {
+      const opened: any[] = [];
+      const listener = (event: Event) => opened.push((event as CustomEvent).detail);
+      document.addEventListener(AppEvent.EVENT_DETAILS_OPEN, listener);
+      component.repoLastUpdateStatus = 'FAILED';
+      component.repoLastUpdateEventId = 'evt-9';
+      mockExtService.getExtensionsForRepository.mockResolvedValue(createMockExtensions(1, { repoCode: 'test-repo' }));
+      await show();
+      const banner = page().querySelector('.repo-ext-update-failed') as HTMLElement;
+      expect(banner.textContent).toContain('The last update of My repository failed');
+      (banner.querySelector('ui5-button') as HTMLElement).click();
+      document.removeEventListener(AppEvent.EVENT_DETAILS_OPEN, listener);
+      expect(opened).toEqual([{ eventId: 'evt-9' }]);
+    });
+
+    it('says that nothing matches the search, and clears it', async () => {
+      mockExtService.getExtensionsForRepository.mockResolvedValue(createMockExtensions(2, { repoCode: 'test-repo' }));
+      await show();
+      component.setFilter('Nothing-Like-This');
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(page().textContent).toContain('No extension matches "Nothing-Like-This"');
+      });
+      (page().querySelector('.easy-state-clear') as HTMLElement).click();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(page().querySelector('.easy-state')).toBeNull();
+      });
+    });
+
+    it('offers no change to a user who may only look', async () => {
+      component.repoReadOnly = true;
+      component.repoBulkOperations = true;
+      mockExtService.getExtensionsForRepository.mockResolvedValue(createMockExtensions(1, { repoCode: 'test-repo' }));
+      await show();
+      const buttons = [...page().querySelectorAll('ui5-button')].map((button) => button.textContent?.trim());
+      expect(buttons).not.toContain('Update');
+      expect(buttons.filter((text) => /all/i.test(text ?? ''))).toEqual([]);
+    });
+  });
 });

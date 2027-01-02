@@ -91,3 +91,9 @@
   line-height: 1.4;
   color: var(--sapTextColor);
 }
+
+.ext-detail-read-only {
+  align-self: center;
+  color: var(--sapTextColor);
+  flex: 1;
+}

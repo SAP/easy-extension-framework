@@ -189,6 +189,13 @@ async function handleRequest(req, res) {
     return json(res, 200, { extensions: extensions.map(({ id, name, version }) => ({ id, name, installedVersion: version.installed, availableVersion: version.available })), problems: [] });
   }
 
+  // Plan of a reload or an uninstallation of one extension
+  const extensionPlanMatch = path.match(/^\/test-context\/easyhac\/extensions\/([^/]+)\/repository\/([^/]+)\/plan$/);
+  if (method === 'GET' && extensionPlanMatch) {
+    await delay(DELAY_MS);
+    return json(res, 200, { dependents: [], problems: [], nodes: 2, masterNodeGroup: 'backoffice', uninstallScripts: [] });
+  }
+
   // Repository update
   const updateMatch = path.match(/^\/test-context\/easyhac\/repositories\/([^/]+)\/update$/);
   if (method === 'POST' && updateMatch) {

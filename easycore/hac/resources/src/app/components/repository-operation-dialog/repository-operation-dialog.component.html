@@ -15,6 +15,9 @@
   </ui5-bar>
   <span id="repo-operation-focus-anchor" tabindex="-1" class="repo-operation-anchor"></span>
 
+  @if (isOpen) {
+    <app-messages></app-messages>
+  }
   <div class="repo-operation-body">
     @if (isLoading && !extensions.length) {
       <ui5-busy-indicator active size="M"></ui5-busy-indicator>

@@ -9,11 +9,25 @@
   ~ license agreement you entered into with SAP.
   -->
 
-<div class="repo-ext-container">
+@let extensions = (filteredExtensions$ | async) ?? [];
+<div class="repo-ext-container" [attr.aria-busy]="loading">
+  @if (repoLastUpdateStatus === 'FAILED') {
+    <div class="easy-outdated repo-ext-update-failed">
+      <span>{{ (extensionsKnown ? 'repo.updateFailed' : 'repo.firstUpdateFailed') | translate: { name: repoName, time: (repoLastUpdateTime | date: 'medium') ?? '' } }}</span>
+      <ui5-button icon="activities" design="Transparent" (click)="openEventDetails(repoLastUpdateEventId)">{{ 'extensionDetail.viewEventLogs' | translate }}</ui5-button>
+    </div>
+  }
+  @if (loadError && extensionsKnown) {
+    <div class="easy-outdated" role="alert">
+      <span>{{ (loadedAt ? 'state.outdated' : 'state.notRefreshed') | translate: { time: (loadedAt | date: 'medium') ?? '' } }} {{ loadError }}</span>
+      <ui5-button design="Transparent" class="easy-state-retry" [disabled]="loading" (click)="getExtensions()">{{ 'common.tryAgain' | translate }}</ui5-button>
+    </div>
+  }
   <div class="repo-ext-toolbar">
     <ui5-input
       class="repo-ext-search"
       [placeholder]="'extension.searchPlaceholder' | translate"
+      [value]="filterText"
       (change)="filterValueChanged($event)"
     ></ui5-input>
 
@@ -32,19 +46,21 @@
       (click)="viewMode = 'grid'"
     ></ui5-button>
 
-    <ui5-busy-indicator [active]="repoUpdateBusy" size="Small">
-      <ui5-button
-        icon="download"
-        design="Emphasized"
-        [disabled]="!repoValidated"
-        [tooltip]="'repo.updateTooltip' | translate"
-        icon-end
-        (click)="update.emit()"
-        (keydown.enter)="update.emit()"
-      >{{ 'common.update' | translate }}</ui5-button>
-    </ui5-busy-indicator>
+    @if (!repoReadOnly) {
+      <ui5-busy-indicator [active]="repoUpdateBusy" size="Small">
+        <ui5-button
+          icon="download"
+          design="Emphasized"
+          [disabled]="!repoValidated"
+          [tooltip]="'repo.updateTooltip' | translate"
+          icon-end
+          (click)="update.emit()"
+          (keydown.enter)="update.emit()"
+        >{{ 'common.update' | translate }}</ui5-button>
+      </ui5-busy-indicator>
+    }
 
-    @if (repoBulkOperations && extensionsKnown) {
+    @if (repoBulkOperations && extensionsKnown && !repoReadOnly) {
       @for (operation of operations; track operation.eventType) {
         <ui5-button
           class="repo-ext-operation"
@@ -74,14 +90,41 @@
       <ui5-button
         icon="activities"
         [design]="operationEvent.status === 'FAILED' ? 'Negative' : 'Default'"
-        (click)="openOperationDetails()"
+        (click)="openEventDetails(operationEvent.eventId)"
       >{{ 'extensionDetail.viewEventLogs' | translate }}</ui5-button>
     </div>
   }
 
-  @if (viewMode === 'table') {
+  @if (!extensions.length) {
+    <div class="easy-state">
+      @if (extensionsKnown) {
+        <h3 role="status">{{ 'state.noMatch' | translate: { text: filterText } }}</h3>
+        <p>{{ 'state.noMatchText' | translate }}</p>
+        <ui5-button class="easy-state-clear" (click)="setFilter('')">{{ 'state.clearSearch' | translate }}</ui5-button>
+      } @else if (loading || repoLastUpdateStatus === 'RUNNING') {
+        <div role="status">
+          <ui5-busy-indicator active size="M" [text]="'state.loading' | translate" text-placement="Bottom"></ui5-busy-indicator>
+        </div>
+      } @else if (loadError) {
+        <div role="alert">
+          <h3>{{ 'state.failed' | translate }}</h3>
+          <p>{{ loadError }}</p>
+        </div>
+        <ui5-button design="Emphasized" class="easy-state-retry" (click)="getExtensions()">{{ 'common.tryAgain' | translate }}</ui5-button>
+      } @else if (repoLastUpdateStatus && repoLastUpdateStatus !== 'FAILED') {
+        <h3>{{ 'state.noExtensions' | translate: { name: repoName } }}</h3>
+        <p>{{ 'state.noExtensionsText' | translate }}</p>
+      } @else if (!repoLastUpdateStatus) {
+        <h3>{{ 'state.neverFetched' | translate: { name: repoName } }}</h3>
+        <p>{{ 'state.neverFetchedText' | translate }}</p>
+        @if (!repoReadOnly) {
+          <ui5-button design="Emphasized" class="easy-state-fetch" [disabled]="!repoValidated || repoUpdateBusy" (click)="update.emit()">{{ 'state.fetch' | translate }}</ui5-button>
+        }
+      }
+    </div>
+  } @else if (viewMode === 'table') {
     <app-extension-list
-      [extensions]="(filteredExtensions$ | async) ?? []"
+      [extensions]="extensions"
       [repoCode]="repoCode"
       [repoSystem]="repoSystem"
       [busy]="busy || operationRunning"
@@ -89,7 +132,7 @@
     ></app-extension-list>
   } @else {
     <app-extension-grid
-      [extensions]="(filteredExtensions$ | async) ?? []"
+      [extensions]="extensions"
       [repoCode]="repoCode"
       [repoSystem]="repoSystem"
       [busy]="busy || operationRunning"

@@ -1,0 +1,132 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<ui5-dialog class="ext-question-dialog" [open]="isOpen" initial-focus="ext-question-cancel" [accessibleNameRef]="'ext-question-title'" (close)="close()">
+  <ui5-bar slot="header" design="Header">
+    <span slot="startContent" id="ext-question-title" class="ext-question-title">
+      @if (isUninstall) {
+        {{ (isBlocked ? 'question.uninstall.blockedTitle' : 'question.uninstall.title') | translate: { name } }}
+      } @else if (isReload) {
+        {{ 'question.reload.title' | translate: { name } }}
+      } @else if (isDowngrade) {
+        {{ 'question.downgrade.title' | translate }}
+      }
+    </span>
+  </ui5-bar>
+
+  <div class="ext-question-body" [attr.aria-busy]="isLoading">
+    @if (reasons.length) {
+      <div class="ext-question-problems" role="alert">
+        <ui5-icon name="error"></ui5-icon>
+        <div>
+          @for (reason of reasons; track $index) {
+            <div>{{ reason }}</div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (isLoading) {
+      <ui5-busy-indicator active size="M" [text]="'question.loading' | translate"></ui5-busy-indicator>
+    } @else if (planErrors.length) {
+      <div class="ext-question-problems" role="alert">
+        <ui5-icon name="error"></ui5-icon>
+        <div>
+          <div>{{ 'question.planError' | translate }}</div>
+          @for (error of planErrors; track $index) {
+            <div>{{ error }}</div>
+          }
+        </div>
+      </div>
+    } @else if (isDowngrade) {
+      <p>{{ 'question.downgrade.text' | translate: { name, from: installedRelease, to: question?.release ?? '' } }}</p>
+      <p class="ext-question-warning">
+        <ui5-icon name="alert"></ui5-icon>
+        <span><b>{{ 'question.downgrade.warningTitle' | translate }}</b><br />{{ 'question.downgrade.warning' | translate }}</span>
+      </p>
+    } @else if (plan) {
+      @if (isBlocked) {
+        @if (plan.dependents.length) {
+          <p>{{ (plan.dependents.length === 1 ? 'question.uninstall.blockedByOne' : 'question.uninstall.blockedBy') | translate: { count: '' + plan.dependents.length } }}</p>
+        } @else {
+          @for (problem of plan.problems; track $index) {
+            <p>{{ problem }}</p>
+          }
+        }
+      } @else if (isUninstall) {
+        <p>{{ (plan.nodes > 1 ? 'question.uninstall.textNodes' : 'question.uninstall.text') | translate: { name, version: installedVersion, nodes: '' + plan.nodes, group: plan.masterNodeGroup ?? '' } }}</p>
+        <h4>{{ 'question.uninstall.removed' | translate }}</h4>
+        <ul>
+          <li>{{ 'question.uninstall.removedRuntime' | translate }}</li>
+          @if (!plan.uninstallScripts) {
+            <li>{{ 'question.uninstall.scriptsUnknown' | translate }}</li>
+          } @else if (plan.uninstallScripts.length) {
+            <li>{{ (plan.uninstallScripts.length === 1 ? 'question.uninstall.script' : 'question.uninstall.scripts') | translate: { count: '' + plan.uninstallScripts.length } }}
+              <ul class="ext-question-scripts">
+                @for (script of plan.uninstallScripts; track script) {
+                  <li><code>{{ script }}</code></li>
+                }
+              </ul>
+            </li>
+          }
+        </ul>
+        <h4>{{ 'question.uninstall.kept' | translate }}</h4>
+        <ul>
+          <li>{{ 'question.uninstall.keptTypes' | translate }}</li>
+          <li>{{ 'question.uninstall.keptSettings' | translate }}</li>
+          @if (plan.uninstallScripts && !plan.uninstallScripts.length) {
+            <li>{{ 'question.uninstall.noScripts' | translate }}</li>
+          }
+        </ul>
+      } @else {
+        <p>{{ (plan.nodes > 1 ? 'question.reload.textNodes' : 'question.reload.text') | translate: { version: installedVersion, nodes: '' + plan.nodes } }}</p>
+        @if (plan.dependents.length) {
+          <p>{{ (plan.dependents.length === 1 ? 'question.reload.dependent' : 'question.reload.dependents') | translate: { count: '' + plan.dependents.length } }}</p>
+        }
+      }
+      @if (plan.dependents.length) {
+        <ul class="ext-question-dependents">
+          @for (dependent of plan.dependents; track dependent.id) {
+            <li>{{ dependent.name || dependent.id }} <span class="ext-question-version">{{ dependent.installedVersion }}</span></li>
+          }
+        </ul>
+        @if (isReload) {
+          <p>{{ 'question.reload.pause' | translate }}</p>
+        }
+      }
+    }
+  </div>
+
+  <ui5-bar slot="footer" design="Footer">
+    <ui5-button slot="endContent" id="ext-question-cancel" (click)="close()">{{ (isBlocked ? 'common.close' : 'common.cancel') | translate }}</ui5-button>
+    @if (planErrors.length) {
+      <ui5-button slot="endContent" design="Emphasized" class="ext-question-retry" (click)="loadPlan()">{{ 'common.tryAgain' | translate }}</ui5-button>
+    } @else if (canConfirm) {
+      <ui5-button
+        slot="endContent"
+        class="ext-question-confirm"
+        [design]="isUninstall ? 'Negative' : isDowngrade ? 'Attention' : 'Emphasized'"
+        [disabled]="isSending"
+        (click)="confirm()"
+      >
+        @if (isUninstall) {
+          {{ 'question.uninstall.confirm' | translate: { name } }}
+        } @else if (isDowngrade) {
+          {{ 'question.downgrade.confirm' | translate: { to: question?.release ?? '' } }}
+        } @else if (plan?.dependents?.length) {
+          {{ 'question.reload.confirmAll' | translate: { count: '' + (plan!.dependents.length + 1) } }}
+        } @else {
+          {{ 'question.reload.confirm' | translate: { name } }}
+        }
+      </ui5-button>
+    }
+  </ui5-bar>
+</ui5-dialog>

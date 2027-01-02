@@ -1,0 +1,43 @@
+.easy-message {
+  align-items: flex-start;
+  background: var(--sapInformationBackground);
+  border: 1px solid var(--sapInformationBorderColor);
+  border-radius: 0.5rem;
+  color: var(--sapTextColor);
+  display: flex;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+
+  ui5-icon {
+    flex-shrink: 0;
+    margin-top: 0.35rem;
+  }
+}
+
+.easy-message--error {
+  background: var(--sapErrorBackground);
+  border-color: var(--sapErrorBorderColor);
+
+  ui5-icon {
+    color: var(--sapNegativeElementColor);
+  }
+}
+
+.easy-message--success {
+  background: var(--sapSuccessBackground);
+  border-color: var(--sapSuccessBorderColor);
+
+  > ui5-icon {
+    color: var(--sapPositiveElementColor);
+  }
+}
+
+.easy-message-text {
+  flex: 1;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  padding-top: 0.2rem;
+}

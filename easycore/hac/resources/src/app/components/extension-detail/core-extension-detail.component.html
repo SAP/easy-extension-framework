@@ -28,6 +28,7 @@
     ></ui5-button>
   </ui5-bar>
   <span id="ext-detail-focus-anchor" tabindex="-1" style="position:absolute;width:0;height:0;overflow:hidden"></span>
+  <app-messages></app-messages>
   <div class="ext-detail-body">
 
     <div class="ext-detail-thumbnail">
@@ -115,38 +116,42 @@
       }
 
       <div class="ext-detail-actions">
-        <ui5-busy-indicator [active]="isRunning || busy" size="S">
-          <div style="display:flex; gap:1rem; align-items:center">
-            @if (!liveExtension.installed || liveExtension.revision?.installed !== liveExtension.revision?.available) {
-              <ui5-button
-                [icon]="installIcon"
-                [tooltip]="installTooltip"
-                [disabled]="isRunning || liveExtension.orphaned === true"
-                [design]="installDesign"
-                (click)="handleInstallClick()"
-              >{{ liveExtension.installed ? ('common.update' | translate) : ('common.install' | translate) }}</ui5-button>
-            }
+        @if (access.readOnly) {
+          <span class="ext-detail-read-only">{{ 'access.readOnly' | translate }}</span>
+        } @else {
+          <ui5-busy-indicator [active]="isRunning || busy" size="S">
+            <div style="display:flex; gap:1rem; align-items:center">
+              @if (!liveExtension.installed || liveExtension.revision?.installed !== liveExtension.revision?.available) {
+                <ui5-button
+                  [icon]="installIcon"
+                  [tooltip]="installTooltip"
+                  [disabled]="isRunning || liveExtension.orphaned === true"
+                  [design]="installDesign"
+                  (click)="handleInstallClick()"
+                >{{ liveExtension.installed ? ('common.update' | translate) : ('common.install' | translate) }}</ui5-button>
+              }
 
-            @if (liveExtension.installed) {
-              <ui5-button
-                icon="synchronize"
-                [tooltip]="'extensionRow.reloadTooltip' | translate"
-                design="Emphasized"
-                [disabled]="isRunning"
-                (click)="handleReloadClick()"
-              >{{ 'extensionRow.reloadTooltip' | translate }}</ui5-button>
-            }
+              @if (liveExtension.installed) {
+                <ui5-button
+                  icon="synchronize"
+                  [tooltip]="'extensionRow.reloadTooltip' | translate"
+                  design="Emphasized"
+                  [disabled]="isRunning"
+                  (click)="handleReloadClick()"
+                >{{ 'extensionRow.reloadTooltip' | translate }}</ui5-button>
+              }
 
-            @if (liveExtension.installed && !liveExtension.systemLocked) {
-              <ui5-button
-                icon="delete"
-                design="Negative"
-                [disabled]="isRunning"
-                (click)="handleUninstallClick()"
-              >{{ 'extensionRow.uninstallTooltip' | translate }}</ui5-button>
-            }
-          </div>
-        </ui5-busy-indicator>
+              @if (liveExtension.installed && !liveExtension.systemLocked) {
+                <ui5-button
+                  icon="delete"
+                  design="Negative"
+                  [disabled]="isRunning"
+                  (click)="handleUninstallClick()"
+                >{{ 'extensionRow.uninstallTooltip' | translate }}</ui5-button>
+              }
+            </div>
+          </ui5-busy-indicator>
+        }
 
         @if (liveExtension.lastEventStatus) {
           <ui5-button

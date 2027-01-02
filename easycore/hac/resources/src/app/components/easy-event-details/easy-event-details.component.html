@@ -30,6 +30,9 @@
       (click)="close()"
     ></ui5-button>
   </ui5-bar>
+  @if (isOpen) {
+    <app-messages></app-messages>
+  }
 
   <span id="event-detail-focus-anchor" tabindex="-1" style="position:absolute;width:0;height:0;overflow:hidden"></span>
 

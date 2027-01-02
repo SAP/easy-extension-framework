@@ -29,11 +29,12 @@ export class EasyInstallerService extends BaseService {
   /**
    * Create installer request payload
    */
-  private createRequest(eventType: string, repository: string, extension?: string, configuration?: Record<string, unknown>, release?: string): string {
+  private createRequest(eventType: string, repository: string, extension?: string, configuration?: string, release?: string, keptSettings: string[] = []): string {
     const payload: Record<string, unknown> = { eventType, repository };
     if (extension) payload['extension'] = extension;
     if (configuration) payload['configuration'] = configuration;
     if (release) payload['release'] = release;
+    if (keptSettings.length) payload['keptSettings'] = keptSettings;
     if (eventType === InstallerEventType.UPDATE_REPOSITORY) payload['async'] = false;
     return JSON.stringify(payload);
   }
@@ -56,9 +57,11 @@ export class EasyInstallerService extends BaseService {
 
   /**
    * Install an extension
+   * @param configuration - The settings as JSON, or nothing to keep the stored ones
+   * @param keptSettings - Secret settings that are not in the configuration and keep their stored value
    */
-  installExtension(repository: string, extension: string, configuration: Record<string, unknown> | undefined, context: string, headers: Headers) {
-    const requestEntity = this.createRequest(InstallerEventType.INSTALL_EXTENSION, repository, extension, configuration);
+  installExtension(repository: string, extension: string, configuration: string | undefined, context: string, headers: Headers, keptSettings: string[] = []) {
+    const requestEntity = this.createRequest(InstallerEventType.INSTALL_EXTENSION, repository, extension, configuration, undefined, keptSettings);
     return this.easyHacApiService.postEntity(this.getUrl(context), headers, requestEntity);
   }
 

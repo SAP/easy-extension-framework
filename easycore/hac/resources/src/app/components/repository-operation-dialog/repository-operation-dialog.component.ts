@@ -21,6 +21,7 @@ import {
 import { RepositoryService, InstallerEventType } from '../../services';
 import { RepositoryOperationPlan } from '../../models';
 import { getCSRFHeaders, getContextPath, handleApiError } from '../../utils';
+import { MessagesComponent } from '../messages/messages.component';
 import { TranslatePipe } from '../../i18n';
 
 /** What the user has confirmed */
@@ -36,7 +37,7 @@ export interface RepositoryOperation {
 @Component({
   selector: 'app-repository-operation-dialog',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [MessagesComponent, TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './repository-operation-dialog.component.html',

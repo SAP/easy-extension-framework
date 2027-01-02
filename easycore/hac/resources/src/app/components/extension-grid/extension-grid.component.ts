@@ -18,12 +18,11 @@ import {
 } from '@angular/core';
 import { Extension } from '../../models';
 import { ExtensionCardComponent } from '../extension-card/extension-card.component';
-import { TranslatePipe } from '../../i18n';
 
 @Component({
   selector: 'app-extension-grid',
   standalone: true,
-  imports: [ExtensionCardComponent, TranslatePipe],
+  imports: [ExtensionCardComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './extension-grid.component.html',

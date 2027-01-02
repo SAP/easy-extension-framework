@@ -14,6 +14,9 @@ declare module '@json-editor/json-editor' {
     on(event: string, callback: () => void): void;
     getValue(): any;
     setValue(value: any): void;
+    /** The problems of the current values */
+    validate(): { path: string; property: string; message: string }[];
+    getEditor(path: string): { input?: HTMLInputElement } | undefined;
     destroy(): void;
   }
 }

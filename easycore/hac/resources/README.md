@@ -160,6 +160,14 @@ Runs Jest + Vitest, writes results to `.test-results/`, then prints a combined p
 npm run test:all:e2e
 ```
 
+### Page tests (Playwright)
+
+```bash
+npm run build && npm run test:page
+```
+
+The tests in `tests/page/` load the built `static/main.js` in Chromium. Each test gives the answers of the server, so no server is needed.
+
 ### E2E tests (Playwright)
 
 ```bash

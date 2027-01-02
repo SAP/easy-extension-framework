@@ -9,5 +9,5 @@
  * license agreement you entered into with SAP.
  */
 
-export type { Extension } from './extension.model';
+export type { Extension, ExtensionOperationPlan } from './extension.model';
 export type { Repository, RepositoryOperationPlan, InstallerResponse } from './repository.model';
