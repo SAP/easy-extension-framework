@@ -391,6 +391,13 @@
         <property name="easyRepositoryService" ref="easyRepositoryService"/>
         <property name="easyRepositoryOperationPlanner" ref="easyRepositoryOperationPlanner"/>
         <property name="easyInstaller" ref="easyInstaller"/>
+        <property name="easyExtensionService" ref="easyExtensionService"/>
+        <property name="easyExtensionPrerequisitesChecker" ref="easyExtensionPrerequisitesValidator"/>
+        <property name="easyCoreHelper" ref="easyCoreHelper"/>
+        <property name="clusterService" ref="clusterService"/>
+        <property name="impexUninstallDirectory" value="impex/uninstall"/>
+        <property name="masterNodeGroup"
+                  value="#{configurationService.configuration.getString('easy.master.nodegroup', 'integration')}"/>
     </bean>
 
     <alias name="filePropertiesLoaderImpl" alias="easyFilePropertiesLoader"/>

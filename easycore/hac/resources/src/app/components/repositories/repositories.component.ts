@@ -16,19 +16,22 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
 } from '@angular/core';
-import { RepositoryService, EasyInstallerService } from '../../services';
+import { DatePipe } from '@angular/common';
+import { AccessService, RepositoryService, EasyInstallerService } from '../../services';
 import { ExtensionStoreService } from '../../stores';
-import { getCSRFHeaders, getContextPath, handleApiError, notifyResponse, createLogger } from '../../utils';
+import { getCSRFHeaders, getContextPath, getErrorMessage, handleApiError, notifyResponse, createLogger } from '../../utils';
 import { Repository, InstallerResponse } from '../../models';
 import { RepositoryComponent } from '../repository/repository.component';
 import { EasyInstallWizardComponent } from '../easy-install-wizard/easy-install-wizard.component';
 import { EasyEventDetailsComponent } from '../easy-event-details/easy-event-details.component';
+import { ExtensionQuestionDialogComponent } from '../extension-question-dialog/extension-question-dialog.component';
+import { MessagesComponent } from '../messages/messages.component';
 import { TranslatePipe } from '../../i18n';
 
 @Component({
   selector: 'app-repositories',
   standalone: true,
-  imports: [RepositoryComponent, EasyInstallWizardComponent, EasyEventDetailsComponent, TranslatePipe],
+  imports: [DatePipe, MessagesComponent, ExtensionQuestionDialogComponent, RepositoryComponent, EasyInstallWizardComponent, EasyEventDetailsComponent, TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './repositories.component.html',
@@ -36,10 +39,15 @@ import { TranslatePipe } from '../../i18n';
 export class RepositoriesComponent implements OnInit {
   repoList: Repository[] = [];
   busy = false;
+  loading = true;
+  /** Why the repositories could not be read the last time */
+  loadError = '';
+  loadedAt: Date | null = null;
 
   private readonly repositoryService = inject(RepositoryService);
   private readonly easyInstallerService = inject(EasyInstallerService);
   private readonly extensionStore = inject(ExtensionStoreService);
+  private readonly access = inject(AccessService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly logger = createLogger('Repositories');
 
@@ -49,13 +57,20 @@ export class RepositoriesComponent implements OnInit {
 
   async getRepositories(): Promise<void> {
     this.logger.debug('Retrieving all configured repositories...');
+    this.loading = true;
+    this.cdr.detectChanges();
     try {
       this.repoList = await this.repositoryService.getRepositories(getContextPath(), getCSRFHeaders());
+      this.access.readOnly = this.repoList.some((repo) => repo.readOnly);
       this.syncExtensionsFromRepositories();
+      this.loadedAt = new Date();
+      this.loadError = '';
       this.logger.debug('Retrieved configured repositories.', this.repoList);
     } catch (error: any) {
-      handleApiError(error, 'Repositories', 'Failed to retrieve repositories');
+      this.logger.error('Failed to retrieve repositories', error);
+      this.loadError = getErrorMessage(error, 'Failed to retrieve repositories');
     } finally {
+      this.loading = false;
       this.cdr.detectChanges();
     }
   }
@@ -76,12 +91,13 @@ export class RepositoriesComponent implements OnInit {
         getContextPath(),
         getCSRFHeaders()
       ) as InstallerResponse;
-      notifyResponse(response);
+      notifyResponse(response, `update:${repo.code}`);
       this.logger.debug(`Updated repository '${repo.code}' from the remote.`);
-      await this.getRepositories();
     } catch (error: any) {
-      handleApiError(error, 'Repositories', 'Failed to update repository');
+      handleApiError(error, 'Repositories', 'Failed to update repository', `update:${repo.code}`);
     } finally {
+      // Also after an error, because the repository then says that its last update has failed
+      await this.getRepositories();
       this.busy = false;
       this.cdr.detectChanges();
     }

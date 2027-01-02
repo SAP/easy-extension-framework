@@ -446,6 +446,19 @@ class DefaultEasyInstallerTest {
     }
 
     @Test
+    void checkUninstallation_refusesARequiredOrLockedExtensionWithoutAnEvent() {
+        final EasyExtensionPrerequisitesChecker prerequisitesChecker = mock(EasyExtensionPrerequisitesChecker.class);
+        installer.setEasyExtensionPrerequisitesChecker(prerequisitesChecker);
+        when(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId(REPO_CODE, EXTENSION_ID)).thenReturn(extensionModel);
+        assertDoesNotThrow(() -> installer.checkUninstallation(REPO_CODE, EXTENSION_ID));
+
+        when(prerequisitesChecker.findDependentProblems(extensionModel)).thenReturn(List.of("Required by 'top'."));
+
+        assertEquals("Required by 'top'.", assertThrows(ValidationException.class, () -> installer.checkUninstallation(REPO_CODE, EXTENSION_ID)).getMessage());
+        verifyNoInteractions(easyEventService, easyEventProcessor);
+    }
+
+    @Test
     void installRepository_unknownExtensionOrSwitchedOff_savesNothing() throws EasyCoreException {
         when(repositoryModel.getExtensions()).thenReturn(Set.of(extensionModel));
         final Map<String, Map<String, Object>> unknown = Map.of("unknown", Map.of(), EXTENSION_ID, Map.of("key", "value"));

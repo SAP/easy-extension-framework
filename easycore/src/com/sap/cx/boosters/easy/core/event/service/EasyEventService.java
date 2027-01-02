@@ -17,6 +17,12 @@ public interface EasyEventService {
 
     EasyEventModel getLatestEventForRepository(EasyRepositoryModel repository);
 
+    /**
+     * @param repository the repository
+     * @return the event of its last update from the source, or null. Actions for all extensions are not such an update
+     */
+    EasyEventModel getLatestUpdateEvent(EasyRepositoryModel repository);
+
     EasyEventModel getEventForCode(String code);
 
     EasyEventModel updateMasterNodeInfo(EasyEventModel event);

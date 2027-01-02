@@ -152,7 +152,7 @@ An action is answered at once with `202 Accepted`. The header `Location` has the
 
 Read the event every few seconds until `status` is no longer `RUNNING`. It ends with `SUCCESS`, `WARNING` or `FAILED`, when all nodes of the cluster are done. `202` only says that the action has started.
 
-Most reasons against an action are found before it starts. Then the answer is an [error](#errors), and there is no event. One is found later, as in HAC: if other installed extensions require an extension, its uninstallation starts, and its event ends with `FAILED` and the reason in its log.
+Most reasons against an action are found before it starts. Then the answer is an [error](#errors), and there is no event. For example, an extension that other installed extensions require is not uninstalled, and the error names them.
 
 Any node with the web application `adminapi` can answer. The master node starts with the action, as for HAC.
 

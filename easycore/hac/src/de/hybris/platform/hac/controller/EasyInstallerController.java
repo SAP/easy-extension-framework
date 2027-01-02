@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sap.cx.boosters.easy.core.administration.EasyAdministrationService;
 import com.sap.cx.boosters.easy.core.enums.EasyEventType;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.exception.EasyProblemsException;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
 import de.hybris.platform.hac.data.InstallerRequestWsDto;
@@ -75,6 +76,11 @@ public class EasyInstallerController {
             responseData.setEventId(exception.getEventId());
             responseData.setMessage(exception.getMessage());
             return ResponseEntity.internalServerError().body(responseData);
+        } catch (EasyProblemsException exception) {
+            LOG.warn("Event '{}' was refused: {}", requestData.getEventType(), exception.getMessage());
+            responseData.setMessage(exception.getMessage());
+            responseData.setProblems(exception.getProblems());
+            return ResponseEntity.internalServerError().body(responseData);
         } catch (ValidationException exception) {
             LOG.error("Validation failed for event '{}'!", requestData.getEventType(), exception);
             responseData.setMessage(exception.getMessage());
@@ -115,11 +121,11 @@ public class EasyInstallerController {
         return switch (installerRequestData.getEventType()) {
             case UPDATE_REPOSITORY -> easyInstaller.updateRepository(installerRequestData.getRepository(), installerRequestData.getRelease(), false);
             case INSTALL_EXTENSION ->
-                    easyAdministrationService.installExtension(installerRequestData.getRepository(), installerRequestData.getExtension(), getInstallConfiguration(installerRequestData.getConfiguration()));
+                    easyAdministrationService.installExtension(installerRequestData.getRepository(), installerRequestData.getExtension(), getInstallConfiguration(installerRequestData.getConfiguration()), installerRequestData.getKeptSettings());
             case REINSTALL_EXTENSION ->
                     easyInstaller.reinstall(installerRequestData.getRepository(), installerRequestData.getExtension(), true);
             case UNINSTALL_EXTENSION ->
-                    easyInstaller.uninstall(installerRequestData.getRepository(), installerRequestData.getExtension(), true);
+                    easyAdministrationService.uninstallExtension(installerRequestData.getRepository(), installerRequestData.getExtension());
             case INSTALL_REPOSITORY ->
                     easyInstaller.installRepository(installerRequestData.getRepository(), getInstallConfigurations(installerRequestData.getConfiguration()), installerRequestData.getExcludedExtensions(), true);
             case REINSTALL_REPOSITORY -> easyInstaller.reinstallRepository(installerRequestData.getRepository(), true);

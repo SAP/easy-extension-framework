@@ -38,6 +38,12 @@ public class EasyRepositoryModelToDomainPopulator implements Populator<EasyRepos
         domain.setValidated(model.getValidated());
         domain.setSystem(model instanceof EasySystemGitRepositoryModel);
         domain.setBulkOperationsEnabled(Boolean.TRUE.equals(model.getBulkOperationsEnabled()));
+        final EasyEventModel lastUpdate = easyEventService.getLatestUpdateEvent(model);
+        if (null != lastUpdate) {
+            domain.setLastUpdateEventId(lastUpdate.getCode());
+            domain.setLastUpdateStatus(lastUpdate.getStatus().getCode());
+            domain.setLastUpdateTime(lastUpdate.getStart());
+        }
         if (domain.isBulkOperationsEnabled()) {
             final EasyEventModel latestEvent = easyEventService.getLatestEventForRepository(model);
             if (null != latestEvent && EasyRepositoryOperations.isRepositoryOperation(latestEvent.getType()) && latestEvent.getStatus() == EasyEventStatusType.RUNNING) {

@@ -9,7 +9,7 @@
  * license agreement you entered into with SAP.
  */
 
-export { getErrorMessage, handleApiError } from './error.util';
+export { getErrorMessage, getErrorReasons, handleApiError, isConnectionError } from './error.util';
 export { getCSRFHeaders, getContextPath } from './http.util';
 export { createLogger } from './logger.util';
-export { notifySuccess, notifyResponse, notifyError } from './notification.util';
+export { CONNECTION_MESSAGE, clearMessages, notifyConnectionLost, notifySuccess, notifyResponse, notifyError } from './notification.util';

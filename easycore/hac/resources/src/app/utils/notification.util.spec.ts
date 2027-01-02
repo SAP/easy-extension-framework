@@ -9,90 +9,71 @@
  * license agreement you entered into with SAP.
  */
 
-import { notifySuccess, notifyResponse, notifyError } from './notification.util';
-
-function defineHac(impl: () => unknown) {
-  Object.defineProperty(globalThis, 'hac', { get: impl, configurable: true });
-}
-
-function removeHac() {
-  try { Object.defineProperty(globalThis, 'hac', { value: undefined, configurable: true }); } catch { /* ignore */ }
-}
+import { clearMessages, closeExpired, closeMessage, Message, messages$, notifyConnectionLost, notifyError, notifyResponse, notifySuccess, SUCCESS_DURATION_MS } from './notification.util';
 
 describe('notification.util', () => {
+  let shown: Message[] = [];
+  const subscription = messages$.subscribe((messages) => (shown = messages));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    clearMessages();
+  });
+
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
-    removeHac();
   });
 
-  describe('notifySuccess', () => {
-    it('logs the message via console.debug', () => {
-      const spy = vi.spyOn(console, 'debug');
-      notifySuccess('test message');
-      expect(spy).toHaveBeenCalledWith('[Notification]', 'test message');
-    });
+  afterAll(() => subscription.unsubscribe());
 
-    it('calls hac.global.notify when available', () => {
-      const notify = vi.fn();
-      defineHac(() => ({ global: { notify } }));
-      notifySuccess('hello');
-      expect(notify).toHaveBeenCalledWith('hello');
-    });
+  const lines = () => shown.map((message) => message.lines);
 
-    it('does not throw when hac is not defined', () => {
-      expect(() => notifySuccess('safe')).not.toThrow();
-    });
-
-    it('does not throw when hac.global.notify throws', () => {
-      defineHac(() => ({ global: { notify: () => { throw new Error('hac error'); } } }));
-      expect(() => notifySuccess('safe')).not.toThrow();
-    });
-
-    it('catches TypeError when accessing hac throws', () => {
-      defineHac(() => { throw new TypeError('hac not accessible'); });
-      expect(() => notifySuccess('safe')).not.toThrow();
-    });
+  it('shows a success for ten seconds', () => {
+    notifySuccess('hello');
+    vi.advanceTimersByTime(SUCCESS_DURATION_MS - 1);
+    closeExpired();
+    expect(lines()).toEqual([['hello']]);
+    vi.advanceTimersByTime(1);
+    closeExpired();
+    expect(lines()).toEqual([]);
   });
 
-  describe('notifyResponse', () => {
-    it('includes eventId in the message when present', () => {
-      const spy = vi.spyOn(console, 'debug');
-      notifyResponse({ message: 'Started', eventId: 'evt-1' });
-      expect(spy).toHaveBeenCalledWith('[Notification]', 'Started. EventId: evt-1');
-    });
-
-    it('uses only message when eventId is absent', () => {
-      const spy = vi.spyOn(console, 'debug');
-      notifyResponse({ message: 'Done' });
-      expect(spy).toHaveBeenCalledWith('[Notification]', 'Done');
-    });
-
-    it('does not throw when response is malformed', () => {
-      expect(() => notifyResponse(null)).not.toThrow();
-    });
+  it('shows an error until the user closes it', () => {
+    notifyError(['first reason', 'second reason']);
+    vi.advanceTimersByTime(60 * 60 * 1000);
+    closeExpired();
+    expect(lines()).toEqual([['first reason', 'second reason']]);
+    closeMessage(shown[0].id);
+    expect(lines()).toEqual([]);
   });
 
-  describe('notifyError', () => {
-    it('logs via console.error', () => {
-      const spy = vi.spyOn(console, 'error');
-      notifyError('something failed');
-      expect(spy).toHaveBeenCalledWith('[Notification Error]', 'something failed');
-    });
+  it('takes an error away when the same action works', () => {
+    notifyError('failed', 'repo:ext');
+    notifyError('other', 'repo:other');
+    notifyResponse({ message: 'Started.', eventId: 'evt-1' }, 'repo:ext');
+    expect(lines()).toEqual([['other'], ['Started. EventId: evt-1']]);
+  });
 
-    it('calls hac.global.error when available', () => {
-      const error = vi.fn();
-      defineHac(() => ({ global: { error } }));
-      notifyError('bad thing');
-      expect(error).toHaveBeenCalledWith('bad thing');
-    });
+  it('takes an error away when the action works without a message', () => {
+    notifyError('failed', 'repo:ext');
+    notifyResponse({ success: true }, 'repo:ext');
+    expect(lines()).toEqual([]);
+  });
 
-    it('does not throw when hac is not defined', () => {
-      expect(() => notifyError('safe')).not.toThrow();
-    });
+  it('shows the message without an event', () => {
+    notifyResponse({ message: 'Done' });
+    expect(lines()).toEqual([['Done']]);
+  });
 
-    it('does not throw when hac.global.error throws', () => {
-      defineHac(() => ({ global: { error: () => { throw new Error('hac error'); } } }));
-      expect(() => notifyError('safe')).not.toThrow();
-    });
+  it('does not throw when the answer is empty', () => {
+    expect(() => notifyResponse(null)).not.toThrow();
+  });
+
+  it('says once that the connection is lost', () => {
+    notifyConnectionLost();
+    notifyConnectionLost();
+    expect(lines()).toEqual([['The connection was lost. The work goes on in the shop.']]);
   });
 });

@@ -231,26 +231,28 @@ describe('Extension Scenarios', () => {
       });
     });
 
-    it('reload emits RELOAD_EXTENSION', () => {
+    it('reload asks first', () => {
       const ext = mockExtensions.localInstalledUpToDate();
-      const emitter = new EventEmitter<CustomEvent>();
-      const emitted: CustomEvent[] = [];
-      emitter.subscribe(e => emitted.push(e));
+      const spy = vi.spyOn(document, 'dispatchEvent');
 
-      actions.reload(ext, emitter);
+      actions.reload(ext, 'test-repo');
 
-      expect(emitted[0].detail.eventType).toBe(InstallerEventType.RELOAD_EXTENSION);
+      const event = spy.mock.calls[0][0] as CustomEvent;
+      expect(event.type).toBe('easy-extension-question-open');
+      expect(event.detail).toEqual({ extension: ext, repoCode: 'test-repo', eventType: InstallerEventType.RELOAD_EXTENSION });
+      spy.mockRestore();
     });
 
-    it('uninstall emits UNINSTALL_EXTENSION', () => {
+    it('uninstall asks first', () => {
       const ext = mockExtensions.localInstalledUpToDate();
-      const emitter = new EventEmitter<CustomEvent>();
-      const emitted: CustomEvent[] = [];
-      emitter.subscribe(e => emitted.push(e));
+      const spy = vi.spyOn(document, 'dispatchEvent');
 
-      actions.uninstall(ext, emitter);
+      actions.uninstall(ext, 'test-repo');
 
-      expect(emitted[0].detail.eventType).toBe(InstallerEventType.UNINSTALL_EXTENSION);
+      const event = spy.mock.calls[0][0] as CustomEvent;
+      expect(event.type).toBe('easy-extension-question-open');
+      expect(event.detail).toEqual({ extension: ext, repoCode: 'test-repo', eventType: InstallerEventType.UNINSTALL_EXTENSION });
+      spy.mockRestore();
     });
 
     it('openEventDetails dispatches EVENT_DETAILS_OPEN', () => {

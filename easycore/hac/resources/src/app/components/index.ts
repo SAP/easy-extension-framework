@@ -17,6 +17,8 @@ export { ExtensionListComponent } from './extension-list/extension-list.componen
 export { ExtensionRowComponent } from './extension-row/extension-row.component';
 export { ExtensionGridComponent } from './extension-grid/extension-grid.component';
 export { ExtensionCardComponent } from './extension-card/extension-card.component';
+export { ExtensionQuestionDialogComponent } from './extension-question-dialog/extension-question-dialog.component';
+export { MessagesComponent } from './messages/messages.component';
 export { EasyInstallWizardComponent } from './easy-install-wizard/easy-install-wizard.component';
 export { AbstractExtensionDetailComponent } from './extension-detail/abstract-extension-detail.component';
 export { CoreExtensionDetailComponent } from './extension-detail/core-extension-detail.component';

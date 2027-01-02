@@ -9,18 +9,47 @@
   ~ license agreement you entered into with SAP.
   -->
 
+<app-messages></app-messages>
+
 @if (repoList.length === 0) {
-  <ui5-panel [fixed]="true" accessible-role="Complementary" class="full-width">
-    <h3 class="content-color">{{ 'repo.noRepository' | translate }}</h3>
-    <ui5-label wrapping-type="Normal">{{ 'repo.configureMessage' | translate }}</ui5-label>
-  </ui5-panel>
+  <div class="easy-state" [attr.aria-busy]="loading">
+    @if (loading) {
+      <div role="status">
+        <ui5-busy-indicator active size="M" [text]="'state.loading' | translate" text-placement="Bottom"></ui5-busy-indicator>
+      </div>
+    } @else if (loadError) {
+      <div role="alert">
+        <h3>{{ 'state.failed' | translate }}</h3>
+        <p>{{ loadError }}</p>
+      </div>
+      <ui5-button design="Emphasized" class="easy-state-retry" (click)="getRepositories()">{{ 'common.tryAgain' | translate }}</ui5-button>
+    } @else {
+      <h3>{{ 'repo.noRepository' | translate }}</h3>
+      <p>{{ 'repo.configureMessage' | translate }}</p>
+      <a href="https://sap.github.io/easy-extension-framework/" target="_blank" rel="noopener">{{ 'repo.readGuide' | translate }}</a>
+    }
+  </div>
 } @else {
+  @if (loadError) {
+    <div class="easy-outdated" role="alert">
+      <span>{{ 'state.outdated' | translate: { time: (loadedAt | date: 'medium') ?? '' } }} {{ loadError }}</span>
+      <ui5-button design="Transparent" class="easy-state-retry" [disabled]="loading" (click)="getRepositories()">{{ 'common.tryAgain' | translate }}</ui5-button>
+    </div>
+  }
+  @if (repoList[0].readOnly) {
+    <p class="easy-read-only">{{ 'access.readOnly' | translate }}</p>
+  }
   <ui5-tabcontainer id="repo-tabs-container">
     @for (repo of repoList; track repo.code) {
       <ui5-tab [text]="repo.name">
         <app-repository
           [repoCode]="repo.code"
+          [repoName]="repo.name || repo.code"
           [repoValidated]="repo.validated"
+          [repoReadOnly]="repo.readOnly ?? false"
+          [repoLastUpdateStatus]="repo.lastUpdateStatus ?? ''"
+          [repoLastUpdateEventId]="repo.lastUpdateEventId ?? ''"
+          [repoLastUpdateTime]="repo.lastUpdateTime ?? null"
           [repoUpdateBusy]="busy"
           [repoSystem]="repo.system ?? false"
           [repoBulkOperations]="repo.bulkOperationsEnabled ?? false"
@@ -32,5 +61,6 @@
   </ui5-tabcontainer>
 
   <app-easy-install-wizard></app-easy-install-wizard>
+  <app-extension-question-dialog></app-extension-question-dialog>
   <app-easy-event-details></app-easy-event-details>
 }

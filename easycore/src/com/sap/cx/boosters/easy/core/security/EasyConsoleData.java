@@ -32,9 +32,12 @@ public final class EasyConsoleData {
     public static List<EasyRepository> forCurrentUser(final List<EasyRepository> repositories) {
         if (!mayInstall()) {
             repositories.forEach(repository -> {
+                repository.setReadOnly(true);
                 repository.setLogin(null);
                 CollectionUtils.emptyIfNull(repository.getExtensions()).forEach(extension -> extension.setConfiguration(null));
             });
+        } else {
+            repositories.forEach(repository -> CollectionUtils.emptyIfNull(repository.getExtensions()).forEach(EasyConsoleData::hideSecrets));
         }
         return repositories;
     }
@@ -48,8 +51,17 @@ public final class EasyConsoleData {
     public static EasyExtension forCurrentUser(final EasyExtension extension) {
         if (!mayInstall()) {
             extension.setConfiguration(null);
+        } else {
+            hideSecrets(extension);
         }
         return extension;
+    }
+
+    /** The console only learns that there is a value, and can keep it. */
+    private static void hideSecrets(final EasyExtension extension) {
+        final EasySettings settings = new EasySettings(extension.getConfigurationSchema(), extension.getConfiguration());
+        extension.setConfiguration(settings.getVisible());
+        extension.setHiddenSettings(List.copyOf(settings.getHiddenNames()));
     }
 
     private static boolean mayInstall() {

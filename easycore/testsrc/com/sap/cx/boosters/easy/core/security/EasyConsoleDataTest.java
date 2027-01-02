@@ -45,12 +45,26 @@ class EasyConsoleDataTest {
     }
 
     @Test
+    void forCurrentUser_secretSettingsAreOnlyNamed() {
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("user", "", "ROLE_ADMINGROUP"));
+        final EasyExtension extension = new EasyExtension();
+        extension.setConfiguration(Map.of("size", 7, "apiKey", "value"));
+        final EasyRepository repository = new EasyRepository();
+        repository.setExtensions(List.of(extension));
+
+        EasyConsoleData.forCurrentUser(List.of(repository));
+
+        assertEquals(Map.of("size", 7), extension.getConfiguration());
+        assertEquals(List.of("apiKey"), extension.getHiddenSettings());
+    }
+
+    @Test
     void forCurrentUser_nobodyIsSignedIn() {
         check(false);
     }
 
     private static void check(final boolean expected) {
-        final Map<String, Object> configuration = Map.of("key", "value");
+        final Map<String, Object> configuration = Map.of("color", "value");
         final EasyExtension extension = new EasyExtension();
         extension.setConfiguration(configuration);
         final EasyExtension single = new EasyExtension();
@@ -64,6 +78,7 @@ class EasyConsoleDataTest {
         EasyConsoleData.forCurrentUser(single);
 
         assertEquals("shop", repository.getCode());
+        assertEquals(!expected, repository.isReadOnly());
         assertEquals(expected ? "login" : null, repository.getLogin());
         assertEquals(expected ? configuration : null, extension.getConfiguration());
         assertEquals(expected ? configuration : null, single.getConfiguration());

@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Extension } from '../../models';
-import { EasyEventService, ExtensionActionService, ExtensionDisplayService, RunningEventPollerService } from '../../services';
+import { AccessService, EasyEventService, ExtensionActionService, ExtensionDisplayService, RunningEventPollerService } from '../../services';
 import { ExtensionStoreService } from '../../stores';
 import { TranslationService } from '../../i18n/translation.service';
 import { DESIGN_BY_STATUS } from '../../ui';
@@ -43,6 +43,7 @@ export abstract class AbstractExtensionDetailComponent implements OnChanges, OnD
 
   readonly designByStatus = DESIGN_BY_STATUS;
 
+  protected readonly access = inject(AccessService);
   protected readonly display = inject(ExtensionDisplayService);
   protected readonly actions = inject(ExtensionActionService);
   protected readonly extensionStore = inject(ExtensionStoreService);
@@ -95,11 +96,11 @@ export abstract class AbstractExtensionDetailComponent implements OnChanges, OnD
   }
 
   handleReloadClick(): void {
-    this.actions.reload(this.liveExtension, this.action);
+    this.actions.reload(this.liveExtension, this.repoCode);
   }
 
   handleUninstallClick(): void {
-    this.actions.uninstall(this.liveExtension, this.action);
+    this.actions.uninstall(this.liveExtension, this.repoCode);
   }
 
   handleEventDetailsClick(): void {

@@ -50,3 +50,64 @@
 .easy-wizard-actions {
   padding-top: 15px;
 }
+
+.easy-state {
+  color: var(--sapTextColor);
+  font-family: var(--sapFontFamily);
+  padding: 2rem 1rem;
+  text-align: center;
+
+  h3 {
+    font-size: var(--sapFontHeader4Size);
+    margin: 0 0 0.5rem;
+  }
+
+  p {
+    margin: 0 0 1rem;
+  }
+}
+
+.easy-outdated {
+  align-items: center;
+  background: var(--sapWarningBackground);
+  border: 1px solid var(--sapWarningBorderColor);
+  border-radius: 0.5rem;
+  color: var(--sapTextColor);
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem 0.75rem;
+}
+
+.easy-read-only {
+  color: var(--sapTextColor);
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+}
+
+.easy-wizard-problems {
+  color: var(--sapNegativeTextColor);
+  margin: 0 0 1rem;
+
+  ul {
+    margin: 0;
+  }
+
+  li {
+    list-style: disc;
+    margin-left: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ext-card,
+  [class^='ext-tile'],
+  [class^='ext-row'],
+  [class*=' ext-row'] {
+    transition: none !important;
+  }
+}

@@ -1,6 +1,10 @@
 package de.hybris.platform.hac.controller;
 
+import com.sap.cx.boosters.easy.core.administration.EasyAdministrationService;
 import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.EasyExtensionOperationPlanData;
+import com.sap.cx.boosters.easy.core.enums.EasyEventType;
+import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
 import com.sap.cx.boosters.easy.core.security.EasyConsoleData;
 import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
@@ -35,6 +39,9 @@ public class EasyExtensionController {
     @Resource
     private EasyExtensionService easyExtensionService;
 
+    @Resource
+    private EasyAdministrationService easyAdministrationService;
+
 
     /**
      * retrieves the easy extensions details.
@@ -53,5 +60,18 @@ public class EasyExtensionController {
         }
         LOG.debug("Retrieved details for extension [{}:{}]", code, id);
         return ResponseEntity.ok(EasyConsoleData.forCurrentUser(extension));
+    }
+
+    /**
+     * Shows what a reload or an uninstallation of an extension would do. It changes nothing.
+     *
+     * @param id        the extension id
+     * @param code      the repository code
+     * @param eventType the action
+     * @return the plan
+     */
+    @GetMapping(value = "/{id}/repository/{code}/plan", produces = MediaType.APPLICATION_JSON_VALUE)
+    public EasyExtensionOperationPlanData getPlan(@PathVariable final String id, @PathVariable final String code, @RequestParam final EasyEventType eventType) {
+        return easyAdministrationService.getExtensionPlan(code, id, EasyEventTypeEnum.valueOf(eventType.name()));
     }
 }

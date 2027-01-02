@@ -21,6 +21,9 @@ public class InstallerRequestWsDto {
     /** The ids of extensions that are left out when all extensions of a repository are installed */
     private Set<String> excludedExtensions = Set.of();
 
+    /** Settings that are not in the configuration, because they are secret, and keep their stored value */
+    private Set<String> keptSettings = Set.of();
+
     public String getRepository() {
         return repository;
     }
@@ -59,6 +62,14 @@ public class InstallerRequestWsDto {
 
     public void setRelease(String release) {
         this.release = release;
+    }
+
+    public Set<String> getKeptSettings() {
+        return keptSettings;
+    }
+
+    public void setKeptSettings(final Set<String> keptSettings) {
+        this.keptSettings = keptSettings;
     }
 
     public Set<String> getExcludedExtensions() {

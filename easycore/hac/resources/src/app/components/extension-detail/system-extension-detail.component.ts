@@ -14,6 +14,7 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
 } from '@angular/core';
+import { MessagesComponent } from '../messages/messages.component';
 import { TranslatePipe } from '../../i18n';
 import { AbstractExtensionDetailComponent } from './abstract-extension-detail.component';
 import { getCSRFHeaders, getContextPath, handleApiError } from '../../utils';
@@ -22,7 +23,7 @@ import { RepositoryService } from '../../services';
 @Component({
   selector: 'app-system-extension-detail',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [MessagesComponent, TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './system-extension-detail.component.html',
@@ -78,12 +79,24 @@ export class SystemExtensionDetailComponent extends AbstractExtensionDetailCompo
   }
 
   handleUpdateToReleaseClick(): void {
-    if (this.selectedRelease) {
+    if (!this.selectedRelease) return;
+    if (this.releaseAction === 'downgrade') {
+      this.actions.downgradeToRelease(this.liveExtension, this.selectedRelease, this.repoCode, this.action);
+    } else {
       this.actions.updateToRelease(this.liveExtension, this.selectedRelease, this.action);
     }
   }
 
+  /** Installs the selected release. The repository only has to be updated if it has another one. */
+  handleInstallClick(): void {
+    if (this.selectedRelease && this.selectedRelease !== this.liveExtension.revision?.available) {
+      this.actions.updateToRelease(this.liveExtension, this.selectedRelease, this.action);
+    } else {
+      this.actions.install(this.liveExtension, this.repoCode, this.action);
+    }
+  }
+
   handleReinstallClick(): void {
-    this.actions.reload(this.liveExtension, this.action);
+    this.actions.reload(this.liveExtension, this.repoCode);
   }
 }

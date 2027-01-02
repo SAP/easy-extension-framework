@@ -62,7 +62,7 @@ describe('RepositoriesComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('No repository configured');
+    expect(fixture.nativeElement.textContent).toContain('Connect your first repository');
   });
 
   it('should populate repoList from the service response', async () => {
@@ -115,6 +115,55 @@ describe('RepositoriesComponent', () => {
     it('should set busy=false after update completes', async () => {
       await component.updateRepository(repo);
       expect(component.busy).toBe(false);
+    });
+  });
+
+  describe('states', () => {
+    const show = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    };
+
+    it('does not say that there is no repository before the server has answered', () => {
+      mockRepoService.getRepositories.mockReturnValue(new Promise(() => {}));
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).not.toContain('Connect your first repository');
+      expect(fixture.nativeElement.querySelector('.easy-state ui5-busy-indicator')).not.toBeNull();
+    });
+
+    it('says that the list could not be loaded, and loads it again on request', async () => {
+      mockRepoService.getRepositories.mockRejectedValueOnce(Object.assign(new Error('x'), { status: 500 }));
+      const page = await show();
+      expect(page.querySelector('[role=alert]')?.textContent).toContain('The extensions could not be loaded');
+      expect(page.textContent).not.toContain('Connect your first repository');
+
+      (page.querySelector('.easy-state-retry') as HTMLElement).click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(page.textContent).toContain('Connect your first repository');
+    });
+
+    it('keeps the list when it can not be refreshed, and says so', async () => {
+      mockRepoService.getRepositories.mockResolvedValueOnce([{ code: 'r1', name: 'Repo 1', validated: true }]);
+      const page = await show();
+      mockRepoService.getRepositories.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      await component.getRepositories();
+      expect(component.repoList).toHaveLength(1);
+      expect(page.querySelector('.easy-outdated')?.textContent).toContain('It could not be refreshed. The server could not be reached.');
+    });
+
+    it('tells a user who may only look', async () => {
+      mockRepoService.getRepositories.mockResolvedValue([{ code: 'r1', name: 'Repo 1', validated: true, readOnly: true }]);
+      const page = await show();
+      expect(page.querySelector('.easy-read-only')?.textContent).toContain('You can look, but not change anything');
+    });
+
+    it('reads the repositories again after a failed update, because they say that it has failed', async () => {
+      mockInstallerService.updateRepository.mockRejectedValue(new Error('Update failed'));
+      await component.updateRepository({ code: 'r1', name: 'Repo 1', validated: true } as any);
+      expect(mockRepoService.getRepositories).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -14,6 +14,7 @@
   header-heading="Wizard"
   class="easy-dialog-medium"
   [open]="isOpen"
+  (close)="close()"
 >
   <ui5-wizard content-layout="SingleStep" id="easy-install-wizard">
     <!-- Step 1: Description -->
@@ -45,7 +46,7 @@
         @if (extension?.version) {
           <div class="easy-wizard-field">
             <b>{{ 'wizard.version' | translate }}</b>
-            {{ extension.version?.available }}&#64;{{ extension.revision?.available }}
+            {{ extension?.version?.available }}&#64;{{ extension?.revision?.available }}
           </div>
         }
 
@@ -73,6 +74,26 @@
       [selected]="currentStep === 1"
       [disabled]="currentStep !== 1"
     >
+      @if (reasons.length) {
+        <div class="easy-wizard-problems" role="alert">
+          <div>{{ 'wizard.refused' | translate }}</div>
+          <ul>
+            @for (reason of reasons; track $index) {
+              <li>{{ reason }}</li>
+            }
+          </ul>
+        </div>
+      }
+      @if (problems.length) {
+        <ul class="easy-wizard-problems" role="alert">
+          @for (problem of problems; track problem.name; let index = $index) {
+            <li [id]="'easy-wizard-problem-' + index">{{ problem.text }}</li>
+          }
+        </ul>
+      }
+      @if (lostSecrets) {
+        <p class="easy-wizard-lost" role="status">{{ 'wizard.lostSecrets' | translate: { names: lostSecrets } }}</p>
+      }
       <div id="editor_holder"></div>
     </ui5-wizard-step>
   </ui5-wizard>
@@ -91,7 +112,7 @@
         </ui5-button>
       }
       @if (currentStep === totalSteps - 1) {
-        <ui5-button slot="endContent" design="Positive" (click)="install()">
+        <ui5-button slot="endContent" design="Positive" class="easy-wizard-install" [disabled]="isSending" (click)="install()">
           {{ 'common.install' | translate }}
         </ui5-button>
       }

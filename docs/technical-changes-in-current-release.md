@@ -63,6 +63,15 @@ The update of a repository is running until all nodes of the cluster are done. S
 ### Answer to a Failed Repository Update
 If the update of a repository fails, the Easy HAC shows the reason. Before, it said that the repository was updated successfully. `/easyhac/installer/process` answers with the HTTP status `500`, and a synchronous `EasyInstaller.updateRepository` throws an `EasyCoreException` with the reason and the event id. See [Updating a Repository from HAC](updating-the-repository.md#updating-a-repository-from-hac).
 
+### Install Wizard of the Easy HAC
+**Install** in the wizard starts the installation. Before, it closed the wizard and sent nothing. The wizard starts with the stored values, checks the required ones, keeps secrets that you do not enter again, and stays open with the reasons if the installation is refused. The Easy HAC no longer sends the values of secret settings to the browser, also not to administrators. It only names them in `hiddenSettings`. See [Required and stored values](building-blocks/easy-core/easy-installer/easy-installation-wizard.md#required-and-stored-values).
+
+### Questions before an Action in the Easy HAC
+Before an uninstallation, before a reload that also reloads other extensions, and before the way back to an older release, the Easy HAC says what will happen and asks. An uninstallation that is not possible is refused at once, also over the Admin API. Before, an event started and failed. See [Uninstalling an Extension from HAC](uninstalling-an-easy-extension.md#uninstalling-an-extension-from-hac). An extension of a system repository that is not installed can be installed from its details. Users who may only look get no buttons for actions.
+
+### States and Messages of the Easy HAC
+The page says whether it is loading, whether the extensions could not be loaded, whether a repository was never fetched and whether its last update has failed. Before, it showed an empty list in all these cases. An error stays until you close it or until the action works. If the connection is lost, the page says so and tries again with longer pauses.
+
 ### Grid View for Easy Extensions
 The Easy HAC extensions list supports a grid view in addition to the list view.
 

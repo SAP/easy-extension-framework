@@ -503,4 +503,31 @@ class EasyEventServiceTest {
         assertEquals(expected, easyEventService.getCompletionProgress(event));
     }
 
+
+    // =========================================================================
+    // getLatestUpdateEvent
+    // =========================================================================
+
+    @Test
+    @DisplayName("getLatestUpdateEvent returns the last update, not a later event of another type")
+    void getLatestUpdateEvent() {
+        final EasyRepositoryModel repository = mock(EasyRepositoryModel.class);
+        final EasyEventModel first = mock(EasyEventModel.class);
+        doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(first).getType();
+        doReturn(new java.util.Date(1000)).when(first).getStart();
+        final EasyEventModel second = mock(EasyEventModel.class);
+        doReturn(EasyEventTypeEnum.UPDATE_REPOSITORY).when(second).getType();
+        doReturn(new java.util.Date(2000)).when(second).getStart();
+        final EasyEventModel installation = mock(EasyEventModel.class);
+        doReturn(EasyEventTypeEnum.INSTALL_EXTENSION).when(installation).getType();
+        doReturn(List.of(second, installation, first)).when(repository).getEvents();
+
+        assertEquals(second, easyEventService.getLatestUpdateEvent(repository));
+    }
+
+    @Test
+    @DisplayName("getLatestUpdateEvent returns null when the repository was never updated")
+    void getLatestUpdateEventNeverUpdated() {
+        assertNull(easyEventService.getLatestUpdateEvent(mock(EasyRepositoryModel.class)));
+    }
 }

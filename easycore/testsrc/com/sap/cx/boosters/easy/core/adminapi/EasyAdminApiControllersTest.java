@@ -134,7 +134,7 @@ class EasyAdminApiControllersTest {
         when(easyInstaller.reinstallRepository(any(), anyBoolean())).thenReturn("event");
         when(easyInstaller.uninstallRepository(any(), anyBoolean())).thenReturn("event");
         when(easyInstaller.reinstall(any(), any(), anyBoolean())).thenReturn("event");
-        when(easyInstaller.uninstall(any(), any(), anyBoolean())).thenReturn("event");
+        when(easyAdministrationService.uninstallExtension(any(), any())).thenReturn("event");
 
         final EasyEventLogSecrets secrets = new EasyEventLogSecrets();
         ReflectionTestUtils.setField(secrets, "easyRepositoryService", easyRepositoryService);
@@ -234,7 +234,7 @@ class EasyAdminApiControllersTest {
         verify(easyInstaller).uninstallRepository("repo", true);
         verify(easyAdministrationService).installExtension("repo", "shop", Map.of("site", "a"));
         verify(easyInstaller).reinstall("repo", "shop", true);
-        verify(easyInstaller).uninstall("repo", "shop", true);
+        verify(easyAdministrationService).uninstallExtension("repo", "shop");
     }
 
     @ParameterizedTest
@@ -367,7 +367,7 @@ class EasyAdminApiControllersTest {
 
     @Test
     void runningEvent_isAConflict() throws Exception {
-        when(easyInstaller.uninstall("repo", "shop", true)).thenThrow(new ItemLockedForProcessingException("An event is running"));
+        when(easyAdministrationService.uninstallExtension("repo", "shop")).thenThrow(new ItemLockedForProcessingException("An event is running"));
 
         assertError(call("POST", "/easy/repositories/repo/extensions/shop/uninstall", null), 409, "ConflictError", "An event is running");
     }

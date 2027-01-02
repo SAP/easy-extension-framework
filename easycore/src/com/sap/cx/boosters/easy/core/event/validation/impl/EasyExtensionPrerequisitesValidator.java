@@ -18,10 +18,12 @@ import org.slf4j.LoggerFactory;
 
 import jakarta.validation.ValidationException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class EasyExtensionPrerequisitesValidator extends EasyRepositoryCheckoutStatusValidator implements EasyExtensionPrerequisitesChecker {
 
@@ -56,9 +58,24 @@ public class EasyExtensionPrerequisitesValidator extends EasyRepositoryCheckoutS
     }
 
     private void validateDependentsInstallation(final EasyExtensionModel extension) {
-        if (this.easyExtensionGenericDao.find(Map.of(EasyExtensionModel.INSTALLED, Boolean.TRUE)).stream().anyMatch(other -> EasyDependencies.requires(other, extension))) {
-            throw new ValidationException("This extension has dependent installed extensions. Can't uninstall it. Please uninstall dependent extensions before uninstalling it.");
+        final List<String> problems = this.findDependentProblems(extension);
+        if (!problems.isEmpty()) {
+            throw new ValidationException(String.join(" ", problems));
         }
+    }
+
+    @Override
+    public List<EasyExtensionModel> findDirectDependents(final EasyExtensionModel extension) {
+        return this.easyExtensionGenericDao.find(Map.of(EasyExtensionModel.INSTALLED, Boolean.TRUE)).stream()
+                .filter(other -> EasyDependencies.requires(other, extension)).sorted(Comparator.comparing(EasyExtensionModel::getId)).toList();
+    }
+
+    @Override
+    public List<String> findDependentProblems(final EasyExtensionModel extension) {
+        final List<EasyExtensionModel> dependents = this.findDirectDependents(extension);
+        return dependents.isEmpty() ? List.of() : List.of("This extension has dependent installed extensions: "
+                + dependents.stream().map(dependent -> "'" + dependent.getId() + "'").collect(Collectors.joining(", "))
+                + ". Can't uninstall it. Please uninstall dependent extensions before uninstalling it.");
     }
 
     @Override

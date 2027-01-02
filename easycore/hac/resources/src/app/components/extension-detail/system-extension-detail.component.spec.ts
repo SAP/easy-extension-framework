@@ -184,23 +184,35 @@ describe('SystemExtensionDetailComponent', () => {
     expect(closeSpy).toHaveBeenCalled();
   });
 
-  it('emits RELOAD_EXTENSION (reinstall) and does NOT close', () => {
+  it('asks before RELOAD_EXTENSION, without closing or starting it', () => {
+    const questions: any[] = [];
+    const listener = (e: Event) => questions.push((e as CustomEvent).detail);
+    document.addEventListener('easy-extension-question-open', listener);
     const emitted: CustomEvent[] = [];
     component.action.subscribe(e => emitted.push(e));
     const closeSpy = vi.fn();
     component.close.subscribe(closeSpy);
+    component.repoCode = 'my-repo';
     component.handleReinstallClick();
-    expect(emitted[0].detail.eventType).toBe(InstallerEventType.RELOAD_EXTENSION);
+    document.removeEventListener('easy-extension-question-open', listener);
+    expect(questions).toEqual([expect.objectContaining({ repoCode: 'my-repo', eventType: InstallerEventType.RELOAD_EXTENSION })]);
+    expect(emitted).toEqual([]);
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
-  it('emits UNINSTALL_EXTENSION action and does NOT close', () => {
+  it('asks before UNINSTALL_EXTENSION, without closing or starting it', () => {
+    const questions: any[] = [];
+    const listener = (e: Event) => questions.push((e as CustomEvent).detail);
+    document.addEventListener('easy-extension-question-open', listener);
     const emitted: CustomEvent[] = [];
     component.action.subscribe(e => emitted.push(e));
     const closeSpy = vi.fn();
     component.close.subscribe(closeSpy);
+    component.repoCode = 'my-repo';
     component.handleUninstallClick();
-    expect(emitted[0].detail.eventType).toBe(InstallerEventType.UNINSTALL_EXTENSION);
+    document.removeEventListener('easy-extension-question-open', listener);
+    expect(questions).toEqual([expect.objectContaining({ repoCode: 'my-repo', eventType: InstallerEventType.UNINSTALL_EXTENSION })]);
+    expect(emitted).toEqual([]);
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
@@ -213,5 +225,47 @@ describe('SystemExtensionDetailComponent', () => {
     component.handleEventDetailsClick();
     expect(dispatchSpy).toHaveBeenCalledWith(expect.objectContaining({ type: 'open-easy-event-details' }));
     expect(closeSpy).not.toHaveBeenCalled();
+  });
+
+  describe('installation of an extension that is not installed', () => {
+    const emitted: CustomEvent[] = [];
+
+    beforeEach(() => {
+      emitted.length = 0;
+      component.action.subscribe(e => emitted.push(e));
+      component.releases = ['v3.0.0', 'v2.0.0'];
+      setExt({ id: 'sys-ext', installed: false, configurationSchema: null, revision: { installed: null, available: 'v2.0.0' } } as any);
+    });
+
+    it('installs it when the repository already has the selected release', () => {
+      component.selectedRelease = 'v2.0.0';
+      component.handleInstallClick();
+      expect(emitted[0].detail.eventType).toBe(InstallerEventType.INSTALL_EXTENSION);
+    });
+
+    it('updates the repository to another release', () => {
+      component.selectedRelease = 'v3.0.0';
+      component.handleInstallClick();
+      expect(emitted[0].detail).toEqual(expect.objectContaining({ eventType: InstallerEventType.UPDATE_REPOSITORY, release: 'v3.0.0' }));
+    });
+  });
+
+  it('asks before it goes back to an older release', () => {
+    const questions: any[] = [];
+    const listener = (e: Event) => questions.push((e as CustomEvent).detail);
+    document.addEventListener('easy-extension-question-open', listener);
+    const emitted: CustomEvent[] = [];
+    component.action.subscribe(e => emitted.push(e));
+    component.releases = ['v3.0.0', 'v2.0.0', 'v1.0.0'];
+    setExt({ id: 'sys-ext', installed: true, revision: { installed: 'v2.0.0', available: 'v2.0.0' } } as any);
+    component.selectedRelease = 'v1.0.0';
+    component.handleUpdateToReleaseClick();
+    document.removeEventListener('easy-extension-question-open', listener);
+
+    expect(questions[0].release).toBe('v1.0.0');
+    expect(emitted).toEqual([]);
+
+    questions[0].confirmed();
+    expect(emitted[0].detail.release).toBe('v1.0.0');
   });
 });

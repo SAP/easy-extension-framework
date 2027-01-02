@@ -58,3 +58,7 @@ site
 out
 overrides
 .claude
+
+# Results of the page tests
+easycore/hac/resources/test-results/
+easycore/hac/resources/playwright-report/

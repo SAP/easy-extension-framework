@@ -126,7 +126,7 @@ The management of extension deployments is done from the SAP Commerce Cloud Admi
 
 ### List View
 
-Click the **Install** button on the extension row. If the extension defines a configuration schema, clicking Install opens the install wizard where you can supply the required configuration before confirming.
+Click the **Install** button on the extension row. If the extension defines a configuration schema, clicking Install opens the install wizard where you can supply the required configuration before confirming. See [Easy Installation Wizard](building-blocks/easy-core/easy-installer/easy-installation-wizard.md#required-and-stored-values).
 
 <figure markdown="1" style="text-align:center">
 

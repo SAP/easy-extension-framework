@@ -16,9 +16,11 @@
 export const AppEvent = {
   /** Fired by ExtensionRowComponent to open the install wizard dialog. */
   INSTALL_WIZARD_OPEN: 'easy-installwizard-open',
+  /** Opens the question before an extension is reloaded, uninstalled or set back to an older release. */
+  EXTENSION_QUESTION_OPEN: 'easy-extension-question-open',
   /** Fired by ExtensionRowComponent to open the event-details dialog. */
   EVENT_DETAILS_OPEN: 'open-easy-event-details',
-  /** Fired by EasyInstallWizardComponent after the user confirms installation. */
+  /** Fired when a dialog has started an action for an extension, so that its repository reads the state again. */
   EXTENSION_REFRESH: 'easy-refresh-extension',
 } as const;
 

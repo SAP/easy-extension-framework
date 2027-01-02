@@ -158,6 +158,16 @@ public interface EasyInstaller {
     void checkInstallation(String repositoryCode, String extensionId);
 
     /**
+     * Checks if an extension can be uninstalled, as its uninstallation does. So the caller of an asynchronous uninstallation can know
+     * before its start that it would be refused. This changes nothing.
+     *
+     * @param repositoryCode the repository code
+     * @param extensionId    the extension id
+     * @throws jakarta.validation.ValidationException if the extension is locked, or if installed extensions require it. The message names them
+     */
+    void checkUninstallation(String repositoryCode, String extensionId);
+
+    /**
      * Reloads all installed extensions of a repository, each one after the extensions that it requires.
      *
      * @param repositoryCode the repository code

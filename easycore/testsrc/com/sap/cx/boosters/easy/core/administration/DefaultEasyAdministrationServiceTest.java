@@ -4,7 +4,14 @@
 package com.sap.cx.boosters.easy.core.administration;
 
 import com.sap.cx.boosters.easy.core.administration.impl.DefaultEasyAdministrationService;
+import com.sap.cx.boosters.easy.core.data.EasyExtension;
+import com.sap.cx.boosters.easy.core.data.EasyExtensionOperationPlanData;
 import com.sap.cx.boosters.easy.core.data.EasyRepositoryOperationPlanData;
+import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisitesChecker;
+import com.sap.cx.boosters.easy.core.exception.EasyProblemsException;
+import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
+import com.sap.cx.boosters.easy.core.helper.EasyCoreHelper;
+import de.hybris.platform.servicelayer.cluster.ClusterService;
 import com.sap.cx.boosters.easy.core.enums.EasyEventTypeEnum;
 import com.sap.cx.boosters.easy.core.enums.ExtensionVersionType;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
@@ -18,7 +25,10 @@ import de.hybris.bootstrap.annotations.UnitTest;
 import jakarta.validation.ValidationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,6 +52,9 @@ class DefaultEasyAdministrationServiceTest {
     private final EasyRepositoryService easyRepositoryService = mock(EasyRepositoryService.class);
     private final EasyRepositoryOperationPlanner planner = mock(EasyRepositoryOperationPlanner.class);
     private final EasyInstaller easyInstaller = mock(EasyInstaller.class);
+    private final EasyExtensionService easyExtensionService = mock(EasyExtensionService.class);
+    private final EasyExtensionPrerequisitesChecker prerequisitesChecker = mock(EasyExtensionPrerequisitesChecker.class);
+    private final EasyCoreHelper easyCoreHelper = mock(EasyCoreHelper.class);
     private final DefaultEasyAdministrationService service = new DefaultEasyAdministrationService();
 
     @BeforeEach
@@ -49,6 +62,11 @@ class DefaultEasyAdministrationServiceTest {
         service.setEasyRepositoryService(easyRepositoryService);
         service.setEasyRepositoryOperationPlanner(planner);
         service.setEasyInstaller(easyInstaller);
+        service.setEasyExtensionService(easyExtensionService);
+        service.setEasyExtensionPrerequisitesChecker(prerequisitesChecker);
+        service.setEasyCoreHelper(easyCoreHelper);
+        service.setClusterService(mock(ClusterService.class));
+        service.setImpexUninstallDirectory("impex/uninstall");
     }
 
     @Test
@@ -88,6 +106,76 @@ class DefaultEasyAdministrationServiceTest {
         assertThrows(ValidationException.class, () -> service.installExtension("repo", "a", Map.of()));
 
         verify(easyInstaller, never()).install(any(), any(), any(), anyBoolean());
+    }
+
+    @Test
+    void installExtension_keepsTheSecretSettingsThatThePageDoesNotHave() throws Exception {
+        final EasyExtension extension = new EasyExtension();
+        extension.setConfiguration(Map.of("size", 1, "apiKey", "stored"));
+        when(easyExtensionService.getExtensionByRepositoryCodeAndExtensionId("repo", "a")).thenReturn(extension);
+
+        service.installExtension("repo", "a", Map.of("size", 2), Set.of("apiKey"));
+        service.installExtension("repo", "a", Map.of("size", 3), Set.of());
+
+        verify(easyInstaller).install("repo", "a", Map.of("size", 2, "apiKey", "stored"), true);
+        verify(easyInstaller).install("repo", "a", Map.of("size", 3), true);
+    }
+
+    @Test
+    void uninstallExtension_requiredByAnother_startsNothing() throws Exception {
+        when(easyInstaller.uninstall("repo", "a", true)).thenReturn("event");
+        assertEquals("event", service.uninstallExtension("repo", "a"));
+
+        doThrow(new ValidationException("'b' requires it")).when(easyInstaller).checkUninstallation("repo", "required");
+
+        assertThrows(ValidationException.class, () -> service.uninstallExtension("repo", "required"));
+        verify(easyInstaller, never()).uninstall("repo", "required", true);
+    }
+
+    @Test
+    void getExtensionPlan_uninstall_namesDependentsScriptsAndNodes(@TempDir final Path directory) throws Exception {
+        final EasyExtensionModel extension = extension("a", true);
+        final EasyExtensionModel dependent = extension("b", true);
+        when(extension.getGroovyMainPath()).thenReturn("src/main/groovy");
+        final Path scripts = Files.createDirectories(directory.resolve("src/main/resources/impex/uninstall/more"));
+        Files.writeString(scripts.resolve("02.impex"), "");
+        Files.writeString(scripts.getParent().resolve("01.impex"), "");
+        Files.writeString(scripts.getParent().resolve("readme.txt"), "");
+        when(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("repo", "a")).thenReturn(extension);
+        when(easyCoreHelper.getInstallationDirectory(extension)).thenReturn(directory.toString());
+        when(prerequisitesChecker.findDirectDependents(extension)).thenReturn(List.of(dependent));
+        doThrow(new EasyProblemsException(List.of("locked", "'b' requires it"))).when(easyInstaller).checkUninstallation("repo", "a");
+
+        final EasyExtensionOperationPlanData plan = service.getExtensionPlan("repo", "a", EasyEventTypeEnum.UNINSTALL_EXTENSION);
+
+        assertEquals(List.of("b"), plan.getDependents().stream().map(other -> other.getId()).toList());
+        assertEquals(List.of("locked", "'b' requires it"), plan.getProblems());
+        assertEquals(List.of("01.impex", "more/02.impex"), plan.getUninstallScripts());
+        assertEquals(1, plan.getNodes());
+        assertNull(plan.getMasterNodeGroup());
+    }
+
+    @Test
+    void getExtensionPlan_uninstall_withoutTheFilesOnThisNode_doesNotSayThatThereAreNoScripts() {
+        final EasyExtensionModel extension = extension("a", true);
+        when(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("repo", "a")).thenReturn(extension);
+        when(easyCoreHelper.getInstallationDirectory(extension)).thenReturn("/does/not/exist");
+
+        assertNull(service.getExtensionPlan("repo", "a", EasyEventTypeEnum.UNINSTALL_EXTENSION).getUninstallScripts());
+    }
+
+    @Test
+    void getExtensionPlan_reload_namesAllThatAreReloadedToo() {
+        final EasyExtensionModel extension = extension("a", true);
+        final List<EasyExtensionModel> dependents = List.of(extension("b", true), extension("c", true));
+        when(easyExtensionService.getExtensionForRepositoryCodeAndExtensionId("repo", "a")).thenReturn(extension);
+        when(easyExtensionService.getInstalledDependents(extension)).thenReturn(dependents);
+
+        final EasyExtensionOperationPlanData plan = service.getExtensionPlan("repo", "a", EasyEventTypeEnum.REINSTALL_EXTENSION);
+
+        assertEquals(List.of("b", "c"), plan.getDependents().stream().map(other -> other.getId()).toList());
+        assertEquals(List.of(), plan.getProblems());
+        assertThrows(IllegalArgumentException.class, () -> service.getExtensionPlan("repo", "a", EasyEventTypeEnum.INSTALL_EXTENSION));
     }
 
     private static EasyExtensionModel extension(final String id, final boolean installed) {

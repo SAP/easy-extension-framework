@@ -13,13 +13,14 @@ import {
   ViewEncapsulation,
   CUSTOM_ELEMENTS_SCHEMA,
 } from '@angular/core';
+import { MessagesComponent } from '../messages/messages.component';
 import { TranslatePipe } from '../../i18n';
 import { AbstractExtensionDetailComponent } from './abstract-extension-detail.component';
 
 @Component({
   selector: 'app-core-extension-detail',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [MessagesComponent, TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './core-extension-detail.component.html',

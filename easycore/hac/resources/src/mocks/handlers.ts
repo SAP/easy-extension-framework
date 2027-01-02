@@ -68,6 +68,12 @@ export const handlers = [
     });
   }),
 
+  // Plan of a reload or an uninstallation of one extension
+  http.get(`${BASE_URL}/easyhac/extensions/:extensionId/repository/:repoCode/plan`, async () => {
+    await delay(NETWORK_DELAY);
+    return HttpResponse.json({ dependents: [], problems: [], nodes: 2, masterNodeGroup: 'backoffice', uninstallScripts: [] });
+  }),
+
   // Get an event by its id
   http.get(`${BASE_URL}/easyhac/event/:eventId`, async ({ params }) => {
     await delay(NETWORK_DELAY);

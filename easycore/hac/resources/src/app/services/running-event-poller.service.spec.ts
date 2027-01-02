@@ -13,6 +13,7 @@ import { TestBed } from '@angular/core/testing';
 import { RunningEventPollerService } from './running-event-poller.service';
 import { EasyExtensionService } from './extension';
 import { ExtensionStoreService } from '../stores';
+import { messages$ } from '../utils/notification.util';
 import { createMockExtension } from '../../test-utils';
 
 describe('RunningEventPollerService', () => {
@@ -65,15 +66,15 @@ describe('RunningEventPollerService', () => {
   });
 
   it('does not start a second interval for the same extension', () => {
-    const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
     service.startPolling('ext-1', 'repo-1');
     service.startPolling('ext-1', 'repo-1');
-    expect(setIntervalSpy).toHaveBeenCalledTimes(1);
+    expect(setTimeoutSpy).toHaveBeenCalledTimes(1);
   });
 
   it('stops old interval and starts new one when different extension is polled', () => {
     service.startPolling('ext-1', 'repo-1');
-    const clearSpy = vi.spyOn(globalThis, 'clearInterval');
+    const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
     service.startPolling('ext-2', 'repo-1');
     expect(clearSpy).toHaveBeenCalled();
     expect(service.pollingForId).toBe('ext-2');
@@ -104,5 +105,32 @@ describe('RunningEventPollerService', () => {
     await Promise.resolve();
 
     expect(service.isPolling).toBe(false);
+  });
+
+  it('waits longer after each error, and asks often again when the server answers', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const calls = () => mockExtService.getExtensionsForRepository.mock.calls.length;
+    const running = createMockExtension({ id: 'ext-1', code: 'ext-1', lastEventStatus: 'RUNNING' });
+    mockExtService.getExtensionsForRepository.mockRejectedValue(new TypeError('Failed to fetch'));
+    let shown: string[] = [];
+    const subscription = messages$.subscribe(messages => (shown = messages.flatMap(({ lines }) => lines)));
+
+    service.startPolling('ext-1', 'repo-1');
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(calls()).toBe(1);
+    expect(shown).toEqual(['The connection was lost. The work goes on in the shop.']);
+    await vi.advanceTimersByTimeAsync(5_999);
+    expect(calls()).toBe(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(calls()).toBe(2);
+    await vi.advanceTimersByTimeAsync(12_000 + 24_000 + 30_000);
+    expect(calls()).toBe(5);
+
+    mockExtService.getExtensionsForRepository.mockResolvedValue([running]);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(shown).toEqual([]);
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(calls()).toBe(7);
+    subscription.unsubscribe();
   });
 });

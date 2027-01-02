@@ -20,13 +20,13 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
 } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, DatePipe } from '@angular/common';
 import { Observable, BehaviorSubject, combineLatest, Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ExtensionStoreService } from '../../stores';
 import { Extension } from '../../models';
 import { EasyEventService, EasyExtensionService, EasyInstallerService, ExtensionActionService, InstallerEventType, RunningEventPollerService } from '../../services';
-import { getCSRFHeaders, getContextPath, handleApiError, notifyResponse, createLogger } from '../../utils';
+import { CONNECTION_MESSAGE, clearMessages, createLogger, getCSRFHeaders, getContextPath, getErrorMessage, handleApiError, isConnectionError, notifyConnectionLost, notifyResponse } from '../../utils';
 import { AppEvent } from '../../constants';
 import { ExtensionListComponent } from '../extension-list/extension-list.component';
 import { ExtensionGridComponent } from '../extension-grid/extension-grid.component';
@@ -35,6 +35,7 @@ import { VALUE_STATE_BY_STATUS } from '../../ui';
 import { TranslatePipe } from '../../i18n';
 
 const OPERATION_POLL_INTERVAL_MS = 3_000;
+const MAX_POLL_INTERVAL_MS = 30_000;
 const UPDATE_POLL_INTERVAL_MS = 1_000;
 
 /**
@@ -43,7 +44,7 @@ const UPDATE_POLL_INTERVAL_MS = 1_000;
 @Component({
   selector: 'app-repository',
   standalone: true,
-  imports: [ExtensionListComponent, ExtensionGridComponent, RepositoryOperationDialogComponent, AsyncPipe, TranslatePipe],
+  imports: [ExtensionListComponent, ExtensionGridComponent, RepositoryOperationDialogComponent, AsyncPipe, DatePipe, TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './repository.component.html',
@@ -56,6 +57,13 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   @Input() repoSystem = false;
   @Input() repoBulkOperations = false;
   @Input() repoRunningEventId = '';
+  @Input() repoName = '';
+  /** The user may look, but not change anything */
+  @Input() repoReadOnly = false;
+  /** Empty if the repository was never updated from its source */
+  @Input() repoLastUpdateStatus = '';
+  @Input() repoLastUpdateEventId = '';
+  @Input() repoLastUpdateTime: string | number | null = null;
 
   @Output() readonly update = new EventEmitter<void>();
   busy = false;
@@ -68,6 +76,11 @@ export class RepositoryComponent implements OnInit, OnDestroy {
 
   /** False until the repository is updated for the first time */
   extensionsKnown = false;
+  loading = false;
+  /** Why the extensions could not be read the last time */
+  loadError = '';
+  loadedAt: Date | null = null;
+  filterText = '';
   /** The actions for all extensions that would do something */
   availableOperations: Record<string, boolean> = {};
 
@@ -88,6 +101,7 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
   private logger = createLogger('Repository');
   private readonly subscriptions = new Subscription();
+  private operationFailures = 0;
   private operationTimer: ReturnType<typeof setTimeout> | undefined;
   private destroyed = false;
   private readonly refreshHandler = this.handleRefreshExtension.bind(this);
@@ -137,12 +151,17 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   }
 
   filterValueChanged(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.filterSubject.next(input.value.toLowerCase());
+    this.setFilter((event.target as HTMLInputElement).value);
+  }
+
+  setFilter(text: string): void {
+    this.filterText = text;
+    this.filterSubject.next(text.toLowerCase());
   }
 
   async getExtensions(): Promise<void> {
     this.logger.debug(`Retrieving all extensions from repository '${this.repoCode}' ...`);
+    this.loading = true;
     try {
       const exts = await this.easyExtensionService.getExtensionsForRepository(
         this.repoCode,
@@ -150,10 +169,15 @@ export class RepositoryComponent implements OnInit, OnDestroy {
         getCSRFHeaders()
       );
       this.extensionStore.setExtensions(exts, this.repoCode);
+      this.loadedAt = new Date();
+      this.loadError = '';
       this.logger.debug(`Retrieved extensions from repository '${this.repoCode}'.`);
     } catch (error: any) {
-      handleApiError(error, `RepoExt ${this.repoCode}`, 'Failed to retrieve extensions');
+      // The list that is shown stays, and says from when it is
+      this.logger.error('Failed to retrieve extensions', error);
+      this.loadError = getErrorMessage(error, 'Failed to retrieve extensions');
     } finally {
+      this.loading = false;
       this.cdr.detectChanges();
     }
   }
@@ -163,9 +187,10 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
 
     const { extensionId, eventType, configuration, release } = event.detail;
+    const messageKey = `${this.repoCode}:${extensionId}`;
     try {
       const response: any = await this.processInstallerEvent(eventType, extensionId, configuration, release);
-      notifyResponse(response);
+      notifyResponse(response, messageKey);
 
       if (response.eventId) {
         this.logger.debug(`Event started: ${response.eventId}`);
@@ -173,7 +198,7 @@ export class RepositoryComponent implements OnInit, OnDestroy {
       }
       this.logger.debug(`Perform action triggered for event type: ${eventType}`);
     } catch (error: any) {
-      handleApiError(error, `RepoExt ${this.repoCode}`, 'Failed to perform action');
+      handleApiError(error, `RepoExt ${this.repoCode}`, 'Failed to perform action', messageKey);
     } finally {
       // Stop any running poller before fetching fresh state — prevents race between
       // poller ticks and the authoritative setExtensions() call below
@@ -191,17 +216,17 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
     try {
       const response: any = await this.easyInstallerService.processRepository(eventType, this.repoCode, getContextPath(), getCSRFHeaders(), excludedExtensions);
-      notifyResponse(response);
+      notifyResponse(response, this.repoCode);
       await this.followOperation(response.eventId);
     } catch (error: any) {
       this.operationRunning = false;
-      handleApiError(error, `RepoExt ${this.repoCode}`, 'Failed to perform action');
+      handleApiError(error, `RepoExt ${this.repoCode}`, 'Failed to perform action', this.repoCode);
       this.cdr.detectChanges();
     }
   }
 
-  openOperationDetails(): void {
-    document.dispatchEvent(new CustomEvent(AppEvent.EVENT_DETAILS_OPEN, { detail: { eventId: this.operationEvent.eventId } }));
+  openEventDetails(eventId: string): void {
+    document.dispatchEvent(new CustomEvent(AppEvent.EVENT_DETAILS_OPEN, { detail: { eventId } }));
   }
 
   /** Shows the state of the event and of the extensions until the event has ended. */
@@ -211,7 +236,11 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     try {
       this.operationEvent = await this.easyEventService.getEvent(eventId, getContextPath(), getCSRFHeaders());
       running = this.operationEvent.status === 'RUNNING';
+      this.operationFailures = 0;
+      clearMessages(CONNECTION_MESSAGE);
     } catch (error: any) {
+      this.operationFailures++;
+      if (isConnectionError(error)) notifyConnectionLost();
       // The server can be busy, the next try shows the state
       this.logger.debug(`Failed to read event '${eventId}'`, error);
     }
@@ -219,7 +248,7 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     await this.getExtensions();
     if (this.destroyed) return;
     if (running) {
-      this.operationTimer = setTimeout(() => this.followOperation(eventId), OPERATION_POLL_INTERVAL_MS);
+      this.operationTimer = setTimeout(() => this.followOperation(eventId), Math.min(MAX_POLL_INTERVAL_MS, OPERATION_POLL_INTERVAL_MS * 2 ** Math.max(0, this.operationFailures - 1)));
     } else {
       this.operationRunning = false;
       this.cdr.detectChanges();
@@ -305,12 +334,12 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     };
   }
 
-  private handleRefreshExtension(e: Event): void {
-    const customEvent = e as CustomEvent;
-    this.logger.debug(`${AppEvent.EXTENSION_REFRESH} received`, {
-      bubbles: customEvent.bubbles,
-      config: customEvent.detail?.config,
-    });
+  /** A dialog has started an action for an extension. Each repository hears of it, and only its own reads the state again. */
+  private async handleRefreshExtension(event: Event): Promise<void> {
+    if ((event as CustomEvent).detail?.repoCode !== this.repoCode) return;
+    // An older answer of the poller must not take the place of this one
+    this.poller.stopPolling();
+    await this.getExtensions();
   }
 
   private filterExtensions(extension: Extension, filter: string): boolean {
