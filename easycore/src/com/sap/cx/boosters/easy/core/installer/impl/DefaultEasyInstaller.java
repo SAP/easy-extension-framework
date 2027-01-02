@@ -13,16 +13,15 @@ import com.sap.cx.boosters.easy.core.event.validation.EasyExtensionPrerequisites
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
 import com.sap.cx.boosters.easy.core.exception.EasySystemException;
 import com.sap.cx.boosters.easy.core.extension.EasyExtensionService;
-import com.sap.cx.boosters.easy.core.git.GitAddress;
 import com.sap.cx.boosters.easy.core.installer.EasyInstaller;
 import com.sap.cx.boosters.easy.core.model.EasyEventModel;
 import com.sap.cx.boosters.easy.core.model.EasyExtensionModel;
-import com.sap.cx.boosters.easy.core.model.EasyGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasyRepositoryModel;
 import com.sap.cx.boosters.easy.core.model.EasySystemGitRepositoryModel;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlan;
 import com.sap.cx.boosters.easy.core.repository.operation.EasyRepositoryOperationPlanner;
 import com.sap.cx.boosters.easy.core.repository.service.EasyRepositoryService;
+import com.sap.cx.boosters.easy.core.security.EasySecrets;
 import de.hybris.platform.core.Initialization;
 import de.hybris.platform.servicelayer.cluster.ClusterService;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
@@ -39,7 +38,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
  * The default implementation class for {@link EasyInstaller} to perform the following operations:
@@ -57,8 +55,6 @@ public class DefaultEasyInstaller implements EasyInstaller {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultEasyInstaller.class);
 
     private static final int MAX_REASON_LENGTH = 300;
-
-    private static final String HIDDEN = "***";
 
     /**
      * The instance of {@link EasyExtensionService}
@@ -279,24 +275,11 @@ public class DefaultEasyInstaller implements EasyInstaller {
      * The first line of the error, without the login and the secret of the repository: Git names the address in its errors.
      */
     private static String getReason(final EasySystemException exception, final EasyRepositoryModel repository, final String eventId) {
-        String reason = StringUtils.trimToEmpty(exception.getMessage()).lines().findFirst().orElse("");
+        final String reason = StringUtils.trimToEmpty(exception.getMessage()).lines().findFirst().orElse("");
         if (reason.isEmpty()) {
             return String.format("The repository could not be updated. See the log of event '%s'.", eventId);
         }
-        reason = GitAddress.withoutLogin(reason);
-        if (repository instanceof EasyGitRepositoryModel gitRepository) {
-            final String secret = StringUtils.trimToEmpty(gitRepository.getSecret());
-            reason = StringUtils.replace(reason, secret, HIDDEN);
-            reason = hideLogin(reason, StringUtils.trimToEmpty(gitRepository.getLogin()));
-        }
-        return StringUtils.abbreviate(reason, MAX_REASON_LENGTH);
-    }
-
-    /**
-     * Only whole words, because a login such as "git" is also a part of other words.
-     */
-    private static String hideLogin(final String text, final String login) {
-        return login.isEmpty() ? text : text.replaceAll("(?<!\\w)" + Pattern.quote(login) + "(?!\\w)", HIDDEN);
+        return StringUtils.abbreviate(EasySecrets.hide(reason, repository), MAX_REASON_LENGTH);
     }
 
     private String processRepository(final EasyRepositoryModel repository, final EasyEventTypeEnum type, final Set<String> excludedExtensions, final boolean async) throws EasyCoreException {

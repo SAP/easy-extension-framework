@@ -29,6 +29,8 @@ class GitAddressTest {
             "https://name:word@example.com/shop.git, https://example.com/shop.git",
             "https://name@example.com/shop.git: 500 Server Error, https://example.com/shop.git: 500 Server Error",
             "https://example.com/shop.git?key=word, https://example.com/shop.git",
+            "https://word@example.com/shop.git?key=word is wrong, https://example.com/shop.git is wrong",
+            "Is this right? Yes, Is this right? Yes",
             "git@example.com:shop.git, git@example.com:shop.git"
     })
     void withoutLogin_keepsTheRestOfTheText(final String text, final String expected) {

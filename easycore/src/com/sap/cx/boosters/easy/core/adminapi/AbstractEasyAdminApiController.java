@@ -7,8 +7,8 @@ import com.sap.cx.boosters.easy.core.adminapi.data.ErrorListData;
 import com.sap.cx.boosters.easy.core.adminapi.data.StartedEventData;
 import com.sap.cx.boosters.easy.core.adminapi.data.StrictRequest;
 import com.sap.cx.boosters.easy.core.exception.EasyCoreException;
+import com.sap.cx.boosters.easy.core.git.GitAddress;
 import com.sap.cx.boosters.easy.core.security.EasyConsoleRoles;
-import com.sap.cx.boosters.easy.core.security.EasySecrets;
 import de.hybris.platform.core.locking.ItemLockedForProcessingException;
 import de.hybris.platform.servicelayer.config.ConfigurationService;
 import de.hybris.platform.servicelayer.exceptions.ModelSavingException;
@@ -188,7 +188,7 @@ public abstract class AbstractEasyAdminApiController {
     }
 
     private static ResponseEntity<ErrorListData> refuse(final HttpStatus status, final String type, final String message) {
-        final String visibleMessage = EasySecrets.hideInUrls(message);
+        final String visibleMessage = GitAddress.withoutLogin(message);
         LOG.warn("A request to the Admin API was refused with the status {}: {}", status.value(), visibleMessage);
         return answer(status, type, visibleMessage);
     }
