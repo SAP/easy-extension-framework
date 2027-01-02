@@ -27,13 +27,11 @@
 
   <!-- Paged rows -->
   <div class="ext-list-body">
-    @for (ext of pagedExtensions; track ext.id) {
+    @for (ext of pagedExtensions; track ext.repoCode + '/' + ext.id) {
       <app-extension-row
         [extension]="ext"
-        [repoCode]="repoCode"
-        [repoSystem]="repoSystem"
-        [busy]="busy"
-        (action)="handleAction($event)"
+        [repoCode]="ext.repoCode || repoCode"
+        [repoName]="repoNames[ext.repoCode || repoCode] || ''"
       ></app-extension-row>
     }
   </div>

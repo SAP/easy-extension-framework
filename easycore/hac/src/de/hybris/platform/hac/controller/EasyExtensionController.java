@@ -14,8 +14,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
+
 
 import jakarta.annotation.Resource;
+import java.util.Map;
 
 /**
  * The controller implementation responsible for:
@@ -42,6 +45,17 @@ public class EasyExtensionController {
     @Resource
     private EasyAdministrationService easyAdministrationService;
 
+
+    /**
+     * Shows the page with the extensions of all repositories in the SAP Commerce Administration Console (HAC). The query
+     * of its address is only read by the page.
+     *
+     * @return the view
+     */
+    @GetMapping(value = "/")
+    public ModelAndView renderExtensions() {
+        return new ModelAndView("easy", Map.of("page", "extensions", "pageTitle", "Extensions"));
+    }
 
     /**
      * retrieves the easy extensions details.

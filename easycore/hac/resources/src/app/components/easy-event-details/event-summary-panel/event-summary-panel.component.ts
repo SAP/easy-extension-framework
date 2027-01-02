@@ -43,21 +43,14 @@ export class EventSummaryPanelComponent {
   }
 
   formatEventType(type: string): string {
-    const key = `eventType.${type}`;
-    const translated = this.translationService.translate(key);
-    return translated === key ? type : translated;
+    return this.translationService.translate(`eventType.${type}`);
   }
 
   formatDate(iso: string | null | undefined): string {
-    if (!iso) return '—';
-    try {
-      return new Intl.DateTimeFormat(undefined, {
-        day: '2-digit', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', second: '2-digit',
-        hour12: false, timeZoneName: 'short',
-      }).format(new Date(iso));
-    } catch {
-      return iso;
-    }
+    return this.translationService.formatTime(iso, {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
+      hour12: false, timeZoneName: 'short',
+    }) || '—';
   }
 }

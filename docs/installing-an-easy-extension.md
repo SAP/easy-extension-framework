@@ -122,7 +122,7 @@ Before installation begins, the framework validates the following:
 
 To install all extensions of a repository at once, see [Actions for All Extensions of a Repository](actions-for-all-extensions-of-a-repository.md).
 
-The management of extension deployments is done from the SAP Commerce Cloud Administration Console (HAC) under **Easy > Extensions**. Before installing an extension you must first update the repository to fetch the latest revision.
+The management of extension deployments is done from the SAP Commerce Cloud Administration Console (HAC) under **Easy > Extensions**, which lists the extensions of all repositories. To send somebody a link to an extension, open it and copy the address of the page. Before installing an extension you must first update the repository to fetch the latest revision.
 
 ### List View
 

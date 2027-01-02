@@ -53,21 +53,22 @@ export const repository = (extensions: any[], more: Record<string, unknown> = {}
 
 export const plan = (more: Record<string, unknown> = {}) => ({ dependents: [], problems: [], nodes: 1, masterNodeGroup: null, uninstallScripts: [], ...more });
 
-/** Opens the built page with an invented shop behind it */
-export async function openPage(page: Page, repositories: any[], answers: Shop['answers'] = {}): Promise<Shop> {
+/** Opens the built page with an invented shop behind it. The address is what follows /easyhac/ */
+export async function openPage(page: Page, repositories: any[], answers: Shop['answers'] = {}, address = 'repositories/'): Promise<Shop> {
   const shop: Shop = { repositories, sent: [], answers };
   await page.route(`${ORIGIN}/**`, (route) => answer(route, shop));
-  await page.goto(`${ORIGIN}/easyhac/repositories/`);
+  await page.goto(`${ORIGIN}/easyhac/${address}`);
   return shop;
 }
 
 async function answer(route: Route, shop: Shop): Promise<void> {
   const request = route.request();
   const path = new URL(request.url()).pathname;
-  if (path === '/easyhac/repositories/') {
+  const name = path.match(/^\/easyhac\/(extensions|repositories)\/$/)?.[1];
+  if (name) {
     return route.fulfill({
       contentType: 'text/html',
-      body: '<!DOCTYPE html><html lang="en"><head><title>Easy</title><link rel="stylesheet" href="/static/styles.css"><link id="contextPathHolder" data-contextPath=""><script type="module" src="/static/main.js"></script></head><body><easy-hac></easy-hac></body></html>',
+      body: `<!DOCTYPE html><html lang="en"><head><title>console | Easy</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/static/styles.css"><link id="contextPathHolder" data-contextPath=""><script type="module" src="/static/main.js"></script></head><body><easy-hac page="${name}"></easy-hac></body></html>`,
     });
   }
   if (path.startsWith('/static/')) {

@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Extension } from '../../models';
-import { AccessService, EasyEventService, ExtensionActionService, ExtensionDisplayService, RunningEventPollerService } from '../../services';
+import { AccessService, EasyEventService, ExtensionActionService, ExtensionDisplayService, RunningEventPollerService, ScreenService } from '../../services';
 import { ExtensionStoreService } from '../../stores';
 import { TranslationService } from '../../i18n/translation.service';
 import { DESIGN_BY_STATUS } from '../../ui';
@@ -44,6 +44,7 @@ export abstract class AbstractExtensionDetailComponent implements OnChanges, OnD
   readonly designByStatus = DESIGN_BY_STATUS;
 
   protected readonly access = inject(AccessService);
+  protected readonly screen = inject(ScreenService);
   protected readonly display = inject(ExtensionDisplayService);
   protected readonly actions = inject(ExtensionActionService);
   protected readonly extensionStore = inject(ExtensionStoreService);
@@ -157,7 +158,7 @@ export abstract class AbstractExtensionDetailComponent implements OnChanges, OnD
 
   private subscribeToPoller(): void {
     this.pollerSub = this.poller.extension$.subscribe(ext => {
-      if (ext.id === this.extension.id) {
+      if (ext.id === this.extension.id && ext.repoCode === this.repoCode) {
         this.liveExtension = { ...ext };
         this.cdr.markForCheck();
       }

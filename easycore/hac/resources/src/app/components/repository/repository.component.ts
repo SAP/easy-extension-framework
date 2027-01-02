@@ -20,23 +20,23 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
 } from '@angular/core';
-import { AsyncPipe, DatePipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Observable, BehaviorSubject, combineLatest, Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ExtensionStoreService } from '../../stores';
 import { Extension } from '../../models';
-import { EasyEventService, EasyExtensionService, EasyInstallerService, ExtensionActionService, InstallerEventType, RunningEventPollerService } from '../../services';
-import { CONNECTION_MESSAGE, clearMessages, createLogger, getCSRFHeaders, getContextPath, getErrorMessage, handleApiError, isConnectionError, notifyConnectionLost, notifyResponse } from '../../utils';
+import { EasyEventService, EasyExtensionService, EasyInstallerService, ExtensionProcessService, InstallerEventType, PageAddressService, RunningEventPollerService } from '../../services';
+import { CONNECTION_MESSAGE, clearMessages, createLogger, getCSRFHeaders, getContextPath, getErrorMessage, handleApiError, isConnectionError, keepViewMode, matchesSearch, notifyConnectionLost, notifyResponse, readViewMode, ViewMode } from '../../utils';
 import { AppEvent } from '../../constants';
 import { ExtensionListComponent } from '../extension-list/extension-list.component';
+import { ExtensionDetailsComponent } from '../extension-details/extension-details.component';
 import { ExtensionGridComponent } from '../extension-grid/extension-grid.component';
 import { RepositoryOperation, RepositoryOperationDialogComponent } from '../repository-operation-dialog/repository-operation-dialog.component';
 import { VALUE_STATE_BY_STATUS } from '../../ui';
-import { TranslatePipe } from '../../i18n';
+import { TimePipe, TranslatePipe } from '../../i18n';
 
 const OPERATION_POLL_INTERVAL_MS = 3_000;
 const MAX_POLL_INTERVAL_MS = 30_000;
-const UPDATE_POLL_INTERVAL_MS = 1_000;
 
 /**
  * Per-repository extension list component. Registered as the <repo-ext> custom element.
@@ -44,13 +44,15 @@ const UPDATE_POLL_INTERVAL_MS = 1_000;
 @Component({
   selector: 'app-repository',
   standalone: true,
-  imports: [ExtensionListComponent, ExtensionGridComponent, RepositoryOperationDialogComponent, AsyncPipe, DatePipe, TranslatePipe],
+  imports: [ExtensionListComponent, ExtensionGridComponent, RepositoryOperationDialogComponent, ExtensionDetailsComponent, AsyncPipe, TimePipe, TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './repository.component.html',
   styleUrl: './repository.component.scss',
 })
 export class RepositoryComponent implements OnInit, OnDestroy {
+  private readonly filterSubject = new BehaviorSubject<string>('');
+
   @Input() repoCode = '';
   @Input() repoValidated = true;
   @Input() repoUpdateBusy = false;
@@ -65,9 +67,17 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   @Input() repoLastUpdateEventId = '';
   @Input() repoLastUpdateTime: string | number | null = null;
 
+  /** What the address searches for in this repository */
+  @Input() set search(text: string) {
+    this.filterText = text;
+    this.filterSubject.next(text);
+  }
+
   @Output() readonly update = new EventEmitter<void>();
   busy = false;
-  viewMode: 'table' | 'grid' = 'grid';
+  viewMode = readViewMode();
+  /** The extension whose details the address opens */
+  chosen: Extension | null = null;
   filteredExtensions$!: Observable<Extension[]>;
 
   /** The last action for all extensions, while and after it is running */
@@ -91,11 +101,11 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     { eventType: InstallerEventType.UNINSTALL_REPOSITORY, icon: 'delete', design: 'Negative' },
   ];
 
-  private readonly filterSubject = new BehaviorSubject<string>('');
   private readonly easyExtensionService = inject(EasyExtensionService);
   private readonly easyInstallerService = inject(EasyInstallerService);
   private readonly easyEventService = inject(EasyEventService);
-  private readonly extensionActions = inject(ExtensionActionService);
+  private readonly address = inject(PageAddressService);
+  private readonly process = inject(ExtensionProcessService);
   private readonly extensionStore = inject(ExtensionStoreService);
   private readonly poller = inject(RunningEventPollerService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -117,7 +127,7 @@ export class RepositoryComponent implements OnInit, OnDestroy {
       map(([extensions, filter]) =>
         extensions
           .filter((ext) => ext.repoCode === this.repoCode)
-          .filter((ext) => this.filterExtensions(ext, filter))
+          .filter((ext) => matchesSearch(ext, filter))
       )
     );
 
@@ -132,6 +142,15 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.extensionStore.extensions$.subscribe(extensions => {
         this.updateOperations(extensions.filter((ext) => ext.repoCode === this.repoCode));
+        this.cdr.markForCheck();
+      })
+    );
+
+    this.subscriptions.add(
+      combineLatest([this.extensionStore.extensions$, this.address.state$]).subscribe(([extensions, { extension }]) => {
+        this.chosen = extension?.repository === this.repoCode
+          ? extensions.find(({ id, repoCode }) => id === extension.id && repoCode === this.repoCode) ?? null
+          : null;
         this.cdr.markForCheck();
       })
     );
@@ -155,8 +174,13 @@ export class RepositoryComponent implements OnInit, OnDestroy {
   }
 
   setFilter(text: string): void {
-    this.filterText = text;
-    this.filterSubject.next(text.toLowerCase());
+    this.search = text;
+    this.address.change({ repository: this.repoCode, search: text });
+  }
+
+  show(mode: ViewMode): void {
+    this.viewMode = mode;
+    keepViewMode(mode);
   }
 
   async getExtensions(): Promise<void> {
@@ -186,27 +210,9 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     this.busy = true;
     this.cdr.detectChanges();
 
-    const { extensionId, eventType, configuration, release } = event.detail;
-    const messageKey = `${this.repoCode}:${extensionId}`;
-    try {
-      const response: any = await this.processInstallerEvent(eventType, extensionId, configuration, release);
-      notifyResponse(response, messageKey);
-
-      if (response.eventId) {
-        this.logger.debug(`Event started: ${response.eventId}`);
-        // Cards self-poll via ExtensionCardComponent when they detect RUNNING status
-      }
-      this.logger.debug(`Perform action triggered for event type: ${eventType}`);
-    } catch (error: any) {
-      handleApiError(error, `RepoExt ${this.repoCode}`, 'Failed to perform action', messageKey);
-    } finally {
-      // Stop any running poller before fetching fresh state — prevents race between
-      // poller ticks and the authoritative setExtensions() call below
-      this.poller.stopPolling();
-      await this.getExtensions();
-      this.busy = false;
-      this.cdr.detectChanges();
-    }
+    await this.process.perform(this.repoCode, event.detail, () => this.getExtensions());
+    this.busy = this.extensionStore.isAnyEventRunning;
+    this.cdr.detectChanges();
   }
 
   /** Installs, reloads or uninstalls all extensions of the repository. An installation can leave some out. */
@@ -255,75 +261,6 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async processInstallerEvent(
-    eventType: string,
-    extensionId: string,
-    configuration?: any,
-    release?: string
-  ): Promise<any> {
-    switch (eventType) {
-      case InstallerEventType.UPDATE_REPOSITORY:
-        return this.changeRelease(extensionId, release!);
-      case InstallerEventType.INSTALL_EXTENSION:
-        return this.easyInstallerService.installExtension(
-          this.repoCode,
-          extensionId,
-          configuration,
-          getContextPath(),
-          getCSRFHeaders()
-        );
-      case InstallerEventType.RELOAD_EXTENSION:
-        return this.easyInstallerService.reinstallExtension(
-          this.repoCode,
-          extensionId,
-          getContextPath(),
-          getCSRFHeaders()
-        );
-      case InstallerEventType.UNINSTALL_EXTENSION:
-        return this.easyInstallerService.uninstallExtension(
-          this.repoCode,
-          extensionId,
-          getContextPath(),
-          getCSRFHeaders()
-        );
-      default:
-        return Promise.reject({ message: 'Unknown event type' });
-    }
-  }
-
-  /** Updates the repository to the release and installs the extension from it. A reload would keep the code that is installed. */
-  private async changeRelease(extensionId: string, release: string): Promise<any> {
-    const update: any = await this.easyInstallerService.updateRepositoryToRelease(this.repoCode, release, getContextPath(), getCSRFHeaders());
-    await this.waitForUpdate(update.eventId);
-    await this.getExtensions();
-    const extension = this.extensionStore.extensions.find((ext) => ext.repoCode === this.repoCode && ext.id === extensionId);
-    if (extension?.configurationSchema) {
-      // The release can have new settings, so the wizard asks for them and starts the installation
-      this.extensionActions.install(extension, this.repoCode, new EventEmitter<CustomEvent>());
-      return update;
-    }
-    return this.easyInstallerService.installExtension(this.repoCode, extensionId, undefined, getContextPath(), getCSRFHeaders());
-  }
-
-  /** The other nodes of a cluster update later than the one that answers. Until then the server refuses an installation. */
-  private async waitForUpdate(eventId: string): Promise<void> {
-    let status = 'RUNNING';
-    while (status === 'RUNNING' && !this.destroyed) {
-      try {
-        status = (await this.easyEventService.getEvent(eventId, getContextPath(), getCSRFHeaders()) as any).status;
-      } catch (error: any) {
-        // The server can be busy, the next try shows the state
-        this.logger.debug(`Failed to read event '${eventId}'`, error);
-      }
-      if (status === 'RUNNING') {
-        await new Promise((resolve) => setTimeout(resolve, UPDATE_POLL_INTERVAL_MS));
-      }
-    }
-    if (status !== 'SUCCESS') {
-      throw new Error(`The repository could not be updated, so the extension was not changed. EventId: ${eventId}`);
-    }
-  }
-
   private updateOperations(extensions: Extension[]): void {
     const installed = extensions.some((ext) => ext.installed);
     this.extensionsKnown = extensions.length > 0;
@@ -340,15 +277,5 @@ export class RepositoryComponent implements OnInit, OnDestroy {
     // An older answer of the poller must not take the place of this one
     this.poller.stopPolling();
     await this.getExtensions();
-  }
-
-  private filterExtensions(extension: Extension, filter: string): boolean {
-    if (!filter || filter.length <= 3) return true;
-    return (
-        (extension.name?.toLowerCase().includes(filter) ?? false) ||
-        (extension.description?.toLowerCase().includes(filter) ?? false) ||
-        (extension.tags?.some((tag) => tag.toLowerCase().includes(filter)) ?? false) ||
-        (extension.authors?.some((author) => author.toLowerCase().includes(filter)) ?? false)
-    );
   }
 }

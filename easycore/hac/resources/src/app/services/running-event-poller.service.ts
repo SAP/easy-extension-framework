@@ -38,7 +38,7 @@ export class RunningEventPollerService {
    * No-op if already polling for the same extension.
    */
   startPolling(extensionId: string, repoCode: string): void {
-    if (this.timer && this.currentId === extensionId) return;
+    if (this.timer && this.currentId === extensionId && this.currentRepoCode === repoCode) return;
 
     // Stop any existing poll first (different extension)
     this.stopPolling();

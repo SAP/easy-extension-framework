@@ -18,7 +18,7 @@ import { TranslationService } from './translation.service';
 export class TranslatePipe implements PipeTransform {
   constructor(private readonly translationService: TranslationService) {}
 
-  transform(key: string, params?: Record<string, string>): string {
+  transform(key: string, params?: Record<string, string | number>): string {
     return this.translationService.translate(key, params);
   }
 }

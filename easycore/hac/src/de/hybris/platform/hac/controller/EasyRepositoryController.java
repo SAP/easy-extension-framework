@@ -21,10 +21,12 @@ import org.springframework.http.MediaType;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
 import jakarta.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 
@@ -146,13 +148,14 @@ public class EasyRepositoryController {
     }
 
     /**
-     * Renders the repositories on SAP Commerce Administration Console (HAC)
+     * Shows the page with the repositories in the SAP Commerce Administration Console (HAC). The query of its address
+     * is only read by the page.
      *
-     * @return the mvc view of the repositories
+     * @return the view
      */
     @GetMapping(value = "/")
-    public String renderRepositories() {
-        return "repositories";
+    public ModelAndView renderRepositories() {
+        return new ModelAndView("easy", Map.of("page", "repositories", "pageTitle", "Repositories"));
     }
 
 }

@@ -8,39 +8,22 @@
  * Information and shall use it only in accordance with the terms of the
  * license agreement you entered into with SAP.
  */
-
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { RepositoryService } from '../../services';
 import { EasyHacComponent } from './easy-hac.component';
-import { RepositoryService, EasyInstallerService } from '../../services';
-import { ExtensionStoreService } from '../../stores';
 
 describe('EasyHacComponent', () => {
-  let component: EasyHacComponent;
-  let fixture: ComponentFixture<EasyHacComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [EasyHacComponent],
-      providers: [
-        { provide: RepositoryService, useValue: { getRepositories: vi.fn().mockResolvedValue([]) } },
-        { provide: EasyInstallerService, useValue: { updateRepository: vi.fn().mockResolvedValue({}) } },
-        { provide: ExtensionStoreService, useValue: { setExtensions: vi.fn(), extensions$: { pipe: vi.fn() } } },
-      ],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(EasyHacComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
   afterEach(() => TestBed.resetTestingModule());
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should render the repositories component', () => {
-    const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('app-repositories')).toBeTruthy();
+  it.each([['extensions', 'Extensions'], ['repositories', 'Repositories'], ['<b>unknown', 'Repositories']])('shows the page %s', (name, heading) => {
+    TestBed.configureTestingModule({ providers: [{ provide: RepositoryService, useValue: { getRepositories: vi.fn().mockResolvedValue([]) } }] });
+    const fixture = TestBed.createComponent(EasyHacComponent);
+    fixture.componentRef.setInput('page', name);
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    expect([...element.querySelectorAll('h1')].map((h1) => h1.textContent)).toEqual([heading]);
+    expect([...element.querySelectorAll('[aria-current=page]')].map((link) => link.textContent)).toEqual([heading]);
+    expect(document.title).toContain(heading);
+    expect(element.querySelector('app-repositories')).toBeTruthy();
   });
 });

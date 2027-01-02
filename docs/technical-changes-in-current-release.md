@@ -72,6 +72,11 @@ Before an uninstallation, before a reload that also reloads other extensions, an
 ### States and Messages of the Easy HAC
 The page says whether it is loading, whether the extensions could not be loaded, whether a repository was never fetched and whether its last update has failed. Before, it showed an empty list in all these cases. An error stays until you close it or until the action works. If the connection is lost, the page says so and tries again with longer pauses.
 
+### Pages of the Easy HAC
+The Easy tab has two pages: **Extensions** (`/easyhac/extensions/`) with the extensions of all repositories, and **Repositories** (`/easyhac/repositories/`). The address has the chosen repository, the search and the open extension, so you can send a link to an extension, reload the page and go back. The help on the right is now a link to the guides. Below 800 pixels the lists and dialogs fit the screen without scrolling sideways. Dates and numbers follow the language of the browser. Texts can be added for other languages, English is the only one so far.
+
+The pages need the same groups as before. A user without them sees a page that names the groups. Before, it was a JSON text.
+
 ### Grid View for Easy Extensions
 The Easy HAC extensions list supports a grid view in addition to the list view.
 

@@ -12,7 +12,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ExtensionCardComponent } from './extension-card.component';
 import { createMockExtension } from '../../../test-utils';
-import { RunningEventPollerService } from '../../services';
+import { PageAddressService, RunningEventPollerService } from '../../services';
 import { Subject } from 'rxjs';
 
 describe('ExtensionCardComponent', () => {
@@ -56,20 +56,11 @@ describe('ExtensionCardComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  // ---------------------------------------------------------------------------
-  // openDetail / closeDetail
-  // ---------------------------------------------------------------------------
-  describe('detail dialog', () => {
-    it('should set showDetail to true on openDetail', () => {
-      component.openDetail();
-      expect(component.showDetail).toBe(true);
-    });
-
-    it('should set showDetail to false on closeDetail', () => {
-      component.showDetail = true;
-      component.closeDetail();
-      expect(component.showDetail).toBe(false);
-    });
+  it('opens the details through the address', () => {
+    const address = TestBed.inject(PageAddressService);
+    vi.spyOn(address, 'change').mockImplementation(() => {});
+    fixture.nativeElement.querySelector('.ext-tile').click();
+    expect(address.change).toHaveBeenCalledWith({ extension: { repository: 'test-repo', id: component.extension.id } });
   });
 
   // ---------------------------------------------------------------------------

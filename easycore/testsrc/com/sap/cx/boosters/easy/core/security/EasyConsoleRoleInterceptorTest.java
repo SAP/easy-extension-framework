@@ -66,6 +66,19 @@ class EasyConsoleRoleInterceptorTest {
     }
 
     @Test
+    void preHandle_refusedPage_isReadable() throws Exception {
+        signIn("ROLE_HAC_MONITORING_MEMORY");
+        final MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Accept", "text/html,application/xhtml+xml,*/*;q=0.8");
+
+        assertFalse(interceptor.preHandle(request, response, new HandlerMethod(new EasyController(), "look")));
+
+        assertEquals(403, response.getStatus());
+        assertTrue(response.getContentType().startsWith("text/html"));
+        assertTrue(response.getContentAsString().contains("<h1>No access to this page</h1>"));
+    }
+
+    @Test
     void preHandle_otherControllers_areLeftAlone() throws Exception {
         assertTrue(call(new OtherController(), "look"));
         assertTrue(interceptor.preHandle(new MockHttpServletRequest(), response, new Object()));

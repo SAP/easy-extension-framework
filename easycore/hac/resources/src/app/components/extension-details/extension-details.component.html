@@ -1,0 +1,21 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<!-- Another extension gets its own dialog, for example after "back" -->
+@for (chosen of extension ? [extension] : []; track chosen.repoCode + '/' + chosen.id) {
+  @if (chosen.system) {
+    <app-system-extension-detail [extension]="chosen" [repoCode]="chosen.repoCode!" [busy]="busy" [open]="true" (close)="close()" (action)="action.emit($event)"></app-system-extension-detail>
+  } @else if (chosen.localRepo) {
+    <app-local-extension-detail [extension]="chosen" [repoCode]="chosen.repoCode!" [busy]="busy" [open]="true" (close)="close()" (action)="action.emit($event)"></app-local-extension-detail>
+  } @else {
+    <app-core-extension-detail [extension]="chosen" [repoCode]="chosen.repoCode!" [busy]="busy" [open]="true" (close)="close()" (action)="action.emit($event)"></app-core-extension-detail>
+  }
+}

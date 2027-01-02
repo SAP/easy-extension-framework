@@ -11,8 +11,6 @@
 import {
   Component,
   Input,
-  Output,
-  EventEmitter,
   OnInit,
   OnChanges,
   OnDestroy,
@@ -24,17 +22,14 @@ import {
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Extension } from '../../models';
-import { ExtensionActionService, ExtensionDisplayService, RunningEventPollerService } from '../../services';
+import { ExtensionDisplayService, PageAddressService, RunningEventPollerService } from '../../services';
 import { TranslatePipe } from '../../i18n';
 import { createLogger } from '../../utils';
-import { CoreExtensionDetailComponent } from '../extension-detail/core-extension-detail.component';
-import { LocalExtensionDetailComponent } from '../extension-detail/local-extension-detail.component';
-import { SystemExtensionDetailComponent } from '../extension-detail/system-extension-detail.component';
 
 @Component({
   selector: 'app-extension-row',
   standalone: true,
-  imports: [TranslatePipe, CoreExtensionDetailComponent, LocalExtensionDetailComponent, SystemExtensionDetailComponent],
+  imports: [TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './extension-row.component.html',
@@ -43,17 +38,13 @@ import { SystemExtensionDetailComponent } from '../extension-detail/system-exten
 export class ExtensionRowComponent implements OnInit, OnChanges, OnDestroy {
   @Input() extension!: Extension;
   @Input() repoCode = '';
-  @Input() repoSystem = false;
-  @Input() busy = false;
-
-  @Output() readonly action = new EventEmitter<CustomEvent>();
+  /** The name of the repository, if the page shows several */
+  @Input() repoName = '';
 
   liveExtension!: Extension;
-  showDetail = false;
-
   private readonly logger = createLogger('ExtensionRow');
   private readonly display = inject(ExtensionDisplayService);
-  private readonly actions = inject(ExtensionActionService);
+  private readonly address = inject(PageAddressService);
   private readonly poller = inject(RunningEventPollerService);
   private readonly cdr = inject(ChangeDetectorRef);
   private pollerSub: Subscription | undefined;
@@ -90,8 +81,9 @@ export class ExtensionRowComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  openDetail(): void { this.showDetail = true; }
-  closeDetail(): void { this.showDetail = false; }
+  openDetail(): void {
+    this.address.change({ extension: { repository: this.repoCode, id: this.liveExtension.id } });
+  }
 
   private subscribeToPoller(): void {
     const id = this.extension.id;

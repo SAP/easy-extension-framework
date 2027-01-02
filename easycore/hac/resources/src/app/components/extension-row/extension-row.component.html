@@ -17,7 +17,7 @@
   [title]="'extensionRow.openDetails' | translate"
   (click)="openDetail()"
   (keydown.enter)="openDetail()"
-  (keydown.space)="openDetail()"
+  (keydown.space)="openDetail(); $event.preventDefault()"
 >
 
   <!-- Thumbnail -->
@@ -37,7 +37,12 @@
   </div>
 
   <!-- Description -->
-  <div class="ext-row-description">{{ liveExtension.description }}</div>
+  <div class="ext-row-description">
+    {{ liveExtension.description }}
+    @if (repoName) {
+      <div class="ext-row-repository">{{ repoName }}</div>
+    }
+  </div>
 
   <!-- Installed version: hidden for local repos -->
   @if (!liveExtension.localRepo) {
@@ -71,34 +76,3 @@
   </div>
 
 </div>
-
-@if (showDetail) {
-  @if (liveExtension.system) {
-    <app-system-extension-detail
-      [extension]="liveExtension"
-      [repoCode]="repoCode"
-      [busy]="busy"
-      [open]="showDetail"
-      (close)="closeDetail()"
-      (action)="action.emit($event)"
-    ></app-system-extension-detail>
-  } @else if (liveExtension.localRepo) {
-    <app-local-extension-detail
-      [extension]="liveExtension"
-      [repoCode]="repoCode"
-      [busy]="busy"
-      [open]="showDetail"
-      (close)="closeDetail()"
-      (action)="action.emit($event)"
-    ></app-local-extension-detail>
-  } @else {
-    <app-core-extension-detail
-      [extension]="liveExtension"
-      [repoCode]="repoCode"
-      [busy]="busy"
-      [open]="showDetail"
-      (close)="closeDetail()"
-      (action)="action.emit($event)"
-    ></app-core-extension-detail>
-  }
-}

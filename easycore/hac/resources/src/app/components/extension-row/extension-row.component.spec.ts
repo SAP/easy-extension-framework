@@ -12,7 +12,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { ExtensionRowComponent } from './extension-row.component';
-import { RunningEventPollerService } from '../../services';
+import { PageAddressService, RunningEventPollerService } from '../../services';
 import { Extension } from '../../models';
 import { createMockExtension } from '../../../test-utils';
 
@@ -58,17 +58,11 @@ describe('ExtensionRowComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('openDetail / closeDetail', () => {
-    it('should set showDetail to true when openDetail is called', () => {
-      component.openDetail();
-      expect(component.showDetail).toBe(true);
-    });
-
-    it('should set showDetail to false when closeDetail is called', () => {
-      component.openDetail();
-      component.closeDetail();
-      expect(component.showDetail).toBe(false);
-    });
+  it('opens the details through the address', () => {
+    const address = TestBed.inject(PageAddressService);
+    vi.spyOn(address, 'change').mockImplementation(() => {});
+    fixture.nativeElement.querySelector('.ext-row').click();
+    expect(address.change).toHaveBeenCalledWith({ extension: { repository: 'test-repo', id: component.extension.id } });
   });
 
   describe('installTooltip', () => {

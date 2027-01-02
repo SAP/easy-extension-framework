@@ -89,14 +89,6 @@ describe('ExtensionListComponent', () => {
     );
   });
 
-  it('should re-emit action events from child rows', () => {
-    const actionSpy = vi.fn();
-    component.action.subscribe(actionSpy);
-    const event = new CustomEvent('action', { detail: { extensionId: 'ext-1', eventType: 'INSTALL' } });
-    component.handleAction(event);
-    expect(actionSpy).toHaveBeenCalledWith(event);
-  });
-
   it('should reset to page 0 via ngOnChanges when extensions input changes', () => {
     simulateResize(604);
     component.extensions = createMockExtensions(20);

@@ -10,13 +10,11 @@
   -->
 
 <div class="ext-grid">
-  @for (ext of extensions; track ext.id) {
+  @for (ext of extensions; track ext.repoCode + '/' + ext.id) {
     <app-extension-card
       [extension]="ext"
-      [repoCode]="repoCode"
-      [repoSystem]="repoSystem"
-      [busy]="busy"
-      (action)="handleAction($event)"
+      [repoCode]="ext.repoCode || repoCode"
+      [repoName]="repoNames[ext.repoCode || repoCode] || ''"
     ></app-extension-card>
   }
 </div>

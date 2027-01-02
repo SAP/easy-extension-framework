@@ -15,7 +15,7 @@
   [class.ext-tile--event-failed]="liveExtension.lastEventStatus === 'FAILED'"
   [class.ext-tile--event-warning]="liveExtension.lastEventStatus === 'WARNING'"
   [class.ext-tile--event-running]="liveExtension.lastEventStatus === 'RUNNING'"
-  (click)="openDetail()" (keydown.enter)="openDetail()" tabindex="0" style="cursor:pointer">
+  (click)="openDetail()" (keydown.enter)="openDetail()" (keydown.space)="openDetail(); $event.preventDefault()" role="button" tabindex="0">
 
   <!-- TOP-LEFT: orphaned warning -->
   @if (liveExtension.orphaned) {
@@ -34,6 +34,9 @@
   <!-- Version: hidden for local repos -->
   @if (!liveExtension.localRepo) {
     <div class="ext-tile-version">{{ installedVersionLabel }}</div>
+  }
+  @if (repoName) {
+    <div class="ext-tile-version">{{ repoName }}</div>
   }
 
   <!-- Progress bar — always rendered; hidden when not RUNNING so card height stays uniform -->
@@ -66,34 +69,3 @@
   }
 
 </div>
-
-@if (showDetail) {
-  @if (liveExtension.system) {
-    <app-system-extension-detail
-      [extension]="liveExtension"
-      [repoCode]="repoCode"
-      [busy]="busy"
-      [open]="showDetail"
-      (close)="closeDetail()"
-      (action)="action.emit($event)"
-    ></app-system-extension-detail>
-  } @else if (liveExtension.localRepo) {
-    <app-local-extension-detail
-      [extension]="liveExtension"
-      [repoCode]="repoCode"
-      [busy]="busy"
-      [open]="showDetail"
-      (close)="closeDetail()"
-      (action)="action.emit($event)"
-    ></app-local-extension-detail>
-  } @else {
-    <app-core-extension-detail
-      [extension]="liveExtension"
-      [repoCode]="repoCode"
-      [busy]="busy"
-      [open]="showDetail"
-      (close)="closeDetail()"
-      (action)="action.emit($event)"
-    ></app-core-extension-detail>
-  }
-}

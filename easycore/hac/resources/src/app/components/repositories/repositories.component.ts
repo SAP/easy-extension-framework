@@ -10,14 +10,16 @@
  */
 import {
   Component,
+  Input,
+  OnDestroy,
   OnInit,
   ChangeDetectorRef,
   ViewEncapsulation,
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { AccessService, RepositoryService, EasyInstallerService } from '../../services';
+import { Subscription, combineLatest } from 'rxjs';
+import { AccessService, EasyInstallerService, PageAddress, PageAddressService, PageName, RepositoryService } from '../../services';
 import { ExtensionStoreService } from '../../stores';
 import { getCSRFHeaders, getContextPath, getErrorMessage, handleApiError, notifyResponse, createLogger } from '../../utils';
 import { Repository, InstallerResponse } from '../../models';
@@ -26,18 +28,24 @@ import { EasyInstallWizardComponent } from '../easy-install-wizard/easy-install-
 import { EasyEventDetailsComponent } from '../easy-event-details/easy-event-details.component';
 import { ExtensionQuestionDialogComponent } from '../extension-question-dialog/extension-question-dialog.component';
 import { MessagesComponent } from '../messages/messages.component';
-import { TranslatePipe } from '../../i18n';
+import { TimePipe, TranslatePipe, TranslationService } from '../../i18n';
+import { ExtensionsComponent } from '../extensions/extensions.component';
 
 @Component({
   selector: 'app-repositories',
   standalone: true,
-  imports: [DatePipe, MessagesComponent, ExtensionQuestionDialogComponent, RepositoryComponent, EasyInstallWizardComponent, EasyEventDetailsComponent, TranslatePipe],
+  imports: [TimePipe, ExtensionsComponent, MessagesComponent, ExtensionQuestionDialogComponent, RepositoryComponent, EasyInstallWizardComponent, EasyEventDetailsComponent, TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './repositories.component.html',
 })
-export class RepositoriesComponent implements OnInit {
+export class RepositoriesComponent implements OnInit, OnDestroy {
+  @Input() page: PageName = 'repositories';
+
   repoList: Repository[] = [];
+  /** The name of the extension or repository in the address that this shop does not have */
+  missing = '';
+  state: PageAddress = { repository: '', search: '', extension: null };
   busy = false;
   loading = true;
   /** Why the repositories could not be read the last time */
@@ -48,11 +56,48 @@ export class RepositoriesComponent implements OnInit {
   private readonly easyInstallerService = inject(EasyInstallerService);
   private readonly extensionStore = inject(ExtensionStoreService);
   private readonly access = inject(AccessService);
+  private readonly translation = inject(TranslationService);
+  protected readonly address = inject(PageAddressService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly consoleTitle = document.title.split('|')[0].trim();
+  private subscription: Subscription | undefined;
   private readonly logger = createLogger('Repositories');
 
   ngOnInit(): void {
+    this.subscription = combineLatest([this.address.state$, this.extensionStore.extensions$]).subscribe(([state]) => {
+      this.state = state;
+      this.followAddress();
+      this.cdr.markForCheck();
+    });
     this.getRepositories();
+  }
+
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
+  }
+
+  /** The repository of the address, or the first one */
+  get openRepository(): string {
+    const code = this.state.repository || this.state.extension?.repository;
+    return (this.repoList.find((repo) => repo.code === code) ?? this.repoList[0])?.code ?? '';
+  }
+
+  openTab(event: Event): void {
+    const index = (event as CustomEvent).detail?.tabIndex;
+    const repo = this.repoList[index];
+    if (repo && repo.code !== this.openRepository) this.address.change({ repository: repo.code, search: '', extension: null });
+  }
+
+  /** Names what the address shows in the title, and finds out if the shop has it */
+  private followAddress(): void {
+    const { repository, extension } = this.state;
+    const found = extension && this.extensionStore.extensions.find(({ id, repoCode }) => id === extension.id && repoCode === extension.repository);
+    this.missing = '';
+    if (this.repoList.length) {
+      if (repository && !this.repoList.some(({ code }) => code === repository)) this.missing = repository;
+      if (extension && !found) this.missing = extension.id;
+    }
+    document.title = [found?.name, this.translation.translate(`page.${this.page}`), this.consoleTitle].filter(Boolean).join(' – ');
   }
 
   async getRepositories(): Promise<void> {
@@ -63,6 +108,7 @@ export class RepositoriesComponent implements OnInit {
       this.repoList = await this.repositoryService.getRepositories(getContextPath(), getCSRFHeaders());
       this.access.readOnly = this.repoList.some((repo) => repo.readOnly);
       this.syncExtensionsFromRepositories();
+      this.followAddress();
       this.loadedAt = new Date();
       this.loadError = '';
       this.logger.debug('Retrieved configured repositories.', this.repoList);

@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.lang.NonNull;
 import org.springframework.security.access.annotation.Secured;
@@ -32,6 +33,17 @@ public class EasyConsoleRoleInterceptor implements HandlerInterceptor {
 
     private static final Logger LOG = LoggerFactory.getLogger(EasyConsoleRoleInterceptor.class);
     private static final String BASE_PATH = "/easyhac";
+    private static final String FORBIDDEN_PAGE = """
+            <!DOCTYPE html>
+            <html lang="en">
+            <head><title>No access to this page</title><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+            <body>
+            <h1>No access to this page</h1>
+            <p>To look at the easy extensions of this shop, you need the group hac_console_easy_viewer. \
+            To install, reload or uninstall them, you need the group hac_console_easy_admin.</p>
+            </body>
+            </html>
+            """;
 
     @Override
     public boolean preHandle(@NonNull final HttpServletRequest request, @NonNull final HttpServletResponse response,
@@ -43,8 +55,15 @@ public class EasyConsoleRoleInterceptor implements HandlerInterceptor {
         LOG.warn("Refused a call of {}: the user has none of the roles for it.", method.getShortLogMessage());
         // Not sendError: the console forwards errors to its sign-in page, which answers a POST with 405
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write("{\"message\":\"You do not have the role for this action.\"}");
+        final String accept = request.getHeader(HttpHeaders.ACCEPT);
+        if (accept != null && accept.contains(MediaType.TEXT_HTML_VALUE)) {
+            // A person has opened a link to a page
+            response.setContentType(MediaType.TEXT_HTML_VALUE + ";charset=UTF-8");
+            response.getWriter().write(FORBIDDEN_PAGE);
+        } else {
+            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+            response.getWriter().write("{\"message\":\"You do not have the role for this action.\"}");
+        }
         return false;
     }
 

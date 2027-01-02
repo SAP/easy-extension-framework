@@ -1,0 +1,55 @@
+<!--
+  ~ [y] hybris Platform
+  ~
+  ~ Copyright (c) 2026 SAP SE or an SAP affiliate company. All rights reserved.
+  ~
+  ~ This software is the confidential and proprietary information of SAP
+  ~ ("Confidential Information"). You shall not disclose such Confidential
+  ~ Information and shall use it only in accordance with the terms of the
+  ~ license agreement you entered into with SAP.
+  -->
+
+<div class="easy-extensions">
+  @if (!hasExtensions) {
+    <div class="easy-state">
+      <h3>{{ 'extensions.none' | translate }}</h3>
+      <p>{{ 'extensions.noneText' | translate }}</p>
+      <a [href]="address.href('repositories')">{{ 'page.repositories' | translate }}</a>
+    </div>
+  } @else {
+    <div class="repo-ext-toolbar">
+      <ui5-input
+        class="repo-ext-search"
+        [placeholder]="'extension.searchPlaceholder' | translate"
+        [accessibleName]="'extension.searchPlaceholder' | translate"
+        [value]="search"
+        (change)="searchFor($event)"
+      ></ui5-input>
+      <select class="easy-repository-filter" [attr.aria-label]="'extensions.repository' | translate" (change)="chooseRepository($event)">
+        <option value="" [selected]="!repository">{{ 'extensions.allRepositories' | translate }}</option>
+        @for (repo of repositories; track repo.code) {
+          <option [value]="repo.code" [selected]="repo.code === repository">{{ repo.name || repo.code }}</option>
+        }
+      </select>
+      <ui5-button icon="list" icon-only="" [design]="viewMode === 'table' ? 'Emphasized' : 'Default'" [tooltip]="'extension.tableView' | translate" (click)="show('table')"></ui5-button>
+      <ui5-button icon="grid" icon-only="" [design]="viewMode === 'grid' ? 'Emphasized' : 'Default'" [tooltip]="'extension.gridView' | translate" (click)="show('grid')"></ui5-button>
+    </div>
+
+    @if (!extensions.length) {
+      <div class="easy-state">
+        @if (search) {
+          <h3 role="status">{{ 'state.noMatch' | translate: { text: search } }}</h3>
+          <p>{{ 'extensions.noMatchText' | translate }}</p>
+        } @else {
+          <h3 role="status">{{ 'extensions.noneInRepository' | translate }}</h3>
+        }
+        <ui5-button class="easy-state-clear" (click)="address.change({ search: '', repository: '' })">{{ 'extensions.showAll' | translate }}</ui5-button>
+      </div>
+    } @else if (viewMode === 'table') {
+      <app-extension-list [extensions]="extensions" [repoNames]="repositoryNames"></app-extension-list>
+    } @else {
+      <app-extension-grid [extensions]="extensions" [repoNames]="repositoryNames"></app-extension-grid>
+    }
+    <app-extension-details [extension]="chosen" [busy]="busy" (action)="performAction($event)"></app-extension-details>
+  }
+</div>

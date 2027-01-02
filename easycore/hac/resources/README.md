@@ -253,7 +253,9 @@ src/
 │   │   ├── extension.model.ts  # Extension interface
 │   │   └── index.ts
 │   ├── components/             # Angular standalone components (compiled to Web Components)
-│   │   ├── easy-hac/           # <easy-hac> — outer shell
+│   │   ├── easy-hac/           # <easy-hac> — navigation, heading and content of a page
+│   │   ├── extensions/         # Page with the extensions of all repositories
+│   │   ├── extension-details/  # Dialog of the extension in the address
 │   │   ├── repo-tabs/          # <repo-tabs> — repository tab switcher
 │   │   ├── repo-ext/           # <repo-ext> — extension list for one repository
 │   │   ├── extension-table/    # Extension data table (paginated, 10 per page)
@@ -269,6 +271,8 @@ src/
 │   │   ├── en.ts               # English translations (default locale)
 │   │   ├── translation.service.ts  # TranslationService — key lookup + interpolation
 │   │   ├── translate.pipe.ts   # TranslatePipe — {{ 'key' | translate }}
+│   │   ├── time.pipe.ts        # TimePipe — {{ date | time }}
+│   │   ├── languages.ts        # Languages that have a file in src/i18n
 │   │   └── index.ts
 │   ├── services/               # Injectable Angular services
 │   │   ├── common/             # BaseService, EasyHacApiService
@@ -400,12 +404,12 @@ classDiagram
 
 ### Internationalization (i18n)
 
-All user-facing text is externalized into translation files to support future multi-language deployment.
+The page shows the first language of the browser that it has texts for. What a language does not have is shown in English. Dates and numbers follow the same language.
 
 ```mermaid
 flowchart LR
     EN["en.ts<br/>English translations"] --> TS["TranslationService<br/>translate(key, params)"]
-    FUTURE["de.ts / fr.ts / ...<br/>(future locales)"] -.-> TS
+    OTHER["src/i18n/&lt;language&gt;.json<br/>loaded at the start"] -.-> TS
     TS --> PIPE["TranslatePipe<br/>{{ 'key' | translate }}"]
     PIPE --> TPL["Component Templates"]
     TS --> COMP["Component Classes<br/>(programmatic usage)"]
@@ -441,18 +445,33 @@ get tooltip(): string {
 }
 ```
 
-**Adding a new language:**
-```typescript
-// src/app/i18n/de.ts
-export const DE_TRANSLATIONS: Record<string, string> = {
-  'common.close': 'Schließen',
-  // ...
-};
+**Adding a language**, for example German:
 
-// Register at startup
-translationService.registerTranslations('de', DE_TRANSLATIONS);
-translationService.setLanguage('de');
-```
+1. Write `src/i18n/de.json` with the keys of `en.ts`. Keep the names in braces, such as `{version}`:
+
+    ```json
+    {
+      "common.close": "Schließen"
+    }
+    ```
+
+2. Add `'de'` to `LANGUAGES` in `src/app/i18n/languages.ts`.
+3. Run `npm run build`. It copies the file to `static/i18n/`.
+
+Show times with the pipe `time` or with `TranslationService.formatTime()`, and give numbers to `translate()` as numbers.
+
+### Pages and addresses
+
+`/easyhac/extensions/` and `/easyhac/repositories/` are pages of the server. Both use `jsp/easy.jsp`, which starts the app with the name of the page: `<easy-hac page="extensions">`. To add a page:
+
+1. Add a method for its address to a controller and the page to `easycore-tab-config.json`, with the roles that may open it.
+2. Add its name to `PageName` and to `PAGES` in `easy-hac.component.ts`, and its texts `page.<name>` and `page.<name>.about` to `en.ts`.
+
+What a page shows is in the query of its address: `repository`, `search` and `extension` (`<repository>/<id>`). Read and change it only with `PageAddressService`, so that a reload, a copied link and the buttons of the browser show the same. The values can be anything that somebody has written into a link: compare them, show them as text and never write them as HTML.
+
+### Narrow screens
+
+Below 800 pixels a row of the list is a block, buttons are at least 44 pixels high and dialogs fill the screen. The rules are in `src/styles/_pages.scss`. A new dialog needs `[stretch]="screen.narrow()"` with `ScreenService`.
 
 ---
 

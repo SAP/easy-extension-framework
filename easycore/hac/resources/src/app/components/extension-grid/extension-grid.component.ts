@@ -11,8 +11,6 @@
 import {
   Component,
   Input,
-  Output,
-  EventEmitter,
   ViewEncapsulation,
   CUSTOM_ELEMENTS_SCHEMA,
 } from '@angular/core';
@@ -31,12 +29,6 @@ import { ExtensionCardComponent } from '../extension-card/extension-card.compone
 export class ExtensionGridComponent {
   @Input() extensions: Extension[] = [];
   @Input() repoCode = '';
-  @Input() repoSystem = false;
-  @Input() busy = false;
-
-  @Output() readonly action = new EventEmitter<CustomEvent>();
-
-  handleAction(event: CustomEvent): void {
-    this.action.emit(event);
-  }
+  /** The names of the repositories by their codes, if the page shows several */
+  @Input() repoNames: Record<string, string> = {};
 }

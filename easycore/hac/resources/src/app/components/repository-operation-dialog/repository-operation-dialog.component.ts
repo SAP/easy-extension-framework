@@ -18,7 +18,7 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
 } from '@angular/core';
-import { RepositoryService, InstallerEventType } from '../../services';
+import { RepositoryService, InstallerEventType, ScreenService } from '../../services';
 import { RepositoryOperationPlan } from '../../models';
 import { getCSRFHeaders, getContextPath, handleApiError } from '../../utils';
 import { MessagesComponent } from '../messages/messages.component';
@@ -61,6 +61,7 @@ export class RepositoryOperationDialogComponent {
   /** Counts the plans, because the answer for an older selection can come later */
   private planNumber = 0;
 
+  protected readonly screen = inject(ScreenService);
   private readonly repositoryService = inject(RepositoryService);
   private readonly cdr = inject(ChangeDetectorRef);
 

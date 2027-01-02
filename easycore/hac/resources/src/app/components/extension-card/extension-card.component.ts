@@ -11,8 +11,6 @@
 import {
   Component,
   Input,
-  Output,
-  EventEmitter,
   OnInit,
   OnChanges,
   OnDestroy,
@@ -27,15 +25,12 @@ import { Extension } from '../../models';
 import { DESIGN_BY_STATUS, PROGRESS_STYLE_BY_STATUS } from '../../ui';
 import { TranslatePipe } from '../../i18n';
 import { TranslationService } from '../../i18n/translation.service';
-import { ExtensionDisplayService, RunningEventPollerService } from '../../services';
-import { CoreExtensionDetailComponent } from '../extension-detail/core-extension-detail.component';
-import { LocalExtensionDetailComponent } from '../extension-detail/local-extension-detail.component';
-import { SystemExtensionDetailComponent } from '../extension-detail/system-extension-detail.component';
+import { ExtensionDisplayService, PageAddressService, RunningEventPollerService } from '../../services';
 
 @Component({
   selector: 'app-extension-card',
   standalone: true,
-  imports: [TranslatePipe, CoreExtensionDetailComponent, LocalExtensionDetailComponent, SystemExtensionDetailComponent],
+  imports: [TranslatePipe],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './extension-card.component.html',
@@ -44,17 +39,14 @@ import { SystemExtensionDetailComponent } from '../extension-detail/system-exten
 export class ExtensionCardComponent implements OnInit, OnChanges, OnDestroy {
   @Input() extension!: Extension;
   @Input() repoCode = '';
-  @Input() repoSystem = false;
-  @Input() busy = false;
-
-  @Output() readonly action = new EventEmitter<CustomEvent>();
-
-  showDetail = false;
+  /** The name of the repository, if the page shows several */
+  @Input() repoName = '';
 
   liveExtension!: Extension;
 
   private readonly translationService = inject(TranslationService);
   private readonly display = inject(ExtensionDisplayService);
+  private readonly address = inject(PageAddressService);
   private readonly poller = inject(RunningEventPollerService);
   private readonly cdr = inject(ChangeDetectorRef);
   private pollerSub: Subscription | undefined;
@@ -83,8 +75,9 @@ export class ExtensionCardComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  openDetail(): void { this.showDetail = true; }
-  closeDetail(): void { this.showDetail = false; }
+  openDetail(): void {
+    this.address.change({ extension: { repository: this.repoCode, id: this.liveExtension.id } });
+  }
 
   private subscribeToPoller(): void {
     const id = this.extension.id;

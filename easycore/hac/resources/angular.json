@@ -20,7 +20,8 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.json",
             "assets": [
-              { "glob": "**/*", "input": "src/img", "output": "img" }
+              { "glob": "**/*", "input": "src/img", "output": "img" },
+              { "glob": "*.json", "input": "src/i18n", "output": "i18n" }
             ],
             "styles": ["src/styles/index.scss"],
             "scripts": [],

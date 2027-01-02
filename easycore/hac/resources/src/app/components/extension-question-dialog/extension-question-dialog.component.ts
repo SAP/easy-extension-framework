@@ -21,7 +21,7 @@ import {
 import { AppEvent } from '../../constants';
 import { TranslatePipe } from '../../i18n';
 import { ExtensionOperationPlan } from '../../models';
-import { EasyExtensionService, EasyInstallerService, ExtensionActionService, InstallerEventType } from '../../services';
+import { EasyExtensionService, EasyInstallerService, ExtensionActionService, InstallerEventType, ScreenService } from '../../services';
 import type { ExtensionQuestion } from '../../services/extension-action.service';
 import { getContextPath, getCSRFHeaders, getErrorReasons } from '../../utils';
 
@@ -50,6 +50,7 @@ export class ExtensionQuestionDialogComponent implements OnInit, OnDestroy {
   /** Why the server has refused the action */
   reasons: string[] = [];
 
+  protected readonly screen = inject(ScreenService);
   private readonly easyExtensionService = inject(EasyExtensionService);
   private readonly easyInstallerService = inject(EasyInstallerService);
   private readonly actions = inject(ExtensionActionService);

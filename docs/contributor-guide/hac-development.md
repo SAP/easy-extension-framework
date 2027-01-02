@@ -75,6 +75,10 @@ npm run watch
 
 Each action of the Easy tab is a method of a controller in `easycore/hac/src`. A method that changes something has the annotation `@Secured` with the roles that may use it, see `EasyConsoleRoles`. Without the annotation, each user of the Easy tab can call the method. A user without the role gets the status `403` and a JSON text. Hiding a button in the frontend is not enough.
 
+## Pages, languages and narrow screens
+
+The [README of the frontend][15] says how to add a page with its own address, how to add a language and what a page needs for narrow screens.
+
 ## Building for Production
 
 When the UI is ready, build the production bundle and then run `ant all` in SAP Commerce:
@@ -105,3 +109,4 @@ hac.tomcat60.context.reloadable=true
 [11]: https://code.visualstudio.com
 [12]: https://marketplace.visualstudio.com/items?itemName=Angular.ng-template
 [14]: https://mswjs.io
+[15]: https://github.com/SAP/easy-extension-framework/blob/main/easycore/hac/resources/README.md#pages-and-addresses

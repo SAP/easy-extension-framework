@@ -9,7 +9,7 @@
   ~ license agreement you entered into with SAP.
   -->
 
-<ui5-dialog class="ext-question-dialog" [open]="isOpen" initial-focus="ext-question-cancel" [accessibleNameRef]="'ext-question-title'" (close)="close()">
+<ui5-dialog class="ext-question-dialog" [stretch]="screen.narrow()" [open]="isOpen" initial-focus="ext-question-cancel" [accessibleNameRef]="'ext-question-title'" (close)="close()">
   <ui5-bar slot="header" design="Header">
     <span slot="startContent" id="ext-question-title" class="ext-question-title">
       @if (isUninstall) {
@@ -55,7 +55,7 @@
     } @else if (plan) {
       @if (isBlocked) {
         @if (plan.dependents.length) {
-          <p>{{ (plan.dependents.length === 1 ? 'question.uninstall.blockedByOne' : 'question.uninstall.blockedBy') | translate: { count: '' + plan.dependents.length } }}</p>
+          <p>{{ (plan.dependents.length === 1 ? 'question.uninstall.blockedByOne' : 'question.uninstall.blockedBy') | translate: { count: plan.dependents.length } }}</p>
         } @else {
           @for (problem of plan.problems; track $index) {
             <p>{{ problem }}</p>
@@ -69,7 +69,7 @@
           @if (!plan.uninstallScripts) {
             <li>{{ 'question.uninstall.scriptsUnknown' | translate }}</li>
           } @else if (plan.uninstallScripts.length) {
-            <li>{{ (plan.uninstallScripts.length === 1 ? 'question.uninstall.script' : 'question.uninstall.scripts') | translate: { count: '' + plan.uninstallScripts.length } }}
+            <li>{{ (plan.uninstallScripts.length === 1 ? 'question.uninstall.script' : 'question.uninstall.scripts') | translate: { count: plan.uninstallScripts.length } }}
               <ul class="ext-question-scripts">
                 @for (script of plan.uninstallScripts; track script) {
                   <li><code>{{ script }}</code></li>
@@ -89,7 +89,7 @@
       } @else {
         <p>{{ (plan.nodes > 1 ? 'question.reload.textNodes' : 'question.reload.text') | translate: { version: installedVersion, nodes: '' + plan.nodes } }}</p>
         @if (plan.dependents.length) {
-          <p>{{ (plan.dependents.length === 1 ? 'question.reload.dependent' : 'question.reload.dependents') | translate: { count: '' + plan.dependents.length } }}</p>
+          <p>{{ (plan.dependents.length === 1 ? 'question.reload.dependent' : 'question.reload.dependents') | translate: { count: plan.dependents.length } }}</p>
         }
       }
       @if (plan.dependents.length) {
@@ -122,7 +122,7 @@
         } @else if (isDowngrade) {
           {{ 'question.downgrade.confirm' | translate: { to: question?.release ?? '' } }}
         } @else if (plan?.dependents?.length) {
-          {{ 'question.reload.confirmAll' | translate: { count: '' + (plan!.dependents.length + 1) } }}
+          {{ 'question.reload.confirmAll' | translate: { count: plan!.dependents.length + 1 } }}
         } @else {
           {{ 'question.reload.confirm' | translate: { name } }}
         }
